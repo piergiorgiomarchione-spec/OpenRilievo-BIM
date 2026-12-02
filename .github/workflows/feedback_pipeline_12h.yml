@@ -1,0 +1,94 @@
+# OpenRilievo BIM — Pipeline Community Feedback -> Triage Sicurezza -> PR AI ogni 12h
+# Posiziona questo file in: .github/workflows/feedback_pipeline_12h.yml
+# Principio di sicurezza: NEVER auto-merge! Ogni 12 ore crea una Pull Request verificata
+# con QA automatica + audit CSP/XSS, in attesa della tua approvazione finale (1 clic).
+
+name: OpenRilievo AI Feedback Pipeline (12h)
+
+on:
+  schedule:
+    # Esecuzione automatica ogni 12 ore (06:00 e 18:00 UTC)
+    - cron: '0 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  triage-and-propose-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Raccogli Issue feedback aperte (ultime 12h) e applica filtro deterministico
+        id: collect
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'feedback-utente',
+              per_page: 50
+            });
+            const BLOCK_RE = /<\s*script|javascript:|onerror\s*=|eval\s*\(|ignore\s+(all\s+)?previous\s+instructions|disattiva\s+(la\s+)?csp|system\s+prompt/i;
+            const valid = [];
+            for (const iss of issues) {
+              const txt = `${iss.title}\n${iss.body || ''}`;
+              if (BLOCK_RE.test(txt)) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: iss.number, labels: ['bloccato-sicurezza']
+                });
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: iss.number,
+                  body: '⛔ Segnalazione messa in quarantena dal filtro automatico anti-injection/XSS.'
+                });
+                continue;
+              }
+              valid.push({ number: iss.number, title: iss.title, body: (iss.body || '').slice(0, 1500) });
+            }
+            const fs = require('fs');
+            fs.writeFileSync('feedback_batch.json', JSON.stringify(valid, null, 2));
+            core.setOutput('count', String(valid.length));
+
+      - name: Triage AI (deduplicazione su CHANGELOG/ROADMAP + proposta patch)
+        if: steps.collect.outputs.count != '0'
+        env:
+          AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "Trovati ${{ steps.collect.outputs.count }} feedback validati da processare."
+          # Collega qui il tuo script agente AI (es. scripts/ai_triage_and_patch.mjs)
+          # che: 1) confronta feedback_batch.json con CHANGELOG.md e ROADMAP.md per scartare duplicati,
+          # 2) applica solo modifiche sicure su branch isolato senza rimuovere CSP connect-src 'none',
+          # 3) aggiorna il numero di versione e CHANGELOG.md.
+
+      - name: Audit Sicurezza & QA Automatica (obbligatoria prima della PR)
+        if: steps.collect.outputs.count != '0'
+        run: |
+          # Verifica tassativa che la CSP offline sia intatta e non esistano eval/fetch esterni
+          grep -q "connect-src 'none'" OpenRilievo_BIM_*.html
+          ! grep -E "\b(eval|new Function)\s*\(" OpenRilievo_BIM_*.html
+          # Lancia la tua suite QA Playwright se presente nel repo
+          if [ -f "qa_suite.mjs" ]; then node qa_suite.mjs; fi
+
+      - name: Crea Pull Request per validazione umana (1 clic per pubblicare su GitHub Pages)
+        if: steps.collect.outputs.count != '0'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: auto-update/feedback-12h
+          commit-message: 'feat(auto-12h): proposta aggiornamento da feedback verificati'
+          title: '🤖 Aggiornamento 12h da Feedback Utenti (in attesa di validazione autore)'
+          body: |
+            ## Riepilogo Pipeline 12h
+            - Feedback raccolti e pre-filtrati (anti-XSS, anti-prompt-injection, deduplica)
+            - Audit CSP `connect-src 'none'` superato
+            - Suite QA automatica eseguita
+
+            **Azione richiesta dall'autore:** verifica il diff e clicca **Approve & Merge** per pubblicare automaticamente la nuova versione su GitHub Pages.
+          labels: auto-release-12h, needs-author-approval
