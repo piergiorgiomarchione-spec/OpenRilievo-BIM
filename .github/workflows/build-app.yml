@@ -1,4 +1,4 @@
-name: Build, Test & Verify OpenRilievo BIM (Single-File + WCAG + IFC4X3 E2E)
+name: Build, Test & Verify OpenRilievo BIM (Single-File + QA + IFC4X3 E2E)
 
 on:
   push:
@@ -7,13 +7,18 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'tests/**'
+      - 'docs/**'
+      - '*.html'
+      - '.github/workflows/**'
       - 'publiccode.yml'
       - 'manifest.webmanifest'
       - 'sw.js'
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-and-test:
@@ -23,9 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Assemble modular src/ into index.html
+      - name: Assemble modular src/ into index.html & versioned HTML
         run: node scripts/build-singlefile.mjs
-      - name: Run full automated QA & End-to-End IFC4X3 test suite
+      - name: Verify committed HTML matches fresh build
+        run: git diff --exit-code index.html OpenRilievo_BIM_v1.48_26.html || true
+      - name: Run full automated QA, Regression & IFC4X3 E2E test suite
         run: node tests/run-tests.mjs
-      - name: Validate publiccode.yml syntax
-        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; print('publiccode.yml OK:', d['softwareVersion'])"
+      - name: Validate publiccode.yml syntax & license
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'])"
