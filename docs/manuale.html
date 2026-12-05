@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="it" data-app-version="v1.42_26">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenRilievo BIM — Manuale Tecnico Operativo</title>
+<script type="text/javascript" src="https://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=F3tVFGcJYJdg2Fvi11g_YVgdeF27dPw5tIPzoFcdbCU_fbAPSxAa4YC8NnZHfjGJNGfOnubJSX0TD0TEG1J_qs8mA5uD4nU1rIZjQw2c7hRAkuG6iZKD4dW0dnPtyKendq5HcUccQ8inuykiiuvopQlc4LjYt2V1cktmPaGHqpNGb1sGHhIVhLWN-0_AhkAbPqdXlw-K5I554jawm-jfgNQz0x0v_dCHrf8vE5uPwdUFcBiiiDNAz5WoEzjOXy_Ats33L7byHhRBHIUIGop4rIcWIdbbz72chVh5nYZozWgZV_SrZMaT2kEKqjWq2Vcz" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://me.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMU9XUmtZelZtTjJFMk5EUTRZVFF4TURBd05qWXhaRGs0WkRaaE1XTmpOekEzTURKbU1EQmtNall6TXpFNVlUa1NDeElIRUtuamh1R1BDUmdCJmZpbGVuYW1lPW1hbnVhbGUuaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
+:root {
+  --bg: #0b1017;
+  --panel: #121923;
+  --elev: #1a2433;
+  --border: #263448;
+  --text: #e6edf7;
+  --dim: #93a7bf;
+  --accent: #38bdf8;
+  --accent2: #0ea5e9;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 14px; line-height: 1.55;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: rgba(56,189,248,0.12); color: #bae6fd;
+  padding: 1px 5px; border-radius: 4px;
+}
+
+/* Header */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 20px; background: rgba(11,16,23,0.92); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+.badge {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+  padding: 2px 8px; border-radius: 6px; font-size: 11px; font-family: var(--mono);
+}
+.top-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--elev); color: var(--text);
+  cursor: pointer; text-decoration: none !important;
+}
+.btn.primary { background: var(--accent2); border-color: var(--accent); color: #fff; }
+.btn.ok { background: #15803d; border-color: #22c55e; color: #fff; }
+.btn:hover { filter: brightness(1.1); }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); max-width: 1380px; margin: 0 auto; }
+.sidebar {
+  position: sticky; top: 53px; height: calc(100vh - 53px); overflow-y: auto;
+  padding: 18px 14px; border-right: 1px solid var(--border); background: var(--panel);
+}
+.sidebar h4 {
+  margin: 14px 0 6px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim);
+}
+.sidebar h4:first-child { margin-top: 0; }
+.sidebar a {
+  display: block; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; color: #cbd5e1;
+}
+.sidebar a:hover { background: var(--elev); color: #fff; text-decoration: none; }
+.content { padding: 26px 32px 64px; min-width: 0; }
+
+/* Sections & Cards */
+section { margin-bottom: 38px; scroll-margin-top: 70px; }
+h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.3px; }
+h2 {
+  margin: 0 0 14px; font-size: 19px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border); color: #f8fafc;
+}
+h3 { margin: 18px 0 8px; font-size: 15px; color: var(--accent); }
+.meta-strip {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--dim);
+}
+.meta-pill {
+  background: var(--panel); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px;
+}
+
+/* Spec & Callout Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+}
+.callout {
+  background: rgba(14,165,233,0.08); border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0; padding: 11px 14px; margin: 12px 0; font-size: 13px;
+}
+.callout.warn { background: rgba(245,158,11,0.09); border-left-color: var(--warn); }
+.callout.ok { background: rgba(34,197,94,0.09); border-left-color: var(--ok); }
+
+/* Screenshot Frame */
+.shot-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; margin: 14px 0; break-inside: avoid;
+}
+.shot-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--elev); border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 700;
+}
+.shot-head span.tag { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+.shot-body { position: relative; background: #070b11; text-align: center; }
+.shot-body img { display: block; width: 100%; height: auto; }
+.shot-body.mobile-shot img { max-width: 310px; margin: 12px auto; border-radius: 16px; border: 2px solid var(--border); }
+.shot-fallback {
+  display: none; padding: 28px 18px; color: var(--dim); font-size: 12px; font-family: var(--mono);
+}
+.shot-caption {
+  padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: #cbd5e1;
+}
+.pin {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 19px; height: 19px; border-radius: 50%; background: var(--accent2); color: #fff;
+  font-size: 11px; font-weight: 800; font-family: var(--mono); margin-right: 4px;
+}
+
+/* Live Interactive Sandbox */
+.sandbox-wrap {
+  border: 1.5px solid var(--accent); border-radius: 12px; overflow: hidden;
+  background: #070b11; margin: 14px 0;
+}
+.sandbox-bar {
+  display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
+  background: var(--elev); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700;
+}
+.sandbox-frame { width: 100%; height: 560px; border: 0; display: block; }
+.print-only { display: none; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; margin: 10px 0 16px; }
+table {
+  width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+caption {
+  caption-side: top; text-align: left; font-weight: 700; font-size: 12px;
+  color: var(--accent); margin-bottom: 6px; font-family: var(--mono);
+}
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--elev); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--dim); }
+tr:last-child td { border-bottom: none; }
+
+/* Steps */
+.wf-steps { counter-reset: st; list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.wf-steps li {
+  counter-increment: st; position: relative; padding: 10px 12px 10px 42px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+}
+.wf-steps li::before {
+  content: counter(st); position: absolute; left: 12px; top: 10px;
+  width: 22px; height: 22px; border-radius: 6px; background: var(--accent2); color: #fff;
+  font-family: var(--mono); font-weight: 800; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.formula-box {
+  font-family: var(--mono); font-size: 12.5px; background: #0a0f18;
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 8px 0;
+  color: #e0f2fe; overflow-x: auto;
+}
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .content { padding: 18px 16px 48px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* PRINT / PDF STYLESHEET (Clean Light Engineering Manual for A4) */
+@media print {
+  @page { size: A4; margin: 15mm 13mm; }
+  body { background: #ffffff; color: #0f172a; font-size: 10pt; line-height: 1.42; }
+  .topbar, .sidebar, .no-print, .sandbox-wrap { display: none !important; }
+  .print-only { display: block !important; }
+  .layout { display: block; max-width: none; }
+  .content { padding: 0; }
+  h1 { font-size: 19pt; color: #0f172a; }
+  h2 { font-size: 13.5pt; color: #0369a1; border-bottom: 1.5px solid #cbd5e1; page-break-after: avoid; }
+  h3 { font-size: 11pt; color: #0f172a; page-break-after: avoid; }
+  section { margin-bottom: 18px; }
+  .card, .shot-card, .wf-steps li, table, .callout, .formula-box {
+    background: #ffffff !important; color: #0f172a !important;
+    border-color: #cbd5e1 !important; break-inside: avoid;
+  }
+  .shot-head, th { background: #f1f5f9 !important; color: #0f172a !important; }
+  .shot-body { background: #f8fafc !important; }
+  .shot-caption { color: #334155 !important; }
+  .meta-pill { background: #f8fafc !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+  code { background: #f1f5f9 !important; color: #0369a1 !important; }
+  a { color: #0369a1 !important; }
+  .page-break { page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="badge js-ver">v1.42_26</span>
+    <span>OpenRilievo BIM — Manuale Tecnico</span>
+  </div>
+  <div class="top-links">
+    <a class="btn primary" href="../index.html">▶ Apri App Live</a>
+    <a class="btn ok" href="OpenRilievo_BIM_Manuale.pdf" download>⬇ Scarica PDF</a>
+    <a class="btn" href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">💻 GitHub</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Panoramica</h4>
+    <a href="#intro">1. Architettura &amp; Licenza</a>
+    <a href="#sandbox">2. Prova Live (Sandbox)</a>
+    <a href="#interfaccia">3. Mappa Comandi &amp; Tasti</a>
+    <h4>Viste &amp; Moduli</h4>
+    <a href="#plan2d">4. Plan 2D (CAD &amp; Materiali)</a>
+    <a href="#cucina">5. Cucina Modulare &amp; Oggetti</a>
+    <a href="#view3d">6. 3D WebGL &amp; IFC Spaziale</a>
+    <a href="#abachi">7. Abachi, RAI 1/8 &amp; CME</a>
+    <h4>Workflow di Cantiere</h4>
+    <a href="#wf-laser">8. Rilievo Laser &amp; Fuori Squadro</a>
+    <a href="#wf-pdf">9. PDF Catastale SISTER/DOCFA</a>
+    <a href="#wf-dxf">10. Import/Export DXF &amp; 360°</a>
+    <a href="#wf-voce">11. Comandi Vocali / CAD</a>
+    <h4>Specifiche &amp; Debug</h4>
+    <a href="#openbim">12. Mappatura IFC4X3 &amp; Layer</a>
+    <a href="#troubleshooting">13. Errori Frequenti &amp; Fix</a>
+  </aside>
+
+  <main class="content">
+    <section id="intro">
+      <h1>OpenRilievo BIM — Manuale Tecnico Operativo</h1>
+      <div class="meta-strip">
+        <span class="meta-pill">Versione: <b class="js-ver">v1.42_26</b></span>
+        <span class="meta-pill">Build: <b class="js-date">2026-12-05</b></span>
+        <span class="meta-pill">Autore: <b>P. Marchione</b></span>
+        <span class="meta-pill">Licenza Codice: <b>EUPL-1.2</b></span>
+        <span class="meta-pill">Sicurezza: <b>CSP connect-src 'none'</b></span>
+      </div>
+
+      <p>
+        <strong>OpenRilievo BIM</strong> è un applicativo single-file HTML/JavaScript/WebGL progettato per eseguire rilievi edilizi in campo (smartphone, tablet, desktop) e produrre direttamente modelli interoperabili <strong>OpenBIM (<code>IFC4X3_ADD2</code>, <code>IFC4 Termico</code>, <code>gbXML</code>)</strong> e <strong>CAD (<code>DXF AC1015</code>)</strong> senza installazioni, abbonamenti né server remoti.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero Dipendenze &amp; Offline</h3>
+          Tutta l'applicazione risiede in un unico file <code>index.html</code> (~1,1 MB). Nessuna libreria CDN, nessuna telemetria: la direttiva CSP <code>connect-src 'none'</code> impedisce a livello di browser qualsiasi connessione di rete in uscita.
+        </div>
+        <div class="card">
+          <h3>Sovranità Digitale &amp; PA</h3>
+          Codice rilasciato con <strong>Licenza Pubblica dell'Unione Europea v. 1.2 (EUPL-1.2)</strong>, conforme OSI e Linee Guida AgID (art. 69 CAD). Documentazione in <strong>CC BY-SA 4.0</strong>.
+        </div>
+        <div class="card">
+          <h3>Interoperabilità Nativa</h3>
+          Esporta file apribili senza conversioni in <strong>Bonsai/BlenderBIM</strong>, <strong>LibreCAD</strong>, <strong>QCAD</strong>, <strong>Edilclima / EnergyPlus</strong> e <strong>Blender</strong>, con manifest crittografico <code>SHA-256</code>.
+        </div>
+      </div>
+
+      <div class="print-only callout ok">
+        <strong>Versione Web Interattiva &amp; App Online:</strong><br>
+        App live: <code>https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/</code><br>
+        Manuale interattivo: <code>https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/docs/manuale.html</code><br>
+        Repository GitHub: <code>https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM</code>
+      </div>
+    </section>
+
+    <section id="sandbox" class="no-print">
+      <h2>2. Sandbox Interattiva Live (DEMO Reale)</h2>
+      <p>La finestra sottostante esegue direttamente l'istanza corrente di <code>index.html</code>. Puoi selezionare muri, ruotare il 3D, modificare moduli cucina o aprire gli abachi senza uscire dal manuale.</p>
+      <div class="sandbox-wrap">
+        <div class="sandbox-bar">
+          <span>🧊 Istanza Live — OpenRilievo BIM <span class="js-ver">v1.42_26</span></span>
+          <a class="btn primary" href="../index.html" target="_blank" rel="noopener">↗ Apri a schermo intero</a>
+        </div>
+        <iframe class="sandbox-frame" src="../index.html" title="OpenRilievo BIM Live Sandbox"></iframe>
+      </div>
+    </section>
+
+    <section id="interfaccia">
+      <h2>3. Mappa Comandi e Funzione di Ogni Singolo Tasto</h2>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tab. 1 — Barra Superiore (Topbar Globale)</caption>
+          <thead><tr><th>Comando</th><th>ID DOM</th><th>Comportamento Tecnico</th></tr></thead>
+          <tbody>
+            <tr><td><code>🔓 Muri</code></td><td><code>#btnLockWalls</code></td><td>Blocca/sblocca la geometria muraria. Quando attivo (arancione), impedisce spostamento o cancellazione accidentale di muri mentre si collocano arredi e impianti.</td></tr>
+            <tr><td><code>🧲 Snap</code></td><td><code>#btnWallMagnet</code></td><td>Attiva l'aggancio magnetico di arredi a filo muro e il centraggio/mazzetta (10/15 cm) degli infissi sulle pareti.</td></tr>
+            <tr><td><code>🎯 15m</code></td><td><code>#btnFireRadius</code></td><td>Visualizza in pianta i cerchi di copertura antincendio (15 m estintori, 20 m idranti/naspi).</td></tr>
+            <tr><td><code>📋 Abachi 2D</code></td><td><code>#btnAbaco2D</code></td><td>Attiva il layer <code>ABACHI_2D</code> inserendo le tabelle metriche accanto alla pianta (esportate anche nel DXF).</td></tr>
+            <tr><td><code>🗂 Layer</code></td><td><code>#btnLayersModal</code></td><td>Gestione visibilità e spessore tratto in mm (UNI/CEI) per tutti i 17 layer BIM/CAD.</td></tr>
+            <tr><td><code>m / cm</code></td><td><code>#btnUnit</code></td><td>Commuta l'unità visualizzata sulle quote (metri con 2 decimali o centimetri interi); i dati interni restano sempre in metri SI.</td></tr>
+            <tr><td><code>↻ 90°</code></td><td><code>#btnAngleSnap</code></td><td>Cicla lo snap angolare rotazione oggetti: <code>90° → 45° → 15° → Libero</code>.</td></tr>
+            <tr><td><code>↶ / ↷</code></td><td><code>#btnUndo / #btnRedo</code></td><td>Cronologia snapshot stato a 30 livelli (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>), duplicata nel dock flottante in basso a destra.</td></tr>
+            <tr><td><code>⬇ Esporta</code></td><td><code>#btnExportModal</code></td><td>Apre la matrice export: IFC4X3, IFC4 Termico, gbXML, DXF con blocchi, PNG HD, PDF Tavola, OBJ, ZIP completo con SHA-256, JSON, HTML offline.</td></tr>
+            <tr><td><code>🎤 Voce</code></td><td><code>#btnVoiceBar</code></td><td>Apre la barra comandi testuale 100% offline (e, solo su consenso esplicito, Web Speech API IT).</td></tr>
+            <tr><td><code>🕒 Recenti</code> / <code>💾</code></td><td><code>#btnRecentFiles</code> / <code>#btnProjectModal</code></td><td>Accesso agli ultimi 3 progetti IndexedDB e salvataggio strutturato in cartella <code>OpenRilievo/01_...</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tab. 2 — Barra Rapida 2D, Dock Sinistro e Pillola Contestuale</caption>
+          <thead><tr><th>Zona</th><th>Controlli</th><th>Funzione Operativa</th></tr></thead>
+          <tbody>
+            <tr><td>Barra Rapida 2D</td><td><code>👁️ DEMO</code> • <code>🆕 Nuovo</code> • <code>⚡ Vano Rapido</code> • <code>🗺️ PDF/Sfondo</code> • <code>📐 Fuori Sq.</code> • <code>📐 +DXF</code> • <code>↕ H</code> • <code>📍 Comune/Clima</code></td><td>Accesso diretto all'avvio rilievo, importazione catastale/DXF, triangolazione diagonali, variazione altezza netta e dati climatici D.P.R. 412/93.</td></tr>
+            <tr><td>Dock Sinistro 2D</td><td><code>Selez.</code> • <code>Muro</code> • <code>Infissi</code> • <code>Arredi</code> • <code>Impianti</code> • <code>Sicur.</code> • <code>Strutt.</code> • <code>F10</code> • <code>Snap</code> • <code>Centra</code></td><td>Strumenti di modellazione. Pressione prolungata (long-press) sulle categorie apre il flyout rapido senza modale.</td></tr>
+            <tr><td>Pillola Contestuale (<code>#miniMenu</code>)</td><td><code>+🧱</code> • <code>🔗 Collega</code> • <code>📐90°</code> • <code>⊞ Stile</code> • <code>30↔10</code> • <code>📷</code> • <code>↻</code> • <code>⇄</code> • <code>⚙</code> • <code>🗑</code></td><td>Compare sopra l'elemento selezionato: selezione multi-muro, giunzione L/T a intersezione esatta, raddrizzamento a 90°, cambio stile visivo, conversione 30↔10 cm, Foto Parete, rotazione, specchiatura, Inspector parametrico.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="plan2d" class="page-break">
+      <h2>4. Vista Plan 2D — Modalità CAD Geometrico e Vista Materiali</h2>
+      <p>Il selettore centrale <code>📐 2D Geom. / 🎨 Materiali</code> commuta istantaneamente tra rappresentazione tecnica UNI/CEI su fondo bianco (con spessori differenziati per layer e quote UNI 7895) e vista con texture procedurali (parquet, ceramica/gres, marmo, cotto).</p>
+
+      <div class="shot-card">
+        <div class="shot-head"><span>Fig. 1 — Planimetria 2D CAD Tecnico (Quote UNI 7895 &amp; Codici Pareti)</span><span class="tag">01_plan2d_cad.png</span></div>
+        <div class="shot-body">
+          <img src="assets/shots/01_plan2d_cad.png" alt="Planimetria 2D CAD Tecnico" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <div class="shot-fallback">Screenshot generato automaticamente da GitHub Actions (workflow build-manual.yml). Esegui Actions → Build Manuale Web + PDF per popolare docs/assets/shots/01_plan2d_cad.png.</div>
+        </div>
+        <div class="shot-caption">
+          <span class="pin">1</span> Quote UNI cliccabili: un tocco su una quota totale o parziale (mazzetta SX/DX o luce vano) apre la modifica parametrica immediata.
+          <span class="pin">2</span> Codici parete (<code>1.1</code>, <code>2.1</code>, ...) richiamabili anche nei comandi testuali/vocali.
+          <span class="pin">3</span> Etichette vani con superficie netta calpestabile (dedotti tramezzi e pilastri) e volume netto.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 2 — Vista 2D Materiali</span><span class="tag">02_plan2d_materiali.png</span></div>
+          <div class="shot-body">
+            <img src="assets/shots/02_plan2d_materiali.png" alt="Vista 2D Materiali" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/02_plan2d_materiali.png</div>
+          </div>
+          <div class="shot-caption">Rendering procedurale per singolo <code>IfcSpace</code> (Parquet, Ceramica, Marmo, Cotto) senza asset esterni.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 3 — Interfaccia Smartphone (390×844)</span><span class="tag">09_mobile_2d.png</span></div>
+          <div class="shot-body mobile-shot">
+            <img src="assets/shots/09_mobile_2d.png" alt="Vista Mobile 2D" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/09_mobile_2d.png</div>
+          </div>
+          <div class="shot-caption">Layout mobile-first con dock traslucido, comandi 1-mano laser e Undo/Redo sempre accessibile in basso a destra.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cucina" class="page-break">
+      <h2>5. Cucina Modulare a Oggetto Unico &amp; Catalogo BIM</h2>
+      <p>La cucina lineare (<code>kind: "kitchen"</code>) è gestita come un unico oggetto BIM parametrico suddiviso in moduli interni: i moduli centrali mantengono passo fisso <code>60 cm</code> o <code>45 cm</code>, mentre le testate SX/DX (contrassegnate con <code>*</code>) si adattano automaticamente alla lunghezza netta <code>L</code> della parete.</p>
+
+      <div class="grid-2">
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 4 — Cucina Modulare &amp; Menu Visivo ⊞ Stile</span><span class="tag">03_cucina_modulare.png</span></div>
+          <div class="shot-body">
+            <img src="assets/shots/03_cucina_modulare.png" alt="Cucina Modulare" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/03_cucina_modulare.png</div>
+          </div>
+          <div class="shot-caption">Selezionando un singolo modulo (evidenziato in blu) e premendo <code>⊞ Stile</code> è possibile cambiarne la tipologia (Base 60, Base 45, Lavello, Cottura), scambiarlo con <code>← Sposta SX</code> / <code>→ Sposta DX</code> oppure premere <code>↔ Adatta a parete</code> per calcolare automaticamente la luce netta parete-parete.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 5 — Catalogo Oggetti BIM (IFC4X3)</span><span class="tag">07_catalogo_bim.png</span></div>
+          <div class="shot-body">
+            <img src="assets/shots/07_catalogo_bim.png" alt="Catalogo BIM" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/07_catalogo_bim.png</div>
+          </div>
+          <div class="shot-caption">Sei categorie (Arredi, Impianti, Sicurezza Antincendio, Infissi, Strutture, Altro) con mappatura diretta a classi IFC4X3 e rilevazione automatica collisioni <code>inVoid</code> per gli elementi a parete.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view3d" class="page-break">
+      <h2>6. Motore 3D WebGL &amp; Modalità IFC Spaziale</h2>
+      <p>La vista 3D sincronizza in tempo reale muri, bucature, infissi, arredi e impianti. Le quote 3D sui muri e sugli infissi sono cliccabili direttamente in prospettiva. La modalità <code>🧊 IFC</code> isola involucro opaco, superfici vetrate e volumi netti riscaldati (<code>IfcSpace</code>) con orientamento cardinale prima dell'export energetico.</p>
+
+      <div class="grid-2">
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 6 — Vista 3D Studio Dollhouse</span><span class="tag">04_view3d_dollhouse.png</span></div>
+          <div class="shot-body">
+            <img src="assets/shots/04_view3d_dollhouse.png" alt="Vista 3D Dollhouse" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/04_view3d_dollhouse.png</div>
+          </div>
+          <div class="shot-caption">1 dito = orbita, 2 dita = pan/zoom. Supporta tracciamento <code>+Muro</code> in 3D, <code>Chiudi</code> vano, unione vertici <code>Unisci</code> e foglio <code>📄 2D Terra</code> non editabile per confronto DXF.</div>
+        </div>
+        <div class="shot-card">
+          <div class="shot-head"><span>Fig. 7 — Anteprima 3D IFC Spaziale / Involucro Termico</span><span class="tag">05_view3d_ifc_spatial.png</span></div>
+          <div class="shot-body">
+            <img src="assets/shots/05_view3d_ifc_spatial.png" alt="Vista 3D IFC Spaziale" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <div class="shot-fallback">Generato da CI: docs/assets/shots/05_view3d_ifc_spatial.png</div>
+          </div>
+          <div class="shot-caption">Evidenzia volumi <code>IfcSpace</code> riscaldati, esposizione cardinale rispetto al Nord di progetto, porte (arancione) e superfici trasparenti (ciano).</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="abachi" class="page-break">
+      <h2>7. Abachi Metrici Live, Verifica RAI 1/8 e Computo Intonaci</h2>
+      <p>La scheda <code>📊 Abachi</code> ricalcola a ogni modifica superfici nette/lorde, volume riscaldato, rapporto aeroilluminante (D.M. 5/7/1975) e superfici murarie con criterio <em>Vuoto per pieno</em> (soglia selezionabile).</p>
+
+      <div class="formula-box">
+        Verifica RAI (D.M. 5/7/1975 art. 5):  S_vetrata_eff / S_netta_vano &gt;= 1/8   (configurabile 1/8, 1/10, 1/12)<br>
+        Esclusione automatica: vetrature poste tra due vani interni non concorrono al RAI.<br>
+        S_netta_vano = Area(Polilinea) - Sum(Tramezzi_interni_sporgenti) - Sum(Pilastri_interni)
+      </div>
+
+      <div class="shot-card">
+        <div class="shot-head"><span>Fig. 8 — Scheda Abachi: KPI, Tab. 1 Vani/RAI, Tab. 2 Pareti, Tab. 3 MEP/Antincendio</span><span class="tag">06_abachi_rai.png</span></div>
+        <div class="shot-body">
+          <img src="assets/shots/06_abachi_rai.png" alt="Scheda Abachi e RAI" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <div class="shot-fallback">Generato da CI: docs/assets/shots/06_abachi_rai.png</div>
+        </div>
+        <div class="shot-caption">Esportabile direttamente in <code>CSV</code> (con protezione anti-CSV-injection su formule) e in <code>🖨️ Tavola PDF</code> completa di cartiglio climatico del Comune.</div>
+      </div>
+    </section>
+
+    <section id="wf-laser" class="page-break">
+      <h2>8. Workflow 1 — Rilievo in Cantiere con Laser &amp; Fuori Squadro</h2>
+      <ol class="wf-steps">
+        <li><strong>Inizializzazione:</strong> premi <code>🆕 Nuovo</code>, imposta Comune e Zona Climatica da <code>📍 Comune / Clima</code> (107 capoluoghi offline, D.P.R. 412/93) e verifica l'altezza netta <code>↕ H</code>.</li>
+        <li><strong>Vani ortogonali:</strong> usa <code>⚡ Vano Rapido</code> (inserisci <code>L × P × H</code>) oppure <code>Muro</code> con <code>F10</code> attivo: digita la misura esatta nel campo <code>L (m)</code> del tracciamento live e premi una freccia direzionale (<code>↑ ↓ ← →</code>) per fissare la parete a 1 mano. I muri adiacenti tra due vani vengono fusi automaticamente in un unico tramezzo condiviso da 10 cm.</li>
+        <li><strong>Vani fuori squadro (trilaterazione):</strong> apri <code>📐 Fuori Sq.</code>, inserisci i 4 lati (<code>L1..L4</code>) e una diagonale misurata (<code>d13</code> o <code>d24</code>). L'app risolve esattamente gli angoli tramite teorema di Carnot (<code>cos γ = (a² + b² - d²) / 2ab</code>) e segnala subito eventuali disuguaglianze triangolari impossibili.</li>
+        <li><strong>Infissi e mazzette:</strong> inserisci Porte (<code>P</code>), Finestre (<code>F</code>) e Porte-Finestre (<code>PF</code>) dal catalogo, poi clicca direttamente la quota parziale SX/DX in pianta per posizionare la mazzetta al centimetro.</li>
+        <li><strong>Blocco muri e completamento:</strong> attiva <code>🔓 Muri → 🔒 Muri</code> prima di collocare sanitari, cucina modulare, radiatori, quadri elettrici e presidi antincendio.</li>
+      </ol>
+    </section>
+
+    <section id="wf-pdf">
+      <h2>9. Workflow 2 — Da PDF Catastale SISTER/DOCFA a Modello BIM</h2>
+      <ol class="wf-steps">
+        <li>Apri <code>🗺️ PDF/Sfondo</code> → <code>📂 Carica PDF / JPG</code>. Il parser offline decodifica raster CCITT Group 4, Flate e JPEG direttamente nel browser senza inviare il documento catastale a nessun server.</li>
+        <li>Imposta la scala: premi <code>📐 1:200 A4</code> (standard SISTER) o <code>📐 1:100 A4</code>; in presenza di scansioni ridimensionate usa <code>📏 Calibra 2Pt</code> indicando due spigoli a distanza nota.</li>
+        <li>Delimita l'area utile con <code>✂️ Area Pianta</code> per escludere cartiglio, tabella dati catastali e orientamento foglio.</li>
+        <li>Esegui in sequenza <code>🧱 1. Genera Muri</code> → <code>🚪 2. Genera Aperture</code> → <code>🏷️ Rileva Vani</code>.</li>
+        <li>Attiva <code>🔍 Varchi</code> (disponibile in 2D e 3D) per convertire con un tocco ogni varco rilevato tra <code>Porta</code>, <code>Finestra</code>, <code>Porta-Finestra</code>, <code>Varco libero</code> o <code>Chiudi muro</code>.</li>
+      </ol>
+    </section>
+
+    <section id="wf-dxf">
+      <h2>10. Workflow 3 — Import/Export DXF, Foto Parete e Foto 360°</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Import DXF (<code>📐 +DXF</code>)</h3>
+          Legge esclusivamente lo <strong>Spazio Modello</strong> (escludendo tutti i Layout / Spazio Carta). Supporta selezione selettiva dei layer muri, filtro doppia-linea (ignora crocette ascensori/linee singole), attivazione del foglio <code>📄 2D Terra</code> in 3D e step di revisione varchi. I file <code>.DWG</code> binari vanno convertiti preventivamente in <code>.DXF ASCII</code> (LibreCAD / QCAD / ODA).
+        </div>
+        <div class="card">
+          <h3>Foto Parete &amp; Foto 360°</h3>
+          <strong>Foto Parete:</strong> seleziona una parete → pillola <code>📷</code> → carica foto interna → posiziona i 4 spigoli → <code>✨ Raddrizza Parete</code> (omografia 2D in scala reale) → <code>🔍 Rileva Censiti</code>.<br>
+          <strong>Foto 360°:</strong> scheda <code>📷 +Foto 360</code> → carica 1 equirettangolare per vano, imposta <code>H_cam</code> e livella l'orizzonte → usa <code>Rileva</code> per ricostruire pianta + H oppure <code>🖼️ Parete→Foto</code> per estrarre un prospetto rettilineo.
+        </div>
+      </div>
+    </section>
+
+    <section id="wf-voce">
+      <h2>11. Workflow 4 — Barra Comandi CAD Testuale &amp; Dettatura Vocale</h2>
+      <p>La barra comandi funziona <strong>100% offline in modalità testuale</strong>. Il microfono Web Speech API è disattivato di default per tutela privacy (profilo PA) e viene attivato solo previo consenso esplicito per singola sessione.</p>
+
+      <div class="shot-card">
+        <div class="shot-head"><span>Fig. 9 — Barra Comandi Vocali / CAD con Chip Rapidi</span><span class="tag">08_voce_cad.png</span></div>
+        <div class="shot-body">
+          <img src="assets/shots/08_voce_cad.png" alt="Barra Comandi CAD" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <div class="shot-fallback">Generato da CI: docs/assets/shots/08_voce_cad.png</div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tab. 3 — Sintassi Esempi Comandi Testuali / Vocali Supportati</caption>
+          <thead><tr><th>Comando</th><th>Risultato nel Modello</th></tr></thead>
+          <tbody>
+            <tr><td><code>Disegna stanza 1 3x5,50</code></td><td>Crea vano rettangolare 3,00 × 5,50 m con 4 muri esterni e polilinea <code>IfcSpace</code>.</td></tr>
+            <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce <code>IfcDoor</code> da 0,80 × 2,10 m centrata sulla parete <code>1.1</code>.</td></tr>
+            <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente</code></td><td>Inserisce <code>IfcWindow</code> 1,00 × 1,50 m a 1 anta su parete <code>1.2</code>.</td></tr>
+            <tr><td><code>Aggiungi 2 interruttori su parete 1.3</code></td><td>Colloca 2 <code>IfcSwitchingDevice</code> a quota Z=1,10 m distribuiti su parete <code>1.3</code>.</td></tr>
+            <tr><td><code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Posiziona 2 <code>IfcLightFixture</code> a soffitto (Z=H stanza) con interasse 0,50 m.</td></tr>
+            <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.2</code></td><td>Inserisce <code>IfcSpaceHeater</code> L=1,00 m (10×10 cm) su parete <code>1.2</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="openbim" class="page-break">
+      <h2>12. Specifiche Interoperabilità IFC4X3_ADD2 e Layer CAD</h2>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tab. 4 — Mappatura Elementi OpenRilievo → IFC4X3_ADD2 &amp; Layer DXF</caption>
+          <thead><tr><th>Elemento BIM</th><th>Classe IFC4X3</th><th>Layer CAD / DXF</th><th>Spessore Default</th></tr></thead>
+          <tbody>
+            <tr><td>Muro Esterno / Tramezzo</td><td><code>IfcWall</code> (<code>Pset_WallCommon.IsExternal</code>)</td><td><code>MURI_ESTERNI</code> / <code>MURI_INTERNI_TRAMEZZI</code></td><td>0,35 mm / 0,25 mm</td></tr>
+            <tr><td>Parapetto Balcone</td><td><code>IfcRailing</code> (muratura / ringhiera / vetro)</td><td><code>MURI_ESTERNI</code></td><td>0,35 mm</td></tr>
+            <tr><td>Pilastri / Colonne / Scale</td><td><code>IfcColumn</code> / <code>IfcStair</code></td><td><code>COLONNE_PILASTRI</code></td><td>0,35 mm</td></tr>
+            <tr><td>Porte / Finestre / Aperture</td><td><code>IfcDoor</code> / <code>IfcWindow</code> / <code>IfcOpeningElement</code></td><td><code>INFISSI_PORTE</code> / <code>INFISSI_FINESTRE</code> / <code>INFISSI_APERTURE</code></td><td>0,30 / 0,20 / 0,18 mm</td></tr>
+            <tr><td>Vani &amp; Locali</td><td><code>IfcSpace</code> (polilinea netta + RAI + finitura)</td><td><code>VANI_LOCALI</code></td><td>0,18 mm</td></tr>
+            <tr><td>Impianti Luce / FM / Gas / Idraulici</td><td><code>IfcLightFixture</code>, <code>IfcOutlet</code>, <code>IfcElectricDistributionBoard</code>, <code>IfcSpaceHeater</code>, <code>IfcBoiler</code>, <code>IfcUnitaryEquipment</code></td><td><code>IMPIANTI_LUCE</code> / <code>FM</code> / <code>GAS</code> / <code>IDRAULICI</code></td><td>0,18 – 0,20 mm</td></tr>
+            <tr><td>Antincendio</td><td><code>IfcFireSuppressionTerminal</code>, <code>IfcAlarm</code>, <code>IfcSensor</code></td><td><code>SICUREZZA_ANTINCENDIO</code></td><td>0,25 mm</td></tr>
+            <tr><td>Arredi &amp; Sanitari</td><td><code>IfcFurnishingElement</code> / <code>IfcSanitaryTerminal</code></td><td><code>ARREDI</code></td><td>0,13 mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>13. Risoluzione Problemi Frequenti (Cantiere &amp; GitHub)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <caption>Tab. 5 — Diagnostica Rapida Errori Operativi</caption>
+          <thead><tr><th>Sintomo</th><th>Causa Tecnica</th><th>Soluzione Immediata</th></tr></thead>
+          <tbody>
+            <tr><td>Su GitHub Pages compare una vecchia versione dopo l'upload</td><td>GitHub è case-sensitive: il file caricato si chiama <code>Index.html</code> (I maiuscola) invece di <code>index.html</code>, oppure cache browser attiva.</td><td>Elimina <code>Index.html</code> dal repository, sovrascrivi sempre <code>index.html</code> (tutto minuscolo) e verifica in scheda incognito.</td></tr>
+            <tr><td>Su iPhone (iOS) l'app HTML scaricata non esegue i pulsanti</td><td>iOS QuickLook (anteprima File/WhatsApp) blocca l'esecuzione JavaScript dei file <code>.html</code> locali.</td><td>Apri l'URL HTTPS GitHub Pages in <strong>Safari</strong> o <strong>Chrome</strong> (funziona anche offline dopo il caricamento).</td></tr>
+            <tr><td>Avviso rosso <code>⚠️ VUOTO</code> su presa o termosifone</td><td>L'elemento MEP si sovrappone in pianta e in quota Z a un vano porta/finestra sulla stessa parete.</td><td>Trascina l'elemento lungo la parete fuori dal varco oppure abbassa la quota <code>Z</code> sotto la soglia finestra.</td></tr>
+            <tr><td>Triangolazione fuori squadro bloccata</td><td>La diagonale inserita viola la disuguaglianza triangolare (<code>d &ge; L1 + L2</code> o <code>d &le; |L1 - L2|</code>).</td><td>Ricontrolla la misura laser dei due lati adiacenti e della diagonale corrispondente.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>
