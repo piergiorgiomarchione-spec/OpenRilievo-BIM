@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-scripts/validate-ifc.py — OpenRilievo BIM v1.45_26 (EUPL-1.2)
+scripts/validate-ifc.py — OpenRilievo BIM v1.46_26 (EUPL-1.2)
 Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
 - Verifica header/schema IFC4X3_ADD2
 - Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)
 - Verifica validita' GlobalId (22 caratteri base64 IFC)
-- Verifica esatto numero di attributi per ogni entita' IFC4X3_ADD2
+- Verifica esatto numero di attributi EXPRESS per ogni entita' IFC4X3_ADD2
+- Verifica unicita' IfcRelAssociatesMaterial per elemento (nessun doppio assegnamento)
 - Verifica gerarchia spaziale completa IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace
 """
 import re, sys, json
@@ -18,12 +19,15 @@ IFC4X3_ATTR_COUNTS = {
     "IFCPROJECT": 9, "IFCLOCALPLACEMENT": 2, "IFCSITE": 14, "IFCBUILDING": 12,
     "IFCBUILDINGSTOREY": 10, "IFCRELAGGREGATES": 6, "IFCRELCONTAINEDINSPATIALSTRUCTURE": 6,
     "IFCRELVOIDSELEMENT": 6, "IFCRELFILLSELEMENT": 6, "IFCRELDEFINESBYPROPERTIES": 6,
-    "IFCRELASSOCIATESMATERIAL": 6, "IFCRECTANGLEPROFILEDEF": 5, "IFCCIRCLEPROFILEDEF": 4,
+    "IFCRELASSOCIATESMATERIAL": 6, "IFCRELASSOCIATESCLASSIFICATION": 6, "IFCRELSPACEBOUNDARY": 9,
+    "IFCCLASSIFICATION": 7, "IFCCLASSIFICATIONREFERENCE": 6,
+    "IFCMATERIAL": 3, "IFCMATERIALLAYER": 7, "IFCMATERIALLAYERSET": 3, "IFCMATERIALLAYERSETUSAGE": 5,
+    "IFCRECTANGLEPROFILEDEF": 5, "IFCCIRCLEPROFILEDEF": 4,
     "IFCARBITRARYCLOSEDPROFILEDEF": 3, "IFCPOLYLINE": 1, "IFCEXTRUDEDAREASOLID": 4,
-    "IFCSHAPEREPRESENTATION": 4, "IFCPRODUCTDEFINITIONSHAPE": 3, "IFCMATERIAL": 3,
+    "IFCSHAPEREPRESENTATION": 4, "IFCPRODUCTDEFINITIONSHAPE": 3,
     "IFCELEMENTQUANTITY": 6, "IFCQUANTITYLENGTH": 5, "IFCQUANTITYAREA": 5, "IFCQUANTITYVOLUME": 5,
     "IFCPROPERTYSINGLEVALUE": 4, "IFCPROPERTYSET": 5,
-    "IFCWALL": 9, "IFCRAILING": 9, "IFCOPENINGELEMENT": 9, "IFCDOOR": 13, "IFCWINDOW": 13,
+    "IFCWALL": 9, "IFCSLAB": 9, "IFCRAILING": 9, "IFCOPENINGELEMENT": 9, "IFCDOOR": 13, "IFCWINDOW": 13,
     "IFCCOLUMN": 9, "IFCSTAIR": 9, "IFCSPACE": 11,
     "IFCFURNITURE": 9, "IFCSANITARYTERMINAL": 9, "IFCDISTRIBUTIONELEMENT": 8,
     "IFCSWITCHINGDEVICE": 9, "IFCELECTRICDISTRIBUTIONBOARD": 9, "IFCSPACEHEATER": 9,
@@ -68,6 +72,7 @@ def validate_ifc_text(text):
     used_refs = set()
     counts = {}
     guid_checked = 0
+    mat_assigned = set()
     for line in m_data.group(1).splitlines():
         line = line.strip()
         if not line: continue
@@ -82,7 +87,12 @@ def validate_ifc_text(text):
         args = split_step_args(arg_s)
         if etype in IFC4X3_ATTR_COUNTS and len(args) != IFC4X3_ATTR_COUNTS[etype]:
             errors.append(f"#{eid} {etype}: expected {IFC4X3_ATTR_COUNTS[etype]} attrs, got {len(args)}")
-        if args and args[0].startswith("'") and args[0].endswith("'") and etype not in ("IFCORGANIZATION","IFCPERSON","IFCMATERIAL","IFCPROPERTYSINGLEVALUE","IFCQUANTITYLENGTH","IFCQUANTITYAREA","IFCQUANTITYVOLUME","IFCGEOMETRICREPRESENTATIONCONTEXT","IFCGEOMETRICREPRESENTATIONSUBCONTEXT","IFCSHAPEREPRESENTATION"):
+        if etype == "IFCRELASSOCIATESMATERIAL" and len(args) == 6:
+            for r in re.findall(r"#(\d+)", args[4]):
+                if r in mat_assigned:
+                    errors.append(f"Element #{r} assigned to multiple IfcRelAssociatesMaterial")
+                mat_assigned.add(r)
+        if args and args[0].startswith("'") and args[0].endswith("'") and etype not in ("IFCORGANIZATION","IFCPERSON","IFCMATERIAL","IFCCLASSIFICATION","IFCCLASSIFICATIONREFERENCE","IFCPROPERTYSINGLEVALUE","IFCQUANTITYLENGTH","IFCQUANTITYAREA","IFCQUANTITYVOLUME","IFCGEOMETRICREPRESENTATIONCONTEXT","IFCGEOMETRICREPRESENTATIONSUBCONTEXT","IFCSHAPEREPRESENTATION"):
             raw_g = args[0][1:-1]
             if len(raw_g) == 22:
                 guid_checked += 1
@@ -107,10 +117,14 @@ def validate_ifc_text(text):
             "guids_checked": guid_checked,
             "storeys": counts.get("IFCBUILDINGSTOREY", 0),
             "walls": counts.get("IFCWALL", 0),
+            "slabs": counts.get("IFCSLAB", 0),
             "railings": counts.get("IFCRAILING", 0),
             "doors": counts.get("IFCDOOR", 0),
             "windows": counts.get("IFCWINDOW", 0),
             "spaces": counts.get("IFCSPACE", 0),
+            "space_boundaries": counts.get("IFCRELSPACEBOUNDARY", 0),
+            "material_layer_sets": counts.get("IFCMATERIALLAYERSET", 0),
+            "classifications": counts.get("IFCCLASSIFICATIONREFERENCE", 0),
             "furniture": counts.get("IFCFURNITURE", 0),
             "sanitary": counts.get("IFCSANITARYTERMINAL", 0),
         }
