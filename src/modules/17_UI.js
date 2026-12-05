@@ -874,7 +874,7 @@ const UI = (() => {
           ProjectStore.setSelected(null);
           ProjectStore.emit("imp");
           Plan2D.fitView(); closeModals();
-          Utils.toast("✅ JSON verificato, sanitizzato e importato!");
+          const rep = clean.lastImportReport; Utils.toast(rep && (rep.warningsCount || rep.guidMigrationsCount) ? `✅ JSON importato (${rep.warningsCount} avvisi schema, ${rep.guidMigrationsCount} GUID migrati)` : "✅ JSON verificato, sanitizzato e importato!", 3400);
         } catch (err) { Utils.toast("⚠️ Importazione rifiutata: " + err.message, 3400); }
       };
       r.readAsText(f);
@@ -1430,12 +1430,123 @@ const UI = (() => {
     positionMiniMenu(); updateDynamicBadges();
   });
 
+  let appMode = "expert";
+  function refreshModeLauncherStatus() {
+    const lbl = document.getElementById("mlStatusText");
+    const btnRes = document.getElementById("btnLauncherResume");
+    const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
+    const st = ProjectStore.state;
+    if (lbl) {
+      if (st && !st.isDemo && st.name) {
+        const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+        lbl.textContent = `Ultimo rilievo: ${st.name}${dt ? " (" + dt + ")" : ""}`;
+      } else if (list.length) {
+        const top = list[0];
+        const dt = top.updatedAt ? new Date(top.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+        lbl.textContent = `Archivio: ${list.length} rilievi • Ultimo: ${top.data.name || "Senza nome"} (${dt})`;
+      } else {
+        lbl.textContent = "Nessun rilievo locale salvato • DEMO pronta";
+      }
+    }
+    if (btnRes) {
+      if (list.length) {
+        btnRes.style.display = "inline-flex";
+        btnRes.textContent = `▶ Riprendi: ${(list[0].data.name || "Rilievo").slice(0, 18)}`;
+      } else {
+        btnRes.style.display = "none";
+      }
+    }
+  }
+  function setAppMode(mode, opts = {}) {
+    appMode = mode === "basic" ? "basic" : "expert";
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("mode-basic", appMode === "basic");
+      document.body.classList.toggle("mode-expert", appMode === "expert");
+    }
+    const swBtn = document.getElementById("btnModeSwitch");
+    if (swBtn) {
+      swBtn.textContent = appMode === "basic" ? "⚡ Basic" : "⚙️ Expert";
+      swBtn.title = appMode === "basic" ? "Modalità Basic attiva — Tocca per passare a Expert o scegliere modalità" : "Modalità Expert attiva — Tocca per passare a Basic";
+    }
+    if (opts.persist) {
+      try {
+        const chk = document.getElementById("chkRememberMode");
+        if (chk && chk.checked) localStorage.setItem("openrilievo_app_mode_v1_48", appMode);
+        else localStorage.removeItem("openrilievo_app_mode_v1_48");
+      } catch (_) {}
+    }
+    const ml = document.getElementById("modeLauncher");
+    if (ml && opts.closeLauncher !== false) ml.classList.remove("open");
+    if (typeof Plan2D !== "undefined" && Plan2D.resize) {
+      setTimeout(() => { Plan2D.resize(); Plan2D.fitView(); }, 30);
+    }
+    if (opts.notify) {
+      Utils.toast(appMode === "basic" ? "⚡ Modalità Basic attiva (comandi guidati)" : "⚙️ Modalità Expert attiva (tutti gli strumenti CAD/BIM)");
+    }
+    return appMode;
+  }
+  function openModeLauncher() {
+    refreshModeLauncherStatus();
+    const ml = document.getElementById("modeLauncher");
+    if (ml) ml.classList.add("open");
+  }
+  function initDualModeControls() {
+    const bBasic = document.getElementById("btnLaunchBasic");
+    const bExpert = document.getElementById("btnLaunchExpert");
+    const bSwitch = document.getElementById("btnModeSwitch");
+    const bResume = document.getElementById("btnLauncherResume");
+    const bNew = document.getElementById("btnLauncherNew");
+    const bImport = document.getElementById("btnLauncherImport");
+    const bDemo = document.getElementById("btnLauncherDemo");
+    if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
+    if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
+    if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));
+    if (bResume) bResume.addEventListener("click", () => {
+      const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
+      if (list.length) ProjectStore.loadProjectById(list[0].id);
+      setAppMode(appMode, { persist: true, notify: false });
+    });
+    if (bNew) bNew.addEventListener("click", () => {
+      setAppMode(appMode, { persist: true, notify: false });
+      ProjectStore.clearAllForNewSurvey();
+    });
+    if (bImport) bImport.addEventListener("click", () => {
+      setAppMode(appMode, { persist: true, notify: false });
+      const inp = document.getElementById("inputImportJSON");
+      if (inp) inp.click();
+    });
+    if (bDemo) bDemo.addEventListener("click", () => {
+      ProjectStore.resetDemo();
+      setAppMode("basic", { persist: false, notify: true });
+    });
+    const bbSel = document.getElementById("bbSelect");
+    const bbRoom = document.getElementById("bbRoom");
+    const bbOp = document.getElementById("bbOpenings");
+    const bbFu = document.getElementById("bbFurniture");
+    const bbSave = document.getElementById("bbSave");
+    if (bbSel) bbSel.addEventListener("click", () => {
+      document.getElementById("btnToolSelect")?.click();
+      document.querySelectorAll("#basicBottomBar .bb-btn").forEach(b => b.classList.remove("active"));
+      bbSel.classList.add("active");
+    });
+    if (bbRoom) bbRoom.addEventListener("click", () => { document.getElementById("btnQuickRoom")?.click(); });
+    if (bbOp) bbOp.addEventListener("click", () => openCatalog("infissi"));
+    if (bbFu) bbFu.addEventListener("click", () => openCatalog("arredi"));
+    if (bbSave) bbSave.addEventListener("click", () => ProjectStore.saveNow(true));
+  }
+
   async function boot() {
-    initEvents(); CV360.generateSynthetic360(); WebGL3D.initGL();
+    initEvents(); initDualModeControls(); CV360.generateSynthetic360(); WebGL3D.initGL();
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
-    if (!sessionStorage.getItem("orbim_site_prompted")) {
-      sessionStorage.setItem("orbim_site_prompted", "1");
-      setTimeout(() => { if (UI.openSiteClimateModal) UI.openSiteClimateModal(); }, 450);
+    let savedMode = null;
+    try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
+    if (savedMode === "basic" || savedMode === "expert") {
+      const chk = document.getElementById("chkRememberMode");
+      if (chk) chk.checked = true;
+      setAppMode(savedMode, { closeLauncher: true, notify: false });
+    } else {
+      setAppMode("expert", { closeLauncher: false, notify: false });
+      openModeLauncher();
     }
     function tick() { if (CV360.isVideo) { Viewer360.render(); if (activeTab==="view3d") { WebGL3D.update360Texture(); WebGL3D.render(); } } requestAnimationFrame(tick); }
     requestAnimationFrame(tick);
@@ -1782,7 +1893,7 @@ const UI = (() => {
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, closeWallPopover, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

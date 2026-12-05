@@ -3,72 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenRilievo BIM v1.46_26 — Manuale Operativo Interattivo</title>
+<title>OpenRilievo BIM v1.48_26 — Manuale Operativo</title>
 <style>
-  :root { --bg:#0b1017; --card:#131a24; --border:#283548; --text:#e6edf7; --dim:#94a3b8; --accent:#38bdf8; }
+  :root { --bg:#0b1017; --card:#131a24; --border:#283548; --text:#e6edf7; --dim:#a5b8d0; --accent:#38bdf8; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
-  header { padding:24px 20px; background:var(--card); border-bottom:1px solid var(--border); }
-  .wrap { max-width:980px; margin:0 auto; padding:20px; }
-  h1 { margin:0 0 6px; font-size:24px; color:#fff; }
-  h2 { color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:28px; }
-  .badge { display:inline-block; background:linear-gradient(135deg,#0ea5e9,#8b5cf6); color:#fff; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; margin-right:8px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0; }
-  .media-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
-  figure { margin:0; background:#090d13; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-  figure img, figure video { width:100%; display:block; background:#05080f; }
-  figcaption { padding:8px 10px; font-size:12px; color:var(--dim); border-top:1px solid var(--border); }
-  code { background:#1c2635; padding:1px 5px; border-radius:4px; color:#7dd3fc; font-size:12px; }
-  footer { text-align:center; color:var(--dim); font-size:12px; padding:24px; border-top:1px solid var(--border); margin-top:32px; }
+  header { padding:20px; background:var(--card); border-bottom:1px solid var(--border); }
+  .wrap { max-width:940px; margin:0 auto; padding:20px; }
+  h1 { margin:0 0 6px; font-size:22px; color:var(--accent); }
+  h2 { margin:22px 0 8px; font-size:16px; color:#f8fafc; border-bottom:1px solid var(--border); padding-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  code { background:#0a0e14; padding:2px 6px; border-radius:4px; color:#7dd3fc; font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { border:1px solid var(--border); padding:6px 8px; text-align:left; }
+  th { background:#1c2635; }
+  .note { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); border-radius:8px; padding:10px 12px; font-size:13px; color:#fde68a; }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <span class="badge">v1.46_26</span>
-    <h1 style="display:inline;">OpenRilievo BIM — Manuale Interattivo</h1>
-    <p style="margin:6px 0 0;color:var(--dim);font-size:13.5px;">Rilievo speditivo offline, modellazione OpenBIM (IFC4X3_ADD2 / gbXML / DXF AC1015) — Codice <b>EUPL-1.2</b>, Documentazione <b>CC BY-SA 4.0</b> © P. Marchione.</p>
+    <h1>OpenRilievo BIM v1.48_26 — Manuale Operativo (Beta / Consolidamento)</h1>
+    <div style="color:var(--dim);font-size:13px;">Autore: P. Marchione · Codice: EUPL-1.2 · Documentazione: CC BY-SA 4.0 · 100% Offline (zero audio)</div>
   </div>
 </header>
 <main class="wrap">
-  <h2>1. Novità Operative v1.46_26</h2>
+  <div class="note">
+    <b>Nota sulla versione:</b> <code>v1.48_26</code> è una versione di consolidamento tecnico. Le catture schermate e i video dimostrativi muti vanno rigenerati in ambiente locale/CI con <code>node scripts/capture-manual.mjs</code> (nessun riferimento rotto a media mancanti è incluso in questo documento).
+  </div>
   <div class="card">
+    <h2>1. Avvio, salvataggio verificato e isolamento DEMO</h2>
     <ul>
-      <li><b>Sicurezza &amp; CSP Blindata:</b> rimozione completa di ogni script esterno, <code>connect-src 'none'</code> e verifica binaria rigorosa sui media caricati.</li>
-      <li><b>Muri &amp; Parapetti:</b> rilevatore automatico micro-gap (&lt; 25 cm) e nodi aperti con chiusura assistita, comando 1-tap <b>Chiudi Balcone</b> e stima trasmittanza <b>U [W/m²K]</b> in Inspector, Tab. 2 Abachi e CSV.</li>
-      <li><b>Infissi &amp; Varchi:</b> validatore live della regola <code>P / PF / F</code> durante drag/re-hosting, blocco interferenze su nodi a T, calcolo <b>U<sub>w</sub></b> e segnalazione ponte termico cassonetto.</li>
-      <li><b>Vani &amp; Polilinee:</b> comando <b>Verifica Copertura Vani</b> (creazione <code>IfcSpace</code> con 1 tap sulle regioni chiuse scoperte) e calcolo altezza media ponderata <b>H<sub>m</sub></b> per sottotetti/mansarde (D.M. 5/7/1975).</li>
-      <li><b>Cucina Modulare:</b> nuovi moduli <b>Colonna Frigo</b> (60×60×210 cm), <b>Colonna Forno</b> (60×60×210 cm) e <b>Lavastoviglie</b> 45/60 con snap 1-tap adiacente al lavello.</li>
-      <li><b>Import Catastale SISTER/DOCFA:</b> filtro anti-rumore scritte e annotazioni in vettorializzazione offline.</li>
+      <li>All'avvio l'app ripristina l'ultimo progetto utente valido oppure apre la <b>DEMO</b> in uno spazio isolato (<code>proj_demo</code>).</li>
+      <li>Il pulsante <code>💾</code> mostra in tempo reale lo stato: <code>✓💾</code> (verificato su IndexedDB), <code>●💾</code> (modifiche pendenti), <code>⏳💾</code> (salvataggio in corso), <code>⚠️💾</code> (modalità degradata o errore di scrittura con invito all'export JSON).</li>
+      <li>I progetti salvati ed i relativi allegati 360° sono isolati per <code>projectId</code>, piano e vano.</li>
     </ul>
   </div>
-
-  <h2>2. Micro-Video Gesti Rapidi (Auto-Generati Playwright CI)</h2>
-  <div class="media-grid">
-    <figure>
-      <video src="assets/videos/gesto_switch_2d_3d.webm" autoplay loop muted playsinline controls></video>
-      <figcaption><b>Gesto 1:</b> Switch 2D Materiali / CAD UNI-CEI, orbita 3D Dollhouse e vista IFC Spaziale.</figcaption>
-    </figure>
-    <figure>
-      <video src="assets/videos/gesto_diagnostica_muri_vani.webm" autoplay loop muted playsinline controls></video>
-      <figcaption><b>Gesto 2:</b> Verifica Micro-Gap (&lt;25 cm), nodi aperti e Verifica Copertura Vani 1-tap.</figcaption>
-    </figure>
-    <figure>
-      <video src="assets/videos/gesto_cucina_colonne.webm" autoplay loop muted playsinline controls></video>
-      <figcaption><b>Gesto 3:</b> Cucina modulare con Colonna Frigo e Colonna Forno (210 cm) in 2D e 3D.</figcaption>
-    </figure>
+  <div class="card">
+    <h2>2. Aggiornamento da v1.46 e Rollback senza perdita dati</h2>
+    <ol>
+      <li>Prima di sostituire l'app, esportare un backup <code>.json</code> di ogni rilievo attivo dal pannello <code>💾 Progetti Locali</code> o <code>⬇ Esporta → Backup (.JSON)</code>.</li>
+      <li>Aprire <code>OpenRilievo_BIM_v1.48_26.html</code> (o aggiornare i file PWA sullo stesso origin).</li>
+      <li>I progetti salvati in IndexedDB vengono letti, validati su tutti i piani e migrati in modo non distruttivo (mappa di riconciliazione GUID conservata in <code>guidMigrationMap</code>).</li>
+      <li><b>Rollback:</b> per tornare a <code>v1.46_26</code>, ricaricare il file HTML della v1.46 ed eventualmente reimportare il backup <code>.json</code> salvato al passo 1.</li>
+    </ol>
   </div>
-
-  <h2>3. Viste Principali dell'Applicazione</h2>
-  <div class="media-grid">
-    <figure><img src="assets/shots/01_plan2d_materiali.png" alt="Planimetria 2D Materiali"><figcaption>Planimetria 2D vista Materiali (DEMO 8 vani).</figcaption></figure>
-    <figure><img src="assets/shots/02_plan2d_cad_uni.png" alt="Planimetria 2D CAD UNI-CEI"><figcaption>Planimetria 2D tecnica CAD UNI/CEI.</figcaption></figure>
-    <figure><img src="assets/shots/03_view3d_dollhouse.png" alt="Vista 3D Dollhouse"><figcaption>Modello 3D WebGL Dollhouse sincronizzato.</figcaption></figure>
-    <figure><img src="assets/shots/04_view3d_ifc_spaziale.png" alt="Anteprima IFC Spaziale"><figcaption>Anteprima volumi termici IfcSpace.</figcaption></figure>
-    <figure><img src="assets/shots/05_abachi_rai_cme.png" alt="Abachi RAI e CME"><figcaption>Abachi live RAI 1/8, CME e trasmittanze U.</figcaption></figure>
-    <figure><img src="assets/shots/06_barra_vocale_cad.png" alt="Barra Comandi CAD e Voce"><figcaption>Barra comandi testuali offline e dettatura vocale.</figcaption></figure>
+  <div class="card">
+    <h2>3. Tab. 1 — Ambito dei formati esportati</h2>
+    <table>
+      <thead><tr><th>Formato</th><th>Ambito coperto</th><th>Note tecniche</th></tr></thead>
+      <tbody>
+        <tr><td><code>.json</code></td><td>Edificio completo (tutti i piani)</td><td>Stato canonico serializzato con rientri (SHA-256 coerente con Fascicolo PA)</td></tr>
+        <tr><td><code>_IFC4X3.ifc</code></td><td>Edificio completo (tutti i piani)</td><td>Solai interpiano condivisi, <code>IfcRelSpaceBoundary</code>, deterministico per revisione</td></tr>
+        <tr><td><code>_IFC4_Termico.ifc</code></td><td>Piano attivo</td><td>Involucro termico essenziale e <code>IfcSpace</code></td></tr>
+        <tr><td><code>_gbXML.xml</code></td><td>Piano attivo</td><td>Superfici disperdenti e aperture per software termici</td></tr>
+        <tr><td><code>_COMPLETO.dxf</code></td><td>Piano attivo</td><td>DXF AC1015 con blocchi nominati e layer UNI/CEI</td></tr>
+        <tr><td><code>.csv</code></td><td>Piano attivo</td><td>Abachi vani, RAI, pareti, CME e impianti</td></tr>
+        <tr><td><code>.zip</code></td><td>Pacchetto completo + <code>MANIFEST_SHA256.json</code></td><td>Include copia HTML pulita priva di dati locali</td></tr>
+      </tbody>
+    </table>
   </div>
 </main>
-<footer>OpenRilievo BIM v1.46_26 • Documentazione rilasciata sotto licenza CC BY-SA 4.0 • Codice EUPL-1.2</footer>
 </body>
 </html>

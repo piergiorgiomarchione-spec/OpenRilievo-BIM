@@ -4,7 +4,7 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/
-softwareVersion: '1.46_26'
+softwareVersion: '1.48_26'
 releaseDate: '2026-12-05'
 platforms:
   - web
@@ -12,11 +12,7 @@ categories:
   - cad
   - building-management
   - facility-management
-  - geographic-information-systems
-usedBy:
-  - Studi tecnici e liberi professionisti
-  - Pubbliche Amministrazioni (fase pilota)
-developmentStatus: stable
+developmentStatus: beta
 softwareType: standalone/web
 intendedAudience:
   countries:
@@ -29,41 +25,36 @@ intendedAudience:
 description:
   it:
     localisedName: OpenRilievo BIM
-    shortDescription: Web App OpenBIM offline in file singolo per rilievo speditivo, IFC4X3_ADD2, gbXML, DXF e verifiche RAI/CME.
+    shortDescription: Web App OpenBIM offline in file singolo (versione beta/pilota) per rilievo speditivo, IFC4X3_ADD2, gbXML e DXF.
     longDescription: >
-      OpenRilievo BIM e' un'applicazione web open source 100% offline eseguibile da
-      smartphone, tablet e PC senza installazione e senza invio di dati verso server
-      esterni (Content-Security-Policy connect-src 'none'). Consente agli uffici tecnici
-      pubblici e ai professionisti di eseguire rilievi speditivi multi-piano
-      (IfcBuildingStorey), vettorializzare planimetrie catastali SISTER/DOCFA offline,
-      verificare automaticamente i rapporti aeroilluminanti RAI 1/8 e mansarde
-      (D.M. 5/7/1975), stimare trasmittanze opache/trasparenti e generare Fascicoli
-      SUE/Patrimonio PA con impronta SHA-256 ed export nativi IFC4X3_ADD2, IFC4 Termico,
-      gbXML e DXF AC1015.
+      OpenRilievo BIM e' una Web App open source 100% offline (file singolo HTML + PWA)
+      con Content-Security-Policy connect-src 'none'. Supporta rilievo multi-piano
+      (IfcBuildingStorey), disegno 2D/3D sincronizzato, esportazione IFC4X3_ADD2 con
+      solai condivisi, IFC4 Termico, gbXML, DXF AC1015 e fascicolo tecnico con impronte
+      SHA-256 coerenti. Stato attuale: versione beta/sperimentale in preparazione alla
+      sperimentazione pilota su campo; verifiche normative, metriche e di accessibilita'
+      su dispositivo reale restano in corso.
     documentation: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/docs/manuale.html
     features:
-      - PWA installabile offline + unico file HTML blindato (CSP connect-src none)
-      - IFC4X3_ADD2 completo con IfcSlab, IfcRelSpaceBoundary, IfcMaterialLayerSet e classificazione UNI 8290-1
-      - Gestione Multi-Piano IfcBuildingStorey in 2D, 3D WebGL e IFC4X3
-      - Export OpenBIM nativo IFC4X3_ADD2, IFC4 Termico, gbXML e DXF AC1015
-      - Vettorializzazione offline planimetrie catastali SISTER/DOCFA
-      - Verifiche automatiche RAI 1/8, altezze medie mansarde e trasmittanze U/Uw
-      - Fascicolo tecnico SUE / Patrimonio PA con attestazione integrita' SHA-256
-      - Conformita' accessibilita' WCAG 2.1 AA e licenza EUPL-1.2 (Art. 69 CAD)
+      - File singolo HTML offline + PWA con cache isolata per installazione
+      - Persistenza verificata su IndexedDB con gestione errori e isolamento DEMO
+      - IFC4X3_ADD2 con solai interpiano condivisi, IfcRelSpaceBoundary e GUID persistenti
+      - Export IFC4 Termico, gbXML, DXF AC1015 con blocchi e Fascicolo SHA-256 coerente
+      - Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0
   en:
     localisedName: OpenRilievo BIM
-    shortDescription: Offline single-file OpenBIM web app for rapid building surveys, IFC4X3_ADD2, gbXML and DXF export.
+    shortDescription: Offline single-file OpenBIM web app (beta/pilot) for rapid building surveys, IFC4X3_ADD2, gbXML and DXF export.
     longDescription: >
-      OpenRilievo BIM is a zero-backend, 100% offline single-file HTML OpenBIM web
-      application hardened with strict CSP (connect-src 'none'). It supports multi-storey
-      IfcBuildingStorey modeling, synchronized 2D CAD and 3D WebGL dollhouse views,
-      cadastral PDF vectorization, daylight/thermal checks and native IFC4X3_ADD2,
-      gbXML and DXF export under the EUPL-1.2 strong copyleft license.
+      OpenRilievo BIM is a zero-backend, offline single-file HTML OpenBIM web application
+      with CSP connect-src 'none'. It supports multi-storey IfcBuildingStorey modeling,
+      synchronized 2D/3D views, IFC4X3_ADD2 export with shared inter-storey slabs,
+      gbXML, DXF AC1015 and SHA-256 manifest export under EUPL-1.2. Currently in beta
+      ahead of field pilot validation.
     features:
-      - Zero-install single-file offline web application
-      - Multi-storey IfcBuildingStorey 2D/3D and IFC4X3_ADD2 export
-      - Thermal gbXML and DXF AC1015 export with named blocks
-      - SHA-256 integrity dossier for public administrations
+      - Offline single-file HTML + scoped PWA cache
+      - Verified IndexedDB persistence with explicit error reporting
+      - Multi-storey IFC4X3_ADD2 with shared slabs and persistent GlobalIds
+      - Coherent SHA-256 export snapshot across JSON, IFC and ZIP
 legal:
   license: EUPL-1.2
   mainCopyrightOwner: P. Marchione
@@ -75,16 +66,16 @@ maintenance:
     - name: Piergiorgio Marchione
       email: piergiorgiomarchione@users.noreply.github.com
 localisation:
-  localisationReady: true
+  localisationReady: false
   availableLanguages:
     - it
 it:
   countryExtensionVersion: '0.2'
   conforme:
     lineeGuidaDesign: false
-    modelloInteroperabilita: true
-    gdpr: true
-    misureMinimeSicurezza: true
+    modelloInteroperabilita: false
+    gdpr: false
+    misureMinimeSicurezza: false
   piattaforme:
     spid: false
     cie: false

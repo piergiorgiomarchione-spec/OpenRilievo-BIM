@@ -7,18 +7,34 @@ const Exporters = (() => {
   function buildIFC4X3String() {
     const st = ProjectStore.state;
     const allFloors = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [{
-      id: "fl_0", globalId: Utils.ifcGuid(), code: "PT", name: "Piano Terra", elevation: 0, height: st.roomHeight || 2.70,
+      id: "fl_0", globalId: Security.deterministicIfcGuid("fl_0"), code: "PT", name: "Piano Terra", elevation: 0, height: st.roomHeight || 2.70,
       walls: st.walls, columns: st.columns || [], stairs: st.stairs || [], rooms: st.rooms || [], openings: st.openings || [], electrical: st.electrical || [], furniture: st.furniture || []
     }];
     let eid = 1;
     const lines = [], add = e => { const id = eid++; lines.push(`#${id}=${e};`); return `#${id}`; };
+    const usedGuids = new Set();
+    const projSeed = `${st.projectId || "proj"}:${st.projectGuid || "pg"}:v147`;
+    let dSeq = 0;
+    const dGuid = (key) => {
+      let g = Security.deterministicIfcGuid(`${projSeed}:${key}`);
+      while (usedGuids.has(g)) g = Security.deterministicIfcGuid(`${projSeed}:${key}:${++dSeq}`);
+      usedGuids.add(g);
+      return g;
+    };
+    const ensureGuid = (raw, key) => {
+      if (Security.isValidIfcGuid(raw) && !usedGuids.has(raw)) { usedGuids.add(raw); return raw; }
+      return dGuid(key);
+    };
+    const stampMs = Number(st.updatedAt) > 0 ? Number(st.updatedAt) : 1764892800000;
+    const stampSec = Math.floor(stampMs / 1000);
+    const stampIso = new Date(stampMs).toISOString().slice(0, 19);
 
-    // Header & Context
+    // Header & Context (EXPRESS IfcOwnerHistory.CorrectChangeAction compliant: .NOCHANGE. when LastModifiedDate is $)
     const org = add(`IFCORGANIZATION($,${ifcStr("OpenRilievo BIM (EUPL-1.2)")},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr("Marchione")},${ifcStr("P.")},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${org},$)`);
-    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.45_26")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
-    const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.ADDED.,$,$,$,${Math.floor(Date.now()/1000)})`);
+    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.48_26")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
     const dirZ = add(`IFCDIRECTION((0.,0.,1.))`);
@@ -34,18 +50,29 @@ const Exporters = (() => {
     const uVol = add(`IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)`);
     const unitAssign = add(`IFCUNITASSIGNMENT((${uLen},${uArea},${uVol}))`);
 
-    const proj = add(`IFCPROJECT('${Utils.ifcGuid()}',${owner},${ifcStr(st.name)},$,$,$,$,(${ctx3D}),${unitAssign})`);
+    const proj = add(`IFCPROJECT('${ensureGuid(st.projectGuid, "project")}',${owner},${ifcStr(st.name)},$,$,$,$,(${ctx3D}),${unitAssign})`);
 
     // Complete Spatial Hierarchy: IfcProject -> IfcSite -> IfcBuilding -> [IfcBuildingStorey...]
     const sitePl = add(`IFCLOCALPLACEMENT($,${axis0})`);
     const siteObj = st.site || { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
     const toDMS = (deg) => { const sg = deg < 0 ? -1 : 1, a = Math.abs(deg), d = Math.floor(a), m = Math.floor((a-d)*60), s = Math.round(((a-d)*60-m)*60); return `(${sg*d},${sg*m},${sg*s})`; };
-    const site = add(`IFCSITE('${Utils.ifcGuid()}',${owner},${ifcStr(siteObj.comune || "Sito Rilievo")},${ifcStr("Zona " + (siteObj.zona||"E") + " • " + (siteObj.gg||2404) + " GG")},$,${sitePl},$,$,.ELEMENT.,${toDMS(siteObj.lat||45.464)},${toDMS(siteObj.lon||9.19)},${fNum(siteObj.alt||122)},$,$)`);
+    const site = add(`IFCSITE('${ensureGuid(st.siteGuid, "site")}',${owner},${ifcStr(siteObj.comune || "Sito Rilievo")},${ifcStr("Zona " + (siteObj.zona||"E") + " • " + (siteObj.gg||2404) + " GG")},$,${sitePl},$,$,.ELEMENT.,${toDMS(siteObj.lat||45.464)},${toDMS(siteObj.lon||9.19)},${fNum(siteObj.alt||122)},$,$)`);
     const bldgPl = add(`IFCLOCALPLACEMENT(${sitePl},${axis0})`);
-    const bldg = add(`IFCBUILDING('${Utils.ifcGuid()}',${owner},${ifcStr(st.name)},$,$,${bldgPl},$,$,.ELEMENT.,$,$,$)`);
+    const bldg = add(`IFCBUILDING('${ensureGuid(st.buildingGuid, "building")}',${owner},${ifcStr(st.name)},$,$,${bldgPl},$,$,.ELEMENT.,$,$,$)`);
 
-    add(`IFCRELAGGREGATES('${Utils.ifcGuid()}',${owner},$,$,${proj},(${site}))`);
-    add(`IFCRELAGGREGATES('${Utils.ifcGuid()}',${owner},$,$,${site},(${bldg}))`);
+    add(`IFCRELAGGREGATES('${dGuid("agg:proj:site")}',${owner},$,$,${proj},(${site}))`);
+    add(`IFCRELAGGREGATES('${dGuid("agg:site:bldg")}',${owner},$,$,${site},(${bldg}))`);
+
+    // Italian Technical Classification System (UNI 8290-1 — indicative reference codes, editable)
+    const uniCls = add(`IFCCLASSIFICATION(${ifcStr("UNI")},${ifcStr("8290-1:1981")},$,${ifcStr("Classificazione Tecnologica UNI 8290-1 (riferimento indicativo)")},${ifcStr("Edilizia residenziale - Sistema tecnologico")},$,$)`);
+    const clsRefCache = {}, clsGroups = {};
+    const bindClassification = (code, title, elemRef) => {
+      if (!clsRefCache[code]) {
+        clsRefCache[code] = add(`IFCCLASSIFICATIONREFERENCE($,${ifcStr(code)},${ifcStr(title)},${uniCls},$,$)`);
+      }
+      if (!clsGroups[code]) clsGroups[code] = [];
+      clsGroups[code].push(elemRef);
+    };
 
     const makePlacement = (parentPl, x, y, z, ux = 1, uy = 0) => {
       const p = add(`IFCCARTESIANPOINT((${fNum(x)},${fNum(y)},${fNum(z)}))`);
@@ -61,6 +88,16 @@ const Exporters = (() => {
       const shape = add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${solid}))`);
       return add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${shape}))`);
     };
+    const makePolyExtrusion = (polyPtsRaw, dz, zBase = 0) => {
+      const pts = polyPtsRaw.map(pt => add(`IFCCARTESIANPOINT((${fNum(pt.x)},${fNum(pt.y)}))`));
+      pts.push(pts[0]);
+      const pline = add(`IFCPOLYLINE((${pts.join(",")}))`);
+      const prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${pline})`);
+      const baseAx = zBase !== 0 ? add(`IFCAXIS2PLACEMENT3D(${add(`IFCCARTESIANPOINT((0.,0.,${fNum(zBase)}))`)},${dirZ},${dirX})`) : axis0;
+      const solid = add(`IFCEXTRUDEDAREASOLID(${prof},${baseAx},${dirZ},${fNum(dz)})`);
+      const shape = add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${solid}))`);
+      return add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${shape}))`);
+    };
     const makeCircleExtrusion = (rad, dz) => {
       const ax2d = add(`IFCAXIS2PLACEMENT2D(${add(`IFCCARTESIANPOINT((0.,0.))`)},$)`);
       const prof = add(`IFCCIRCLEPROFILEDEF(.AREA.,$,${ax2d},${fNum(rad)})`);
@@ -68,34 +105,60 @@ const Exporters = (() => {
       const shape = add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${solid}))`);
       return add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${shape}))`);
     };
-    const attachQto = (elemRef, qtoName, qList) => {
+    const attachQto = (elemRef, qtoName, qList, keyPrefix) => {
       if (!qList.length) return;
-      const qset = add(`IFCELEMENTQUANTITY('${Utils.ifcGuid()}',${owner},${ifcStr(qtoName)},$,$,(${qList.join(",")}))`);
-      add(`IFCRELDEFINESBYPROPERTIES('${Utils.ifcGuid()}',${owner},$,$,(${elemRef}),${qset})`);
+      const qset = add(`IFCELEMENTQUANTITY('${dGuid("qto:" + keyPrefix + ":" + qtoName)}',${owner},${ifcStr(qtoName)},$,$,(${qList.join(",")}))`);
+      add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relqto:" + keyPrefix + ":" + qtoName)}',${owner},$,$,(${elemRef}),${qset})`);
     };
 
-    const matCache = {};
+    // Materials & Multi-Layer Stratigraphy (conventional reference packages explicitly labeled)
+    const matCache = {}, matGroups = {};
     const getMaterial = (label) => {
       if (!matCache[label]) matCache[label] = add(`IFCMATERIAL(${ifcStr(label)},$,$)`);
       return matCache[label];
     };
-    const matGroups = {};
     const bindMaterial = (label, elemRef) => {
       if (!matGroups[label]) matGroups[label] = [];
       matGroups[label].push(elemRef);
     };
+    const layerSetUsageCache = {}, layerSetGroups = {};
+    const bindLayerSetUsage = (key, setName, layersSpec, axisDir, offsetRef, elemRef) => {
+      if (!layerSetUsageCache[key]) {
+        const lRefs = layersSpec.map(([mName, th, cat]) =>
+          add(`IFCMATERIALLAYER(${getMaterial(mName)},${fNum(th)},.F.,${ifcStr(mName)},$,${ifcStr(cat)},$)`)
+        );
+        const lSet = add(`IFCMATERIALLAYERSET((${lRefs.join(",")}),${ifcStr(setName)},$)`);
+        layerSetUsageCache[key] = add(`IFCMATERIALLAYERSETUSAGE(${lSet},${axisDir},.POSITIVE.,${fNum(offsetRef)},$)`);
+      }
+      if (!layerSetGroups[key]) layerSetGroups[key] = [];
+      layerSetGroups[key].push(elemRef);
+    };
+
+    const polyOverlap2D = (polyA, polyB) => {
+      if (!polyA || polyA.length < 3 || !polyB || polyB.length < 3) return false;
+      const mA = Utils.polygonMetrics(polyA), mB = Utils.polygonMetrics(polyB);
+      if (Utils.pointInPoly(mA.cx, mA.cy, polyB) || Utils.pointInPoly(mB.cx, mB.cy, polyA)) return true;
+      for (const pt of polyA) { if (Utils.pointInPoly(pt.x, pt.y, polyB)) return true; }
+      for (const pt of polyB) { if (Utils.pointInPoly(pt.x, pt.y, polyA)) return true; }
+      return false;
+    };
 
     const storeyRefs = [];
+    const storeyMeta = [];
     const ALLOWED_MEP_CLASSES = new Set([
       "IFCSWITCHINGDEVICE","IFCELECTRICDISTRIBUTIONBOARD","IFCSPACEHEATER","IFCUNITARYEQUIPMENT",
       "IFCBOILER","IFCLIGHTFIXTURE","IFCOUTLET","IFCFIRESUPPRESSIONTERMINAL","IFCALARM","IFCSENSOR"
     ]);
 
-    for (const fl of allFloors) {
+    let prevFloorSpaces = [];
+
+    for (let flIdx = 0; flIdx < allFloors.length; flIdx++) {
+      const fl = allFloors[flIdx];
+      const isTopFloor = flIdx === allFloors.length - 1;
       const flElev = Number(fl.elevation) || 0;
       const flH = Number(fl.height) || st.roomHeight || 2.70;
       const storeyPl = makePlacement(bldgPl, 0, 0, flElev, 1, 0);
-      const storey = add(`IFCBUILDINGSTOREY('${fl.globalId || Utils.ifcGuid()}',${owner},${ifcStr(fl.name || "Piano Terra")},$,$,${storeyPl},$,$,.ELEMENT.,${fNum(flElev)})`);
+      const storey = add(`IFCBUILDINGSTOREY('${ensureGuid(fl.globalId, "storey:" + fl.id)}',${owner},${ifcStr(fl.name || "Piano Terra")},$,$,${storeyPl},$,$,.ELEMENT.,${fNum(flElev)})`);
       storeyRefs.push(storey);
 
       const flWalls = fl.walls || [];
@@ -106,8 +169,11 @@ const Exporters = (() => {
       const flFurn = fl.furniture || [];
       const flRooms = fl.rooms || [];
       const contained = [];
+      const wallRefMap = new Map();
+      const openingFillMap = new Map();
+      storeyMeta.push({ storey, storeyPl, contained, fl, flElev, flH });
 
-      // 1. WALLS (IfcWall) & PARAPETS (IfcRailing) + OPENINGS/VOIDS + DOORS/WINDOWS
+      // 1. WALLS & PARAPETS + OPENINGS/VOIDS + DOORS/WINDOWS
       flWalls.forEach((w, idx) => {
         const v = Utils.wallVec(w);
         const wPl = makePlacement(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
@@ -118,21 +184,37 @@ const Exporters = (() => {
         const wallOps = flOps.filter(o => o.hostWallId === w.id);
         const dedArea = wallOps.reduce((s, o) => s + o.width * o.height, 0);
         const netArea = Math.max(0, grossArea - dedArea);
+        const wKey = `fl${flIdx}:w:${w.id}`;
 
         if (w.wallType === "parapet") {
-          const rRef = add(`IFCRAILING('${w.globalId}',${owner},${ifcStr(wName)},${ifcStr(w.stratigraphy || "Parapetto")},$,${wPl},${wRep},${ifcStr(w.id)},.BALUSTRADE.)`);
-          bindMaterial("Parapetto / Ringhiera", rRef);
+          const rRef = add(`IFCRAILING('${ensureGuid(w.globalId, wKey)}',${owner},${ifcStr(wName)},${ifcStr(w.stratigraphy || "Parapetto")},$,${wPl},${wRep},${ifcStr(w.id)},.BALUSTRADE.)`);
+          bindMaterial("Parapetto / Ringhiera (convenzionale)", rRef);
+          bindClassification("2.1.4", "Chiusure verticali - Parapetti", rRef);
           contained.push(rRef);
           return;
         }
-        const wTypeEnum = w.wallType === "partition" ? ".PARTITIONING." : ".STANDARD.";
-        const wRef = add(`IFCWALL('${w.globalId}',${owner},${ifcStr(wName)},${ifcStr(w.stratigraphy || "")},$,${wPl},${wRep},${ifcStr(w.id)},${wTypeEnum})`);
-        const pExt = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(${w.wallType==="partition"?".F.":".T."}),$)`);
+        const isPart = w.wallType === "partition";
+        const wTypeEnum = isPart ? ".PARTITIONING." : ".STANDARD.";
+        const wRef = add(`IFCWALL('${ensureGuid(w.globalId, wKey)}',${owner},${ifcStr(wName)},${ifcStr(w.stratigraphy || "")},$,${wPl},${wRep},${ifcStr(w.id)},${wTypeEnum})`);
+        wallRefMap.set(w.id, { ref: wRef, wall: w });
+        const pExt = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(${isPart?".F.":".T."}),$)`);
         const pU = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uInfo.u)}),$)`);
-        add(`IFCRELDEFINESBYPROPERTIES('${Utils.ifcGuid()}',${owner},$,$,(${wRef}),${add(`IFCPROPERTYSET('${Utils.ifcGuid()}',${owner},${ifcStr("Pset_WallCommon")},$,(${pExt},${pU}))`)})`);
+        add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + wKey)}',${owner},$,$,(${wRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + wKey)}',${owner},${ifcStr("Pset_WallCommon")},$,(${pExt},${pU}))`)})`);
         contained.push(wRef);
 
-        bindMaterial(w.wallType === "partition" ? "Tramezzo laterizio 10 cm" : "Muratura esterna 30 cm", wRef);
+        const thTotal = Math.max(0.06, Number(w.thickness) || (isPart ? 0.10 : 0.30));
+        const thPlast = isPart ? 0.01 : 0.015;
+        const thCore = Math.max(0.04, +(thTotal - thPlast * 2).toFixed(3));
+        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}`;
+        const lsName = isPart ? `Stratigrafia Convenzionale Tramezzo ${Math.round(thTotal*100)}cm` : `Stratigrafia Convenzionale Muratura ${Math.round(thTotal*100)}cm`;
+        const coreMat = isPart ? "Laterizio forato tramezzo (conv.)" : "Muratura tamponamento (conv.)";
+        bindLayerSetUsage(lsKey, lsName, [
+          ["Intonaco interno (conv.)", thPlast, "Finish"],
+          [coreMat, thCore, "Core"],
+          [isPart ? "Intonaco interno (conv.)" : "Intonaco esterno (conv.)", thPlast, "Finish"]
+        ], ".AXIS2.", -w.innerSide * (thTotal / 2), wRef);
+        bindClassification(isPart ? "3.1.1" : "2.1.1", isPart ? "Partizioni interne verticali" : "Chiusure verticali opache", wRef);
+
         attachQto(wRef, "Qto_WallBaseQuantities", [
           add(`IFCQUANTITYLENGTH(${ifcStr("Length")},$,$,${fNum(v.len)},$)`),
           add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(w.thickness)},$)`),
@@ -142,15 +224,16 @@ const Exporters = (() => {
           add(`IFCQUANTITYAREA(${ifcStr("NetSideArea")},$,$,${fNum(netArea)},$)`),
           add(`IFCQUANTITYVOLUME(${ifcStr("GrossVolume")},$,$,${fNum(grossArea * w.thickness)},$)`),
           add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(netArea * w.thickness)},$)`)
-        ]);
+        ], wKey);
 
         for (const op of wallOps) {
+          const opKey = `fl${flIdx}:op:${op.id}`;
           const opCenterLocalX = op.distanceFromStart + op.width / 2;
           const opCenterLocalY = -w.innerSide * (w.thickness / 2);
           const opPl = makePlacement(wPl, opCenterLocalX, opCenterLocalY, op.zElevation, 1, 0);
           const opRep = makeRectExtrusion(op.width, w.thickness + 0.04, op.height, 0, 0);
-          const opVoid = add(`IFCOPENINGELEMENT('${Utils.ifcGuid()}',${owner},${ifcStr("Vano_" + op.code)},$,$,${opPl},${opRep},${ifcStr("OP_" + op.code)},.OPENING.)`);
-          add(`IFCRELVOIDSELEMENT('${Utils.ifcGuid()}',${owner},$,$,${wRef},${opVoid})`);
+          const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Vano_" + op.code)},$,$,${opPl},${opRep},${ifcStr("OP_" + op.code)},.OPENING.)`);
+          add(`IFCRELVOIDSELEMENT('${dGuid("voidrel:" + opKey)}',${owner},$,$,${wRef},${opVoid})`);
 
           if (op.kind !== "aperture") {
             const fillPl = makePlacement(opPl, 0, 0, 0, 1, 0);
@@ -160,58 +243,70 @@ const Exporters = (() => {
             let fillRef = null;
             if (op.kind === "door") {
               const opEnum = op.doorType === "scorrevole" ? ".SLIDING_TO_LEFT." : (op.swingDir === "DX" ? ".SINGLE_SWING_RIGHT." : ".SINGLE_SWING_LEFT.");
-              fillRef = add(`IFCDOOR('${op.globalId}',${owner},${ifcStr(op.code)},${ifcStr("Porta")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.DOOR.,${opEnum},$)`);
+              fillRef = add(`IFCDOOR('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr("Porta")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.DOOR.,${opEnum},$)`);
+              const pUwD = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfo.uw)}),$)`);
+              const pExtD = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(${isPart?".F.":".T."}),$)`);
+              add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + opKey)}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + opKey)}',${owner},${ifcStr("Pset_DoorCommon")},$,(${pExtD},${pUwD}))`)})`);
               attachQto(fillRef, "Qto_DoorBaseQuantities", [
                 add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(op.width)},$)`),
                 add(`IFCQUANTITYLENGTH(${ifcStr("Height")},$,$,${fNum(op.height)},$)`),
                 add(`IFCQUANTITYAREA(${ifcStr("Area")},$,$,${fNum(op.width * op.height)},$)`)
-              ]);
-              bindMaterial("Legno / Infisso Porta", fillRef);
+              ], opKey);
+              bindMaterial("Legno / Infisso Porta (conv.)", fillRef);
+              bindClassification(isPart ? "3.1.2" : "2.1.2", isPart ? "Infissi interni - Porte" : "Chiusure verticali - Porte esterne", fillRef);
             } else {
               const winPart = op.leaves === 1 ? ".SINGLE_PANEL." : ".DOUBLE_PANEL_VERTICAL.";
-              fillRef = add(`IFCWINDOW('${op.globalId}',${owner},${ifcStr(op.code)},${ifcStr(op.kind==="french_door"?"Porta-Finestra":"Finestra")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${winPart},$)`);
+              fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr(op.kind==="french_door"?"Porta-Finestra":"Finestra")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${winPart},$)`);
               const pUw = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfo.uw)}),$)`);
-              add(`IFCRELDEFINESBYPROPERTIES('${Utils.ifcGuid()}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${Utils.ifcGuid()}',${owner},${ifcStr("Pset_WindowCommon")},$,(${pUw}))`)})`);
+              const pExtW = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
+              add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + opKey)}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + opKey)}',${owner},${ifcStr("Pset_WindowCommon")},$,(${pExtW},${pUw}))`)})`);
               attachQto(fillRef, "Qto_WindowBaseQuantities", [
                 add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(op.width)},$)`),
                 add(`IFCQUANTITYLENGTH(${ifcStr("Height")},$,$,${fNum(op.height)},$)`),
                 add(`IFCQUANTITYAREA(${ifcStr("Area")},$,$,${fNum(op.width * op.height)},$)`)
-              ]);
-              bindMaterial("Vetrocamera / Telaio Infisso", fillRef);
+              ], opKey);
+              bindMaterial("Vetrocamera / Telaio Infisso (conv.)", fillRef);
+              bindClassification("2.1.2", "Chiusure verticali - Infissi esterni trasparenti", fillRef);
             }
-            add(`IFCRELFILLSELEMENT('${Utils.ifcGuid()}',${owner},$,$,${opVoid},${fillRef})`);
+            add(`IFCRELFILLSELEMENT('${dGuid("fillrel:" + opKey)}',${owner},$,$,${opVoid},${fillRef})`);
+            openingFillMap.set(op.id, { ref: fillRef, op, wall: w });
             contained.push(fillRef);
           }
         }
       });
 
-      // 2. COLUMNS (IfcColumn) & STAIRS (IfcStair)
+      // 2. COLUMNS & STAIRS
       for (const c of flCols) {
+        const cKey = `fl${flIdx}:col:${c.id}`;
         const rad = (c.rotDeg || 0) * Math.PI / 180;
         const cPl = makePlacement(storeyPl, c.x, c.y, 0, Math.cos(rad), Math.sin(rad));
         const cRep = c.kind === "column_round" ? makeCircleExtrusion(c.L / 2, c.H) : makeRectExtrusion(c.L, c.P, c.H, 0, 0);
-        const cRef = add(`IFCCOLUMN('${c.globalId}',${owner},${ifcStr(c.label)},${ifcStr(c.kind)},$,${cPl},${cRep},${ifcStr(c.id)},.COLUMN.)`);
+        const cRef = add(`IFCCOLUMN('${ensureGuid(c.globalId, cKey)}',${owner},${ifcStr(c.label)},${ifcStr(c.kind)},$,${cPl},${cRep},${ifcStr(c.id)},.COLUMN.)`);
         const areaSec = c.kind === "column_round" ? Math.PI * Math.pow(c.L / 2, 2) : c.L * c.P;
         attachQto(cRef, "Qto_ColumnBaseQuantities", [
           add(`IFCQUANTITYLENGTH(${ifcStr("Length")},$,$,${fNum(c.H)},$)`),
           add(`IFCQUANTITYAREA(${ifcStr("CrossSectionArea")},$,$,${fNum(areaSec)},$)`),
           add(`IFCQUANTITYVOLUME(${ifcStr("GrossVolume")},$,$,${fNum(areaSec * c.H)},$)`)
-        ]);
-        bindMaterial("Calcestruzzo Armato", cRef);
+        ], cKey);
+        bindMaterial("Calcestruzzo Armato (conv.)", cRef);
+        bindClassification("1.2.1", "Strutture di elevazione verticali", cRef);
         contained.push(cRef);
       }
       for (const sr of flStairs) {
+        const sKey = `fl${flIdx}:st:${sr.id}`;
         const rad = (sr.rotDeg || 0) * Math.PI / 180;
         const sPl = makePlacement(storeyPl, sr.x, sr.y, 0, Math.cos(rad), Math.sin(rad));
         const sRep = makeRectExtrusion(sr.L, sr.P, sr.H || flH, 0, 0);
         const stEnum = sr.config === "1_rampa" ? ".STRAIGHT_RUN_STAIR." : (sr.config === "2_rampe_u" ? ".HALF_TURN_STAIR." : ".QUARTER_TURN_STAIR.");
-        const sRef = add(`IFCSTAIR('${sr.globalId}',${owner},${ifcStr(sr.label)},${ifcStr(sr.config)},$,${sPl},${sRep},${ifcStr(sr.id)},${stEnum})`);
-        bindMaterial("Calcestruzzo / Scala", sRef);
+        const sRef = add(`IFCSTAIR('${ensureGuid(sr.globalId, sKey)}',${owner},${ifcStr(sr.label)},${ifcStr(sr.config)},$,${sPl},${sRep},${ifcStr(sr.id)},${stEnum})`);
+        bindMaterial("Calcestruzzo / Scala (conv.)", sRef);
+        bindClassification("3.2.2", "Partizioni interne inclinate - Scale", sRef);
         contained.push(sRef);
       }
 
-      // 3. MEP & FIRE SAFETY ELEMENTS (strict IFC4X3_ADD2 attribute counts)
+      // 3. MEP & FIRE SAFETY ELEMENTS (EXPRESS CorrectPredefinedType compliant: ObjectType populated when .USERDEFINED.)
       for (const el of flElec) {
+        const eKey = `fl${flIdx}:el:${el.id}`;
         const hostW = el.hostWallId ? flWalls.find(x => x.id === el.hostWallId) : null;
         let ex = el.x || 0, ey = el.y || 0, ang = 0;
         if (hostW) {
@@ -228,10 +323,14 @@ const Exporters = (() => {
         const rawCls = (el.ifcClass || "IFCDISTRIBUTIONELEMENT").toUpperCase();
         const isSubtype = ALLOWED_MEP_CLASSES.has(rawCls);
         const cls = isSubtype ? rawCls : "IFCDISTRIBUTIONELEMENT";
-        const ptype = el.predefinedType ? `.${el.predefinedType}.` : ".NOTDEFINED.";
+        const ptypeRaw = el.predefinedType ? el.predefinedType.toUpperCase() : "NOTDEFINED";
+        const ptype = `.${ptypeRaw}.`;
+        const objTypeExpr = ptypeRaw === "USERDEFINED"
+          ? ifcStr(el.extType ? `FIRE_EXTINGUISHER_${el.extType.toUpperCase()}` : (el.label || el.variant || "CUSTOM_ELEMENT"))
+          : "$";
         const eRef = isSubtype
-          ? add(`${cls}('${el.globalId}',${owner},${ifcStr(el.label)},${ifcStr(el.variant || el.kind)},$,${ePl},${eRep},${ifcStr(el.id)},${ptype})`)
-          : add(`IFCDISTRIBUTIONELEMENT('${el.globalId}',${owner},${ifcStr(el.label)},${ifcStr(el.variant || el.kind)},$,${ePl},${eRep},${ifcStr(el.id)})`);
+          ? add(`${cls}('${ensureGuid(el.globalId, eKey)}',${owner},${ifcStr(el.label)},${ifcStr(el.variant || el.kind)},${objTypeExpr},${ePl},${eRep},${ifcStr(el.id)},${ptype})`)
+          : add(`IFCDISTRIBUTIONELEMENT('${ensureGuid(el.globalId, eKey)}',${owner},${ifcStr(el.label)},${ifcStr(el.variant || el.kind)},${objTypeExpr},${ePl},${eRep},${ifcStr(el.id)})`);
         const props = [`IFCPROPERTYSINGLEVALUE(${ifcStr("Quota_H")},$,IFCREAL(${fNum(el.zElevation || 0)}),$)`];
         if (el.modules) props.push(`IFCPROPERTYSINGLEVALUE(${ifcStr("NumberOfCircuits")},$,IFCINTEGER(${el.modules}),$)`);
         if (el.elements) props.push(`IFCPROPERTYSINGLEVALUE(${ifcStr("Elementi")},$,IFCINTEGER(${el.elements}),$)`, `IFCPROPERTYSINGLEVALUE(${ifcStr("Materiale")},$,IFCLABEL(${ifcStr(el.mat || "Alluminio")}),$)`);
@@ -239,12 +338,15 @@ const Exporters = (() => {
         if (el.kw) props.push(`IFCPROPERTYSINGLEVALUE(${ifcStr("NominalCapacity_kW")},$,IFCLABEL(${ifcStr(el.kw)}),$)`);
         if (el.radius) props.push(`IFCPROPERTYSINGLEVALUE(${ifcStr("CoverageRadius_m")},$,IFCREAL(${fNum(el.radius)}),$)`);
         const pRefs = props.map(pr => add(pr));
-        add(`IFCRELDEFINESBYPROPERTIES('${Utils.ifcGuid()}',${owner},$,$,(${eRef}),${add(`IFCPROPERTYSET('${Utils.ifcGuid()}',${owner},${ifcStr("Pset_MEP_Fire_Common")},$,(${pRefs.join(",")}))`)})`);
+        add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + eKey)}',${owner},$,$,(${eRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + eKey)}',${owner},${ifcStr("Pset_MEP_Fire_Common")},$,(${pRefs.join(",")}))`)})`);
+        const isFire = el.layer === "SICUREZZA_ANTINCENDIO";
+        bindClassification(isFire ? "5.1.1" : "4.1.1", isFire ? "Impianti sicurezza antincendio" : "Impianti di fornitura servizi MEP", eRef);
         contained.push(eRef);
       }
 
-      // 4. FURNITURE (IfcFurniture — 9 attrs valid in IFC4X3_ADD2!) & SANITARY (IfcSanitaryTerminal)
+      // 4. FURNITURE & SANITARY
       for (const f of flFurn) {
+        const fKey = `fl${flIdx}:fu:${f.id}`;
         const rad = (f.rotDeg || 0) * Math.PI / 180;
         const fPl = makePlacement(storeyPl, f.x, f.y, 0, Math.cos(rad), Math.sin(rad));
         const fH = (f.kind === "kitchen" && Array.isArray(f.modTypes) && (f.modTypes.includes("fridge") || f.modTypes.includes("oven"))) ? 2.10 : f.H;
@@ -252,57 +354,185 @@ const Exporters = (() => {
         const cls = (f.ifcClass || "IFCFURNITURE").toUpperCase();
         let fRef = null;
         if (cls === "IFCSANITARYTERMINAL") {
-          const pt = f.predefinedType ? `.${f.predefinedType}.` : ".NOTDEFINED.";
-          fRef = add(`IFCSANITARYTERMINAL('${f.globalId}',${owner},${ifcStr(f.label)},${ifcStr(f.variant || f.kind)},$,${fPl},${fRep},${ifcStr(f.id)},${pt})`);
-          bindMaterial("Ceramica Sanitaria", fRef);
+          const ptRaw = (f.predefinedType || "NOTDEFINED").toUpperCase();
+          const objTypeExpr = ptRaw === "USERDEFINED" ? ifcStr(f.label || f.kind || "SANITARY") : "$";
+          fRef = add(`IFCSANITARYTERMINAL('${ensureGuid(f.globalId, fKey)}',${owner},${ifcStr(f.label)},${ifcStr(f.variant || f.kind)},${objTypeExpr},${fPl},${fRep},${ifcStr(f.id)},.${ptRaw}.)`);
+          bindMaterial("Ceramica Sanitaria (conv.)", fRef);
+          bindClassification("4.2.1", "Impianti idrosanitari - Apparecchi", fRef);
         } else {
-          fRef = add(`IFCFURNITURE('${f.globalId}',${owner},${ifcStr(f.label)},${ifcStr(f.variant || f.kind)},$,${fPl},${fRep},${ifcStr(f.id)},.NOTDEFINED.)`);
+          fRef = add(`IFCFURNITURE('${ensureGuid(f.globalId, fKey)}',${owner},${ifcStr(f.label)},${ifcStr(f.variant || f.kind)},$,${fPl},${fRep},${ifcStr(f.id)},.NOTDEFINED.)`);
+          bindClassification("6.1.1", "Attrezzature interne - Arredi", fRef);
         }
         contained.push(fRef);
       }
 
-      // 5. SPACES / ROOMS (IfcSpace with Extruded Polygon + Qto_SpaceBaseQuantities)
+      // 5. SPACES + SHARED PHYSICAL SLABS (NO VERTICAL OVERLAP BETWEEN STOREYS!) + SPACE BOUNDARIES
       const spaceRefs = [];
+      const curFloorSpaces = [];
+      const groundSlabTh = 0.25, roofSlabTh = 0.25;
+      const prevMeta = flIdx > 0 ? storeyMeta[flIdx - 1] : null;
+      const interSlabTh = prevMeta ? Math.max(0.15, +(flElev - (prevMeta.flElev + prevMeta.flH)).toFixed(3)) : groundSlabTh;
+
       flRooms.forEach((rm) => {
         if (!rm.poly || rm.poly.length < 3) return;
+        const rKey = `fl${flIdx}:rm:${rm.id}`;
         const m = Utils.computeRoomNetArea(rm, flWalls, flCols);
         const isExt = Utils.isRoomExternal(rm);
         const hInfo = Utils.getRoomEffectiveHeight(rm, flH);
         const h = hInfo.hm;
         const vol = isExt ? 0 : +(m.netArea * h).toFixed(2);
-        const polyPts = rm.poly.map(pt => add(`IFCCARTESIANPOINT((${fNum(pt.x)},${fNum(pt.y)}))`));
-        polyPts.push(polyPts[0]);
-        const pline = add(`IFCPOLYLINE((${polyPts.join(",")}))`);
-        const prof = add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${pline})`);
-        const solid = add(`IFCEXTRUDEDAREASOLID(${prof},${axis0},${dirZ},${fNum(h)})`);
-        const shape = add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${solid}))`);
-        const rep = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${shape}))`);
-        const spRef = add(`IFCSPACE('${rm.globalId}',${owner},${ifcStr(rm.code)},${ifcStr(rm.use)},$,${storeyPl},${rep},${ifcStr(rm.use)},.ELEMENT.,${isExt ? ".EXTERNAL." : ".INTERNAL."},$)`);
-        spaceRefs.push(spRef);
         const matLbl = (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label;
-        bindMaterial(matLbl, spRef);
+
+        const spRep = makePolyExtrusion(rm.poly, h, 0);
+        const spRef = add(`IFCSPACE('${ensureGuid(rm.globalId, rKey)}',${owner},${ifcStr(rm.code)},${ifcStr(rm.use)},$,${storeyPl},${spRep},${ifcStr(rm.use)},.ELEMENT.,${isExt ? ".EXTERNAL." : ".INTERNAL."},$)`);
+        spaceRefs.push(spRef);
         attachQto(spRef, "Qto_SpaceBaseQuantities", [
           add(`IFCQUANTITYLENGTH(${ifcStr("Height")},$,$,${fNum(h)},$)`),
           add(`IFCQUANTITYLENGTH(${ifcStr("NetPerimeter")},$,$,${fNum(m.perim)},$)`),
           add(`IFCQUANTITYAREA(${ifcStr("GrossFloorArea")},$,$,${fNum(m.grossArea)},$)`),
           add(`IFCQUANTITYAREA(${ifcStr("NetFloorArea")},$,$,${fNum(m.netArea)},$)`),
           add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(vol)},$)`)
-        ]);
+        ], rKey);
+
+        // 5a. Physical Floor / Shared Inter-Storey Slab (occupies [-slabTh, 0] in current storey local Z)
+        const overlappingLower = (flIdx > 0) ? prevFloorSpaces.filter(ls => polyOverlap2D(rm.poly, ls.rm.poly)) : [];
+        const isSharedInterStorey = overlappingLower.length > 0;
+        const slabTh = flIdx === 0 ? groundSlabTh : interSlabTh;
+        const floorRep = makePolyExtrusion(rm.poly, slabTh, -slabTh);
+        const slabName = isSharedInterStorey ? `Solaio Interpiano Condiviso ${rm.code}` : `Solaio Pavimento ${rm.code}`;
+        const slabDesc = isSharedInterStorey
+          ? `Solaio fisico condiviso interpiano ${Math.round(slabTh*100)} cm (pacchetto convenzionale ${matLbl})`
+          : `Pavimento ${matLbl} + Massetto + Solaio ${Math.round(slabTh*100)} cm (pacchetto convenzionale)`;
+        const flSlabRef = add(`IFCSLAB('${ensureGuid(rm.slabGlobalId, rKey + ":slab")}',${owner},${ifcStr(slabName)},${ifcStr(slabDesc)},$,${storeyPl},${floorRep},${ifcStr("SLF_" + rm.id)},.FLOOR.)`);
+        const isSlabExt = (flIdx === 0 || isExt || !isSharedInterStorey);
+        const pSlabExtF = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(${isSlabExt?".T.":".F."}),$)`);
+        const pSlabUF = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(flIdx===0?0.95:1.15)}),$)`);
+        add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + rKey + ":slab")}',${owner},$,$,(${flSlabRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + rKey + ":slab")}',${owner},${ifcStr("Pset_SlabCommon")},$,(${pSlabExtF},${pSlabUF}))`)})`);
+        attachQto(flSlabRef, "Qto_SlabBaseQuantities", [
+          add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(slabTh)},$)`),
+          add(`IFCQUANTITYLENGTH(${ifcStr("Perimeter")},$,$,${fNum(m.perim)},$)`),
+          add(`IFCQUANTITYAREA(${ifcStr("NetArea")},$,$,${fNum(m.netArea)},$)`),
+          add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(m.netArea * slabTh)},$)`)
+        ], rKey + ":slab");
+        const coreTh = Math.max(0.08, +(slabTh - 0.07).toFixed(3));
+        const flLsKey = `SLAB_FL_${Math.round(slabTh*100)}_${matLbl.replace(/\W+/g,"_")}`;
+        bindLayerSetUsage(flLsKey, `Pacchetto Convenzionale Solaio ${Math.round(slabTh*100)}cm (${matLbl})`, [
+          [`${matLbl} (conv.)`, 0.02, "Finish"],
+          ["Massetto cementizio (conv.)", 0.05, "Substrate"],
+          ["Solaio latero-cementizio (conv.)", coreTh, "Core"]
+        ], ".AXIS3.", -slabTh, flSlabRef);
+        bindClassification(isSharedInterStorey ? "3.2.1" : "2.2.1", isSharedInterStorey ? "Partizioni interne orizzontali - Solai condivisi" : "Chiusure orizzontali inferiori - Solai pavimento", flSlabRef);
+        contained.push(flSlabRef);
+        add(`IFCRELSPACEBOUNDARY('${dGuid("sb:fl:" + rKey)}',${owner},${ifcStr("SB_Floor_" + rm.code)},$,${spRef},${flSlabRef},$,.PHYSICAL.,${isSlabExt?".EXTERNAL.":".INTERNAL."})`);
+
+        // Link lower overlapping spaces to this SAME physical inter-storey slab (0 cm overlap, 0 volume duplication!)
+        for (const ls of overlappingLower) {
+          ls.coveredByUpper = true;
+          add(`IFCRELSPACEBOUNDARY('${dGuid("sb:ceil:" + ls.rKey + ":to:" + rKey)}',${owner},${ifcStr("SB_SharedCeil_" + ls.rm.code + "_" + rm.code)},$,${ls.spRef},${flSlabRef},$,.PHYSICAL.,.INTERNAL.)`);
+        }
+
+        curFloorSpaces.push({ rm, spRef, rKey, m, h, isExt, coveredByUpper: false });
+
+        // 5c. Wall & Opening Space Boundaries (1st Level)
+        const boundWalls = new Set();
+        for (let i = 0; i < rm.poly.length; i++) {
+          const a = rm.poly[i], b = rm.poly[(i + 1) % rm.poly.length];
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          for (const [wid, wInfo] of wallRefMap.entries()) {
+            if (boundWalls.has(wid)) continue;
+            const w = wInfo.wall;
+            if (Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < Math.max(0.20, w.thickness + 0.08)) {
+              boundWalls.add(wid);
+              const sbExt = w.wallType === "partition" ? ".INTERNAL." : ".EXTERNAL.";
+              add(`IFCRELSPACEBOUNDARY('${dGuid("sb:w:" + rKey + ":" + wid)}',${owner},${ifcStr("SB_" + rm.code + "_" + (w.wallCode||"W"))},$,${spRef},${wInfo.ref},$,.PHYSICAL.,${sbExt})`);
+              for (const [, opInfo] of openingFillMap.entries()) {
+                if (opInfo.wall.id !== wid) continue;
+                const wv = Utils.wallVec(w), midA = opInfo.op.distanceFromStart + opInfo.op.width / 2;
+                const ox = w.x1 + wv.ux * midA, oy = w.y1 + wv.uy * midA;
+                if (Utils.projectPointOnSegment(ox, oy, a.x, a.y, b.x, b.y).dist < Math.max(0.22, w.thickness + 0.08)) {
+                  add(`IFCRELSPACEBOUNDARY('${dGuid("sb:op:" + rKey + ":" + opInfo.op.id)}',${owner},${ifcStr("SB_" + rm.code + "_" + opInfo.op.code)},$,${spRef},${opInfo.ref},$,.PHYSICAL.,${sbExt})`);
+                }
+              }
+            }
+          }
+        }
       });
-      if (spaceRefs.length) add(`IFCRELAGGREGATES('${Utils.ifcGuid()}',${owner},$,$,${storey},(${spaceRefs.join(",")}))`);
-      if (contained.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${Utils.ifcGuid()}',${owner},$,$,(${contained.join(",")}),${storey})`);
+
+      // Emit Roof slabs for any uncovered internal spaces on the PREVIOUS floor (setbacks / single-storey wings)
+      if (prevMeta && prevFloorSpaces.length) {
+        for (const ls of prevFloorSpaces) {
+          if (ls.isExt || ls.coveredByUpper) continue;
+          const roofRep = makePolyExtrusion(ls.rm.poly, roofSlabTh, ls.h);
+          const rfRef = add(`IFCSLAB('${ensureGuid(ls.rm.roofGlobalId, ls.rKey + ":roof")}',${owner},${ifcStr("Copertura " + ls.rm.code)},${ifcStr("Copertura 25 cm (pacchetto convenzionale)")},$,${prevMeta.storeyPl},${roofRep},${ifcStr("SLC_" + ls.rm.id)},.ROOF.)`);
+          const pExtR = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
+          const pUR = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(0.85)}),$)`);
+          add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + ls.rKey + ":roof")}',${owner},$,$,(${rfRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + ls.rKey + ":roof")}',${owner},${ifcStr("Pset_SlabCommon")},$,(${pExtR},${pUR}))`)})`);
+          attachQto(rfRef, "Qto_SlabBaseQuantities", [
+            add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(roofSlabTh)},$)`),
+            add(`IFCQUANTITYAREA(${ifcStr("NetArea")},$,$,${fNum(ls.m.netArea)},$)`),
+            add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(ls.m.netArea * roofSlabTh)},$)`)
+          ], ls.rKey + ":roof");
+          bindLayerSetUsage("SLAB_ROOF", "Pacchetto Convenzionale Copertura 25cm", [
+            ["Intonaco soffitto (conv.)", 0.015, "Finish"],
+            ["Solaio latero-cementizio (conv.)", 0.185, "Core"],
+            ["Impermeabilizzazione / Massetto (conv.)", 0.05, "Finish"]
+          ], ".AXIS3.", ls.h, rfRef);
+          bindClassification("2.3.1", "Chiusure superiori - Coperture", rfRef);
+          prevMeta.contained.push(rfRef);
+          add(`IFCRELSPACEBOUNDARY('${dGuid("sb:roof:" + ls.rKey)}',${owner},${ifcStr("SB_Roof_" + ls.rm.code)},$,${ls.spRef},${rfRef},$,.PHYSICAL.,.EXTERNAL.)`);
+        }
+      }
+
+      // On the top floor, emit Roof slabs (.ROOF.) for all internal rooms
+      if (isTopFloor) {
+        for (const cs of curFloorSpaces) {
+          if (cs.isExt) continue;
+          const ceilRep = makePolyExtrusion(cs.rm.poly, roofSlabTh, cs.h);
+          const clSlabRef = add(`IFCSLAB('${ensureGuid(cs.rm.roofGlobalId, cs.rKey + ":roof")}',${owner},${ifcStr("Copertura " + cs.rm.code)},${ifcStr("Copertura 25 cm (pacchetto convenzionale)")},$,${storeyPl},${ceilRep},${ifcStr("SLC_" + cs.rm.id)},.ROOF.)`);
+          const pSlabExtC = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
+          const pSlabUC = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(0.85)}),$)`);
+          add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + cs.rKey + ":roof")}',${owner},$,$,(${clSlabRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + cs.rKey + ":roof")}',${owner},${ifcStr("Pset_SlabCommon")},$,(${pSlabExtC},${pSlabUC}))`)})`);
+          attachQto(clSlabRef, "Qto_SlabBaseQuantities", [
+            add(`IFCQUANTITYLENGTH(${ifcStr("Width")},$,$,${fNum(roofSlabTh)},$)`),
+            add(`IFCQUANTITYAREA(${ifcStr("NetArea")},$,$,${fNum(cs.m.netArea)},$)`),
+            add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(cs.m.netArea * roofSlabTh)},$)`)
+          ], cs.rKey + ":roof");
+          bindLayerSetUsage("SLAB_ROOF", "Pacchetto Convenzionale Copertura 25cm", [
+            ["Intonaco soffitto (conv.)", 0.015, "Finish"],
+            ["Solaio latero-cementizio (conv.)", 0.185, "Core"],
+            ["Impermeabilizzazione / Massetto (conv.)", 0.05, "Finish"]
+          ], ".AXIS3.", cs.h, clSlabRef);
+          bindClassification("2.3.1", "Chiusure superiori - Coperture", clSlabRef);
+          contained.push(clSlabRef);
+          add(`IFCRELSPACEBOUNDARY('${dGuid("sb:roof:" + cs.rKey)}',${owner},${ifcStr("SB_Ceil_" + cs.rm.code)},$,${cs.spRef},${clSlabRef},$,.PHYSICAL.,.EXTERNAL.)`);
+        }
+      }
+
+      if (spaceRefs.length) add(`IFCRELAGGREGATES('${dGuid("agg:fl:" + flIdx + ":spaces")}',${owner},$,$,${storey},(${spaceRefs.join(",")}))`);
+      prevFloorSpaces = curFloorSpaces;
     }
-    if (storeyRefs.length) add(`IFCRELAGGREGATES('${Utils.ifcGuid()}',${owner},$,$,${bldg},(${storeyRefs.join(",")}))`);
+
+    for (let flIdx = 0; flIdx < storeyMeta.length; flIdx++) {
+      const sm = storeyMeta[flIdx];
+      if (sm.contained.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${dGuid("cont:fl:" + flIdx)}',${owner},$,$,(${sm.contained.join(",")}),${sm.storey})`);
+    }
+    if (storeyRefs.length) add(`IFCRELAGGREGATES('${dGuid("agg:bldg:storeys")}',${owner},$,$,${bldg},(${storeyRefs.join(",")}))`);
 
     for (const [mLabel, refs] of Object.entries(matGroups)) {
-      if (refs.length) add(`IFCRELASSOCIATESMATERIAL('${Utils.ifcGuid()}',${owner},$,$,(${refs.join(",")}),${getMaterial(mLabel)})`);
+      if (refs.length) add(`IFCRELASSOCIATESMATERIAL('${dGuid("mat:" + mLabel)}',${owner},$,$,(${refs.join(",")}),${getMaterial(mLabel)})`);
+    }
+    for (const [lsKey, refs] of Object.entries(layerSetGroups)) {
+      if (refs.length && layerSetUsageCache[lsKey]) add(`IFCRELASSOCIATESMATERIAL('${dGuid("matls:" + lsKey)}',${owner},$,$,(${refs.join(",")}),${layerSetUsageCache[lsKey]})`);
+    }
+    for (const [cCode, refs] of Object.entries(clsGroups)) {
+      if (refs.length && clsRefCache[cCode]) add(`IFCRELASSOCIATESCLASSIFICATION('${dGuid("cls:" + cCode)}',${owner},$,$,(${refs.join(",")}),${clsRefCache[cCode]})`);
     }
 
     return [
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(st.name + ".ifc")},'${new Date().toISOString().slice(0,19)}',(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.45_26','OpenRilievo BIM','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(st.name + ".ifc")},'${stampIso}',(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.48_26','OpenRilievo BIM','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -313,9 +543,9 @@ const Exporters = (() => {
   }
 
   function downloadIFC4X3() {
-    const st = ProjectStore.state;
-    save(buildIFC4X3String(), Security.sanitizeFileName(`${st.name}_IFC4X3.ifc`, "modello_IFC4X3.ifc"), "application/x-step");
-    UI.closeModals(); Utils.toast("IFC4X3_ADD2 completo (Geometrie 3D + Fori + Qto) scaricato!");
+    const snap = buildReleaseSnapshot();
+    save(snap.files.ifc4x3.content, snap.files.ifc4x3.name, "application/x-step");
+    UI.closeModals(); Utils.toast(`IFC4X3_ADD2 scaricato (SHA-256: ${snap.files.ifc4x3.sha256.slice(0, 12)}…)`);
   }
 
   // IFC4 THERMAL ENVELOPE EXPORTER (Solo Involucro, Aperture, Volumi IfcSpace, TrueNorth & IfcSite — Zero Arredi!)
@@ -326,8 +556,8 @@ const Exporters = (() => {
     const org = add(`IFCORGANIZATION($,${ifcStr("OpenRilievo BIM (EUPL-1.2)")},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr("Marchione")},${ifcStr("P.")},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${org},$)`);
-    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.45_26")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
-    const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.ADDED.,$,$,$,${Math.floor(Date.now()/1000)})`);
+    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.48_26")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${Math.floor((Number(st.updatedAt)||1764892800000)/1000)})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
     const nRad = ((st.northDeg || 0) * Math.PI) / 180;
@@ -389,7 +619,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]','Thermal Envelope Only'),'2;1');",
-      `FILE_NAME(${ifcStr(st.name + "_Thermal.ifc")},${ifcStr(new Date().toISOString().slice(0,19))},(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.45_26','OpenRilievo BIM','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(st.name + "_Thermal.ifc")},${ifcStr(new Date().toISOString().slice(0,19))},(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.48_26','OpenRilievo BIM','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -747,11 +977,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.45_26.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.48_26.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.45_26.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.48_26.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -784,7 +1014,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.45_26`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.48_26`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -822,14 +1052,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.45_26.html`) e questo documento (`OpenRilievo_BIM_v1.45_26_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.48_26.html`) e questo documento (`OpenRilievo_BIM_v1.48_26_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.45_26_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.48_26_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -854,60 +1084,59 @@ const Exporters = (() => {
     ta.remove();
   }
 
-  function downloadProjectZIP() {
-    const st = ProjectStore.state, safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
+  function buildReleaseSnapshot() {
+    const st = ProjectStore.state;
+    const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
+    const rev = Number(st.revision) || 1;
+    const jsonStr = JSON.stringify(st, null, 2);
+    const ifc4x3Str = buildIFC4X3String();
+    const ifcThermStr = buildIFC4ThermalString();
+    const gbXmlStr = buildGbXMLString();
+    const dxfStr = buildDXFString();
     const csvStr = Schedules.buildCSVString();
-    const selfHtmlStr = getCleanSelfHTML();
-    const rawFiles = [
-      { name: "ISTRUZIONI_NUOVA_CHAT_AI.md", content: buildAIHandoffInstructions() },
-      { name: "OpenRilievo_BIM_v1.45_26.html", content: selfHtmlStr },
-      { name: `${safeName}_IFC4X3.ifc`, content: buildIFC4X3String() },
-      { name: `${safeName}_IFC4_Termico.ifc`, content: buildIFC4ThermalString() },
-      { name: `${safeName}_gbXML.xml`, content: buildGbXMLString() },
-      { name: `${safeName}_COMPLETO.dxf`, content: buildDXFString() },
-      { name: `${safeName}_abachi_RAI_CME.csv`, content: csvStr },
-      { name: `${safeName}_progetto.json`, content: JSON.stringify(st, null, 2) }
-    ].map(f => ({ name: Security.sanitizeFileName(f.name), content: f.content }));
+    const aiMdStr = buildAIHandoffInstructions();
+    const cleanHtmlStr = getCleanSelfHTML();
+    const enc = new TextEncoder();
+    const mk = (name, content, scope) => ({
+      name: Security.sanitizeFileName(name),
+      scope,
+      content,
+      bytes: enc.encode(content).length,
+      sha256: Security.sha256Hex(content)
+    });
+    const files = {
+      json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
+      ifc4x3: mk(`${safeName}_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(`${safeName}_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
+      dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
+      csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
+      aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.48_26.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+    };
+    const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
+    if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
+      version: "v1.48_26",
       license: "EUPL-1.2",
       author: "P. Marchione",
-      schemaVersion: "1.7.0",
-      generatedAt: new Date().toISOString(),
+      schemaVersion: st.schemaVersion || "1.8.0",
+      revision: rev,
+      generatedAt: new Date(Number(st.updatedAt) || Date.now()).toISOString(),
       projectId: Security.safeId(st.projectId, "proj"),
       projectName: st.name || "Rilievo",
-      files: rawFiles.map(f => ({ name: f.name, bytes: new TextEncoder().encode(f.content).length, sha256: Security.sha256Hex(f.content) }))
+      files: list.map(f => ({ name: f.name, scope: f.scope, bytes: f.bytes, sha256: f.sha256 }))
     };
-    const files = [{ name: "MANIFEST_SHA256.json", content: JSON.stringify(manifest, null, 2) }, ...rawFiles];
-    // Pure-JS valid PKZIP (Store mode) with IEEE 802.3 CRC32
-    const crcTable = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
-    const crc32 = (buf) => { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-    const enc = new TextEncoder();
-    const parts = [], central = [];
-    let offset = 0;
-    for (const f of files) {
-      const nameBytes = enc.encode(f.name), dataBytes = enc.encode(f.content), crc = crc32(dataBytes);
-      const lh = new Uint8Array(30 + nameBytes.length), lv = new DataView(lh.buffer);
-      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
-      lv.setUint32(14, crc, true); lv.setUint32(18, dataBytes.length, true); lv.setUint32(22, dataBytes.length, true);
-      lv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
-      parts.push(lh, dataBytes);
+    return { safeName, rev, files, list, manifest };
+  }
 
-      const ch = new Uint8Array(46 + nameBytes.length), cv = new DataView(ch.buffer);
-      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
-      cv.setUint32(16, crc, true); cv.setUint32(20, dataBytes.length, true); cv.setUint32(24, dataBytes.length, true);
-      cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); ch.set(nameBytes, 46);
-      central.push(ch);
-      offset += lh.length + dataBytes.length;
-    }
-    const cdSize = central.reduce((s, b) => s + b.length, 0);
-    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
-    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
-    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
-    save(new Blob([...parts, ...central, eocd], { type: "application/zip" }), `${safeName}_BIM_Pacchetto.zip`, "application/zip");
-    UI.closeModals(); Utils.toast("🗜️ Pacchetto ZIP scaricato!");
+  function downloadProjectZIP() {
+    const snap = buildReleaseSnapshot();
+    const entries = [{ name: "MANIFEST_SHA256.json", content: JSON.stringify(snap.manifest, null, 2) }, ...snap.list.map(f => ({ name: f.name, content: f.content }))];
+    save(buildSimpleZipBlob(entries), `${snap.safeName}_BIM_Pacchetto.zip`, "application/zip");
+    UI.closeModals(); Utils.toast(`🗜️ Pacchetto ZIP scaricato (rev.${snap.rev}, impronte SHA-256 coerenti)!`);
   }
 
   function downloadPNG() {
@@ -920,7 +1149,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.45_26 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.48_26 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -932,36 +1161,56 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.45_26 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.48_26 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=-w.innerSide*w.thickness/2; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
     save(out.join("\n"), `${st.name.replace(/\s+/g,"_")}.obj`); UI.closeModals(); Utils.toast("OBJ scaricato!");
   }
-  const downloadJSON = () => { save(JSON.stringify(ProjectStore.state,null,2), `${ProjectStore.state.name.replace(/\s+/g,"_")}.json`, "application/json"); UI.closeModals(); Utils.toast("JSON scaricato!"); };
+  const downloadJSON = () => {
+    const snap = buildReleaseSnapshot();
+    save(snap.files.json.content, snap.files.json.name, "application/json");
+    UI.closeModals(); Utils.toast(`JSON scaricato (SHA-256: ${snap.files.json.sha256.slice(0, 12)}…)`);
+  };
   function getCleanSelfHTML() {
-    const clone = document.documentElement.cloneNode(true);
-    clone.querySelectorAll("script[src], link[href]").forEach(el => {
-      const attr = el.getAttribute("src") || el.getAttribute("href") || "";
-      if (/kaspersky|me\.kis\.v2\.scr|extension|chrome-extension|moz-extension/i.test(attr) || (el.tagName === "SCRIPT" && el.hasAttribute("src") && !attr.startsWith("./") && !attr.startsWith("blob:"))) {
-        el.remove();
-      }
-    });
-    const cspEl = clone.querySelector('meta[http-equiv="Content-Security-Policy"]');
-    if (cspEl) {
-      cspEl.setAttribute("content", "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';");
+    if (typeof window !== "undefined" && typeof window.__OPENRILIEVO_CLEAN_HTML__ === "string" && window.__OPENRILIEVO_CLEAN_HTML__.includes("<!DOCTYPE html>")) {
+      return window.__OPENRILIEVO_CLEAN_HTML__;
     }
-    const c2d = clone.querySelector("#canvas2D");
-    if (c2d) { c2d.removeAttribute("width"); c2d.removeAttribute("height"); }
-    ["overlay3DLabels", "projectsList", "inspBody", "tblRooms", "tblWalls", "tblMEP", "schedKPI", "dockFlyout", "selRoom360"].forEach(id => {
-      const el = clone.querySelector("#" + id);
-      if (el) el.innerHTML = id === "overlay3DLabels" ? '<svg id="svg3DDims"></svg>' : "";
-    });
-    clone.querySelectorAll(".modal-backdrop, #inspector, #miniMenu, #wallPopover, #parapetFigureMenu, #objStyleMenu, #recentPopover, #cmdBar, #cmdChips, #hud360Bar, #kitchenDrawHud, #closeWallHud, #wallJoinHud, #openingReviewHud, #tourOverlay, #tourCard").forEach(el => el.classList.remove("open"));
-    const t = clone.querySelector("#toast"); if (t) { t.classList.remove("show"); t.textContent = ""; }
-    return "<!DOCTYPE html>\n" + clone.outerHTML;
+    if (typeof document === "undefined" || !document.documentElement) return "";
+    const clone = document.documentElement.cloneNode(true);
+    if (clone.querySelectorAll) {
+      clone.querySelectorAll("script[src], link[href]").forEach(el => {
+        const attr = el.getAttribute("src") || el.getAttribute("href") || "";
+        if (/kaspersky|me\.kis\.v2\.scr|extension|chrome-extension|moz-extension/i.test(attr) || (el.tagName === "SCRIPT" && el.hasAttribute("src") && !attr.startsWith("./") && !attr.startsWith("blob:"))) {
+          el.remove();
+        }
+      });
+      const cspEl = clone.querySelector('meta[http-equiv="Content-Security-Policy"]');
+      if (cspEl) {
+        cspEl.setAttribute("content", "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';");
+      }
+      const c2d = clone.querySelector("#canvas2D");
+      if (c2d) { c2d.removeAttribute("width"); c2d.removeAttribute("height"); }
+      ["overlay3DLabels", "projectsList", "recentProjectsBox", "recentPopoverList", "fbHistoryBox", "inspBody", "tblStoreys", "tblRooms", "tblWalls", "tblMEP", "tblRoomsControls", "tblWallsControls", "schedKPI", "dockFlyout", "selRoom360", "wpDetectedList", "dxfLayersBox", "mlStatusText"].forEach(id => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.innerHTML = id === "overlay3DLabels" ? '<svg id="svg3DDims"></svg>' : "";
+      });
+      ["inputProjName", "fbText", "cmdInput", "scSearchCap"].forEach(id => {
+        const el = clone.querySelector("#" + id);
+        if (el) { el.removeAttribute("value"); if ("value" in el) el.value = ""; if (el.tagName === "TEXTAREA") el.textContent = ""; }
+      });
+      clone.querySelectorAll(".modal-backdrop, #inspector, #miniMenu, #wallPopover, #parapetFigureMenu, #objStyleMenu, #recentPopover, #cmdBar, #cmdChips, #hud360Bar, #kitchenDrawHud, #closeWallHud, #wallJoinHud, #openingReviewHud, #tourOverlay, #tourCard").forEach(el => el.classList.remove("open"));
+      const t = clone.querySelector("#toast"); if (t) { t.classList.remove("show"); t.textContent = ""; }
+    }
+    return "<!DOCTYPE html>\n" + (clone.outerHTML || "");
   }
-  const downloadSelfHTML = () => { UI.closeModals(); save(getCleanSelfHTML(), "OpenRilievo_BIM_v1.45_26.html", "text/html;charset=utf-8"); Utils.toast("App OpenRilievo_BIM_v1.45_26.html salvata in Download!"); };
+  const downloadSelfHTML = () => {
+    UI.closeModals();
+    const html = getCleanSelfHTML();
+    if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
+    save(html, "OpenRilievo_BIM_v1.48_26.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.48_26.html salvata in Download (priva di dati locali)!");
+  };
 
   function buildSimpleZipBlob(entries) {
     const crcTable = new Uint32Array(256);
@@ -999,7 +1248,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.45_26 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.48_26 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1024,7 +1273,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.45_26.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.48_26.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1041,7 +1290,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.45_26.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.48_26.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -1096,7 +1345,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.45_26";
+    const ver = "v1.48_26";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -1126,10 +1375,8 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     const st = ProjectStore.state, d = Schedules.computeData(), site = st.site || {};
     const E = Security.escHtml;
     const allFl = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [];
-    const nowIso = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
-    const jsonHash = Security.sha256Hex(JSON.stringify(st));
-    const ifcStrFull = buildIFC4X3String();
-    const ifcHash = Security.sha256Hex(ifcStrFull);
+    const snap = buildReleaseSnapshot();
+    const nowIso = new Date(Number(st.updatedAt) || Date.now()).toISOString().replace("T", " ").slice(0, 19) + " UTC";
     const planImg = document.getElementById("canvas2D").toDataURL("image/png");
 
     let totBldgInt = 0, totBldgExt = 0, totBldgVol = 0;
@@ -1145,15 +1392,26 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
       return `<tr><td><b>${E(fl.code)}</b></td><td>${E(fl.name)}</td><td>${fl.elevation>=0?"+":""}${(fl.elevation||0).toFixed(2)} m</td><td>${(fl.height||2.7).toFixed(2)} m</td><td><b>${fi.toFixed(2)} m²</b></td><td>${fe.toFixed(2)} m²</td><td><b>${fv.toFixed(2)} m³</b></td></tr>`;
     }).join("");
 
+    const opRowsHtml = (st.openings || []).map(op => {
+      const w = (st.walls || []).find(x => x.id === op.hostWallId);
+      const uw = Utils.estimateOpeningUw(op);
+      const kindLbl = op.kind === "door" ? (op.isEntrance ? "Porta Ingresso" : "Porta Interna") : (op.kind === "french_door" ? "Porta-Finestra" : (op.kind === "window" ? "Finestra" : "Varco libero"));
+      return `<tr><td><b>${E(op.code)}</b></td><td>${E(kindLbl)}</td><td>${E(w ? ("Parete " + (w.wallCode || w.id)) : "—")}</td><td>${Number(op.width).toFixed(2)}×${Number(op.height).toFixed(2)} m</td><td>${(op.width * op.height).toFixed(2)} m²</td><td>${uw.uw > 0 ? uw.uw.toFixed(2) : "—"}</td><td>${E(uw.note)}</td></tr>`;
+    }).join("") || `<tr><td colspan="7">Nessun infisso censito sul piano attivo.</td></tr>`;
+
+    const manifestRows = snap.manifest.files.map(f =>
+      `<tr><td><code>${E(f.name)}</code></td><td>${E(f.scope)}</td><td>${f.bytes}</td><td><code>${E(f.sha256)}</code></td></tr>`
+    ).join("");
+
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per stampare il Fascicolo SUE / PA");
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Fascicolo SUE / Patrimonio PA — ${E(st.name)}</title><style>
       body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#0f172a;font-size:11.5px;line-height:1.4;}
       .hdr{border:2px solid #0f172a;padding:10px 14px;border-radius:6px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#f8fafc;}
       h1{margin:0;font-size:16px;color:#0369a1;} h2{margin:14px 0 6px;font-size:12.5px;color:#0f172a;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px;text-transform:uppercase;}
-      table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px;} th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;}
-      th{background:#f1f5f9;font-size:9.8px;text-transform:uppercase;}
-      .hash-box{background:#f1f5f9;border:1.5px solid #0369a1;border-radius:6px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:9.5px;word-break:break-all;margin-top:8px;}
+      table{width:100%;border-collapse:collapse;font-size:10.2px;margin-bottom:10px;} th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;}
+      th{background:#f1f5f9;font-size:9.5px;text-transform:uppercase;}
+      .hash-box{background:#f1f5f9;border:1.5px solid #0369a1;border-radius:6px;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;font-size:9px;word-break:break-all;margin-top:8px;}
       .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
       .kpi div{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#fff;}
       .kpi span{display:block;font-size:9px;color:#64748b;text-transform:uppercase;} .kpi b{font-size:13px;color:#0369a1;}
@@ -1164,11 +1422,11 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
       <div class="hdr">
         <div>
           <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO (OpenBIM)</h1>
-          <div><b>Intervento / Immobile:</b> ${E(st.name)} • <b>Comune:</b> ${E(site.comune||"")} (${E(site.prov||"")})</div>
+          <div><b>Intervento / Immobile:</b> ${E(st.name)} (rev.${snap.rev}) • <b>Comune:</b> ${E(site.comune||"")} (${E(site.prov||"")})</div>
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.45_26</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.48_26</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -1181,19 +1439,20 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
       <table><thead><tr><th>Codice</th><th>Piano</th><th>Quota</th><th>H</th><th>Int. Netto</th><th>Esterni</th><th>Vol. Risc.</th></tr></thead><tbody>${floorRowsHtml}</tbody></table>
       <h2>Tab. 2 — Planimetria Piano Attivo (${E((allFl.find(x=>x.id===st.activeFloorId)||{}).name||"Piano Terra")})</h2>
       <img class="plan" src="${planImg}" alt="Planimetria piano attivo">
-      <h2>Tab. 3 — Verifica Vani, RAI 1/${d.raiRatioGlobal} e Mansarde H<sub>m</sub> (D.M. 5/7/1975)</h2>
+      <h2>Tab. 3 — Verifica Vani, RAI 1/${d.raiRatioGlobal} e Mansarde H<sub>m</sub> (Piano Attivo — da verificare con regolamento locale)</h2>
       <table><thead><tr><th>Vano</th><th>Destinazione</th><th>Sup. Netta</th><th>H / H<sub>m</sub></th><th>Vol. Risc.</th><th>S<sub>fin</sub></th><th>Esito RAI</th></tr></thead><tbody>
         ${d.rooms.map(r=>`<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${r.isAttic?" ("+E(r.atticNote)+")":""}</td><td>${r.floor.toFixed(2)} m²</td><td>${r.isExt?"—":(r.isAttic?"Hm ":"")+r.h.toFixed(2)+" m"}</td><td>${r.vol.toFixed(2)} m³</td><td>${r.rai.glazedArea.toFixed(2)} m²</td><td class="${r.rai.status==="ko"?"ko":"ok"}">${E(r.rai.label)}</td></tr>`).join("")}
       </tbody></table>
-      <h2>Tab. 4 — Involucro Opaco, Trasmittanze U e Infissi U<sub>w</sub></h2>
-      <table><thead><tr><th>Parete</th><th>Tipologia</th><th>Esp.</th><th>L (m)</th><th>H (m)</th><th>U (W/m²K)</th><th>Sup. CME (m²)</th></tr></thead><tbody>
-        ${d.walls.map(w=>`<tr><td>${E(w.name)}</td><td>${E(w.type)}</td><td>${E(w.exp)}</td><td>${w.len.toFixed(2)}</td><td>${w.h.toFixed(2)}</td><td>${w.uVal>0?w.uVal.toFixed(2):"—"}</td><td>${w.netCME.toFixed(2)}</td></tr>`).join("")}
+      <h2>Tab. 4a — Involucro Opaco e Trasmittanze U (Piano Attivo)</h2>
+      <table><thead><tr><th>Parete</th><th>Tipologia</th><th>Esp.</th><th>L (m)</th><th>H (m)</th><th>U (W/m²K)</th><th>Origine / Nota</th><th>Sup. CME (m²)</th></tr></thead><tbody>
+        ${d.walls.map(w=>`<tr><td>${E(w.name)}</td><td>${E(w.type)}</td><td>${E(w.exp)}</td><td>${w.len.toFixed(2)}</td><td>${w.h.toFixed(2)}</td><td>${w.uVal>0?w.uVal.toFixed(2):"—"}</td><td>${E(w.uNote)}</td><td>${w.netCME.toFixed(2)}</td></tr>`).join("")}
       </tbody></table>
-      <h2>Attestazione di Integrità Digitale &amp; Conformità Open Source PA (Art. 69 CAD)</h2>
+      <h2>Tab. 4b — Abaco Infissi e Trasmittanze U<sub>w</sub> (Piano Attivo)</h2>
+      <table><thead><tr><th>Cod.</th><th>Tipologia</th><th>Parete</th><th>Dimensioni</th><th>Sup.</th><th>U<sub>w</sub> (W/m²K)</th><th>Origine / Cassonetto</th></tr></thead><tbody>${opRowsHtml}</tbody></table>
+      <h2>Tab. 5 — Manifesto Integrità Digitale SHA-256 (Revisione ${snap.rev} — coerente con download singoli e ZIP)</h2>
+      <table><thead><tr><th>File</th><th>Ambito</th><th>Byte</th><th>SHA-256</th></tr></thead><tbody>${manifestRows}</tbody></table>
       <div class="hash-box">
-        <b>SHA-256 Modello JSON (Stato Completo Multi-Piano):</b> ${jsonHash}<br>
-        <b>SHA-256 Modello OpenBIM IFC4X3_ADD2 (ISO 10303-21):</b> ${ifcHash}<br>
-        <b>Sicurezza &amp; Privacy:</b> Elaborazione 100% locale offline, CSP <code>connect-src 'none'</code>, zero invio dati verso server terzi. Software rilasciato sotto Licenza Pubblica Europea <b>EUPL-1.2</b>.
+        <b>Nota verifica integrità:</b> Le impronte SHA-256 sopra riportate coincidono con i byte esportati dai comandi JSON, IFC4X3 e Pacchetto ZIP per la stessa revisione (${snap.rev}). L'impronta consente la verifica di integrità del file; firma digitale, attribuzione e protocollazione sono adempimenti distinti del tecnico/RUP. I valori indicati come «stima» o «convenzionale» richiedono verifica tecnica.
       </div>
       <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:10.5px;">
         <div><b>Il Tecnico Rilevatore / RUP:</b> ______________________________</div>
@@ -1203,7 +1462,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     win.document.close();
   }
 
-  return { buildIFC4X3String, buildDXFString, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, downloadJSON, downloadSelfHTML, saveProjectFolder };
+  return { buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, downloadJSON, downloadSelfHTML, saveProjectFolder };
 })();
 
 /* ============================================================================

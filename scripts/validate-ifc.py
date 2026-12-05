@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-scripts/validate-ifc.py — OpenRilievo BIM v1.46_26 (EUPL-1.2)
+scripts/validate-ifc.py — OpenRilievo BIM v1.48_26 (EUPL-1.2)
 Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
 - Verifica header/schema IFC4X3_ADD2
 - Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)
-- Verifica validita' GlobalId (22 caratteri base64 IFC)
+- Verifica TUTTI gli IfcRoot GlobalId (lunghezza esatta 22, regex base64 IFC e unicita' globale)
 - Verifica esatto numero di attributi EXPRESS per ogni entita' IFC4X3_ADD2
-- Verifica unicita' IfcRelAssociatesMaterial per elemento (nessun doppio assegnamento)
-- Verifica gerarchia spaziale completa IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace
+- Verifica regole EXPRESS: IfcOwnerHistory.CorrectChangeAction e CorrectPredefinedType su USERDEFINED
+- Verifica unicita' IfcRelAssociatesMaterial per elemento
+- Verifica gerarchia spaziale IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace
 """
 import re, sys, json
 
@@ -33,6 +34,26 @@ IFC4X3_ATTR_COUNTS = {
     "IFCSWITCHINGDEVICE": 9, "IFCELECTRICDISTRIBUTIONBOARD": 9, "IFCSPACEHEATER": 9,
     "IFCUNITARYEQUIPMENT": 9, "IFCBOILER": 9, "IFCLIGHTFIXTURE": 9, "IFCOUTLET": 9,
     "IFCFIRESUPPRESSIONTERMINAL": 9, "IFCALARM": 9, "IFCSENSOR": 9,
+}
+
+IFCROOT_TYPES = {
+    "IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY", "IFCSPACE",
+    "IFCWALL", "IFCSLAB", "IFCRAILING", "IFCOPENINGELEMENT", "IFCDOOR", "IFCWINDOW",
+    "IFCCOLUMN", "IFCSTAIR", "IFCFURNITURE", "IFCSANITARYTERMINAL", "IFCDISTRIBUTIONELEMENT",
+    "IFCSWITCHINGDEVICE", "IFCELECTRICDISTRIBUTIONBOARD", "IFCSPACEHEATER", "IFCUNITARYEQUIPMENT",
+    "IFCBOILER", "IFCLIGHTFIXTURE", "IFCOUTLET", "IFCFIRESUPPRESSIONTERMINAL", "IFCALARM", "IFCSENSOR",
+    "IFCRELAGGREGATES", "IFCRELCONTAINEDINSPATIALSTRUCTURE", "IFCRELVOIDSELEMENT", "IFCRELFILLSELEMENT",
+    "IFCRELDEFINESBYPROPERTIES", "IFCRELASSOCIATESMATERIAL", "IFCRELASSOCIATESCLASSIFICATION", "IFCRELSPACEBOUNDARY",
+    "IFCPROPERTYSET", "IFCELEMENTQUANTITY",
+}
+
+PREDEFINED_TYPE_POS = {
+    "IFCWALL": 8, "IFCSLAB": 8, "IFCRAILING": 8, "IFCOPENINGELEMENT": 8,
+    "IFCDOOR": 10, "IFCWINDOW": 10, "IFCCOLUMN": 8, "IFCSTAIR": 8,
+    "IFCFURNITURE": 8, "IFCSANITARYTERMINAL": 8, "IFCSWITCHINGDEVICE": 8,
+    "IFCELECTRICDISTRIBUTIONBOARD": 8, "IFCSPACEHEATER": 8, "IFCUNITARYEQUIPMENT": 8,
+    "IFCBOILER": 8, "IFCLIGHTFIXTURE": 8, "IFCOUTLET": 8,
+    "IFCFIRESUPPRESSIONTERMINAL": 8, "IFCALARM": 8, "IFCSENSOR": 8,
 }
 
 GUID_RE = re.compile(r"^[0-3][0-9A-Za-z_$]{21}$")
@@ -70,6 +91,7 @@ def validate_ifc_text(text):
         return {"ok": False, "errors": ["DATA section not found"], "stats": {}}
     defined_ids = set()
     used_refs = set()
+    seen_guids = {}
     counts = {}
     guid_checked = 0
     mat_assigned = set()
@@ -87,17 +109,35 @@ def validate_ifc_text(text):
         args = split_step_args(arg_s)
         if etype in IFC4X3_ATTR_COUNTS and len(args) != IFC4X3_ATTR_COUNTS[etype]:
             errors.append(f"#{eid} {etype}: expected {IFC4X3_ATTR_COUNTS[etype]} attrs, got {len(args)}")
+        # EXPRESS rule: IfcOwnerHistory.CorrectChangeAction
+        if etype == "IFCOWNERHISTORY" and len(args) == 8:
+            change_action, last_mod_date = args[3], args[4]
+            if last_mod_date == "$" and change_action not in ("$", ".NOCHANGE.", ".NOTDEFINED."):
+                errors.append(f"#{eid} IFCOWNERHISTORY.CorrectChangeAction: ChangeAction={change_action} with LastModifiedDate=$")
+        # EXPRESS rule: CorrectPredefinedType when USERDEFINED
+        if etype in PREDEFINED_TYPE_POS and len(args) > PREDEFINED_TYPE_POS[etype]:
+            pt_val = args[PREDEFINED_TYPE_POS[etype]]
+            obj_type = args[4] if len(args) > 4 else "$"
+            if pt_val == ".USERDEFINED." and (obj_type == "$" or obj_type == "''"):
+                errors.append(f"#{eid} {etype}.CorrectPredefinedType: USERDEFINED requires non-empty ObjectType")
         if etype == "IFCRELASSOCIATESMATERIAL" and len(args) == 6:
             for r in re.findall(r"#(\d+)", args[4]):
                 if r in mat_assigned:
                     errors.append(f"Element #{r} assigned to multiple IfcRelAssociatesMaterial")
                 mat_assigned.add(r)
-        if args and args[0].startswith("'") and args[0].endswith("'") and etype not in ("IFCORGANIZATION","IFCPERSON","IFCMATERIAL","IFCCLASSIFICATION","IFCCLASSIFICATIONREFERENCE","IFCPROPERTYSINGLEVALUE","IFCQUANTITYLENGTH","IFCQUANTITYAREA","IFCQUANTITYVOLUME","IFCGEOMETRICREPRESENTATIONCONTEXT","IFCGEOMETRICREPRESENTATIONSUBCONTEXT","IFCSHAPEREPRESENTATION"):
-            raw_g = args[0][1:-1]
-            if len(raw_g) == 22:
-                guid_checked += 1
+        # Strict GlobalId validation on ALL IfcRoot entities (including wrong lengths != 22 and duplicates!)
+        if etype in IFCROOT_TYPES:
+            guid_checked += 1
+            if not args or not (args[0].startswith("'") and args[0].endswith("'")):
+                errors.append(f"#{eid} {etype}: missing quoted GlobalId")
+            else:
+                raw_g = args[0][1:-1]
                 if not GUID_RE.match(raw_g):
-                    errors.append(f"#{eid} {etype}: invalid IFC GlobalId '{raw_g}'")
+                    errors.append(f"#{eid} {etype}: invalid IFC GlobalId '{raw_g}' (len={len(raw_g)})")
+                elif raw_g in seen_guids:
+                    errors.append(f"#{eid} {etype}: duplicate IFC GlobalId '{raw_g}' (also #{seen_guids[raw_g]})")
+                else:
+                    seen_guids[raw_g] = eid
         no_str = re.sub(r"'(?:''|[^'])*'", "''", arg_s)
         for r in re.findall(r"#(\d+)", no_str):
             used_refs.add(int(r))

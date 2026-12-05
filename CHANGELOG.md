@@ -1,17 +1,19 @@
 # Changelog — OpenRilievo BIM
 
+## v1.48_26 (2026-12-05) — Modalità Avvio Basic / Expert + Consolidamento Esteso completo
+- **Schermata di avvio Dual-Mode (`#modeLauncher`):** due riquadri orizzontali ad alta leggibilità che occupano l'intero schermo (`Basic · Rilievo Guidato` in alto, `Expert · Tecnico CAD/OpenBIM` in basso), fascia superiore compatta con stato ultimo backup, `Riprendi`, `Nuovo` e `Importa JSON`, e scelta opzionale `Ricorda la mia scelta` + `Prova la DEMO`.
+- **Modalità Basic operativa (`body.mode-basic` + `#basicBottomBar`):** barra inferiore ergonomica con 5 comandi touch ≥ 46 px (`Seleziona`, `Vano`, `Infissi`, `Arredi`, `Salva`), strumenti specialistici nascosti senza alterare gli ID DOM, switch istantaneo `Basic ⇄ Expert` in topbar sullo stesso progetto.
+- **Avvio non intrusivo:** il modale località/clima non copre più l'avvio e viene aperto su richiesta o alla creazione di un nuovo rilievo.
+- **Include integralmente tutto il Consolidamento Esteso `v1.47_26`** (P0.1 persistenza verificata, P0.2 GUID `$` e validatore rigoroso, P0.3 validazione multipiano, P0.4 HTML esportato pulito, P0.5 geometria micro-gap/balcone/F3/solai interpiano condivisi/regressioni v1.44 U-Uw-Hm, P0.6 EXPRESS `CorrectChangeAction` + `CorrectPredefinedType` + SHA-256 coerenti, P0.7 cache PWA isolata + CI `contents: read` + documentazione riallineata).
+
+## v1.47_26 (2026-12-05) — Consolidamento Esteso (P0.1–P0.7 + Regressioni v1.44)
+- **P0.1 Persistenza verificabile (`07_ProjectStore.js`, `08_MediaStore.js`):** scrittura IndexedDB con `await` su `tx.oncomplete` e rilettura di verifica (`get`); gestione esplicita di `onerror`/`onabort`/quota senza mai mostrare false conferme di salvataggio; indicatore stato salvataggio in topbar; isolamento completo della DEMO (`proj_demo`) e `resetDemo` non distruttivo; allegati 360° isolati per progetto/piano/vano con pulizia su eliminazione.
+- **P0.2 Identificativi e GUID IFC (`01_Security.js`, `05_Utils.js`, `scripts/validate-ifc.py`):** separazione `safeId` vs `safeIfcGuid` con preservazione del carattere `$` (`^[0-3][0-9A-Za-z_$]{21}$`), generatore crittografico, mappa di riconciliazione `guidMigrationMap`, GUID persistenti per progetto/sito/edificio/piani e controllo rigoroso lunghezza+unicità in `scripts/validate-ifc.py`.
+- **P0.3 Validazione multipiano (`01_Security.js`, `07_ProjectStore.js`, `17_UI.js`):** validazione uniforme applicata anche a tutti gli array di `floors[]`, rimosso il ripiego sui dati grezzi in `loadProjectById`, report di importazione `lastImportReport` e migrazione esplicita `dw45`/`dw60` → `dishwasher` con larghezze per modulo.
+- **P0.4 Isolamento HTML distribuito (`src/boot.js`, `16_Exporters.js`):** acquisizione dello scheletro HTML pulito prima del boot della UI (`__OPENRILIEVO_CLEAN_HTML__`) e pulizia estesa dei contenitori dinamici per evitare qualsiasi residuo di nomi/progetti locali.
+- **P0.5 Geometria e calcoli v1.44 (`05_Utils.js`, `07_ProjectStore.js`, `16_Exporters.js`):** `closeMicroGaps` a nodo comune (zero sovrapposizioni su segmenti collineari), `scanUncoveredRoomRegions` / `createRoomFromUncovered` con inset sulle facce nette (balcone 4,76 m² coerente) e codici vano non duplicati, `validateOpeningRule` corretta per finestre su balcone con parapetto (`F3`), solai interpiano fisici condivisi tra PT e P1 (zero sovrapposizione verticale), ripristino $U$ multistrato (`30/0.72+8/0.04` → `0,39`), $U_w$ EN ISO 10077-1 con cassonetto separato, $H_m$ sottotetto ponderato su `zones` (`2,52 m`).
+- **P0.6 Fascicolo e IFC deterministici (`16_Exporters.js`):** fix EXPRESS `IfcOwnerHistory.CorrectChangeAction` (`.NOCHANGE.`) e `IfcFireSuppressionTerminal.CorrectPredefinedType` (`ObjectType` valorizzato per `.USERDEFINED.`); export IFC deterministico per revisione; snapshot unico `buildReleaseSnapshot()` con SHA-256 coerenti tra JSON, IFC, ZIP e Fascicolo PA; aggiunta Tab. 4b infissi $U_w$ nel Fascicolo PA.
+- **P0.7 Cache PWA, Suite, CI e Documentazione (`sw.js`, `tests/run-tests.mjs`, `.github/workflows/build-app.yml`, `publiccode.yml`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/`):** pulizia cache limitata al prefisso/scope app; mock Canvas completo + 10 gruppi di test e test negativi; permessi CI ridotti a `contents: read`; dichiarazioni `publiccode.yml`, WCAG e manuale riallineate alle evidenze reali.
+
 ## v1.46_26 (2026-12-05)
-- **OpenBIM IFC4X3_ADD2 completo:** aggiunti solai e coperture (`IfcSlab` `.FLOOR.`/`.ROOF.` con `Qto_SlabBaseQuantities` e `Pset_SlabCommon`), stratigrafie reali (`IfcMaterialLayerSet` + `IfcMaterialLayer` + `IfcMaterialLayerSetUsage`), confini spaziali 1° livello (`IfcRelSpaceBoundary`) e classificazione tecnologica italiana **UNI 8290-1** (`IfcClassification` + `IfcClassificationReference` + `IfcRelAssociatesClassification`).
-- **Accessibilità WCAG 2.1 AA:** rimosso `user-scalable=no` / `maximum-scale=1.0` dal viewport (SC 1.4.4), aggiunti `aria-label` su tutti i 58 pulsanti icona, `role="dialog" aria-modal="true"` su tutti i 18 modali e redatto `docs/ACCESSIBILITA_WCAG.md`.
-- **PWA installabile offline:** aggiunti `manifest.webmanifest`, `sw.js` (Service Worker cache-first stesso origin) e `icons/icon.svg` mantenendo CSP `connect-src 'none'`.
-- **Governance & Test automatici:** aggiunti `LICENSE` (EUPL-1.2), `README.md`, `CHANGELOG.md` e suite automatica `tests/run-tests.mjs` integrata in GitHub Actions (inclusa validazione STEP reale su export IFC4X3 della DEMO).
-- **Trasparenza UI:** esplicitato il ruolo puramente dimostrativo della simulazione Walk-Through nel titolo modale e nel README.
-
-## v1.45_26 (2026-12-05)
-- Gestione **Multi-Piano (`IfcBuildingStorey`)** in 2D, 3D WebGL, Abachi (Tab. 0) ed export `IFC4X3_ADD2`.
-- Aggiunto **Fascicolo SUE / Patrimonio PA** PDF con doppia impronta SHA-256 (JSON + IFC4X3).
-- Aggiunto `publiccode.yml` (Developers Italia / AgID art. 69 CAD) e kit pilota PA (`docs/PILOTA_PA_KIT.md`).
-- Sorgenti modulari in `src/` con builder `scripts/build-singlefile.mjs` e validatore `scripts/validate-ifc.py`.
-
-## v1.44_26
-- Hardening sicurezza CSP `connect-src 'none'`, rilevatore micro-gap (<25 cm), Chiudi Balcone 1-tap, verifica copertura vani, mansarde $H_m$, stima trasmittanze $U$/$U_w$, cucina con colonne frigo/forno e lavastoviglie, filtro anti-rumore catastale.
+- Versione di riferimento congelata (vedi archivio originale `OpenRilievo_BIM_v1.46_26.zip`).

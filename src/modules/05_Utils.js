@@ -1,6 +1,6 @@
 const Utils = (() => {
   const IFC_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$";
-  const ifcGuid = () => "0123"[Math.floor(Math.random() * 4)] + Array.from({ length: 21 }, () => IFC_CHARS[Math.floor(Math.random() * 64)]).join("");
+  const ifcGuid = () => (typeof Security !== "undefined" && Security.generateIfcGuid) ? Security.generateIfcGuid() : ("0123"[Math.floor(Math.random() * 4)] + Array.from({ length: 21 }, () => IFC_CHARS[Math.floor(Math.random() * 64)]).join(""));
   const uid = (p = "id") => p + "_" + Math.random().toString(36).slice(2, 9);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const dist2D = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -413,43 +413,103 @@ const Utils = (() => {
   }
 
   function estimateWallUValue(w) {
-    if (!w) return { u: 1.15, note: "Stimata" };
-    if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno" };
-    const strat = String(w.stratigraphy || "").toLowerCase();
-    const th = Math.max(0.06, Number(w.thickness) || 0.30);
+    if (!w) return { u: 1.15, note: "Stimata", source: "estimated" };
+    if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno", source: "na" };
+    if (Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) {
+      return { u: +Number(w.uDeclared).toFixed(2), note: "Trasmittanza dichiarata", source: "declared" };
+    }
+    const rSurf = w.wallType === "partition" ? 0.26 : 0.17;
+    const th = Math.max(0.05, Number(w.thickness) || 0.30);
+    if (Array.isArray(w.layers) && w.layers.length) {
+      let rSum = rSurf, thSum = 0;
+      for (const ly of w.layers) {
+        let s = Number(ly && ly.thickness) || 0;
+        const lam = Number(ly && ly.lambda) || 0;
+        if (s > 1.5) s = s / 100;
+        if (s > 0 && lam > 0) { rSum += s / lam; thSum += s; }
+      }
+      if (thSum > 0) {
+        const mismatch = Math.abs(thSum - th) > 0.025;
+        return {
+          u: +(1 / rSum).toFixed(2),
+          note: mismatch ? `Stratigrafia (${(thSum*100).toFixed(0)} cm ≠ ${(th*100).toFixed(0)} cm)` : "Stratigrafia multistrato",
+          source: "layers", layersThickness: +thSum.toFixed(3), thicknessMismatch: mismatch
+        };
+      }
+    }
+    const stratRaw = String(w.stratigraphy || "").trim();
+    const pairMatches = stratRaw.match(/\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?/g);
+    if (pairMatches && pairMatches.length) {
+      let rSum = rSurf, thSum = 0;
+      for (const tok of pairMatches) {
+        const parts = tok.split("/");
+        let s = parseFloat(parts[0].replace(",", "."));
+        const lam = parseFloat(parts[1].replace(",", "."));
+        if (s > 1.5) s = s / 100;
+        if (s > 0 && lam > 0) { rSum += s / lam; thSum += s; }
+      }
+      if (thSum > 0) {
+        const mismatch = Math.abs(thSum - th) > 0.025;
+        return {
+          u: +(1 / rSum).toFixed(2),
+          note: mismatch ? `Multistrato (${(thSum*100).toFixed(0)} cm ≠ ${(th*100).toFixed(0)} cm)` : "Multistrato calcolato",
+          source: "stratigraphy_formula", layersThickness: +thSum.toFixed(3), thicknessMismatch: mismatch
+        };
+      }
+    }
+    const strat = stratRaw.toLowerCase();
     if (w.wallType === "partition") {
-      if (/cartongess|lana|isolat/.test(strat)) return { u: 0.75, note: "Tramezzo isolato" };
-      return { u: +(1 / (0.26 + th / 0.36)).toFixed(2), note: "Tramezzo interno" };
+      if (/cartongess|lana|isolat/.test(strat)) return { u: 0.75, note: "Tramezzo isolato (stima)", source: "estimated" };
+      return { u: +(1 / (0.26 + th / 0.36)).toFixed(2), note: "Tramezzo interno (stima)", source: "estimated" };
     }
     if (/cappott|xps|eps|lana|isolat|sugher|poliuret/.test(strat)) {
       const rIns = th >= 0.36 ? 3.2 : 2.3;
-      return { u: +(1 / (0.17 + th / 0.45 + rIns)).toFixed(2), note: "Isolata / Cappotto" };
+      return { u: +(1 / (0.17 + th / 0.45 + rIns)).toFixed(2), note: "Isolata / Cappotto (stima)", source: "estimated" };
     }
-    if (/poroton|termolater|blocchi/.test(strat)) return { u: +(1 / (0.17 + th / 0.24)).toFixed(2), note: "Laterizio termico" };
-    if (/cassett|camera/.test(strat)) return { u: +(1 / (0.17 + 0.18 + th / 0.42)).toFixed(2), note: "A cassetta" };
-    if (/pietra|tufo|cls|calcestruz/.test(strat)) return { u: +(1 / (0.17 + th / 1.40)).toFixed(2), note: "Pietra / Cls" };
-    // Default external masonry (forati/mattoni)
-    return { u: +(1 / (0.17 + th / 0.45)).toFixed(2), note: "Muratura standard" };
+    if (/poroton|termolater|blocchi/.test(strat)) return { u: +(1 / (0.17 + th / 0.24)).toFixed(2), note: "Laterizio termico (stima)", source: "estimated" };
+    if (/cassett|camera/.test(strat)) return { u: +(1 / (0.17 + 0.18 + th / 0.42)).toFixed(2), note: "A cassetta (stima)", source: "estimated" };
+    if (/pietra|tufo|cls|calcestruz/.test(strat)) return { u: +(1 / (0.17 + th / 1.40)).toFixed(2), note: "Pietra / Cls (stima)", source: "estimated" };
+    return { u: +(1 / (0.17 + th / 0.45)).toFixed(2), note: "Muratura standard (stima)", source: "estimated" };
   }
 
   function estimateOpeningUw(op) {
-    if (!op) return { uw: 0, thermalBridge: false, note: "" };
-    if (op.kind === "aperture") return { uw: 0, thermalBridge: false, note: "Varco libero" };
-    let base = op.kind === "door" ? (op.isEntrance ? 2.20 : 2.60) : (op.kind === "french_door" ? 1.85 : 1.75);
+    if (!op) return { uw: 0, thermalBridge: false, note: "", source: "na" };
+    if (op.kind === "aperture") return { uw: 0, thermalBridge: false, note: "Varco libero", source: "na" };
     const hasBox = !!op.hasShutterBox;
-    if (hasBox) base = +(base + 0.35).toFixed(2);
+    const boxDelta = hasBox ? (Number(op.shutterBoxU) > 0 ? 0 : 0.35) : 0;
+    const shutterBoxComponent = hasBox ? { present: true, uBox: Number(op.shutterBoxU) > 0 ? +Number(op.shutterBoxU).toFixed(2) : null, indicativeDelta: 0.35 } : null;
+    if (Number.isFinite(Number(op.uwDeclared)) && Number(op.uwDeclared) > 0) {
+      const uw = +Number(op.uwDeclared).toFixed(2);
+      return { uw, uwWithBox: +(uw + boxDelta).toFixed(2), thermalBridge: hasBox, shutterBox: shutterBoxComponent, source: "declared", note: hasBox ? "Dichiarata (cassonetto separato)" : "Uw dichiarata" };
+    }
+    const ug = Number(op.ug), uf = Number(op.uf);
+    if (Number.isFinite(ug) && ug > 0 && (op.kind === "window" || op.kind === "french_door")) {
+      const w = Number(op.width) || 1.20, h = Number(op.height) || 1.40;
+      const totA = Math.max(0.10, w * h);
+      const ag = (Number.isFinite(Number(op.ag)) && Number(op.ag) > 0) ? Number(op.ag) : +(totA * 0.70).toFixed(3);
+      const af = (Number.isFinite(Number(op.af)) && Number(op.af) > 0) ? Number(op.af) : Math.max(0.05, +(totA - ag).toFixed(3));
+      const ufEff = (Number.isFinite(uf) && uf > 0) ? uf : 2.20;
+      const lg = (Number.isFinite(Number(op.lg)) && Number(op.lg) > 0) ? Number(op.lg) : +(2 * (Math.max(0.2, w - 0.16) + Math.max(0.2, h - 0.16))).toFixed(3);
+      const psi = (op.psi !== undefined && Number.isFinite(Number(op.psi))) ? Number(op.psi) : 0.06;
+      const uw = +(((ag * ug) + (af * ufEff) + (lg * psi)) / (ag + af)).toFixed(2);
+      return {
+        uw, uwWithBox: +(uw + boxDelta).toFixed(2), thermalBridge: hasBox, shutterBox: shutterBoxComponent,
+        source: "iso_10077_1", note: hasBox ? "Calcolata EN ISO 10077-1 (cassonetto componente separato)" : "Calcolata EN ISO 10077-1"
+      };
+    }
+    const base = op.kind === "door" ? (op.isEntrance ? 2.20 : 2.60) : (op.kind === "french_door" ? 1.85 : 1.75);
+    const uwWithBox = hasBox ? +(base + 0.35).toFixed(2) : base;
     return {
-      uw: +base.toFixed(2),
-      thermalBridge: hasBox,
-      note: hasBox ? "⚠️ Ponte termico cassonetto (+0,35)" : (op.kind === "door" ? (op.isEntrance ? "Ingresso cieco" : "Porta interna") : "Doppio vetro std")
+      uw: +base.toFixed(2), uwWithBox, thermalBridge: hasBox, shutterBox: shutterBoxComponent, source: "estimated",
+      note: hasBox ? "Stima tipologica + cassonetto separato (+0,35 ind.)" : (op.kind === "door" ? (op.isEntrance ? "Ingresso cieco (stima)" : "Porta interna (stima)") : "Doppio vetro std (stima)")
     };
   }
 
-  function validateOpeningRule(op, walls, rooms) {
-    if (!op || !walls) return { ok: true, msg: "" };
+  function validateOpeningRule(op, walls, rooms, opts = {}) {
+    if (!op || !walls) return { ok: true, severity: "ok", msg: "" };
     const w = walls.find(x => x.id === op.hostWallId);
-    if (!w) return { ok: true, msg: "" };
-    if (op.kind === "aperture") return { ok: true, msg: "Varco libero" };
+    if (!w) return { ok: true, severity: "ok", msg: "" };
+    if (op.kind === "aperture") return { ok: true, severity: "ok", msg: "Varco libero" };
     const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
     const mx = w.x1 + v.ux * midA, my = w.y1 + v.uy * midA;
     const offA = Math.max(0.32, w.thickness + 0.25);
@@ -463,19 +523,28 @@ const Utils = (() => {
     };
     const s1 = classifyPt(p1), s2 = classifyPt(p2);
     if (s1 === "INT" && s2 === "INT") {
-      if (op.kind !== "door") return { ok: false, expected: "door", msg: `⚠️ ${op.code}: tra 2 vani interni è ammessa solo una Porta (P)` };
-      return { ok: true, msg: "OK (Porta interna)" };
+      if (op.kind !== "door") return { ok: false, severity: "warn", expected: "door", msg: `⚠️ ${op.code}: tra 2 vani interni è prevista una Porta (P)` };
+      return { ok: true, severity: "ok", msg: "OK (Porta interna)" };
     }
     if ((s1 === "INT" && s2 === "EXT_BALC") || (s2 === "INT" && s1 === "EXT_BALC")) {
-      if (op.kind !== "french_door") return { ok: false, expected: "french_door", msg: `⚠️ ${op.code}: tra interno e balcone/esterno usare Porta-Finestra (PF)` };
-      return { ok: true, msg: "OK (Porta-Finestra su balcone)" };
+      if (op.kind === "french_door") return { ok: true, severity: "ok", msg: "OK (Porta-Finestra su balcone)" };
+      if (op.kind === "window") {
+        if (opts.strictBalconyPF) {
+          return { ok: false, severity: "warn", expected: "french_door", msg: `⚠️ ${op.code}: regola restrittiva attiva — affaccio su balcone impostato come Finestra invece di PF` };
+        }
+        if ((Number(op.zElevation) || 0) <= 0.15) {
+          return { ok: false, severity: "warn", expected: "french_door", msg: `⚠️ ${op.code}: varco a pavimento (z≤0,15 m) su balcone — proporre Porta-Finestra (PF)` };
+        }
+        return { ok: true, severity: "info", suggested: "french_door", msg: `OK (Finestra su balcone con parapetto z=${(Number(op.zElevation)||0).toFixed(2)} m)` };
+      }
+      return { ok: false, severity: "warn", expected: "french_door", msg: `⚠️ ${op.code}: tra interno e balcone usare Finestra (F) o Porta-Finestra (PF)` };
     }
     if ((s1 === "INT" && s2 === "OUT") || (s2 === "INT" && s1 === "OUT")) {
-      if (op.kind === "window" || (op.kind === "door" && op.isEntrance)) return { ok: true, msg: op.isEntrance ? "OK (Ingresso P0)" : "OK (Finestra su perimetrale)" };
-      if (op.kind === "french_door") return { ok: false, expected: "window", msg: `⚠️ ${op.code}: PF su muro perimetrale senza balcone adiacente (usare F o aggiungere balcone)` };
-      return { ok: false, expected: "window", msg: `⚠️ ${op.code}: su perimetrale esterno usare Finestra (F) o Porta Ingresso (P0)` };
+      if (op.kind === "window" || (op.kind === "door" && op.isEntrance)) return { ok: true, severity: "ok", msg: op.isEntrance ? "OK (Ingresso P0)" : "OK (Finestra su perimetrale)" };
+      if (op.kind === "french_door") return { ok: false, severity: "warn", expected: "window", msg: `⚠️ ${op.code}: PF su muro perimetrale senza balcone adiacente (verificare se F o balcone mancante)` };
+      return { ok: false, severity: "warn", expected: "window", msg: `⚠️ ${op.code}: su perimetrale esterno usare Finestra (F) o Porta Ingresso (P0)` };
     }
-    return { ok: true, msg: "OK" };
+    return { ok: true, severity: "ok", msg: "OK" };
   }
 
   function hasOpeningTWallClash(op, hostWall, allWalls) {
@@ -486,7 +555,6 @@ const Utils = (() => {
     for (const o of allWalls) {
       if (o.id === hostWall.id) continue;
       const ov = wallVec(o);
-      // Orthogonal / T-junction wall check (dot < 0.45)
       if (Math.abs(v.ux * ov.ux + v.uy * ov.uy) > 0.45) continue;
       for (const ep of [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }]) {
         const pr = projectPointOnSegment(ep.x, ep.y, hostWall.x1, hostWall.y1, hostWall.x2, hostWall.y2);
@@ -503,9 +571,28 @@ const Utils = (() => {
   }
 
   function getRoomEffectiveHeight(rm, defaultH = 2.70) {
-    if (!rm) return { hm: defaultH, isAttic: false, hMin: defaultH, hMax: defaultH, dmOk: true, note: "" };
+    if (!rm) return { hm: defaultH, isAttic: false, hMin: defaultH, hMax: defaultH, dmOk: true, note: "", source: "default" };
     const baseH = Number(rm.height) || defaultH;
-    if (!rm.isAttic) return { hm: +baseH.toFixed(2), isAttic: false, hMin: baseH, hMax: baseH, dmOk: true, note: "" };
+    if (Array.isArray(rm.zones) && rm.zones.length) {
+      let sumA = 0, sumV = 0, zMin = 1e9, zMax = -1e9;
+      for (const z of rm.zones) {
+        const a = Number(z && z.area) || 0, h = Number(z && z.height) || 0;
+        if (a > 0 && h > 0) { sumA += a; sumV += a * h; if (h < zMin) zMin = h; if (h > zMax) zMax = h; }
+      }
+      if (sumA > 0) {
+        const hm = +(sumV / sumA).toFixed(2);
+        const hMin = rm.hMin !== undefined ? +Number(rm.hMin).toFixed(2) : +zMin.toFixed(2);
+        const hMax = rm.hMax !== undefined ? +Number(rm.hMax).toFixed(2) : +zMax.toFixed(2);
+        const isAcc = isRoomAccessory(rm);
+        const minReq = isAcc ? 2.40 : 2.70;
+        const dmOk = hm >= minReq - 0.005 && hMin >= 1.50 - 0.005;
+        const note = dmOk
+          ? `Zone ponderate Hm=${hm.toFixed(2)}m (V=${sumV.toFixed(1)} m³, rif. D.M. 5/7/75 — da verificare)`
+          : (hMin < 1.50 ? `⚠️ h_min=${hMin.toFixed(2)}m < 1,50m (da verificare)` : `⚠️ Hm=${hm.toFixed(2)}m < ${minReq.toFixed(2)}m (da verificare)`);
+        return { hm, isAttic: true, hMin, hMax, zoneArea: +sumA.toFixed(2), zoneVolume: +sumV.toFixed(2), dmOk, note, source: "zones_weighted" };
+      }
+    }
+    if (!rm.isAttic) return { hm: +baseH.toFixed(2), isAttic: false, hMin: baseH, hMax: baseH, dmOk: true, note: "", source: "uniform" };
     const hMin = Utils.clamp(Number(rm.hMin !== undefined ? rm.hMin : Math.max(1.50, baseH - 0.80)), 0.50, 6.00);
     const hMax = Utils.clamp(Number(rm.hMax !== undefined ? rm.hMax : baseH + 0.50), hMin, 8.00);
     const hm = +((hMin + hMax) / 2).toFixed(2);
@@ -513,9 +600,9 @@ const Utils = (() => {
     const minReq = isAcc ? 2.40 : 2.70;
     const dmOk = hm >= minReq - 0.005 && hMin >= 1.50 - 0.005;
     const note = dmOk
-      ? `Mansarda Hm=${hm.toFixed(2)}m OK (D.M. 5/7/75)`
-      : (hMin < 1.50 ? `⚠️ h_min=${hMin.toFixed(2)}m < 1,50m` : `⚠️ Hm=${hm.toFixed(2)}m < ${minReq.toFixed(2)}m`);
-    return { hm, isAttic: true, hMin: +hMin.toFixed(2), hMax: +hMax.toFixed(2), dmOk, note };
+      ? `Mansarda (semisomma lineare) Hm=${hm.toFixed(2)}m — da verificare con regolamento locale`
+      : (hMin < 1.50 ? `⚠️ h_min=${hMin.toFixed(2)}m < 1,50m (da verificare)` : `⚠️ Hm=${hm.toFixed(2)}m < ${minReq.toFixed(2)}m (da verificare)`);
+    return { hm, isAttic: true, hMin: +hMin.toFixed(2), hMax: +hMax.toFixed(2), dmOk, note, source: "linear_endpoints" };
   }
   return { ifcGuid, uid, clamp, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();

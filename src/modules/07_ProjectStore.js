@@ -16,8 +16,10 @@ const ProjectStore = (() => {
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
-      schemaVersion: "1.7.0",
+      schemaVersion: "1.8.0",
       isDemo: true,
+      projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
+      revision: 1, updatedAt: 1764892800000,
       name: "DEMO Appartamento Completo", unit: "m", roomHeight: 2.70,
       northDeg: 0, northConfirmed: false, northPos: null,
       site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
@@ -122,8 +124,10 @@ const ProjectStore = (() => {
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
-      schemaVersion: "1.7.0",
+      schemaVersion: "1.8.0",
       isDemo: false,
+      projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
+      revision: 1, updatedAt: Date.now(),
       name: "Nuovo Rilievo", unit: "m", roomHeight: 2.70,
       northDeg: 0, northConfirmed: false, northPos: null,
       site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
@@ -143,7 +147,53 @@ const ProjectStore = (() => {
   }
   function getLayerPx(id, scaleMul = 6.5) { return Math.max(0.65, +(getLayerWeightMm(id) * scaleMul).toFixed(2)); }
   const subscribe = (fn) => listeners.add(fn);
-  function emit(reason = "update") { enforceConstraints(); listeners.forEach(fn => fn(state, selected, reason)); scheduleAutoSave(); }
+  let saveStatus = { state: "idle", rev: 0, lastSavedAt: null, lastError: null, storageMode: "none" };
+  let dirtyRev = 0, committedRev = 0, saveChain = Promise.resolve();
+  let lastMicroGapReport = null, lastUncoveredScanInfo = null;
+  function updateSaveIndicator() {
+    if (typeof document === "undefined") return;
+    const btn = document.getElementById("btnProjectModal");
+    if (!btn) return;
+    if (saveStatus.state === "error") {
+      btn.textContent = "⚠️💾";
+      btn.style.borderColor = "#ef4444"; btn.style.color = "#fecaca";
+      btn.title = `ERRORE SALVATAGGIO: ${saveStatus.lastError || "scrittura fallita"} — Apri per Export JSON di emergenza`;
+    } else if (saveStatus.state === "saving") {
+      btn.textContent = "⏳💾";
+      btn.style.borderColor = "#f59e0b"; btn.style.color = "#fde68a";
+      btn.title = `Salvataggio rev.${dirtyRev} in corso...`;
+    } else if (saveStatus.state === "dirty") {
+      btn.textContent = "●💾";
+      btn.style.borderColor = "#f59e0b"; btn.style.color = "#fde68a";
+      btn.title = `Modifiche pendenti (rev.${dirtyRev}) non ancora salvate`;
+    } else if (saveStatus.state === "saved" || saveStatus.state === "degraded") {
+      const hm = saveStatus.lastSavedAt ? new Date(saveStatus.lastSavedAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+      btn.textContent = saveStatus.state === "degraded" ? "⚠️💾" : "✓💾";
+      btn.style.borderColor = saveStatus.state === "degraded" ? "#f59e0b" : "#22c55e";
+      btn.style.color = saveStatus.state === "degraded" ? "#fde68a" : "#bbf7d0";
+      btn.title = saveStatus.state === "degraded"
+        ? `Salvato in modalità degradata (rev.${saveStatus.rev} alle ${hm}) — Consigliato export JSON`
+        : `Salvato e verificato su IndexedDB (rev.${saveStatus.rev} alle ${hm})`;
+    } else {
+      btn.textContent = "💾";
+      btn.style.borderColor = ""; btn.style.color = "";
+      btn.title = "Progetti Locali & Salvataggio";
+    }
+  }
+  function emit(reason = "update") {
+    enforceConstraints();
+    if (!["init", "load_proj", "reset", "select", "style", "insp", "fire", "shadow", "lock", "multiwall", "wall_preview", "microgap", "uncovered", "diag_clear"].includes(reason)) {
+      dirtyRev++;
+      state.revision = (Number(state.revision) || 1) + 1;
+      state.updatedAt = Date.now();
+      saveStatus = { ...saveStatus, state: "dirty" };
+      updateSaveIndicator();
+      scheduleAutoSave();
+    } else if (reason === "init" || reason === "load_proj" || reason === "reset") {
+      updateSaveIndicator();
+    }
+    listeners.forEach(fn => fn(state, selected, reason));
+  }
   const MAX_UNDO = 30;
   function updateUndoButtons() {
     const bu = document.getElementById("btnUndo"), br = document.getElementById("btnRedo"), bc = document.getElementById("btnCmdUndo");
@@ -313,14 +363,16 @@ const ProjectStore = (() => {
     const isFixed = (t) => t === "base60" || t === "base45" || t === "fridge" || t === "oven" || t === "dishwasher";
     const fixedSize = (t) => (t === "base45" ? 0.45 : (t === "dishwasher" ? (baseStep === 0.45 ? 0.45 : 0.60) : 0.60));
 
-    // First pass: assign fixed widths to central/locked modules & 60cm tall columns (fridge/oven)
+    const explicitWidths = Array.isArray(f.modWidths) ? f.modWidths : [];
     const widths = customTypes.map((t, idx) => {
       const isEnd = (idx === 0 || idx === nMods - 1);
       if (nMods === 1) return L;
+      const ew = Number(explicitWidths[idx]);
+      if (Number.isFinite(ew) && ew >= 0.20) return +ew.toFixed(3);
       if (isTall(t)) return 0.60;
       if (!isEnd && isFixed(t)) return fixedSize(t);
       if (!isEnd) return baseStep;
-      return null; // end-cap to compute
+      return null;
     });
     // If both ends are tall columns (no null end-caps), absorb any residual into a non-tall module
     if (!widths.includes(null) && nMods > 1) {
@@ -1397,12 +1449,42 @@ const ProjectStore = (() => {
       tx.onerror = () => res(projectList);
     });
   }
+  function ensureIdentityGuids(stObj) {
+    if (!stObj) return;
+    if (!Security.isValidIfcGuid(stObj.projectGuid)) stObj.projectGuid = Utils.ifcGuid();
+    if (!Security.isValidIfcGuid(stObj.siteGuid)) stObj.siteGuid = Utils.ifcGuid();
+    if (!Security.isValidIfcGuid(stObj.buildingGuid)) stObj.buildingGuid = Utils.ifcGuid();
+    if (!Number.isFinite(Number(stObj.revision))) stObj.revision = 1;
+    if (!Number.isFinite(Number(stObj.updatedAt))) stObj.updatedAt = Date.now();
+  }
   function initDB() {
     return new Promise((res) => {
       state = createDemoState();
       activeProjId = "proj_demo";
       state.projectId = activeProjId;
-      if (!window.indexedDB) { emit("init"); return res(); }
+      ensureIdentityGuids(state);
+      const restoreLastValid = () => {
+        try {
+          const lastId = (typeof localStorage !== "undefined") ? localStorage.getItem("openrilievo_active_proj_v1_26") : null;
+          if (lastId && lastId !== "proj_demo") {
+            const rec = projectList.find(p => p && p.id === lastId && p.data && !p.data.isDemo);
+            if (rec) {
+              const sanitized = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data));
+              state = sanitized;
+              activeProjId = rec.id;
+              state.projectId = rec.id;
+              committedRev = Number(rec.rev || state.revision || 1);
+              dirtyRev = committedRev;
+              saveStatus = { state: "saved", rev: committedRev, lastSavedAt: rec.updatedAt || Date.now(), lastError: null, storageMode: db ? "indexeddb" : "degraded" };
+              if (rec.mediaDataUrl && typeof CV360 !== "undefined" && CV360.loadImageFromDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
+            }
+          }
+        } catch (_) {}
+      };
+      if (typeof window === "undefined" || !window.indexedDB) {
+        refreshProjectList().then(() => { restoreLastValid(); emit("init"); res(); });
+        return;
+      }
       const req = indexedDB.open(DB_NAME, 2);
       req.onupgradeneeded = e => {
         const d = e.target.result;
@@ -1412,64 +1494,182 @@ const ProjectStore = (() => {
       req.onsuccess = async e => {
         db = e.target.result;
         await refreshProjectList();
+        restoreLastValid();
         emit("init"); res();
       };
-      req.onerror = () => { emit("init"); res(); };
+      req.onerror = () => {
+        saveStatus = { ...saveStatus, state: "degraded", lastError: "IndexedDB non disponibile", storageMode: "degraded" };
+        refreshProjectList().then(() => { restoreLastValid(); emit("init"); res(); });
+      };
     });
   }
-  function loadLS() { try { const r = localStorage.getItem("openrilievo_bim_v1_26"); if (r) { state = Security.validateAndSanitizeProjectJSON(r); ensureProjId(); } } catch (_) {} }
   let saveT = null;
-  function scheduleAutoSave() { clearTimeout(saveT); saveT = setTimeout(() => saveNow(false), 600); }
+  function scheduleAutoSave() {
+    clearTimeout(saveT);
+    if (activeProjId === "proj_demo" && state.isDemo) return;
+    saveT = setTimeout(() => { saveNow(false).catch(() => {}); }, 600);
+  }
+  function idbPutAndVerify(rec) {
+    return new Promise((resolve, reject) => {
+      if (!db) return reject(new Error("Database IndexedDB non inizializzato"));
+      let tx;
+      try { tx = db.transaction(STORE_NAME, "readwrite"); } catch (err) { return reject(err); }
+      tx.onabort = () => reject(tx.error || new Error("Transazione IndexedDB annullata"));
+      tx.onerror = () => reject(tx.error || new Error("Errore scrittura IndexedDB"));
+      tx.oncomplete = () => {
+        try {
+          const rtx = db.transaction(STORE_NAME, "readonly");
+          const getReq = rtx.objectStore(STORE_NAME).get(rec.id);
+          getReq.onsuccess = () => {
+            const stored = getReq.result;
+            if (!stored || stored.rev !== rec.rev || !stored.data || stored.data.projectId !== rec.id) {
+              return reject(new Error("Verifica rilettura IndexedDB fallita"));
+            }
+            resolve(stored);
+          };
+          getReq.onerror = () => reject(getReq.error || new Error("Errore rilettura IndexedDB"));
+        } catch (rerr) { reject(rerr); }
+      };
+      try { tx.objectStore(STORE_NAME).put(rec); } catch (perr) { reject(perr); }
+    });
+  }
   function saveNow(notify = false) {
     ensureProjId();
-    const rec = { id: activeProjId, updatedAt: Date.now(), data: state, mediaDataUrl: CV360.getSavedDataUrl() };
-    try {
-      localStorage.setItem("openrilievo_bim_v1_26", JSON.stringify(state));
-      localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
-      const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
-      all[activeProjId] = { id: activeProjId, updatedAt: rec.updatedAt, data: state };
-      localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
-    } catch (_) {}
-    if (db) {
-      try {
-        db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(rec);
-        refreshProjectList().then(() => { if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList(); });
-      } catch (_) {}
+    ensureIdentityGuids(state);
+    syncActiveFloor();
+    if (notify && activeProjId === "proj_demo" && state.isDemo) {
+      activeProjId = Utils.uid("proj");
+      state.projectId = activeProjId;
+      state.isDemo = false;
+      if (state.name === "DEMO Appartamento Completo") state.name = "Copia DEMO " + new Date().toLocaleDateString("it-IT");
     }
-    if (notify) Utils.toast(`💾 "${state.name}" salvato in Progetti Locali!`);
+    const targetRev = Math.max(dirtyRev + 1, (Number(state.revision) || 1));
+    dirtyRev = targetRev;
+    state.revision = targetRev;
+    state.updatedAt = Date.now();
+    const snapData = JSON.parse(JSON.stringify(state));
+    const rec = {
+      id: activeProjId, rev: targetRev, updatedAt: state.updatedAt, data: snapData,
+      mediaDataUrl: (typeof CV360 !== "undefined" && CV360.getSavedDataUrl) ? CV360.getSavedDataUrl() : null
+    };
+    saveStatus = { ...saveStatus, state: "saving", lastError: null };
+    updateSaveIndicator();
+
+    const run = async () => {
+      let idbOk = false, idbErr = null, lsOk = false, lsErr = null;
+      if (db) {
+        try { await idbPutAndVerify(rec); idbOk = true; } catch (err) { idbErr = err; }
+      } else { idbErr = new Error("IndexedDB non disponibile"); }
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
+          localStorage.setItem("openrilievo_meta_v1_47", JSON.stringify({ id: activeProjId, rev: targetRev, updatedAt: rec.updatedAt, name: snapData.name }));
+          if (!idbOk) {
+            const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
+            all[activeProjId] = { id: activeProjId, rev: targetRev, updatedAt: rec.updatedAt, data: snapData };
+            localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
+            const checkRaw = localStorage.getItem("openrilievo_projects_v1_26");
+            if (!checkRaw || !checkRaw.includes(activeProjId)) throw new Error("Verifica localStorage fallita");
+          }
+          lsOk = true;
+        } catch (err) { lsErr = err; }
+      } else { lsErr = new Error("localStorage non disponibile"); }
+
+      if (idbOk) {
+        if (targetRev >= committedRev) {
+          committedRev = targetRev;
+          saveStatus = { state: "saved", rev: targetRev, lastSavedAt: rec.updatedAt, lastError: null, storageMode: "indexeddb" };
+        }
+        await refreshProjectList();
+        if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
+        updateSaveIndicator();
+        if (notify) Utils.toast(`💾 "${snapData.name}" salvato e verificato (rev.${targetRev})!`);
+        return { ok: true, mode: "indexeddb", rev: targetRev };
+      }
+      if (lsOk) {
+        if (targetRev >= committedRev) {
+          committedRev = targetRev;
+          saveStatus = { state: "degraded", rev: targetRev, lastSavedAt: rec.updatedAt, lastError: idbErr ? String(idbErr.message || idbErr) : "IndexedDB non attivo", storageMode: "degraded" };
+        }
+        await refreshProjectList();
+        if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
+        updateSaveIndicator();
+        if (notify) Utils.toast(`⚠️ "${snapData.name}" salvato in modalità degradata (localStorage, rev.${targetRev}). Consigliato export JSON.`, 3600);
+        return { ok: true, mode: "degraded", rev: targetRev, warning: saveStatus.lastError };
+      }
+      const errMsg = [idbErr && (idbErr.message || String(idbErr)), lsErr && (lsErr.message || String(lsErr))].filter(Boolean).join(" | ") || "Archivio non scrivibile";
+      saveStatus = { state: "error", rev: committedRev, lastSavedAt: saveStatus.lastSavedAt, lastError: errMsg, storageMode: "none" };
+      updateSaveIndicator();
+      Utils.toast(`❌ ERRORE SALVATAGGIO (${errMsg}) — Dati mantenuti in memoria: usa Esporta JSON!`, 5000);
+      return { ok: false, error: errMsg, rev: targetRev };
+    };
+    saveChain = saveChain.then(run, run);
+    return saveChain;
   }
   function loadProjectById(id) {
     const rec = projectList.find(p => p.id === id);
-    if (!rec || !rec.data) return;
+    if (!rec || !rec.data) return { ok: false, error: "Progetto non trovato" };
+    let validated;
+    try {
+      validated = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data));
+    } catch (err) {
+      const msg = String(err && err.message || err);
+      Utils.toast(`❌ Progetto non valido (${msg}) — stato attuale preservato`, 4200);
+      return { ok: false, error: msg };
+    }
     snapshot();
-    try { state = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data)); } catch (_) { state = JSON.parse(JSON.stringify(rec.data)); }
+    state = validated;
     activeProjId = rec.id; state.projectId = rec.id;
-    localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
+    committedRev = Number(rec.rev || state.revision || 1);
+    dirtyRev = committedRev;
+    saveStatus = { state: "saved", rev: committedRev, lastSavedAt: rec.updatedAt || Date.now(), lastError: null, storageMode: db ? "indexeddb" : "degraded" };
+    try { if (typeof localStorage !== "undefined") localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId); } catch (_) {}
     selected = null; inspectorOpen = false;
-    if (rec.mediaDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
-    emit("load_proj"); Plan2D.fitView(); UI.closeModals();
-    Utils.toast(`📂 Caricato: "${state.name}"`);
+    if (rec.mediaDataUrl && typeof CV360 !== "undefined" && CV360.loadImageFromDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
+    emit("load_proj");
+    if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
+    if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
+    const rep = state.lastImportReport;
+    if (rep && (rep.warningsCount > 0 || rep.guidMigrationsCount > 0)) {
+      Utils.toast(`📂 Caricato "${state.name}" (${rep.warningsCount} avvisi schema, ${rep.guidMigrationsCount} GUID migrati)`, 3600);
+    } else {
+      Utils.toast(`📂 Caricato: "${state.name}"`);
+    }
+    return { ok: true, report: rep };
   }
   function saveAsNewProject() {
     const newId = Utils.uid("proj");
-    activeProjId = newId; state.projectId = newId;
-    if (!state.name || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
-    saveNow(true);
+    activeProjId = newId; state.projectId = newId; state.isDemo = false;
+    state.projectGuid = Utils.ifcGuid();
+    if (!state.name || state.name === "DEMO Appartamento Completo" || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
+    return saveNow(true);
   }
   async function deleteProjectById(id) {
-    if (!(await UI.askConfirm("🗑 Elimina Progetto", "Eliminare definitivamente questo rilievo salvato?", "Elimina", true))) return;
+    if (!(await UI.askConfirm("🗑 Elimina Progetto", "Eliminare definitivamente questo rilievo salvato e i relativi allegati?", "Elimina", true))) return;
     if (db) {
-      await new Promise(r => { const tx = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(id); tx.onsuccess = r; tx.onerror = r; });
+      await new Promise(r => {
+        try { const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).delete(id); tx.oncomplete = r; tx.onerror = r; tx.onabort = r; } catch (_) { r(); }
+      });
     }
+    if (typeof MediaStore !== "undefined" && MediaStore.deleteProjectMedia) await MediaStore.deleteProjectMedia(id);
     try {
       const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
       delete all[id]; localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
     } catch (_) {}
     await refreshProjectList();
     if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
-    Utils.toast("🗑️ Progetto eliminato");
+    Utils.toast("🗑️ Progetto ed allegati eliminati");
   }
-  function resetDemo() { snapshot(); dxfUnderlay = null; state = createDemoState(); state.projectId = activeProjId; selected = null; inspectorOpen = false; CV360.generateSynthetic360(); emit("reset"); UI.closeModals(); Utils.toast("Demo ripristinata"); }
+  function resetDemo() {
+    snapshot(); dxfUnderlay = null;
+    state = createDemoState();
+    activeProjId = "proj_demo"; state.projectId = activeProjId;
+    selected = null; inspectorOpen = false;
+    if (typeof CV360 !== "undefined" && CV360.generateSynthetic360) CV360.generateSynthetic360();
+    emit("reset");
+    if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
+    Utils.toast("Demo ripristinata in spazio isolato (progetti utente preservati)");
+  }
   function setWallPreview(prev) {
     wallPreview = prev;
     const hud = document.getElementById("closeWallHud");
@@ -1770,22 +1970,57 @@ const ProjectStore = (() => {
   function closeMicroGaps(maxGap = 0.25) {
     const diag = detectWallMicroGaps(maxGap, false);
     if (!diag.gaps.length) {
+      lastMicroGapReport = { closed: 0, movements: [], skipped: [] };
       Utils.toast("✅ Nessun micro-gap (<25 cm) da chiudere");
       return 0;
     }
     snapshot();
+    const handled = new Set();
+    const movements = [], skipped = [];
     let fixed = 0;
+    const keyOf = (wid, eIdx) => `${wid}:${eIdx}`;
+    const setEnd = (w, eIdx, nx, ny) => {
+      const ox = eIdx === 1 ? w.x1 : w.x2, oy = eIdx === 1 ? w.y1 : w.y2;
+      const otherX = eIdx === 1 ? w.x2 : w.x1, otherY = eIdx === 1 ? w.y2 : w.y1;
+      if (Math.hypot(nx - otherX, ny - otherY) < 0.05) {
+        skipped.push({ wallId: w.id, endIdx: eIdx, reason: "zero_length_guard" });
+        return false;
+      }
+      if (eIdx === 1) { w.x1 = +nx.toFixed(3); w.y1 = +ny.toFixed(3); }
+      else { w.x2 = +nx.toFixed(3); w.y2 = +ny.toFixed(3); }
+      movements.push({ wallId: w.id, endIdx: eIdx, from: [ox, oy], to: [+nx.toFixed(3), +ny.toFixed(3)], delta: +Math.hypot(nx - ox, ny - oy).toFixed(3) });
+      return true;
+    };
     for (const g of diag.gaps) {
-      const w = getWallById(g.wallId);
-      if (!w) continue;
-      if (g.endIdx === 1) { w.x1 = +g.tx.toFixed(3); w.y1 = +g.ty.toFixed(3); }
-      else { w.x2 = +g.tx.toFixed(3); w.y2 = +g.ty.toFixed(3); }
-      fixed++;
+      const k1 = keyOf(g.wallId, g.endIdx);
+      if (handled.has(k1)) continue;
+      const wA = getWallById(g.wallId), wB = getWallById(g.targetWallId);
+      if (!wA || !wB) continue;
+      const recip = diag.gaps.find(o => o.wallId === g.targetWallId && o.targetWallId === g.wallId && !handled.has(keyOf(o.wallId, o.endIdx)) && Math.hypot(o.x - g.x, o.y - g.y) <= maxGap + 0.01);
+      if (recip) {
+        const k2 = keyOf(recip.wallId, recip.endIdx);
+        const vA = Utils.wallVec(wA), vB = Utils.wallVec(wB);
+        const cross = Math.abs(vA.ux * vB.uy - vA.uy * vB.ux);
+        let node = null;
+        if (cross > 0.08) {
+          const hit = Utils.lineIntersect(wA.x1, wA.y1, wA.x2, wA.y2, wB.x1, wB.y1, wB.x2, wB.y2);
+          if (hit && Math.hypot(hit.x - g.x, hit.y - g.y) <= maxGap * 2.5 && Math.hypot(hit.x - recip.x, hit.y - recip.y) <= maxGap * 2.5) node = hit;
+        }
+        if (!node) node = { x: (g.x + recip.x) / 2, y: (g.y + recip.y) / 2 };
+        const okA = setEnd(wA, g.endIdx, node.x, node.y);
+        const okB = setEnd(wB, recip.endIdx, node.x, node.y);
+        handled.add(k1); handled.add(k2);
+        if (okA || okB) fixed++;
+      } else {
+        if (setEnd(wA, g.endIdx, g.tx, g.ty)) fixed++;
+        handled.add(k1);
+      }
     }
     syncRoomsFromWalls();
     detectWallMicroGaps(maxGap, false);
+    lastMicroGapReport = { closed: fixed, movements, skipped };
     emit("close_microgaps");
-    Utils.toast(`🔧 Chiusi automaticamente ${fixed} micro-gap (<25 cm)!`);
+    Utils.toast(`🔧 Chiusi ${fixed} giunti (nodo comune senza sovrapposizioni, ${movements.length} estremi aggiornati)!`);
     return fixed;
   }
 
@@ -1853,10 +2088,61 @@ const ProjectStore = (() => {
     return toAdd.length;
   }
 
-  // POINT 3: VERIFICA COPERTURA VANI (finds closed wall-bounded regions without IfcSpace -> 1-tap create!)
+  // POINT 3: VERIFICA COPERTURA VANI (finds closed wall-bounded regions without IfcSpace -> exact clear face inset!)
+  function insetPolygonToWallClearFaces(rawPoly, walls) {
+    if (!rawPoly || rawPoly.length < 3 || !walls || !walls.length) return { poly: rawPoly, isTrueInner: false };
+    const bm = Utils.polygonMetrics(rawPoly);
+    const miterMap = new Map();
+    for (const w of walls) miterMap.set(w.id, Utils.computeWallMiter(w, walls));
+    const n = rawPoly.length;
+    const edgeLines = [];
+    let anyOuter = false;
+    for (let i = 0; i < n; i++) {
+      const a = rawPoly[i], b = rawPoly[(i + 1) % n];
+      const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+      if (eLen < 0.05) { edgeLines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y }); continue; }
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const eux = (b.x - a.x) / eLen, euy = (b.y - a.y) / eLen;
+      let bestW = null, bestD = 0.22;
+      for (const w of walls) {
+        const wv = Utils.wallVec(w);
+        if (Math.abs(eux * wv.ux + euy * wv.uy) < 0.90) continue;
+        const m = miterMap.get(w.id);
+        const dIn = Utils.projectPointOnSegment(mx, my, m.in1.x, m.in1.y, m.in2.x, m.in2.y).dist;
+        const dExt = Utils.projectPointOnSegment(mx, my, m.ext1.x, m.ext1.y, m.ext2.x, m.ext2.y).dist;
+        const dMin = Math.min(dIn, dExt);
+        if (dMin < bestD) { bestD = dMin; bestW = w; }
+      }
+      if (bestW) {
+        const m = miterMap.get(bestW.id);
+        const dInC = Utils.projectPointOnSegment(bm.cx, bm.cy, m.in1.x, m.in1.y, m.in2.x, m.in2.y).dist;
+        const dExtC = Utils.projectPointOnSegment(bm.cx, bm.cy, m.ext1.x, m.ext1.y, m.ext2.x, m.ext2.y).dist;
+        if (dExtC < dInC - 0.005) {
+          edgeLines.push({ x1: m.ext1.x, y1: m.ext1.y, x2: m.ext2.x, y2: m.ext2.y });
+          anyOuter = true;
+        } else {
+          edgeLines.push({ x1: m.in1.x, y1: m.in1.y, x2: m.in2.x, y2: m.in2.y });
+        }
+      } else {
+        edgeLines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      }
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const Lprev = edgeLines[(i - 1 + n) % n], Lcurr = edgeLines[i];
+      const hit = Utils.lineIntersect(Lprev.x1, Lprev.y1, Lprev.x2, Lprev.y2, Lcurr.x1, Lcurr.y1, Lcurr.x2, Lcurr.y2);
+      const cur = rawPoly[i];
+      if (hit && Math.hypot(hit.x - cur.x, hit.y - cur.y) < 1.5) out.push({ x: +hit.x.toFixed(3), y: +hit.y.toFixed(3) });
+      else out.push({ x: +cur.x.toFixed(3), y: +cur.y.toFixed(3) });
+    }
+    return { poly: out, isTrueInner: anyOuter };
+  }
   function scanUncoveredRoomRegions(notify = true) {
     uncoveredRegions = [];
+    const MIN_AREA = 0.80, MAX_AREA = 300, MAX_REGIONS = 20;
+    let truncated = false;
     if (!state.walls || state.walls.length < 3) {
+      lastUncoveredScanInfo = { found: 0, minArea: MIN_AREA, maxArea: MAX_AREA, maxRegions: MAX_REGIONS, truncated: false };
       if (notify) Utils.toast("⚠️ Servono almeno 3 muri chiusi per verificare la copertura vani");
       listeners.forEach(fn => fn(state, selected, "uncovered"));
       return uncoveredRegions;
@@ -1867,7 +2153,10 @@ const ProjectStore = (() => {
       minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
     }
     const spanX = maxX - minX, spanY = maxY - minY;
-    if (spanX < 0.5 || spanY < 0.5) return uncoveredRegions;
+    if (spanX < 0.5 || spanY < 0.5) {
+      lastUncoveredScanInfo = { found: 0, minArea: MIN_AREA, maxArea: MAX_AREA, maxRegions: MAX_REGIONS, truncated: false };
+      return uncoveredRegions;
+    }
     const step = Utils.clamp(Math.min(spanX, spanY) / 14, 0.35, 0.75);
     const isCovered = (px, py) => {
       if ((state.rooms || []).some(rm => rm.poly && Utils.pointInPoly(px, py, rm.poly))) return true;
@@ -1878,55 +2167,59 @@ const ProjectStore = (() => {
     for (let gx = minX + step * 0.5; gx < maxX; gx += step) {
       for (let gy = minY + step * 0.5; gy < maxY; gy += step) {
         if (isCovered(gx, gy) || isNearWall(gx, gy)) continue;
-        const poly = Utils.detectRoomPolygonAt(gx, gy, state.walls);
-        if (!poly || poly.length < 3) continue;
+        const rawPoly = Utils.detectRoomPolygonAt(gx, gy, state.walls);
+        if (!rawPoly || rawPoly.length < 3) continue;
+        const insetRes = insetPolygonToWallClearFaces(rawPoly, state.walls);
+        const poly = insetRes.poly;
         const m = Utils.polygonMetrics(poly);
-        if (m.area < 0.80 || m.area > 300) continue;
-        // Skip if centroid already inside an existing room or already found uncovered region
+        if (m.area < MIN_AREA || m.area > MAX_AREA) continue;
         if (isCovered(m.cx, m.cy)) continue;
-        // Skip if region encloses an existing room centroid (prevents outer shell duplication)
         if ((state.rooms || []).some(rm => { const rmM = Utils.polygonMetrics(rm.poly); return Utils.pointInPoly(rmM.cx, rmM.cy, poly); })) continue;
-        uncoveredRegions.push({ id: Utils.uid("unc"), poly, area: +m.area.toFixed(2), cx: m.cx, cy: m.cy });
-        if (uncoveredRegions.length >= 20) break;
+        if (uncoveredRegions.length >= MAX_REGIONS) { truncated = true; break; }
+        uncoveredRegions.push({ id: Utils.uid("unc"), poly, isTrueInner: insetRes.isTrueInner, area: +m.area.toFixed(2), cx: m.cx, cy: m.cy });
       }
-      if (uncoveredRegions.length >= 20) break;
+      if (truncated) break;
     }
+    lastUncoveredScanInfo = { found: uncoveredRegions.length, minArea: MIN_AREA, maxArea: MAX_AREA, maxRegions: MAX_REGIONS, truncated };
     listeners.forEach(fn => fn(state, selected, "uncovered"));
     if (notify) {
       if (!uncoveredRegions.length) Utils.toast("✅ Copertura vani 100%: nessuna regione chiusa priva di IfcSpace!");
-      else Utils.toast(`🧩 Trovate ${uncoveredRegions.length} regioni chiuse senza Vano: toccale in 2D per crearle in 1 tap!`, 3600);
+      else Utils.toast(`🧩 Trovate ${uncoveredRegions.length} regioni${truncated ? " (scansione parziale, limite 20)" : ""} — toccale in 2D per crearle!`, 3600);
     }
     return uncoveredRegions;
   }
-
   function createRoomFromUncovered(idx) {
     const u = uncoveredRegions[idx];
     if (!u || !u.poly) return null;
     snapshot();
-    const rNum = (state.rooms || []).length + 1;
-    // Detect if bounded mainly by parapets -> external balcony
+    const usedCodes = new Set((state.rooms || []).map(r => String(r.code || "").toUpperCase()));
+    let rNum = 1;
+    while (usedCodes.has(`VANO ${String(rNum).padStart(2, "0")}`)) rNum++;
     let parLen = 0, totLen = 0;
     for (let i = 0; i < u.poly.length; i++) {
       const a = u.poly[i], b = u.poly[(i + 1) % u.poly.length];
       const eLen = Math.hypot(b.x - a.x, b.y - a.y);
       totLen += eLen;
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      if (state.walls.some(w => w.wallType === "parapet" && Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < 0.18)) parLen += eLen;
+      if (state.walls.some(w => w.wallType === "parapet" && Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < 0.25)) parLen += eLen;
     }
-    const isExt = parLen > totLen * 0.25;
+    const isExt = parLen > totLen * 0.20;
     const rm = {
       id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
       code: `VANO ${String(rNum).padStart(2, "0")}`,
       use: isExt ? "Balcone" : `Locale ${rNum}`,
       isExternal: isExt, floorMat: isExt ? "cotto" : "parquet",
-      height: state.roomHeight, poly: u.poly.map(p => ({ x: p.x, y: p.y }))
+      height: state.roomHeight, isTrueInner: !!u.isTrueInner,
+      poly: u.poly.map(p => ({ x: p.x, y: p.y }))
     };
     state.rooms.push(rm);
     uncoveredRegions.splice(idx, 1);
-    bindRoomVerticesToWalls(false);
+    bindRoomVerticesToWalls(true);
+    syncRoomsFromWalls();
+    const netM = Utils.computeRoomNetArea(rm, state.walls, state.columns);
     setSelected({ type: "room", id: rm.id }, true);
     emit("create_uncovered_room");
-    Utils.toast(`✅ Creato ${rm.code} (${u.area.toFixed(2)} m²)`);
+    Utils.toast(`✅ Creato ${rm.code} (${netM.netArea.toFixed(2)} m² netti)`);
     return rm;
   }
 
@@ -1946,7 +2239,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 
