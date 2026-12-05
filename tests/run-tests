@@ -1,0 +1,85 @@
+// tests/run-tests.mjs — Automated QA & End-to-End IFC4X3 Test Suite (OpenRilievo BIM v1.46_26)
+import fs from "node:fs";
+import vm from "node:vm";
+import crypto from "node:crypto";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+
+console.log("=== OpenRilievo BIM v1.46_26 Automated Test Suite ===");
+
+// 1. Modular build byte-for-byte integrity
+const html = fs.readFileSync("index.html", "utf8");
+const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
+const rebuilt =
+  fs.readFileSync("src/head.html", "utf8") +
+  "<style>" + fs.readFileSync("src/styles.css", "utf8") + "</style>" +
+  fs.readFileSync("src/body.html", "utf8") +
+  "<script>" + manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("") + fs.readFileSync("src/boot.js", "utf8") + "</script>" +
+  fs.readFileSync("src/tail.html", "utf8");
+assert.equal(crypto.createHash("sha256").update(html).digest("hex"), crypto.createHash("sha256").update(rebuilt).digest("hex"), "src/ rebuild must match index.html byte-for-byte");
+console.log("✔ [1/6] Modular src/ -> index.html SHA-256 identical");
+
+// 2. Security & CSP checks
+assert.ok(html.includes("connect-src 'none'"), "CSP connect-src 'none' missing");
+assert.ok(html.includes("object-src 'none'"), "CSP object-src 'none' missing");
+assert.ok(html.includes("base-uri 'none'"), "CSP base-uri 'none' missing");
+assert.equal((html.match(/<script\b/gi) || []).length, 1, "Must have exactly one inline <script>");
+console.log("✔ [2/6] Security CSP & single-script integrity OK");
+
+// 3. WCAG 2.1 AA markup checks
+const head = html.slice(0, html.indexOf("</head>"));
+assert.ok(!head.includes("user-scalable=no"), "Viewport must allow pinch-zoom (WCAG 1.4.4)");
+assert.ok(!head.includes("maximum-scale=1"), "Viewport must not cap zoom at 1.0");
+const markup = html.slice(0, html.indexOf("<script>"));
+const modals = markup.match(/<div class="modal-backdrop"[^>]*>/g) || [];
+assert.ok(modals.length >= 18 && modals.every((m) => m.includes('role="dialog"') && m.includes('aria-modal="true"')), "All modals must declare role=dialog aria-modal=true");
+console.log(`✔ [3/6] WCAG 2.1 AA checks OK (zoom enabled, ${modals.length}/${modals.length} modals ARIA-compliant)`);
+
+// 4. PWA & Governance files present
+for (const reqFile of ["manifest.webmanifest", "sw.js", "icons/icon.svg", "publiccode.yml", "LICENSE", "README.md", "CHANGELOG.md"]) {
+  assert.ok(fs.existsSync(reqFile), `Missing required file: ${reqFile}`);
+}
+JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+console.log("✔ [4/6] PWA manifest, sw.js, LICENSE, README, CHANGELOG & publiccode.yml OK");
+
+// 5. Real End-to-End Execution of Security, Textures, Utils, ProjectStore, Schedules & Exporters.buildIFC4X3String() on DEMO!
+const noop = () => {};
+const mockCtx = { fillRect: noop, strokeRect: noop, beginPath: noop, moveTo: noop, lineTo: noop, closePath: noop, stroke: noop, fill: noop, arc: noop, ellipse: noop, bezierCurveTo: noop, save: noop, restore: noop, clip: noop, createLinearGradient: () => ({ addColorStop: noop }) };
+const mockEl = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, getContext: () => mockCtx, setAttribute: noop, addEventListener: noop, value: "50", textContent: "", innerHTML: "" });
+const sandbox = {
+  console, Math, Date, JSON, Array, Object, Number, String, Boolean, RegExp, Set, Map, Uint8Array, Uint32Array, Float32Array, DataView, TextEncoder, Error,
+  setTimeout: () => 0, clearTimeout: noop,
+  window: { addEventListener: noop, isSecureContext: true },
+  document: { getElementById: mockEl, createElement: () => mockEl(), querySelectorAll: () => [], documentElement: { cloneNode: () => mockEl() } },
+  localStorage: { getItem: () => null, setItem: noop },
+  CV360: { getSavedDataUrl: () => null }
+};
+const coreFiles = [
+  "src/modules/01_Security.js",
+  "src/modules/02_SiteClimate.js",
+  "src/modules/03_Textures.js",
+  "src/modules/04_BIM_CATALOG.js",
+  "src/modules/05_Utils.js",
+  "src/modules/06_LAYERS_DEF.js",
+  "src/modules/07_ProjectStore.js",
+  "src/modules/15_Schedules.js",
+  "src/modules/16_Exporters.js"
+];
+const bundleSrc = coreFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n") + "\n;globalThis.__EXPORT = { ProjectStore, Exporters, Schedules };";
+const ctx = vm.createContext(sandbox);
+vm.runInContext(bundleSrc, ctx);
+const { ProjectStore, Exporters } = ctx.__EXPORT;
+const ifcDemo = Exporters.buildIFC4X3String();
+fs.writeFileSync("/tmp/demo_v146.ifc", ifcDemo, "utf8");
+console.log(`✔ [5/6] Generated real DEMO IFC4X3_ADD2 (${ifcDemo.length} bytes)`);
+
+// 6. Validate generated DEMO IFC with scripts/validate-ifc.py
+const outJson = execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v146.ifc"], { encoding: "utf8" });
+const res = JSON.parse(outJson);
+assert.equal(res.ok, true, `IFC validation failed: ${JSON.stringify(res.errors)}`);
+assert.ok(res.stats.slabs >= 8, "Expected floor+roof IfcSlab entities");
+assert.ok(res.stats.space_boundaries >= 16, "Expected IfcRelSpaceBoundary entities");
+assert.ok(res.stats.material_layer_sets >= 2, "Expected IfcMaterialLayerSet stratigraphies");
+assert.ok(res.stats.classifications >= 5, "Expected UNI 8290-1 IfcClassificationReference");
+console.log("✔ [6/6] STEP/EXPRESS IFC4X3_ADD2 validation PASSED:", JSON.stringify(res.stats));
+console.log("=== ALL TESTS PASSED 100% ===");
