@@ -1,0 +1,1955 @@
+const ProjectStore = (() => {
+  const DB_NAME = "OpenRilievo_BIM_DB_v1_26", STORE_NAME = "projects";
+  let db = null, angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
+  let shadowsOn = false, shadowDirIdx = 0; // Shadows disabled by default
+  const SHADOW_DIRS = [
+    { dx: 1, dy: 1, lbl: "↘ 45°", name: "Sud-Est (NW→SE)" },
+    { dx: -1, dy: 1, lbl: "↙ 135°", name: "Sud-Ovest (NE→SW)" },
+    { dx: -1, dy: -1, lbl: "↖ 225°", name: "Nord-Ovest (SE→NW)" },
+    { dx: 1, dy: -1, lbl: "↗ 315°", name: "Nord-Est (SW→NE)" }
+  ];
+
+  function createDemoState() {
+    const layers = {}, layerWeights = {};
+    for (const l of LAYERS_DEF) {
+      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layerWeights[l.id] = l.lineWidthMm;
+    }
+    return {
+      schemaVersion: "1.7.0",
+      isDemo: true,
+      name: "DEMO Appartamento Completo", unit: "m", roomHeight: 2.70,
+      northDeg: 0, northConfirmed: false, northPos: null,
+      site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
+      station360: { x: 2.20, y: 1.70, z: 1.50 },
+      layers, layerWeights,
+      walls: [
+        // Perimetro Esterno (30 cm, percorso antiorario CCW -> innerSide: 1 estrude verso l'esterno)
+        { id: "w_s1", wallCode: "1.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 0, x2: 4.40, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_s2", wallCode: "2.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 4.40, y1: 0, x2: 8.60, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_s3", wallCode: "6.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 8.60, y1: 0, x2: 12.80, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_e_cam", wallCode: "6.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.80, y1: 0, x2: 12.80, y2: 3.40, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_e_stu", wallCode: "7.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.80, y1: 3.40, x2: 12.80, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_n_stu", wallCode: "7.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.80, y1: 6.50, x2: 8.60, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_w_stu", wallCode: "7.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 8.60, y1: 6.50, x2: 8.60, y2: 4.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_n_bal", wallCode: "8.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 8.60, y1: 4.50, x2: 5.20, y2: 4.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_e_bag", wallCode: "4.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 5.20, y1: 4.50, x2: 5.20, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_n1", wallCode: "4.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 5.20, y1: 6.50, x2: 2.40, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_n2", wallCode: "3.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 2.40, y1: 6.50, x2: 0, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_w1", wallCode: "3.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 6.50, x2: 0, y2: 4.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: "w_w2", wallCode: "1.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 4.50, x2: 0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: false, stratigraphy: "Muratura esterna spessore stimato", innerSide: 1 },
+        // Tramezzi Interni (10 cm) — Corridoio centrale (x: 0..9.60, y: 3.40..4.50) distribuisce tutti i vani
+        { id: "w_int_sc", wallCode: "1.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 4.40, y1: 0, x2: 4.40, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_e1", wallCode: "2.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 8.60, y1: 0, x2: 8.60, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_int_sd", wallCode: "1.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.60, y1: 3.40, x2: 0, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_div_cs", wallCode: "6.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.80, y1: 3.40, x2: 9.60, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_int_cor_n", wallCode: "8.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 5.20, y1: 4.50, x2: 0, y2: 4.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_int_cor_e", wallCode: "8.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.60, y1: 4.50, x2: 8.60, y2: 4.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_w_cs", wallCode: "7.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.60, y1: 3.40, x2: 9.60, y2: 4.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        { id: "w_int_db", wallCode: "3.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 2.40, y1: 4.50, x2: 2.40, y2: 6.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
+        // Parapetto Balcone Esterno (loggia incassata tra Bagno e Studio, aperto sul lato Nord y=6.50)
+        { id: "w_par_n", wallCode: "5.3", globalId: Utils.ifcGuid(), ifcClass: "IfcRailing", x1: 8.60, y1: 6.50, x2: 5.20, y2: 6.50, thickness: 0.12, height: 1.00, wallType: "parapet", railingType: "ringhiera", thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m", innerSide: 1 }
+      ],
+      columns: [
+        { id: "col_1", globalId: Utils.ifcGuid(), ifcClass: "IfcColumn", kind: "pillar", label: "Pilastro P1", x: 0.15, y: 0.15, z: 0, L: 0.30, P: 0.30, H: 2.70, rotDeg: 0 }
+      ],
+      stairs: [],
+      rooms: [
+        { id: "rm_1", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 01", use: "Soggiorno", floorMat: "parquet", height: 2.70, isTrueInner: true, poly: [{ x: 0, y: 0 }, { x: 4.40, y: 0 }, { x: 4.40, y: 3.40 }, { x: 0, y: 3.40 }] },
+        { id: "rm_2", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 02", use: "Cucina", floorMat: "ceramica", height: 2.70, isTrueInner: true, poly: [{ x: 4.50, y: 0 }, { x: 8.60, y: 0 }, { x: 8.60, y: 3.40 }, { x: 4.50, y: 3.40 }] },
+        { id: "rm_8", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 08", use: "Corridoio", floorMat: "marmo", height: 2.70, isTrueInner: true, poly: [{ x: 0, y: 3.50 }, { x: 9.60, y: 3.50 }, { x: 9.60, y: 4.50 }, { x: 0, y: 4.50 }] },
+        { id: "rm_3", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 03", use: "Disimpegno", floorMat: "marmo", height: 2.70, isTrueInner: true, poly: [{ x: 0, y: 4.60 }, { x: 2.40, y: 4.60 }, { x: 2.40, y: 6.50 }, { x: 0, y: 6.50 }] },
+        { id: "rm_4", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 04", use: "Bagno", floorMat: "ceramica", height: 2.70, isTrueInner: true, poly: [{ x: 2.50, y: 4.60 }, { x: 5.20, y: 4.60 }, { x: 5.20, y: 6.50 }, { x: 2.50, y: 6.50 }] },
+        { id: "rm_5", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 05", use: "Balcone Esterno", isExternal: true, floorMat: "cotto", height: 2.70, isTrueInner: true, poly: [{ x: 5.50, y: 4.80 }, { x: 8.30, y: 4.80 }, { x: 8.30, y: 6.50 }, { x: 5.50, y: 6.50 }] },
+        { id: "rm_6", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 06", use: "Camera", floorMat: "parquet", height: 2.70, isTrueInner: true, poly: [{ x: 8.70, y: 0 }, { x: 12.80, y: 0 }, { x: 12.80, y: 3.40 }, { x: 8.70, y: 3.40 }] },
+        { id: "rm_7", globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 07", use: "Studio", floorMat: "parquet", height: 2.70, isTrueInner: true, poly: [{ x: 9.70, y: 3.50 }, { x: 12.80, y: 3.50 }, { x: 12.80, y: 6.50 }, { x: 8.60, y: 6.50 }, { x: 8.60, y: 4.60 }, { x: 9.70, y: 4.60 }] }
+      ],
+      openings: [
+        { id: "op_ing", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P0", isEntrance: true, hostWallId: "w_n2", distanceFromStart: 0.75, width: 0.90, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: "op_p1", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P1", isEntrance: false, hostWallId: "w_int_cor_n", distanceFromStart: 3.60, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: "op_p2", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P2", isEntrance: false, hostWallId: "w_int_sd", distanceFromStart: 7.00, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "DX", swingSense: "spingere" },
+        { id: "op_p3", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P3", isEntrance: false, hostWallId: "w_int_db", distanceFromStart: 0.30, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "tirare" },
+        { id: "op_p4", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P4", isEntrance: false, hostWallId: "w_int_sd", distanceFromStart: 2.90, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "DX", swingSense: "spingere" },
+        { id: "op_p5", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P5", isEntrance: false, hostWallId: "w_int_sd", distanceFromStart: 0.10, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: "op_p6", globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "P6", isEntrance: false, hostWallId: "w_w_cs", distanceFromStart: 0.15, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: "op_f1", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F1", hostWallId: "w_s1", distanceFromStart: 1.40, width: 1.60, height: 1.40, zElevation: 1.00, side: 1, leaves: 2, openMode: "battente", hasShutterBox: true, swingDir: "DX" },
+        { id: "op_f2", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F2", hostWallId: "w_s2", distanceFromStart: 1.35, width: 1.50, height: 1.40, zElevation: 1.00, side: 1, leaves: 2, swingDir: "DX" },
+        { id: "op_f3", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F3", hostWallId: "w_e_bag", distanceFromStart: 0.65, width: 0.75, height: 1.20, zElevation: 1.20, side: 1, leaves: 1, swingDir: "SX" },
+        { id: "op_pf1", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: "PF1", hostWallId: "w_n_bal", distanceFromStart: 1.10, width: 1.20, height: 2.20, zElevation: 0.0, side: 1, leaves: 2, swingDir: "SX" },
+        { id: "op_f4", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F4", hostWallId: "w_s3", distanceFromStart: 1.35, width: 1.50, height: 1.40, zElevation: 1.00, side: 1, leaves: 2, openMode: "battente", swingDir: "DX" },
+        { id: "op_f5", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F5", hostWallId: "w_e_stu", distanceFromStart: 0.85, width: 1.40, height: 1.40, zElevation: 1.00, side: 1, leaves: 2, openMode: "battente", swingDir: "DX" }
+      ],
+      electrical: [
+        { id: "el_1", globalId: Utils.ifcGuid(), ifcClass: "IfcSwitchingDevice", family: "elec_base", variant: "switch", kind: "switch", layer: "IMPIANTI_LUCE", label: "Placca Luce", hostWallId: "w_int_cor_n", distanceFromStart: 3.30, zElevation: 1.10, side: 1 },
+        { id: "el_2", globalId: Utils.ifcGuid(), ifcClass: "IfcElectricDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: "Quadro 12M", modules: 12, L: 0.34, H: 0.24, hostWallId: "w_w1", distanceFromStart: 0.90, zElevation: 1.50, side: 1 },
+        { id: "el_3", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 10, L: 1.00, H: 0.60, hostWallId: "w_s1", distanceFromStart: 2.20, zElevation: 0.50, side: 1 },
+        { id: "el_rad2", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 8, L: 0.80, H: 0.60, hostWallId: "w_s2", distanceFromStart: 2.10, zElevation: 0.50, side: 1 },
+        { id: "el_rad3", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "termoarredo", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "termoarr.", mat: "Termoarredo", elements: 12, L: 0.50, H: 1.10, hostWallId: "w_n1", distanceFromStart: 2.05, zElevation: 1.45, side: 1 },
+        { id: "el_boil", globalId: Utils.ifcGuid(), ifcClass: "IfcBoiler", predefinedType: "WATER", family: "boiler", variant: "caldaia_est", kind: "caldaia_est", layer: "IMPIANTI_GAS", label: "Caldaia", install: "Esterno", kw: "24", flueCeiling: false, L: 0.44, H: 0.74, hostWallId: "w_n_bal", distanceFromStart: 2.95, zElevation: 1.65, side: -1 },
+        { id: "el_ext_bal", globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "wall_sconce_ext", kind: "wall_sconce_ext", layer: "IMPIANTI_LUCE", label: "Luce Esterna Balcone IP65", ipRating: "IP65", kw: "0.015", L: 0.14, H: 0.22, hostWallId: "w_n_bal", distanceFromStart: 0.55, zElevation: 2.15, side: -1 },
+        { id: "el_4", globalId: Utils.ifcGuid(), ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: "ac_split", kind: "ac_split", layer: "IMPIANTI_IDRAULICI", label: "Clima Split", L: 0.85, H: 0.28, hostWallId: "w_w2", distanceFromStart: 2.40, zElevation: 2.30, side: 1 },
+        { id: "el_5", globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE", label: "Luce Soffitto Soggiorno", kw: "0.02", hostWallId: null, x: 2.20, y: 1.70, zElevation: 2.70 },
+        { id: "el_6", globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE", label: "Luce Soffitto Cucina", kw: "0.02", hostWallId: null, x: 6.50, y: 1.70, zElevation: 2.70 },
+        { id: "el_f_ext", globalId: Utils.ifcGuid(), ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", family: "fire_ext", variant: "ext_polv", kind: "ext_polv", extType: "Polvere", kg: 6, layer: "SICUREZZA_ANTINCENDIO", label: "Estintore Polvere 6 kg", radius: 15, L: 0.22, H: 0.58, hostWallId: "w_n2", distanceFromStart: 2.05, zElevation: 0.90, side: 1 },
+        { id: "el_f_smk", globalId: Utils.ifcGuid(), ifcClass: "IfcSensor", predefinedType: "SMOKESENSOR", family: "fire_sensor", variant: "ril_fumo", kind: "ril_fumo", layer: "SICUREZZA_ANTINCENDIO", label: "Rilevatore Fumo", L: 0.14, H: 0.06, hostWallId: null, x: 1.20, y: 5.50, zElevation: 2.70 },
+        { id: "el_rad4", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 8, L: 0.80, H: 0.60, hostWallId: "w_s3", distanceFromStart: 2.10, zElevation: 0.50, side: 1 },
+        { id: "el_7", globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE", label: "Luce Soffitto Camera", kw: "0.02", hostWallId: null, x: 10.70, y: 1.70, zElevation: 2.70 },
+        { id: "el_8", globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE", label: "Luce Soffitto Studio", kw: "0.02", hostWallId: null, x: 10.90, y: 5.10, zElevation: 2.70 }
+      ],
+      furniture: [
+        { id: "fu_rug", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "rug", kind: "rug", label: "Tappeto", x: 1.65, y: 1.65, z: 0, L: 2.00, P: 1.30, H: 0.02, rotDeg: 90 },
+        { id: "fu_1", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: "3p", kind: "sofa", label: "Divano 3P", x: 0.52, y: 1.65, z: 0, L: 2.15, P: 0.92, H: 0.82, rotDeg: 90 },
+        { id: "fu_2", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "tv_unit", variant: "tv_160", kind: "tv_unit", label: "Mobile TV 160", x: 4.12, y: 1.45, z: 0, L: 1.60, P: 0.45, H: 1.25, rotDeg: 270 },
+        { id: "fu_3", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: "round_110", kind: "table", label: "Tavolo Circ.", hasChairs: true, chairCount: 3, x: 2.85, y: 2.65, z: 0, L: 1.10, P: 1.10, H: 0.75, rotDeg: 0 },
+        { id: "fu_5", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "plant", kind: "plant", label: "Pianta", x: 3.95, y: 0.42, z: 0, L: 0.48, P: 0.48, H: 1.38, rotDeg: 0 },
+        { id: "fu_kitchen", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: "Cucina 2.40m (4 mod. 60cm)", modStep: 0.60, modTypes: ["base60", "sink", "hob", "base60"], activeModIdx: 1, x: 4.82, y: 1.65, z: 0, L: 2.40, P: 0.60, H: 0.90, rotDeg: 90 },
+        { id: "fu_kit_tbl", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: "rect_160", kind: "table", label: "Tavolo Cucina", hasChairs: true, chairCount: 4, x: 7.15, y: 1.65, z: 0, L: 1.40, P: 0.85, H: 0.75, rotDeg: 0 },
+        { id: "fu_bed", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matrimoniale", x: 11.65, y: 1.65, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 270 },
+        { id: "fu_ward", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "wardrobe", variant: "4a", kind: "wardrobe", label: "Armadio 4 Ante", doors: 4, doorType: "battente", x: 9.02, y: 1.45, z: 0, L: 2.20, P: 0.60, H: 2.40, rotDeg: 90 },
+        { id: "fu_desk", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "desk", variant: "desk_140", kind: "desk", label: "Scrivania 140×70", hasChair: true, hasNotebook: true, x: 12.35, y: 5.05, z: 0, L: 1.40, P: 0.70, H: 0.75, rotDeg: 270 },
+        { id: "fu_shw", globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", family: "shower", variant: "shower_box", kind: "shower", label: "Doccia Cabina Box", hasCabin: true, x: 4.72, y: 5.95, z: 0, L: 0.90, P: 0.90, H: 2.05, rotDeg: 0 },
+        { id: "fu_sink", globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", family: "sink", variant: "sink_rect", kind: "sink", label: "Lavabo Rettang.", sinkShape: "rect", sinkPedestal: "semicolonna", x: 3.78, y: 4.86, z: 0, L: 0.65, P: 0.48, H: 0.85, rotDeg: 180 },
+        { id: "fu_bidet", globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", family: "bidet", variant: "bidet_filo", kind: "bidet", label: "Bidet Filo muro", bidetType: "filo_muro", x: 3.05, y: 6.18, z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 },
+        { id: "fu_wc", globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", family: "wc", variant: "wc_filo", kind: "wc", label: "W.C. Filo muro", wcType: "filo_muro", x: 3.72, y: 6.18, z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 }
+      ]
+    };
+  }
+
+  function createEmptyState() {
+    const layers = {}, layerWeights = {};
+    for (const l of LAYERS_DEF) {
+      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layerWeights[l.id] = l.lineWidthMm;
+    }
+    return {
+      schemaVersion: "1.7.0",
+      isDemo: false,
+      name: "Nuovo Rilievo", unit: "m", roomHeight: 2.70,
+      northDeg: 0, northConfirmed: false, northPos: null,
+      site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
+      station360: { x: 2.00, y: 2.00, z: 1.50 },
+      layers, layerWeights, walls: [], columns: [], stairs: [], rooms: [], openings: [], electrical: [], furniture: []
+    };
+  }
+
+  let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
+  let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set();
+  const listeners = new Set(), undoStack = [], redoStack = [];
+  const isLayerOn = (id) => !state.layers || state.layers[id] !== false;
+  function getLayerWeightMm(id) {
+    if (state.layerWeights && typeof state.layerWeights[id] === "number") return state.layerWeights[id];
+    const def = LAYERS_DEF.find(l => l.id === id);
+    return def ? def.lineWidthMm : 0.18;
+  }
+  function getLayerPx(id, scaleMul = 6.5) { return Math.max(0.65, +(getLayerWeightMm(id) * scaleMul).toFixed(2)); }
+  const subscribe = (fn) => listeners.add(fn);
+  function emit(reason = "update") { enforceConstraints(); listeners.forEach(fn => fn(state, selected, reason)); scheduleAutoSave(); }
+  const MAX_UNDO = 30;
+  function updateUndoButtons() {
+    const bu = document.getElementById("btnUndo"), br = document.getElementById("btnRedo"), bc = document.getElementById("btnCmdUndo");
+    const fu = document.getElementById("btnFloatUndo"), fr = document.getElementById("btnFloatRedo");
+    for (const el of [bu, fu]) { if (el) { el.textContent = "↶"; el.style.opacity = undoStack.length ? "1" : "0.42"; } }
+    for (const el of [br, fr]) { if (el) { el.style.opacity = redoStack.length ? "1" : "0.45"; } }
+    if (bc) { bc.style.opacity = undoStack.length ? "1" : "0.45"; }
+  }
+  function snapshot() {
+    undoStack.push(JSON.stringify(state));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    redoStack.length = 0;
+    updateUndoButtons();
+  }
+  function undo() {
+    if (!undoStack.length) return Utils.toast("Nulla da annullare (0/30)");
+    redoStack.push(JSON.stringify(state));
+    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    state = JSON.parse(undoStack.pop());
+    selected = null; inspectorOpen = false;
+    updateUndoButtons();
+    emit("undo");
+    Utils.toast(`↶ Annullato (cronologia: ${undoStack.length}/${MAX_UNDO})`);
+  }
+  function redo() {
+    if (!redoStack.length) return Utils.toast("Nulla da ripetere");
+    undoStack.push(JSON.stringify(state));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    state = JSON.parse(redoStack.pop());
+    selected = null; inspectorOpen = false;
+    updateUndoButtons();
+    emit("redo");
+    Utils.toast(`↷ Ripetuto (cronologia: ${undoStack.length}/${MAX_UNDO})`);
+  }
+  const getWallById = (id) => state.walls.find(w => w.id === id);
+  function getActiveFloorMat() { return (state.rooms && state.rooms[0] && state.rooms[0].floorMat) || "parquet"; }
+
+  function getSelectedObj() {
+    if (!selected) return null;
+    const { type, id } = selected;
+    if (type === "wall" || type === "wall_endpoint") return state.walls.find(x => x.id === id);
+    if (type === "opening") return state.openings.find(x => x.id === id);
+    if (type === "electrical") return state.electrical.find(x => x.id === id);
+    if (type === "furniture") return state.furniture.find(x => x.id === id);
+    if (type === "column") return (state.columns || []).find(x => x.id === id);
+    if (type === "stair") return (state.stairs || []).find(x => x.id === id);
+    if (type === "north") return { id: "north", northDeg: state.northDeg || 0 };
+    if (type === "bgplan") return (typeof Plan2D !== "undefined" && Plan2D.bgPlan && Plan2D.bgPlan.img) ? { id: "bgplan", fileName: Plan2D.bgPlan.fileName } : null;
+    if (type === "room" || type === "room_vertex") return (state.rooms || []).find(x => x.id === id);
+    return null;
+  }
+
+  // STRICT PHYSICAL & SEMANTIC CONSTRAINTS
+  function enforceConstraints() {
+    if (!state.rooms) state.rooms = [];
+    if (!state.columns) state.columns = [];
+    ensureFloors();
+    if (!state.stairs) state.stairs = [];
+    for (const rm of state.rooms) { if (rm.photo360DataUrl) { rm.hasPhoto360 = true; delete rm.photo360DataUrl; } }
+    if (!state.layers) { state.layers = {}; for (const l of LAYERS_DEF) state.layers[l.id] = true; }
+    if (!state.layerWeights) { state.layerWeights = {}; }
+    for (const l of LAYERS_DEF) { if (typeof state.layerWeights[l.id] !== "number") state.layerWeights[l.id] = l.lineWidthMm; }
+
+    if (typeof state.northDeg !== "number" || !Number.isFinite(state.northDeg)) state.northDeg = 0;
+    if (!state.site || typeof state.site !== "object") state.site = { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+    Utils.autoNumberDuplicateRooms(state.rooms);
+    // 0. Ensure every wall has a readable sequential wallCode starting from 1.1 (never 0.1!)
+    const defaultPrefix = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
+    for (const w of state.walls) {
+      if (!w.wallCode) {
+        let autoIdx = 1;
+        while (state.walls.some(o => o.wallCode === `${defaultPrefix}.${autoIdx}`)) autoIdx++;
+        w.wallCode = `${defaultPrefix}.${autoIdx}`;
+      }
+    }
+
+    // 1. Furniture & Columns ALWAYS grounded on floor (z = 0)!
+    for (const f of state.furniture) { f.z = 0; delete f._kSwapAcc; }
+    for (const c of state.columns) c.z = 0;
+    for (const s of state.stairs) s.z = 0;
+
+    // 2. Openings clamped inside host wall + live rule validation
+    for (const op of state.openings) {
+      const w = getWallById(op.hostWallId);
+      if (w) {
+        op.distanceFromStart = Utils.clamp(op.distanceFromStart, 0.05, Math.max(0.05, Utils.wallVec(w).len - op.width - 0.05));
+        const rChk = Utils.validateOpeningRule(op, state.walls, state.rooms);
+        op._ruleWarn = rChk.ok ? "" : rChk.msg;
+      }
+    }
+
+    // 3. MEP Devices + VOID CLASH DETECTION (detects if an outlet/switch/device falls into a door/window void!)
+    const voidWarnings = [];
+    for (const el of state.electrical) {
+      el.inVoid = false;
+      el.voidOpeningCode = null;
+      if (el.kind === "ceiling_light" || el.kind === "ril_fumo" || el.kind === "sprinkler") {
+        el.hostWallId = null;
+        el.zElevation = state.roomHeight;
+      } else {
+        if (!el.hostWallId || !getWallById(el.hostWallId)) {
+          if (state.walls[0]) el.hostWallId = state.walls[0].id;
+        }
+        const w = getWallById(el.hostWallId);
+        if (w) {
+          if (el.kind === "radiator" && el.mat !== "Termoarredo") {
+            el.elements = Utils.clamp(Math.round(el.elements || 8), 2, 30);
+            el.L = +(el.elements * 0.10).toFixed(2);
+          }
+          const half = (el.L || 0.14) / 2;
+          el.distanceFromStart = Utils.clamp(el.distanceFromStart, half + 0.04, Math.max(half + 0.04, Utils.wallVec(w).len - half - 0.04));
+          el.zElevation = Utils.clamp(el.zElevation, 0.15, w.height - 0.12);
+          if (el.kind === "caldaia" || el.kind === "caldaia_int" || el.kind === "caldaia_est") {
+            const wv = Utils.wallVec(w);
+            const off = Utils.getWallMountedOffset(w, el.side, 0.22);
+            const bx = w.x1 + wv.ux * el.distanceFromStart + wv.nx * off;
+            const by = w.y1 + wv.uy * el.distanceFromStart + wv.ny * off;
+            const insideInternal = (state.rooms || []).some(rm => !Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(bx, by, rm.poly));
+            el.install = insideInternal ? "Interna" : "Esterna";
+            el.label = insideInternal ? "Caldaia Int." : "Caldaia Est.";
+          }
+          // Check overlap with any opening on the same hostWallId
+          const elStart = el.distanceFromStart - half, elEnd = el.distanceFromStart + half;
+          const elZ0 = el.zElevation - (el.H || 0.10) / 2, elZ1 = el.zElevation + (el.H || 0.10) / 2;
+          for (const op of state.openings) {
+            if (op.hostWallId !== w.id) continue;
+            const opStart = op.distanceFromStart, opEnd = op.distanceFromStart + op.width;
+            const opZ0 = op.zElevation, opZ1 = op.zElevation + op.height;
+            const horizOverlap = elEnd > opStart + 0.02 && elStart < opEnd - 0.02;
+            const vertOverlap = elZ1 > opZ0 + 0.02 && elZ0 < opZ1 - 0.02;
+            if (horizOverlap && vertOverlap) {
+              el.inVoid = true;
+              el.voidOpeningCode = op.code;
+              voidWarnings.push(`${el.label} nel vuoto di ${op.code}`);
+            }
+          }
+        }
+      }
+    }
+    const curVoidSig = voidWarnings.join("|");
+    if (voidWarnings.length && lastVoidMsg !== curVoidSig) {
+      lastVoidMsg = curVoidSig;
+      Utils.toast("⚠️ ATTENZIONE: " + voidWarnings[0], 3000);
+    } else if (!voidWarnings.length) {
+      lastVoidMsg = "";
+    }
+  }
+
+  // MODULAR KITCHEN ENGINE:
+  // Single object (kind === "kitchen") with individual modules (base60, base45, sink, hob)
+  // Central modules keep 60 or 45 cm; end-caps (SX & DX) adapt automatically to total L!
+  function getKitchenModules(f) {
+    const L = Math.max(0.45, Number(f.L) || 2.40);
+    const baseStep = (f.modStep === 0.45 || f.modStep === 0.30) ? f.modStep : 0.60;
+    const hasExplicit = Array.isArray(f.modTypes) && f.modTypes.length > 0;
+    const nMods = hasExplicit ? Math.min(24, f.modTypes.length) : Math.max(1, Math.round(L / baseStep));
+    let customTypes = hasExplicit ? f.modTypes.slice(0, nMods) : [];
+    while (customTypes.length < nMods) {
+      if (nMods >= 3 && customTypes.length === 1) customTypes.push("sink");
+      else if (nMods >= 3 && customTypes.length === 2) customTypes.push("hob");
+      else if (nMods === 2 && customTypes.length === 1) customTypes.push("sink");
+      else if (nMods === 1 && customTypes.length === 0) customTypes.push("hob");
+      else customTypes.push(baseStep === 0.45 ? "base45" : "base60");
+    }
+
+    const isTall = (t) => t === "fridge" || t === "oven";
+    const isFixed = (t) => t === "base60" || t === "base45" || t === "fridge" || t === "oven" || t === "dishwasher";
+    const fixedSize = (t) => (t === "base45" ? 0.45 : (t === "dishwasher" ? (baseStep === 0.45 ? 0.45 : 0.60) : 0.60));
+
+    // First pass: assign fixed widths to central/locked modules & 60cm tall columns (fridge/oven)
+    const widths = customTypes.map((t, idx) => {
+      const isEnd = (idx === 0 || idx === nMods - 1);
+      if (nMods === 1) return L;
+      if (isTall(t)) return 0.60;
+      if (!isEnd && isFixed(t)) return fixedSize(t);
+      if (!isEnd) return baseStep;
+      return null; // end-cap to compute
+    });
+    // If both ends are tall columns (no null end-caps), absorb any residual into a non-tall module
+    if (!widths.includes(null) && nMods > 1) {
+      const sumW = widths.reduce((a, b) => a + b, 0);
+      const diff = +(L - sumW).toFixed(3);
+      if (Math.abs(diff) > 0.005) {
+        const flexIdx = customTypes.findIndex(t => !isTall(t));
+        const target = flexIdx >= 0 ? flexIdx : (nMods - 1);
+        widths[target] = +Math.max(0.20, widths[target] + diff).toFixed(3);
+      }
+    }
+
+    let fixedSum = 0;
+    for (let i = 0; i < nMods; i++) if (widths[i] !== null) fixedSum += widths[i];
+    const remForEnds = Math.max(0.10, L - fixedSum);
+    const endIndices = [];
+    for (let i = 0; i < nMods; i++) if (widths[i] === null) endIndices.push(i);
+
+    if (endIndices.length === 1) {
+      widths[endIndices[0]] = +remForEnds.toFixed(3);
+    } else if (endIndices.length >= 2) {
+      const halfEnd = +(remForEnds / 2).toFixed(3);
+      widths[endIndices[0]] = halfEnd;
+      widths[endIndices[endIndices.length - 1]] = +(remForEnds - halfEnd).toFixed(3);
+    }
+
+    const out = [];
+    let curX = -L / 2;
+    for (let i = 0; i < nMods; i++) {
+      const w = widths[i];
+      out.push({
+        index: i,
+        type: customTypes[i],
+        width: w,
+        xStart: +curX.toFixed(3),
+        xCenter: +(curX + w / 2).toFixed(3),
+        isEnd: (i === 0 || i === nMods - 1),
+        height: (customTypes[i] === "fridge" || customTypes[i] === "oven") ? 2.10 : (Number(f.H) || 0.90)
+      });
+      curX += w;
+    }
+    return out;
+  }
+
+  function refreshKitchenLabel(f) {
+    const mods = getKitchenModules(f);
+    const stepCm = Math.round((f.modStep || 0.60) * 100);
+    f.label = `Cucina ${Number(f.L).toFixed(2)}m (${mods.length} mod. ${stepCm}cm)`;
+  }
+
+  function setKitchenModuleType(fuId, modIdx, newType) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    snapshot();
+    const mods = getKitchenModules(f);
+    const types = mods.map(m => m.type);
+    if (modIdx < 0 || modIdx >= types.length) return false;
+    types[modIdx] = newType;
+    if (newType === "base60" || newType === "base45" || newType === "fridge" || newType === "oven" || newType === "dishwasher") {
+      const targetW = newType === "base45" ? 0.45 : (newType === "dishwasher" ? (f.modStep === 0.45 ? 0.45 : 0.60) : 0.60);
+      // Keep central modules on 60/45cm and adjust L so end-caps stay valid
+      const isEnd = (modIdx === 0 || modIdx === types.length - 1);
+      if (!isEnd) {
+        const oldW = mods[modIdx].width;
+        f.L = +Math.max(0.60, (f.L || 2.40) + (targetW - oldW)).toFixed(3);
+      }
+    }
+    f.modTypes = types;
+    f.activeModIdx = modIdx;
+    refreshKitchenLabel(f);
+    emit("kitchen_mod_type");
+    return true;
+  }
+
+  function swapKitchenModules(fuId, idxA, idxB) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    const mods = getKitchenModules(f);
+    if (idxA < 0 || idxB < 0 || idxA >= mods.length || idxB >= mods.length || idxA === idxB) return false;
+    snapshot();
+    const types = mods.map(m => m.type);
+    const tmp = types[idxA]; types[idxA] = types[idxB]; types[idxB] = tmp;
+    f.modTypes = types;
+    f.activeModIdx = idxB;
+    refreshKitchenLabel(f);
+    emit("kitchen_swap");
+    Utils.toast(`🔄 Modulo ${idxA + 1} spostato al posto del modulo ${idxB + 1}`);
+    return true;
+  }
+
+  function snapDishwasherNextToSink(fuId) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    const mods = getKitchenModules(f);
+    if (mods.length < 2) { Utils.toast("⚠️ Servono almeno 2 moduli cucina per affiancare la lavastoviglie"); return false; }
+    const types = mods.map(m => m.type);
+    const sinkIdx = types.indexOf("sink");
+    if (sinkIdx < 0) { Utils.toast("⚠️ Inserisci prima un modulo Lavello nella cucina"); return false; }
+    snapshot();
+    // Pick best adjacent slot next to sink (prefer non-hob, non-tall)
+    const cand = [sinkIdx + 1, sinkIdx - 1].filter(i => i >= 0 && i < types.length);
+    const bestSlot = cand.find(i => types[i] === "base60" || types[i] === "base45" || types[i] === "dishwasher") ?? cand[0];
+    const existingDw = types.indexOf("dishwasher");
+    if (existingDw >= 0 && existingDw !== bestSlot) {
+      const tmp = types[bestSlot];
+      types[bestSlot] = "dishwasher";
+      types[existingDw] = tmp;
+    } else {
+      types[bestSlot] = "dishwasher";
+    }
+    f.modTypes = types;
+    f.activeModIdx = bestSlot;
+    refreshKitchenLabel(f);
+    emit("kitchen_snap_dw");
+    const dwCm = f.modStep === 0.45 ? 45 : 60;
+    Utils.toast(`🍽️ Lavastoviglie ${dwCm} cm agganciata accanto al Lavello (M${bestSlot + 1})!`);
+    return true;
+  }
+
+  function fitKitchenToNearestWall(fuId) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f || !state.walls.length) return false;
+    let bestW = null, bestD = 1e9, bestPr = null;
+    for (const w of state.walls) {
+      if (w.wallType === "parapet") continue;
+      const pr = Utils.projectPointOnSegment(f.x, f.y, w.x1, w.y1, w.x2, w.y2);
+      if (pr.dist < bestD) { bestD = pr.dist; bestW = w; bestPr = pr; }
+    }
+    if (!bestW) return false;
+    const v = Utils.wallVec(bestW);
+    const cs = Utils.getWallClearSpan(bestW, state.walls);
+    const spanLen = Math.max(0.60, +(cs.clearLen).toFixed(2));
+    const midX = (cs.x1 + cs.x2) / 2, midY = (cs.y1 + cs.y2) / 2;
+    const signed = (f.x - bestPr.x) * v.nx + (f.y - bestPr.y) * v.ny;
+    const side = signed >= 0 ? 1 : -1;
+    const depth = f.P || 0.60;
+    snapshot();
+    f.L = spanLen;
+    f.P = depth;
+    f.x = +(midX + v.nx * side * (depth / 2 + 0.01)).toFixed(3);
+    f.y = +(midY + v.ny * side * (depth / 2 + 0.01)).toFixed(3);
+    const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
+    f.rotDeg = Math.round(((deg % 360) + 360) % 360);
+    f.modTypes = null;
+    refreshKitchenLabel(f);
+    emit("kitchen_fit_wall");
+    Utils.toast(`↔ Cucina adattata al centro parete ${bestW.wallCode || ""} (${spanLen.toFixed(2)} m)`);
+    return true;
+  }
+
+  function getHostedWorld(item) {
+    if (!item.hostWallId) return { x: item.x || 0, y: item.y || 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
+    const w = getWallById(item.hostWallId); if (!w) return { x: 0, y: 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
+    const v = Utils.wallVec(w), along = item.width ? (item.distanceFromStart + item.width / 2) : item.distanceFromStart;
+    return { x: w.x1 + v.ux * along, y: w.y1 + v.uy * along, z: item.zElevation || 0, angle: v.angle, ux: v.ux, uy: v.uy, nx: v.nx, ny: v.ny, wall: w };
+  }
+
+  // INDEPENDENT SINGLE-WALL RESIZE (v2.0):
+  // Modifies ONLY the selected wall's endpoint (x2, y2), keeps adjacent corner connected,
+  // NEVER alters the opposite parallel wall, and syncs the room floor polygon vertex 1:1!
+  function bindRoomVerticesToWalls(forceRebind = false) {
+    if (!state.rooms || !state.walls || !state.walls.length) return;
+    const miterMap = new Map();
+    for (const w of state.walls) miterMap.set(w.id, Utils.computeWallMiter(w, state.walls));
+    for (const rm of state.rooms) {
+      if (!rm.poly || rm.poly.length < 3) continue;
+      const n = rm.poly.length;
+      const bm = Utils.polygonMetrics(rm.poly);
+      if (!Array.isArray(rm.edgeBinds) || rm.edgeBinds.length !== n || forceRebind) {
+        rm.edgeBinds = new Array(n).fill(null);
+      }
+      for (let i = 0; i < n; i++) {
+        const curB = rm.edgeBinds[i];
+        if (curB && !forceRebind && getWallById(curB.wallId)) continue;
+        const a = rm.poly[i], b = rm.poly[(i + 1) % n];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (eLen < 0.06) { rm.edgeBinds[i] = null; continue; }
+        const eux = (b.x - a.x) / eLen, euy = (b.y - a.y) / eLen;
+        let bestW = null, bestD = 0.36;
+        for (const w of state.walls) {
+          const wv = Utils.wallVec(w);
+          if (Math.abs(eux * wv.ux + euy * wv.uy) < 0.88) continue;
+          const m = miterMap.get(w.id);
+          const pmIn = Utils.projectPointOnSegment(mx, my, m.in1.x, m.in1.y, m.in2.x, m.in2.y);
+          const pmExt = Utils.projectPointOnSegment(mx, my, m.ext1.x, m.ext1.y, m.ext2.x, m.ext2.y);
+          const dMin = Math.min(pmIn.dist, pmExt.dist);
+          if (dMin < bestD) { bestD = dMin; bestW = w; }
+        }
+        if (bestW) {
+          const m = miterMap.get(bestW.id);
+          const dIn = Utils.projectPointOnSegment(bm.cx, bm.cy, m.in1.x, m.in1.y, m.in2.x, m.in2.y).dist;
+          const dExt = Utils.projectPointOnSegment(bm.cx, bm.cy, m.ext1.x, m.ext1.y, m.ext2.x, m.ext2.y).dist;
+          rm.edgeBinds[i] = { wallId: bestW.id, face: (dExt < dIn - 0.005) ? "outer" : "inner" };
+        } else {
+          rm.edgeBinds[i] = null;
+        }
+      }
+    }
+  }
+  function syncRoomsFromWalls() {
+    if (!state.rooms || !state.walls || !state.walls.length) return;
+    bindRoomVerticesToWalls(false);
+    const miterMap = new Map();
+    for (const w of state.walls) miterMap.set(w.id, Utils.computeWallMiter(w, state.walls));
+    for (const rm of state.rooms) {
+      if (!rm.poly || rm.poly.length < 3) continue;
+      const n = rm.poly.length;
+      const edgeLines = [];
+      let anyInset = false;
+      for (let i = 0; i < n; i++) {
+        const eb = rm.edgeBinds && rm.edgeBinds[i];
+        const w = eb && getWallById(eb.wallId);
+        if (w) {
+          const m = miterMap.get(w.id);
+          if (eb.face === "outer") {
+            edgeLines.push({ x1: m.ext1.x, y1: m.ext1.y, x2: m.ext2.x, y2: m.ext2.y });
+            anyInset = true;
+          } else {
+            edgeLines.push({ x1: m.in1.x, y1: m.in1.y, x2: m.in2.x, y2: m.in2.y });
+          }
+        } else {
+          const a = rm.poly[i], b = rm.poly[(i + 1) % n];
+          edgeLines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+        }
+      }
+      rm.isTrueInner = anyInset;
+      const newPts = [];
+      for (let i = 0; i < n; i++) {
+        const Lprev = edgeLines[(i - 1 + n) % n], Lcurr = edgeLines[i];
+        const hit = Utils.lineIntersect(Lprev.x1, Lprev.y1, Lprev.x2, Lprev.y2, Lcurr.x1, Lcurr.y1, Lcurr.x2, Lcurr.y2);
+        const cur = rm.poly[i];
+        if (hit && Math.hypot(hit.x - cur.x, hit.y - cur.y) < 15.0) {
+          newPts.push({ x: +hit.x.toFixed(3), y: +hit.y.toFixed(3) });
+        } else {
+          newPts.push({ x: +cur.x.toFixed(3), y: +cur.y.toFixed(3) });
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        rm.poly[i].x = newPts[i].x;
+        rm.poly[i].y = newPts[i].y;
+      }
+    }
+  }
+  function splitWallAtPoint(rm, edgeIdx, mx, my) {
+    const a = rm.poly[edgeIdx], b = rm.poly[(edgeIdx + 1) % rm.poly.length];
+    let hitW = null, hitPr = null;
+    for (const w of state.walls) {
+      const pa = Utils.projectPointOnSegment(a.x, a.y, w.x1, w.y1, w.x2, w.y2);
+      const pb = Utils.projectPointOnSegment(b.x, b.y, w.x1, w.y1, w.x2, w.y2);
+      if (pa.dist < 0.09 && pb.dist < 0.09) {
+        const pm = Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+        if (pm.t > 0.08 && pm.t < 0.92) { hitW = w; hitPr = pm; break; }
+      }
+    }
+    if (!hitW) return null;
+    const v = Utils.wallVec(hitW), splitDist = hitPr.t * v.len;
+    const sx = +hitPr.x.toFixed(3), sy = +hitPr.y.toFixed(3);
+    const w2 = {
+      ...JSON.parse(JSON.stringify(hitW)),
+      id: Utils.uid("w"), globalId: Utils.ifcGuid(),
+      wallCode: (hitW.wallCode || "0") + "b",
+      x1: sx, y1: sy, x2: hitW.x2, y2: hitW.y2
+    };
+    hitW.x2 = sx; hitW.y2 = sy;
+    state.walls.push(w2);
+    for (const op of state.openings) {
+      if (op.hostWallId === hitW.id && op.distanceFromStart + op.width / 2 > splitDist) {
+        op.hostWallId = w2.id;
+        op.distanceFromStart = +Math.max(0.05, op.distanceFromStart - splitDist).toFixed(3);
+      }
+    }
+    for (const el of state.electrical) {
+      if (el.hostWallId === hitW.id && el.distanceFromStart > splitDist) {
+        el.hostWallId = w2.id;
+        el.distanceFromStart = +Math.max(0.05, el.distanceFromStart - splitDist).toFixed(3);
+      }
+    }
+    return { w1: hitW, w2, sx, sy };
+  }
+  function splitWallByDistance(w, distFromStart) {
+    const v = Utils.wallVec(w);
+    if (distFromStart <= 0.08 || distFromStart >= v.len - 0.08) return null;
+    const sx = +(w.x1 + v.ux * distFromStart).toFixed(3);
+    const sy = +(w.y1 + v.uy * distFromStart).toFixed(3);
+    const w2 = {
+      ...JSON.parse(JSON.stringify(w)),
+      id: Utils.uid("w"), globalId: Utils.ifcGuid(),
+      wallCode: (w.wallCode || "1.1") + "b",
+      x1: sx, y1: sy, x2: w.x2, y2: w.y2
+    };
+    w.x2 = sx; w.y2 = sy;
+    state.walls.push(w2);
+    for (const op of state.openings) {
+      if (op.hostWallId === w.id && op.distanceFromStart + op.width / 2 > distFromStart) {
+        op.hostWallId = w2.id;
+        op.distanceFromStart = +Math.max(0.05, op.distanceFromStart - distFromStart).toFixed(3);
+      }
+    }
+    for (const el of state.electrical) {
+      if (el.hostWallId === w.id && el.distanceFromStart > distFromStart) {
+        el.hostWallId = w2.id;
+        el.distanceFromStart = +Math.max(0.05, el.distanceFromStart - distFromStart).toFixed(3);
+      }
+    }
+    return w2;
+  }
+
+  // UNIFIED SHARED-WALL ROOM BUILDER (CCW winding, shared 10cm partition auto-merge, zero double walls, clean polylines!)
+  function addRoomWithSharedWalls(rawPoly, opts = {}) {
+    if (!Array.isArray(rawPoly) || rawPoly.length < 3) return null;
+    let poly = rawPoly.map(p => ({ x: +Number(p.x).toFixed(3), y: +Number(p.y).toFixed(3) }));
+    // 1. Guarantee Counter-Clockwise (CCW) winding so left normal points INWARD (innerSide: 1 extrudes OUTWARD)
+    let area2 = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      area2 += a.x * b.y - b.x * a.y;
+    }
+    if (area2 < 0) poly.reverse();
+
+    // 2. Snap any near-collinear edge of the new polygon cleanly onto an overlapping existing wall's reference line
+    //    (prevents 2cm-32cm slivers when drawing adjacent to an existing wall's inner OR outer face!)
+    if (state.walls.length) {
+      const miterSnap = new Map();
+      for (const w of state.walls) miterSnap.set(w.id, Utils.computeWallMiter(w, state.walls));
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (eLen < 0.15) continue;
+        const eux = (b.x - a.x) / eLen, euy = (b.y - a.y) / eLen;
+        let bestSnap = null;
+        for (const w of state.walls) {
+          const wv = Utils.wallVec(w);
+          if (Math.abs(eux * wv.ux + euy * wv.uy) < 0.985) continue;
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          const dRef = Math.abs((mx - w.x1) * wv.nx + (my - w.y1) * wv.ny);
+          const m = miterSnap.get(w.id);
+          const dExt = m ? Math.abs((mx - m.ext1.x) * wv.nx + (my - m.ext1.y) * wv.ny) : 99;
+          const t1 = (w.x1 - a.x) * eux + (w.y1 - a.y) * euy;
+          const t2 = (w.x2 - a.x) * eux + (w.y2 - a.y) * euy;
+          const ov = Math.min(eLen, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2));
+          if (ov < 0.25) continue;
+          if (dRef < 0.22 || (w.wallType === "external" && dExt < 0.18)) {
+            const score = Math.min(dRef, dExt);
+            if (!bestSnap || score < bestSnap.score) bestSnap = { w, wv, score };
+          }
+        }
+        if (bestSnap) {
+          const { w, wv } = bestSnap;
+          for (const pt of [a, b]) {
+            const sOff = (pt.x - w.x1) * wv.nx + (pt.y - w.y1) * wv.ny;
+            pt.x = +(pt.x - wv.nx * sOff).toFixed(3);
+            pt.y = +(pt.y - wv.ny * sOff).toFixed(3);
+          }
+        }
+      }
+    }
+
+    const rNum = opts.rNum || ((state.rooms || []).length + 1);
+    const H = opts.H || state.roomHeight;
+    const isExtRoom = typeof opts.isExternal === "boolean"
+      ? opts.isExternal
+      : /balcon|terraz|loggi|patio|estern|portic|giardin|cortil/i.test((opts.use || "") + " " + (opts.code || ""));
+    let sharedCount = 0;
+
+    // 3. Process each edge of the new CCW room: detect collinear overlaps with existing walls,
+    //    split & convert ONLY the overlapping segment into a single shared 10 cm partition wall,
+    //    and create new external walls ONLY along uncovered gaps!
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const dx = b.x - a.x, dy = b.y - a.y, eLen = Math.hypot(dx, dy);
+      if (eLen < 0.10) continue;
+      const ux = dx / eLen, uy = dy / eLen;
+      const inNx = -uy, inNy = ux; // CCW inward normal into new room
+
+      const covered = [];
+      const candidates = [...state.walls];
+      for (const w of candidates) {
+        const wv = Utils.wallVec(w);
+        if (Math.abs(ux * wv.ux + uy * wv.uy) < 0.985) continue;
+        const dPerp = Math.abs((w.x1 - a.x) * (-uy) + (w.y1 - a.y) * ux);
+        if (dPerp > 0.14) continue;
+        const t1 = (w.x1 - a.x) * ux + (w.y1 - a.y) * uy;
+        const t2 = (w.x2 - a.x) * ux + (w.y2 - a.y) * uy;
+        const tMin = Math.min(t1, t2), tMax = Math.max(t1, t2);
+        const ovA = Math.max(0, tMin), ovB = Math.min(eLen, tMax);
+        if (ovB - ovA < 0.15) continue;
+
+        const pA = { x: a.x + ux * ovA, y: a.y + uy * ovA };
+        const pB = { x: a.x + ux * ovB, y: a.y + uy * ovB };
+        const s1 = (pA.x - w.x1) * wv.ux + (pA.y - w.y1) * wv.uy;
+        const s2 = (pB.x - w.x1) * wv.ux + (pB.y - w.y1) * wv.uy;
+        const sA = Utils.clamp(Math.min(s1, s2), 0, wv.len);
+        const sB = Utils.clamp(Math.max(s1, s2), 0, wv.len);
+        if (sB - sA < 0.15) continue;
+
+        const wHadOverhang = (sA > 0.08) || (sB < wv.len - 0.08);
+        const edgeHasOverhang = (ovA > 0.08) || (ovB < eLen - 0.08);
+
+        if (sB < wv.len - 0.08) splitWallByDistance(w, sB);
+        let sharedW = w;
+        if (sA > 0.08) {
+          const midW = splitWallByDistance(w, sA);
+          if (midW) sharedW = midW;
+        }
+        if (!isExtRoom && sharedW.wallType !== "parapet") {
+          sharedW.wallType = "partition";
+          sharedW.thickness = 0.10;
+          sharedW.ifcClass = "IfcWall";
+          sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
+          if (edgeHasOverhang && !wHadOverhang) {
+            const sv = Utils.wallVec(sharedW);
+            const dotN = sv.nx * inNx + sv.ny * inNy;
+            sharedW.innerSide = dotN >= 0 ? 1 : -1;
+          }
+        }
+        sharedCount++;
+        covered.push([ovA, ovB]);
+      }
+
+      covered.sort((u, v) => u[0] - v[0]);
+      const merged = [];
+      for (const iv of covered) {
+        if (!merged.length || iv[0] > merged[merged.length - 1][1] + 0.02) merged.push([...iv]);
+        else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+      }
+      const gaps = [];
+      let cur = 0;
+      for (const [c0, c1] of merged) {
+        if (c0 - cur >= 0.08) gaps.push([cur, c0]);
+        cur = Math.max(cur, c1);
+      }
+      if (eLen - cur >= 0.08) gaps.push([cur, eLen]);
+
+      gaps.forEach(([g0, g1], gi) => {
+        const wc = gaps.length > 1 ? `${rNum}.${i + 1}${String.fromCharCode(97 + gi)}` : `${rNum}.${i + 1}`;
+        state.walls.push({
+          id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(),
+          ifcClass: isExtRoom ? "IfcRailing" : "IfcWall",
+          x1: +(a.x + ux * g0).toFixed(3), y1: +(a.y + uy * g0).toFixed(3),
+          x2: +(a.x + ux * g1).toFixed(3), y2: +(a.y + uy * g1).toFixed(3),
+          thickness: isExtRoom ? 0.12 : 0.30,
+          height: isExtRoom ? 1.00 : H,
+          wallType: isExtRoom ? "parapet" : "external",
+          railingType: isExtRoom ? "muratura" : undefined,
+          thicknessKnown: true,
+          stratigraphy: isExtRoom ? "Parapetto H=1,00 m" : "Muratura esterna 30 cm",
+          innerSide: 1
+        });
+      });
+    }
+
+    const newRm = {
+      id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+      code: opts.code || `VANO ${String(rNum).padStart(2, "0")}`,
+      use: opts.use || "Locale",
+      isExternal: isExtRoom,
+      floorMat: opts.mat || (isExtRoom ? "cotto" : "parquet"),
+      height: H,
+      poly
+    };
+    state.rooms.push(newRm);
+    bindRoomVerticesToWalls(true);
+    syncRoomsFromWalls();
+    return { room: newRm, sharedCount };
+  }
+
+  function setWallLengthTopology(wallId, newLen) {
+    const w = getWallById(wallId);
+    if (!w || newLen < 0.25) return;
+    bindRoomVerticesToWalls(false);
+    const v = Utils.wallVec(w);
+    const oldX2 = w.x2, oldY2 = w.y2;
+    const newX2 = +(w.x1 + v.ux * newLen).toFixed(3);
+    const newY2 = +(w.y1 + v.uy * newLen).toFixed(3);
+    const eps = 0.08;
+
+    for (const o of state.walls) {
+      if (o.id === w.id) continue;
+      if (Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps) { o.x1 = newX2; o.y1 = newY2; }
+      else if (Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps) { o.x2 = newX2; o.y2 = newY2; }
+    }
+    w.x2 = newX2; w.y2 = newY2;
+    syncRoomsFromWalls();
+  }
+
+  let wallDragCluster = null;
+  function beginWallDrag(wallId) {
+    const w = getWallById(wallId); if (!w) { wallDragCluster = null; return; }
+    bindRoomVerticesToWalls(false);
+    const ox1 = w.x1, oy1 = w.y1, ox2 = w.x2, oy2 = w.y2, v = Utils.wallVec(w);
+    const attachedEnds = [], attachedRoomPts = [];
+    const eps = 0.14;
+    for (const o of state.walls) {
+      if (o.id === w.id) continue;
+      const pr1 = Utils.projectPointOnSegment(o.x1, o.y1, ox1, oy1, ox2, oy2);
+      const pr2 = Utils.projectPointOnSegment(o.x2, o.y2, ox1, oy1, ox2, oy2);
+      const ov = Utils.wallVec(o);
+      const parallel = Math.abs(v.ux * ov.ux + v.uy * ov.uy) > 0.95;
+      if (!parallel) {
+        if (pr1.dist < eps) attachedEnds.push({ w: o, endIdx: 1 });
+        if (pr2.dist < eps) attachedEnds.push({ w: o, endIdx: 2 });
+      }
+    }
+    // Room polylines are synced via edgeBinds in syncRoomsFromWalls() so moving a wall pulls both vertices of its own room(s) without distorting adjacent rooms.
+    wallDragCluster = { w, nx: v.nx, ny: v.ny, attachedEnds, attachedRoomPts };
+  }
+  function endWallDrag() { wallDragCluster = null; multiWallCluster = null; }
+  let multiWallCluster = null;
+  function beginMultiWallDrag(wallIds) {
+    const ids = new Set(wallIds);
+    const selWalls = state.walls.filter(w => ids.has(w.id));
+    if (!selWalls.length) { multiWallCluster = null; return; }
+    bindRoomVerticesToWalls(false);
+    const attachedEnds = [];
+    const eps = 0.14;
+    for (const o of state.walls) {
+      if (ids.has(o.id)) continue;
+      let t1 = false, t2 = false;
+      for (const sw of selWalls) {
+        const sv = Utils.wallVec(sw), ov = Utils.wallVec(o);
+        const parallel = Math.abs(sv.ux * ov.ux + sv.uy * ov.uy) > 0.95;
+        if (parallel) continue;
+        if (!t1 && Utils.projectPointOnSegment(o.x1, o.y1, sw.x1, sw.y1, sw.x2, sw.y2).dist < eps) { attachedEnds.push({ w: o, endIdx: 1 }); t1 = true; }
+        if (!t2 && Utils.projectPointOnSegment(o.x2, o.y2, sw.x1, sw.y1, sw.x2, sw.y2).dist < eps) { attachedEnds.push({ w: o, endIdx: 2 }); t2 = true; }
+      }
+    }
+    multiWallCluster = { selWalls, attachedEnds, axisLock: null, accX: 0, accY: 0 };
+  }
+  function stretchMultiWalls(dwx, dwy) {
+    if (!multiWallCluster) beginMultiWallDrag(selectedWallIds);
+    const cl = multiWallCluster;
+    if (!cl || !cl.selWalls.length) return;
+    cl.accX += dwx; cl.accY += dwy;
+    if (!cl.axisLock && Math.hypot(cl.accX, cl.accY) > 0.025) {
+      cl.axisLock = Math.abs(cl.accX) >= Math.abs(cl.accY) ? "x" : "y";
+    }
+    const dx = cl.axisLock === "y" ? 0 : +dwx.toFixed(4);
+    const dy = cl.axisLock === "x" ? 0 : +dwy.toFixed(4);
+    if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return;
+    for (const w of cl.selWalls) {
+      w.x1 = +(w.x1 + dx).toFixed(3); w.y1 = +(w.y1 + dy).toFixed(3);
+      w.x2 = +(w.x2 + dx).toFixed(3); w.y2 = +(w.y2 + dy).toFixed(3);
+    }
+    for (const item of cl.attachedEnds) {
+      if (item.endIdx === 1) { item.w.x1 = +(item.w.x1 + dx).toFixed(3); item.w.y1 = +(item.w.y1 + dy).toFixed(3); }
+      else { item.w.x2 = +(item.w.x2 + dx).toFixed(3); item.w.y2 = +(item.w.y2 + dy).toFixed(3); }
+    }
+    syncRoomsFromWalls();
+  }
+  function straightenWall90(wallId) {
+    const w = getWallById(wallId); if (!w) return;
+    if (wallsLocked) return Utils.toast("🔒 Muri bloccati! Sblocca i muri prima di raddrizzare.");
+    const v = Utils.wallVec(w), rawDeg = ((v.angle * 180 / Math.PI) % 360 + 360) % 360;
+    const targetDeg = Math.round(rawDeg / 90) * 90;
+    const rad = targetDeg * Math.PI / 180;
+    snapshot();
+    bindRoomVerticesToWalls(false);
+    const oldX2 = w.x2, oldY2 = w.y2;
+    const nx2 = +(w.x1 + Math.cos(rad) * v.len).toFixed(3);
+    const ny2 = +(w.y1 + Math.sin(rad) * v.len).toFixed(3);
+    const eps = 0.12;
+    for (const o of state.walls) {
+      if (o.id === w.id) continue;
+      if (Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps) { o.x1 = nx2; o.y1 = ny2; }
+      if (Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps) { o.x2 = nx2; o.y2 = ny2; }
+    }
+    w.x2 = nx2; w.y2 = ny2;
+    syncRoomsFromWalls();
+    emit("straighten_90");
+    Utils.toast(`📐 Parete ${w.wallCode || ""} raddrizzata a ${((targetDeg%360)+360)%360}°!`);
+  }
+  function setApartmentHeight(newH, onlyRoomId = null) {
+    const H = Utils.clamp(+Number(newH).toFixed(2), 1.80, 6.00);
+    snapshot();
+    if (onlyRoomId) {
+      const rm = (state.rooms || []).find(r => r.id === onlyRoomId);
+      if (rm) rm.height = H;
+      emit("room_height");
+      Utils.toast(`↕ Altezza ${rm ? rm.code : "vano"} aggiornata a ${H.toFixed(2)} m`);
+      return;
+    }
+    state.roomHeight = H;
+    for (const w of state.walls) { if (w.wallType !== "parapet") w.height = H; }
+    for (const rm of (state.rooms || [])) { rm.height = H; }
+    for (const el of (state.electrical || [])) {
+      if (el.kind === "ceiling_light" || el.kind === "ril_fumo" || el.kind === "sprinkler") el.zElevation = H;
+    }
+    emit("apt_height");
+    Utils.toast(`↕ Altezza appartamento aggiornata a ${H.toFixed(2)} m!`);
+  }
+  function startJoinPickMode() {
+    if (selectedWallIds.size === 2) return joinSelectedWalls();
+    if (selected && (selected.type === "wall" || selected.type === "wall_endpoint")) {
+      selectedWallIds.clear();
+      selectedWallIds.add(selected.id);
+    }
+    if (selectedWallIds.size !== 1) return Utils.toast("Seleziona prima il 1° muro da collegare");
+    joinPickMode = true;
+    multiWallMode = true;
+    listeners.forEach(fn => fn(state, selected, "multiwall"));
+    Utils.toast("🔗 Tocca ora il 2° muro per collegarli all'intersezione!", 2800);
+    return true;
+  }
+  function cancelJoinPickMode() {
+    joinPickMode = false;
+    toggleMultiWallMode(false);
+  }
+  function toggleMultiWallMode(forceVal = null) {
+    multiWallMode = forceVal !== null ? !!forceVal : !multiWallMode;
+    if (!multiWallMode) joinPickMode = false;
+    if (multiWallMode && selected && (selected.type === "wall" || selected.type === "wall_endpoint")) {
+      selectedWallIds.add(selected.id);
+    } else if (!multiWallMode) {
+      selectedWallIds.clear();
+      if (selected && (selected.type === "wall" || selected.type === "wall_endpoint")) selectedWallIds.add(selected.id);
+    }
+    listeners.forEach(fn => fn(state, selected, "multiwall"));
+    if (multiWallMode && !joinPickMode) Utils.toast("🧱 Multi-muro ATTIVO: tocca altri muri adiacenti e trascina per stretch lineare!");
+    return multiWallMode;
+  }
+  function toggleWallInMulti(wallId) {
+    if (selectedWallIds.has(wallId)) {
+      if (selectedWallIds.size > 1) {
+        selectedWallIds.delete(wallId);
+        const remId = [...selectedWallIds][selectedWallIds.size - 1];
+        selected = remId ? { type: "wall", id: remId } : null;
+      } else {
+        selectedWallIds.delete(wallId);
+        selected = null;
+      }
+    } else {
+      selectedWallIds.add(wallId);
+      selected = { type: "wall", id: wallId };
+    }
+    if (joinPickMode && selectedWallIds.size === 2) {
+      joinPickMode = false;
+      joinSelectedWalls();
+      return;
+    }
+    listeners.forEach(fn => fn(state, selected, "multiwall"));
+  }
+  function joinSelectedWalls() {
+    const ids = [...selectedWallIds].filter(id => !!getWallById(id));
+    if (ids.length !== 2) {
+      Utils.toast("⚠️ Seleziona esattamente 2 muri per unire i vertici (attuali: " + ids.length + ")");
+      return false;
+    }
+    const wA = getWallById(ids[0]), wB = getWallById(ids[1]);
+    const vA = Utils.wallVec(wA), vB = Utils.wallVec(wB);
+    const cross = vA.ux * vB.uy - vA.uy * vB.ux;
+    snapshot();
+    bindRoomVerticesToWalls(false);
+
+    if (Math.abs(cross) > 0.08) {
+      // Non-parallel walls: exact mathematical intersection I
+      const I = Utils.lineIntersect(wA.x1, wA.y1, wA.x2, wA.y2, wB.x1, wB.y1, wB.x2, wB.y2);
+      if (!I) { Utils.toast("⚠️ Impossibile calcolare l'intersezione tra i due muri."); return false; }
+      const dA1 = Math.hypot(wA.x1 - I.x, wA.y1 - I.y), dA2 = Math.hypot(wA.x2 - I.x, wA.y2 - I.y);
+      const dB1 = Math.hypot(wB.x1 - I.x, wB.y1 - I.y), dB2 = Math.hypot(wB.x2 - I.x, wB.y2 - I.y);
+      const minA = Math.min(dA1, dA2), minB = Math.min(dB1, dB2);
+      if (Math.max(minA, minB) > 8.0) {
+        Utils.toast("⚠️ Intersezione troppo lontana (> 8 m): avvicina prima i muri.");
+        return false;
+      }
+      const prIA = Utils.projectPointOnSegment(I.x, I.y, wA.x1, wA.y1, wA.x2, wA.y2);
+      const prIB = Utils.projectPointOnSegment(I.x, I.y, wB.x1, wB.y1, wB.x2, wB.y2);
+      const iInsideA = prIA.dist < 0.04 && minA > 0.35;
+      const iInsideB = prIB.dist < 0.04 && minB > 0.35;
+      const ix = +I.x.toFixed(3), iy = +I.y.toFixed(3);
+      let modeTxt = "Angolo a L";
+      if (iInsideB && !iInsideA) {
+        // T-junction: extend A's nearest endpoint flush onto B without cutting B!
+        if (dA1 <= dA2) { wA.x1 = ix; wA.y1 = iy; } else { wA.x2 = ix; wA.y2 = iy; }
+        modeTxt = "Giunzione a T";
+      } else if (iInsideA && !iInsideB) {
+        // T-junction: extend B's nearest endpoint flush onto A without cutting A!
+        if (dB1 <= dB2) { wB.x1 = ix; wB.y1 = iy; } else { wB.x2 = ix; wB.y2 = iy; }
+        modeTxt = "Giunzione a T";
+      } else {
+        // L-corner: join BOTH nearest vertices onto exact corner I!
+        if (dA1 <= dA2) { wA.x1 = ix; wA.y1 = iy; } else { wA.x2 = ix; wA.y2 = iy; }
+        if (dB1 <= dB2) { wB.x1 = ix; wB.y1 = iy; } else { wB.x2 = ix; wB.y2 = iy; }
+      }
+      syncRoomsFromWalls();
+      multiWallMode = false; joinPickMode = false;
+      selectedWallIds.clear(); selectedWallIds.add(wA.id);
+      selected = { type: "wall", id: wA.id };
+      emit("join_walls");
+      Utils.toast(`🔗 Vertici uniti (${modeTxt}) tra ${wA.wallCode} e ${wB.wallCode}!`, 2600);
+      return true;
+    } else {
+      // Parallel walls: check collinearity (perpendicular distance <= 0.35 m)
+      const perpD = Math.abs((wB.x1 - wA.x1) * vA.nx + (wB.y1 - wA.y1) * vA.ny);
+      if (perpD > 0.35) {
+        Utils.toast("⚠️ I due muri sono paralleli e distanti (" + perpD.toFixed(2) + " m): usa +Muro per collegarli.");
+        return false;
+      }
+      // Find closest pair of endpoints and meet at aligned midpoint on line A
+      const pairs = [
+        { a: 1, b: 1, d: Math.hypot(wA.x1 - wB.x1, wA.y1 - wB.y1) },
+        { a: 1, b: 2, d: Math.hypot(wA.x1 - wB.x2, wA.y1 - wB.y2) },
+        { a: 2, b: 1, d: Math.hypot(wA.x2 - wB.x1, wA.y2 - wB.y1) },
+        { a: 2, b: 2, d: Math.hypot(wA.x2 - wB.x2, wA.y2 - wB.y2) }
+      ].sort((u, v) => u.d - v.d);
+      const best = pairs[0];
+      const ax = best.a === 1 ? wA.x1 : wA.x2, ay = best.a === 1 ? wA.y1 : wA.y2;
+      const bx = best.b === 1 ? wB.x1 : wB.x2, by = best.b === 1 ? wB.y1 : wB.y2;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      // Project midpoint onto line A so both stay crisp and aligned
+      const sOff = (mx - wA.x1) * vA.nx + (my - wA.y1) * vA.ny;
+      const jx = +(mx - vA.nx * sOff).toFixed(3), jy = +(my - vA.ny * sOff).toFixed(3);
+      if (best.a === 1) { wA.x1 = jx; wA.y1 = jy; } else { wA.x2 = jx; wA.y2 = jy; }
+      if (best.b === 1) { wB.x1 = jx; wB.y1 = jy; } else { wB.x2 = jx; wB.y2 = jy; }
+      syncRoomsFromWalls();
+      multiWallMode = false; joinPickMode = false;
+      selectedWallIds.clear(); selectedWallIds.add(wA.id);
+      selected = { type: "wall", id: wA.id };
+      emit("join_walls");
+      Utils.toast(`🔗 Vertici collineari uniti tra ${wA.wallCode} e ${wB.wallCode}!`, 2600);
+      return true;
+    }
+  }
+  function stretchWallOrtho(wallId, deltaNormal) {
+    const w = getWallById(wallId); if (!w || Math.abs(deltaNormal) < 1e-6) return;
+    if (!wallDragCluster || wallDragCluster.w.id !== wallId) beginWallDrag(wallId);
+    const cl = wallDragCluster;
+    const dxN = +(cl.nx * deltaNormal).toFixed(4), dyN = +(cl.ny * deltaNormal).toFixed(4);
+    w.x1 = +(w.x1 + dxN).toFixed(3); w.y1 = +(w.y1 + dyN).toFixed(3);
+    w.x2 = +(w.x2 + dxN).toFixed(3); w.y2 = +(w.y2 + dyN).toFixed(3);
+    for (const item of cl.attachedEnds) {
+      if (item.endIdx === 1) { item.w.x1 = +(item.w.x1 + dxN).toFixed(3); item.w.y1 = +(item.w.y1 + dyN).toFixed(3); }
+      else { item.w.x2 = +(item.w.x2 + dxN).toFixed(3); item.w.y2 = +(item.w.y2 + dyN).toFixed(3); }
+    }
+    for (const pt of cl.attachedRoomPts) {
+      if (!pt.bind) { pt.x = +(pt.x + dxN).toFixed(3); pt.y = +(pt.y + dyN).toFixed(3); }
+    }
+    syncRoomsFromWalls();
+  }
+  function snapColumnToWalls(c, dwx, dwy) {
+    if (!wallMagnet || Math.hypot(dwx, dwy) > 0.045) return;
+    const hx = c.L / 2, hy = c.P / 2;
+    let bestC = null;
+    for (const w of state.walls) {
+      for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
+        for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+          const cx = c.x + sx * hx, cy = c.y + sy * hy;
+          const d = Math.hypot(cx - ep.x, cy - ep.y);
+          if (d < 0.14 && (!bestC || d < bestC.d)) bestC = { d, nx: ep.x - sx * hx, ny: ep.y - sy * hy };
+        }
+      }
+    }
+    if (bestC) { c.x = +bestC.nx.toFixed(3); c.y = +bestC.ny.toFixed(3); return; }
+    for (const w of state.walls) {
+      const pr = Utils.projectPointOnSegment(c.x, c.y, w.x1, w.y1, w.x2, w.y2);
+      const targetD = hy + 0.005;
+      if (pr.t > 0.02 && pr.t < 0.98 && Math.abs(pr.dist - targetD) < 0.06) {
+        const v = Utils.wallVec(w), signed = (c.x - pr.x) * v.nx + (c.y - pr.y) * v.ny, side = signed >= 0 ? 1 : -1;
+        c.x = +(pr.x + v.nx * side * targetD).toFixed(3);
+        c.y = +(pr.y + v.ny * side * targetD).toFixed(3);
+        return;
+      }
+    }
+  }
+
+  function getRotatableSelected() {
+    const obj = getSelectedObj(); if (!obj || !selected) return null;
+    // Semantic check: Walls cannot be arbitrarily rotated in place! Only furniture & columns rotate.
+    if (selected.type === "north") return { getDeg: () => state.northDeg || 0, setDeg: (d) => { state.northDeg = ((Math.round(d)%360)+360)%360; state.northConfirmed = true; } };
+    if (selected.type === "furniture" || selected.type === "column" || selected.type === "stair") return { getDeg: () => obj.rotDeg || 0, setDeg: (d) => { obj.rotDeg = d; } };
+    return null;
+  }
+  function rotateSelectedBy(deltaDeg) {
+    const obj = getSelectedObj();
+    if (selected && selected.type === "opening" && obj && obj.kind === "door") {
+      snapshot(); obj.swingSense = obj.swingSense === "spingere" ? "tirare" : "spingere";
+      emit("door_sense"); Utils.toast("Apertura: " + (obj.swingSense === "spingere" ? "A spingere" : "A tirare")); return true;
+    }
+    const rot = getRotatableSelected(); if (!rot) return false;
+    snapshot(); const res = Utils.applyMagneticAngle(rot.getDeg() + deltaDeg, angleSnapStep);
+    rot.setDeg(res.deg); Utils.showRotBadge(res.deg, res.snapped); emit("rotate"); return true;
+  }
+  function mirrorSelected() {
+    const obj = getSelectedObj(); if (!obj || !selected) return;
+    snapshot();
+    if (selected.type === "opening") { obj.swingDir = obj.swingDir === "SX" ? "DX" : "SX"; Utils.toast("Cerniera: " + obj.swingDir); }
+    else if (selected.type === "furniture" && obj.kind === "sofa" && obj.variant === "isola") { obj.mirrorX = !obj.mirrorX; Utils.toast("Penisola spostata lato opposto ⇄"); }
+    else if (selected.type === "stair") { obj.climbDir = obj.climbDir === "DX" ? "SX" : "DX"; Utils.toast("Verso salita scala: " + obj.climbDir); }
+    else if (selected.type === "furniture" || selected.type === "column") { obj.rotDeg = ((obj.rotDeg || 0) + 180) % 360; Utils.toast("Specchiato 180°"); }
+    else if (selected.type === "wall") { obj.innerSide = -obj.innerSide; syncRoomsFromWalls(); Utils.toast("Lato spessore invertito (polilinea aggiornata)"); }
+    emit("mirror");
+  }
+  function toggleSelectedWallType() {
+    const obj = getSelectedObj();
+    if (!selected || (selected.type !== "wall" && selected.type !== "wall_endpoint") || !obj) return;
+    snapshot();
+    const toInt = obj.wallType === "external";
+    obj.wallType = toInt ? "partition" : "external";
+    obj.thickness = toInt ? 0.10 : 0.30;
+    obj.stratigraphy = toInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm";
+    emit("wall_type");
+    Utils.toast(toInt ? "▯ Convertito in Muro Interno / Tramezzo (10 cm)" : "▮ Convertito in Muro Esterno (30 cm)");
+  }
+
+  function snapFurnitureToWall(f, dwx, dwy) {
+    if (!wallMagnet || f.kind === "rug" || f.kind === "plant") return;
+    // Allow smooth pass-through across walls when user keeps dragging with intentional speed
+    if (Math.hypot(dwx, dwy) > 0.032) return;
+    const targetDist = f.P / 2 + 0.02;
+    let best = null;
+    for (const w of state.walls) {
+      const pr = Utils.projectPointOnSegment(f.x, f.y, w.x1, w.y1, w.x2, w.y2);
+      // Light magnetic band ONLY right at the wall surface (never traps object when crossing through!)
+      if (pr.t > 0.04 && pr.t < 0.96 && Math.abs(pr.dist - targetDist) < 0.038) {
+        if (!best || pr.dist < best.dist) best = { w, pr };
+      }
+    }
+    if (best) {
+      const v = Utils.wallVec(best.w);
+      const signed = (f.x - best.pr.x) * v.nx + (f.y - best.pr.y) * v.ny;
+      const side = signed >= 0 ? 1 : -1;
+      const movingAway = (dwx * v.nx * side + dwy * v.ny * side) > 0.002;
+      if (movingAway) return;
+      f.x = +(best.pr.x + v.nx * side * targetDist).toFixed(3);
+      f.y = +(best.pr.y + v.ny * side * targetDist).toFixed(3);
+      const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
+      f.rotDeg = Math.round(((deg % 360) + 360) % 360);
+    }
+  }
+
+  // TOPOLOGICAL CORNER CLUSTER DRAG (v2.5):
+  // Locks ALL wall endpoints (start or end) and ALL room floor vertices meeting at (origX, origY)
+  // so stretching any start/end vertex moves every connected wall and floor polygon 1:1 without splitting!
+  let cornerCluster = null;
+  function beginCornerDrag(origX, origY) {
+    bindRoomVerticesToWalls(false);
+    const walls = [], rooms = [], exclIds = new Set();
+    let anchorX = origX, anchorY = origY, outerOffset = { dx: 0, dy: 0 };
+    for (const rm of (state.rooms || [])) {
+      for (const pt of (rm.poly || [])) {
+        if (Math.hypot(pt.x - origX, pt.y - origY) < 0.06 && pt.bind && pt.bind.face === "outer") {
+          const bw = getWallById(pt.bind.wallId);
+          if (bw) {
+            anchorX = pt.bind.endIdx === 1 ? bw.x1 : bw.x2;
+            anchorY = pt.bind.endIdx === 1 ? bw.y1 : bw.y2;
+            outerOffset = { dx: origX - anchorX, dy: origY - anchorY };
+          }
+        }
+      }
+    }
+    for (const w of state.walls) {
+      if (Math.hypot(w.x1 - anchorX, w.y1 - anchorY) < 0.06) { walls.push({ w, endIdx: 1 }); exclIds.add(w.id); }
+      if (Math.hypot(w.x2 - anchorX, w.y2 - anchorY) < 0.06) { walls.push({ w, endIdx: 2 }); exclIds.add(w.id); }
+    }
+    for (const rm of (state.rooms || [])) {
+      for (let i = 0; i < (rm.poly || []).length; i++) {
+        if (Math.hypot(rm.poly[i].x - origX, rm.poly[i].y - origY) < 0.06) {
+          rooms.push({ rm, vIdx: i });
+        }
+      }
+    }
+    cornerCluster = { origX, origY, anchorX, anchorY, outerOffset, walls, rooms, exclIds };
+  }
+  function moveCornerTo(targetX, targetY) {
+    if (!cornerCluster) return;
+    let nx = +targetX.toFixed(3), ny = +targetY.toFixed(3);
+    if (SnapEngine.enabled) {
+      let best = null;
+      for (const w of state.walls) {
+        if (cornerCluster.exclIds.has(w.id)) continue;
+        for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
+          const d = Math.hypot(ep.x - nx, ep.y - ny);
+          if (d < 0.16 && (!best || d < best.d)) best = { x: ep.x, y: ep.y, d };
+        }
+      }
+      if (best) { nx = +best.x.toFixed(3); ny = +best.y.toFixed(3); }
+    }
+    const wx = +(nx - cornerCluster.outerOffset.dx).toFixed(3);
+    const wy = +(ny - cornerCluster.outerOffset.dy).toFixed(3);
+    for (const item of cornerCluster.walls) {
+      if (item.endIdx === 1) { item.w.x1 = wx; item.w.y1 = wy; }
+      else { item.w.x2 = wx; item.w.y2 = wy; }
+    }
+    if (cornerCluster.walls.length) {
+      syncRoomsFromWalls();
+    } else {
+      for (const item of cornerCluster.rooms) {
+        if (item.rm.poly && item.rm.poly[item.vIdx]) {
+          item.rm.poly[item.vIdx].x = nx;
+          item.rm.poly[item.vIdx].y = ny;
+        }
+      }
+    }
+    emit("move");
+  }
+  function endCornerDrag() { cornerCluster = null; }
+
+  // Move selected item (works identically when dragging object directly in 2D OR in 3D!)
+  function moveSelectedDelta(dwx, dwy) {
+    const obj = getSelectedObj(); if (!obj || !selected) return;
+    if (selected.type === "furniture") {
+      if (obj.kind === "kitchen" && typeof obj.activeModIdx === "number") {
+        const yaw = (obj.rotDeg || 0) * Math.PI / 180;
+        const ux = Math.cos(yaw), uy = -Math.sin(yaw);
+        obj._kSwapAcc = (obj._kSwapAcc || 0) + (dwx * ux + dwy * uy);
+        const mods = getKitchenModules(obj);
+        const curM = mods[obj.activeModIdx];
+        if (curM && Math.abs(obj._kSwapAcc) > 0.22) {
+          const targetLocalX = curM.xCenter + obj._kSwapAcc;
+          for (let i = 0; i < mods.length; i++) {
+            if (i === obj.activeModIdx) continue;
+            if (targetLocalX >= mods[i].xStart && targetLocalX <= mods[i].xStart + mods[i].width) {
+              const types = mods.map(m => m.type);
+              const tmp = types[obj.activeModIdx]; types[obj.activeModIdx] = types[i]; types[i] = tmp;
+              obj.modTypes = types;
+              obj.activeModIdx = i;
+              obj._kSwapAcc = 0;
+              refreshKitchenLabel(obj);
+              break;
+            }
+          }
+        }
+      }
+      obj.x = +(obj.x + dwx).toFixed(3); obj.y = +(obj.y + dwy).toFixed(3);
+      snapFurnitureToWall(obj, dwx, dwy);
+    } else if (selected.type === "column") {
+      obj.x = +(obj.x + dwx).toFixed(3); obj.y = +(obj.y + dwy).toFixed(3);
+      snapColumnToWalls(obj, dwx, dwy);
+    } else if (selected.type === "stair") {
+      obj.x = +(obj.x + dwx).toFixed(3); obj.y = +(obj.y + dwy).toFixed(3);
+    } else if (selected.type === "room" || selected.type === "room_vertex") {
+      return;
+    } else if (selected.type === "wall_endpoint") {
+      if (wallsLocked) return;
+      const isStart = selected.endIdx === 1;
+      const ox = isStart ? obj.x1 : obj.x2, oy = isStart ? obj.y1 : obj.y2;
+      if (!cornerCluster) beginCornerDrag(ox, oy);
+      moveCornerTo(ox + dwx, oy + dwy);
+      return;
+    } else if (selected.type === "wall") {
+      if (wallsLocked) return;
+      if (selectedWallIds.size > 1 && selectedWallIds.has(obj.id)) {
+        stretchMultiWalls(dwx, dwy);
+      } else {
+        const v = Utils.wallVec(obj); stretchWallOrtho(obj.id, dwx * v.nx + dwy * v.ny);
+      }
+    } else if (selected.type === "opening") {
+      const curW = getWallById(obj.hostWallId);
+      if (curW) {
+        const hw = getHostedWorld(obj);
+        const tx = hw.x + dwx, ty = hw.y + dwy;
+        // Free Wall-to-Wall Magnetic Re-Hosting: drag any door/window smoothly onto ANY wall!
+        let bestW = curW, bestPr = Utils.projectPointOnSegment(tx, ty, curW.x1, curW.y1, curW.x2, curW.y2);
+        for (const w of state.walls) {
+          if (w.id === curW.id) continue;
+          const pr = Utils.projectPointOnSegment(tx, ty, w.x1, w.y1, w.x2, w.y2);
+          if (pr.dist < 0.45 && pr.dist < bestPr.dist - 0.06 && Utils.wallVec(w).len >= obj.width + 0.10) {
+            bestW = w; bestPr = pr;
+          }
+        }
+        const prevWallId = obj.hostWallId, prevDist = obj.distanceFromStart;
+        obj.hostWallId = bestW.id;
+        const v = Utils.wallVec(bestW);
+        let d = bestW.id === curW.id ? (obj.distanceFromStart + dwx * v.ux + dwy * v.uy) : (bestPr.t * v.len - obj.width / 2);
+        if (wallMagnet) {
+          const midD = (v.len - obj.width) / 2;
+          const rightMazz = v.len - obj.width - 0.15;
+          if (Math.abs(d - midD) < 0.08) d = midD;
+          else if (Math.abs(d - 0.15) < 0.05) d = 0.15;
+          else if (Math.abs(d - 0.10) < 0.04) d = 0.10;
+          else if (Math.abs(d - rightMazz) < 0.05) d = rightMazz;
+          else d = Math.round(d * 20) / 20;
+        }
+        d = Utils.clamp(+d.toFixed(3), 0.05, Math.max(0.05, v.len - obj.width - 0.05));
+        obj.distanceFromStart = d;
+        // Block T-junction clash with perpendicular partition/wall
+        const tClash = Utils.hasOpeningTWallClash(obj, bestW, state.walls);
+        if (tClash) {
+          obj.hostWallId = prevWallId;
+          obj.distanceFromStart = prevDist;
+          if (lastOpWarn !== "tclash_" + obj.id + "_" + tClash.wall.id) {
+            lastOpWarn = "tclash_" + obj.id + "_" + tClash.wall.id;
+            Utils.toast(`🚫 Blocco nodo a T: ${obj.code} interferisce con parete ${tClash.wall.wallCode || ""}`, 2400);
+          }
+        } else {
+          const ruleRes = Utils.validateOpeningRule(obj, state.walls, state.rooms);
+          obj._ruleWarn = ruleRes.ok ? "" : ruleRes.msg;
+          if (!ruleRes.ok && lastOpWarn !== ruleRes.msg) {
+            lastOpWarn = ruleRes.msg;
+            Utils.toast(ruleRes.msg, 2800);
+          } else if (ruleRes.ok) {
+            lastOpWarn = "";
+          }
+        }
+      }
+    } else if (selected.type === "electrical") {
+      if (obj.kind === "ceiling_light" || obj.kind === "ril_fumo" || obj.kind === "sprinkler") {
+        obj.x = +(obj.x + dwx).toFixed(3); obj.y = +(obj.y + dwy).toFixed(3);
+      } else {
+        // FORCED ON WALLS: slides along host wall, or re-hosts to closest wall if dragged near another wall!
+        const curW = getWallById(obj.hostWallId);
+        if (curW) {
+          const hw = getHostedWorld(obj);
+          const targetX = hw.x + dwx, targetY = hw.y + dwy;
+          let bestW = curW, bestPr = Utils.projectPointOnSegment(targetX, targetY, curW.x1, curW.y1, curW.x2, curW.y2);
+          for (const w of state.walls) {
+            const pr = Utils.projectPointOnSegment(targetX, targetY, w.x1, w.y1, w.x2, w.y2);
+            if (pr.dist < 1.80 && pr.dist < bestPr.dist - 0.03) { bestW = w; bestPr = pr; }
+          }
+          obj.hostWallId = bestW.id;
+          const bv = Utils.wallVec(bestW);
+          const signed = (targetX - bestPr.x) * bv.nx + (targetY - bestPr.y) * bv.ny;
+          if (Math.abs(signed) > 0.14) obj.side = signed >= 0 ? 1 : -1;
+          obj.distanceFromStart = +(bestPr.t * bv.len).toFixed(3);
+        }
+      }
+    }
+    emit("move");
+  }
+
+  function setSelected(sel, openFull = false) {
+    selected = sel;
+    if (!sel) { inspectorOpen = false; multiWallMode = false; joinPickMode = false; selectedWallIds.clear(); }
+    else {
+      if (sel.type === "wall" || sel.type === "wall_endpoint") {
+        if (!multiWallMode) { selectedWallIds.clear(); selectedWallIds.add(sel.id); }
+      } else {
+        multiWallMode = false; selectedWallIds.clear();
+      }
+      if (openFull) inspectorOpen = true;
+    }
+    listeners.forEach(fn => fn(state, selected, "select"));
+  }
+  function deleteSelected() {
+    if (!selected) return;
+    if ((selected.type === "wall" || selected.type === "wall_endpoint") && wallsLocked) {
+      return Utils.toast("🔒 Muri bloccati! Sblocca i muri in alto per eliminarli.");
+    }
+    snapshot(); const { type, id } = selected;
+    if (type === "wall" || type === "wall_endpoint") {
+      const delIds = selectedWallIds.size > 1 ? selectedWallIds : new Set([id]);
+      state.walls = state.walls.filter(w => !delIds.has(w.id));
+      state.openings = state.openings.filter(o => !delIds.has(o.hostWallId));
+      state.electrical = state.electrical.filter(e => !delIds.has(e.hostWallId));
+      selectedWallIds.clear(); multiWallMode = false;
+    }
+    else if (type === "opening") state.openings = state.openings.filter(o=>o.id!==id);
+    else if (type === "electrical") state.electrical = state.electrical.filter(e=>e.id!==id);
+    else if (type === "furniture") state.furniture = state.furniture.filter(f=>f.id!==id);
+    else if (type === "column") state.columns = state.columns.filter(c=>c.id!==id);
+    else if (type === "stair") state.stairs = (state.stairs || []).filter(s=>s.id!==id);
+    else if (type === "room" || type === "room_vertex") state.rooms = state.rooms.filter(r=>r.id!==id);
+    selected = null; inspectorOpen = false; emit("delete");
+  }
+  let activeProjId = "proj_default", projectList = [];
+  function ensureProjId() {
+    if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
+    activeProjId = state.projectId;
+  }
+  function refreshProjectList() {
+    return new Promise((res) => {
+      if (!db) {
+        try {
+          const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
+          projectList = Object.values(all).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        } catch (_) { projectList = []; }
+        return res(projectList);
+      }
+      const tx = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+      tx.onsuccess = () => {
+        projectList = (tx.result || []).filter(r => r && r.data).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        res(projectList);
+      };
+      tx.onerror = () => res(projectList);
+    });
+  }
+  function initDB() {
+    return new Promise((res) => {
+      state = createDemoState();
+      activeProjId = "proj_demo";
+      state.projectId = activeProjId;
+      if (!window.indexedDB) { emit("init"); return res(); }
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: "id" });
+        if (!d.objectStoreNames.contains("media360")) d.createObjectStore("media360", { keyPath: "key" });
+      };
+      req.onsuccess = async e => {
+        db = e.target.result;
+        await refreshProjectList();
+        emit("init"); res();
+      };
+      req.onerror = () => { emit("init"); res(); };
+    });
+  }
+  function loadLS() { try { const r = localStorage.getItem("openrilievo_bim_v1_26"); if (r) { state = Security.validateAndSanitizeProjectJSON(r); ensureProjId(); } } catch (_) {} }
+  let saveT = null;
+  function scheduleAutoSave() { clearTimeout(saveT); saveT = setTimeout(() => saveNow(false), 600); }
+  function saveNow(notify = false) {
+    ensureProjId();
+    const rec = { id: activeProjId, updatedAt: Date.now(), data: state, mediaDataUrl: CV360.getSavedDataUrl() };
+    try {
+      localStorage.setItem("openrilievo_bim_v1_26", JSON.stringify(state));
+      localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
+      const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
+      all[activeProjId] = { id: activeProjId, updatedAt: rec.updatedAt, data: state };
+      localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
+    } catch (_) {}
+    if (db) {
+      try {
+        db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(rec);
+        refreshProjectList().then(() => { if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList(); });
+      } catch (_) {}
+    }
+    if (notify) Utils.toast(`💾 "${state.name}" salvato in Progetti Locali!`);
+  }
+  function loadProjectById(id) {
+    const rec = projectList.find(p => p.id === id);
+    if (!rec || !rec.data) return;
+    snapshot();
+    try { state = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data)); } catch (_) { state = JSON.parse(JSON.stringify(rec.data)); }
+    activeProjId = rec.id; state.projectId = rec.id;
+    localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
+    selected = null; inspectorOpen = false;
+    if (rec.mediaDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
+    emit("load_proj"); Plan2D.fitView(); UI.closeModals();
+    Utils.toast(`📂 Caricato: "${state.name}"`);
+  }
+  function saveAsNewProject() {
+    const newId = Utils.uid("proj");
+    activeProjId = newId; state.projectId = newId;
+    if (!state.name || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
+    saveNow(true);
+  }
+  async function deleteProjectById(id) {
+    if (!(await UI.askConfirm("🗑 Elimina Progetto", "Eliminare definitivamente questo rilievo salvato?", "Elimina", true))) return;
+    if (db) {
+      await new Promise(r => { const tx = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(id); tx.onsuccess = r; tx.onerror = r; });
+    }
+    try {
+      const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
+      delete all[id]; localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
+    } catch (_) {}
+    await refreshProjectList();
+    if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
+    Utils.toast("🗑️ Progetto eliminato");
+  }
+  function resetDemo() { snapshot(); dxfUnderlay = null; state = createDemoState(); state.projectId = activeProjId; selected = null; inspectorOpen = false; CV360.generateSynthetic360(); emit("reset"); UI.closeModals(); Utils.toast("Demo ripristinata"); }
+  function setWallPreview(prev) {
+    wallPreview = prev;
+    const hud = document.getElementById("closeWallHud");
+    if (hud) {
+      if (prev) {
+        const len = Math.hypot(prev.x2 - prev.x1, prev.y2 - prev.y1);
+        document.getElementById("cwLbl").textContent = `🔗 Anteprima (${Utils.fmtDim(len, state.unit)} ${state.unit})`;
+        document.getElementById("cwTypeSel").value = prev.wallType || "external";
+        hud.classList.add("open");
+      } else {
+        hud.classList.remove("open");
+      }
+    }
+    listeners.forEach(fn => fn(state, selected, "wall_preview"));
+  }
+  function findMissingRoomWall() {
+    const eps = 0.12;
+    // Priority 1: Check every existing room polygon edge to see if a wall is missing along it!
+    for (const rm of (state.rooms || [])) {
+      if (!rm.poly || rm.poly.length < 3) continue;
+      const m = Utils.polygonMetrics(rm.poly);
+      for (let i = 0; i < rm.poly.length; i++) {
+        const a = rm.poly[i], b = rm.poly[(i + 1) % rm.poly.length];
+        const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (eLen < 0.25) continue;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const hasWall = state.walls.some(w => {
+          const pm = Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+          const pa = Utils.projectPointOnSegment(a.x, a.y, w.x1, w.y1, w.x2, w.y2);
+          const pb = Utils.projectPointOnSegment(b.x, b.y, w.x1, w.y1, w.x2, w.y2);
+          return pm.dist < eps && (pa.dist < eps || pb.dist < eps);
+        });
+        if (!hasWall) {
+          // Determine innerSide so thickness extrudes AWAY from room center (m.cx, m.cy)
+          const dx = b.x - a.x, dy = b.y - a.y, nx = -dy / eLen, ny = dx / eLen;
+          const toCenter = (m.cx - mx) * nx + (m.cy - my) * ny;
+          const innerSide = toCenter >= 0 ? 1 : -1;
+          return { x1: +a.x.toFixed(3), y1: +a.y.toFixed(3), x2: +b.x.toFixed(3), y2: +b.y.toFixed(3), innerSide, isExternal: Utils.isRoomExternal(rm) };
+        }
+      }
+    }
+    // Priority 2: Find open wall endpoints (degree-1 vertices not connected to any other wall!)
+    const openEnds = [];
+    for (const w of state.walls) {
+      for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
+        let touches = 0;
+        for (const o of state.walls) {
+          if (o.id === w.id) continue;
+          const pr = Utils.projectPointOnSegment(ep.x, ep.y, o.x1, o.y1, o.x2, o.y2);
+          if (pr.dist < eps) touches++;
+        }
+        if (touches === 0 && !openEnds.some(p => Math.hypot(p.x - ep.x, p.y - ep.y) < eps)) openEnds.push(ep);
+      }
+    }
+    if (openEnds.length >= 2) {
+      const a = openEnds[0], b = openEnds[1];
+      let cx = 0, cy = 0;
+      for (const w of state.walls) { cx += (w.x1 + w.x2) / 2; cy += (w.y1 + w.y2) / 2; }
+      cx /= Math.max(1, state.walls.length); cy /= Math.max(1, state.walls.length);
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+      const toCenter = (cx - (a.x + b.x) / 2) * nx + (cy - (a.y + b.y) / 2) * ny;
+      return { x1: +a.x.toFixed(3), y1: +a.y.toFixed(3), x2: +b.x.toFixed(3), y2: +b.y.toFixed(3), innerSide: toCenter >= 0 ? 1 : -1, isExternal: false };
+    }
+    return null;
+  }
+  function previewCloseRoom() {
+    const gap = findMissingRoomWall();
+    if (!gap) {
+      Utils.toast("ℹ️ Nessun lato aperto trovato! Per creare un muro libero in 3D usa 🧱 +Muro.");
+      return false;
+    }
+    const wType = gap.isExternal ? "parapet" : "external";
+    setWallPreview({
+      x1: gap.x1, y1: gap.y1, x2: gap.x2, y2: gap.y2,
+      wallType: wType,
+      thickness: wType === "parapet" ? 0.12 : 0.30,
+      height: wType === "parapet" ? 1.00 : state.roomHeight,
+      innerSide: gap.innerSide
+    });
+    Utils.toast("🔗 Anteprima chiusura vano attiva! Controlla il lato (⇄) e premi ✓ Crea.", 3000);
+    return true;
+  }
+  function commitWallPreview() {
+    if (!wallPreview) return;
+    const p = wallPreview;
+    const len = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+    if (len < 0.08) { setWallPreview(null); return; }
+    snapshot();
+    state.isDemo = false;
+    const isPar = p.wallType === "parapet", isInt = p.wallType === "partition";
+    const pref = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
+    let idx = 1;
+    while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+    const nw = {
+      id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
+      ifcClass: isPar ? "IfcRailing" : "IfcWall",
+      x1: +p.x1.toFixed(3), y1: +p.y1.toFixed(3), x2: +p.x2.toFixed(3), y2: +p.y2.toFixed(3),
+      thickness: isPar ? 0.12 : (isInt ? 0.10 : 0.30),
+      height: isPar ? 1.00 : state.roomHeight,
+      wallType: p.wallType || "external",
+      railingType: isPar ? "muratura" : undefined,
+      thicknessKnown: true,
+      stratigraphy: isPar ? "Parapetto H=1,00 m" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm"),
+      innerSide: p.innerSide || 1
+    };
+    state.walls.push(nw);
+    // Auto-detect room if none exists yet inside the newly closed perimeter
+    const nv = Utils.wallVec(nw);
+    const testPt = { x: (nw.x1 + nw.x2)/2 + nv.nx * nw.innerSide * 0.35, y: (nw.y1 + nw.y2)/2 + nv.ny * nw.innerSide * 0.35 };
+    if (!(state.rooms || []).some(rm => rm.poly && Utils.pointInPoly(testPt.x, testPt.y, rm.poly))) {
+      const poly = Utils.detectRoomPolygonAt(testPt.x, testPt.y, state.walls);
+      if (poly) {
+        const rNum = (state.rooms || []).length + 1;
+        state.rooms.push({
+          id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+          code: `VANO ${String(rNum).padStart(2, "0")}`, use: isPar ? "Balcone" : `Stanza ${rNum}`,
+          isExternal: isPar, floorMat: isPar ? "cotto" : "parquet", height: state.roomHeight, poly
+        });
+      }
+    }
+    bindRoomVerticesToWalls(false);
+    setWallPreview(null);
+    setSelected({ type: "wall", id: nw.id }, false);
+    emit("wall_close_commit");
+    Utils.toast(`✅ Parete ${nw.wallCode} (${Utils.fmtDim(len, state.unit)} ${state.unit}) creata!`);
+  }
+  async function clearAllForNewSurvey() {
+    if (!(await UI.askConfirm("🆕 Nuovo Rilievo", "Iniziare un rilievo vuoto? (I progetti salvati restano in Memoria 💾)", "Inizia Nuovo", true))) return;
+    saveNow(false);
+    snapshot();
+    const newId = Utils.uid("proj");
+    state = createEmptyState(); dxfUnderlay = null;
+    state.projectId = newId; activeProjId = newId;
+    selected = null; inspectorOpen = false; setWallPreview(null);
+    emit("new_survey"); saveNow(false);
+    if (typeof Plan2D !== "undefined") Plan2D.fitView();
+    Utils.toast("🆕 Nuovo rilievo avviato dall'origine 0,0,0! Imposta Comune e Zona Climatica.");
+    if (typeof UI !== "undefined" && UI.openSiteClimateModal) setTimeout(() => UI.openSiteClimateModal(), 120);
+  }
+
+
+
+  // PRIORITÀ 4: MULTI-PIANO (IfcBuildingStorey) — Zero-regression active-floor architecture!
+  function ensureFloors() {
+    if (!Array.isArray(state.floors) || !state.floors.length) {
+      state.floors = [{
+        id: "fl_0", globalId: Utils.ifcGuid(), code: "PT", name: "Piano Terra",
+        elevation: 0.00, height: state.roomHeight || 2.70,
+        walls: state.walls, columns: state.columns || [], stairs: state.stairs || [],
+        rooms: state.rooms || [], openings: state.openings || [],
+        electrical: state.electrical || [], furniture: state.furniture || []
+      }];
+      state.activeFloorId = "fl_0";
+    }
+    if (!state.activeFloorId || !state.floors.some(fl => fl.id === state.activeFloorId)) {
+      state.activeFloorId = state.floors[0].id;
+    }
+    syncActiveFloor();
+  }
+
+  function syncActiveFloor() {
+    if (!Array.isArray(state.floors) || !state.floors.length) return;
+    const fl = state.floors.find(x => x.id === state.activeFloorId) || state.floors[0];
+    if (!fl) return;
+    fl.height = state.roomHeight || fl.height || 2.70;
+    fl.walls = state.walls;
+    fl.columns = state.columns || [];
+    fl.stairs = state.stairs || [];
+    fl.rooms = state.rooms || [];
+    fl.openings = state.openings || [];
+    fl.electrical = state.electrical || [];
+    fl.furniture = state.furniture || [];
+  }
+
+  function getAllFloorsData() {
+    ensureFloors();
+    return state.floors;
+  }
+
+  function switchFloor(floorId) {
+    ensureFloors();
+    if (floorId === state.activeFloorId) return true;
+    const target = state.floors.find(fl => fl.id === floorId);
+    if (!target) return false;
+    syncActiveFloor();
+    state.activeFloorId = target.id;
+    state.roomHeight = target.height || 2.70;
+    state.walls = Array.isArray(target.walls) ? target.walls : [];
+    state.columns = Array.isArray(target.columns) ? target.columns : [];
+    state.stairs = Array.isArray(target.stairs) ? target.stairs : [];
+    state.rooms = Array.isArray(target.rooms) ? target.rooms : [];
+    state.openings = Array.isArray(target.openings) ? target.openings : [];
+    state.electrical = Array.isArray(target.electrical) ? target.electrical : [];
+    state.furniture = Array.isArray(target.furniture) ? target.furniture : [];
+    selected = null; inspectorOpen = false;
+    bindRoomVerticesToWalls(false);
+    emit("floor_switch");
+    Utils.toast(`🏢 Piano attivo: ${target.name} (Quota ${target.elevation >= 0 ? "+" : ""}${target.elevation.toFixed(2)} m)`);
+    return true;
+  }
+
+  function addFloor(copyPerimeter = true) {
+    ensureFloors();
+    if (state.floors.length >= 10) { Utils.toast("⚠️ Limite massimo di 10 piani raggiunto"); return null; }
+    snapshot();
+    syncActiveFloor();
+    const prevFl = state.floors[state.floors.length - 1];
+    const nextIdx = state.floors.length;
+    const newElev = +((prevFl.elevation || 0) + (prevFl.height || state.roomHeight || 2.70) + 0.30).toFixed(2); // +30 cm solaio interpiano
+    const newH = state.roomHeight || 2.70;
+    const newId = Utils.uid("fl");
+    let clonedWalls = [], clonedCols = [], clonedStairs = [], clonedRooms = [];
+    if (copyPerimeter) {
+      clonedWalls = (prevFl.walls || []).filter(w => w.wallType === "external").map(w => ({
+        ...JSON.parse(JSON.stringify(w)),
+        id: Utils.uid("w"), globalId: Utils.ifcGuid(), height: newH
+      }));
+      clonedCols = (prevFl.columns || []).map(c => ({
+        ...JSON.parse(JSON.stringify(c)), id: Utils.uid("col"), globalId: Utils.ifcGuid(), H: newH
+      }));
+      clonedStairs = (prevFl.stairs || []).map(s => ({
+        ...JSON.parse(JSON.stringify(s)), id: Utils.uid("st"), globalId: Utils.ifcGuid(), H: newH
+      }));
+    }
+    const newFl = {
+      id: newId, globalId: Utils.ifcGuid(),
+      code: `P${nextIdx}`, name: `Piano ${nextIdx}`,
+      elevation: newElev, height: newH,
+      walls: clonedWalls, columns: clonedCols, stairs: clonedStairs,
+      rooms: clonedRooms, openings: [], electrical: [], furniture: []
+    };
+    state.floors.push(newFl);
+    state.activeFloorId = newId;
+    state.roomHeight = newH;
+    state.walls = newFl.walls; state.columns = newFl.columns; state.stairs = newFl.stairs;
+    state.rooms = newFl.rooms; state.openings = newFl.openings; state.electrical = newFl.electrical; state.furniture = newFl.furniture;
+    selected = null; inspectorOpen = false;
+    emit("floor_add");
+    Utils.toast(`🏢 Creato ${newFl.name} (Quota +${newElev.toFixed(2)} m${copyPerimeter ? " • perimetro copiato" : ""})!`, 2800);
+    return newFl;
+  }
+
+  async function deleteCurrentFloor() {
+    ensureFloors();
+    if (state.floors.length <= 1) { Utils.toast("ℹ️ Impossibile eliminare l'unico piano presente"); return false; }
+    const cur = state.floors.find(fl => fl.id === state.activeFloorId);
+    if (!cur) return false;
+    const ok = await UI.askConfirm("🗑 Elimina Piano", `Eliminare definitivamente ${cur.name} (${cur.code})?`, "Elimina Piano", true);
+    if (!ok) return false;
+    snapshot();
+    const idx = state.floors.findIndex(fl => fl.id === cur.id);
+    state.floors.splice(idx, 1);
+    const fallback = state.floors[Math.max(0, idx - 1)];
+    state.activeFloorId = fallback.id;
+    state.roomHeight = fallback.height || 2.70;
+    state.walls = fallback.walls; state.columns = fallback.columns; state.stairs = fallback.stairs;
+    state.rooms = fallback.rooms; state.openings = fallback.openings; state.electrical = fallback.electrical; state.furniture = fallback.furniture;
+    selected = null; inspectorOpen = false;
+    emit("floor_delete");
+    Utils.toast(`🗑️ Eliminato ${cur.name} — tornato a ${fallback.name}`);
+    return true;
+  }
+
+  // POINT 1: MICRO-GAP (< 25 cm) & OPEN NODES DETECTOR + AUTO-CLOSE
+  function detectWallMicroGaps(maxGap = 0.25, notify = true) {
+    const epsTouch = 0.025, gaps = [], openNodes = [];
+    const walls = state.walls || [];
+    for (const w of walls) {
+      for (const endIdx of [1, 2]) {
+        const ex = endIdx === 1 ? w.x1 : w.x2, ey = endIdx === 1 ? w.y1 : w.y2;
+        let touches = false, nearest = null;
+        for (const o of walls) {
+          if (o.id === w.id) continue;
+          const pr = Utils.projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2);
+          if (pr.dist <= epsTouch) { touches = true; break; }
+          if (pr.dist <= maxGap && (!nearest || pr.dist < nearest.dist)) {
+            nearest = { targetWallId: o.id, tx: pr.x, ty: pr.y, dist: pr.dist };
+          }
+        }
+        if (!touches) {
+          if (nearest) {
+            gaps.push({ wallId: w.id, endIdx, x: ex, y: ey, tx: nearest.tx, ty: nearest.ty, dist: +nearest.dist.toFixed(3), targetWallId: nearest.targetWallId });
+          } else {
+            openNodes.push({ wallId: w.id, endIdx, x: ex, y: ey, code: w.wallCode || "" });
+          }
+        }
+      }
+    }
+    microGapDiag = { gaps, openNodes, maxGap, ts: Date.now() };
+    listeners.forEach(fn => fn(state, selected, "microgap"));
+    if (notify) {
+      if (!gaps.length && !openNodes.length) Utils.toast("✅ Involucro muri integro: 0 micro-gap (<25 cm) e 0 nodi aperti!");
+      else Utils.toast(`🔍 Rilevati ${gaps.length} micro-gap (<25 cm) e ${openNodes.length} nodi aperti (evidenziati in 2D)`, 3400);
+    }
+    return microGapDiag;
+  }
+
+  function closeMicroGaps(maxGap = 0.25) {
+    const diag = detectWallMicroGaps(maxGap, false);
+    if (!diag.gaps.length) {
+      Utils.toast("✅ Nessun micro-gap (<25 cm) da chiudere");
+      return 0;
+    }
+    snapshot();
+    let fixed = 0;
+    for (const g of diag.gaps) {
+      const w = getWallById(g.wallId);
+      if (!w) continue;
+      if (g.endIdx === 1) { w.x1 = +g.tx.toFixed(3); w.y1 = +g.ty.toFixed(3); }
+      else { w.x2 = +g.tx.toFixed(3); w.y2 = +g.ty.toFixed(3); }
+      fixed++;
+    }
+    syncRoomsFromWalls();
+    detectWallMicroGaps(maxGap, false);
+    emit("close_microgaps");
+    Utils.toast(`🔧 Chiusi automaticamente ${fixed} micro-gap (<25 cm)!`);
+    return fixed;
+  }
+
+  function clearDiagnostics() {
+    microGapDiag = null;
+    uncoveredRegions = [];
+    listeners.forEach(fn => fn(state, selected, "diag_clear"));
+  }
+
+  // POINT 1: 1-TAP CHIUDI BALCONE (generates missing IfcRailing parapets on open external edges)
+  function closeBalconyParapets(roomId = null) {
+    const targetRooms = roomId
+      ? (state.rooms || []).filter(r => r.id === roomId)
+      : (state.rooms || []).filter(r => Utils.isRoomExternal(r));
+    if (!targetRooms.length) {
+      Utils.toast("⚠️ Nessun vano esterno/balcone trovato da chiudere con parapetti");
+      return 0;
+    }
+    const eps = 0.16;
+    const toAdd = [];
+    for (const rm of targetRooms) {
+      if (!rm.poly || rm.poly.length < 3) continue;
+      const m = Utils.polygonMetrics(rm.poly);
+      for (let i = 0; i < rm.poly.length; i++) {
+        const a = rm.poly[i], b = rm.poly[(i + 1) % rm.poly.length];
+        const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (eLen < 0.25) continue;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const hasWall = state.walls.some(w => {
+          const pm = Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+          const wv = Utils.wallVec(w);
+          const dx = (b.x - a.x) / eLen, dy = (b.y - a.y) / eLen;
+          return pm.dist < eps + (w.thickness || 0.12) && Math.abs(dx * wv.ux + dy * wv.uy) > 0.85;
+        });
+        if (!hasWall) {
+          const dx = b.x - a.x, dy = b.y - a.y, nx = -dy / eLen, ny = dx / eLen;
+          const toCenter = (m.cx - mx) * nx + (m.cy - my) * ny;
+          toAdd.push({
+            x1: +a.x.toFixed(3), y1: +a.y.toFixed(3),
+            x2: +b.x.toFixed(3), y2: +b.y.toFixed(3),
+            innerSide: toCenter >= 0 ? 1 : -1
+          });
+        }
+      }
+    }
+    if (!toAdd.length) {
+      Utils.toast("✅ Tutti i lati esterni del balcone hanno già un parapetto/muro!");
+      return 0;
+    }
+    snapshot();
+    const pref = Math.max(1, (state.rooms || []).length);
+    for (const p of toAdd) {
+      let idx = 1;
+      while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+      state.walls.push({
+        id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
+        ifcClass: "IfcRailing",
+        x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2,
+        thickness: 0.12, height: 1.00, wallType: "parapet", railingType: "ringhiera",
+        thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m (Chiudi Balcone)", innerSide: p.innerSide
+      });
+    }
+    emit("close_balcony");
+    Utils.toast(`⊞ Generati ${toAdd.length} parapetti (H=1,00 m) sui lati aperti del balcone!`);
+    return toAdd.length;
+  }
+
+  // POINT 3: VERIFICA COPERTURA VANI (finds closed wall-bounded regions without IfcSpace -> 1-tap create!)
+  function scanUncoveredRoomRegions(notify = true) {
+    uncoveredRegions = [];
+    if (!state.walls || state.walls.length < 3) {
+      if (notify) Utils.toast("⚠️ Servono almeno 3 muri chiusi per verificare la copertura vani");
+      listeners.forEach(fn => fn(state, selected, "uncovered"));
+      return uncoveredRegions;
+    }
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (const w of state.walls) {
+      minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2);
+      minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
+    }
+    const spanX = maxX - minX, spanY = maxY - minY;
+    if (spanX < 0.5 || spanY < 0.5) return uncoveredRegions;
+    const step = Utils.clamp(Math.min(spanX, spanY) / 14, 0.35, 0.75);
+    const isCovered = (px, py) => {
+      if ((state.rooms || []).some(rm => rm.poly && Utils.pointInPoly(px, py, rm.poly))) return true;
+      if (uncoveredRegions.some(u => Utils.pointInPoly(px, py, u.poly))) return true;
+      return false;
+    };
+    const isNearWall = (px, py) => state.walls.some(w => Utils.projectPointOnSegment(px, py, w.x1, w.y1, w.x2, w.y2).dist < Math.max(0.18, (w.thickness || 0.1) * 0.75));
+    for (let gx = minX + step * 0.5; gx < maxX; gx += step) {
+      for (let gy = minY + step * 0.5; gy < maxY; gy += step) {
+        if (isCovered(gx, gy) || isNearWall(gx, gy)) continue;
+        const poly = Utils.detectRoomPolygonAt(gx, gy, state.walls);
+        if (!poly || poly.length < 3) continue;
+        const m = Utils.polygonMetrics(poly);
+        if (m.area < 0.80 || m.area > 300) continue;
+        // Skip if centroid already inside an existing room or already found uncovered region
+        if (isCovered(m.cx, m.cy)) continue;
+        // Skip if region encloses an existing room centroid (prevents outer shell duplication)
+        if ((state.rooms || []).some(rm => { const rmM = Utils.polygonMetrics(rm.poly); return Utils.pointInPoly(rmM.cx, rmM.cy, poly); })) continue;
+        uncoveredRegions.push({ id: Utils.uid("unc"), poly, area: +m.area.toFixed(2), cx: m.cx, cy: m.cy });
+        if (uncoveredRegions.length >= 20) break;
+      }
+      if (uncoveredRegions.length >= 20) break;
+    }
+    listeners.forEach(fn => fn(state, selected, "uncovered"));
+    if (notify) {
+      if (!uncoveredRegions.length) Utils.toast("✅ Copertura vani 100%: nessuna regione chiusa priva di IfcSpace!");
+      else Utils.toast(`🧩 Trovate ${uncoveredRegions.length} regioni chiuse senza Vano: toccale in 2D per crearle in 1 tap!`, 3600);
+    }
+    return uncoveredRegions;
+  }
+
+  function createRoomFromUncovered(idx) {
+    const u = uncoveredRegions[idx];
+    if (!u || !u.poly) return null;
+    snapshot();
+    const rNum = (state.rooms || []).length + 1;
+    // Detect if bounded mainly by parapets -> external balcony
+    let parLen = 0, totLen = 0;
+    for (let i = 0; i < u.poly.length; i++) {
+      const a = u.poly[i], b = u.poly[(i + 1) % u.poly.length];
+      const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+      totLen += eLen;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (state.walls.some(w => w.wallType === "parapet" && Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < 0.18)) parLen += eLen;
+    }
+    const isExt = parLen > totLen * 0.25;
+    const rm = {
+      id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+      code: `VANO ${String(rNum).padStart(2, "0")}`,
+      use: isExt ? "Balcone" : `Locale ${rNum}`,
+      isExternal: isExt, floorMat: isExt ? "cotto" : "parquet",
+      height: state.roomHeight, poly: u.poly.map(p => ({ x: p.x, y: p.y }))
+    };
+    state.rooms.push(rm);
+    uncoveredRegions.splice(idx, 1);
+    bindRoomVerticesToWalls(false);
+    setSelected({ type: "room", id: rm.id }, true);
+    emit("create_uncovered_room");
+    Utils.toast(`✅ Creato ${rm.code} (${u.area.toFixed(2)} m²)`);
+    return rm;
+  }
+
+  return {
+    get state() { return state; }, set state(s) { state = s; }, get selected() { return selected; },
+    get angleSnapStep() { return angleSnapStep; }, set angleSnapStep(v) { angleSnapStep = v; },
+    get inspectorOpen() { return inspectorOpen; }, set inspectorOpen(v) { inspectorOpen = v; listeners.forEach(fn => fn(state, selected, "insp")); },
+    get renderStyle() { return renderStyle; }, set renderStyle(v) { renderStyle = v; listeners.forEach(fn => fn(state, selected, "style")); },
+    get wallMagnet() { return wallMagnet; }, set wallMagnet(v) { wallMagnet = v; },
+    get showFireRadius() { return showFireRadius; }, set showFireRadius(v) { showFireRadius = v; listeners.forEach(fn => fn(state, selected, "fire")); },
+    get shadowsOn() { return shadowsOn; }, set shadowsOn(v) { shadowsOn = v; listeners.forEach(fn => fn(state, selected, "shadow")); },
+    get shadowDirIdx() { return shadowDirIdx; }, set shadowDirIdx(v) { shadowDirIdx = ((v % 4) + 4) % 4; listeners.forEach(fn => fn(state, selected, "shadow")); },
+    getShadowDir: () => SHADOW_DIRS[shadowDirIdx],
+    isLayerOn, getLayerWeightMm, getLayerPx, subscribe, emit, snapshot, undo, redo, updateUndoButtons, getWallById, getActiveFloorMat, getSelectedObj, getHostedWorld,
+    get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
+    get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
+    startJoinPickMode, cancelJoinPickMode, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    get wallPreview() { return wallPreview; }, setWallPreview,
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey
+  };
+})();
+
+/* ============================================================================
+   MODULE 5: CV360, SNAP ENGINE & POINTER CONTROLLER
+   ============================================================================ */

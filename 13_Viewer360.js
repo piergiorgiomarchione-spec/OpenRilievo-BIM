@@ -1,0 +1,424 @@
+const Viewer360 = (() => {
+  const canvas = document.getElementById("canvas360"), ctx = canvas.getContext("2d");
+  let mode = "equi", subTool = "view", yaw = 0, pitch = 0, fov = 75, ovCam = { x: 0, y: 0, zoom: 1 };
+  let floorPts = [], ceilingPt = null, openingPts = [], pickingCeiling = false, pitchOffsetDeg = 0;
+
+  const getCamH = () => {
+    const el = document.getElementById("inputCamH360");
+    return Utils.clamp(parseFloat(el ? el.value : 1.50) || 1.50, 0.40, 3.00);
+  };
+  const getPitchOffRad = () => (pitchOffsetDeg || 0) * Math.PI / 180;
+  function getActiveStationXY() {
+    const st = ProjectStore.state;
+    const s360 = document.getElementById("selRoom360");
+    const rid = s360 && s360.value;
+    const rm = (st.rooms || []).find(r => r.id === rid);
+    if (rm && rm.poly && rm.poly.length >= 3) {
+      const m = Utils.polygonMetrics(rm.poly);
+      return { x: m.cx, y: m.cy, rm };
+    }
+    return { x: (st.station360 && st.station360.x) || 2.0, y: (st.station360 && st.station360.y) || 2.0, rm: null };
+  }
+  function screenToSpherical(sx, sy) {
+    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+    const hfov = fov * Math.PI / 180, vfov = hfov * (H / W);
+    const theta = yaw + (sx / W - 0.5) * hfov;
+    const phi = Utils.clamp(pitch + (0.5 - sy / H) * vfov, -1.45, 1.45);
+    return { theta, phi };
+  }
+  function sphericalToScreen(theta, phi) {
+    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+    const hfov = fov * Math.PI / 180, vfov = hfov * (H / W);
+    let dt = theta - yaw;
+    while (dt > Math.PI) dt -= Math.PI * 2;
+    while (dt < -Math.PI) dt += Math.PI * 2;
+    if (Math.abs(dt) > hfov * 0.6) return null;
+    return { x: (0.5 + dt / hfov) * W, y: (0.5 - (phi - pitch) / vfov) * H };
+  }
+  function floorXYFromRay(theta, phi) {
+    const hCam = getCamH(), phiEff = phi - getPitchOffRad();
+    if (phiEff >= -0.04) return null;
+    const d = Utils.clamp(hCam / Math.tan(-phiEff), 0.30, 18.0);
+    return { x: +(d * Math.cos(theta)).toFixed(3), y: +(d * Math.sin(theta)).toFixed(3), d };
+  }
+  function recalcFloorPts() {
+    floorPts = floorPts.map(p => {
+      const fl = floorXYFromRay(p.theta, p.phi);
+      return fl ? { ...p, ...fl } : p;
+    });
+    if (ceilingPt && floorPts.length) {
+      let ref = floorPts[floorPts.length - 1], bestA = 1e9;
+      for (const fp of floorPts) {
+        let da = Math.abs(fp.theta - ceilingPt.theta); if (da > Math.PI) da = Math.PI * 2 - da;
+        if (da < bestA) { bestA = da; ref = fp; }
+      }
+      const phiEff = ceilingPt.phi - getPitchOffRad();
+      if (phiEff > 0.02) ceilingPt.H = getCamH() + ref.d * Math.tan(phiEff);
+    }
+  }
+  function intersectRayWalls2D(ox, oy, theta, walls) {
+    const dx = Math.cos(theta), dy = Math.sin(theta);
+    let best = null;
+    for (const w of (walls || [])) {
+      const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
+      const denom = dx * wy - dy * wx;
+      if (Math.abs(denom) < 1e-6) continue;
+      const t = ((w.x1 - ox) * wy - (w.y1 - oy) * wx) / denom;
+      const u = ((w.x1 - ox) * dy - (w.y1 - oy) * dx) / denom;
+      if (t > 0.15 && u >= -0.02 && u <= 1.02) {
+        if (!best || t < best.t) {
+          const len = Math.hypot(wx, wy) || 1;
+          best = { t, u: Utils.clamp(u, 0, 1), distAlong: Utils.clamp(u, 0, 1) * len, w, x: ox + dx * t, y: oy + dy * t };
+        }
+      }
+    }
+    return best;
+  }
+  async function calibrateFromKnownSide() {
+    if (floorPts.length < 2) return Utils.toast("⚠️ Tocca prima almeno 2 spigoli a pavimento (P1 e P2) in modalità Rileva!");
+    const curL = Utils.dist2D(floorPts[0], floorPts[1]);
+    const u = ProjectStore.state.unit;
+    const ans = await UI.askInput("📏 Calibra Scala 360°", `Lato reale P1–P2 (${u})`, Utils.fmtDim(curL, u));
+    if (ans === null) return;
+    const raw = parseFloat(String(ans).replace(",", "."));
+    if (isNaN(raw) || raw <= 0.10) return;
+    const realM = u === "cm" ? raw / 100 : raw;
+    const fac = realM / Math.max(0.05, curL);
+    const newH = Utils.clamp(+(getCamH() * fac).toFixed(2), 0.45, 2.95);
+    const inp = document.getElementById("inputCamH360");
+    if (inp) inp.value = newH.toFixed(2);
+    recalcFloorPts();
+    updateHudStatus(); render();
+    Utils.toast(`✅ Scala 360° calibrata su P1–P2 = ${realM.toFixed(2)} m (Hcam = ${newH.toFixed(2)} m)!`, 2800);
+  }
+  function extractFacingWallToWallPhoto() {
+    const st = ProjectStore.state;
+    if (!st.walls.length) return Utils.toast("⚠️ Ricostruisci prima la stanza (o crea i muri) per estrarre una parete!");
+    const station = getActiveStationXY();
+    const hit = intersectRayWalls2D(station.x, station.y, yaw, st.walls);
+    const w = (hit && hit.w) || st.walls[0];
+    if (!w) return;
+    const v = Utils.wallVec(w), wL = v.len, wH = w.height || st.roomHeight, hCam = getCamH(), pOff = getPitchOffRad();
+    const outW = 640, outH = Utils.clamp(Math.round(outW * (wH / Math.max(0.5, wL))), 200, 520);
+    const src = CV360.canvas, sw = src.width, sh = src.height;
+    const sData = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+    const outC = document.createElement("canvas"); outC.width = outW; outC.height = outH;
+    const oCtx = outC.getContext("2d"), dst = oCtx.createImageData(outW, outH), dd = dst.data;
+    const toCam = (station.x - w.x1) * v.nx + (station.y - w.y1) * v.ny;
+    const flipU = toCam < 0;
+    for (let y = 0; y < outH; y++) {
+      const z = wH * (1 - y / (outH - 1));
+      const dz = z - hCam;
+      for (let x = 0; x < outW; x++) {
+        const uFrac = flipU ? (1 - x / (outW - 1)) : (x / (outW - 1));
+        const wx = w.x1 + v.ux * (uFrac * wL), wy = w.y1 + v.uy * (uFrac * wL);
+        const rx = wx - station.x, ry = wy - station.y;
+        const rHoriz = Math.hypot(rx, ry) || 1e-4;
+        const th = Math.atan2(ry, rx);
+        const ph = Math.atan2(dz, rHoriz) + pOff;
+        const su = (((th + Math.PI) / (Math.PI * 2)) % 1 + 1) % 1;
+        const sv = Utils.clamp(0.5 - ph / Math.PI, 0, 0.999);
+        const sx = Math.min(sw - 1, Math.floor(su * sw));
+        const sy = Math.min(sh - 1, Math.floor(sv * sh));
+        const si = (sy * sw + sx) * 4, di = (y * outW + x) * 4;
+        dd[di] = sData[si]; dd[di+1] = sData[si+1]; dd[di+2] = sData[si+2]; dd[di+3] = 255;
+      }
+    }
+    oCtx.putImageData(dst, 0, 0);
+    WallPhoto.openWithRectifiedCanvas(w.id, outC, `Prospetto 1:1 estratto da Foto 360° (Parete ${w.wallCode || ""})`);
+  }
+  function updateHudStatus() {
+    const stEl = document.getElementById("hud360Status");
+    if (!stEl) return;
+    if (subTool === "reconstruct") {
+      const hStr = ceilingPt ? ` • H=${ceilingPt.H.toFixed(2)}m` : "";
+      const s12 = floorPts.length >= 2 ? ` • P1–P2=${Utils.dist2D(floorPts[0], floorPts[1]).toFixed(2)}m` : "";
+      stEl.textContent = pickingCeiling
+        ? `⬆ Tocca 1 spigolo a soffitto sopra uno spigolo pavimento (${floorPts.length} angoli${hStr})`
+        : `📐 Spigoli: ${floorPts.length}${s12}${hStr}`;
+    } else if (subTool === "opening") {
+      stEl.textContent = `🚪 Infisso 360° (Ray-Cast reale): tocca 2 spigoli opposti (${openingPts.length}/2)`;
+    } else if (subTool === "furnish") {
+      stEl.textContent = `🛋️ Premi 🤖 Auto-Arredi 360° oppure 🖼️ Parete→Foto per rilevare oggetti dalla parete`;
+    }
+  }
+  function resize() { const dpr=window.devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height) return; canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); render(); }
+  function render() {
+    const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const W=r.width, H=r.height; if (CV360.isVideo) CV360.drawVideoFrame();
+    ctx.clearRect(0,0,W,H); ctx.fillStyle="#090d13"; ctx.fillRect(0,0,W,H); const src=CV360.canvas;
+    if (mode==="equi") {
+      const nu=((yaw+Math.PI)/(Math.PI*2)%1+1)%1, su=fov/360, sv=(fov*(H/W))/180;
+      const sy=Utils.clamp((0.5-pitch/Math.PI-sv/2)*src.height,0,src.height-10), sh=Utils.clamp(sv*src.height,10,src.height-sy);
+      const sx=nu*src.width-(su*src.width)/2, sw=su*src.width;
+      for (const off of [-src.width,0,src.width]) ctx.drawImage(src,sx+off,sy,sw,sh,0,0,W,H);
+      const hz = sphericalToScreen(yaw, getPitchOffRad());
+      if (hz && (subTool !== "view" || Math.abs(pitchOffsetDeg) > 0.05)) {
+        ctx.save(); ctx.strokeStyle = "rgba(34,197,94,0.78)"; ctx.lineWidth = 1.3; ctx.setLineDash([6,4]);
+        ctx.beginPath(); ctx.moveTo(0, hz.y); ctx.lineTo(W, hz.y); ctx.stroke();
+        ctx.fillStyle = "rgba(34,197,94,0.94)"; ctx.font = "700 9px ui-monospace, monospace";
+        ctx.fillText(`ORIZZONTE (Hcam=${getCamH().toFixed(2)}m${pitchOffsetDeg ? ` • Liv ${pitchOffsetDeg>0?"+":""}${pitchOffsetDeg}°` : ""})`, 78, hz.y - 4);
+        ctx.restore();
+      }
+      if (ProjectStore.state.walls.length) {
+        const stn = getActiveStationXY();
+        const aim = intersectRayWalls2D(stn.x, stn.y, yaw, ProjectStore.state.walls);
+        if (aim) {
+          ctx.save();
+          ctx.fillStyle = "rgba(15,23,42,0.78)"; ctx.strokeStyle = "rgba(56,189,248,0.75)"; ctx.lineWidth = 1;
+          const lbl = `🎯 Parete ${aim.w.wallCode || ""} (d=${aim.t.toFixed(2)}m)`;
+          ctx.font = "700 9.5px ui-monospace, monospace";
+          const tw = ctx.measureText(lbl).width + 12;
+          ctx.fillRect(W/2 - tw/2, H - 62, tw, 18); ctx.strokeRect(W/2 - tw/2, H - 62, tw, 18);
+          ctx.fillStyle = "#e0f2fe"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(lbl, W/2, H - 53);
+          ctx.restore();
+        }
+      }
+      if (subTool !== "view") {
+        ctx.save();
+        let prevS = null;
+        floorPts.forEach((p, i) => {
+          const sp = sphericalToScreen(p.theta, p.phi);
+          if (sp) {
+            if (prevS) {
+              ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(prevS.x, prevS.y); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+              const segL = Utils.dist2D(floorPts[i-1], p);
+              ctx.fillStyle = "#fef08a"; ctx.font = "700 9px ui-monospace, monospace";
+              ctx.fillText(`${segL.toFixed(2)}m`, (prevS.x+sp.x)/2, (prevS.y+sp.y)/2 - 6);
+            }
+            ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.font = "700 9px ui-monospace, monospace";
+            ctx.fillText(`P${i+1} (${p.d.toFixed(2)}m)`, sp.x + 8, sp.y - 4);
+          }
+          prevS = sp;
+        });
+        if (ceilingPt) {
+          const sc = sphericalToScreen(ceilingPt.theta, ceilingPt.phi);
+          if (sc) {
+            ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(sc.x, sc.y, 6.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#e0f2fe"; ctx.font = "700 10px ui-monospace, monospace";
+            ctx.fillText(`SOFFITTO H=${ceilingPt.H.toFixed(2)}m`, sc.x + 8, sc.y + 4);
+          }
+        }
+        openingPts.forEach(p => {
+          const sp = sphericalToScreen(p.theta, p.phi);
+          if (sp) {
+            ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+    } else {
+      ctx.save(); ctx.translate(W/2+ovCam.x, H/2+ovCam.y); ctx.scale(ovCam.zoom, ovCam.zoom);
+      const dw=W*0.9, dh=dw/(src.width/src.height); ctx.drawImage(src,-dw/2,-dh/2,dw,dh); ctx.restore();
+    }
+  }
+  function buildRoomFrom360() {
+    if (floorPts.length < 3) return Utils.toast("⚠️ Tocca almeno 3 spigoli a pavimento nella foto 360°!");
+    const round5 = v => +(Math.round(v * 20) / 20).toFixed(2);
+    const manhattan = document.getElementById("chkManhattan360") && document.getElementById("chkManhattan360").checked;
+    let pts = floorPts.map(p => ({ x: p.x, y: p.y }));
+    if (manhattan && pts.length === 4) {
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const L = Math.max(1.0, round5(Math.max(...xs) - Math.min(...xs)));
+      const P = Math.max(1.0, round5(Math.max(...ys) - Math.min(...ys)));
+      pts = [{ x: 0, y: 0 }, { x: L, y: 0 }, { x: L, y: P }, { x: 0, y: P }];
+    } else {
+      const minX = Math.min(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
+      pts = pts.map(p => ({ x: round5(p.x - minX), y: round5(p.y - minY) }));
+    }
+    const H = ceilingPt ? Utils.clamp(round5(ceilingPt.H), 2.0, 5.0) : ProjectStore.state.roomHeight;
+    const st = ProjectStore.state;
+    ProjectStore.snapshot();
+    if (st.isDemo) {
+      st.isDemo = false; st.name = "Rilievo da Foto 360°";
+      st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+    }
+    let offX = 0;
+    for (const w of st.walls) offX = Math.max(offX, w.x1, w.x2);
+    if (offX > 0) offX = round5(offX + 0.60);
+    const shiftPts = pts.map(p => ({ x: +(p.x + offX).toFixed(3), y: +p.y.toFixed(3) }));
+    const rNum = (st.rooms || []).length + 1;
+    const newWalls = [];
+    for (let i = 0; i < shiftPts.length; i++) {
+      const a = shiftPts[i], b = shiftPts[(i + 1) % shiftPts.length];
+      const w = {
+        id: Utils.uid("w"), wallCode: `${rNum}.${i+1}`, globalId: Utils.ifcGuid(), ifcClass: "IfcWall",
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y, thickness: 0.30, height: H,
+        wallType: "external", thicknessKnown: true, stratigraphy: "Ricostruita da Foto 360°", innerSide: 1
+      };
+      st.walls.push(w); newWalls.push(w);
+    }
+    const polyBound = shiftPts.map((p, i) => ({ x: p.x, y: p.y, bind: { wallId: newWalls[i].id, endIdx: 1, face: "inner" } }));
+    const rm = {
+      id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+      code: `VANO ${String(rNum).padStart(2, "0")}`, use: "Rilievo 360°",
+      floorMat: "parquet", height: H, hasPhoto360: !!CV360.getSavedDataUrl(),
+      calib360: { camH: getCamH(), ptsCount: floorPts.length }, poly: polyBound
+    };
+    st.rooms.push(rm);
+    if (CV360.getSavedDataUrl()) MediaStore.savePhoto(rm.id, CV360.getSavedDataUrl());
+    st.roomHeight = H;
+    const m = Utils.polygonMetrics(polyBound);
+    st.station360 = { x: m.cx, y: m.cy, z: getCamH() };
+    floorPts = []; ceilingPt = null; pickingCeiling = false;
+    ProjectStore.emit("reconstruct_360");
+    updateHudStatus();
+    Utils.toast(`✅ ${rm.code} ricostruito da Foto 360° (${m.area.toFixed(2)} m², H=${H.toFixed(2)}m)!`, 3200);
+    autoFurnishActiveRoom(rm.id);
+    document.querySelector('[data-tab="plan2d"]').click();
+    Plan2D.fitView();
+  }
+  async function autoFurnishActiveRoom(targetRoomId = null) {
+    const st = ProjectStore.state;
+    const s360 = document.getElementById("selRoom360");
+    const rid = targetRoomId || (s360 && s360.value) || (st.rooms[0] && st.rooms[0].id);
+    const rm = (st.rooms || []).find(r => r.id === rid);
+    if (!rm || !rm.poly || rm.poly.length < 3) return Utils.toast("⚠️ Crea o seleziona prima una stanza!");
+    let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+    for (const p of rm.poly) { minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x); minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y); }
+    const rL = maxX - minX, rP = maxY - minY, cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+    if (rL < 1.2 || rP < 1.2) return Utils.toast("Vano troppo piccolo per auto-arredo");
+    const existing = st.furniture.filter(f => Utils.pointInPoly(f.x, f.y, rm.poly));
+    if (existing.length > 0 && !targetRoomId && !(await UI.askConfirm(`🤖 Auto-Arredi — ${rm.code}`, `Il vano ha già ${existing.length} arredi. Inserire comunque gli arredi da Foto 360°?`, "Inserisci"))) return;
+    ProjectStore.snapshot();
+    const useTxt = ((rm.use || "") + " " + (rm.code || "")).toLowerCase();
+    const addF = (family, variant, kind, label, x, y, L, P, H, rotDeg = 0, extra = {}) => {
+      st.furniture.push({ id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: extra.ifcClass || "IfcFurnishingElement", family, variant, kind, label, x: +x.toFixed(2), y: +y.toFixed(2), z: 0, L, P, H, rotDeg, ...extra });
+    };
+    let count = 0;
+    if (/bagn/.test(useTxt)) {
+      addF("shower", "shower_box", "shower", "Doccia Box (360°)", maxX - 0.50, minY + 0.50, 0.90, 0.90, 2.05, 0, { ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", hasCabin: true });
+      addF("sink", "sink_rect", "sink", "Lavabo (360°)", cx, minY + 0.28, 0.65, 0.48, 0.85, 180, { ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", sinkShape: "rect", sinkPedestal: "semicolonna" });
+      addF("wc", "wc_filo", "wc", "W.C. (360°)", minX + 0.55, maxY - 0.30, 0.37, 0.54, 0.42, 0, { ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", wcType: "filo_muro" });
+      addF("bidet", "bidet_filo", "bidet", "Bidet (360°)", minX + 1.15, maxY - 0.30, 0.37, 0.54, 0.42, 0, { ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", bidetType: "filo_muro" });
+      count = 4;
+    } else if (/camer|letto/.test(useTxt)) {
+      const isDouble = rL >= 3.0 && rP >= 3.0;
+      addF("bed", isDouble ? "double" : "single", "bed", isDouble ? "Letto Doppio (360°)" : "Letto Singolo (360°)", maxX - 1.10, cy, isDouble ? 1.70 : 0.95, 2.05, 0.55, 270);
+      addF("wardrobe", "4a", "wardrobe", "Armadio (360°)", minX + 0.35, cy, Math.min(2.40, Math.max(1.20, rP - 0.80)), 0.60, 2.40, 90, { doors: 4, doorType: "battente" });
+      count = 2;
+    } else if (/cucin/.test(useTxt)) {
+      addF("other_fu", "kitchen", "kitchen", "Cucina Lineare (360°)", cx, maxY - 0.36, Math.min(2.60, rL - 0.40), 0.65, 0.92, 0);
+      addF("table", "rect_160", "table", "Tavolo Cucina (360°)", cx, minY + Math.min(1.20, rP * 0.4), Math.min(1.40, rL * 0.5), 0.85, 0.75, 0, { hasChairs: true, chairCount: 4 });
+      count = 2;
+    } else if (!Utils.isRoomExternal(rm)) {
+      addF("sofa", rL >= 3.2 ? "3p" : "2p", "sofa", "Divano (360°)", cx, maxY - 0.52, rL >= 3.2 ? 2.15 : 1.65, 0.92, 0.82, 0);
+      addF("tv_unit", "tv_160", "tv_unit", "Mobile TV (360°)", minX + 0.28, cy, Math.min(1.60, rP * 0.55), 0.45, 1.25, 90);
+      addF("table", "round_110", "table", "Tavolo Circ. (360°)", maxX - Math.min(1.10, rL * 0.32), minY + Math.min(1.10, rP * 0.35), 1.10, 1.10, 0.75, 0, { hasChairs: true, chairCount: 3 });
+      count = 3;
+    }
+    if (count > 0) {
+      ProjectStore.emit("auto_furnish_360");
+      Utils.toast(`🤖 ${count} arredi inseriti automaticamente in ${rm.code} da Foto 360°!`, 2800);
+    }
+  }
+  function setSubTool(t) {
+    subTool = t; mode = "equi";
+    const hud = document.getElementById("hud360Bar");
+    if (hud) hud.classList.toggle("open", t !== "view");
+    ["btnModeEqui","btnModeReconstruct360","btnModeOpening360","btnModeFurnish360","btnModeOverlay2D"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.classList.remove("active");
+    });
+    const mapId = { view: "btnModeEqui", reconstruct: "btnModeReconstruct360", opening: "btnModeOpening360", furnish: "btnModeFurnish360" };
+    const act = document.getElementById(mapId[t]); if (act) act.classList.add("active");
+    updateHudStatus(); render();
+  }
+  new PointerController(canvas, {
+    onZoom(f){ if(mode==="equi")fov=Utils.clamp(fov/f,30,125); else ovCam.zoom=Utils.clamp(ovCam.zoom*f,0.4,8); render(); },
+    onPinch(f,dx,dy){ if(mode==="equi"){fov=Utils.clamp(fov/f,30,125);yaw-=dx*0.004;pitch=Utils.clamp(pitch+dy*0.004,-1.2,1.2);} else {ovCam.zoom=Utils.clamp(ovCam.zoom*f,0.4,8);ovCam.x+=dx;ovCam.y+=dy;} render(); },
+    onSingleMove(pt,dx,dy){ if(mode==="equi"){yaw-=dx*0.005*(fov/75);pitch=Utils.clamp(pitch+dy*0.005*(fov/75),-1.25,1.25);} else {ovCam.x+=dx;ovCam.y+=dy;} render(); },
+    onTap(pt) {
+      if (mode !== "equi" || subTool === "view") return;
+      const sph = screenToSpherical(pt.x, pt.y);
+      if (subTool === "reconstruct") {
+        if (pickingCeiling) {
+          const phiEff = sph.phi - getPitchOffRad();
+          if (phiEff <= 0.04) return Utils.toast("Tocca un punto SOPRA la linea verde dell'orizzonte per il soffitto!");
+          let ref = floorPts[floorPts.length - 1], bestA = 1e9;
+          for (const fp of floorPts) {
+            let da = Math.abs(fp.theta - sph.theta); if (da > Math.PI) da = Math.PI*2 - da;
+            if (da < bestA) { bestA = da; ref = fp; }
+          }
+          const dRef = ref ? ref.d : 2.5;
+          const H = getCamH() + dRef * Math.tan(phiEff);
+          ceilingPt = { theta: sph.theta, phi: sph.phi, H };
+          pickingCeiling = false;
+          Utils.toast(`⬆ Altezza soffitto calcolata: ${H.toFixed(2)} m`);
+        } else {
+          const fl = floorXYFromRay(sph.theta, sph.phi);
+          if (!fl) return Utils.toast("Tocca uno spigolo a PAVIMENTO (sotto la linea verde dell'orizzonte)!");
+          floorPts.push({ theta: sph.theta, phi: sph.phi, ...fl });
+          Utils.toast(`📍 Spigolo P${floorPts.length} (d=${fl.d.toFixed(2)} m)`);
+        }
+        updateHudStatus(); render();
+      } else if (subTool === "opening") {
+        openingPts.push(sph);
+        if (openingPts.length === 2) {
+          const [p1, p2] = openingPts; openingPts = [];
+          const st = ProjectStore.state, stn = getActiveStationXY(), hCam = getCamH(), pOff = getPitchOffRad();
+          const h1 = intersectRayWalls2D(stn.x, stn.y, p1.theta, st.walls);
+          const h2 = intersectRayWalls2D(stn.x, stn.y, p2.theta, st.walls);
+          const midTheta = p1.theta + ((((p2.theta - p1.theta + Math.PI * 3) % (Math.PI * 2)) - Math.PI) / 2);
+          const hMid = intersectRayWalls2D(stn.x, stn.y, midTheta, st.walls);
+          const target = (h1 && h2 && h1.w.id === h2.w.id) ? h1 : (hMid || h1 || h2);
+          const w = (target && target.w) || st.walls[0];
+          if (w) {
+            const v = Utils.wallVec(w);
+            let wEst, hEst, zBot, distStart;
+            if (h1 && h2 && h1.w.id === w.id && h2.w.id === w.id) {
+              wEst = WalkScanner.round5cm(Utils.clamp(Math.abs(h2.distAlong - h1.distAlong), 0.55, Math.max(0.60, v.len - 0.15)));
+              distStart = +Utils.clamp(Math.min(h1.distAlong, h2.distAlong), 0.05, Math.max(0.05, v.len - wEst - 0.05)).toFixed(2);
+              const dAvg = (h1.t + h2.t) / 2;
+              const z1 = hCam + dAvg * Math.tan(p1.phi - pOff);
+              const z2 = hCam + dAvg * Math.tan(p2.phi - pOff);
+              zBot = WalkScanner.round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
+              hEst = WalkScanner.round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
+            } else {
+              const dRef = target ? target.t : 2.4;
+              let dTh = Math.abs(p2.theta - p1.theta); if (dTh > Math.PI) dTh = Math.PI * 2 - dTh;
+              wEst = WalkScanner.round5cm(Utils.clamp(2 * dRef * Math.tan(Math.min(dTh / 2, 0.95)), 0.60, Math.max(0.65, v.len - 0.15)));
+              const z1 = hCam + dRef * Math.tan(p1.phi - pOff);
+              const z2 = hCam + dRef * Math.tan(p2.phi - pOff);
+              zBot = WalkScanner.round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
+              hEst = WalkScanner.round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
+              const centerAlong = target ? target.distAlong : v.len / 2;
+              distStart = +Utils.clamp(centerAlong - wEst / 2, 0.05, Math.max(0.05, v.len - wEst - 0.05)).toFixed(2);
+            }
+            const isWin = zBot >= 0.45;
+            const k = isWin ? "window" : (wEst >= 1.15 && hEst >= 2.05 ? "french_door" : "door");
+            const prefix = k === "window" ? "F" : (k === "french_door" ? "PF" : "P");
+            const code = prefix + (st.openings.filter(o => o.kind === k).length + 1);
+            ProjectStore.snapshot();
+            st.openings.push({
+              id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k === "door" ? "IfcDoor" : "IfcWindow",
+              kind: k, code, hostWallId: w.id, distanceFromStart: distStart,
+              width: wEst, height: hEst, zElevation: isWin ? zBot : 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere", leaves: wEst >= 1.10 ? 2 : 1
+            });
+            ProjectStore.emit("op_360");
+            Utils.toast(`✅ ${code} (${wEst.toFixed(2)}×${hEst.toFixed(2)}m) su Parete ${w.wallCode || ""} (SX=${distStart.toFixed(2)}m)!`, 3000);
+          }
+        }
+        updateHudStatus(); render();
+      }
+    }
+  });
+  return {
+    resize, render,
+    setMode(m) { mode=m; if (m==="overlay2d") { subTool="view"; const h=document.getElementById("hud360Bar"); if(h) h.classList.remove("open"); } render(); },
+    setSubTool,
+    setPitchOffset(deg) { pitchOffsetDeg = Utils.clamp(Number(deg) || 0, -15, 15); const el = document.getElementById("valPitchOff360"); if (el) el.textContent = (pitchOffsetDeg > 0 ? "+" : "") + pitchOffsetDeg + "°"; recalcFloorPts(); updateHudStatus(); render(); },
+    calibrateFromKnownSide,
+    extractFacingWallToWallPhoto,
+    toggleCeilingPick() { pickingCeiling = !pickingCeiling; updateHudStatus(); render(); },
+    undoPt() { if (ceilingPt) ceilingPt = null; else floorPts.pop(); updateHudStatus(); render(); },
+    resetPts() { floorPts = []; ceilingPt = null; openingPts = []; pickingCeiling = false; updateHudStatus(); render(); },
+    buildRoomFrom360,
+    autoFurnishActiveRoom
+  };
+})();
+

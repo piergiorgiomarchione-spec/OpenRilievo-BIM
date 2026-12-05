@@ -1,0 +1,217 @@
+const Schedules = (() => {
+  let cmeThreshold = 1.00;
+  let raiRatioGlobal = 8; // 8 (1/8 D.M. 5/7/75), 10 (1/10), 12 (1/12)
+  let glassFactor = 1.0;  // 1.0 = Foro muro 100%, 0.85 = Vetro netto 85%
+  function setCmeThreshold(v) { cmeThreshold = parseFloat(v) || 0; render(); ProjectStore.emit("cme"); }
+  function setRaiRatio(v) { raiRatioGlobal = [8, 10, 12].includes(parseInt(v, 10)) ? parseInt(v, 10) : 8; render(); ProjectStore.emit("rai"); }
+  function setGlassFactor(v) { glassFactor = parseFloat(v) === 0.85 ? 0.85 : 1.0; render(); ProjectStore.emit("rai"); }
+
+  function computeData() {
+    const st = ProjectStore.state;
+    const rooms = (st.rooms || []).map(rm => {
+      const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
+      const isExt = Utils.isRoomExternal(rm);
+      const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
+      const h = hInfo.hm;
+      const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, raiRatioGlobal, glassFactor);
+      return {
+        id: rm.id, code: rm.code, use: rm.use, isExt,
+        mat: (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label,
+        grossFloor: m.grossArea, floor: m.netArea, deductFloor: m.deductedArea,
+        ceil: isExt ? 0 : m.netArea, perim: m.perim, h, isAttic: hInfo.isAttic, atticNote: hInfo.note, atticOk: hInfo.dmOk,
+        vol: isExt ? 0 : +(m.netArea * h).toFixed(2),
+        rai
+      };
+    });
+    const walls = st.walls.map((w, i) => {
+      const v = Utils.wallVec(w), len = v.len;
+      const g = len * w.height;
+      const wOps = st.openings.filter(o => o.hostWallId === w.id);
+      const d = wOps.reduce((s, o) => {
+        const a = o.width * o.height;
+        return s + (a >= cmeThreshold - 1e-6 ? a : 0);
+      }, 0);
+      const net1 = Math.max(0, g - d);
+      const isPart = w.wallType === "partition", isPar = w.wallType === "parapet";
+      const faces = isPart ? 2 : 1;
+      const exp = w.wallType === "external" ? Utils.cardinalFromNormal(-v.nx * w.innerSide, -v.ny * w.innerSide, st.northDeg || 0).code : "Int.";
+      const uInfo = Utils.estimateWallUValue(w);
+      return {
+        name: w.wallCode ? `Parete ${w.wallCode}` : `Parete ${i + 1}`,
+        type: isPar ? "Parapetto" : (isPart ? "Tramezzo (2 facce)" : "Esterno (1 faccia int.)"),
+        isPart, isExtWall: w.wallType === "external", exp, faces, len, h: w.height, g, d, net: net1, netCME: net1 * faces,
+        uVal: uInfo.u, uNote: uInfo.note
+      };
+    });
+    const totInt = rooms.filter(r => !r.isExt).reduce((s, x) => s + x.floor, 0);
+    const totExt = rooms.filter(r => r.isExt).reduce((s, x) => s + x.floor, 0);
+    const totV = rooms.reduce((s, x) => s + x.vol, 0);
+    // Indicative thermal dispersing envelope surface: external walls + floor + ceiling
+    const extWallArea = walls.filter(w => w.isExtWall).reduce((s, x) => s + x.g, 0);
+    const sDisp = +(extWallArea + totInt * 2).toFixed(2);
+    const svRatio = totV > 0.1 ? +(sDisp / totV).toFixed(2) : 0;
+    const raiKoCount = rooms.filter(r => r.rai.status === "ko").length;
+    return {
+      rooms, walls, cmeThreshold, raiRatioGlobal, glassFactor,
+      totG: walls.reduce((s, x) => s + x.g, 0),
+      totD: walls.reduce((s, x) => s + x.d, 0),
+      totN: walls.reduce((s, x) => s + x.net, 0),
+      totNCME: walls.reduce((s, x) => s + x.netCME, 0),
+      totP: walls.reduce((s, x) => s + x.len, 0),
+      totF: totInt, totExt, totV, sDisp, svRatio, raiKoCount
+    };
+  }
+  function render() {
+    const d = computeData(), st = ProjectStore.state, site = st.site || {};
+    const E = Security.escHtml;
+    document.getElementById("schedKPI").innerHTML = `
+      <div class="kpi-card"><div class="k-lbl">Sup. Interna Netta</div><div class="k-val">${d.totF.toFixed(2)} m²</div></div>
+      <div class="kpi-card"><div class="k-lbl">Sup. Esterna</div><div class="k-val" style="color:#f59e0b;">${d.totExt.toFixed(2)} m²</div></div>
+      <div class="kpi-card"><div class="k-lbl">Vol. Netto Risc.</div><div class="k-val">${d.totV.toFixed(2)} m³</div></div>
+      <div class="kpi-card"><div class="k-lbl">S/V • Clima</div><div class="k-val" style="font-size:11.5px;">${d.svRatio.toFixed(2)} • Z.${E(site.zona||"E")} ${E(site.gg||2404)}GG</div></div>
+      <div class="kpi-card"><div class="k-lbl">Verifica RAI (1/${d.raiRatioGlobal})</div><div class="k-val" style="color:${d.raiKoCount ? '#ef4444' : '#22c55e'};">${d.raiKoCount ? (d.raiKoCount + ' NON OK') : 'TUTTI OK'}</div></div>
+    `;
+    const cardMS = document.getElementById("cardMultiStorey");
+    const tblMS = document.getElementById("tblStoreys");
+    const allFl = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [];
+    if (cardMS && tblMS) {
+      if (allFl.length > 1) {
+        cardMS.style.display = "block";
+        let sumInt = 0, sumExt = 0, sumVol = 0, sumWalls = 0;
+        const flRows = allFl.map(fl => {
+          const isAct = fl.id === st.activeFloorId;
+          let fInt = 0, fExt = 0, fVol = 0;
+          for (const rm of (fl.rooms || [])) {
+            const m = Utils.computeRoomNetArea(rm, fl.walls || [], fl.columns || []);
+            const isExt = Utils.isRoomExternal(rm);
+            const hEff = Utils.getRoomEffectiveHeight(rm, fl.height || st.roomHeight);
+            if (isExt) fExt += m.netArea;
+            else { fInt += m.netArea; fVol += m.netArea * hEff.hm; }
+          }
+          sumInt += fInt; sumExt += fExt; sumVol += fVol; sumWalls += (fl.walls || []).length;
+          return `<tr style="${isAct ? 'background:rgba(56,189,248,0.12);' : ''}"><td><b>${E(fl.code)}</b> ${isAct ? '<span class="rai-badge rai-ok">Attivo</span>' : ''}</td><td>${E(fl.name)}</td><td>${fl.elevation >= 0 ? "+" : ""}${(fl.elevation||0).toFixed(2)} m</td><td>${(fl.height||2.7).toFixed(2)} m</td><td><b>${fInt.toFixed(2)} m²</b></td><td>${fExt.toFixed(2)} m²</td><td><b>${fVol.toFixed(2)} m³</b></td><td>${(fl.walls||[]).length}</td></tr>`;
+        }).join("");
+        tblMS.innerHTML = `<thead><tr><th>Cod.</th><th>Piano (IfcBuildingStorey)</th><th>Quota</th><th>H</th><th>Int. Netto</th><th>Esterni</th><th>Vol. Risc.</th><th>Pareti</th></tr></thead><tbody>${flRows}<tr class="tot-row"><td colspan="4">TOTALE EDIFICIO (${allFl.length} PIANI)</td><td>${sumInt.toFixed(2)} m²</td><td>${sumExt.toFixed(2)} m²</td><td>${sumVol.toFixed(2)} m³</td><td>${sumWalls}</td></tr></tbody>`;
+      } else {
+        cardMS.style.display = "none";
+      }
+    }
+    const rCtrl = document.getElementById("tblRoomsControls");
+    if (rCtrl) rCtrl.innerHTML = `
+      <span>Verifica RAI (D.M. 5/7/75):</span>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <select onchange="Schedules.setRaiRatio(this.value)">
+          <option value="8" ${raiRatioGlobal===8?'selected':''}>Soglia 1/8 (D.M. 5/7/75)</option>
+          <option value="10" ${raiRatioGlobal===10?'selected':''}>Soglia 1/10 (Sottotetti/Loc.)</option>
+          <option value="12" ${raiRatioGlobal===12?'selected':''}>Soglia 1/12 (Montani &gt;1000m)</option>
+        </select>
+        <select onchange="Schedules.setGlassFactor(this.value)">
+          <option value="1" ${glassFactor===1?'selected':''}>Foro Muro 100%</option>
+          <option value="0.85" ${glassFactor===0.85?'selected':''}>Vetro Netto 85%</option>
+        </select>
+      </div>`;
+    document.getElementById("tblRooms").innerHTML = `
+      <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S<sub>fin</sub> (m²)</th><th>RAI (D.M. 5/7/75)</th></tr></thead><tbody>` +
+      d.rooms.map(r => {
+        const cls = r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
+        const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
+        const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";
+        const hCell = r.isExt ? "—" : (r.isAttic ? `<b>Hm ${r.h.toFixed(2)}</b>` : r.h.toFixed(2));
+        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.glazedArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
+      }).join("") +
+      `<tr class="tot-row"><td colspan="3">TOTALE INTERNO NETTO (Esterni: ${d.totExt.toFixed(2)} m²)</td><td>${d.totF.toFixed(2)} m²</td><td>—</td><td>${d.totV.toFixed(2)} m³</td><td colspan="2">Nord: ${Math.round(st.northDeg||0)}° • ${E(site.comune||"")} (${E(site.prov||"")})</td></tr></tbody>`;
+
+    const wCtrl = document.getElementById("tblWallsControls");
+    if (wCtrl) wCtrl.innerHTML = `
+      <span>Regola detrazione CME:</span>
+      <select onchange="Schedules.setCmeThreshold(this.value)">
+        <option value="0" ${cmeThreshold===0?'selected':''}>A vuoto (detrai tutti gli infissi)</option>
+        <option value="1" ${cmeThreshold===1?'selected':''}>Vuoto per pieno &lt; 1,00 m² (Standard CME)</option>
+        <option value="1.5" ${cmeThreshold===1.5?'selected':''}>Vuoto per pieno &lt; 1,50 m²</option>
+      </select>`;
+    document.getElementById("tblWalls").innerHTML = `
+      <thead><tr><th>Parete</th><th>Tipo</th><th>Esp.</th><th>L (m)</th><th>H (m)</th><th>U (W/m²K)</th><th>Lorda 1F</th><th>Detraz.</th><th>Sup. CME</th></tr></thead><tbody>` +
+      d.walls.map(w=>`<tr><td>${E(w.name)}</td><td>${E(w.type)}</td><td><b>${E(w.exp)}</b></td><td>${w.len.toFixed(2)}</td><td>${w.h.toFixed(2)}</td><td>${w.uVal > 0 ? w.uVal.toFixed(2) : "—"}</td><td>${w.g.toFixed(2)}</td><td>-${w.d.toFixed(2)}</td><td><b>${w.netCME.toFixed(2)}</b></td></tr>`).join("") +
+      `<tr class="tot-row"><td colspan="3">TOTALE PARETI</td><td>${d.totP.toFixed(2)}</td><td>—</td><td>—</td><td>${d.totG.toFixed(2)}</td><td>-${d.totD.toFixed(2)}</td><td>${d.totNCME.toFixed(2)} m²</td></tr></tbody>`;
+    const tblM = document.getElementById("tblMEP");
+    if (tblM) {
+      const els = ProjectStore.state.electrical || [];
+      tblM.innerHTML = `<thead><tr><th>Elemento</th><th>Classe IFC4X3</th><th>Layer</th><th>Quota H (m)</th><th>Dettagli (Moduli / Elementi / kW)</th></tr></thead><tbody>` +
+        els.map(e => {
+          const det = [e.modules?`${e.modules} Moduli`:null, e.elements?`${e.mat||"Alu"} — ${e.elements} el.`:null, e.install?e.install:null, e.liters?`${e.liters} L`:null, e.kw?`${e.kw} kW`:null, e.radius?`R=${e.radius}m`:null].filter(Boolean).join(" • ") || "—";
+          return `<tr><td><b>${E(e.label)}</b></td><td>${E(e.ifcClass||"IfcDistributionElement")}</td><td>${E(e.layer||"IMPIANTI")}</td><td>${(e.zElevation||0).toFixed(2)}</td><td>${E(det)}</td></tr>`;
+        }).join("") + `</tbody>`;
+    }
+  }
+  function buildCSVString() {
+    const d = computeData(), st = ProjectStore.state, site = st.site || {};
+    const rows = [
+      ["Comune","Provincia","Zona_Climatica","Gradi_Giorno","T_Est_C","Nord_Deg","S_Disp_mq","Rapporto_SV"],
+      [site.comune||"", site.prov||"", site.zona||"", site.gg||"", site.tEst||"", Math.round(st.northDeg||0), d.sDisp.toFixed(2), d.svRatio.toFixed(2)],
+      [],
+      ["Vano","Destinazione","Ambito","Materiale","Sup_Lorda_mq","Sup_Netta_mq","Perimetro_m","Altezza_m","Vol_Netto_Risc_mc","S_Finestrata_mq","Soglia_RAI","Esito_RAI"],
+      ...d.rooms.map(r=>[r.code,r.use,r.isExt?"Esterno":"Interno",r.mat,r.grossFloor.toFixed(2),r.floor.toFixed(2),r.perim.toFixed(2),r.isExt?"0":r.h.toFixed(2),r.vol.toFixed(2),r.rai.glazedArea.toFixed(2),`1/${r.rai.ratio}`,r.rai.label]),
+      [],
+      ["Parete","Tipo","Esposizione","L_m","H_m","U_W_m2K","Lorda_1F_mq","Detraz_CME_mq","Netta_1F_mq","Sup_Intonaco_CME_mq"],
+      ...d.walls.map(w=>[w.name,w.type,w.exp,w.len.toFixed(2),w.h.toFixed(2),w.uVal>0?w.uVal.toFixed(2):"",w.g.toFixed(2),w.d.toFixed(2),w.net.toFixed(2),w.netCME.toFixed(2)])
+    ];
+    return "\uFEFF" + rows.map(r => r.map(Security.csvSafeCell).join(";")).join("\r\n");
+  }
+  function exportCSV() {
+    const csv = buildCSVString();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = Security.sanitizeFileName(`${ProjectStore.state.name}_abachi_RAI_CME.csv`, "abachi.csv");
+    document.body.appendChild(a); a.click(); a.remove();
+    Utils.toast("CSV CME + RAI (protetto anti-formula) scaricato!");
+  }
+  function buildInDrawingTables() {
+    const st = ProjectStore.state, u = st.unit;
+    if (!st.walls.length) return { tables: [], x0: 6.5, yTop: 4.5 };
+    let maxX = -1e9, maxY = -1e9;
+    for (const w of st.walls) { maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); }
+    const x0 = +(maxX + 1.85).toFixed(2), yTop = +(maxY - 0.05).toFixed(2);
+    const ops = st.openings || [];
+    const opRows = ops.map(op => [
+      op.code,
+      op.kind === "door" ? "Porta" : (op.kind === "window" ? "Finestra" : (op.kind === "french_door" ? "Porta-Fin." : "Apertura")),
+      `${Utils.fmtDim(op.width, u)}x${Utils.fmtDim(op.height, u)}`,
+      op.kind === "window" ? `Hp=${Utils.fmtDim(op.zElevation, u)}` : (op.swingDir || "—")
+    ]);
+    if (!opRows.length) opRows.push(["—", "Nessun infisso", "—", "—"]);
+    const els = st.electrical || [];
+    const rads = els.filter(e => e.kind === "radiator");
+    const totElem = rads.reduce((s, r) => s + (parseInt(r.elements, 10) || 8), 0);
+    const radRows = rads.map((r, i) => [
+      `T${i + 1}`,
+      r.mat || "Alluminio",
+      `${r.elements || 8} el.`,
+      `H=${Utils.fmtDim(r.zElevation || 0.5, u)}`
+    ]);
+    radRows.push(["TOT", `${rads.length} termosif.`, `${totElem} el.`, "—"]);
+    const nPrese = els.filter(e => e.kind === "outlet").length;
+    const nPlacche = els.filter(e => e.kind === "switch").length;
+    const nPulsEm = els.filter(e => e.kind === "pulsante_em").length;
+    const nLuci = els.filter(e => e.kind === "ceiling_light" || e.kind === "wall_sconce" || e.kind === "wall_sconce_ext" || e.kind === "luce_em").length;
+    const nQuadri = els.filter(e => e.kind === "panel").length;
+    const nFire = els.filter(e => e.layer === "SICUREZZA_ANTINCENDIO").length;
+    const mepRows = [
+      ["Prese FM", String(nPrese)],
+      ["Interruttori / Placche", String(nPlacche)],
+      ["Pulsanti Emergenza", String(nPulsEm)],
+      ["Punti Luce / Emergenza", String(nLuci)],
+      ["Quadri Elettrici", String(nQuadri)],
+      ["Presidi Antincendio Tot.", String(nFire)]
+    ];
+    return {
+      x0, yTop,
+      tables: [
+        { title: "TAB. 1 - ABACO INFISSI", cols: [0.75, 1.65, 1.55, 1.45], headers: ["COD", "TIPO", `L x H (${u})`, "NOTE"], rows: opRows },
+        { title: "TAB. 2 - ABACO TERMOSIFONI", cols: [0.75, 1.95, 1.35, 1.35], headers: ["ID", "TIPOLOGIA", "ELEMENTI", "QUOTA"], rows: radRows },
+        { title: "TAB. 3 - PRESE E IMPIANTI", cols: [4.15, 1.25], headers: ["COMPONENTE", "Q.TA"], rows: mepRows }
+      ]
+    };
+  }
+  return { computeData, render, buildCSVString, exportCSV, buildInDrawingTables, setCmeThreshold, setRaiRatio, setGlassFactor, getRaiRatio: () => raiRatioGlobal, getGlassFactor: () => glassFactor };
+})();
+

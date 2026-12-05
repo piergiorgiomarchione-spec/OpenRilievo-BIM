@@ -1,0 +1,908 @@
+const WallPhoto = (() => {
+  const canvas = document.getElementById("wallPhotoCanvas");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  let wallId = null, wallL = 4.0, wallH = 2.70;
+  let srcImg = null, rectCanvas = null, stage = "empty";
+  let corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
+  let dragCornerIdx = -1, boxStart = null, boxCur = null;
+  let items = [];
+  let viewRect = { x: 0, y: 0, w: 300, h: 200 };
+
+  // COMPLETE REGISTRY OF ALL CENSUSED BIM ELEMENTS IN OpenRilievo_BIM (Grouped by Category)
+  // Anything NOT in this censused registry (e.g. coat racks, decorative frames, clutter) is ignored/discarded!
+  const WP_GROUPS = [
+    { group: "🚪 Infissi & Aperture", items: [
+      { id: "door",           lbl: "Porta Interna",        mode: "box", col: "#f59e0b", fill: "rgba(245,158,11,0.26)", defW: 0.80, defH: 2.10, defZ: 0.00, cat: "opening" },
+      { id: "door_entrance",  lbl: "Porta Ingresso",       mode: "box", col: "#d97706", fill: "rgba(217,119,6,0.28)",  defW: 0.90, defH: 2.10, defZ: 0.00, cat: "opening" },
+      { id: "door_slide",     lbl: "Porta Scorrevole",     mode: "box", col: "#f59e0b", fill: "rgba(245,158,11,0.24)", defW: 0.80, defH: 2.10, defZ: 0.00, cat: "opening" },
+      { id: "window",         lbl: "Finestra",             mode: "box", col: "#38bdf8", fill: "rgba(56,189,248,0.28)", defW: 1.20, defH: 1.40, defZ: 1.00, cat: "opening" },
+      { id: "window_vas",     lbl: "Finestra Vasistas",    mode: "box", col: "#38bdf8", fill: "rgba(56,189,248,0.26)", defW: 0.80, defH: 0.70, defZ: 1.60, cat: "opening" },
+      { id: "french_door",    lbl: "Porta-Finestra (PF)",  mode: "box", col: "#0ea5e9", fill: "rgba(14,165,233,0.28)", defW: 1.20, defH: 2.20, defZ: 0.00, cat: "opening" },
+      { id: "aperture",       lbl: "Apertura Libera",      mode: "box", col: "#a855f7", fill: "rgba(168,85,247,0.26)", defW: 1.20, defH: 2.20, defZ: 0.00, cat: "opening" },
+      { id: "aperture_arch",  lbl: "Apertura ad Arco",     mode: "box", col: "#c084fc", fill: "rgba(192,132,252,0.26)",defW: 1.20, defH: 2.20, defZ: 0.00, cat: "opening" }
+    ]},
+    { group: "💡 Elettrico, Punto Luce & Punto Presa", items: [
+      { id: "wall_sconce",    lbl: "Punto Luce Parete",    mode: "pt",  col: "#facc15", fill: "rgba(250,204,21,0.32)", defW: 0.14, defH: 0.20, defZ: 2.10, cat: "mep" },
+      { id: "switch",         lbl: "Interruttore / Placca",mode: "pt",  col: "#eab308", fill: "rgba(234,179,8,0.32)",  defW: 0.12, defH: 0.08, defZ: 1.10, cat: "mep" },
+      { id: "outlet_503",     lbl: "Punto Presa 503",      mode: "pt",  col: "#f97316", fill: "rgba(249,115,22,0.32)", defW: 0.12, defH: 0.08, defZ: 0.30, cat: "mep" },
+      { id: "outlet_504",     lbl: "Punto Presa 504",      mode: "pt",  col: "#fb923c", fill: "rgba(251,146,60,0.32)", defW: 0.15, defH: 0.08, defZ: 0.30, cat: "mep" },
+      { id: "outlet_505",     lbl: "Punto Presa 505",      mode: "pt",  col: "#ea580c", fill: "rgba(234,88,12,0.32)",  defW: 0.18, defH: 0.08, defZ: 0.30, cat: "mep" },
+      { id: "outlet_circ",    lbl: "Punto Presa Circol.",  mode: "pt",  col: "#fdba74", fill: "rgba(253,186,116,0.32)",defW: 0.08, defH: 0.08, defZ: 0.30, cat: "mep" },
+      { id: "panel",          lbl: "Quadro Elettrico",     mode: "box", col: "#ea580c", fill: "rgba(234,88,12,0.28)",  defW: 0.28, defH: 0.18, defZ: 1.50, cat: "mep" }
+    ]},
+    { group: "♨️ Termico, Clima, Idraulico & Gas", items: [
+      { id: "fancoil",        lbl: "Fancoil",              mode: "box", col: "#3b82f6", fill: "rgba(59,130,246,0.28)", defW: 0.90, defH: 0.55, defZ: 0.00, cat: "mep" },
+      { id: "ac_split",       lbl: "Clima Split",          mode: "box", col: "#38bdf8", fill: "rgba(56,189,248,0.28)", defW: 0.85, defH: 0.28, defZ: 2.20, cat: "mep" },
+      { id: "radiator",       lbl: "Termosifone Allum.",   mode: "box", col: "#60a5fa", fill: "rgba(96,165,250,0.28)", defW: 0.80, defH: 0.60, defZ: 0.15, cat: "mep" },
+      { id: "rad_ghisa",      lbl: "Termosifone Ghisa",    mode: "box", col: "#93c5fd", fill: "rgba(147,197,253,0.28)",defW: 0.80, defH: 0.68, defZ: 0.15, cat: "mep" },
+      { id: "rad_termoarredo",lbl: "Termoarredo Bagno",    mode: "box", col: "#2563eb", fill: "rgba(37,99,235,0.28)",  defW: 0.50, defH: 1.20, defZ: 0.90, cat: "mep" },
+      { id: "caldaia",        lbl: "Caldaia (Int/Est)",    mode: "box", col: "#ca8a04", fill: "rgba(202,138,4,0.28)",  defW: 0.44, defH: 0.74, defZ: 1.30, cat: "mep" },
+      { id: "scaldabagno_el", lbl: "Scaldabagno El.",      mode: "box", col: "#0284c7", fill: "rgba(2,132,199,0.28)",  defW: 0.45, defH: 0.75, defZ: 1.40, cat: "mep" },
+      { id: "scaldaacqua_pdc",lbl: "Scaldaacqua PdC",      mode: "box", col: "#0369a1", fill: "rgba(3,105,161,0.28)",  defW: 0.54, defH: 1.45, defZ: 0.60, cat: "mep" },
+      { id: "gas",            lbl: "Valvola / Attacco Gas",mode: "pt",  col: "#facc15", fill: "rgba(250,204,21,0.32)", defW: 0.14, defH: 0.14, defZ: 0.90, cat: "mep" }
+    ]},
+    { group: "🧯 Sicurezza Antincendio", items: [
+      { id: "ext_polv",       lbl: "Estintore",            mode: "pt",  col: "#ef4444", fill: "rgba(239,68,68,0.30)",  defW: 0.22, defH: 0.58, defZ: 0.90, cat: "mep" },
+      { id: "idrante_45",     lbl: "Idrante UNI 45",       mode: "box", col: "#dc2626", fill: "rgba(220,38,38,0.28)",  defW: 0.55, defH: 0.65, defZ: 0.80, cat: "mep" },
+      { id: "naspo",          lbl: "Naspo Antincendio",    mode: "box", col: "#b91c1c", fill: "rgba(185,28,28,0.28)",  defW: 0.60, defH: 0.60, defZ: 0.85, cat: "mep" },
+      { id: "pulsante_em",    lbl: "Pulsante Emergenza",   mode: "pt",  col: "#ef4444", fill: "rgba(239,68,68,0.32)",  defW: 0.14, defH: 0.14, defZ: 1.25, cat: "mep" },
+      { id: "sirena",         lbl: "Sirena Allarme",       mode: "pt",  col: "#f97316", fill: "rgba(249,115,22,0.32)", defW: 0.22, defH: 0.16, defZ: 2.35, cat: "mep" },
+      { id: "ril_gas",        lbl: "Rilevatore Gas",       mode: "pt",  col: "#eab308", fill: "rgba(234,179,8,0.32)",  defW: 0.14, defH: 0.12, defZ: 2.30, cat: "mep" },
+      { id: "luce_em",        lbl: "Luce Emergenza/Uscita",mode: "pt",  col: "#22c55e", fill: "rgba(34,197,94,0.32)",  defW: 0.32, defH: 0.14, defZ: 2.30, cat: "mep" },
+      { id: "cassetta_ps",    lbl: "Cassetta Pronto S.",   mode: "pt",  col: "#16a34a", fill: "rgba(22,163,74,0.32)",  defW: 0.36, defH: 0.28, defZ: 1.50, cat: "mep" }
+    ]},
+    { group: "🛋️ Arredi & Sanitari a Parete", items: [
+      { id: "wardrobe",       lbl: "Armadio",              mode: "box", col: "#22c55e", fill: "rgba(34,197,94,0.24)",  defW: 1.10, defH: 2.20, defZ: 0.00, cat: "furniture", P: 0.60 },
+      { id: "kitchen",        lbl: "Cucina Lineare",       mode: "box", col: "#10b981", fill: "rgba(16,185,129,0.24)", defW: 1.80, defH: 0.90, defZ: 0.00, cat: "furniture", P: 0.60 },
+      { id: "tv_unit",        lbl: "Mobile TV",            mode: "box", col: "#14b8a6", fill: "rgba(20,184,166,0.24)", defW: 1.60, defH: 1.25, defZ: 0.00, cat: "furniture", P: 0.45 },
+      { id: "sofa",           lbl: "Divano",               mode: "box", col: "#4ade80", fill: "rgba(74,222,128,0.24)", defW: 2.15, defH: 0.82, defZ: 0.00, cat: "furniture", P: 0.92 },
+      { id: "bed",            lbl: "Letto",                mode: "box", col: "#34d399", fill: "rgba(52,211,153,0.24)", defW: 1.70, defH: 0.55, defZ: 0.00, cat: "furniture", P: 2.05 },
+      { id: "table",          lbl: "Tavolo a Parete",      mode: "box", col: "#86efac", fill: "rgba(134,239,172,0.24)",defW: 1.40, defH: 0.75, defZ: 0.00, cat: "furniture", P: 0.90 },
+      { id: "wc",             lbl: "W.C.",                 mode: "box", col: "#06b6d4", fill: "rgba(6,182,212,0.26)",  defW: 0.38, defH: 0.45, defZ: 0.00, cat: "furniture", P: 0.54 },
+      { id: "bidet",          lbl: "Bidet",                mode: "box", col: "#22d3ee", fill: "rgba(34,211,238,0.26)", defW: 0.37, defH: 0.42, defZ: 0.00, cat: "furniture", P: 0.54 },
+      { id: "sink",           lbl: "Lavabo",               mode: "box", col: "#67e8f9", fill: "rgba(103,232,249,0.26)",defW: 0.65, defH: 0.85, defZ: 0.00, cat: "furniture", P: 0.48 },
+      { id: "shower",         lbl: "Doccia (Box)",         mode: "box", col: "#0ea5e9", fill: "rgba(14,165,233,0.24)", defW: 0.90, defH: 2.05, defZ: 0.00, cat: "furniture", P: 0.90 },
+      { id: "plant",          lbl: "Pianta",               mode: "box", col: "#16a34a", fill: "rgba(22,163,74,0.24)",  defW: 0.48, defH: 1.38, defZ: 0.00, cat: "furniture", P: 0.48 }
+    ]},
+    { group: "⬛ Strutture", items: [
+      { id: "pillar",         lbl: "Pilastro",             mode: "box", col: "#94a3b8", fill: "rgba(148,163,184,0.32)",defW: 0.30, defH: 2.70, defZ: 0.00, cat: "column", P: 0.30 },
+      { id: "column_round",   lbl: "Colonna",              mode: "box", col: "#cbd5e1", fill: "rgba(203,213,225,0.32)",defW: 0.30, defH: 2.70, defZ: 0.00, cat: "column", P: 0.30 }
+    ]}
+  ];
+  const KIND_META = {};
+  for (const g of WP_GROUPS) for (const it of g.items) KIND_META[it.id] = it;
+
+  function buildKindSelect(selEl, selectedId) {
+    selEl.textContent = "";
+    for (const g of WP_GROUPS) {
+      const og = document.createElement("optgroup"); og.label = g.group;
+      for (const it of g.items) {
+        const o = document.createElement("option"); o.value = it.id;
+        o.textContent = it.lbl + (it.mode === "box" ? " (box)" : " (tap)");
+        if (it.id === selectedId) o.selected = true;
+        og.appendChild(o);
+      }
+      selEl.appendChild(og);
+    }
+  }
+
+  function open(wid) {
+    const w = ProjectStore.getWallById(wid);
+    if (!w) return Utils.toast("Seleziona prima una parete!");
+    wallId = w.id;
+    wallL = +Utils.wallVec(w).len.toFixed(2);
+    wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
+    items = [];
+    document.getElementById("wpModalTitle").innerHTML = `📷 Foto Parete ${Security.escHtml(w.wallCode || "")} (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
+    document.getElementById("modalWallPhoto").classList.add("open");
+    requestAnimationFrame(() => { resize(); render(); });
+  }
+  function close() { document.getElementById("modalWallPhoto").classList.remove("open"); }
+  function resize() {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function solveLinear8(A, b) {
+    const n = 8, M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      [M[col], M[piv]] = [M[piv], M[col]];
+      const div = M[col][col] || 1e-12;
+      for (let c = col; c <= n; c++) M[col][c] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const fac = M[r][col];
+        for (let c = col; c <= n; c++) M[r][c] -= fac * M[col][c];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+  function computeHomography(dstPts, srcPts) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = dstPts[i], [x, y] = srcPts[i];
+      A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u*y, -v*y]); b.push(y);
+    }
+    const h = solveLinear8(A, b);
+    return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  }
+  function rectifyWall() {
+    if (!srcImg) return;
+    const outW = 640, outH = Utils.clamp(Math.round(outW * (wallH / Math.max(0.5, wallL))), 200, 520);
+    const tmp = document.createElement("canvas"); tmp.width = srcImg.naturalWidth || srcImg.width; tmp.height = srcImg.naturalHeight || srcImg.height;
+    const tctx = tmp.getContext("2d"); tctx.drawImage(srcImg, 0, 0, tmp.width, tmp.height);
+    const srcData = tctx.getImageData(0, 0, tmp.width, tmp.height), sd = srcData.data, sw = tmp.width, sh = tmp.height;
+    const H = computeHomography([[0,0],[1,0],[1,1],[0,1]], corners.map(c => [c.x * sw, c.y * sh]));
+    rectCanvas = document.createElement("canvas"); rectCanvas.width = outW; rectCanvas.height = outH;
+    const rctx = rectCanvas.getContext("2d"), dstData = rctx.createImageData(outW, outH), dd = dstData.data;
+    for (let y = 0; y < outH; y++) {
+      const v = y / (outH - 1);
+      for (let x = 0; x < outW; x++) {
+        const u = x / (outW - 1);
+        const den = H[6]*u + H[7]*v + H[8];
+        const sx = Math.round((H[0]*u + H[1]*v + H[2]) / den);
+        const sy = Math.round((H[3]*u + H[4]*v + H[5]) / den);
+        const di = (y * outW + x) * 4;
+        if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
+          const si = (sy * sw + sx) * 4;
+          dd[di] = sd[si]; dd[di+1] = sd[si+1]; dd[di+2] = sd[si+2]; dd[di+3] = 255;
+        } else { dd[di] = 15; dd[di+1] = 23; dd[di+2] = 42; dd[di+3] = 255; }
+      }
+    }
+    rctx.putImageData(dstData, 0, 0);
+    stage = "rectified";
+    syncControls(); render();
+    Utils.toast("✨ Parete raddrizzata in scala reale! Premi 🔍 Rileva Censiti o seleziona qualsiasi elemento BIM.");
+  }
+
+  // 5-CHANNEL OFFLINE WALL COMPUTER VISION DETECTOR (STRICTLY CENSUSED BIM ELEMENTS ONLY!)
+  //  CH1: Bright / Framed Openings (Porta, Finestra, Porta-Finestra)
+  //  CH2: Fire Safety (Estintore, Idrante, Pulsante Emergenza, Luce Emergenza)
+  //  CH3: Floor-Standing Solid Furniture (Armadio, Cucina, Mobile TV — scarta appendiabiti/clutter non censito!)
+  //  CH4: Low Wall HVAC/Heating via Top-Ledge (Fancoil vs Termosifone)
+  //  CH5: High-Res Small Wall Devices on clean plaster (Punto Presa 503, Interruttore, Quadro, Punto Luce, Clima Split)
+  //  Non-censused objects (frames, coat racks, crosses, misc clutter) are explicitly ignored & discarded!
+  function autoDetectOpenings() {
+    if (stage !== "rectified") return;
+    const W = rectCanvas.width, H = rectCanvas.height;
+    const imgData = rectCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const N = W * H;
+    const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N), L = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = imgData[i*4], g = imgData[i*4+1], b = imgData[i*4+2];
+      R[i] = r; G[i] = g; B[i] = b; L[i] = 0.299*r + 0.587*g + 0.114*b;
+    }
+    const med = arr => { if (!arr.length) return 0; const s = [...arr].sort((a,b) => a - b); return s[s.length >> 1]; };
+
+    // 1. Upper plaster baseline (6%..22% height, 12%..88% width)
+    const rS = [], gS = [], bS = [];
+    for (let y = Math.floor(H * 0.06); y < Math.floor(H * 0.22); y += 2) {
+      for (let x = Math.floor(W * 0.12); x < Math.floor(W * 0.88); x += 2) {
+        const p = y * W + x; rS.push(R[p]); gS.push(G[p]); bS.push(B[p]);
+      }
+    }
+    const Rw = med(rS), Gw = med(gS), Bw = med(bS), Lw = 0.299*Rw + 0.587*Gw + 0.114*Bw;
+
+    // 2. Coarse 48x32 analysis grid
+    const gx = 48, gy = 32, cw = W / gx, ch = H / gy;
+    const mR = new Float32Array(gx * gy), mB = new Float32Array(gx * gy), mL = new Float32Array(gx * gy);
+    const dL = new Float32Array(gx * gy), dLLoc = new Float32Array(gx * gy), cDist = new Float32Array(gx * gy);
+    const warm = new Float32Array(gx * gy), redS = new Float32Array(gx * gy), greenS = new Float32Array(gx * gy);
+    const edgeH = new Float32Array(gx * gy), edgeV = new Float32Array(gx * gy);
+    for (let j = 0; j < gy; j++) {
+      const y0 = Math.floor(j * ch), y1 = Math.max(y0 + 1, Math.floor((j + 1) * ch));
+      for (let i = 0; i < gx; i++) {
+        const x0 = Math.floor(i * cw), x1 = Math.max(x0 + 1, Math.floor((i + 1) * cw));
+        let sr = 0, sg = 0, sb = 0, sl = 0, eh = 0, ev = 0, cnt = 0, ec = 0;
+        for (let py = y0; py < y1; py++) {
+          for (let px = x0; px < x1; px++) {
+            const p = py * W + px;
+            sr += R[p]; sg += G[p]; sb += B[p]; sl += L[p]; cnt++;
+            if (py >= 1 && py < H - 1 && px >= 1 && px < W - 1) {
+              eh += Math.abs(L[(py+1)*W+px] - L[(py-1)*W+px]);
+              ev += Math.abs(L[py*W+(px+1)] - L[py*W+(px-1)]);
+              ec++;
+            }
+          }
+        }
+        const k = j * gx + i, mr = sr / cnt, mg = sg / cnt, mb = sb / cnt, ml = sl / cnt;
+        mR[k] = mr; mB[k] = mb; mL[k] = ml;
+        dL[k] = ml - Lw;
+        cDist[k] = Math.hypot(mr - Rw, mg - Gw, mb - Bw);
+        warm[k] = mr - mb;
+        redS[k] = mr - Math.max(mg, mb);
+        greenS[k] = mg - Math.max(mr, mb);
+        edgeH[k] = ec ? (eh / ec) : 0;
+        edgeV[k] = ec ? (ev / ec) : 0;
+      }
+    }
+
+    // Row-aware neutral plaster luminance: eliminates vertical ceiling-shadow gradient so lit plaster NEVER triggers a fake window!
+    const rowLw = new Float32Array(gy);
+    for (let j = 0; j < gy; j++) {
+      const neut = [];
+      for (let i = 0; i < gx; i++) {
+        const k = j * gx + i;
+        if (Math.abs(mR[k] - mB[k]) < 18 && mL[k] > Lw - 25 && mL[k] < Lw + 42) neut.push(mL[k]);
+      }
+      rowLw[j] = neut.length >= 6 ? med(neut) : (j > 0 ? rowLw[j - 1] : Lw);
+      for (let i = 0; i < gx; i++) dLLoc[j * gx + i] = mL[j * gx + i] - rowLw[j];
+    }
+
+    const connectedBoxes = (mask, wG, hG, minJ = 1) => {
+      const vis = new Uint8Array(wG * hG), out = [];
+      for (let j = minJ; j < hG; j++) {
+        for (let i = 0; i < wG; i++) {
+          const k0 = j * wG + i;
+          if (!mask[k0] || vis[k0]) continue;
+          const q = [k0]; vis[k0] = 1;
+          let mnI = i, mxI = i, mnJ = j, mxJ = j, cells = 0;
+          while (q.length) {
+            const k = q.pop(), cj = Math.floor(k / wG), ci = k % wG;
+            cells++;
+            if (ci < mnI) mnI = ci; if (ci > mxI) mxI = ci;
+            if (cj < mnJ) mnJ = cj; if (cj > mxJ) mxJ = cj;
+            for (const [di, dj] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const ni = ci + di, nj = cj + dj;
+              if (ni >= 0 && ni < wG && nj >= minJ && nj < hG) {
+                const nk = nj * wG + ni;
+                if (mask[nk] && !vis[nk]) { vis[nk] = 1; q.push(nk); }
+              }
+            }
+          }
+          out.push({ mnI, mxI, mnJ, mxJ, cells });
+        }
+      }
+      return out;
+    };
+
+    const occupied = new Uint8Array(gx * gy);
+    const markOcc = (j0, j1, i0, i1) => {
+      for (let j = Math.max(0, j0); j <= Math.min(gy - 1, j1); j++)
+        for (let i = Math.max(0, i0); i <= Math.min(gx - 1, i1); i++) occupied[j * gx + i] = 1;
+    };
+
+    items = items.filter(it => !it.isAuto);
+    const foundList = [];
+    const foundDoors = [];
+    let discarded = 0;
+
+    // CH1: BRIGHT OPENINGS (Finestra / Porta aperta o semi-aperta — contrasto normalizzato per fascia!)
+    const brightMask = new Uint8Array(gx * gy);
+    for (let j = 2; j < gy; j++) {
+      for (let i = 0; i < gx; i++) {
+        const k = j * gx + i;
+        if (dLLoc[k] > 32 && dL[k] > 32) brightMask[k] = 1;
+      }
+    }
+    for (const b of connectedBoxes(brightMask, gx, gy, 2)) {
+      if (b.cells < 10) continue;
+      const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
+      const rawW = WalkScanner.round5cm((u1 - u0) * wallL);
+      const topH = WalkScanner.round5cm((1 - v0) * wallH);
+      const botZ = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      const rawH = WalkScanner.round5cm(topH - botZ);
+
+      let subSum = 0, subCnt = 0;
+      for (let j = b.mxJ + 1; j < gy - 1; j++) for (let i = b.mnI; i <= b.mxI; i++) { subSum += cDist[j*gx+i]; subCnt++; }
+      const subMean = subCnt ? (subSum / subCnt) : 0;
+
+      const isFloorDoor = (botZ <= 0.25 && rawH >= 1.45) || (botZ <= 0.75 && topH >= 1.65 && rawH >= 0.85 && subMean > 16);
+      if (isFloorDoor && rawW >= 0.35 && rawW <= 2.20) {
+        let lintelJ = b.mnJ;
+        for (let jj = b.mnJ - 1; jj >= Math.max(1, b.mnJ - 3); jj--) {
+          let wSum = 0, wCnt = 0;
+          for (let ii = b.mnI; ii <= b.mxI; ii++) { wSum += warm[jj*gx+ii]; wCnt++; }
+          if (wCnt && (wSum / wCnt) > 16) lintelJ = jj;
+        }
+        const doorW = rawW < 0.70 ? Math.min(0.80, wallL - 0.10) : WalkScanner.round5cm(Utils.clamp(rawW, 0.70, Math.min(2.20, wallL - 0.10)));
+        const doorH = WalkScanner.round5cm(Utils.clamp(Math.max(1.95, (1 - lintelJ / gy) * wallH), 1.90, wallH - 0.05));
+        const dist = WalkScanner.round5cm(Utils.clamp(((u0 + u1) / 2) * wallL - doorW / 2, 0.05, Math.max(0.05, wallL - doorW - 0.05)));
+        const itDoor = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist, z: 0, width: doorW, height: doorH, isAuto: true };
+        foundList.push(itDoor);
+        foundDoors.push(itDoor);
+        markOcc(lintelJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
+      } else if (botZ >= 0.55 && rawH >= 0.55 && rawW >= 0.50) {
+        let peakDL = -999;
+        for (let j = b.mnJ; j <= b.mxJ; j++) for (let i = b.mnI; i <= b.mxI; i++) if (dLLoc[j*gx+i] > peakDL) peakDL = dLLoc[j*gx+i];
+        if (peakDL > 45) {
+          const wM = WalkScanner.round5cm(Utils.clamp(rawW, 0.50, Math.min(2.60, wallL - 0.10)));
+          const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+          foundList.push({ kind: "window", label: KIND_META.window.lbl + " (Auto)", dist, z: botZ, width: wM, height: rawH, isAuto: true });
+          markOcc(b.mnJ - 1, b.mxJ + 1, b.mnI - 1, b.mxI + 1);
+        } else { discarded++; }
+      } else { discarded++; }
+    }
+
+    // CH2: FIRE SAFETY (Estintore / Idrante / Pulsante / Luce Emergenza)
+    const redMask = new Uint8Array(gx * gy);
+    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && redS[k] > 42) redMask[k] = 1;
+    for (const b of connectedBoxes(redMask, gx, gy, 1)) {
+      const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
+      const wM = WalkScanner.round5cm((u1 - u0) * wallL), hM = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL), czM = WalkScanner.round5cm(zM + hM / 2);
+      if (b.cells >= 2 && wM >= 0.08 && wM <= 0.26 && hM >= 0.08 && hM <= 0.26 && zM >= 0.95 && zM <= 1.55) {
+        foundList.push({ kind: "pulsante_em", label: "Pulsante Emergenza (Auto)", dist: cxM, z: czM, width: 0.14, height: 0.14, isAuto: true });
+        markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
+      } else if (b.cells >= 4 && wM >= 0.14 && wM <= 0.42 && hM >= 0.35 && hM <= 0.80 && zM <= 1.30) {
+        foundList.push({ kind: "ext_polv", label: "Estintore (Auto)", dist: cxM, z: czM, width: 0.22, height: 0.58, isAuto: true });
+        markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
+      } else if (b.cells >= 8 && wM >= 0.40 && wM <= 0.80 && hM >= 0.40 && hM <= 0.85) {
+        foundList.push({ kind: "idrante_45", label: "Idrante UNI 45 (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: zM, width: wM, height: hM, isAuto: true });
+        markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
+      } else { discarded++; }
+    }
+    const greenMask = new Uint8Array(gx * gy);
+    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && greenS[k] > 28) greenMask[k] = 1;
+    for (const b of connectedBoxes(greenMask, gx, gy, 1)) {
+      if (b.cells < 3) continue;
+      const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
+      const wM = WalkScanner.round5cm((u1 - u0) * wallL), hM = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      if (zM >= 1.85 && wM >= 0.18 && wM <= 0.55 && hM >= 0.08 && hM <= 0.28) {
+        foundList.push({ kind: "luce_em", label: "Luce Emergenza (Auto)", dist: WalkScanner.round5cm((u0 + u1) / 2 * wallL), z: WalkScanner.round5cm(zM + hM / 2), width: 0.32, height: 0.14, isAuto: true });
+        markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
+      } else { discarded++; }
+    }
+
+    // CH3: FLOOR-STANDING SOLID FURNITURE (Armadio / Cucina / Mobile TV — wM >= 0.40m evita spigoli pareti laterali!)
+    const darkMask = new Uint8Array(gx * gy);
+    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && dL[k] < -28 && warm[k] > 18) darkMask[k] = 1;
+    for (const b of connectedBoxes(darkMask, gx, gy, 1)) {
+      if (b.cells < 14) continue;
+      const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
+      let distM = WalkScanner.round5cm(u0 * wallL);
+      let endM = WalkScanner.round5cm(u1 * wallL);
+      for (const dr of foundDoors) {
+        if (distM < dr.dist && endM > dr.dist) endM = dr.dist;
+        else if (distM >= dr.dist && distM < dr.dist + dr.width && endM > dr.dist + dr.width) distM = dr.dist + dr.width;
+      }
+      const wM = WalkScanner.round5cm(endM - distM);
+      const rawH = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
+      if (zM <= 0.25 && rawH >= 1.35 && wM >= 0.40 && fill >= 0.55) {
+        const hM = WalkScanner.round5cm(Utils.clamp(rawH + zM, 1.40, wallH - 0.05));
+        foundList.push({ kind: "wardrobe", label: "Armadio (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: hM, isAuto: true });
+        markOcc(b.mnJ, gy - 1, b.mnI, b.mxI);
+      } else if (zM <= 0.20 && rawH >= 0.45 && rawH <= 1.05 && wM >= 1.00 && fill >= 0.65) {
+        const kFu = rawH >= 0.78 ? "kitchen" : "tv_unit";
+        foundList.push({ kind: kFu, label: KIND_META[kFu].lbl + " (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: WalkScanner.round5cm(rawH + zM), isAuto: true });
+        markOcc(b.mnJ, gy - 1, b.mnI, b.mxI);
+      } else { discarded++; }
+    }
+    // Cell-exact dark clutter mask (j < gy - 1, no bounding-box swallow!) so adjacent white fancoil/radiator stays intact!
+    for (let j = 1; j < gy - 1; j++) {
+      for (let i = 0; i < gx; i++) {
+        const k = j * gx + i;
+        if (!occupied[k] && dL[k] < -26) { occupied[k] = 1; discarded++; }
+      }
+    }
+
+    // CH4: LOW WALL-MOUNTED HVAC (Fancoil / Termosifone) via Horizontal Top-Ledge Detector
+    const jTopMin = Math.max(1, Math.floor((1 - 0.95 / wallH) * gy));
+    const jTopMax = Math.min(gy - 3, Math.floor((1 - 0.42 / wallH) * gy));
+    let bestLedge = null;
+    for (let j = jTopMin; j <= jTopMax; j++) {
+      let i = 0;
+      while (i < gx) {
+        const k = j * gx + i;
+        if (!occupied[k] && edgeH[k] > 7.5) {
+          const sI = i;
+          while (i < gx && !occupied[j*gx+i] && (edgeH[j*gx+i] > 6.0 || (i + 1 < gx && !occupied[j*gx+i+1] && edgeH[j*gx+i+1] > 7.5))) i++;
+          const eI = i - 1;
+          const runW = ((eI - sI + 1) / gx) * wallL;
+          if (runW >= 0.45 && runW <= 1.85) {
+            let bSum = 0, bCnt = 0, eSum = 0, evSum = 0;
+            for (let x = sI; x <= eI; x++) eSum += edgeH[j*gx+x];
+            for (let y = j + 1; y < gy - 1; y++) for (let x = sI; x <= eI; x++) { bSum += dL[y*gx+x]; evSum += edgeV[y*gx+x]; bCnt++; }
+            const bodyDL = bCnt ? (bSum / bCnt) : -99;
+            if (bodyDL > -15) {
+              if (!bestLedge || eSum > bestLedge.score) bestLedge = { j, sI, eI, score: eSum, bodyEV: bCnt ? (evSum / bCnt) : 0 };
+            }
+          }
+        } else i++;
+      }
+    }
+    if (bestLedge) {
+      const u0 = bestLedge.sI / gx, u1 = (bestLedge.eI + 1) / gx;
+      const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.80, wallL - 0.10)));
+      const hM = WalkScanner.round5cm(Utils.clamp((1 - bestLedge.j / gy) * wallH, 0.40, 0.95));
+      const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+      const kHvac = bestLedge.bodyEV > 12.0 ? "radiator" : "fancoil";
+      foundList.push({ kind: kHvac, label: KIND_META[kHvac].lbl + " (Auto)", dist, z: 0, width: wM, height: hM, isAuto: true });
+      markOcc(bestLedge.j, gy - 1, bestLedge.sI, bestLedge.eI);
+    }
+
+    // CH5: HIGH-RES SMALL CENSUSED WALL DEVICES (Presa 503, Interruttore, Quadro, Punto Luce Parete, Clima Split)
+    const fx = 96, fy = 64, fcw = W / fx, fch = H / fy;
+    const fDL = new Float32Array(fx * fy), fEdge = new Float32Array(fx * fy), devMask = new Uint8Array(fx * fy);
+    for (let j = 0; j < fy; j++) {
+      const y0 = Math.floor(j * fch), y1 = Math.max(y0 + 1, Math.floor((j + 1) * fch));
+      const rLw = rowLw[Math.min(gy - 1, j >> 1)];
+      for (let i = 0; i < fx; i++) {
+        const x0 = Math.floor(i * fcw), x1 = Math.max(x0 + 1, Math.floor((i + 1) * fcw));
+        let sl = 0, se = 0, cnt = 0, ec = 0;
+        for (let py = y0; py < y1; py++) {
+          for (let px = x0; px < x1; px++) {
+            const p = py * W + px;
+            sl += L[p]; cnt++;
+            if (py >= 1 && py < H - 1 && px >= 1 && px < W - 1) {
+              se += Math.abs(L[(py+1)*W+px] - L[(py-1)*W+px]) + Math.abs(L[py*W+(px+1)] - L[py*W+(px-1)]);
+              ec++;
+            }
+          }
+        }
+        const k = j * fx + i;
+        fDL[k] = (sl / cnt) - rLw;
+        fEdge[k] = ec ? (se / ec) : 0;
+        const isOcc = occupied[Math.min(gy - 1, j >> 1) * gx + Math.min(gx - 1, i >> 1)];
+        if (!isOcc && j >= 2 && j < fy - 2 && i >= 2 && i < fx - 2 && (Math.abs(fDL[k]) > 24 || fEdge[k] > 24)) devMask[k] = 1;
+      }
+    }
+    for (const b of connectedBoxes(devMask, fx, fy, 2)) {
+      const bwC = b.mxI - b.mnI + 1, bhC = b.mxJ - b.mnJ + 1;
+      const fill = b.cells / Math.max(1, bwC * bhC);
+      if (fill < 0.55) { discarded++; continue; }
+      const u0 = b.mnI / fx, u1 = (b.mxI + 1) / fx, v0 = b.mnJ / fy, v1 = (b.mxJ + 1) / fy;
+      const wM = (u1 - u0) * wallL, hM = (v1 - v0) * wallH;
+      const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL);
+      const czM = WalkScanner.round5cm((1 - (v0 + v1) / 2) * wallH);
+      const rj0 = Math.max(1, b.mnJ - 2), rj1 = Math.min(fy - 2, b.mxJ + 2);
+      const ri0 = Math.max(1, b.mnI - 2), ri1 = Math.min(fx - 2, b.mxI + 2);
+      const ring = [];
+      for (let ii = ri0; ii <= ri1; ii++) { ring.push(Math.abs(fDL[rj0*fx+ii]), Math.abs(fDL[rj1*fx+ii])); }
+      for (let jj = rj0; jj <= rj1; jj++) { ring.push(Math.abs(fDL[jj*fx+ri0]), Math.abs(fDL[jj*fx+ri1])); }
+      if (med(ring) > 14.0) { discarded++; continue; }
+
+      let sumDL = 0, maxDL = -999, nC = 0;
+      for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) {
+        const v = fDL[jj*fx+ii]; sumDL += v; if (v > maxDL) maxDL = v; nC++;
+      }
+      const meanDL = sumDL / Math.max(1, nC);
+
+      if (wM >= 0.60 && wM <= 1.25 && hM >= 0.18 && hM <= 0.42 && czM >= 1.95 && meanDL > -15) {
+        foundList.push({ kind: "ac_split", label: "Clima Split (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
+      } else if (wM >= 0.06 && wM <= 0.22 && hM >= 0.05 && hM <= 0.18 && czM >= 0.15 && czM <= 0.55) {
+        foundList.push({ kind: "outlet_503", label: "Punto Presa 503 (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
+      } else if (wM >= 0.06 && wM <= 0.22 && hM >= 0.05 && hM <= 0.20 && czM >= 0.85 && czM <= 1.38) {
+        foundList.push({ kind: "switch", label: "Interruttore (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
+      } else if (wM >= 0.16 && wM <= 0.42 && hM >= 0.12 && hM <= 0.34 && czM >= 1.38 && czM <= 1.85 && Math.abs(meanDL) < 55) {
+        foundList.push({ kind: "panel", label: "Quadro Elettrico (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
+      } else if (wM >= 0.08 && wM <= 0.35 && hM >= 0.08 && hM <= 0.35 && czM >= 1.85 && czM <= 2.48 && maxDL > 18) {
+        foundList.push({ kind: "wall_sconce", label: "Punto Luce Parete (Auto)", dist: cxM, z: czM, width: 0.14, height: 0.20, isAuto: true });
+      } else {
+        discarded++;
+      }
+    }
+
+    foundList.sort((a, b) => a.dist - b.dist);
+    items.push(...foundList);
+    syncControls(); render();
+    Utils.toast(foundList.length
+      ? `🔍 Rilevati ${foundList.length} elementi censiti (non censiti ignorati). Verifica e premi ✓ Inserisci.`
+      : `Nessun elemento censito netto rilevato: scegli una tipologia e tocca/trascina sulla foto!`, 3600);
+  }
+
+  function changeItemKind(idx, newKind) {
+    const it = items[idx], meta = KIND_META[newKind];
+    if (!it || !meta) return;
+    it.kind = newKind;
+    it.label = meta.lbl;
+    if (meta.mode === "pt") {
+      it.width = meta.defW; it.height = meta.defH;
+    } else if (meta.defZ === 0 && it.z < 0.35) {
+      it.z = 0;
+    }
+    syncControls(); render();
+  }
+
+  function syncControls() {
+    document.getElementById("btnWpRectify").disabled = !srcImg;
+    document.getElementById("btnWpEditCorners").style.display = stage === "rectified" ? "inline-flex" : "none";
+    document.getElementById("btnWpAutoDetect").style.display = stage === "rectified" ? "inline-flex" : "none";
+    document.getElementById("wpObjKind").style.display = stage === "rectified" ? "inline-block" : "none";
+    document.getElementById("btnWpClearItems").style.display = items.length ? "inline-flex" : "none";
+    document.getElementById("btnWpCommit").disabled = items.length === 0;
+    const hint = document.getElementById("wpHint");
+    if (stage === "corners") hint.innerHTML = "Trascina i <b>4 pallini colorati</b> sugli angoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
+    else if (stage === "rectified") hint.innerHTML = `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b> (vista da dentro il vano): premi <b>🔍 Rileva Censiti</b> oppure scegli uno dei <b>45 elementi BIM censiti</b> e tocca/trascina sulla foto.`;
+    const list = document.getElementById("wpDetectedList");
+    list.textContent = "";
+    items.forEach((it, idx) => {
+      const chip = document.createElement("span");
+      chip.className = "wp-chip";
+      const meta = KIND_META[it.kind] || KIND_META.door;
+      chip.style.borderColor = meta.col;
+      const sel = document.createElement("select");
+      sel.style.cssText = "background:var(--bg-input);color:#f8fafc;border:1px solid var(--border);border-radius:4px;font-size:9.5px;font-weight:700;padding:1px 3px;max-width:130px;";
+      buildKindSelect(sel, it.kind);
+      sel.addEventListener("change", e => changeItemKind(idx, e.target.value));
+      const info = document.createElement("i");
+      info.style.cssText = "color:#94a3b8;font-style:normal;font-size:9.2px;";
+      info.textContent = meta.mode === "box"
+        ? `${(it.width||0).toFixed(2)}×${(it.height||0).toFixed(2)} (SX:${it.dist.toFixed(2)})`
+        : `SX:${it.dist.toFixed(2)} H:${it.z.toFixed(2)}`;
+      const del = document.createElement("button");
+      del.style.cssText = "background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;";
+      del.textContent = "✕";
+      del.addEventListener("click", () => removeItem(idx));
+      chip.append(sel, info, del);
+      list.appendChild(chip);
+    });
+  }
+
+  function render() {
+    if (!ctx || !canvas) return;
+    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#05080f"; ctx.fillRect(0, 0, W, H);
+    const img = stage === "rectified" ? rectCanvas : srcImg;
+    if (!img) {
+      ctx.fillStyle = "#94a3b8"; ctx.font = "600 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("📸 Tocca qui (o usa Galleria / Archivio) per caricare la foto", W/2, H/2);
+      return;
+    }
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const sc = Math.min((W - 16) / iw, (H - 16) / ih);
+    const dw = iw * sc, dh = ih * sc, dx = (W - dw) / 2, dy = (H - dh) / 2;
+    viewRect = { x: dx, y: dy, w: dw, h: dh };
+    ctx.drawImage(img, dx, dy, dw, dh);
+
+    if (stage === "corners") {
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      corners.forEach((c, i) => { const px = dx + c.x * dw, py = dy + c.y * dh; if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      const lbls = ["AS", "AD", "BD", "BS"];
+      corners.forEach((c, i) => {
+        const px = dx + c.x * dw, py = dy + c.y * dh;
+        ctx.fillStyle = i === dragCornerIdx ? "#facc15" : "#22c55e";
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 8px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(lbls[i], px, py + 0.5);
+      });
+      ctx.restore();
+    } else if (stage === "rectified") {
+      ctx.save(); ctx.strokeStyle = "rgba(56,189,248,0.28)"; ctx.lineWidth = 0.8;
+      for (let xm = 0.5; xm < wallL; xm += 0.5) { const px = dx + (xm/wallL)*dw; ctx.beginPath(); ctx.moveTo(px, dy); ctx.lineTo(px, dy+dh); ctx.stroke(); }
+      for (let zm = 0.5; zm < wallH; zm += 0.5) { const py = dy + (1 - zm/wallH)*dh; ctx.beginPath(); ctx.moveTo(dx, py); ctx.lineTo(dx+dw, py); ctx.stroke(); }
+      ctx.fillStyle = "rgba(15,23,42,0.78)"; ctx.fillRect(dx + 4, dy + 4, 24, 14); ctx.fillRect(dx + dw - 28, dy + 4, 24, 14);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "800 8.5px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("SX", dx + 16, dy + 11.5); ctx.fillText("DX", dx + dw - 16, dy + 11.5);
+      for (const it of items) {
+        const meta = KIND_META[it.kind] || KIND_META.door;
+        if (meta.mode === "box") {
+          const x0 = dx + (it.dist / wallL) * dw, rw = ((it.width || meta.defW) / wallL) * dw;
+          const y1 = dy + (1 - (it.z || 0) / wallH) * dh, rh = ((it.height || meta.defH) / wallH) * dh;
+          ctx.fillStyle = meta.fill;
+          ctx.strokeStyle = meta.col; ctx.lineWidth = 2.2;
+          ctx.fillRect(x0, y1 - rh, rw, rh); ctx.strokeRect(x0, y1 - rh, rw, rh);
+          const tagTxt = `${meta.lbl} ${(it.width||0).toFixed(2)}×${(it.height||0).toFixed(2)}`;
+          ctx.font = "700 8.8px ui-monospace, monospace";
+          const tw = ctx.measureText(tagTxt).width + 8;
+          const tx = Utils.clamp(x0 + rw/2, dx + tw/2 + 2, dx + dw - tw/2 - 2);
+          const ty = Utils.clamp(y1 - rh/2, dy + 10, dy + dh - 10);
+          ctx.fillStyle = "rgba(15,23,42,0.86)";
+          ctx.fillRect(tx - tw/2, ty - 7.5, tw, 15);
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(tagTxt, tx, ty + 0.5);
+        } else {
+          const px = dx + (it.dist / wallL) * dw, py = dy + (1 - it.z / wallH) * dh;
+          ctx.fillStyle = meta.col; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.font = "700 8.5px ui-monospace, monospace";
+          const tw = ctx.measureText(meta.lbl).width + 8;
+          const tx = Utils.clamp(px, dx + tw/2 + 2, dx + dw - tw/2 - 2);
+          ctx.fillStyle = "rgba(15,23,42,0.86)";
+          ctx.fillRect(tx - tw/2, py - 21, tw, 13);
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(meta.lbl, tx, py - 14.5);
+        }
+      }
+      if (boxStart && boxCur) {
+        ctx.strokeStyle = "#22c55e"; ctx.fillStyle = "rgba(34,197,94,0.25)"; ctx.lineWidth = 2;
+        const bx = Math.min(boxStart.x, boxCur.x), by = Math.min(boxStart.y, boxCur.y), bw = Math.abs(boxCur.x - boxStart.x), bh = Math.abs(boxCur.y - boxStart.y);
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+      }
+      ctx.restore();
+    }
+  }
+
+  function commitItems() {
+    const w = ProjectStore.getWallById(wallId), st = ProjectStore.state;
+    if (!w || !items.length) return;
+    ProjectStore.snapshot();
+    const v = Utils.wallVec(w);
+    // SOLO FOTO INTERNE (osservatore dentro il vano che guarda la faccia interna della parete):
+    // Se innerSide = +1 (muri CCW standard), guardando la parete dall'interno la propria DESTRA è -u -> flipLR = true!
+    // Se innerSide = -1, guardando la parete dall'interno la propria DESTRA è +u -> flipLR = false!
+    const side = w.innerSide || 1;
+    const flipLR = side > 0;
+    const mapBoxStart = (photoDist, itemW) => flipLR ? (v.len - (photoDist + itemW)) : photoDist;
+    const mapPointS   = (photoDist) => flipLR ? (v.len - photoDist) : photoDist;
+    let cOp = 0, cFu = 0, cMep = 0, cCol = 0;
+
+    for (const it of items) {
+      const meta = KIND_META[it.kind];
+      if (!meta) continue; // Scarta qualsiasi elemento non censito
+
+      if (meta.cat === "opening") {
+        const isDoor = it.kind === "door" || it.kind === "door_entrance" || it.kind === "door_slide";
+        const isAp = it.kind === "aperture" || it.kind === "aperture_arch";
+        const isPF = it.kind === "french_door";
+        const baseKind = isDoor ? "door" : (isAp ? "aperture" : (isPF ? "french_door" : "window"));
+        const pref = baseKind === "door" ? "P" : (baseKind === "aperture" ? "A" : (baseKind === "french_door" ? "PF" : "F"));
+        const code = pref + (st.openings.filter(o => o.kind === baseKind).length + 1);
+        const opW = it.width || meta.defW, opH = it.height || meta.defH;
+        const wallStart = mapBoxStart(it.dist, opW);
+        st.openings.push({
+          id: Utils.uid("op"), globalId: Utils.ifcGuid(),
+          ifcClass: baseKind === "door" ? "IfcDoor" : "IfcWindow",
+          kind: baseKind, code, isEntrance: it.kind === "door_entrance", hostWallId: w.id,
+          distanceFromStart: +Utils.clamp(wallStart, 0.05, Math.max(0.05, v.len - opW - 0.05)).toFixed(3),
+          width: +opW.toFixed(2), height: +opH.toFixed(2),
+          zElevation: baseKind === "window" ? +(it.z || meta.defZ).toFixed(2) : 0, side: 1,
+          doorType: it.kind === "door_slide" ? "scorrevole" : "battente",
+          openMode: it.kind === "window_vas" ? "vasistas" : "battente",
+          archStyle: it.kind === "aperture_arch" ? "arch" : "rect",
+          hasShutterBox: false, swingDir: "SX", swingSense: "spingere",
+          leaves: opW >= 1.15 ? 2 : 1
+        });
+        cOp++;
+      } else if (meta.cat === "furniture") {
+        const L = +Utils.clamp(it.width || meta.defW, 0.30, v.len).toFixed(2);
+        const P = meta.P || 0.60;
+        const H = +Utils.clamp(it.height || meta.defH, 0.30, w.height).toFixed(2);
+        const sStart = mapBoxStart(it.dist, L);
+        const midS = Utils.clamp(sStart + L / 2, L / 2, Math.max(L / 2, v.len - L / 2));
+        const targetDist = P / 2 + 0.02;
+        const fx = +(w.x1 + v.ux * midS + v.nx * side * targetDist).toFixed(3);
+        const fy = +(w.y1 + v.uy * midS + v.ny * side * targetDist).toFixed(3);
+        const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
+        const rotDeg = Math.round(((deg % 360) + 360) % 360);
+        const fuBase = {
+          id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
+          family: it.kind, variant: it.kind, kind: it.kind, label: meta.lbl,
+          x: fx, y: fy, z: 0, L, P, H, rotDeg
+        };
+        if (it.kind === "wardrobe") {
+          const doors = Math.max(1, Math.round(L / 0.55));
+          Object.assign(fuBase, { variant: doors >= 3 ? "4a" : (doors === 2 ? "2a" : "1a"), doors, doorType: "battente", label: `Armadio ${doors} Ante` });
+        } else if (it.kind === "kitchen") {
+          Object.assign(fuBase, { family: "kitchen_fam", variant: "kitchen_poly_60", modStep: 0.60, label: `Cucina ${L.toFixed(2)}m` });
+        } else if (it.kind === "sofa") {
+          Object.assign(fuBase, { variant: L < 1.25 ? "1p" : (L < 1.85 ? "2p" : "3p"), label: L < 1.25 ? "Poltrona" : (L < 1.85 ? "Divano 2P" : "Divano 3P") });
+        } else if (it.kind === "bed") {
+          Object.assign(fuBase, { variant: L < 1.25 ? "single" : "double", label: L < 1.25 ? "Letto Sing." : "Letto Doppio" });
+        } else if (it.kind === "table") {
+          Object.assign(fuBase, { variant: "rect_160", hasChairs: true, chairCount: 4 });
+        } else if (it.kind === "wc") {
+          Object.assign(fuBase, { ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", variant: "wc_filo", wcType: "filo_muro" });
+        } else if (it.kind === "bidet") {
+          Object.assign(fuBase, { ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", variant: "bidet_filo", bidetType: "filo_muro" });
+        } else if (it.kind === "sink") {
+          Object.assign(fuBase, { ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", variant: "sink_rect", sinkShape: "rect", sinkPedestal: "semicolonna" });
+        } else if (it.kind === "shower") {
+          Object.assign(fuBase, { ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", variant: "shower_box", hasCabin: true });
+        } else if (it.kind === "tv_unit" || it.kind === "plant") {
+          fuBase.family = "other_fu";
+        }
+        st.furniture.push(fuBase);
+        cFu++;
+      } else if (meta.cat === "column") {
+        const L = +Utils.clamp(it.width || 0.30, 0.15, 1.50).toFixed(2);
+        const P = L;
+        const sStart = mapBoxStart(it.dist, L);
+        const midS = Utils.clamp(sStart + L / 2, L / 2, Math.max(L / 2, v.len - L / 2));
+        const cx = +(w.x1 + v.ux * midS + v.nx * side * (P / 2)).toFixed(3);
+        const cy = +(w.y1 + v.uy * midS + v.ny * side * (P / 2)).toFixed(3);
+        st.columns.push({
+          id: Utils.uid("col"), globalId: Utils.ifcGuid(), ifcClass: "IfcColumn",
+          kind: it.kind, label: `${meta.lbl} ${(st.columns||[]).length+1}`,
+          x: cx, y: cy, z: 0, L, P, H: w.height, rotDeg: Math.round(((v.angle * 180 / Math.PI) % 360 + 360) % 360)
+        });
+        cCol++;
+      } else if (meta.cat === "mep") {
+        const isBox = meta.mode === "box";
+        const boxW = +(it.width || meta.defW).toFixed(2);
+        const boxH = +(it.height || meta.defH).toFixed(2);
+        const centerDist = isBox
+          ? +(mapBoxStart(it.dist, boxW) + boxW / 2).toFixed(3)
+          : +mapPointS(it.dist).toFixed(3);
+        const centerZ = isBox
+          ? +Utils.clamp((it.z || 0) + boxH / 2, 0.25, w.height - 0.15).toFixed(2)
+          : +Utils.clamp(it.z || meta.defZ, 0.15, w.height - 0.12).toFixed(2);
+        const radEl = Utils.clamp(Math.round(boxW / 0.10), 2, 30);
+        const panelMod = Utils.clamp(Math.round(boxW / 0.03), 3, 36);
+        const mepMap = {
+          wall_sconce:     { kind: "wall_sconce",     ifcClass: "IfcLightFixture",             predefinedType: "POINTSOURCE",       family: "elec_base",    variant: "wall_sconce",     layer: "IMPIANTI_LUCE",         L: 0.14, H: 0.20, kw: "0.015", side: 1, label: "Punto Luce Parete" },
+          switch:          { kind: "switch",          ifcClass: "IfcSwitchingDevice",          predefinedType: "TOGGLESWITCH",      family: "elec_base",    variant: "switch",          layer: "IMPIANTI_LUCE",         L: 0.12, H: 0.08, side: 1, label: "Interruttore" },
+          outlet_503:      { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_503",      layer: "IMPIANTI_FM",           L: 0.12, H: 0.08, boxType: "503",       side: 1, label: "Presa 503" },
+          outlet_504:      { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_504",      layer: "IMPIANTI_FM",           L: 0.15, H: 0.08, boxType: "504",       side: 1, label: "Presa 504" },
+          outlet_505:      { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_505",      layer: "IMPIANTI_FM",           L: 0.18, H: 0.08, boxType: "505",       side: 1, label: "Presa 505" },
+          outlet_circ:     { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_circ",     layer: "IMPIANTI_FM",           L: 0.08, H: 0.08, boxType: "Circolare", side: 1, label: "Presa Circ." },
+          panel:           { kind: "panel",           ifcClass: "IfcElectricDistributionBoard",predefinedType: "DISTRIBUTIONBOARD", family: "panel",        variant: "q_9",             layer: "IMPIANTI_FM",           L: boxW, H: boxH, modules: panelMod, side: 1, label: `Quadro ${panelMod}M` },
+          fancoil:         { kind: "fancoil",         ifcClass: "IfcUnitaryEquipment",         predefinedType: "FANCOIL",           family: "hvac",         variant: "fancoil",         layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, kw: "2.5", side: 1, label: "Fancoil" },
+          ac_split:        { kind: "ac_split",        ifcClass: "IfcUnitaryEquipment",         predefinedType: "SPLITSYSTEM",       family: "hvac",         variant: "ac_split",        layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, kw: "3.5", side: 1, label: "Clima Split" },
+          radiator:        { kind: "radiator",        ifcClass: "IfcSpaceHeater",              predefinedType: "RADIATOR",          family: "radiator",     variant: "alluminio",       layer: "IMPIANTI_IDRAULICI",    L: +(radEl*0.10).toFixed(2), H: boxH, mat: "Alluminio",   elements: radEl, side: 1, label: "term.allum." },
+          rad_ghisa:       { kind: "radiator",        ifcClass: "IfcSpaceHeater",              predefinedType: "RADIATOR",          family: "radiator",     variant: "ghisa",           layer: "IMPIANTI_IDRAULICI",    L: +(radEl*0.10).toFixed(2), H: boxH, mat: "Ghisa",       elements: radEl, side: 1, label: "term.ghisa" },
+          rad_termoarredo: { kind: "radiator",        ifcClass: "IfcSpaceHeater",              predefinedType: "RADIATOR",          family: "radiator",     variant: "termoarredo",     layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, mat: "Termoarredo", elements: 12, side: 1, label: "termoarr." },
+          caldaia:         { kind: "caldaia",         ifcClass: "IfcBoiler",                   predefinedType: "WATER",             family: "boiler",       variant: "caldaia",         layer: "IMPIANTI_GAS",          L: boxW, H: boxH, install: "Interna", kw: "24", side: 1, label: "Caldaia" },
+          scaldabagno_el:  { kind: "scaldabagno_el",  ifcClass: "IfcBoiler",                   predefinedType: "WATER",             family: "boiler",       variant: "scaldabagno_el",  layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, liters: 80,  kw: "1.5", side: 1, label: "Scaldab. El." },
+          scaldaacqua_pdc: { kind: "scaldaacqua_pdc", ifcClass: "IfcBoiler",                   predefinedType: "WATER",             family: "boiler",       variant: "scaldaacqua_pdc", layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, liters: 150, kw: "1.8", side: 1, label: "Scald. PdC" },
+          gas:             { kind: "gas",             ifcClass: "IfcBoiler",                   predefinedType: "WATER",             family: "boiler",       variant: "gas",             layer: "IMPIANTI_GAS",          L: 0.14, H: 0.14, side: 1, label: "Valvola Gas" },
+          ext_polv:        { kind: "ext_polv",        ifcClass: "IfcFireSuppressionTerminal",  predefinedType: "USERDEFINED",       family: "fire_ext",     variant: "ext_polv",        layer: "SICUREZZA_ANTINCENDIO", L: 0.22, H: 0.58, extType: "Polvere", kg: 6, radius: 15, side: 1, label: "Estintore Polvere 6 kg" },
+          idrante_45:      { kind: "idrante_45",      ifcClass: "IfcFireSuppressionTerminal",  predefinedType: "FIREHYDRANT",       family: "fire_hydrant", variant: "idrante_45",      layer: "SICUREZZA_ANTINCENDIO", L: boxW, H: boxH, radius: 20, side: 1, label: "Idrante UNI 45" },
+          naspo:           { kind: "naspo",           ifcClass: "IfcFireSuppressionTerminal",  predefinedType: "HOSEREEL",          family: "fire_hydrant", variant: "naspo",           layer: "SICUREZZA_ANTINCENDIO", L: boxW, H: boxH, radius: 20, side: 1, label: "Naspo" },
+          pulsante_em:     { kind: "pulsante_em",     ifcClass: "IfcAlarm",                    predefinedType: "BREAKGLASSBUTTON",  family: "fire_alarm",   variant: "pulsante_em",     layer: "SICUREZZA_ANTINCENDIO", L: 0.14, H: 0.14, side: 1, label: "Pulsante Emergenza" },
+          sirena:          { kind: "sirena",          ifcClass: "IfcAlarm",                    predefinedType: "SIREN",             family: "fire_alarm",   variant: "sirena",          layer: "SICUREZZA_ANTINCENDIO", L: 0.22, H: 0.16, side: 1, label: "Sirena" },
+          ril_gas:         { kind: "ril_gas",         ifcClass: "IfcSensor",                   predefinedType: "GASSENSOR",         family: "fire_sensor",  variant: "ril_gas",         layer: "SICUREZZA_ANTINCENDIO", L: 0.14, H: 0.12, side: 1, label: "Ril. Gas" },
+          luce_em:         { kind: "luce_em",         ifcClass: "IfcLightFixture",             predefinedType: "SECURITYLIGHTING",  family: "fire_sign",    variant: "luce_em",         layer: "SICUREZZA_ANTINCENDIO", L: 0.32, H: 0.14, side: 1, label: "Luce Uscita" },
+          cassetta_ps:     { kind: "cassetta_ps",     ifcClass: "IfcFurnishingElement",        predefinedType: "USERDEFINED",       family: "fire_sign",    variant: "cassetta_ps",     layer: "SICUREZZA_ANTINCENDIO", L: 0.36, H: 0.28, side: 1, label: "Pronto Soccorso" }
+        };
+        const m = mepMap[it.kind];
+        if (m) {
+          st.electrical.push({
+            id: Utils.uid("el"), globalId: Utils.ifcGuid(), ...m,
+            hostWallId: w.id, distanceFromStart: centerDist, zElevation: centerZ
+          });
+          cMep++;
+        }
+      }
+    }
+    const n = items.length; items = [];
+    ProjectStore.emit("wall_photo_commit");
+    close();
+    const parts = [cOp ? `${cOp} infissi` : null, cFu ? `${cFu} arredi` : null, cMep ? `${cMep} impianti` : null, cCol ? `${cCol} strutture` : null].filter(Boolean).join(", ");
+    Utils.toast(`✅ Inseriti su faccia interna Parete ${w.wallCode || ""}: ${parts || (n + " elementi")} (SX/DX allineati)!`, 3500);
+  }
+
+  function init() {
+    if (!canvas) return;
+    const selMain = document.getElementById("wpObjKind");
+    if (selMain) buildKindSelect(selMain, "door");
+
+    async function handleSelectedPhoto(inputEl) {
+      const f = inputEl && inputEl.files && inputEl.files[0];
+      if (!f) return;
+      Utils.toast("⏳ Caricamento foto in corso...", 1500);
+      const applyDecodedImg = (im, revokeUrl) => {
+        try {
+          const cleanUrl = Security.stripExifToDataUrl(im, 2048);
+          const cleanIm = new Image();
+          cleanIm.onload = () => {
+            if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {}
+            srcImg = cleanIm; stage = "corners"; items = [];
+            corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
+            syncControls(); render();
+            Utils.toast("📷 Foto caricata! Posiziona i 4 pallini sugli angoli della parete.", 2400);
+          };
+          cleanIm.onerror = () => { if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {} Utils.toast("⚠️ Errore decodifica immagine", 3000); };
+          cleanIm.src = cleanUrl;
+        } catch (err) {
+          if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {}
+          Utils.toast("⚠️ " + (err && err.message ? err.message : "Errore immagine"), 3200);
+        } finally {
+          try { inputEl.value = ""; } catch (_) {}
+        }
+      };
+      try {
+        const chk = await Security.validateMagicBytes(f, false);
+        if (!chk.ok) { try { inputEl.value = ""; } catch (_) {} Utils.toast("⚠️ " + chk.reason, 3200); return; }
+        const objUrl = URL.createObjectURL(f);
+        const im = new Image();
+        im.onload = () => applyDecodedImg(im, objUrl);
+        im.onerror = () => {
+          try { URL.revokeObjectURL(objUrl); } catch (_) {}
+          // Fallback to FileReader if Blob URL fails on restricted WebView
+          const rd = new FileReader();
+          rd.onload = ev => {
+            const im2 = new Image();
+            im2.onload = () => applyDecodedImg(im2, null);
+            im2.onerror = () => { try { inputEl.value = ""; } catch (_) {} Utils.toast("⚠️ Formato foto non supportato dal browser (usa JPG/PNG)", 3400); };
+            im2.src = ev.target.result;
+          };
+          rd.onerror = () => { try { inputEl.value = ""; } catch (_) {} Utils.toast("⚠️ Impossibile leggere il file selezionato", 3200); };
+          rd.readAsDataURL(f);
+        };
+        im.src = objUrl;
+      } catch (err) {
+        try { inputEl.value = ""; } catch (_) {}
+        Utils.toast("⚠️ Errore caricamento foto: " + (err && err.message ? err.message : ""), 3200);
+      }
+    }
+    ["inputWallPhotoFile", "inputWallPhotoAny", "inputWallPhotoCam"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => handleSelectedPhoto(el));
+    });
+    document.getElementById("btnWpRectify").addEventListener("click", rectifyWall);
+    document.getElementById("btnWpEditCorners").addEventListener("click", () => { stage = "corners"; syncControls(); render(); });
+    document.getElementById("btnWpAutoDetect").addEventListener("click", autoDetectOpenings);
+    document.getElementById("btnWpClearItems").addEventListener("click", () => { items = []; syncControls(); render(); });
+    document.getElementById("btnWpCommit").addEventListener("click", commitItems);
+
+    const getP = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    canvas.addEventListener("pointerdown", e => {
+      if (stage === "empty") {
+        const inp = document.getElementById("inputWallPhotoAny") || document.getElementById("inputWallPhotoFile");
+        if (inp) inp.click();
+        return;
+      }
+      canvas.setPointerCapture(e.pointerId); const pt = getP(e);
+      if (stage === "corners") {
+        dragCornerIdx = -1;
+        corners.forEach((c, i) => {
+          const px = viewRect.x + c.x * viewRect.w, py = viewRect.y + c.y * viewRect.h;
+          if (Math.hypot(pt.x - px, pt.y - py) < 22) dragCornerIdx = i;
+        });
+      } else if (stage === "rectified") {
+        boxStart = pt; boxCur = pt;
+      }
+    });
+    canvas.addEventListener("pointermove", e => {
+      const pt = getP(e);
+      if (stage === "corners" && dragCornerIdx >= 0) {
+        corners[dragCornerIdx] = { x: Utils.clamp((pt.x - viewRect.x) / viewRect.w, 0.01, 0.99), y: Utils.clamp((pt.y - viewRect.y) / viewRect.h, 0.01, 0.99) };
+        render();
+      } else if (stage === "rectified" && boxStart) {
+        boxCur = pt; render();
+      }
+    });
+    canvas.addEventListener("pointerup", () => {
+      if (stage === "corners") { dragCornerIdx = -1; return; }
+      if (stage === "rectified" && boxStart && boxCur) {
+        const kind = document.getElementById("wpObjKind").value;
+        const meta = KIND_META[kind] || KIND_META.door;
+        const x0 = Utils.clamp((Math.min(boxStart.x, boxCur.x) - viewRect.x) / viewRect.w, 0, 1);
+        const x1 = Utils.clamp((Math.max(boxStart.x, boxCur.x) - viewRect.x) / viewRect.w, 0, 1);
+        const y0 = Utils.clamp((Math.min(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
+        const y1 = Utils.clamp((Math.max(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
+        const dragPx = Math.hypot(boxCur.x - boxStart.x, boxCur.y - boxStart.y);
+        if (meta.mode === "box") {
+          const minW = Math.min(0.25, meta.defW * 0.6), minH = Math.min(0.20, meta.defH * 0.6);
+          const wM = dragPx > 14 ? WalkScanner.round5cm(Utils.clamp((x1 - x0) * wallL, minW, wallL - 0.05)) : meta.defW;
+          const hM = dragPx > 14 ? WalkScanner.round5cm(Utils.clamp((y1 - y0) * wallH, minH, wallH - 0.05)) : meta.defH;
+          const dM = WalkScanner.round5cm(Utils.clamp((dragPx > 14 ? x0 : Math.max(0, x0 - (wM / wallL) / 2)) * wallL, 0.0, Math.max(0.0, wallL - wM)));
+          const zRaw = WalkScanner.round5cm(Utils.clamp((1 - y1) * wallH, 0, Math.max(0, wallH - hM)));
+          const floorPinned = (meta.cat === "furniture" || meta.cat === "column" || kind === "door" || kind === "door_entrance" || kind === "door_slide" || kind === "french_door" || kind === "aperture" || kind === "aperture_arch");
+          const zM = floorPinned ? 0 : (dragPx > 14 ? zRaw : meta.defZ);
+          items.push({ kind, label: meta.lbl, dist: dM, z: zM, width: wM, height: hM, isAuto: false });
+        } else {
+          const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+          const dM = WalkScanner.round5cm(Utils.clamp(cx * wallL, 0.06, wallL - 0.06));
+          const zM = WalkScanner.round5cm(Utils.clamp((1 - cy) * wallH, 0.15, wallH - 0.12));
+          items.push({ kind, label: meta.lbl, dist: dM, z: zM, width: meta.defW, height: meta.defH, isAuto: false });
+        }
+        boxStart = null; boxCur = null;
+        syncControls(); render();
+      }
+    });
+  }
+  function openWithRectifiedCanvas(wid, preRectCanvas, customNote = "") {
+    const w = ProjectStore.getWallById(wid);
+    if (!w || !preRectCanvas) return Utils.toast("Parete non trovata!");
+    wallId = w.id;
+    wallL = +Utils.wallVec(w).len.toFixed(2);
+    wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
+    items = [];
+    srcImg = preRectCanvas;
+    rectCanvas = preRectCanvas;
+    stage = "rectified";
+    document.getElementById("wpModalTitle").innerHTML = `📷 Parete ${Security.escHtml(w.wallCode || "")} da 360° (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
+    document.getElementById("modalWallPhoto").classList.add("open");
+    syncControls();
+    if (customNote) { const h = document.getElementById("wpHint"); if (h) h.innerHTML = `✨ <b>${Security.escHtml(customNote)}</b> — Premi <b>🔍 Rileva Censiti</b> oppure traccia un riquadro/punto!`; }
+    requestAnimationFrame(() => { resize(); render(); });
+  }
+  function removeItem(idx) { items.splice(idx, 1); syncControls(); render(); }
+  return { init, open, openWithRectifiedCanvas, close, removeItem, changeItemKind };
+})();
+
+/* ============================================================================
+   MODULE 13: OFF-SQUARE TRIANGULATION SOLVER (4 Sides + Diagonal / 2 Sides + Diagonal)
+   ============================================================================ */

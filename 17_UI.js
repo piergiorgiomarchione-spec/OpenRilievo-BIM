@@ -1,0 +1,1794 @@
+const UI = (() => {
+  let activeTab = "plan2d", activeCat = "arredi";
+  const SNAP_MODES = [90, 45, 15, 0];
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + tab));
+    requestAnimationFrame(() => {
+      if (tab === "plan2d") Plan2D.resize();
+      if (tab === "photo360") Viewer360.resize();
+      if (tab === "view3d") { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); }
+      if (tab === "schedules") Schedules.render();
+      positionMiniMenu();
+    });
+  }
+  const openModal = id => document.getElementById(id).classList.add("open");
+  const closeModals = () => document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+
+  // COMPACT CUSTOM DIALOGS (Replaces ALL native window.prompt / window.confirm -> ZERO "Questa pagina dice"!)
+  let _cdResolve = null;
+  function _closeCompactDialog(val) {
+    const dlg = document.getElementById("modalCompactDialog");
+    if (dlg) dlg.classList.remove("open");
+    const r = _cdResolve; _cdResolve = null;
+    if (r) r(val);
+  }
+  function _openCompactDialog({ title, message = "", fields = [], okLabel = "✓ OK", danger = false }) {
+    return new Promise(resolve => {
+      if (_cdResolve) _closeCompactDialog(null);
+      _cdResolve = resolve;
+      const dlg = document.getElementById("modalCompactDialog");
+      const tEl = document.getElementById("cdTitle"), mEl = document.getElementById("cdMsg"), fEl = document.getElementById("cdFields");
+      const okBtn = document.getElementById("btnCdOk");
+      tEl.textContent = title || "Modifica";
+      mEl.textContent = message || "";
+      mEl.style.display = message ? "block" : "none";
+      fEl.textContent = "";
+      fEl.className = fields.length === 2 ? "dual" : "";
+      fEl.style.display = fields.length ? "grid" : "none";
+      const inputs = fields.map(cfg => {
+        const wrap = document.createElement("div"); wrap.className = "field";
+        if (cfg.label) { const lb = document.createElement("label"); lb.textContent = cfg.label; wrap.appendChild(lb); }
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = cfg.inputMode || "decimal";
+        inp.autocomplete = "off";
+        inp.value = cfg.value !== undefined ? String(cfg.value) : "";
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); okBtn.click(); }
+          else if (e.key === "Escape") { e.preventDefault(); _closeCompactDialog(null); }
+        });
+        wrap.appendChild(inp); fEl.appendChild(wrap);
+        return inp;
+      });
+      okBtn.textContent = okLabel;
+      okBtn.className = danger ? "btn sm danger" : "btn sm primary";
+      okBtn.style.background = danger ? "" : "#16a34a";
+      okBtn.style.borderColor = danger ? "" : "#22c55e";
+      okBtn.onclick = () => {
+        if (!inputs.length) _closeCompactDialog(true);
+        else if (inputs.length === 1) _closeCompactDialog(inputs[0].value);
+        else _closeCompactDialog(inputs.map(i => i.value));
+      };
+      document.getElementById("btnCdCancel").onclick = () => _closeCompactDialog(inputs.length ? null : false);
+      document.getElementById("btnCdClose").onclick = () => _closeCompactDialog(inputs.length ? null : false);
+      dlg.onclick = (e) => { if (e.target === dlg) _closeCompactDialog(inputs.length ? null : false); };
+      dlg.classList.add("open");
+      if (inputs[0]) setTimeout(() => { inputs[0].focus(); inputs[0].select(); }, 30);
+    });
+  }
+  function askInput(title, label, value = "", inputMode = "decimal") {
+    return _openCompactDialog({ title, fields: [{ label, value, inputMode }], okLabel: "✓ Conferma" });
+  }
+  function askDualInput(title, label1, value1, label2, value2) {
+    return _openCompactDialog({ title, fields: [{ label: label1, value: value1, inputMode: "decimal" }, { label: label2, value: value2, inputMode: "decimal" }], okLabel: "✓ Conferma" });
+  }
+  function askConfirm(title, message, okLabel = "✓ Conferma", danger = false) {
+    return _openCompactDialog({ title, message, fields: [], okLabel, danger });
+  }
+  const closeWallPopover = () => document.getElementById("wallPopover").classList.remove("open");
+
+  // SEMANTIC MINI-MENU: Only shows context-compatible buttons for the selected object!
+  function syncWallJoinHud() {
+    const hud = document.getElementById("wallJoinHud");
+    const lbl = document.getElementById("wjLbl");
+    const btn = document.getElementById("btnWjJoin");
+    const bj3 = document.getElementById("btnJoinWalls3D");
+    const bs3 = document.getElementById("btnSelect3D");
+    const on = ProjectStore.multiWallMode && (activeTab === "plan2d" || activeTab === "view3d");
+    const cnt = ProjectStore.selectedWallIds.size;
+    if (hud) hud.classList.toggle("open", on);
+    if (bj3) bj3.classList.toggle("active", ProjectStore.multiWallMode);
+    if (bs3) bs3.classList.toggle("active", !ProjectStore.multiWallMode && !(document.getElementById("btnDrawWall3D") && document.getElementById("btnDrawWall3D").classList.contains("active")));
+    if (on && lbl && btn) {
+      if (ProjectStore.joinPickMode && cnt === 1) { lbl.textContent = "🔗 Tocca il 2° muro da collegare"; btn.disabled = true; }
+      else if (cnt === 0) { lbl.textContent = "🧱 Tocca il 1° muro da collegare"; btn.disabled = true; }
+      else if (cnt === 1) { lbl.textContent = "🧱 1 muro — Tocca il 2° muro"; btn.disabled = true; }
+      else if (cnt === 2) { lbl.textContent = "🧱 2 muri selezionati"; btn.disabled = false; }
+      else { lbl.textContent = `🧱 ${cnt} muri (selezionane 2 per Collega)`; btn.disabled = true; }
+    }
+  }
+  function positionMiniMenu() {
+    syncWallJoinHud();
+    const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
+    if (!sel || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
+    const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
+    if (!pos) { mm.classList.remove("open"); return; }
+    const ws = document.getElementById("workspace").getBoundingClientRect();
+    mm.style.left = Utils.clamp(pos.x, 70, ws.width - 70) + "px";
+    mm.style.top = Utils.clamp(pos.y, 54, ws.height - 20) + "px";
+
+    // Semantic button visibility:
+    // - Walls: NO rotate! Only Mirror thickness side, Properties, Delete
+    // - Doors: Rotate = flip Spingere/Tirare, Mirror = flip SX/DX
+    // - Furniture/Columns: Rotate +90°, Mirror 180°, Properties, Delete
+    // - Room / Vertex / Electrical: Properties, Delete
+    const isBgSel = sel.type === "bgplan";
+    const isNorthSel = sel.type === "north";
+    const canRot = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || (sel.type === "opening" && obj.kind === "door")));
+    const canMir = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || sel.type === "opening"));
+    const isWallSel = (sel.type === "wall" || sel.type === "wall_endpoint");
+    const isParSel = isWallSel && obj && obj.wallType === "parapet";
+    const objStyles = (!isBgSel && !isParSel) ? getObjectStyleOptions(sel, obj) : null;
+
+    const mnBtn = document.getElementById("mmMoveNorth");
+    if (mnBtn) {
+      mnBtn.style.display = isNorthSel ? "inline-flex" : "none";
+      mnBtn.classList.toggle("active", !!(typeof Plan2D !== "undefined" && Plan2D.northPinMove));
+    }
+    const bgCal = document.getElementById("mmBgCalib");
+    const bgWal = document.getElementById("mmBgWalls");
+    const bgOpn = document.getElementById("mmBgOpenings");
+    const bgRms = document.getElementById("mmBgRooms");
+    if (bgCal) bgCal.style.display = isBgSel ? "inline-flex" : "none";
+    if (bgWal) bgWal.style.display = isBgSel ? "inline-flex" : "none";
+    if (bgOpn) bgOpn.style.display = (isBgSel && ProjectStore.state.walls.length > 0) ? "inline-flex" : "none";
+    if (bgRms) bgRms.style.display = (isBgSel && ProjectStore.state.walls.length >= 3) ? "inline-flex" : "none";
+
+    const psBtn = document.getElementById("mmParapetStyle");
+    if (psBtn) {
+      const hasSt = !isBgSel && (isParSel || !!(objStyles && objStyles.items.length > 1));
+      psBtn.style.display = hasSt ? "inline-flex" : "none";
+      psBtn.title = isParSel ? "Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" : "Scegli Stile / Modello rapido a figure";
+    }
+    const wtBtn = document.getElementById("mmWallType");
+    if (wtBtn) {
+      wtBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
+      if (isWallSel && !isParSel) wtBtn.textContent = obj.wallType === "external" ? "30→10" : "10→30";
+    }
+    const mwBtn = document.getElementById("mmMultiWall");
+    if (mwBtn) {
+      mwBtn.style.display = isWallSel ? "inline-flex" : "none";
+      mwBtn.classList.toggle("active", ProjectStore.multiWallMode && !ProjectStore.joinPickMode);
+      mwBtn.textContent = ProjectStore.multiWallMode ? `🧱×${ProjectStore.selectedWallIds.size}` : "+🧱";
+    }
+    const jBtn = document.getElementById("mmJoinWalls");
+    if (jBtn) {
+      jBtn.style.display = (isWallSel && (ProjectStore.selectedWallIds.size === 1 || ProjectStore.selectedWallIds.size === 2)) ? "inline-flex" : "none";
+      jBtn.classList.toggle("active", !!ProjectStore.joinPickMode);
+    }
+    const sqBtn = document.getElementById("mmStraight90");
+    if (sqBtn) {
+      let off90 = false;
+      if (isWallSel && obj) {
+        const deg = ((Utils.wallVec(obj).angle * 180 / Math.PI) % 90 + 90) % 90;
+        off90 = deg > 0.6 && deg < 89.4;
+      }
+      sqBtn.style.display = off90 ? "inline-flex" : "none";
+    }
+    const wpBtn = document.getElementById("mmWallPhoto");
+    if (wpBtn) wpBtn.style.display = isWallSel ? "inline-flex" : "none";
+    document.getElementById("mmRot").style.display = canRot ? "inline-flex" : "none";
+    document.getElementById("mmMirror").style.display = canMir ? "inline-flex" : "none";
+    document.getElementById("mmProps").style.display = isNorthSel ? "none" : "inline-flex";
+    document.getElementById("mmDel").style.display = isNorthSel ? "none" : "inline-flex";
+    mm.classList.add("open");
+  }
+
+  const catSlideMode = { door: "battente", french_door: "battente", wardrobe: "battente" };
+
+  function tileSVG(key, mode) {
+    const sc = 'stroke="#7dd3fc" stroke-width="1.4" fill="none"';
+    const sf = 'stroke="#38bdf8" stroke-width="1.2" fill="rgba(56,189,248,0.18)"';
+    const M = {
+      sofa_2p: `<rect x="3" y="6" width="26" height="14" rx="2" ${sf}/><line x1="16" y1="6" x2="16" y2="20" ${sc}/><rect x="3" y="6" width="26" height="4" ${sc}/>`,
+      sofa_3p: `<rect x="2" y="6" width="28" height="14" rx="2" ${sf}/><line x1="11" y1="6" x2="11" y2="20" ${sc}/><line x1="21" y1="6" x2="21" y2="20" ${sc}/><rect x="2" y="6" width="28" height="4" ${sc}/>`,
+      sofa_pen: `<path d="M2 6h28v16h-9v-7H2z" ${sf}/><line x1="11" y1="6" x2="11" y2="15" ${sc}/><line x1="21" y1="6" x2="21" y2="15" ${sc}/>`,
+      sofa_1p: `<rect x="8" y="6" width="16" height="14" rx="3" ${sf}/><rect x="8" y="6" width="16" height="4" ${sc}/>`,
+      tbl_sq: `<rect x="8" y="4" width="16" height="16" rx="1.5" ${sf}/>`,
+      tbl_rd: `<circle cx="16" cy="12" r="8" ${sf}/>`,
+      tbl_ov: `<ellipse cx="16" cy="12" rx="12" ry="6.5" ${sf}/>`,
+      tbl_rc: `<rect x="3" y="6" width="26" height="12" rx="1.5" ${sf}/>`,
+      bed_1: `<rect x="8" y="3" width="16" height="18" rx="2" ${sf}/><rect x="11" y="5" width="10" height="4" rx="1" ${sc}/>`,
+      bed_2: `<rect x="4" y="3" width="24" height="18" rx="2" ${sf}/><rect x="6" y="5" width="8" height="4" rx="1" ${sc}/><rect x="18" y="5" width="8" height="4" rx="1" ${sc}/>`,
+      bed_bunk: `<rect x="7" y="3" width="16" height="18" rx="1.5" ${sf}/><line x1="25" y1="5" x2="25" y2="19" ${sc}/><line x1="23" y1="8" x2="27" y2="8" ${sc}/><line x1="23" y1="12" x2="27" y2="12" ${sc}/><line x1="23" y1="16" x2="27" y2="16" ${sc}/>`,
+      ward_1: mode==="scorrevole" ? `<rect x="8" y="5" width="16" height="14" ${sf}/><line x1="9" y1="17" x2="23" y2="17" stroke="#fbbf24" stroke-width="2"/>` : `<rect x="8" y="5" width="16" height="14" ${sf}/><line x1="8" y1="5" x2="24" y2="19" ${sc}/><line x1="24" y1="5" x2="8" y2="19" ${sc}/>`,
+      ward_2: mode==="scorrevole" ? `<rect x="4" y="5" width="24" height="14" ${sf}/><line x1="6" y1="16" x2="17" y2="16" stroke="#fbbf24" stroke-width="1.8"/><line x1="15" y1="18" x2="26" y2="18" stroke="#fbbf24" stroke-width="1.8"/>` : `<rect x="4" y="5" width="24" height="14" ${sf}/><line x1="16" y1="5" x2="16" y2="19" ${sc}/><line x1="4" y1="5" x2="16" y2="19" ${sc}/><line x1="16" y1="5" x2="28" y2="19" ${sc}/>`,
+      ward_lin: mode==="scorrevole" ? `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="4" y1="15" x2="16" y2="15" stroke="#fbbf24" stroke-width="1.8"/><line x1="14" y1="17" x2="28" y2="17" stroke="#fbbf24" stroke-width="1.8"/>` : `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="9" y1="6" x2="9" y2="18" ${sc}/><line x1="16" y1="6" x2="16" y2="18" ${sc}/><line x1="23" y1="6" x2="23" y2="18" ${sc}/>`,
+      desk_120: `<rect x="4" y="4" width="24" height="11" rx="1.5" ${sf}/><rect x="11" y="6" width="8" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><rect x="12" y="16" width="8" height="5" rx="2" ${sc}/>`,
+      desk_140: `<rect x="3" y="4" width="26" height="11" rx="1.5" ${sf}/><rect x="10" y="6" width="9" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><line x1="23" y1="4" x2="23" y2="15" ${sc}/><rect x="11" y="16" width="9" height="5" rx="2" ${sc}/>`,
+      desk_160: `<rect x="2" y="4" width="28" height="11" rx="1.5" ${sf}/><rect x="9" y="6" width="10" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><line x1="24" y1="4" x2="24" y2="15" ${sc}/><rect x="11" y="16" width="10" height="5" rx="2" ${sc}/>`,
+      tv_rc: `<rect x="3" y="7" width="26" height="11" rx="1.5" ${sf}/><line x1="6" y1="12" x2="26" y2="12" stroke="#f8fafc" stroke-width="2"/>`,
+      wc_cas: `<rect x="9" y="2" width="14" height="5" rx="1" ${sf}/><ellipse cx="16" cy="14" rx="6" ry="7" ${sf}/>`,
+      wc_filo: `<path d="M10 4h12v10a6 6 0 0 1-12 0z" ${sf}/><ellipse cx="16" cy="13" rx="3.5" ry="4" ${sc}/>`,
+      wc_sosp: `<path d="M10 5h12v9a6 6 0 0 1-12 0z" ${sf}/><line x1="10" y1="7" x2="22" y2="7" stroke="#fbbf24" stroke-dasharray="2,2" stroke-width="1.2"/>`,
+      bid_filo: `<path d="M10 4h12v10a6 6 0 0 1-12 0z" ${sf}/><circle cx="16" cy="7" r="1.4" fill="#38bdf8"/>`,
+      bid_sosp: `<path d="M10 5h12v9a6 6 0 0 1-12 0z" ${sf}/><circle cx="16" cy="8" r="1.4" fill="#38bdf8"/><line x1="10" y1="5" x2="22" y2="5" stroke="#fbbf24" stroke-dasharray="2,2"/>`,
+      sink_rc: `<rect x="5" y="5" width="22" height="14" rx="2" ${sf}/><rect x="8" y="8" width="16" height="8" rx="1" ${sc}/><circle cx="16" cy="6.5" r="1.1" fill="#38bdf8"/>`,
+      sink_rd: `<circle cx="16" cy="12" r="8.5" ${sf}/><circle cx="16" cy="13" r="5.5" ${sc}/><line x1="16" y1="4.5" x2="16" y2="9.5" stroke="#e2e8f0" stroke-width="1.8"/><circle cx="16" cy="13" r="1.1" fill="#38bdf8"/>`,
+      rug: `<rect x="3" y="5" width="26" height="14" rx="1.5" ${sf}/><rect x="6" y="8" width="20" height="8" ${sc} stroke-dasharray="2,2"/><line x1="1" y1="7" x2="3" y2="7" ${sc}/><line x1="1" y1="12" x2="3" y2="12" ${sc}/><line x1="1" y1="17" x2="3" y2="17" ${sc}/><line x1="29" y1="7" x2="31" y2="7" ${sc}/><line x1="29" y1="12" x2="31" y2="12" ${sc}/><line x1="29" y1="17" x2="31" y2="17" ${sc}/>`,
+      kitchen: `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="11" y1="6" x2="11" y2="18" ${sc}/><line x1="21" y1="6" x2="21" y2="18" ${sc}/><rect x="13" y="8" width="6" height="8" rx="1" ${sc}/><circle cx="24" cy="10" r="1.2" fill="#38bdf8"/><circle cx="27.5" cy="10" r="1.2" fill="#38bdf8"/><circle cx="24" cy="14" r="1.2" fill="#38bdf8"/><circle cx="27.5" cy="14" r="1.2" fill="#38bdf8"/>`,
+      plant: `<circle cx="16" cy="12" r="8" fill="rgba(34,197,94,0.22)" stroke="#4ade80" stroke-width="1.2"/><path d="M16 4v16M8 12h16M10.5 6.5l11 11M21.5 6.5l-11 11" stroke="#4ade80" stroke-width="1.3"/>`,
+      win_vas: `<rect x="5" y="5" width="22" height="14" ${sf}/><polyline points="5,19 16,6 27,19" stroke="#7dd3fc" stroke-width="1.3" stroke-dasharray="3,2" fill="none"/>`,
+      par_m: `<rect x="3" y="8" width="26" height="8" fill="rgba(148,163,184,0.45)" stroke="#e2e8f0" stroke-width="1.4"/>`,
+      par_r: `<line x1="3" y1="8" x2="29" y2="8" stroke="#e2e8f0" stroke-width="1.8"/><line x1="3" y1="16" x2="29" y2="16" stroke="#e2e8f0" stroke-width="1.4"/><line x1="8" y1="8" x2="8" y2="16" ${sc}/><line x1="16" y1="8" x2="16" y2="16" ${sc}/><line x1="24" y1="8" x2="24" y2="16" ${sc}/>`,
+      par_v: `<rect x="3" y="8" width="26" height="8" fill="rgba(56,189,248,0.32)" stroke="#38bdf8" stroke-width="1.5"/><line x1="10" y1="15" x2="15" y2="9" stroke="#bae6fd" stroke-width="1.1"/><line x1="18" y1="15" x2="23" y2="9" stroke="#bae6fd" stroke-width="1.1"/>`,
+      st_1r: `<rect x="3" y="7" width="26" height="10" ${sf}/><line x1="8" y1="7" x2="8" y2="17" ${sc}/><line x1="13" y1="7" x2="13" y2="17" ${sc}/><line x1="18" y1="7" x2="18" y2="17" ${sc}/><line x1="23" y1="7" x2="23" y2="17" ${sc}/><path d="M5 12h20m-3-2.5l3 2.5-3 2.5" stroke="#fff" stroke-width="1.2" fill="none"/>`,
+      st_2u: `<rect x="3" y="4" width="26" height="16" ${sf}/><line x1="3" y1="12" x2="21" y2="12" ${sc}/><line x1="21" y1="4" x2="21" y2="20" ${sc}/><line x1="9" y1="4" x2="9" y2="20" ${sc}/><line x1="15" y1="4" x2="15" y2="20" ${sc}/><path d="M5 16h19V8H6" stroke="#fff" stroke-width="1.2" fill="none"/>`,
+      st_2l: `<polygon points="3,13 19,13 19,4 29,4 29,20 3,20" ${sf}/><line x1="9" y1="13" x2="9" y2="20" ${sc}/><line x1="15" y1="13" x2="15" y2="20" ${sc}/><line x1="19" y1="9" x2="29" y2="9" ${sc}/><path d="M5 16.5h19V6" stroke="#fff" stroke-width="1.2" fill="none"/>`,
+      shw_box: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/><polyline points="6,21 26,21 26,3" stroke="#38bdf8" stroke-width="2.6" fill="none"/>`,
+      shw_tray: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/>`,
+      dr_70: mode==="scorrevole" ? `<line x1="4" y1="12" x2="28" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="10" y1="12" x2="26" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="7" y1="20" x2="7" y2="5" stroke="#fbbf24" stroke-width="2"/><path d="M7 5 A15 15 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
+      dr_80: mode==="scorrevole" ? `<line x1="3" y1="12" x2="29" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="9" y1="12" x2="27" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="6" y1="20" x2="6" y2="4" stroke="#fbbf24" stroke-width="2"/><path d="M6 4 A16 16 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
+      dr_90: mode==="scorrevole" ? `<line x1="2" y1="12" x2="30" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="8" y1="12" x2="28" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="5" y1="20" x2="5" y2="3" stroke="#fbbf24" stroke-width="2"/><path d="M5 3 A17 17 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
+      win_1: `<rect x="7" y="4" width="18" height="16" ${sf}/><line x1="16" y1="4" x2="16" y2="20" ${sc}/>`,
+      win_2: `<rect x="4" y="4" width="24" height="16" ${sf}/><line x1="16" y1="4" x2="16" y2="20" ${sc}/><line x1="10" y1="4" x2="10" y2="20" stroke="#7dd3fc" stroke-width="0.8"/><line x1="22" y1="4" x2="22" y2="20" stroke="#7dd3fc" stroke-width="0.8"/>`,
+      pf_1: mode==="scorrevole" ? `<rect x="7" y="3" width="18" height="18" ${sf}/><line x1="9" y1="12" x2="23" y2="12" stroke="#fbbf24" stroke-width="2"/>` : `<rect x="7" y="3" width="18" height="18" ${sf}/><line x1="7" y1="3" x2="25" y2="21" ${sc}/>`,
+      pf_2: mode==="scorrevole" ? `<rect x="4" y="3" width="24" height="18" ${sf}/><line x1="6" y1="10" x2="18" y2="10" stroke="#fbbf24" stroke-width="1.8"/><line x1="14" y1="14" x2="26" y2="14" stroke="#fbbf24" stroke-width="1.8"/>` : `<rect x="4" y="3" width="24" height="18" ${sf}/><line x1="16" y1="3" x2="16" y2="21" ${sc}/>`,
+      ap_rc: `<path d="M6 21V4h20v17" ${sc} stroke-dasharray="3,2"/>`,
+      ap_ar: `<path d="M6 21V12a10 10 0 0 1 20 0v9" ${sc} stroke-dasharray="3,2"/>`,
+      q_3: `<rect x="8" y="6" width="16" height="12" rx="1.5" ${sf}/><line x1="8" y1="12" x2="24" y2="12" ${sc}/>`,
+      q_6: `<rect x="5" y="5" width="22" height="14" rx="1.5" ${sf}/><line x1="5" y1="12" x2="27" y2="12" ${sc}/><line x1="16" y1="5" x2="16" y2="19" ${sc}/>`,
+      q_9: `<rect x="3" y="4" width="26" height="16" rx="1.5" ${sf}/><line x1="3" y1="12" x2="29" y2="12" ${sc}/><line x1="12" y1="4" x2="12" y2="20" ${sc}/><line x1="20" y1="4" x2="20" y2="20" ${sc}/>`,
+      rad_gh: `<rect x="6" y="5" width="20" height="14" rx="1" ${sf}/><line x1="11" y1="5" x2="11" y2="19" ${sc}/><line x1="16" y1="5" x2="16" y2="19" ${sc}/><line x1="21" y1="5" x2="21" y2="19" ${sc}/>`,
+      rad_al: `<rect x="4" y="6" width="24" height="12" rx="1" ${sf}/><line x1="8" y1="6" x2="8" y2="18" ${sc}/><line x1="12" y1="6" x2="12" y2="18" ${sc}/><line x1="16" y1="6" x2="16" y2="18" ${sc}/><line x1="20" y1="6" x2="20" y2="18" ${sc}/><line x1="24" y1="6" x2="24" y2="18" ${sc}/>`,
+      rad_ot: `<rect x="6" y="6" width="20" height="12" rx="2" ${sf}/>`,
+      rad_ta: `<line x1="9" y1="3" x2="9" y2="21" ${sc}/><line x1="23" y1="3" x2="23" y2="21" ${sc}/><line x1="9" y1="7" x2="23" y2="7" ${sc}/><line x1="9" y1="12" x2="23" y2="12" ${sc}/><line x1="9" y1="17" x2="23" y2="17" ${sc}/>`,
+      ac_sp: `<rect x="3" y="6" width="26" height="10" rx="2" ${sf}/><line x1="6" y1="13" x2="26" y2="13" ${sc}/>`,
+      ac_fc: `<rect x="5" y="5" width="22" height="14" rx="2" ${sf}/><line x1="8" y1="8" x2="24" y2="8" ${sc}/>`,
+      boil_auto: `<rect x="8" y="3" width="16" height="18" rx="2" ${sf}/><path d="M16 7c2.4 2.5 3.4 4.2 3.4 5.8a3.4 3.4 0 0 1-6.8 0c0-1.6 1-3.3 3.4-5.8z" fill="#f97316" stroke="#fde047" stroke-width="0.9"/><line x1="12" y1="21" x2="12" y2="23.5" ${sc}/><line x1="20" y1="21" x2="20" y2="23.5" ${sc}/>`,
+      sb_el: `<rect x="10" y="3" width="12" height="18" rx="5.5" fill="rgba(56,189,248,0.22)" stroke="#7dd3fc" stroke-width="1.4"/><path d="M13 10q3-2 6 0t-6 4 6 2" fill="none" stroke="#facc15" stroke-width="1.5"/>`,
+      sb_pdc: `<rect x="4" y="4" width="14" height="16" rx="2" ${sf}/><circle cx="11" cy="12" r="4.5" fill="none" stroke="#38bdf8" stroke-width="1.2"/><path d="M11 8v8M7 12h8" stroke="#bae6fd" stroke-width="1.1"/><rect x="20" y="4" width="8" height="16" rx="3.5" fill="rgba(74,222,128,0.22)" stroke="#4ade80" stroke-width="1.2"/>`,
+      gas_v: `<polygon points="5,6 16,12 5,18" fill="#facc15" stroke="#000" stroke-width="1.4"/><polygon points="27,6 16,12 27,18" fill="#facc15" stroke="#000" stroke-width="1.4"/><circle cx="16" cy="12" r="2.8" fill="#facc15" stroke="#000" stroke-width="1.2"/>`,
+      lt_w: `<line x1="5" y1="5" x2="5" y2="19" stroke="#cbd5e1" stroke-width="1.5"/><line x1="5" y1="12" x2="13" y2="12" stroke="#facc15" stroke-width="1.5"/><circle cx="19" cy="12" r="5.5" fill="rgba(250,204,21,0.26)" stroke="#facc15" stroke-width="1.5"/><line x1="15.3" y1="8.3" x2="22.7" y2="15.7" stroke="#facc15" stroke-width="1.5"/><line x1="22.7" y1="8.3" x2="15.3" y2="15.7" stroke="#facc15" stroke-width="1.5"/>`,
+      lt_w_ext: `<line x1="5" y1="5" x2="5" y2="19" stroke="#cbd5e1" stroke-width="1.5"/><line x1="5" y1="12" x2="13" y2="12" stroke="#facc15" stroke-width="1.5"/><circle cx="19" cy="12" r="5.5" fill="rgba(250,204,21,0.42)" stroke="#facc15" stroke-width="1.6" stroke-dasharray="3,1.5"/><line x1="15.3" y1="8.3" x2="22.7" y2="15.7" stroke="#facc15" stroke-width="1.5"/><line x1="22.7" y1="8.3" x2="15.3" y2="15.7" stroke="#facc15" stroke-width="1.5"/>`,
+      lt_c: `<circle cx="16" cy="12" r="7" fill="rgba(250,204,21,0.28)" stroke="#facc15" stroke-width="1.5"/><line x1="11.2" y1="7.2" x2="20.8" y2="16.8" stroke="#facc15" stroke-width="1.6"/><line x1="20.8" y1="7.2" x2="11.2" y2="16.8" stroke="#facc15" stroke-width="1.6"/>`,
+      sw_1: `<circle cx="13" cy="15" r="4" ${sf}/><line x1="16" y1="12" x2="24" y2="4" ${sc}/>`,
+      p_503: `<rect x="7" y="7" width="18" height="10" rx="1.5" ${sf}/><circle cx="12" cy="12" r="1.2" fill="#38bdf8"/><circle cx="16" cy="12" r="1.2" fill="#38bdf8"/><circle cx="20" cy="12" r="1.2" fill="#38bdf8"/>`,
+      p_504: `<rect x="5" y="7" width="22" height="10" rx="1.5" ${sf}/><line x1="10" y1="7" x2="10" y2="17" ${sc}/><line x1="16" y1="7" x2="16" y2="17" ${sc}/><line x1="22" y1="7" x2="22" y2="17" ${sc}/>`,
+      p_505: `<rect x="3" y="7" width="26" height="10" rx="1.5" ${sf}/><line x1="9" y1="7" x2="9" y2="17" ${sc}/><line x1="16" y1="7" x2="16" y2="17" ${sc}/><line x1="23" y1="7" x2="23" y2="17" ${sc}/>`,
+      p_circ: `<circle cx="16" cy="12" r="7" ${sf}/><circle cx="13.5" cy="12" r="1.2" fill="#38bdf8"/><circle cx="18.5" cy="12" r="1.2" fill="#38bdf8"/>`,
+      col_sq: `<rect x="9" y="5" width="14" height="14" ${sf}/>`,
+      col_rd: `<circle cx="16" cy="12" r="7" ${sf}/>`,
+      rm_tag: `<rect x="4" y="6" width="24" height="12" rx="3" ${sf}/><line x1="8" y1="12" x2="24" y2="12" ${sc}/>`,
+      f_ext: `<rect x="11" y="7" width="10" height="14" rx="3" fill="#dc2626" stroke="#fecaca" stroke-width="1.2"/><rect x="14" y="3" width="4" height="4" fill="#e2e8f0"/><path d="M18 5h5v4" stroke="#f8fafc" stroke-width="1.6" fill="none"/>`,
+      f_hyd: `<rect x="5" y="4" width="22" height="16" rx="2" fill="#dc2626" stroke="#fecaca" stroke-width="1.2"/><line x1="9" y1="16" x2="23" y2="8" stroke="#fef08a" stroke-width="2.2"/><text x="16" y="16" fill="#fff" font-size="7" font-weight="800" text-anchor="middle">H45</text>`,
+      f_naspo: `<circle cx="16" cy="12" r="8.5" fill="#dc2626" stroke="#fecaca" stroke-width="1.2"/><circle cx="16" cy="12" r="5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="22,6"/><circle cx="16" cy="12" r="2" fill="#fff"/>`,
+      f_btn: `<rect x="8" y="4" width="16" height="16" rx="2" fill="#dc2626" stroke="#fecaca" stroke-width="1.2"/><rect x="11" y="7" width="10" height="10" fill="#fff"/><circle cx="16" cy="12" r="2.4" fill="#0f172a"/>`,
+      f_siren: `<polygon points="6,9 16,5 16,19 6,15" fill="#ea580c" stroke="#fed7aa" stroke-width="1.2"/><path d="M19 8a5 5 0 0 1 0 8M22 6a8 8 0 0 1 0 12" stroke="#facc15" stroke-width="1.6" fill="none"/>`,
+      f_smk: `<circle cx="16" cy="12" r="8" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/><path d="M11 14q2.5-4 5 0t5-2" stroke="#475569" stroke-width="1.3" fill="none"/><circle cx="16" cy="7.5" r="1.6" fill="#dc2626"/>`,
+      f_gas: `<polygon points="16,3 25,12 16,21 7,12" fill="#facc15" stroke="#dc2626" stroke-width="1.6"/><text x="16" y="15" fill="#0f172a" font-size="8" font-weight="800" text-anchor="middle">G</text>`,
+      f_spk: `<line x1="7" y1="12" x2="25" y2="12" stroke="#38bdf8" stroke-width="2"/><line x1="16" y1="3" x2="16" y2="21" stroke="#38bdf8" stroke-width="2"/><circle cx="16" cy="12" r="3.5" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>`,
+      f_exit: `<rect x="4" y="6" width="24" height="12" rx="2" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.2"/><text x="16" y="14.5" fill="#fff" font-size="6.8" font-weight="800" text-anchor="middle">EXIT</text>`,
+      f_ps: `<rect x="6" y="5" width="20" height="14" rx="2" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.2"/><rect x="14.5" y="7.5" width="3" height="9" fill="#fff"/><rect x="11.5" y="10.5" width="9" height="3" fill="#fff"/>`
+    };
+    return `<svg viewBox="0 0 32 24">${M[key] || `<rect x="6" y="5" width="20" height="14" rx="2" ${sf}/>`}</svg>`;
+  }
+
+  function setCatSlideMode(famKey, mode) {
+    catSlideMode[famKey] = mode;
+    renderCatalog(activeCat);
+  }
+
+  function renderCatalog(cat) {
+    activeCat = cat;
+    document.querySelectorAll(".cat-tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+    const grid = document.getElementById("catalogGrid"), vBox = document.getElementById("catalogVariants");
+    vBox.style.display = "none"; vBox.innerHTML = "";
+    const list = BIM_CATALOG[cat] || [];
+    const buildRow = (fam, idx) => {
+      const curMode = fam.hasSlideToggle ? (catSlideMode[fam.family] || "battente") : null;
+      const toggleHtml = fam.hasSlideToggle ? `
+        <div class="cat-mode-toggle">
+          <button class="${curMode==='battente'?'active':''}" onclick="UI.setCatSlideMode('${fam.family}','battente')">Battente</button>
+          <button class="${curMode==='scorrevole'?'active':''}" onclick="UI.setCatSlideMode('${fam.family}','scorrevole')">Scorrevole</button>
+        </div>` : "";
+      const subHtml = fam.sub ? `<div class="cat-row-sub">${fam.sub}</div>` : "";
+      const tilesHtml = fam.variants.map((v, vi) => `
+        <button class="cat-tile" onclick="UI.insertCatalogVariant('${cat}',${idx},${vi})" title="${fam.name} — ${v.label}">
+          ${tileSVG(v.svg, curMode)}
+          <span>${v.label}</span>
+        </button>`).join("");
+      const wideCls = (fam.singleRow4 || fam.variants.length >= 4) ? " row-wide" : "";
+      return `
+        <div class="cat-row${wideCls}">
+          <div class="cat-row-head">
+            <div class="cat-row-title">${fam.icon} ${fam.name}</div>
+            ${subHtml}${toggleHtml}
+          </div>
+          <div class="cat-tiles">${tilesHtml}</div>
+        </div>`;
+    };
+    let htmlOut = "", inBath = false;
+    list.forEach((fam, idx) => {
+      if (fam.group === "bagno" && !inBath) {
+        inBath = true;
+        htmlOut += `<div class="cat-bath-group"><div class="cat-bath-hdr">🛁 BAGNO — Sanitari &amp; Doccia</div>`;
+      } else if (fam.group !== "bagno" && inBath) {
+        inBath = false;
+        htmlOut += `</div>`;
+      }
+      htmlOut += buildRow(fam, idx);
+    });
+    if (inBath) htmlOut += `</div>`;
+    grid.innerHTML = htmlOut;
+  }
+  function selectCatalogFamily(cat, idx) { renderCatalog(cat); }
+  function insertCatalogVariant(cat, idx, vi) { insertFromCatalog(cat, BIM_CATALOG[cat][idx], BIM_CATALOG[cat][idx].variants[vi]); }
+
+  function insertFromCatalog(cat, fam, v) {
+    const st = ProjectStore.state; ProjectStore.snapshot();
+    if (cat === "strutture" || cat === "altro") {
+      if (fam.family === "parapet") {
+        closeModals(); closeFlyout();
+        if (activeTab !== "plan2d") switchTab("plan2d");
+        Plan2D._parRailingType = v.railingType || "muratura";
+        Plan2D.setTool("wall-parapet");
+        document.getElementById("btnToolWall").classList.add("active");
+        document.getElementById("btnToolSelect").classList.remove("active");
+        Utils.toast(`⊞ Traccia Parapetto ${v.label} (H=1,00m) lungo il balcone/terrazzo!`, 3000);
+        return;
+      } else if (fam.family === "stair") {
+        const sr = {
+          id: Utils.uid("st"), globalId: Utils.ifcGuid(), ifcClass: "IfcStair",
+          kind: "stair", config: v.config || "1_rampa", label: "Vano Scala " + v.label,
+          x: st.station360.x, y: st.station360.y, z: 0,
+          L: v.L || 3.40, P: v.P || 1.10, rampW: v.rampW || 1.05,
+          midLandingL: v.midLandingL || 0, endLandingL: v.endLandingL || 1.00,
+          H: st.roomHeight, climbDir: "SX", rotDeg: 0
+        };
+        if (!st.stairs) st.stairs = [];
+        st.stairs.push(sr);
+        ProjectStore.setSelected({ type: "stair", id: sr.id }, true);
+      } else {
+        const c = { id: Utils.uid("col"), globalId: Utils.ifcGuid(), ifcClass: "IfcColumn", kind: v.id, label: v.id==="column_round"?"Colonna":"Pilastro", x: st.station360.x, y: st.station360.y, z: 0, L: 0.35, P: 0.35, H: st.roomHeight, rotDeg: 0 };
+        st.columns.push(c); ProjectStore.setSelected({ type: "column", id: c.id }, false);
+      }
+    } else if (cat === "infissi") {
+      const sel = ProjectStore.selected, wid = (sel && sel.type==="wall") ? sel.id : (st.walls[0] && st.walls[0].id);
+      if (!wid) return Utils.toast("Disegna prima un muro!");
+      const len = Utils.wallVec(ProjectStore.getWallById(wid)).len, k = fam.family;
+      const code = (k==="door"?"P":(k==="window"?"F":(k==="aperture"?"AP":"PF"))) + (st.openings.filter(o=>o.kind===k).length+1);
+      const dType = fam.hasSlideToggle ? (catSlideMode[k] || "battente") : "battente";
+      const opW = v.width || (k==="door"?0.80:1.20), opH = v.height || (k==="window"?1.40:2.10), opZ = v.zElevation !== undefined ? v.zElevation : (k==="window"?1.00:0);
+      const obj = { id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k==="door"?"IfcDoor":(k==="aperture"?"IfcOpeningElement":"IfcWindow"), kind: k, code, hostWallId: wid, distanceFromStart: +Math.max(0.15,(len-opW)/2).toFixed(2), width: opW, height: opH, zElevation: opZ, side: 1, doorType: dType, openMode: v.openMode || "battente", hasShutterBox: false, archStyle: v.archStyle || "rect", swingDir: "SX", swingSense: "spingere", leaves: v.leaves || 2, isEntrance: !!v.isEntrance };
+      st.openings.push(obj); ProjectStore.setSelected({ type: "opening", id: obj.id }, false);
+    } else if (cat === "impianti" || cat === "antincendio") {
+      const sel = ProjectStore.selected, wid = (sel && sel.type==="wall") ? sel.id : (st.walls[0] && st.walls[0].id);
+      const isCeil = !!v.ceiling;
+      if (!isCeil && !wid) return Utils.toast("Disegna prima un muro!");
+      const len = wid ? Utils.wallVec(ProjectStore.getWallById(wid)).len : 2;
+      const kind = v.kind || ((cat === "antincendio" || fam.family === "hvac" || fam.family === "boiler" || fam.family === "elec_base") ? v.id : fam.family);
+      const obj = {
+        id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: v.ifcClass || fam.ifcClass,
+        family: fam.family, variant: v.id, kind, layer: v.layer || fam.layer,
+        label: v.boxType ? `Presa ${v.boxType}` : (fam.family==="radiator" ? (v.mat==="Alluminio"?"term.allum.":(v.mat==="Ghisa"?"term.ghisa":(v.mat==="Acciaio"?"term.acciaio":(v.mat==="Termoarredo"?"termoarr.":"term.altro")))) : (fam.family==="boiler"&&v.id!=="gas"?"Caldaia":`${fam.name} (${v.label})`)), L: v.L || 0.14, H: v.H || 0.10,
+        modules: v.modules, mat: v.mat, elements: v.elements, install: v.install, liters: v.liters, kw: v.kw, radius: v.radius, extType: v.extType, kg: v.kg, boxType: v.boxType, predefinedType: v.predefinedType || fam.predefinedType,
+        hostWallId: isCeil ? null : wid, distanceFromStart: +(len * 0.4).toFixed(2),
+        x: st.station360.x, y: st.station360.y,
+        ipRating: v.ipRating, zElevation: isCeil ? st.roomHeight : (v.defaultZ !== undefined ? v.defaultZ : fam.defaultZ), side: v.side !== undefined ? v.side : 1
+      };
+      st.electrical.push(obj); ProjectStore.setSelected({ type: "electrical", id: obj.id }, false);
+    } else if (cat === "arredi") {
+      if (fam.family === "kitchen_fam" || String(v.id).startsWith("kitchen_poly")) {
+        closeModals(); closeFlyout();
+        if (activeTab !== "plan2d") switchTab("plan2d");
+        const kSel = document.getElementById("kdModSel");
+        if (kSel && v.modStep) kSel.value = v.modStep.toFixed(2);
+        Plan2D.setTool("draw-kitchen");
+        document.getElementById("btnToolSelect").classList.remove("active");
+        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: tocca 2 punti lungo una parete!`, 3400);
+        return;
+      }
+      const kind = fam.family === "other_fu" ? v.id : fam.family;
+      const dType = fam.hasSlideToggle ? (catSlideMode[fam.family] || "battente") : undefined;
+      // Pick visible viewport center (or room center offset away from label & existing furniture)
+      let px = st.station360.x, py = st.station360.y;
+      let cW = { x: px, y: py };
+      if (activeTab === "plan2d" && st.walls.length) {
+        cW = { x: (st.walls.reduce((a,w)=>Math.min(a,w.x1,w.x2),1e9)+st.walls.reduce((a,w)=>Math.max(a,w.x1,w.x2),-1e9))/2 || 2.5,
+               y: (st.walls.reduce((a,w)=>Math.min(a,w.y1,w.y2),1e9)+st.walls.reduce((a,w)=>Math.max(a,w.y1,w.y2),-1e9))/2 || 2.0 };
+        px = +(cW.x + 0.65).toFixed(2);
+        py = +(cW.y - 0.65).toFixed(2);
+      }
+      // Shift if overlapping another furniture item or room center label
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const clashFu = st.furniture.some(o => Math.hypot(o.x - px, o.y - py) < 0.85);
+        const clashLbl = (st.rooms || []).some(rm => { const m = Utils.polygonMetrics(rm.poly); return Math.hypot(m.cx - px, m.cy - py) < 0.85; });
+        if (!clashFu && !clashLbl) break;
+        px = +(px + 0.55).toFixed(2);
+        if (attempt % 3 === 2) { px = +(cW ? cW.x - 0.8 : 1.5).toFixed(2); py = +(py + 0.55).toFixed(2); }
+      }
+      const obj = {
+        id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: fam.ifcClass,
+        family: fam.family, variant: v.id, kind, label: `${fam.name} ${v.label}`,
+        x: px, y: py, z: 0, L: v.L, P: v.P, H: v.H,
+        doors: v.doors, doorType: dType, wcType: v.wcType, bidetType: v.bidetType,
+        sinkShape: v.sinkShape, sinkPedestal: v.sinkPedestal, hasCabin: v.hasCabin, hasChairs: v.hasChairs, chairCount: v.chairCount, hasChair: v.hasChair, hasNotebook: v.hasNotebook, rotDeg: 0
+      };
+      st.furniture.push(obj); ProjectStore.setSelected({ type: "furniture", id: obj.id }, false);
+    }
+    closeModals(); closeFlyout(); ProjectStore.emit("add"); Utils.toast("Oggetto BIM inserito!");
+  }
+
+  function closeFlyout() { const el = document.getElementById("dockFlyout"); if (el) el.classList.remove("open"); }
+  function openDockFlyout(key, btnEl) {
+    const fly = document.getElementById("dockFlyout"); if (!fly) return;
+    const ws = document.getElementById("workspace").getBoundingClientRect(), br = btnEl.getBoundingClientRect();
+    fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
+    let itemsHtml = "";
+    if (key === "muro") {
+      itemsHtml = `<div class="fly-title"><span>⚡ Traccia Rapido</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><span>⛓️ Concat.</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallExt').click();UI.closeFlyout()"><span>▮ Est. 30</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallInt').click();UI.closeFlyout()"><span>▯ Int. 10</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><span>▭ Vano 4M</span></button>`;
+    } else {
+      const fams = BIM_CATALOG[key] || [];
+      const tiles = [];
+      fams.forEach((fam, fi) => {
+        const v0 = fam.variants[0];
+        tiles.push(`<button class="cat-tile" onclick="UI.insertCatalogVariant('${key}',${fi},0)">${tileSVG(v0.svg, catSlideMode[fam.family])}<span>${fam.name.split(" ")[0]}</span></button>`);
+      });
+      itemsHtml = `<div class="fly-title"><span>⚡ Rapido (${key.toUpperCase()})</span><button class="btn sm" onclick="UI.openCatalog('${key}');UI.closeFlyout()">Tutto ▸</button></div>` + tiles.join("");
+    }
+    fly.innerHTML = itemsHtml;
+    fly.classList.add("open");
+  }
+
+  const LW_OPTS = [0.09, 0.13, 0.18, 0.20, 0.25, 0.30, 0.35, 0.50];
+  function renderLayersModal() {
+    document.getElementById("layersList").innerHTML = LAYERS_DEF.map(l => {
+      const on = ProjectStore.isLayerOn(l.id);
+      const lw = ProjectStore.getLayerWeightMm(l.id);
+      const opts = LW_OPTS.map(v => `<option value="${v}" ${Math.abs(v-lw)<0.005?'selected':''}>${v.toFixed(2)} mm</option>`).join("");
+      return `<div class="layer-row"><div><span class="layer-dot" style="background:${l.color}"></span><b>${l.label}</b></div><div style="display:flex;align-items:center;gap:5px;"><select onchange="UI.setLayerWeight('${l.id}',this.value)" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--border);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;" title="Spessore CAD/2D memorizzato">${opts}</select><button class="btn sm ${on?'active':''}" onclick="UI.toggleLayer('${l.id}')">${on?'👁':'🚫'}</button></div></div>`;
+    }).join("");
+  }
+  function toggleLayer(id) { ProjectStore.state.layers[id] = !ProjectStore.isLayerOn(id); renderLayersModal(); ProjectStore.emit("layer"); }
+  function setLayerWeight(id, val) {
+    const mm = parseFloat(val);
+    if (!isNaN(mm) && mm > 0) {
+      ProjectStore.snapshot();
+      if (!ProjectStore.state.layerWeights) ProjectStore.state.layerWeights = {};
+      ProjectStore.state.layerWeights[id] = mm;
+      ProjectStore.emit("layer_weight");
+      Utils.toast(`Spessore ${id} impostato a ${mm.toFixed(2)} mm`);
+    }
+  }
+
+  function renderInspector(st, sel) {
+    const panel = document.getElementById("inspector"), title = document.getElementById("inspTitle"), body = document.getElementById("inspBody");
+    const obj = ProjectStore.getSelectedObj();
+    if (!sel || !obj || !ProjectStore.inspectorOpen) { panel.classList.remove("open"); return; }
+    panel.classList.add("open"); body.innerHTML = "";
+    const addN=(l,v,s,fn)=>{const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.textContent=l;const inp=document.createElement("input");inp.type="number";inp.step=String(s);inp.value=Number(v).toFixed(s<1?2:0);let snapped=false;inp.addEventListener("input",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped){ProjectStore.snapshot();snapped=true;}fn(x);ProjectStore.emit("live_input");}});inp.addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped)ProjectStore.snapshot();snapped=false;fn(x);ProjectStore.emit("p");}});d.append(lb,inp);body.appendChild(d);};
+    const addT=(l,v,fn)=>{const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.textContent=l;const inp=document.createElement("input");inp.type="text";inp.value=String(v||"");inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,inp);body.appendChild(d);};
+    const addS=(l,v,opts,fn)=>{const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.textContent=l;const selEl=document.createElement("select");for(const [k,t] of opts){const o=document.createElement("option");o.value=String(k);o.textContent=String(t);if(String(k)==String(v))o.selected=true;selEl.appendChild(o);}selEl.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,selEl);body.appendChild(d);};
+    const addC=(l,v,fn)=>{const d=document.createElement("div");d.className="field field-check";const inp=document.createElement("input");inp.type="checkbox";inp.checked=!!v;const lb=document.createElement("label");lb.textContent=l;inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.checked);ProjectStore.emit("p");});d.append(inp,lb);body.appendChild(d);};
+
+    if (sel.type === "north") {
+      title.textContent = `🧭 Nord di Progetto (${Math.round(st.northDeg||0)}°)`;
+      addN("Azimut Nord (°)", st.northDeg || 0, 5, deg => { st.northDeg = ((Math.round(deg)%360)+360)%360; st.northConfirmed = true; });
+      const bDiv = document.createElement("div"); bDiv.className = "field"; bDiv.style.gridColumn = "1 / -1";
+      bDiv.style.display = "flex"; bDiv.style.flexDirection = "row"; bDiv.style.gap = "6px"; bDiv.style.flexWrap = "wrap";
+      const okBtn = document.createElement("button"); okBtn.className = "btn sm primary"; okBtn.textContent = "✓ Conferma Orientamento Nord";
+      okBtn.onclick = () => { ProjectStore.snapshot(); st.northConfirmed = true; ProjectStore.emit("north_ok"); Utils.toast("🧭 Nord confermato (" + Math.round(st.northDeg||0) + "°)"); };
+      const rstBtn = document.createElement("button"); rstBtn.className = "btn sm"; rstBtn.textContent = "↺ Ripristina Posizione";
+      rstBtn.onclick = () => { ProjectStore.snapshot(); st.northPos = null; ProjectStore.emit("north_rst"); Utils.toast("🧭 Posizione Nord ripristinata"); };
+      bDiv.append(okBtn, rstBtn); body.appendChild(bDiv);
+    } else if (sel.type === "room" || sel.type === "room_vertex") {
+      const m = Utils.computeRoomNetArea(obj, st.walls, st.columns), isExt = Utils.isRoomExternal(obj);
+      const curMat = Textures.resolveKey(obj.floorMat || "parquet");
+      const rai = Utils.computeRoomRAI(obj, st.walls, st.openings, st.rooms, Schedules.getRaiRatio(), Schedules.getGlassFactor());
+      title.textContent = `🏷️ ${obj.code} • S=${m.netArea.toFixed(2)} m²`;
+      addT("Codice",obj.code,v=>obj.code=v); addT("Destinazione",obj.use,v=>obj.use=v);
+      addS("Superficie / Pavimento", curMat, [["ceramica","Ceramica"],["parquet","Parquet"],["marmo","Marmo"],["cotto","Cotto / Esterno"],["altro","Altro"]], v => obj.floorMat = v);
+      if (curMat === "altro") addT("Specifica Pavimento", obj.floorMatCustom || "", v => obj.floorMatCustom = v);
+      addN("Altezza (m)",obj.height,0.05,v=>obj.height=Utils.clamp(v,1.5,6));
+      if (!isExt) {
+        addC("Sottotetto / Mansarda (Hm)", !!obj.isAttic, v => {
+          obj.isAttic = v;
+          if (v) { if (obj.hMin === undefined) obj.hMin = 1.80; if (obj.hMax === undefined) obj.hMax = 3.20; obj.height = +((obj.hMin + obj.hMax) / 2).toFixed(2); }
+        });
+        if (obj.isAttic) {
+          addN("H min gronda (m)", obj.hMin !== undefined ? obj.hMin : 1.80, 0.05, v => { obj.hMin = Utils.clamp(v, 0.5, 6); obj.height = +((obj.hMin + (obj.hMax || 3.20)) / 2).toFixed(2); });
+          addN("H max colmo (m)", obj.hMax !== undefined ? obj.hMax : 3.20, 0.05, v => { obj.hMax = Utils.clamp(v, obj.hMin || 1.5, 8); obj.height = +(((obj.hMin || 1.80) + obj.hMax) / 2).toFixed(2); });
+        }
+      }
+      addS("Soglia RAI (D.M. 5/7/75)", String(obj.raiRatio||0), [["0",`Globale (1/${Schedules.getRaiRatio()})`],["8","1/8 (Standard)"],["10","1/10 (Locale/Sott.)"],["12","1/12 (Montani >1000m)"]], v => obj.raiRatio = parseInt(v,10));
+      addC("Vano Esterno (Terrazzo/Balcone)", isExt, v => obj.isExternal = v);
+      const hEff = Utils.getRoomEffectiveHeight(obj, st.roomHeight);
+      const raiDiv = document.createElement("div"); raiDiv.className = "field"; raiDiv.style.gridColumn = "1 / -1";
+      const cls = rai.status === "ok" ? "rai-ok" : (rai.status === "ko" ? "rai-ko" : "rai-na");
+      const atticBadge = hEff.isAttic ? `<div class="rai-badge ${hEff.dmOk ? 'rai-ok' : 'rai-ko'}" style="padding:4px 9px;border-radius:8px;margin-bottom:4px;white-space:normal;">📐 <b>Altezza Media Ponderata:</b> Hm = ${hEff.hm.toFixed(2)} m (h<sub>min</sub>=${hEff.hMin.toFixed(2)} • h<sub>max</sub>=${hEff.hMax.toFixed(2)}) — ${Security.escHtml(hEff.note)}</div>` : "";
+      const balcBtn = isExt ? `<div style="margin-top:5px;"><button class="btn sm primary" style="background:#0284c7;" onclick="ProjectStore.closeBalconyParapets('${obj.id}')">⊞ Chiudi Balcone (Genera Parapetti 1-Tap)</button></div>` : "";
+      raiDiv.innerHTML = `${atticBadge}<div class="rai-badge ${cls}" style="padding:5px 9px;border-radius:8px;white-space:normal;line-height:1.35;">☀️ <b>Verifica RAI (1/${rai.ratio}):</b> ${Security.escHtml(rai.label)} • S<sub>fin</sub>=${rai.glazedArea.toFixed(2)} m² (min. ${rai.reqArea.toFixed(2)} m²${rai.winCodes.length ? " • " + Security.escHtml(rai.winCodes.join(", ")) : ""})${rai.minAreaNote ? " • " + Security.escHtml(rai.minAreaNote) : ""}</div>${balcBtn}`;
+      body.appendChild(raiDiv);
+    } else if (sel.type === "wall") {
+      const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":"▮ Parete"} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
+      addN("Lunghezza (m)",v.len,0.05,nl=>{ ProjectStore.setWallLengthTopology(obj.id, nl); });
+      addN("Spessore (m)",obj.thickness,0.01,val=>obj.thickness=Utils.clamp(val,0.05,1.2));
+      addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
+      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;obj.thickness=val==="partition"?0.10:(val==="parapet"?0.12:0.30);if(val==="parapet"){obj.height=1.00;obj.ifcClass="IfcRailing";obj.railingType=obj.railingType||"muratura";}else{obj.ifcClass="IfcWall";}});
+      if (obj.wallType === "parapet") {
+        const pWrap = document.createElement("div"); pWrap.className = "field"; pWrap.style.gridColumn = "1 / -1";
+        const lb = document.createElement("label"); lb.textContent = "Stile Parapetto (figure)";
+        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
+        const curPt = obj.railingType || "muratura";
+        for (const [k, nm, svgK] of [["muratura","Muratura","par_m"],["ringhiera","Ringhiera","par_r"],["vetro","Vetro","par_v"]]) {
+          const b = document.createElement("button");
+          b.className = "btn sm" + (curPt === k ? " active" : "");
+          b.style.cssText = "display:inline-flex;align-items:center;gap:4px;padding:3px 7px;";
+          b.innerHTML = `<svg viewBox="0 0 32 24" width="22" height="16">${tileSVG(svgK, "")}</svg><span>${nm}</span>`;
+          b.addEventListener("click", () => { ProjectStore.snapshot(); obj.railingType = k; ProjectStore.emit("parapet_style"); });
+          row.appendChild(b);
+        }
+        pWrap.append(lb, row); body.appendChild(pWrap);
+      }
+      addS("Lato Spessore", String(obj.innerSide||1), [["1","Esterno (Standard)"],["-1","Invertito (Interno)"]], val => { obj.innerSide = parseInt(val, 10); ProjectStore.syncRoomsFromWalls(); });
+      addT("Stratigrafia",obj.stratigraphy||"",val=>obj.stratigraphy=val);
+      addC("Spessore Noto",obj.thicknessKnown,val=>obj.thicknessKnown=val);
+      const degW = +(((v.angle * 180 / Math.PI) % 360 + 360) % 360).toFixed(1);
+      const uInfo = Utils.estimateWallUValue(obj);
+      const uHtml = uInfo.u > 0 ? `<div class="rai-badge rai-na" style="padding:4px 8px;border-radius:7px;margin-bottom:4px;">🌡️ <b>Trasmittanza stimata:</b> U ≈ ${uInfo.u.toFixed(2)} W/m²K (${Security.escHtml(uInfo.note)})</div>` : "";
+      const actDiv = document.createElement("div"); actDiv.className = "field"; actDiv.style.gridColumn = "1 / -1";
+      actDiv.innerHTML = `${uHtml}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+        <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" onclick="ProjectStore.straightenWall90('${obj.id}')">📐 Raddrizza 90° (att. ${degW}°)</button>
+        <button class="btn sm" style="border-color:#38bdf8;color:#e0f2fe;" onclick="WallPhoto.open('${obj.id}')">📷 Foto Parete (Prospetto)</button>
+        <button class="btn sm" onclick="ProjectStore.toggleMultiWallMode()">🧱 Multi-Muro (${ProjectStore.selectedWallIds.size})</button>
+        <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.detectWallMicroGaps(0.25,true)">🔍 Micro-Gap</button>
+      </div>`;
+      body.appendChild(actDiv);
+    } else if (sel.type === "opening") {
+      const hostW = ProjectStore.getWallById(obj.hostWallId);
+      const wLen = hostW ? Utils.wallVec(hostW).len : 4;
+      const distDX = Math.max(0, +(wLen - (obj.distanceFromStart + obj.width)).toFixed(3));
+      title.textContent = `🚪 ${obj.code} (${obj.ifcClass})`;
+      addT("Codice",obj.code,v=>obj.code=v);
+      addN("Dist. SX (m)",obj.distanceFromStart,0.05,v=>{ obj.distanceFromStart=Utils.clamp(v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
+      addN("Dist. DX (m)",distDX,0.05,v=>{ obj.distanceFromStart=Utils.clamp(wLen-obj.width-v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
+      addN("Larghezza (m)",obj.width,0.05,v=>obj.width=Utils.clamp(v,0.4,Math.max(0.45,wLen-0.10)));
+      addN("Altezza (m)",obj.height,0.05,v=>obj.height=Utils.clamp(v,0.4,3));
+      if (obj.kind==="door") {
+        addC("Porta di ingresso (≥ 90 cm)", !!obj.isEntrance, v => {
+          obj.isEntrance = v;
+          if (v && obj.width < 0.90) obj.width = 0.90;
+          else if (!v && obj.width === 0.90) obj.width = 0.80;
+        });
+      }
+      if (obj.kind==="door" || obj.kind==="french_door") {
+        addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
+      }
+      if (obj.kind==="door" && obj.doorType!=="scorrevole") { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
+      else if (obj.kind==="window") {
+        addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
+        addS("Apertura Finestra", obj.openMode||"battente", [["battente","Battente"],["vasistas","Vasistas (Ribalta)"]], v=>{obj.openMode=v;if(v==="vasistas")obj.leaves=1;});
+        if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
+      }
+      if (obj.kind==="window" || obj.kind==="french_door") {
+        addC("Cassonetto + Tapparella", !!obj.hasShutterBox, v => obj.hasShutterBox = v);
+      }
+      else if (obj.kind==="aperture") { addS("Forma",obj.archStyle||"rect",[["rect","Rettangolare"],["arch","Curva / Arco"]],v=>obj.archStyle=v); }
+      const uwInfo = Utils.estimateOpeningUw(obj);
+      const rVal = Utils.validateOpeningRule(obj, st.walls, st.rooms);
+      const opDiagDiv = document.createElement("div"); opDiagDiv.className = "field"; opDiagDiv.style.gridColumn = "1 / -1";
+      const uwBadge = uwInfo.uw > 0 ? `<span class="rai-badge ${uwInfo.thermalBridge ? 'rai-ko' : 'rai-na'}" style="margin-right:5px;">🌡️ U<sub>w</sub>≈${uwInfo.uw.toFixed(2)} W/m²K • ${Security.escHtml(uwInfo.note)}</span>` : "";
+      const ruleBadge = `<span class="rai-badge ${rVal.ok ? 'rai-ok' : 'rai-ko'}">${Security.escHtml(rVal.msg || "OK")}</span>`;
+      opDiagDiv.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">${uwBadge}${ruleBadge}</div>`;
+      body.appendChild(opDiagDiv);
+    } else if (sel.type === "electrical") {
+      title.textContent = `⚡ ${obj.label} (${obj.ifcClass})`;
+      addT("Etichetta",obj.label,v=>obj.label=v);
+      if (obj.kind !== "ceiling_light" && obj.kind !== "ril_fumo" && obj.kind !== "sprinkler") addN("Quota H (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0.15,5));
+      if (obj.kind === "panel") addN("N° Moduli", obj.modules||6, 1, m => { obj.modules=Utils.clamp(Math.round(m),1,48); obj.L=+(0.08+obj.modules*0.022).toFixed(2); obj.label=`Quadro ${obj.modules}M`; });
+      if (obj.kind === "radiator") {
+        const shortRad = m => m==="Alluminio"?"term.allum.":(m==="Ghisa"?"term.ghisa":(m==="Acciaio"?"term.acciaio":(m==="Termoarredo"?"termoarr.":"term.altro")));
+        addS("Tipologia", obj.mat||"Alluminio", [["Alluminio","Alluminio"],["Ghisa","Ghisa"],["Acciaio","Acciaio"],["Termoarredo","Termoarredo Bagno"],["Altro","Altro"]], m => { obj.mat=m; obj.label=shortRad(m); });
+        addN("N° Elementi (10cm/el.)", obj.elements||8, 1, n => { obj.elements=Utils.clamp(Math.round(n),2,30); if(obj.mat!=="Termoarredo") obj.L=+(obj.elements*0.10).toFixed(2); obj.label=shortRad(obj.mat||"Alluminio"); });
+        addN("H elementi (m, opz.)", obj.H||0.60, 0.05, val => { obj.H = Utils.clamp(val, 0.25, 2.20); });
+      }
+      if (obj.kind === "caldaia_int" || obj.kind === "caldaia_est" || obj.kind === "caldaia") {
+        addS("Lato Parete (Auto Int/Est)", String(obj.side||1), [["1","Lato Interno muro"],["-1","Lato Esterno muro"]], v => { obj.side = parseInt(v, 10); });
+        addT("Potenza (kW)", obj.kw||"", v => obj.kw=v);
+        addC("Scarico fumi a soffitto", !!obj.flueCeiling, v => obj.flueCeiling = v);
+      }
+      if (obj.kind === "scaldabagno_el" || obj.kind === "scaldaacqua_pdc") {
+        addN("Capacità (Litri)", obj.liters||80, 10, v => { obj.liters = Utils.clamp(Math.round(v), 10, 500); });
+        addT("Potenza (kW)", obj.kw||"1.5", v => obj.kw=v);
+      }
+      if (obj.kind === "ext_polv" || obj.kind === "ext_co2") {
+        addS("Tipologia Estintore", obj.extType||"Polvere", [["Polvere","Polvere"],["CO2","CO2"],["Schiuma","Schiuma"],["Altro","Altro"]], v => { obj.extType = v; obj.label = `Estintore ${v} ${obj.kg||6} kg`; });
+        addN("Quantità (kg)", obj.kg||6, 1, v => { obj.kg = Utils.clamp(Math.round(v), 1, 50); obj.label = `Estintore ${obj.extType||"Polvere"} ${obj.kg} kg`; });
+      }
+      if (obj.kind === "wall_sconce" || obj.kind === "wall_sconce_ext" || obj.kind === "ceiling_light") {
+        addT("Potenza kW (opz.)", obj.kw||"", v => obj.kw=v);
+        if (obj.hostWallId) addS("Lato Parete", String(obj.side || 1), [["1","Interno"],["-1","Esterno (Balcone)"]], v => obj.side = parseInt(v, 10));
+      }
+    } else if (sel.type === "furniture") {
+      title.textContent = `🛋️ ${obj.label} (${obj.rotDeg||0}°)`;
+      const fam = BIM_CATALOG.arredi.find(f => f.family === obj.family);
+      if (fam && fam.variants.length > 1) {
+        addS("Modello / Swap", obj.variant, fam.variants.map(v => [v.id, v.label]), vid => {
+          const nv = fam.variants.find(x => x.id === vid);
+          if (nv) {
+            obj.variant=nv.id;
+            obj.kind = (fam.family === "other_fu") ? nv.id : fam.family;
+            obj.L=nv.L; obj.P=nv.P; obj.H=nv.H; obj.doors=nv.doors; obj.wcType=nv.wcType; obj.bidetType=nv.bidetType; obj.sinkShape=nv.sinkShape; obj.sinkPedestal=nv.sinkPedestal;
+            if(nv.hasCabin!==undefined)obj.hasCabin=nv.hasCabin;
+            if(nv.hasChairs!==undefined)obj.hasChairs=nv.hasChairs;
+            obj.label = (fam.family === "other_fu") ? nv.label : `${fam.name} ${nv.label}`;
+          }
+        });
+      }
+      if (obj.kind === "wardrobe") addS("Ante", obj.doorType||"battente", [["battente","A Battente"],["scorrevole","Scorrevoli"]], v=>obj.doorType=v);
+      if (obj.kind === "kitchen") {
+        addS("Passo Centrale", String(obj.modStep||0.60), [["0.60","60 cm"],["0.45","45 cm"]], v=>{ obj.modStep = parseFloat(v); obj.modTypes = null; ProjectStore.refreshKitchenLabel(obj); });
+        const kMods = ProjectStore.getKitchenModules(obj);
+        const kIdx = Utils.clamp(typeof obj.activeModIdx === "number" ? obj.activeModIdx : 0, 0, Math.max(0, kMods.length - 1));
+        addS("Modulo", String(kIdx), kMods.map((m, i) => [String(i), `M${i+1} (${Math.round(m.width*100)}cm)`]), v => { obj.activeModIdx = parseInt(v, 10); });
+        addS("Tipo Modulo", kMods[kIdx] ? kMods[kIdx].type : "base60", [["base60","Base 60cm"],["base45","Base 45cm"],["sink","Lavello"],["hob","Cottura"],["dishwasher","Lavastoviglie 45/60"],["fridge","Colonna Frigo (60×210)"],["oven","Colonna Forno (60×210)"]], v => { ProjectStore.setKitchenModuleType(obj.id, kIdx, v); });
+        const kActDiv = document.createElement("div"); kActDiv.className = "field"; kActDiv.style.gridColumn = "1 / -1";
+        kActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx - 1 + kMods.length) % Math.max(1, kMods.length)})">← SX</button>
+          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx + 1) % Math.max(1, kMods.length)})">→ DX</button>
+          <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" onclick="ProjectStore.snapDishwasherNextToSink('${obj.id}')">🍽️ Lavast. accanto Lavello</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.fitKitchenToNearestWall('${obj.id}')">↔ Adatta a parete</button>
+        </div>`;
+        body.appendChild(kActDiv);
+      }
+      if (obj.kind === "wc") addS("Tipo W.C.", obj.wcType||"cassetta", [["cassetta","A cassetta"],["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.wcType=v);
+      if (obj.kind === "bidet") addS("Tipo Bidet", obj.bidetType||"filo_muro", [["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.bidetType=v);
+      if (obj.kind === "sink") {
+        addS("Forma", obj.sinkShape||"rect", [["rect","Rettangolare"],["round","Circolare"]], v=>obj.sinkShape=v);
+        addS("Supporto", obj.sinkPedestal||"semicolonna", [["colonna","Colonna"],["semicolonna","Semicolonna"],["sospeso","Sospeso"]], v=>obj.sinkPedestal=v);
+      }
+      if (obj.kind === "shower") {
+        addC("Cabina Doccia (Box dinamico)", !!obj.hasCabin, v => { obj.hasCabin = v; obj.H = v ? 2.05 : 0.08; });
+      }
+      if (obj.kind === "desk") {
+        addC("Sedia Scrivania", obj.hasChair !== false, v => { obj.hasChair = v; });
+        addC("Notebook / PC", obj.hasNotebook !== false, v => { obj.hasNotebook = v; });
+      }
+      if (obj.kind === "table") {
+        const curCh = obj.hasChairs ? Utils.clamp(obj.chairCount !== undefined ? obj.chairCount : 4, 0, 4) : 0;
+        addS("Numero Sedie", String(curCh), [["0","0 sedie"],["1","1 sedia"],["2","2 sedie"],["3","3 sedie"],["4","4 sedie"]], v => {
+          const n = parseInt(v, 10); obj.chairCount = n; obj.hasChairs = n > 0;
+        });
+        addS("Accessori Tavola", obj.tableware ? "on" : "off", [["off","OFF (Nessuno)"],["on","ON (Piatti, posate, bicchieri + bottiglia)"]], v => {
+          obj.tableware = (v === "on");
+        });
+      }
+      if (obj.kind === "table" && (obj.variant === "round_110" || obj.variant === "coffee_80")) {
+        addN("Diametro Ø (m)", obj.L, 0.05, v => { const d = Utils.clamp(v, 0.4, 3.5); obj.L = d; obj.P = d; });
+      } else if (obj.kind === "table" && obj.variant === "sq_90") {
+        addN("Lato L (m)", obj.L, 0.05, v => { const d = Utils.clamp(v, 0.4, 3.5); obj.L = d; obj.P = d; });
+      } else {
+        addN("L (m)",obj.L,0.05,v=>obj.L=Utils.clamp(v,0.2,5)); addN("P (m)",obj.P,0.05,v=>obj.P=Utils.clamp(v,0.2,5));
+      }
+      addN("H (m)",obj.H,0.05,v=>obj.H=Utils.clamp(v,0.02,5)); addN("Rot (°)",obj.rotDeg||0,5,v=>obj.rotDeg=((v%360)+360)%360);
+    } else if (sel.type === "column") {
+      title.textContent = `⬛ ${obj.label} (IfcColumn)`;
+      addN("L (m)",obj.L,0.05,v=>obj.L=Utils.clamp(v,0.15,2)); addN("P (m)",obj.P,0.05,v=>obj.P=Utils.clamp(v,0.15,2)); addN("H (m)",obj.H,0.05,v=>obj.H=Utils.clamp(v,0.5,6));
+    } else if (sel.type === "stair") {
+      const nSteps = Math.max(4, Math.round((obj.H || st.roomHeight) / 0.175));
+      title.textContent = `🪜 ${obj.label} (~${nSteps} alzate • IfcStair)`;
+      addS("Configurazione", obj.config||"1_rampa", [["1_rampa","1 Rampa dritta"],["2_rampe_u","2 Rampe a U"],["2_rampe_l","2 Rampe a L"]], v=>{ obj.config=v; obj.label="Vano Scala "+(v==="1_rampa"?"1 Rampa":(v==="2_rampe_u"?"2 Rampe U":"2 Rampe L")); if(v!=="1_rampa"&&obj.P<2.0)obj.P=2.30; });
+      addN("Lunghezza L (m)", obj.L, 0.05, v => obj.L = Utils.clamp(v, 1.40, 12));
+      addN("Larghezza P (m)", obj.P, 0.05, v => obj.P = Utils.clamp(v, 0.80, 8));
+      addN("Largh. Rampa (m)", obj.rampW||1.05, 0.05, v => obj.rampW = Utils.clamp(v, 0.70, 3.0));
+      addN("Pianer. Interm. (m)", obj.midLandingL||0, 0.05, v => obj.midLandingL = Utils.clamp(v, 0, 4.0));
+      addN("Pianer. Finale (m)", obj.endLandingL||1.00, 0.05, v => obj.endLandingL = Utils.clamp(v, 0, 4.0));
+      addN("Dislivello H (m)", obj.H||st.roomHeight, 0.05, v => obj.H = Utils.clamp(v, 0.80, 6.0));
+      addS("Senso Salita", obj.climbDir||"SX", [["SX","Salita SX"],["DX","Salita DX"]], v => obj.climbDir = v);
+      addN("Rotazione (°)", obj.rotDeg||0, 15, v => obj.rotDeg = ((v%360)+360)%360);
+    }
+  }
+
+  function initEvents() {
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      switchTab(b.dataset.tab);
+      document.querySelectorAll(".tab-btn").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === b.dataset.tab ? "true" : "false"));
+    }));
+    const selFl = document.getElementById("selFloor2D");
+    if (selFl) selFl.addEventListener("change", e => { ProjectStore.switchFloor(e.target.value); Plan2D.fitView(); });
+    const btnAddFl = document.getElementById("btnAddFloor2D");
+    if (btnAddFl) btnAddFl.addEventListener("click", () => { ProjectStore.addFloor(true); Plan2D.fitView(); });
+    const btnDelFl = document.getElementById("btnDelFloor2D");
+    if (btnDelFl) btnDelFl.addEventListener("click", () => { ProjectStore.deleteCurrentFloor(); });
+    const btnAllFl3D = document.getElementById("btnAllFloors3D");
+    if (btnAllFl3D) btnAllFl3D.addEventListener("click", () => {
+      WebGL3D.showAllFloors3D = !WebGL3D.showAllFloors3D;
+      btnAllFl3D.classList.toggle("active", WebGL3D.showAllFloors3D);
+      Utils.toast(WebGL3D.showAllFloors3D ? "🏢 Tutti i piani visibili in 3D" : "🏢 Solo piano attivo in 3D");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); }
+    });
+    document.querySelectorAll(".cat-tab").forEach(b => b.addEventListener("click", () => renderCatalog(b.dataset.cat)));
+
+    document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
+    document.getElementById("btnToolWall").addEventListener("click", () => document.getElementById("wallPopover").classList.toggle("open"));
+    document.getElementById("btnPickWallChain").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Esterno (30 cm): tocca il punto iniziale e punta la direzione!", 2800); });
+    document.getElementById("btnPickWallChainInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Interno (10 cm): tocca il punto iniziale e punta la direzione!", 2800); });
+    document.getElementById("btnPickWallExt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Muro Singolo Esterno (30 cm)"); });
+    document.getElementById("btnPickWallInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Tramezzo (10 cm)"); });
+    document.getElementById("btnPickParapet").addEventListener("click", () => { closeWallPopover(); Plan2D._parRailingType = "muratura"; Plan2D.setTool("wall-parapet"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⊞ Disegna Parapetto Balcone (H=1,00 m)"); });
+    document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.previewCloseRoom(); });
+    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.closeBalconyParapets(); });
+    document.getElementById("btnCheckMicroGaps2D").addEventListener("click", () => {
+      closeWallPopover();
+      const diag = ProjectStore.detectWallMicroGaps(0.25, true);
+      if (diag && diag.gaps.length) {
+        UI.askConfirm("🔧 Chiudi Micro-Gap (<25 cm)", `Trovati ${diag.gaps.length} micro-gap e ${diag.openNodes.length} nodi aperti. Vuoi chiudere automaticamente i micro-gap?`, "Chiudi Gap", false).then(ok => {
+          if (ok) ProjectStore.closeMicroGaps(0.25);
+        });
+      }
+    });
+    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
+    document.getElementById("btnCloseRoom3D").addEventListener("click", () => { ProjectStore.previewCloseRoom(); });
+    document.getElementById("btnDrawWall3D").addEventListener("click", () => { WebGL3D.toggleDrawWall3D(); });
+    document.getElementById("cwTypeSel").addEventListener("change", e => {
+      const wp = ProjectStore.wallPreview; if (!wp) return;
+      const v = e.target.value;
+      wp.wallType = v;
+      wp.thickness = v === "partition" ? 0.10 : (v === "parapet" ? 0.12 : 0.30);
+      wp.height = v === "parapet" ? 1.00 : ProjectStore.state.roomHeight;
+      ProjectStore.setWallPreview(wp);
+    });
+    document.getElementById("btnCwFlip").addEventListener("click", () => {
+      const wp = ProjectStore.wallPreview; if (!wp) return;
+      wp.innerSide = -(wp.innerSide || 1);
+      ProjectStore.setWallPreview(wp);
+    });
+    document.getElementById("btnCwConfirm").addEventListener("click", () => ProjectStore.commitWallPreview());
+    document.getElementById("btnCwCancel").addEventListener("click", () => ProjectStore.setWallPreview(null));
+    document.getElementById("btnKdFlip").addEventListener("click", Plan2D.flipDrawSide);
+    document.getElementById("btnKdFinish").addEventListener("click", Plan2D.stopWallDraw);
+    document.getElementById("btnKdCancel").addEventListener("click", Plan2D.stopWallDraw);
+    document.getElementById("btnWallFlipSide").addEventListener("click", Plan2D.flipDrawSide);
+    document.getElementById("btnWallCommit").addEventListener("click", () => {
+      const v = document.getElementById("wallLenInput").value.trim();
+      if (v) Plan2D.commitWallByLength(v); else Plan2D.commitGhostWall();
+    });
+    document.getElementById("btnWallStop").addEventListener("click", Plan2D.stopWallDraw);
+    document.getElementById("wallLenInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); Plan2D.commitWallByLength(e.target.value); }
+      else if (e.key === "Escape") Plan2D.stopWallDraw();
+    });
+
+    document.getElementById("btnRenderStyle").addEventListener("click", e => {
+      ProjectStore.renderStyle = ProjectStore.renderStyle === "render" ? "cad" : "render";
+      const isMat = ProjectStore.renderStyle === "render";
+      e.target.textContent = isMat ? "🎨 Materiali" : "📐 2D Geom.";
+      e.target.classList.toggle("active", isMat);
+    });
+    document.getElementById("btnPassa3D").addEventListener("click", () => switchTab("view3d"));
+    document.getElementById("btnPassa2D").addEventListener("click", () => switchTab("plan2d"));
+    document.getElementById("btnLockWalls").addEventListener("click", e => {
+      ProjectStore.wallsLocked = !ProjectStore.wallsLocked;
+      e.currentTarget.classList.toggle("locked-on", ProjectStore.wallsLocked);
+      e.currentTarget.textContent = ProjectStore.wallsLocked ? "🔒 Muri" : "🔓 Muri";
+      Utils.toast(ProjectStore.wallsLocked ? "🔒 Muri BLOCCATI: puoi inserire/spostare arredi, infissi e impianti senza spostare le pareti!" : "🔓 Muri sbloccati");
+    });
+    const openHeightModal = () => {
+      const sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
+      document.getElementById("inputQuickH").value = ((sel && sel.type === "room" && obj && obj.height) ? obj.height : ProjectStore.state.roomHeight).toFixed(2);
+      const bRoom = document.getElementById("btnApplyHeightRoom");
+      if (bRoom) bRoom.style.display = (sel && sel.type === "room" && obj) ? "inline-flex" : "none";
+      openModal("modalHeight");
+    };
+    document.getElementById("btnQuickHeight").addEventListener("click", openHeightModal);
+    document.getElementById("badge2D").addEventListener("click", openHeightModal);
+    document.getElementById("badge3D").addEventListener("click", openHeightModal);
+    document.getElementById("btnApplyHeightAll").addEventListener("click", () => {
+      ProjectStore.setApartmentHeight(parseFloat(document.getElementById("inputQuickH").value) || 2.70, null);
+      closeModals();
+    });
+    document.getElementById("btnApplyHeightRoom").addEventListener("click", () => {
+      const sel = ProjectStore.selected;
+      ProjectStore.setApartmentHeight(parseFloat(document.getElementById("inputQuickH").value) || 2.70, (sel && sel.type === "room") ? sel.id : null);
+      closeModals();
+    });
+    document.getElementById("mmMultiWall").addEventListener("click", () => ProjectStore.toggleMultiWallMode());
+    document.getElementById("mmJoinWalls").addEventListener("click", () => ProjectStore.startJoinPickMode());
+    document.getElementById("btnWjJoin").addEventListener("click", () => ProjectStore.joinSelectedWalls());
+    document.getElementById("btnWjCancel").addEventListener("click", () => ProjectStore.cancelJoinPickMode());
+    document.getElementById("btnSelect3D").addEventListener("click", () => WebGL3D.setSelectMode3D());
+    document.getElementById("btnJoinWalls3D").addEventListener("click", () => {
+      const bDraw = document.getElementById("btnDrawWall3D");
+      if (bDraw && bDraw.classList.contains("active")) WebGL3D.toggleDrawWall3D();
+      ProjectStore.startJoinPickMode();
+    });
+    document.getElementById("mmMoveNorth").addEventListener("click", () => { Plan2D.toggleNorthPinMove(); positionMiniMenu(); });
+    const runBgWallsStep1 = () => {
+      try {
+        const res = CadastralAI.vectorizeFromBgPlan(Plan2D.bgPlan, {
+          wallsOnly: true,
+          doubleOnly: document.getElementById("chkBgDoubleOnly").checked,
+          skipCartiglio: document.getElementById("chkBgSkipCartiglio").checked,
+          replaceAll: document.getElementById("chkBgReplaceAll").checked
+        });
+        closeModals();
+        ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
+        const stTxt = res.stairs ? `, ${res.stairs} scale` : "";
+        const hTxt = res.heightM ? ` • H=${Number(res.heightM).toFixed(2)}m` : "";
+        const scNote = res.autoRescaledMsg || "";
+        Utils.toast(`🧱 Step 1: creati ${res.walls} muri${stTxt}${hTxt}${scNote}. Verifica/aggiungi muri, poi tocca la pianta → 🚪 Genera Aperture!`, 4800);
+      } catch (err) {
+        Utils.toast("⚠️ " + (err.message || "Errore rilevamento muri"), 3500);
+      }
+    };
+    const runBgOpeningsStep2 = () => {
+      try {
+        const res = CadastralAI.detectOpeningsOnExistingWalls(Plan2D.bgPlan, {
+          skipCartiglio: document.getElementById("chkBgSkipCartiglio").checked
+        });
+        closeModals();
+        ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
+        Utils.toast(`🚪 Step 2: rilevate ${res.openings} aperture sui muri esistenti! Tocca la pianta → 🏷️ Rileva Vani.`, 4200);
+      } catch (err) {
+        Utils.toast("⚠️ " + (err.message || "Errore rilevamento aperture"), 3500);
+      }
+    };
+    const runBgRoomsStep3 = () => {
+      try {
+        const res = CadastralAI.detectRoomsFromExistingWalls();
+        ProjectStore.setSelected(null, false);
+        Utils.toast(`🏷️ Rilevati ${res.rooms} vani chiusi (${res.totalArea.toFixed(2)} m²)!`, 3600);
+      } catch (err) {
+        Utils.toast("⚠️ " + (err.message || "Errore rilevamento vani"), 3500);
+      }
+    };
+    document.getElementById("mmBgCalib").addEventListener("click", () => Plan2D.startBgCalibrate());
+    document.getElementById("mmBgWalls").addEventListener("click", runBgWallsStep1);
+    document.getElementById("mmBgOpenings").addEventListener("click", runBgOpeningsStep2);
+    document.getElementById("mmBgRooms").addEventListener("click", runBgRoomsStep3);
+    document.getElementById("mmStraight90").addEventListener("click", () => { const sel = ProjectStore.selected; if (sel) ProjectStore.straightenWall90(sel.id); });
+    document.getElementById("mmWallPhoto").addEventListener("click", () => { const sel = ProjectStore.selected; if (sel) WallPhoto.open(sel.id); });
+    document.getElementById("btnWallMagnet").addEventListener("click", e => { ProjectStore.wallMagnet = !ProjectStore.wallMagnet; e.target.classList.toggle("active", ProjectStore.wallMagnet); Utils.toast(ProjectStore.wallMagnet?"Snap magnetico ATTIVO":"Snap magnetico disattivato"); });
+    document.getElementById("btnFireRadius").addEventListener("click", e => { ProjectStore.showFireRadius = !ProjectStore.showFireRadius; e.target.classList.toggle("active", ProjectStore.showFireRadius); Utils.toast(ProjectStore.showFireRadius?"Raggio copertura Antincendio VISIBILE":"Raggio copertura nascosto"); });
+    document.getElementById("btnAbaco2D").addEventListener("click", e => { const on = !ProjectStore.isLayerOn("ABACHI_2D"); ProjectStore.state.layers.ABACHI_2D = on; e.target.classList.toggle("active", on); ProjectStore.emit("layer"); Utils.toast(on ? "Abachi Tabellari nel Disegno VISIBILI" : "Abachi Tabellari nascosti"); });
+    document.getElementById("btnLayersModal").addEventListener("click", () => { renderLayersModal(); openModal("modalLayers"); });
+    document.getElementById("btnUnit").addEventListener("click", e => { ProjectStore.state.unit = ProjectStore.state.unit==="m"?"cm":"m"; e.target.textContent = ProjectStore.state.unit; ProjectStore.emit("u"); });
+    document.getElementById("btnAngleSnap").addEventListener("click", e => { ProjectStore.angleSnapStep = SNAP_MODES[(SNAP_MODES.indexOf(ProjectStore.angleSnapStep)+1)%SNAP_MODES.length]; e.target.textContent = ProjectStore.angleSnapStep ? `↻ ${ProjectStore.angleSnapStep}°` : "🔓 Libero"; e.target.classList.toggle("active", ProjectStore.angleSnapStep>0); });
+    document.getElementById("btnUndo").addEventListener("click", ProjectStore.undo);
+    document.getElementById("btnRedo").addEventListener("click", ProjectStore.redo);
+            document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
+    document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
+    document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
+    document.getElementById("btnProjectModal").addEventListener("click", async () => { document.getElementById("inputProjName").value=ProjectStore.state.name; document.getElementById("inputRoomHeight").value=ProjectStore.state.roomHeight; await ProjectStore.refreshProjectList(); renderProjectsList(); openModal("modalProject"); });
+    document.getElementById("inputProjName").addEventListener("change", e => { ProjectStore.state.name=e.target.value; ProjectStore.emit("m"); });
+    document.getElementById("inputRoomHeight").addEventListener("change", e => { const h=parseFloat(e.target.value); if(h>=1.8&&h<=6){ProjectStore.state.roomHeight=h;ProjectStore.emit("m");} });
+    document.getElementById("inputImportJSON").addEventListener("change", e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { Utils.toast("⚠️ JSON superiore al limite di 8 MB", 3000); return; }
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const clean = Security.validateAndSanitizeProjectJSON(ev.target.result);
+          ProjectStore.snapshot();
+          ProjectStore.state = clean;
+          ProjectStore.setSelected(null);
+          ProjectStore.emit("imp");
+          Plan2D.fitView(); closeModals();
+          Utils.toast("✅ JSON verificato, sanitizzato e importato!");
+        } catch (err) { Utils.toast("⚠️ Importazione rifiutata: " + err.message, 3400); }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById("mmWallType").addEventListener("click", ProjectStore.toggleSelectedWallType);
+    document.getElementById("btnFloatUndo").addEventListener("click", ProjectStore.undo);
+    document.getElementById("btnFloatRedo").addEventListener("click", ProjectStore.redo);
+    document.getElementById("btnFloatMic").addEventListener("click", () => { VoiceCmd.toggleBar(true); document.getElementById("cmdInput").focus(); });
+    document.getElementById("btnEnableCloudVoice").addEventListener("click", () => VoiceCmd.enableCloudVoice());
+    document.getElementById("btnPickRectRoom").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("rect-room"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Trascina 2 angoli opposti per creare un Vano Rettangolare (4 pareti esterne)"); });
+        document.getElementById("mmRot").addEventListener("click", () => {
+      if (ProjectStore.selected && ProjectStore.selected.type === "north") { ProjectStore.rotateSelectedBy(15); return; }
+      ProjectStore.rotateSelectedBy(ProjectStore.angleSnapStep || 90);
+    });
+    document.getElementById("mmMirror").addEventListener("click", () => {
+      if (ProjectStore.selected && ProjectStore.selected.type === "north") {
+        ProjectStore.snapshot(); ProjectStore.state.northDeg = 0; ProjectStore.state.northConfirmed = true;
+        ProjectStore.emit("north_rot"); Utils.toast("🧭 Nord azzerato a 0°"); return;
+      }
+      ProjectStore.mirrorSelected();
+    });
+    document.getElementById("mmProps").addEventListener("click", () => {
+      const sel = ProjectStore.selected;
+      if (sel && sel.type === "bgplan") { Plan2D.syncBgUi(); openModal("modalBgPlan"); return; }
+      ProjectStore.inspectorOpen = !ProjectStore.inspectorOpen;
+    });
+    document.getElementById("mmDel").addEventListener("click", () => {
+      if (ProjectStore.selected && ProjectStore.selected.type === "bgplan") { Plan2D.clearBgPlan(); ProjectStore.setSelected(null); return; }
+      ProjectStore.deleteSelected();
+    });
+
+    document.getElementById("btnOrtho").addEventListener("click", e => { SnapEngine.ortho = !SnapEngine.ortho; e.target.classList.toggle("active", SnapEngine.ortho); });
+    document.getElementById("btnSnap").addEventListener("click", e => { SnapEngine.enabled = !SnapEngine.enabled; e.target.classList.toggle("active", SnapEngine.enabled); });
+    document.getElementById("btnFit2D").addEventListener("click", Plan2D.fitView);
+    document.getElementById("btnModeEqui").addEventListener("click", () => Viewer360.setSubTool("view"));
+    document.getElementById("btnModeReconstruct360").addEventListener("click", () => Viewer360.setSubTool("reconstruct"));
+    document.getElementById("btnModeOpening360").addEventListener("click", () => Viewer360.setSubTool("opening"));
+    document.getElementById("btnModeFurnish360").addEventListener("click", () => Viewer360.setSubTool("furnish"));
+    document.getElementById("btnModeOverlay2D").addEventListener("click", e => { Viewer360.setMode("overlay2d"); ["btnModeEqui","btnModeReconstruct360","btnModeOpening360","btnModeFurnish360"].forEach(id=>document.getElementById(id).classList.remove("active")); e.target.classList.add("active"); });
+    document.getElementById("btn360CeilingMode").addEventListener("click", Viewer360.toggleCeilingPick);
+    document.getElementById("btn360UndoPt").addEventListener("click", Viewer360.undoPt);
+    document.getElementById("btn360BuildRoom").addEventListener("click", Viewer360.buildRoomFrom360);
+    document.getElementById("btn360AutoFurnish").addEventListener("click", () => Viewer360.autoFurnishActiveRoom());
+    document.getElementById("btn360ResetPts").addEventListener("click", Viewer360.resetPts);
+    document.getElementById("btn360CalibScale").addEventListener("click", Viewer360.calibrateFromKnownSide);
+    document.getElementById("btn360ExtractWall").addEventListener("click", Viewer360.extractFacingWallToWallPhoto);
+    document.getElementById("inputPitchOff360").addEventListener("input", e => Viewer360.setPitchOffset(e.target.value));
+    document.getElementById("lblPitchOff360").addEventListener("click", () => { document.getElementById("inputPitchOff360").value = "0"; Viewer360.setPitchOffset(0); });
+    document.getElementById("inputMedia360").addEventListener("change", e => CV360.loadMediaFile(e.target.files[0]));
+    // Background Cadastral Floorplan Controls
+    document.getElementById("btnBgPlanModal").addEventListener("click", () => { Plan2D.syncBgUi(); openModal("modalBgPlan"); });
+    document.getElementById("inputBgPlanFile").addEventListener("change", e => { Plan2D.loadBgPlanFile(e.target.files[0]); e.target.value = ""; });
+    document.getElementById("btnBgScale200").addEventListener("click", () => Plan2D.applyCadastralA4Scale(200));
+    document.getElementById("btnBgScale100").addEventListener("click", () => Plan2D.applyCadastralA4Scale(100));
+    document.getElementById("btnBgCropRoi").addEventListener("click", Plan2D.startBgCropRoi);
+    document.getElementById("btnBgAutoVectorize").addEventListener("click", runBgWallsStep1);
+    document.getElementById("btnBgDetectOpeningsModal").addEventListener("click", runBgOpeningsStep2);
+    document.getElementById("btnBgCalibrate2Pt").addEventListener("click", Plan2D.startBgCalibrate);
+    document.getElementById("btnBgMoveMode").addEventListener("click", Plan2D.startBgMove);
+    document.getElementById("btnBgClear").addEventListener("click", Plan2D.clearBgPlan);
+    document.getElementById("btnBgCalibCancel").addEventListener("click", Plan2D.stopBgTool);
+    document.getElementById("inputBgOpacity").addEventListener("input", e => Plan2D.setBgParam("opacity", Number(e.target.value) / 100));
+    document.getElementById("inputBgRot").addEventListener("input", e => Plan2D.setBgParam("rotDeg", Number(e.target.value)));
+    document.getElementById("btnBgRot90").addEventListener("click", () => Plan2D.setBgParam("rotDeg", (((Plan2D.bgPlan.rotDeg || 0) + 90 + 180) % 360) - 180));
+    document.getElementById("btnBgRot0").addEventListener("click", () => Plan2D.setBgParam("rotDeg", 0));
+    document.getElementById("inputBgScale").addEventListener("change", e => { const v = parseFloat(e.target.value); if (v > 0.0001) Plan2D.setBgParam("mPerPx", v); });
+    document.getElementById("inputBgHeight").addEventListener("change", e => {
+      const v = parseFloat(String(e.target.value).replace(",", "."));
+      if (v >= 1.90 && v <= 5.50) {
+        const hv = +v.toFixed(2);
+        Plan2D.bgPlan.heightM = hv;
+        if (Plan2D.bgPlan.ocrMeta) Plan2D.bgPlan.ocrMeta.height = false;
+        ProjectStore.state.roomHeight = hv;
+        ProjectStore.emit("pdf_height");
+        Plan2D.syncBgUi();
+      }
+    });
+    document.getElementById("chkBgVisible").addEventListener("change", e => Plan2D.setBgParam("visible", e.target.checked));
+    // Off-Square Triangulation Controls
+    document.getElementById("btnTriangulateBar").addEventListener("click", () => Triangulate.open());
+    document.getElementById("btnOpenTriangulateWall").addEventListener("click", () => { closeWallPopover(); Triangulate.open(); });
+    document.getElementById("btnWallBases3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.toggleWallBases()));
+    document.getElementById("btnPhotoMesh3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.togglePhotoMesh()));
+    let pendingNorthAction = null;
+    function openNorthAlert(action) {
+      pendingNorthAction = action;
+      const deg = Math.round(ProjectStore.state.northDeg || 0);
+      document.getElementById("naCurrentInfo").textContent = `Nord attuale: ${deg}° (${deg === 0 ? "Alto pagina" : "Personalizzato"})`;
+      openModal("modalNorthAlert");
+    }
+    UI.openNorthAlert = openNorthAlert;
+    const toggleIfcSpatial3D = () => {
+      if (WebGL3D.thermalMode3D) { WebGL3D.setThermalMode(false); updateDynamicBadges(); Utils.toast("Vista 3D standard ripristinata"); return; }
+      if (!ProjectStore.state.northConfirmed) { openNorthAlert("thermal3d"); return; }
+      WebGL3D.setThermalMode(true); updateDynamicBadges();
+      Utils.toast("🧊 Anteprima IFC Spaziale (IfcSpace + involucro + esposizioni) attiva!", 2600);
+    };
+    document.getElementById("btnThermal3D").addEventListener("click", toggleIfcSpatial3D);
+    document.getElementById("btnIfcSpatial3D").addEventListener("click", toggleIfcSpatial3D);
+    document.getElementById("btnBg3D").addEventListener("click", () => {
+      const m = WebGL3D.toggleBg3D();
+      Utils.toast(m === "light" ? "⬜ Sfondo 3D Bianco attivo" : "⬛ Sfondo 3D Nero attivo");
+    });
+    document.getElementById("mmParapetStyle").addEventListener("click", () => {
+      const sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
+      if (!sel || !obj) return;
+      const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
+      const px = pos ? pos.x : 180, py = pos ? pos.y : 180;
+      if ((sel.type === "wall" || sel.type === "wall_endpoint") && obj.wallType === "parapet") {
+        closeObjectStyleMenu();
+        openParapetMenu(sel.id, px, py);
+      } else {
+        closeParapetMenu();
+        openObjectStyleMenu(sel, obj, px, py);
+      }
+    });
+    document.getElementById("btnRecentFiles").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("recentPopover");
+      if (pop.classList.contains("open")) { closeRecentPopover(); return; }
+      await ProjectStore.refreshProjectList();
+      renderRecentFiles();
+      pop.classList.add("open");
+    });
+    document.getElementById("btnFeedbackModal").addEventListener("click", () => {
+      closeRecentPopover();
+      if (typeof FeedbackHub !== "undefined") FeedbackHub.open();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      const pop = document.getElementById("recentPopover");
+      if (pop && pop.classList.contains("open") && !pop.contains(e.target) && e.target.id !== "btnRecentFiles") closeRecentPopover();
+      const pfm = document.getElementById("parapetFigureMenu");
+      if (pfm && pfm.classList.contains("open") && !pfm.contains(e.target) && e.target.id !== "mmParapetStyle") closeParapetMenu();
+      const osm = document.getElementById("objStyleMenu");
+      if (osm && osm.classList.contains("open") && !osm.contains(e.target) && e.target.id !== "mmParapetStyle") closeObjectStyleMenu();
+    });
+    document.getElementById("btnGoSetNorth2D").addEventListener("click", () => {
+      closeModals(); switchTab("plan2d");
+      ProjectStore.setSelected({ type: "north", id: "north" }, true);
+      Plan2D.fitView();
+      Utils.toast("🧭 Ruota la Freccia Nord sul 2D o inserisci l'azimut, poi conferma!", 3200);
+    });
+    document.getElementById("btnConfirmCurrentNorth").addEventListener("click", () => {
+      ProjectStore.snapshot(); ProjectStore.state.northConfirmed = true; ProjectStore.emit("north_confirm");
+      const act = pendingNorthAction; pendingNorthAction = null; closeModals();
+      if (act === "thermal3d") { WebGL3D.setThermalMode(true); updateDynamicBadges(); Utils.toast("🧊 Volumi IFC / Termico attivati!"); }
+      else if (act === "ifc_thermal") Exporters.downloadIFC4Thermal();
+      else if (act === "gbxml") Exporters.downloadGbXML();
+    });
+
+    // SITE CLIMATE / GPS MODAL WIRING (100% OFFLINE DATABASE — ZERO NETWORK CALLS)
+    const fillSiteFields = (s) => {
+      document.getElementById("scComune").value = s.comune || "";
+      document.getElementById("scProv").value = s.prov || "";
+      document.getElementById("scZona").value = s.zona || "E";
+      document.getElementById("scGG").value = s.gg || 2404;
+      document.getElementById("scTest").value = s.tEst !== undefined ? s.tEst : -5;
+      document.getElementById("scAlt").value = s.alt || 122;
+      document.getElementById("scLat").value = Number(s.lat || 45.464).toFixed(3);
+      document.getElementById("scLon").value = Number(s.lon || 9.190).toFixed(3);
+      document.getElementById("scHeatingInfo").textContent = "🔥 Periodo riscaldamento (D.P.R. 74/2013): " + SiteClimate.getHeatingText(s.zona || "E");
+    };
+    const applyCapitalIdx = (idx) => {
+      const c = SiteClimate.CAPITALS[idx];
+      if (!c) return false;
+      fillSiteFields({ comune: c[0], prov: c[1], lat: c[2], lon: c[3], alt: c[4], zona: c[5], gg: c[6], tEst: c[7] });
+      return true;
+    };
+    const populateCapitals = (filter = "", autoApply = false) => {
+      const sel = document.getElementById("scSelectCap"); if (!sel) return;
+      const q = filter.trim().toLowerCase();
+      sel.textContent = "";
+      const matched = [];
+      SiteClimate.CAPITALS.forEach((c, idx) => {
+        if (q && !(c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q))) return;
+        const o = document.createElement("option"); o.value = String(idx);
+        o.textContent = `${c[0]} (${c[1]}) — Zona ${c[5]} • ${c[6]} GG`;
+        sel.appendChild(o);
+        matched.push({ c, idx });
+      });
+      if (autoApply && q && matched.length > 0) {
+        const exact = matched.find(m => m.c[0].toLowerCase() === q || m.c[1].toLowerCase() === q);
+        const pick = exact || matched[0];
+        sel.value = String(pick.idx);
+        applyCapitalIdx(pick.idx);
+      }
+    };
+    const openSiteClimateModal = () => {
+      const srch = document.getElementById("scSearchCap"); if (srch) srch.value = "";
+      populateCapitals("", false);
+      const s = ProjectStore.state.site || { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+      fillSiteFields(s);
+      const idx = SiteClimate.CAPITALS.findIndex(c => c[0].toLowerCase() === String(s.comune||"").toLowerCase());
+      if (idx >= 0) document.getElementById("scSelectCap").value = String(idx);
+      openModal("modalSiteClimate");
+    };
+    UI.openSiteClimateModal = openSiteClimateModal;
+    document.getElementById("btnSiteClimate").addEventListener("click", openSiteClimateModal);
+    document.getElementById("scSearchCap").addEventListener("input", e => populateCapitals(e.target.value, true));
+    document.getElementById("scSearchCap").addEventListener("change", e => populateCapitals(e.target.value, true));
+    document.getElementById("scSelectCap").addEventListener("change", e => applyCapitalIdx(parseInt(e.target.value, 10)));
+    document.getElementById("scZona").addEventListener("change", e => {
+      document.getElementById("scHeatingInfo").textContent = "🔥 Periodo riscaldamento (D.P.R. 74/2013): " + SiteClimate.getHeatingText(e.target.value);
+    });
+    document.getElementById("btnDetectGPS").addEventListener("click", () => {
+      if (!window.isSecureContext || !navigator.geolocation) {
+        Utils.toast("ℹ️ GPS disponibile solo da link HTTPS (bloccato su file locale): seleziona il Comune qui sotto!", 3600);
+        return;
+      }
+      Utils.toast("🛰️ Lettura GPS in corso (nessun dato inviato in rete)...", 2400);
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+        const alt = pos.coords.altitude ? Math.round(pos.coords.altitude) : null;
+        const res = SiteClimate.nearestCapital(lat, lon), c = res.cap;
+        fillSiteFields({ comune: c[0], prov: c[1], lat, lon, alt: alt !== null ? alt : c[4], zona: c[5], gg: c[6], tEst: c[7] });
+        Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) a ~${res.distKm} km • Zona ${c[5]} (${c[6]} GG)`, 3400);
+      }, () => {
+        Utils.toast("⚠️ Permesso GPS negato o non disponibile: seleziona il Comune dall'elenco offline.", 3200);
+      }, { enableHighAccuracy: false, timeout: 7000 });
+    });
+    document.getElementById("btnSaveSiteClimate").addEventListener("click", () => {
+      const st = ProjectStore.state;
+      ProjectStore.snapshot();
+      const alt = Security.safeNum(document.getElementById("scAlt").value, 0, 4500, 122);
+      st.site = {
+        comune: Security.safeStr(document.getElementById("scComune").value, 64, "Milano"),
+        prov: Security.safeStr(document.getElementById("scProv").value, 6, "MI").toUpperCase(),
+        zona: document.getElementById("scZona").value || "E",
+        gg: Security.safeNum(document.getElementById("scGG").value, 0, 6500, 2404),
+        tEst: Security.safeNum(document.getElementById("scTest").value, -30, 15, -5),
+        alt, lat: Security.safeNum(document.getElementById("scLat").value, -90, 90, 45.464),
+        lon: Security.safeNum(document.getElementById("scLon").value, -180, 180, 9.190)
+      };
+      if (alt >= 1000 && Schedules.getRaiRatio() === 8) {
+        Schedules.setRaiRatio(12);
+        Utils.toast(`📍 ${st.site.comune} (>1000m): salvato e suggerita soglia RAI 1/12!`, 3400);
+      } else {
+        Utils.toast(`📍 Località salvata: ${st.site.comune} (${st.site.prov}) — Zona ${st.site.zona} • ${st.site.gg} GG`);
+      }
+      ProjectStore.emit("site_update");
+      closeModals();
+    });
+    window.addEventListener("keydown", e => { if (e.key === "Escape") { if (_cdResolve) _closeCompactDialog(null); else closeModals(); } });
+    document.getElementById("btnToggle3DLabels").addEventListener("click", e => {
+      const on = WebGL3D.toggleOpeningLabels();
+      e.target.classList.toggle("active", on);
+      Utils.toast(on ? "Etichetta Finestre attiva" : "Etichetta Finestre nascosta");
+    });
+    document.getElementById("btn3DRoomLabels").addEventListener("click", e => {
+      const on = WebGL3D.toggleRoomLabels();
+      e.target.classList.toggle("active", on);
+      Utils.toast(on ? "Etichetta Vani attiva" : "Etichetta Vani nascosta");
+    });
+    document.getElementById("btn3DWallLabels").addEventListener("click", () => {
+      const on = WebGL3D.toggleWallLabels();
+      Utils.toast(on ? "Quote Muri 3D visibili" : "Quote Muri 3D nascoste (vista pulita)");
+    });
+    document.getElementById("btnFloor2D3D").addEventListener("click", () => {
+      const on = WebGL3D.toggleFloor2DSheet();
+      Utils.toast(on ? "📄 Foglio 2D a terra ATTIVO nel 3D (non selezionabile)" : "📄 Foglio 2D a terra nascosto");
+    });
+    document.getElementById("btnReviewOpenings3D").addEventListener("click", () => {
+      if (OpeningReview.active) OpeningReview.acceptAll();
+      else OpeningReview.start();
+    });
+    document.getElementById("selRoom360").addEventListener("change", async e => {
+      const rm = (ProjectStore.state.rooms || []).find(r => r.id === e.target.value);
+      if (rm) {
+        const m = Utils.polygonMetrics(rm.poly);
+        ProjectStore.state.station360 = { x: m.cx, y: m.cy, z: 1.50 };
+        const dataUrl = await MediaStore.loadPhoto(rm.id);
+        if (dataUrl) CV360.loadImageFromDataUrl(dataUrl, false);
+        else { CV360.generateSynthetic360(); Viewer360.render(); }
+        Utils.toast(`📷 Stazione 360°: ${rm.code} (${rm.use})`);
+      }
+    });
+    document.getElementById("btnResetCam3D").addEventListener("click", WebGL3D.resetCamera);
+    document.getElementById("btnDeleteSelected").addEventListener("click", ProjectStore.deleteSelected);
+    document.getElementById("btnCloseInspector").addEventListener("click", () => { ProjectStore.inspectorOpen = false; });
+    document.getElementById("btnConfirmInspector").addEventListener("click", () => {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      ProjectStore.emit("confirm_insp");
+      ProjectStore.inspectorOpen = false;
+      Utils.toast("✅ Modifiche confermate!");
+    });
+    document.getElementById("btnQoConfirm").addEventListener("click", () => {
+      const obj = ProjectStore.getSelectedObj(); if (!obj) { closeModals(); return; }
+      ProjectStore.snapshot();
+      const elL = document.getElementById("qoL"), elP = document.getElementById("qoP"), elH = document.getElementById("qoH");
+      if (elL && !isNaN(parseFloat(elL.value))) obj.L = Utils.clamp(parseFloat(elL.value), 0.15, 6);
+      if (obj.kind === "table" && (obj.variant === "round_110" || obj.variant === "coffee_80" || obj.variant === "sq_90")) {
+        obj.P = obj.L;
+      } else if (elP && !isNaN(parseFloat(elP.value))) {
+        obj.P = Utils.clamp(parseFloat(elP.value), 0.15, 6);
+      }
+      if (elH && !isNaN(parseFloat(elH.value))) obj.H = Utils.clamp(parseFloat(elH.value), 0.02, 5);
+      const elCh = document.getElementById("qoChairs"), elTw = document.getElementById("qoTableware");
+      if (elCh) { const n = parseInt(elCh.value, 10); obj.chairCount = n; obj.hasChairs = n > 0; }
+      if (elTw) { obj.tableware = (elTw.value === "on"); }
+      ProjectStore.emit("obj_inline");
+      closeModals();
+      Utils.toast("✅ Oggetto aggiornato!");
+    });
+    document.getElementById("btnFirstTimeTour").addEventListener("click", () => GuidedTour.start());
+    document.getElementById("btnGuideModal").addEventListener("click", () => openModal("modalGuide"));
+    document.getElementById("btnScannerModal").addEventListener("click", () => openModal("modalScanner"));
+    document.getElementById("btnNewSurvey").addEventListener("click", ProjectStore.clearAllForNewSurvey);
+    document.getElementById("lblPreviewMode").addEventListener("click", async () => { if (!ProjectStore.state.isDemo && await askConfirm("👁️ Anteprima Appartamento", "Ricaricare il modello completo di anteprima?", "Ricarica")) ProjectStore.resetDemo(); });
+    document.getElementById("btnQuickRoom").addEventListener("click", () => {
+      document.getElementById("qrCode").value = `VANO ${String((ProjectStore.state.rooms||[]).length + 1).padStart(2, "0")}`;
+      openModal("modalQuickRoom");
+    });
+    document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
+      const L = WalkScanner.round5cm(parseFloat(document.getElementById("qrL").value) || 4.0);
+      const P = WalkScanner.round5cm(parseFloat(document.getElementById("qrP").value) || 3.5);
+      const H = WalkScanner.round5cm(parseFloat(document.getElementById("qrH").value) || 2.7);
+      const code = document.getElementById("qrCode").value.trim() || "VANO 01";
+      const use = document.getElementById("qrUse").value.trim() || "Locale";
+      const mat = document.getElementById("qrMat").value || "parquet";
+      const st = ProjectStore.state;
+      closeModals();
+      if (st.walls.length > 0) {
+        if (activeTab !== "plan2d") switchTab("plan2d");
+        Plan2D.startQuickRoomPreview({ L, P, H, code, use, mat });
+        return;
+      }
+      ProjectStore.snapshot(); st.isDemo = false;
+      const x0 = 0, y0 = 0, x1 = +L.toFixed(3), y1 = +P.toFixed(3), rNum = 1;
+      const addWC = (ax, ay, bx, by, wc) => st.walls.push({ id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: ax, y1: ay, x2: bx, y2: by, thickness: 0.30, height: H, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 });
+      addWC(x0,y0,x1,y0,`${rNum}.1`); addWC(x1,y0,x1,y1,`${rNum}.2`); addWC(x1,y1,x0,y1,`${rNum}.3`); addWC(x0,y1,x0,y0,`${rNum}.4`);
+      st.rooms.push({ id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code, use, isExternal: /balcon|terraz|loggi|patio|estern|portic/i.test(use+" "+code), floorMat: mat, height: H, poly: [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}] });
+      ProjectStore.emit("quick_room"); Plan2D.fitView(); Utils.toast(`${code} (${L.toFixed(2)}×${P.toFixed(2)}m) generato!`);
+    });
+    document.getElementById("btnQrFlip").addEventListener("click", Plan2D.flipQuickRoomPreview);
+    document.getElementById("btnQrConfirm").addEventListener("click", Plan2D.confirmQuickRoomPreview);
+    document.getElementById("btnQrCancel").addEventListener("click", Plan2D.cancelQuickRoomPreview);
+    document.getElementById("btnScanStart").addEventListener("click", WalkScanner.start);
+    document.getElementById("btnScanDetectStep").addEventListener("click", WalkScanner.detectStep);
+    document.getElementById("btnScanReset").addEventListener("click", WalkScanner.reset);
+    document.getElementById("btnScanImport").addEventListener("click", WalkScanner.importToProject);
+    document.getElementById("btnVoiceBar").addEventListener("click", () => VoiceCmd.toggleBar());
+    document.getElementById("btnMicToggle").addEventListener("click", VoiceCmd.toggleMic);
+    document.getElementById("btnCmdExec").addEventListener("click", () => VoiceCmd.run());
+    document.getElementById("btnCmdUndo").addEventListener("click", ProjectStore.undo);
+    document.getElementById("btnCmdClose").addEventListener("click", () => VoiceCmd.toggleBar(false));
+    document.getElementById("cmdInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); VoiceCmd.run(); } });
+
+    if (window.ResizeObserver) new ResizeObserver(() => { Plan2D.resize(); Viewer360.resize(); WebGL3D.resize(); positionMiniMenu(); }).observe(document.getElementById("workspace"));
+    window.addEventListener("resize", () => { Plan2D.resize(); Viewer360.resize(); WebGL3D.resize(); positionMiniMenu(); });
+    window.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+        if (e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); ProjectStore.undo(); }
+        else if (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey)) { e.preventDefault(); ProjectStore.redo(); }
+      }
+    });
+    // Long-press (320ms) Flyout Menu on Left Dock buttons!
+    document.querySelectorAll(".left-dock [data-flyout]").forEach(btn => {
+      let lpTimer = null, didLong = false;
+      btn.addEventListener("pointerdown", () => {
+        didLong = false;
+        lpTimer = setTimeout(() => { didLong = true; openDockFlyout(btn.dataset.flyout, btn); }, 320);
+      });
+      const clearLP = () => { clearTimeout(lpTimer); };
+      btn.addEventListener("pointerup", clearLP);
+      btn.addEventListener("pointerleave", clearLP);
+      btn.addEventListener("pointercancel", clearLP);
+      btn.addEventListener("click", e => { if (didLong) { e.preventDefault(); e.stopImmediatePropagation(); didLong = false; } }, true);
+    });
+    document.getElementById("canvas2D").addEventListener("pointerdown", closeFlyout);
+    document.getElementById("canvas3D").addEventListener("pointerdown", closeFlyout);
+    ProjectStore.updateUndoButtons();
+  }
+
+
+
+  function updateDynamicBadges() {
+    const d = Schedules.computeData(), st = ProjectStore.state;
+    const b2 = document.getElementById("badge2DMetrics");
+    if (b2) b2.innerHTML = `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol.Risc: <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Esterni: ${d.totExt.toFixed(2)} m²`;
+    const b3 = document.getElementById("badge3DMetrics");
+    const site = st.site || {};
+    if (b3) b3.innerHTML = WebGL3D.thermalMode3D
+      ? `Sup.Netta: <b>${d.totF.toFixed(2)} m²</b> • Vol.Netto Risc: <b>${d.totV.toFixed(2)} m³</b><br>S/V: <b>${d.svRatio.toFixed(2)} m⁻¹</b> • ${Security.escHtml(site.comune||"")} Z.${Security.escHtml(site.zona||"E")} • N:${Math.round(st.northDeg||0)}°`
+      : `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol.Risc: <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Est: ${d.totExt.toFixed(2)} m²`;
+    const scBtn = document.getElementById("btnSiteClimate");
+    if (scBtn) scBtn.textContent = `📍 ${site.comune || "Comune"} (Z.${site.zona || "E"})`;
+    const qhBtn = document.getElementById("btnQuickHeight");
+    if (qhBtn) qhBtn.textContent = `↕ H ${st.roomHeight.toFixed(2)}m`;
+    const flSel = document.getElementById("selFloor2D");
+    const flDel = document.getElementById("btnDelFloor2D");
+    const allFl = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [];
+    if (flSel && allFl.length) {
+      const sig = allFl.map(f => `${f.id}:${f.code}:${f.elevation}`).join("|") + "::" + st.activeFloorId;
+      if (flSel.dataset.sig !== sig) {
+        flSel.dataset.sig = sig;
+        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>🏢 ${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(1)}m)</option>`).join("");
+      }
+      if (flDel) flDel.style.display = allFl.length > 1 ? "inline-flex" : "none";
+    }
+    const bAllFl3D = document.getElementById("btnAllFloors3D");
+    if (bAllFl3D) bAllFl3D.classList.toggle("active", !!WebGL3D.showAllFloors3D);
+    const pm = document.getElementById("lblPreviewMode");
+    if (pm) { pm.textContent = st.isDemo ? "👁️ DEMO" : "📐 Progetto"; pm.classList.toggle("live", !st.isDemo); }
+    const s360 = document.getElementById("selRoom360");
+    if (s360) {
+      const cur = s360.value;
+      s360.innerHTML = (st.rooms || []).map(rm => `<option value="${Security.safeId(rm.id)}">${Security.escHtml(rm.code)} (${Security.escHtml(rm.use)})</option>`).join("") || `<option value="">Nessun vano</option>`;
+      if (cur && (st.rooms || []).some(r => r.id === cur)) s360.value = cur;
+    }
+  }
+
+  function _opDisplayTitle(op) {
+    const kindLbl = op.kind === "door" ? "Porta" : (op.kind === "window" ? "Finestra" : (op.kind === "french_door" ? "Porta-Finestra" : "Apertura"));
+    const ic = op.kind === "door" ? "🚪" : (op.kind === "aperture" ? "🏛️" : "🪟");
+    return `${ic} ${op.code} — ${kindLbl}`;
+  }
+
+  async function editDimByMeta(meta) {
+    if (!meta) return;
+    const u = ProjectStore.state.unit;
+    const sc = u === "cm" ? 0.01 : 1;
+    if (meta.kind === "wall_total") {
+      editWallLengthInline(meta.wallId);
+      return;
+    }
+    const op = ProjectStore.state.openings.find(o => o.id === meta.opId);
+    if (!op) return;
+    const w = ProjectStore.getWallById(op.hostWallId);
+    if (!w) return;
+    const wLen = Utils.wallVec(w).len;
+    ProjectStore.setSelected({ type: "opening", id: op.id }, false);
+    const title = _opDisplayTitle(op);
+
+    if (meta.kind === "op_sx") {
+      const curSX = op.distanceFromStart;
+      const ans = await askInput(title, `Distanza spigolo SX (${u})`, Utils.fmtDim(curSX, u));
+      if (ans === null) return;
+      const num = parseFloat(ans.replace(",", "."));
+      if (!isNaN(num) && num >= 0) {
+        ProjectStore.snapshot();
+        op.distanceFromStart = +Utils.clamp(num * sc, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
+        ProjectStore.emit("op_dim_sx");
+        Utils.toast(`${op.code} spostato a SX = ${Utils.fmtDim(op.distanceFromStart, u)} ${u}`);
+      }
+    } else if (meta.kind === "op_dx") {
+      const curDX = Math.max(0, wLen - (op.distanceFromStart + op.width));
+      const ans = await askInput(title, `Distanza spigolo DX (${u})`, Utils.fmtDim(curDX, u));
+      if (ans === null) return;
+      const num = parseFloat(ans.replace(",", "."));
+      if (!isNaN(num) && num >= 0) {
+        ProjectStore.snapshot();
+        const newDX = num * sc;
+        op.distanceFromStart = +Utils.clamp(wLen - op.width - newDX, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
+        ProjectStore.emit("op_dim_dx");
+        Utils.toast(`${op.code} spostato a DX = ${Utils.fmtDim(Math.max(0, wLen - op.distanceFromStart - op.width), u)} ${u}`);
+      }
+    } else if (meta.kind === "op_width") {
+      const ans = await askInput(title, `Larghezza L (${u})`, Utils.fmtDim(op.width, u));
+      if (ans === null) return;
+      const num = parseFloat(ans.replace(",", "."));
+      if (!isNaN(num) && num > 0) {
+        ProjectStore.snapshot();
+        const newW = Utils.clamp(num * sc, 0.40, Math.max(0.45, wLen - 0.10));
+        op.width = +newW.toFixed(3);
+        op.distanceFromStart = +Utils.clamp(op.distanceFromStart, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
+        ProjectStore.emit("op_dim_w");
+        Utils.toast(`${op.code} larghezza = ${Utils.fmtDim(op.width, u)} ${u}`);
+      }
+    }
+  }
+
+  async function editWallLengthInline(wallId) {
+    const w = ProjectStore.getWallById(wallId); if (!w) return;
+    const cur = Utils.wallVec(w).len, u = ProjectStore.state.unit;
+    const wTitle = `${w.wallType === "parapet" ? "⊞ Parapetto" : "▮ Parete"} ${w.wallCode || ""}`.trim();
+    const ans = await askInput(wTitle, `Lunghezza (${u})`, Utils.fmtDim(cur, u));
+    if (ans === null) return;
+    const num = parseFloat(ans.replace(",", "."));
+    if (!isNaN(num) && num > 0) {
+      const meters = u === "cm" ? num / 100 : num;
+      ProjectStore.snapshot();
+      ProjectStore.setWallLengthTopology(wallId, meters);
+      ProjectStore.emit("wall_inline");
+    }
+  }
+
+  async function editOpeningDimsInline(opId) {
+    const op = ProjectStore.state.openings.find(o => o.id === opId); if (!op) return;
+    ProjectStore.setSelected({ type: "opening", id: op.id }, false);
+    const u = ProjectStore.state.unit;
+    const ans = await askDualInput(_opDisplayTitle(op), `Larghezza L (${u})`, Utils.fmtDim(op.width, u), `Altezza H (${u})`, Utils.fmtDim(op.height, u));
+    if (!Array.isArray(ans)) return;
+    const nW = parseFloat(String(ans[0]).replace(",", ".")), nH = parseFloat(String(ans[1]).replace(",", "."));
+    if (!isNaN(nW) && nW > 0 && !isNaN(nH) && nH > 0) {
+      const sc = u === "cm" ? 0.01 : 1;
+      ProjectStore.snapshot();
+      op.width = Utils.clamp(nW * sc, 0.4, 4);
+      op.height = Utils.clamp(nH * sc, 0.4, 3);
+      ProjectStore.emit("op_inline");
+    }
+  }
+
+  function editObjDimsInline() {
+    const obj = ProjectStore.getSelectedObj(); if (!obj) return;
+    const title = document.getElementById("qoTitle"), body = document.getElementById("qoBody");
+    title.innerHTML = `${obj.kind === "table" ? "🪑" : "📦"} ${Security.escHtml(obj.label)} <button class="btn sm" onclick="UI.closeModals()">✕</button>`;
+    if (obj.kind === "table") {
+      const isRound = obj.variant === "round_110" || obj.variant === "coffee_80";
+      const isSq = obj.variant === "sq_90";
+      const curCh = obj.hasChairs ? Utils.clamp(obj.chairCount !== undefined ? obj.chairCount : 4, 0, 4) : 0;
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:${(isRound || isSq) ? "1fr" : "1fr 1fr"};gap:6px;">
+          <div class="field"><label>${isRound ? "Diametro Ø (m)" : (isSq ? "Lato L (m)" : "Lunghezza L (m)")}</label><input type="number" id="qoL" step="0.05" min="0.40" max="3.50" value="${Number(obj.L).toFixed(2)}"></div>
+          ${(isRound || isSq) ? "" : `<div class="field"><label>Profondità P (m)</label><input type="number" id="qoP" step="0.05" min="0.40" max="3.50" value="${Number(obj.P).toFixed(2)}"></div>`}
+        </div>
+        <div class="field">
+          <label>1) Numero sedie (0 - 4)</label>
+          <select id="qoChairs">
+            <option value="0" ${curCh===0?"selected":""}>0 sedie</option>
+            <option value="1" ${curCh===1?"selected":""}>1 sedia</option>
+            <option value="2" ${curCh===2?"selected":""}>2 sedie</option>
+            <option value="3" ${curCh===3?"selected":""}>3 sedie</option>
+            <option value="4" ${curCh===4?"selected":""}>4 sedie</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>2) Accessori tavola (piatti, posate, bicchieri + bottiglia)</label>
+          <select id="qoTableware">
+            <option value="off" ${!obj.tableware?"selected":""}>OFF</option>
+            <option value="on" ${obj.tableware?"selected":""}>ON</option>
+          </select>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+          <div class="field"><label>L (m)</label><input type="number" id="qoL" step="0.05" value="${Number(obj.L).toFixed(2)}"></div>
+          <div class="field"><label>P (m)</label><input type="number" id="qoP" step="0.05" value="${Number(obj.P).toFixed(2)}"></div>
+          <div class="field"><label>H (m)</label><input type="number" id="qoH" step="0.05" value="${Number(obj.H).toFixed(2)}"></div>
+        </div>`;
+    }
+    openModal("modalQuickObj");
+  }
+
+  let _raf3D = null;
+  ProjectStore.subscribe((st, sel, reason) => {
+    Plan2D.render(); Viewer360.render();
+    if (!_raf3D) {
+      _raf3D = requestAnimationFrame(() => { _raf3D = null; WebGL3D.rebuildScene(); });
+    }
+    if (activeTab === "schedules") Schedules.render();
+    if (reason !== "live_input") renderInspector(st, sel);
+    positionMiniMenu(); updateDynamicBadges();
+  });
+
+  async function boot() {
+    initEvents(); CV360.generateSynthetic360(); WebGL3D.initGL();
+    await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
+    if (!sessionStorage.getItem("orbim_site_prompted")) {
+      sessionStorage.setItem("orbim_site_prompted", "1");
+      setTimeout(() => { if (UI.openSiteClimateModal) UI.openSiteClimateModal(); }, 450);
+    }
+    function tick() { if (CV360.isVideo) { Viewer360.render(); if (activeTab==="view3d") { WebGL3D.update360Texture(); WebGL3D.render(); } } requestAnimationFrame(tick); }
+    requestAnimationFrame(tick);
+  }
+  function openCatalog(cat) { renderCatalog(cat); openModal("modalAddObj"); }
+  let _parapetMenuWallId = null;
+  function openParapetMenu(wallId, sx, sy) {
+    const w = ProjectStore.getWallById(wallId);
+    if (!w || w.wallType !== "parapet") return;
+    _parapetMenuWallId = wallId;
+    const el = document.getElementById("parapetFigureMenu");
+    if (!el) return;
+    const ws = document.getElementById("workspace").getBoundingClientRect();
+    el.style.left = Utils.clamp(sx, 125, Math.max(130, ws.width - 125)) + "px";
+    el.style.top = Utils.clamp(sy, 110, Math.max(120, ws.height - 20)) + "px";
+    const cur = w.railingType || "muratura";
+    el.querySelectorAll(".pfm-card").forEach(btn => btn.classList.toggle("active", btn.dataset.ptype === cur));
+    el.classList.add("open");
+  }
+  function closeParapetMenu() {
+    const el = document.getElementById("parapetFigureMenu");
+    if (el) el.classList.remove("open");
+    _parapetMenuWallId = null;
+  }
+  function applyParapetStyle(styleKey) {
+    const w = ProjectStore.getWallById(_parapetMenuWallId) || (ProjectStore.selected && ProjectStore.getWallById(ProjectStore.selected.id));
+    if (!w || w.wallType !== "parapet") return closeParapetMenu();
+    ProjectStore.snapshot();
+    w.railingType = styleKey;
+    const names = { muratura: "Muratura", ringhiera: "Ringhiera", vetro: "Vetro" };
+    w.stratigraphy = `Parapetto ${names[styleKey] || styleKey} H=${(w.height || 1.0).toFixed(2)} m`;
+    closeParapetMenu();
+    ProjectStore.emit("parapet_style");
+    Utils.toast(`⊞ Parapetto impostato: ${names[styleKey] || styleKey}`);
+  }
+  let _osmContext = null;
+  function getObjectStyleOptions(sel, obj) {
+    if (!sel || !obj) return null;
+    if (sel.type === "furniture") {
+      const k = obj.kind;
+      if (k === "sofa") {
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "sofa");
+        return {
+          title: "🛋️ Stile Divano / Poltrona",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.variant === v.id,
+            apply: (o) => { o.variant = v.id; o.label = v.id === "1p" ? "Poltrona" : `Divano ${v.label}`; o.L = v.L; o.P = v.P; o.H = v.H; }
+          }))
+        };
+      }
+      if (k === "table") {
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "table");
+        return {
+          title: "🪑 Forma Tavolo",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.variant === v.id,
+            apply: (o) => { o.variant = v.id; o.label = `Tavolo ${v.label}`; o.L = v.L; o.P = v.P; o.H = v.H; if (v.chairCount !== undefined) o.chairCount = v.chairCount; }
+          }))
+        };
+      }
+      if (k === "bed") {
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "bed");
+        return {
+          title: "🛏️ Stile Letto",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.variant === v.id,
+            apply: (o) => { o.variant = v.id; o.label = `Letto ${v.label}`; o.L = v.L; o.P = v.P; o.H = v.H; }
+          }))
+        };
+      }
+      if (k === "wardrobe") {
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "wardrobe");
+        const mode = obj.doorType || "battente";
+        return {
+          title: "🚪 Stile Armadio",
+          items: [
+            ...fam.variants.map(v => ({
+              id: v.id, label: v.label, svg: tileSVG(v.svg, mode), active: obj.variant === v.id,
+              apply: (o) => { o.variant = v.id; o.label = `Armadio ${v.label}`; o.L = v.L; o.P = v.P; o.H = v.H; o.doors = v.doors; }
+            })),
+            {
+              id: "toggle_slide", label: mode === "scorrevole" ? "→ Battente" : "→ Scorrev.",
+              svg: tileSVG("ward_2", mode === "scorrevole" ? "battente" : "scorrevole"),
+              active: mode === "scorrevole",
+              apply: (o) => { o.doorType = (o.doorType === "scorrevole") ? "battente" : "scorrevole"; }
+            }
+          ]
+        };
+      }
+      if (k === "kitchen") {
+        const mods = ProjectStore.getKitchenModules(obj);
+        const aIdx = Utils.clamp(typeof obj.activeModIdx === "number" ? obj.activeModIdx : 0, 0, Math.max(0, mods.length - 1));
+        const curMod = mods[aIdx] || { index: 0, type: "base60", width: 0.60 };
+        const items = [];
+        mods.forEach((m, idx) => {
+          const mIcon = m.type === "sink" ? "🚰" : (m.type === "hob" ? "🔥" : (m.type === "fridge" ? "🧊" : (m.type === "oven" ? "♨️" : (m.type === "dishwasher" ? "🍽️" : "🗄️"))));
+          items.push({
+            id: "pick_m_" + idx,
+            label: `${mIcon} M${idx + 1} (${Math.round(m.width * 100)})`,
+            svg: tileSVG("kitchen"),
+            active: idx === aIdx,
+            apply: (o) => { o.activeModIdx = idx; }
+          });
+        });
+        items.push(
+          { id: "m_base60", label: "🗄️ Base 60", svg: tileSVG("ward_1"), active: curMod.type === "base60", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "base60"); } },
+          { id: "m_base45", label: "🗄️ Base 45", svg: tileSVG("ward_1"), active: curMod.type === "base45", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "base45"); } },
+          { id: "m_sink", label: "🚰 Lavello", svg: tileSVG("sink_rc"), active: curMod.type === "sink", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "sink"); } },
+          { id: "m_hob", label: "🔥 Cottura", svg: tileSVG("kitchen"), active: curMod.type === "hob", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "hob"); } },
+          { id: "m_dw", label: "🍽️ Lavastov.", svg: tileSVG("kitchen"), active: curMod.type === "dishwasher", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "dishwasher"); } },
+          { id: "m_fridge", label: "🧊 Col. Frigo", svg: tileSVG("ward_1"), active: curMod.type === "fridge", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "fridge"); } },
+          { id: "m_oven", label: "♨️ Col. Forno", svg: tileSVG("ward_1"), active: curMod.type === "oven", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "oven"); } },
+          { id: "m_snap_dw", label: "🧲 DW↔Lavello", svg: tileSVG("sink_rc"), active: false, apply: (o) => { ProjectStore.snapDishwasherNextToSink(o.id); } },
+          { id: "m_swap_sx", label: "← Sposta SX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const prv = (aIdx - 1 + mods.length) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, prv); } },
+          { id: "m_swap_dx", label: "→ Sposta DX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const nxt = (aIdx + 1) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, nxt); } },
+          { id: "m_fit_wall", label: "↔ Adatta a parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
+        );
+        return { title: `🍳 Cucina — Mod. ${aIdx + 1}/${mods.length} (testate auto)`, items };
+      }
+      if (k === "wc" || k === "bidet" || k === "sink" || k === "shower" || k === "desk") {
+        const fam = BIM_CATALOG.arredi.find(x => x.family === k);
+        if (!fam) return null;
+        return {
+          title: `${fam.icon} Stile ${fam.name}`,
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.variant === v.id,
+            apply: (o) => {
+              o.variant = v.id; o.label = `${fam.name} ${v.label}`;
+              o.L = v.L; o.P = v.P; o.H = v.H;
+              if (v.wcType !== undefined) o.wcType = v.wcType;
+              if (v.bidetType !== undefined) o.bidetType = v.bidetType;
+              if (v.sinkShape !== undefined) o.sinkShape = v.sinkShape;
+              if (v.sinkPedestal !== undefined) o.sinkPedestal = v.sinkPedestal;
+              if (v.hasCabin !== undefined) o.hasCabin = v.hasCabin;
+            }
+          }))
+        };
+      }
+      return null;
+    }
+    if (sel.type === "opening") {
+      if (obj.kind === "door") {
+        return {
+          title: "🚪 Stile Porta / Varco",
+          items: [
+            { id: "batt", label: "Battente", svg: tileSVG("dr_80", "battente"), active: (obj.doorType || "battente") === "battente" && !obj.isEntrance, apply: (o) => { o.kind = "door"; o.doorType = "battente"; o.isEntrance = false; } },
+            { id: "scorr", label: "Scorrevole", svg: tileSVG("dr_80", "scorrevole"), active: obj.doorType === "scorrevole", apply: (o) => { o.kind = "door"; o.doorType = "scorrevole"; o.isEntrance = false; } },
+            { id: "ingr", label: "Ingresso", svg: tileSVG("dr_90", "battente"), active: !!obj.isEntrance, apply: (o) => { o.kind = "door"; o.doorType = "battente"; o.isEntrance = true; if (o.width < 0.88) o.width = 0.90; } },
+            { id: "varco", label: "Varco", svg: tileSVG("ap_rc"), active: false, apply: (o) => { o.kind = "aperture"; o.archStyle = "rect"; o.isEntrance = false; o.zElevation = 0; } }
+          ]
+        };
+      }
+      if (obj.kind === "window") {
+        return {
+          title: "🪟 Stile Finestra",
+          items: [
+            { id: "1a", label: "1 Anta", svg: tileSVG("win_1"), active: (obj.leaves || 2) === 1 && obj.openMode !== "vasistas", apply: (o) => { o.leaves = 1; o.openMode = "battente"; } },
+            { id: "2a", label: "2 Ante", svg: tileSVG("win_2"), active: (obj.leaves || 2) === 2 && obj.openMode !== "vasistas", apply: (o) => { o.leaves = 2; o.openMode = "battente"; } },
+            { id: "vas", label: "Vasistas", svg: tileSVG("win_vas"), active: obj.openMode === "vasistas", apply: (o) => { o.leaves = 1; o.openMode = "vasistas"; } }
+          ]
+        };
+      }
+      if (obj.kind === "french_door") {
+        return {
+          title: "🚪 Stile Porta-Finestra",
+          items: [
+            { id: "pf1", label: "1 Anta", svg: tileSVG("pf_1", "battente"), active: (obj.leaves || 2) === 1 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 1; o.doorType = "battente"; } },
+            { id: "pf2", label: "2 Ante", svg: tileSVG("pf_2", "battente"), active: (obj.leaves || 2) === 2 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = "battente"; } },
+            { id: "pf_s", label: "Scorrevole", svg: tileSVG("pf_2", "scorrevole"), active: obj.doorType === "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = "scorrevole"; } }
+          ]
+        };
+      }
+      if (obj.kind === "aperture") {
+        return {
+          title: "🏛️ Stile Varco / Porta",
+          items: [
+            { id: "rect", label: "Varco Rett.", svg: tileSVG("ap_rc"), active: (obj.archStyle || "rect") === "rect", apply: (o) => { o.kind = "aperture"; o.archStyle = "rect"; } },
+            { id: "arch", label: "Varco Curvo", svg: tileSVG("ap_ar"), active: obj.archStyle === "arch", apply: (o) => { o.kind = "aperture"; o.archStyle = "arch"; } },
+            { id: "to_batt", label: "→ Battente", svg: tileSVG("dr_80", "battente"), active: false, apply: (o) => { o.kind = "door"; o.doorType = "battente"; o.isEntrance = false; } },
+            { id: "to_scorr", label: "→ Scorrev.", svg: tileSVG("dr_80", "scorrevole"), active: false, apply: (o) => { o.kind = "door"; o.doorType = "scorrevole"; o.isEntrance = false; } }
+          ]
+        };
+      }
+      return null;
+    }
+    if (sel.type === "column") {
+      return {
+        title: "⬛ Forma Pilastro / Colonna",
+        items: [
+          { id: "pillar", label: "Pilastro", svg: tileSVG("col_sq"), active: obj.kind !== "column_round", apply: (o) => { o.kind = "pillar"; o.label = "Pilastro"; } },
+          { id: "column_round", label: "Colonna", svg: tileSVG("col_rd"), active: obj.kind === "column_round", apply: (o) => { o.kind = "column_round"; o.P = o.L; o.label = "Colonna"; } }
+        ]
+      };
+    }
+    if (sel.type === "stair") {
+      const fam = BIM_CATALOG.altro.find(x => x.family === "stair");
+      return {
+        title: "🪜 Configurazione Scala",
+        items: fam.variants.map(v => ({
+          id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.config === v.config,
+          apply: (o) => { o.config = v.config; o.label = `Vano Scala ${v.label}`; o.L = v.L; o.P = v.P; o.rampW = v.rampW; o.midLandingL = v.midLandingL; o.endLandingL = v.endLandingL; }
+        }))
+      };
+    }
+    if (sel.type === "electrical") {
+      if (obj.kind === "radiator") {
+        const fam = BIM_CATALOG.impianti.find(x => x.family === "radiator");
+        return {
+          title: "♨️ Tipo Termosifone",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: (obj.mat || "").toLowerCase() === (v.mat || "").toLowerCase(),
+            apply: (o) => { o.variant = v.id; o.mat = v.mat; o.label = v.mat === "Termoarredo" ? "termoarr." : `term.${v.mat.toLowerCase().slice(0,5)}.`; o.H = v.H; if (v.defaultZ) o.zElevation = v.defaultZ; if (v.mat === "Termoarredo") o.L = v.L; }
+          }))
+        };
+      }
+      if (obj.kind === "ac_split" || obj.kind === "fancoil") {
+        const fam = BIM_CATALOG.impianti.find(x => x.family === "hvac");
+        return {
+          title: "❄️ Tipo Clima",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.kind === v.id,
+            apply: (o) => { o.kind = v.id; o.variant = v.id; o.label = v.label; o.L = v.L; o.H = v.H; o.zElevation = v.defaultZ; }
+          }))
+        };
+      }
+      if (obj.kind === "outlet") {
+        const fam = BIM_CATALOG.impianti.find(x => x.family === "outlets");
+        return {
+          title: "🔌 Scatola Presa",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: (obj.boxType || "503") === v.boxType,
+            apply: (o) => { o.variant = v.id; o.boxType = v.boxType; o.label = `Presa ${v.boxType}`; o.L = v.L; o.H = v.H; }
+          }))
+        };
+      }
+      if (obj.kind === "panel") {
+        const fam = BIM_CATALOG.impianti.find(x => x.family === "panel");
+        return {
+          title: "🎛️ Moduli Quadro",
+          items: fam.variants.map(v => ({
+            id: v.id, label: v.label, svg: tileSVG(v.svg), active: Number(obj.modules) === v.modules,
+            apply: (o) => { o.variant = v.id; o.modules = v.modules; o.label = `Quadro ${v.modules}M`; o.L = v.L; o.H = v.H; }
+          }))
+        };
+      }
+    }
+    return null;
+  }
+  function openObjectStyleMenu(sel, obj, sx, sy) {
+    const opts = getObjectStyleOptions(sel, obj);
+    if (!opts || !opts.items.length) return;
+    _osmContext = { sel, obj, opts };
+    const el = document.getElementById("objStyleMenu");
+    const ttl = document.getElementById("osmTitle");
+    const grid = document.getElementById("osmGrid");
+    if (!el || !grid) return;
+    if (ttl) ttl.textContent = opts.title;
+    grid.innerHTML = opts.items.map((it, idx) =>
+      `<button class="pfm-card${it.active ? " active" : ""}" onclick="UI.applyObjectStyle(${idx})">${it.svg}<span>${Security.escHtml(it.label)}</span></button>`
+    ).join("");
+    const ws = document.getElementById("workspace").getBoundingClientRect();
+    el.style.left = Utils.clamp(sx, 145, Math.max(150, ws.width - 145)) + "px";
+    el.style.top = Utils.clamp(sy, 115, Math.max(125, ws.height - 20)) + "px";
+    el.classList.add("open");
+  }
+  function closeObjectStyleMenu() {
+    const el = document.getElementById("objStyleMenu");
+    if (el) el.classList.remove("open");
+    _osmContext = null;
+  }
+  function applyObjectStyle(idx) {
+    if (!_osmContext) return closeObjectStyleMenu();
+    const { obj, opts } = _osmContext;
+    const item = opts.items[idx];
+    if (!obj || !item) return closeObjectStyleMenu();
+    ProjectStore.snapshot();
+    item.apply(obj);
+    closeObjectStyleMenu();
+    ProjectStore.emit("object_style");
+    Utils.toast(`⊞ Stile applicato: ${item.label}`);
+  }
+  function closeRecentPopover() {
+    const pop = document.getElementById("recentPopover");
+    if (pop) pop.classList.remove("open");
+  }
+  function renderRecentFiles() {
+    const list = ProjectStore.getProjectList().slice(0, 3);
+    const curId = ProjectStore.getActiveProjId();
+    for (const targetId of ["recentPopoverList", "recentProjectsBox"]) {
+      const box = document.getElementById(targetId); if (!box) continue;
+      box.textContent = "";
+      if (!list.length) {
+        const d = document.createElement("div"); d.style.cssText = "font-size:10px;color:var(--text-dim);padding:4px 2px;";
+        d.textContent = "Nessun file recente salvato. Premi 💾 Salva Corrente.";
+        box.appendChild(d); continue;
+      }
+      list.forEach((p, idx) => {
+        const isCur = p.id === curId;
+        const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
+        const nR = (p.data && p.data.rooms || []).length, nW = (p.data && p.data.walls || []).length;
+        const btn = document.createElement("button");
+        btn.className = "rec-item" + (isCur ? " active" : "");
+        const left = document.createElement("div");
+        const b = document.createElement("b"); b.style.fontSize = "10.8px";
+        b.textContent = `${String(idx + 1).padStart(2, "0")}_ ${(p.data && p.data.name) || "Rilievo"}`;
+        const sub = document.createElement("div"); sub.style.cssText = "font-size:9px;color:var(--text-dim);";
+        sub.textContent = `${nR} vani • ${nW} muri • ${dt}`;
+        left.append(b, sub);
+        const tag = document.createElement("span"); tag.style.cssText = "font-size:9.5px;font-weight:700;color:" + (isCur ? "#4ade80" : "#38bdf8") + ";white-space:nowrap;";
+        tag.textContent = isCur ? "Attivo" : "Apri →";
+        btn.append(left, tag);
+        btn.addEventListener("click", () => {
+          closeRecentPopover();
+          if (!isCur) ProjectStore.loadProjectById(p.id);
+          else Utils.toast("✓ Questo rilievo è già aperto!");
+        });
+        box.appendChild(btn);
+      });
+    }
+  }
+  function renderProjectsList() {
+    renderRecentFiles();
+    const box = document.getElementById("projectsList"); if (!box) return;
+    const list = ProjectStore.getProjectList(), curId = ProjectStore.getActiveProjId();
+    box.textContent = "";
+    if (!list.length) {
+      const d = document.createElement("div"); d.style.cssText = "font-size:11px;color:var(--text-dim);";
+      d.textContent = 'Nessun rilievo salvato ancora. Premi "💾 Salva Corrente".';
+      box.appendChild(d); return;
+    }
+    for (const p of list) {
+      const isCur = p.id === curId;
+      const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
+      const nR = (p.data && p.data.rooms || []).length, nW = (p.data && p.data.walls || []).length;
+      const row = document.createElement("div"); row.className = "layer-row";
+      if (isCur) row.style.cssText = "border-color:var(--accent);background:rgba(14,165,233,0.14);";
+      const info = document.createElement("div");
+      const b = document.createElement("b"); b.textContent = (p.data && p.data.name) || "Senza nome"; info.appendChild(b);
+      if (isCur) { const sp = document.createElement("span"); sp.style.cssText="color:#38bdf8;font-size:9.5px;margin-left:4px;"; sp.textContent="(Attivo)"; info.appendChild(sp); }
+      const sub = document.createElement("div"); sub.style.cssText="font-size:9.5px;color:var(--text-dim);"; sub.textContent=`${nR} vani • ${nW} muri • ${dt}`; info.appendChild(sub);
+      const acts = document.createElement("div"); acts.style.cssText="display:flex;gap:4px;";
+      if (!isCur) { const bOpen = document.createElement("button"); bOpen.className="btn sm primary"; bOpen.textContent="Apri"; bOpen.addEventListener("click", ()=>ProjectStore.loadProjectById(p.id)); acts.appendChild(bOpen); }
+      const bDel = document.createElement("button"); bDel.className="btn sm danger"; bDel.textContent="🗑"; bDel.addEventListener("click", ()=>ProjectStore.deleteProjectById(p.id)); acts.appendChild(bDel);
+      row.append(info, acts); box.appendChild(row);
+    }
+  }
+  return { boot, closeModals, closeWallPopover, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+})();
+
+
+/* ============================================================================
+   MODULE 10: WALK-THROUGH AR / LiDAR SCANNER (Procedura Separata)
+   - Rilevamento camminando: pareti, porte, finestre, arredi
+   - Arrotondamento rigoroso a ,0 oppure ,5 cm (step 0.05 m)
+   - Supporta WebXR / Fotocamera posteriore + Simulazione Live guidata su PC
+   ============================================================================ */

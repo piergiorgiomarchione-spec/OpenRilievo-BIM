@@ -1,0 +1,32 @@
+{
+  "version": "v1.45_26",
+  "modules": [
+    "src/modules/00_header.js",
+    "src/modules/01_Security.js",
+    "src/modules/02_SiteClimate.js",
+    "src/modules/03_Textures.js",
+    "src/modules/04_BIM_CATALOG.js",
+    "src/modules/05_Utils.js",
+    "src/modules/06_LAYERS_DEF.js",
+    "src/modules/07_ProjectStore.js",
+    "src/modules/08_MediaStore.js",
+    "src/modules/09_CV360.js",
+    "src/modules/10_SnapEngine.js",
+    "src/modules/11_PointerController.js",
+    "src/modules/12_Plan2D.js",
+    "src/modules/13_Viewer360.js",
+    "src/modules/14_WebGL3D.js",
+    "src/modules/15_Schedules.js",
+    "src/modules/16_Exporters.js",
+    "src/modules/17_UI.js",
+    "src/modules/18_WalkScanner.js",
+    "src/modules/19_VoiceCmd.js",
+    "src/modules/20_WallPhoto.js",
+    "src/modules/21_Triangulate.js",
+    "src/modules/22_CadastralAI.js",
+    "src/modules/23_DXFImporter.js",
+    "src/modules/24_OpeningReview.js",
+    "src/modules/25_FeedbackHub.js",
+    "src/modules/26_GuidedTour.js"
+  ]
+}
