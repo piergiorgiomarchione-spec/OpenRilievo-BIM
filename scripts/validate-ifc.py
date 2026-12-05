@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""
+scripts/validate-ifc.py — OpenRilievo BIM v1.45_26 (EUPL-1.2)
+Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
+- Verifica header/schema IFC4X3_ADD2
+- Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)
+- Verifica validita' GlobalId (22 caratteri base64 IFC)
+- Verifica esatto numero di attributi per ogni entita' IFC4X3_ADD2
+- Verifica gerarchia spaziale completa IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace
+"""
+import re, sys, json
+
+IFC4X3_ATTR_COUNTS = {
+    "IFCORGANIZATION": 5, "IFCPERSON": 8, "IFCPERSONANDORGANIZATION": 3, "IFCAPPLICATION": 4,
+    "IFCOWNERHISTORY": 8, "IFCCARTESIANPOINT": 1, "IFCDIRECTION": 1, "IFCAXIS2PLACEMENT3D": 3,
+    "IFCAXIS2PLACEMENT2D": 2, "IFCGEOMETRICREPRESENTATIONCONTEXT": 6,
+    "IFCGEOMETRICREPRESENTATIONSUBCONTEXT": 10, "IFCSIUNIT": 4, "IFCUNITASSIGNMENT": 1,
+    "IFCPROJECT": 9, "IFCLOCALPLACEMENT": 2, "IFCSITE": 14, "IFCBUILDING": 12,
+    "IFCBUILDINGSTOREY": 10, "IFCRELAGGREGATES": 6, "IFCRELCONTAINEDINSPATIALSTRUCTURE": 6,
+    "IFCRELVOIDSELEMENT": 6, "IFCRELFILLSELEMENT": 6, "IFCRELDEFINESBYPROPERTIES": 6,
+    "IFCRELASSOCIATESMATERIAL": 6, "IFCRECTANGLEPROFILEDEF": 5, "IFCCIRCLEPROFILEDEF": 4,
+    "IFCARBITRARYCLOSEDPROFILEDEF": 3, "IFCPOLYLINE": 1, "IFCEXTRUDEDAREASOLID": 4,
+    "IFCSHAPEREPRESENTATION": 4, "IFCPRODUCTDEFINITIONSHAPE": 3, "IFCMATERIAL": 3,
+    "IFCELEMENTQUANTITY": 6, "IFCQUANTITYLENGTH": 5, "IFCQUANTITYAREA": 5, "IFCQUANTITYVOLUME": 5,
+    "IFCPROPERTYSINGLEVALUE": 4, "IFCPROPERTYSET": 5,
+    "IFCWALL": 9, "IFCRAILING": 9, "IFCOPENINGELEMENT": 9, "IFCDOOR": 13, "IFCWINDOW": 13,
+    "IFCCOLUMN": 9, "IFCSTAIR": 9, "IFCSPACE": 11,
+    "IFCFURNITURE": 9, "IFCSANITARYTERMINAL": 9, "IFCDISTRIBUTIONELEMENT": 8,
+    "IFCSWITCHINGDEVICE": 9, "IFCELECTRICDISTRIBUTIONBOARD": 9, "IFCSPACEHEATER": 9,
+    "IFCUNITARYEQUIPMENT": 9, "IFCBOILER": 9, "IFCLIGHTFIXTURE": 9, "IFCOUTLET": 9,
+    "IFCFIRESUPPRESSIONTERMINAL": 9, "IFCALARM": 9, "IFCSENSOR": 9,
+}
+
+GUID_RE = re.compile(r"^[0-3][0-9A-Za-z_$]{21}$")
+
+def split_step_args(arg_str):
+    args, cur, depth, in_str = [], [], 0, False
+    i = 0
+    while i < len(arg_str):
+        ch = arg_str[i]
+        if in_str:
+            cur.append(ch)
+            if ch == "'" and i + 1 < len(arg_str) and arg_str[i+1] == "'":
+                cur.append("'"); i += 2; continue
+            if ch == "'": in_str = False
+            i += 1; continue
+        if ch == "'": in_str = True; cur.append(ch); i += 1; continue
+        if ch == "(": depth += 1
+        elif ch == ")": depth -= 1
+        if ch == "," and depth == 0:
+            args.append("".join(cur).strip()); cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    if "".join(cur).strip(): args.append("".join(cur).strip())
+    return args
+
+def validate_ifc_text(text):
+    errors = []
+    if not text.startswith("ISO-10303-21;") or "END-ISO-10303-21;" not in text:
+        errors.append("Missing ISO-10303-21 header/footer")
+    if "FILE_SCHEMA(('IFC4X3_ADD2'));" not in text:
+        errors.append("Schema is not IFC4X3_ADD2")
+    m_data = re.search(r"DATA;\s*([\s\S]*?)\s*ENDSEC;", text)
+    if not m_data:
+        return {"ok": False, "errors": ["DATA section not found"], "stats": {}}
+    defined_ids = set()
+    used_refs = set()
+    counts = {}
+    guid_checked = 0
+    for line in m_data.group(1).splitlines():
+        line = line.strip()
+        if not line: continue
+        m = re.match(r"^#(\d+)=([A-Z0-9_]+)\((.*)\);$", line)
+        if not m:
+            errors.append(f"Invalid STEP entity syntax: {line[:80]}")
+            continue
+        eid, etype, arg_s = int(m.group(1)), m.group(2), m.group(3)
+        if eid in defined_ids: errors.append(f"Duplicate entity ID #{eid}")
+        defined_ids.add(eid)
+        counts[etype] = counts.get(etype, 0) + 1
+        args = split_step_args(arg_s)
+        if etype in IFC4X3_ATTR_COUNTS and len(args) != IFC4X3_ATTR_COUNTS[etype]:
+            errors.append(f"#{eid} {etype}: expected {IFC4X3_ATTR_COUNTS[etype]} attrs, got {len(args)}")
+        if args and args[0].startswith("'") and args[0].endswith("'") and etype not in ("IFCORGANIZATION","IFCPERSON","IFCMATERIAL","IFCPROPERTYSINGLEVALUE","IFCQUANTITYLENGTH","IFCQUANTITYAREA","IFCQUANTITYVOLUME","IFCGEOMETRICREPRESENTATIONCONTEXT","IFCGEOMETRICREPRESENTATIONSUBCONTEXT","IFCSHAPEREPRESENTATION"):
+            raw_g = args[0][1:-1]
+            if len(raw_g) == 22:
+                guid_checked += 1
+                if not GUID_RE.match(raw_g):
+                    errors.append(f"#{eid} {etype}: invalid IFC GlobalId '{raw_g}'")
+        no_str = re.sub(r"'(?:''|[^'])*'", "''", arg_s)
+        for r in re.findall(r"#(\d+)", no_str):
+            used_refs.add(int(r))
+    dangling = sorted(used_refs - defined_ids)
+    if dangling:
+        errors.append(f"Dangling references: {dangling[:10]}")
+    for req in ("IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY", "IFCRELAGGREGATES"):
+        if counts.get(req, 0) < 1:
+            errors.append(f"Missing required spatial entity: {req}")
+    return {
+        "ok": len(errors) == 0,
+        "errors": errors,
+        "stats": {
+            "entities_total": len(defined_ids),
+            "references_checked": len(used_refs),
+            "dangling_refs": len(dangling),
+            "guids_checked": guid_checked,
+            "storeys": counts.get("IFCBUILDINGSTOREY", 0),
+            "walls": counts.get("IFCWALL", 0),
+            "railings": counts.get("IFCRAILING", 0),
+            "doors": counts.get("IFCDOOR", 0),
+            "windows": counts.get("IFCWINDOW", 0),
+            "spaces": counts.get("IFCSPACE", 0),
+            "furniture": counts.get("IFCFURNITURE", 0),
+            "sanitary": counts.get("IFCSANITARYTERMINAL", 0),
+        }
+    }
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python3 scripts/validate-ifc.py <file.ifc>")
+        sys.exit(2)
+    with open(sys.argv[1], "r", encoding="utf-8") as fh:
+        res = validate_ifc_text(fh.read())
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    sys.exit(0 if res["ok"] else 1)

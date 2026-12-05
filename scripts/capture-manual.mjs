@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.44_26 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.45_26 (EUPL-1.2)
 // Genera automaticamente screenshot PNG e micro-video WebM dei gesti principali per docs/manuale.html
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -69,7 +69,7 @@ async function main() {
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "06_barra_vocale_cad.png") });
   await ctx.close();
 
-  // 2. Micro-video WebM automatici dei gesti chiave (v1.44_26)
+  // 2. Micro-video WebM automatici dei gesti chiave (v1.45_26)
   await recordGesture(browser, "gesto_switch_2d_3d", async (p) => {
     await p.click("#btnRenderStyle");
     await p.waitForTimeout(500);
