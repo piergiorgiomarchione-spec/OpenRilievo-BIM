@@ -1,0 +1,25 @@
+{
+  "name": "OpenRilievo BIM — Rilievo Speditivo OpenBIM IFC4X3",
+  "short_name": "OpenRilievo BIM",
+  "description": "Web App OpenBIM 100% offline per rilievo speditivo multi-piano, IFC4X3_ADD2, gbXML, DXF e Fascicolo SUE/PA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1017",
+  "theme_color": "#0b1017",
+  "lang": "it-IT",
+  "categories": [
+    "productivity",
+    "utilities",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
