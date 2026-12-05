@@ -49,14 +49,14 @@ jobs:
             docs/OpenRilievo_BIM_Manuale.pdf
             docs/manuale.html
 
-      - name: Commit updated screenshots, manual & PDF to repository
+      - name: Commit updated screenshots, manual, PDF & README to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/assets/shots docs/manuale.html docs/OpenRilievo_BIM_Manuale.pdf
+          git add docs/assets/shots docs/manuale.html docs/OpenRilievo_BIM_Manuale.pdf README.md
           if git diff --cached --quiet; then
             echo "Nessuna modifica a screenshot o manuale."
           else
-            git commit -m "docs: aggiorna screenshot live, manuale web e PDF [skip ci]"
+            git commit -m "docs: aggiorna screenshot live, manuale web, PDF e README [skip ci]"
             git push
           fi
