@@ -1,4 +1,4 @@
-# Kit Sperimentazione Pilota PA (15 Giorni) — OpenRilievo BIM v1.45_26
+# Kit Sperimentazione Pilota PA (15 Giorni) — OpenRilievo BIM v1.46_26
 
 ## Obiettivo della Sperimentazione
 Dimostrare sul campo, a **costo licenze 0 €** e **zero impatto sull'infrastruttura IT** (nessuna installazione, funzionamento 100% offline con `CSP connect-src 'none'`), la riduzione dei tempi di rilievo speditivo, censimento del patrimonio immobiliare comunale e verifica istruttoria SUE (RAI 1/8, mansarde, involucro) con export nativo **OpenBIM IFC4X3_ADD2** (D.Lgs. 36/2023 e Art. 69 CAD — Licenza EUPL-1.2).
@@ -9,7 +9,7 @@ Dimostrare sul campo, a **costo licenze 0 €** e **zero impatto sull'infrastrut
 
 ## Scheda Raccolta KPI Prima / Dopo (per candidatura Forum PA)
 
-| Indicatore KPI | Processo Attuale (Carta + CAD) | Con OpenRilievo BIM v1.45_26 | Delta Misurato |
+| Indicatore KPI | Processo Attuale (Carta + CAD) | Con OpenRilievo BIM v1.46_26 | Delta Misurato |
 | :--- | :--- | :--- | :--- |
 | Tempo medio rilievo + restituzione 2D/3D per unità (min) | *da compilare* | *da compilare* | *% riduzione* |
 | Tempo verifica RAI 1/8 + abaco superfici nette (min) | *da compilare* | Automatico live (< 1 min) | *% riduzione* |
