@@ -1,0 +1,62 @@
+name: Build Manuale Web + PDF + Smoke Test (Playwright)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'docs/manuale.html'
+      - 'scripts/capture-manual.mjs'
+      - '.github/workflows/build-manual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-manual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build-manual:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Run Smoke Tests, Capture Live HD Screenshots & Generate PDF
+        run: node scripts/capture-manual.mjs
+
+      - name: Upload Artifacts (Screenshots + PDF)
+        uses: actions/upload-artifact@v4
+        with:
+          name: openrilievo-manual-bundle
+          path: |
+            docs/assets/shots/*.png
+            docs/OpenRilievo_BIM_Manuale.pdf
+            docs/manuale.html
+
+      - name: Commit updated screenshots, manual & PDF to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/shots docs/manuale.html docs/OpenRilievo_BIM_Manuale.pdf
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica a screenshot o manuale."
+          else
+            git commit -m "docs: aggiorna screenshot live, manuale web e PDF [skip ci]"
+            git push
+          fi
