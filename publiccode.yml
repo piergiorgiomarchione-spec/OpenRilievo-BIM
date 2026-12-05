@@ -4,7 +4,7 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/
-softwareVersion: '1.45_26'
+softwareVersion: '1.46_26'
 releaseDate: '2026-12-05'
 platforms:
   - web
@@ -42,7 +42,8 @@ description:
       gbXML e DXF AC1015.
     documentation: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/docs/manuale.html
     features:
-      - Unico file HTML offline blindato (CSP connect-src none)
+      - PWA installabile offline + unico file HTML blindato (CSP connect-src none)
+      - IFC4X3_ADD2 completo con IfcSlab, IfcRelSpaceBoundary, IfcMaterialLayerSet e classificazione UNI 8290-1
       - Gestione Multi-Piano IfcBuildingStorey in 2D, 3D WebGL e IFC4X3
       - Export OpenBIM nativo IFC4X3_ADD2, IFC4 Termico, gbXML e DXF AC1015
       - Vettorializzazione offline planimetrie catastali SISTER/DOCFA
