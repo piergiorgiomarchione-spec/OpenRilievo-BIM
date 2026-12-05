@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>OpenRilievo BIM v1.43_26 — Rilievo Speditivo e Modellazione OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.44_26 — Rilievo Speditivo e Modellazione OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -820,7 +820,7 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.43_26</span>
+      <span class="brand-badge">v1.44_26</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -917,6 +917,9 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
         <button class="btn sm primary" id="btnPickRectRoom">▭ Vano Rettangolare (4 Muri Est.)</button>
         <button class="btn sm" id="btnOpenTriangulateWall" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Squadro (Diagonali)</button>
         <button class="btn sm" id="btnCloseRoom2D" style="border-color:#22c55e;color:#bbf7d0;">🔗 Chiudi Vano (Anteprima)</button>
+        <button class="btn sm" id="btnCloseBalcony2D" style="border-color:#38bdf8;color:#bae6fd;">⊞ Chiudi Balcone (1-Tap)</button>
+        <button class="btn sm" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;color:#fde68a;">🔍 Micro-Gap (&lt;25cm) / Nodi</button>
+        <button class="btn sm" id="btnCheckRoomsCov2D" style="border-color:#a855f7;color:#e9d5ff;">🧩 Verifica Copertura Vani</button>
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
@@ -929,7 +932,7 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
       </div>
       <button class="passa-3d-btn" id="btnPassa3D" title="Passa subito alla vista 3D">🧊 Passa al 3D</button>
-      <div class="title-badge" id="badge2D"><div class="tb-head">PLANIMETRIA</div><div class="tb-metrics" id="badge2DMetrics">Int: <b>46.01 m²</b> • Vol.Risc: <b>124.23 m³</b><br>H=2.70m • Esterni: 7.56 m²</div></div>
+      <div class="title-badge" id="badge2D"><div class="tb-head">PLANIMETRIA</div><div class="tb-metrics" id="badge2DMetrics">Int: <b>73.43 m²</b> • Vol.Risc: <b>198.26 m³</b><br>H=2.70m • Esterni: 4.76 m²</div></div>
       <div id="quickRoomHud" style="position:absolute;bottom:54px;left:50%;transform:translateX(-50%);z-index:37;display:none;align-items:center;gap:6px;background:rgba(15,23,36,0.95);border:1px solid #22c55e;border-radius:12px;padding:6px 10px;box-shadow:0 10px 28px rgba(0,0,0,0.55);max-width:calc(100vw - 88px);">
         <span id="qrHudLbl" style="font-size:10.5px;font-weight:700;color:#bbf7d0;white-space:nowrap;">⚡ Anteprima Vano</span>
         <button class="btn sm" id="btnQrFlip" title="Inverti lato rispetto al muro">⇄ Lato</button>
@@ -1005,7 +1008,7 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
         <span><i class="ifc-leg-dot" style="background:#24b8f5;"></i>Finestre</span>
         <span><i class="ifc-leg-dot" style="background:rgba(41,173,224,0.65);border:1px solid #0284c7;"></i>Vol. Netto Risc. (IfcSpace)</span>
       </div>
-      <div class="title-badge" id="badge3D"><div class="tb-head">APPARTAMENTO</div><div class="tb-metrics" id="badge3DMetrics">Int: <b>46.01 m²</b> • Vol.Risc: <b>124.23 m³</b><br>H=2.70m • Est: 7.56 m²</div></div>
+      <div class="title-badge" id="badge3D"><div class="tb-head">APPARTAMENTO</div><div class="tb-metrics" id="badge3DMetrics">Int: <b>73.43 m²</b> • Vol.Risc: <b>198.26 m³</b><br>H=2.70m • Est: 4.76 m²</div></div>
       <div class="hud-pill">3D • 1 dito = Ruota • 2 dita = Pan + Zoom • Tocca quota o oggetto</div>
     </section>
 
@@ -1238,7 +1241,7 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.43_26 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.44_26 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1752,6 +1755,9 @@ const Security = (() => {
       floorMat: ["parquet","ceramica","gres","marmo","cotto","altro"].includes(rm.floorMat) ? rm.floorMat : "parquet",
       floorMatCustom: safeStr(rm.floorMatCustom, 48, ""),
       height: safeNum(rm.height, 1.5, 8.0, 2.70),
+      isAttic: !!rm.isAttic,
+      hMin: rm.hMin !== undefined ? safeNum(rm.hMin, 0.5, 6.0, 1.80) : undefined,
+      hMax: rm.hMax !== undefined ? safeNum(rm.hMax, 1.5, 8.0, 3.20) : undefined,
       raiRatio: [0, 8, 10, 12].includes(Number(rm.raiRatio)) ? Number(rm.raiRatio) : 0,
       hasPhoto360: !!rm.hasPhoto360,
       isTrueInner: typeof rm.isTrueInner === "boolean" ? rm.isTrueInner : undefined,
@@ -1816,7 +1822,7 @@ const Security = (() => {
       doorType: f.doorType === "scorrevole" ? "scorrevole" : "battente",
       wcType: f.wcType ? safeStr(f.wcType, 20) : undefined, bidetType: f.bidetType ? safeStr(f.bidetType, 20) : undefined,
       sinkShape: f.sinkShape ? safeStr(f.sinkShape, 20) : undefined, sinkPedestal: f.sinkPedestal ? safeStr(f.sinkPedestal, 20) : undefined,
-      hasCabin: !!f.hasCabin, modStep: f.modStep ? safeNum(f.modStep, 0.15, 1.2, 0.60) : undefined, modTypes: Array.isArray(f.modTypes) ? f.modTypes.slice(0, 24).map(t => ["base60","base45","sink","hob"].includes(t) ? t : "base60") : undefined, activeModIdx: f.activeModIdx !== undefined ? safeNum(f.activeModIdx, 0, 23, 0) : undefined
+      hasCabin: !!f.hasCabin, modStep: f.modStep ? safeNum(f.modStep, 0.15, 1.2, 0.60) : undefined, modTypes: Array.isArray(f.modTypes) ? f.modTypes.slice(0, 24).map(t => ["base60","base45","sink","hob","fridge","oven","dishwasher"].includes(t) ? t : "base60") : undefined, activeModIdx: f.activeModIdx !== undefined ? safeNum(f.activeModIdx, 0, 23, 0) : undefined
     }));
     const columns = (Array.isArray(parsed.columns) ? parsed.columns : []).slice(0, 400).map((c, i) => ({
       id: safeId(c.id, "col" + i), globalId: safeId(c.globalId, "g"), ifcClass: "IfcColumn",
@@ -1880,8 +1886,7 @@ const Security = (() => {
       const isWebm = buf[0]===0x1A && buf[1]===0x45 && buf[2]===0xDF && buf[3]===0xA3;
       if (isJpeg || isPng || isWebp || isGif || isBmp || isHeif) return { ok: true, kind: "image" };
       if (allowVideo && (isFtyp || isWebm)) return { ok: true, kind: "video" };
-      if (file.type && file.type.startsWith("image/")) return { ok: true, kind: "image" };
-      return { ok: false, reason: "Seleziona un'immagine valida (JPG, PNG, WebP, HEIC)" };
+      return { ok: false, reason: "Firma binaria non valida: seleziona un'immagine reale (JPG, PNG, WebP, HEIC)" };
     } catch (_) {
       // Fallback on restricted Android content:// URIs: let native Image decoder validate it
       if (!file.type || file.type.startsWith("image/")) return { ok: true, kind: "image" };
@@ -2740,7 +2745,113 @@ const Utils = (() => {
       glazedArea: +glazedArea.toFixed(2), reqArea: +reqArea.toFixed(2), delta, ratio, effDenom, winCodes, minAreaNote
     };
   }
-  return { ifcGuid, uid, clamp, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+
+  function estimateWallUValue(w) {
+    if (!w) return { u: 1.15, note: "Stimata" };
+    if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno" };
+    const strat = String(w.stratigraphy || "").toLowerCase();
+    const th = Math.max(0.06, Number(w.thickness) || 0.30);
+    if (w.wallType === "partition") {
+      if (/cartongess|lana|isolat/.test(strat)) return { u: 0.75, note: "Tramezzo isolato" };
+      return { u: +(1 / (0.26 + th / 0.36)).toFixed(2), note: "Tramezzo interno" };
+    }
+    if (/cappott|xps|eps|lana|isolat|sugher|poliuret/.test(strat)) {
+      const rIns = th >= 0.36 ? 3.2 : 2.3;
+      return { u: +(1 / (0.17 + th / 0.45 + rIns)).toFixed(2), note: "Isolata / Cappotto" };
+    }
+    if (/poroton|termolater|blocchi/.test(strat)) return { u: +(1 / (0.17 + th / 0.24)).toFixed(2), note: "Laterizio termico" };
+    if (/cassett|camera/.test(strat)) return { u: +(1 / (0.17 + 0.18 + th / 0.42)).toFixed(2), note: "A cassetta" };
+    if (/pietra|tufo|cls|calcestruz/.test(strat)) return { u: +(1 / (0.17 + th / 1.40)).toFixed(2), note: "Pietra / Cls" };
+    // Default external masonry (forati/mattoni)
+    return { u: +(1 / (0.17 + th / 0.45)).toFixed(2), note: "Muratura standard" };
+  }
+
+  function estimateOpeningUw(op) {
+    if (!op) return { uw: 0, thermalBridge: false, note: "" };
+    if (op.kind === "aperture") return { uw: 0, thermalBridge: false, note: "Varco libero" };
+    let base = op.kind === "door" ? (op.isEntrance ? 2.20 : 2.60) : (op.kind === "french_door" ? 1.85 : 1.75);
+    const hasBox = !!op.hasShutterBox;
+    if (hasBox) base = +(base + 0.35).toFixed(2);
+    return {
+      uw: +base.toFixed(2),
+      thermalBridge: hasBox,
+      note: hasBox ? "⚠️ Ponte termico cassonetto (+0,35)" : (op.kind === "door" ? (op.isEntrance ? "Ingresso cieco" : "Porta interna") : "Doppio vetro std")
+    };
+  }
+
+  function validateOpeningRule(op, walls, rooms) {
+    if (!op || !walls) return { ok: true, msg: "" };
+    const w = walls.find(x => x.id === op.hostWallId);
+    if (!w) return { ok: true, msg: "" };
+    if (op.kind === "aperture") return { ok: true, msg: "Varco libero" };
+    const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
+    const mx = w.x1 + v.ux * midA, my = w.y1 + v.uy * midA;
+    const offA = Math.max(0.32, w.thickness + 0.25);
+    const p1 = { x: mx + v.nx * offA, y: my + v.ny * offA };
+    const p2 = { x: mx - v.nx * offA, y: my - v.ny * offA };
+    const classifyPt = (pt) => {
+      for (const rm of (rooms || [])) {
+        if (rm.poly && pointInPoly(pt.x, pt.y, rm.poly)) return isRoomExternal(rm) ? "EXT_BALC" : "INT";
+      }
+      return "OUT";
+    };
+    const s1 = classifyPt(p1), s2 = classifyPt(p2);
+    if (s1 === "INT" && s2 === "INT") {
+      if (op.kind !== "door") return { ok: false, expected: "door", msg: `⚠️ ${op.code}: tra 2 vani interni è ammessa solo una Porta (P)` };
+      return { ok: true, msg: "OK (Porta interna)" };
+    }
+    if ((s1 === "INT" && s2 === "EXT_BALC") || (s2 === "INT" && s1 === "EXT_BALC")) {
+      if (op.kind !== "french_door") return { ok: false, expected: "french_door", msg: `⚠️ ${op.code}: tra interno e balcone/esterno usare Porta-Finestra (PF)` };
+      return { ok: true, msg: "OK (Porta-Finestra su balcone)" };
+    }
+    if ((s1 === "INT" && s2 === "OUT") || (s2 === "INT" && s1 === "OUT")) {
+      if (op.kind === "window" || (op.kind === "door" && op.isEntrance)) return { ok: true, msg: op.isEntrance ? "OK (Ingresso P0)" : "OK (Finestra su perimetrale)" };
+      if (op.kind === "french_door") return { ok: false, expected: "window", msg: `⚠️ ${op.code}: PF su muro perimetrale senza balcone adiacente (usare F o aggiungere balcone)` };
+      return { ok: false, expected: "window", msg: `⚠️ ${op.code}: su perimetrale esterno usare Finestra (F) o Porta Ingresso (P0)` };
+    }
+    return { ok: true, msg: "OK" };
+  }
+
+  function hasOpeningTWallClash(op, hostWall, allWalls) {
+    if (!op || !hostWall || !allWalls) return null;
+    const v = wallVec(hostWall);
+    const s0 = op.distanceFromStart, s1 = op.distanceFromStart + op.width;
+    const eps = 0.14;
+    for (const o of allWalls) {
+      if (o.id === hostWall.id) continue;
+      const ov = wallVec(o);
+      // Orthogonal / T-junction wall check (dot < 0.45)
+      if (Math.abs(v.ux * ov.ux + v.uy * ov.uy) > 0.45) continue;
+      for (const ep of [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }]) {
+        const pr = projectPointOnSegment(ep.x, ep.y, hostWall.x1, hostWall.y1, hostWall.x2, hostWall.y2);
+        if (pr.dist < eps + (hostWall.thickness || 0.1) * 0.5 && pr.t > 0.02 && pr.t < 0.98) {
+          const hitAlong = pr.t * v.len;
+          const halfT = Math.max(0.05, (o.thickness || 0.10) / 2);
+          if (hitAlong + halfT > s0 + 0.02 && hitAlong - halfT < s1 - 0.02) {
+            return { wall: o, hitAlong, halfT };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function getRoomEffectiveHeight(rm, defaultH = 2.70) {
+    if (!rm) return { hm: defaultH, isAttic: false, hMin: defaultH, hMax: defaultH, dmOk: true, note: "" };
+    const baseH = Number(rm.height) || defaultH;
+    if (!rm.isAttic) return { hm: +baseH.toFixed(2), isAttic: false, hMin: baseH, hMax: baseH, dmOk: true, note: "" };
+    const hMin = Utils.clamp(Number(rm.hMin !== undefined ? rm.hMin : Math.max(1.50, baseH - 0.80)), 0.50, 6.00);
+    const hMax = Utils.clamp(Number(rm.hMax !== undefined ? rm.hMax : baseH + 0.50), hMin, 8.00);
+    const hm = +((hMin + hMax) / 2).toFixed(2);
+    const isAcc = isRoomAccessory(rm);
+    const minReq = isAcc ? 2.40 : 2.70;
+    const dmOk = hm >= minReq - 0.005 && hMin >= 1.50 - 0.005;
+    const note = dmOk
+      ? `Mansarda Hm=${hm.toFixed(2)}m OK (D.M. 5/7/75)`
+      : (hMin < 1.50 ? `⚠️ h_min=${hMin.toFixed(2)}m < 1,50m` : `⚠️ Hm=${hm.toFixed(2)}m < ${minReq.toFixed(2)}m`);
+    return { hm, isAttic: true, hMin: +hMin.toFixed(2), hMax: +hMax.toFixed(2), dmOk, note };
+  }
+  return { ifcGuid, uid, clamp, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================
@@ -2906,7 +3017,7 @@ const ProjectStore = (() => {
     };
   }
 
-  let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null;
+  let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
   let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set();
   const listeners = new Set(), undoStack = [], redoStack = [];
   const isLayerOn = (id) => !state.layers || state.layers[id] !== false;
@@ -2998,10 +3109,14 @@ const ProjectStore = (() => {
     for (const c of state.columns) c.z = 0;
     for (const s of state.stairs) s.z = 0;
 
-    // 2. Openings clamped inside host wall
+    // 2. Openings clamped inside host wall + live rule validation
     for (const op of state.openings) {
       const w = getWallById(op.hostWallId);
-      if (w) op.distanceFromStart = Utils.clamp(op.distanceFromStart, 0.05, Math.max(0.05, Utils.wallVec(w).len - op.width - 0.05));
+      if (w) {
+        op.distanceFromStart = Utils.clamp(op.distanceFromStart, 0.05, Math.max(0.05, Utils.wallVec(w).len - op.width - 0.05));
+        const rChk = Utils.validateOpeningRule(op, state.walls, state.rooms);
+        op._ruleWarn = rChk.ok ? "" : rChk.msg;
+      }
     }
 
     // 3. MEP Devices + VOID CLASH DETECTION (detects if an outlet/switch/device falls into a door/window void!)
@@ -3078,17 +3193,29 @@ const ProjectStore = (() => {
       else customTypes.push(baseStep === 0.45 ? "base45" : "base60");
     }
 
-    const isFixed = (t) => t === "base60" || t === "base45";
-    const fixedSize = (t) => t === "base45" ? 0.45 : 0.60;
+    const isTall = (t) => t === "fridge" || t === "oven";
+    const isFixed = (t) => t === "base60" || t === "base45" || t === "fridge" || t === "oven" || t === "dishwasher";
+    const fixedSize = (t) => (t === "base45" ? 0.45 : (t === "dishwasher" ? (baseStep === 0.45 ? 0.45 : 0.60) : 0.60));
 
-    // First pass: assign fixed widths to central/locked modules
+    // First pass: assign fixed widths to central/locked modules & 60cm tall columns (fridge/oven)
     const widths = customTypes.map((t, idx) => {
       const isEnd = (idx === 0 || idx === nMods - 1);
-      if (!isEnd && isFixed(t)) return fixedSize(t);
       if (nMods === 1) return L;
+      if (isTall(t)) return 0.60;
+      if (!isEnd && isFixed(t)) return fixedSize(t);
       if (!isEnd) return baseStep;
       return null; // end-cap to compute
     });
+    // If both ends are tall columns (no null end-caps), absorb any residual into a non-tall module
+    if (!widths.includes(null) && nMods > 1) {
+      const sumW = widths.reduce((a, b) => a + b, 0);
+      const diff = +(L - sumW).toFixed(3);
+      if (Math.abs(diff) > 0.005) {
+        const flexIdx = customTypes.findIndex(t => !isTall(t));
+        const target = flexIdx >= 0 ? flexIdx : (nMods - 1);
+        widths[target] = +Math.max(0.20, widths[target] + diff).toFixed(3);
+      }
+    }
 
     let fixedSum = 0;
     for (let i = 0; i < nMods; i++) if (widths[i] !== null) fixedSum += widths[i];
@@ -3114,7 +3241,8 @@ const ProjectStore = (() => {
         width: w,
         xStart: +curX.toFixed(3),
         xCenter: +(curX + w / 2).toFixed(3),
-        isEnd: (i === 0 || i === nMods - 1)
+        isEnd: (i === 0 || i === nMods - 1),
+        height: (customTypes[i] === "fridge" || customTypes[i] === "oven") ? 2.10 : (Number(f.H) || 0.90)
       });
       curX += w;
     }
@@ -3135,8 +3263,8 @@ const ProjectStore = (() => {
     const types = mods.map(m => m.type);
     if (modIdx < 0 || modIdx >= types.length) return false;
     types[modIdx] = newType;
-    if (newType === "base60" || newType === "base45") {
-      const targetW = newType === "base45" ? 0.45 : 0.60;
+    if (newType === "base60" || newType === "base45" || newType === "fridge" || newType === "oven" || newType === "dishwasher") {
+      const targetW = newType === "base45" ? 0.45 : (newType === "dishwasher" ? (f.modStep === 0.45 ? 0.45 : 0.60) : 0.60);
       // Keep central modules on 60/45cm and adjust L so end-caps stay valid
       const isEnd = (modIdx === 0 || modIdx === types.length - 1);
       if (!isEnd) {
@@ -3164,6 +3292,35 @@ const ProjectStore = (() => {
     refreshKitchenLabel(f);
     emit("kitchen_swap");
     Utils.toast(`🔄 Modulo ${idxA + 1} spostato al posto del modulo ${idxB + 1}`);
+    return true;
+  }
+
+  function snapDishwasherNextToSink(fuId) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    const mods = getKitchenModules(f);
+    if (mods.length < 2) { Utils.toast("⚠️ Servono almeno 2 moduli cucina per affiancare la lavastoviglie"); return false; }
+    const types = mods.map(m => m.type);
+    const sinkIdx = types.indexOf("sink");
+    if (sinkIdx < 0) { Utils.toast("⚠️ Inserisci prima un modulo Lavello nella cucina"); return false; }
+    snapshot();
+    // Pick best adjacent slot next to sink (prefer non-hob, non-tall)
+    const cand = [sinkIdx + 1, sinkIdx - 1].filter(i => i >= 0 && i < types.length);
+    const bestSlot = cand.find(i => types[i] === "base60" || types[i] === "base45" || types[i] === "dishwasher") ?? cand[0];
+    const existingDw = types.indexOf("dishwasher");
+    if (existingDw >= 0 && existingDw !== bestSlot) {
+      const tmp = types[bestSlot];
+      types[bestSlot] = "dishwasher";
+      types[existingDw] = tmp;
+    } else {
+      types[bestSlot] = "dishwasher";
+    }
+    f.modTypes = types;
+    f.activeModIdx = bestSlot;
+    refreshKitchenLabel(f);
+    emit("kitchen_snap_dw");
+    const dwCm = f.modStep === 0.45 ? 45 : 60;
+    Utils.toast(`🍽️ Lavastoviglie ${dwCm} cm agganciata accanto al Lavello (M${bestSlot + 1})!`);
     return true;
   }
 
@@ -4008,6 +4165,7 @@ const ProjectStore = (() => {
             bestW = w; bestPr = pr;
           }
         }
+        const prevWallId = obj.hostWallId, prevDist = obj.distanceFromStart;
         obj.hostWallId = bestW.id;
         const v = Utils.wallVec(bestW);
         let d = bestW.id === curW.id ? (obj.distanceFromStart + dwx * v.ux + dwy * v.uy) : (bestPr.t * v.len - obj.width / 2);
@@ -4020,7 +4178,27 @@ const ProjectStore = (() => {
           else if (Math.abs(d - rightMazz) < 0.05) d = rightMazz;
           else d = Math.round(d * 20) / 20;
         }
-        obj.distanceFromStart = +d.toFixed(3);
+        d = Utils.clamp(+d.toFixed(3), 0.05, Math.max(0.05, v.len - obj.width - 0.05));
+        obj.distanceFromStart = d;
+        // Block T-junction clash with perpendicular partition/wall
+        const tClash = Utils.hasOpeningTWallClash(obj, bestW, state.walls);
+        if (tClash) {
+          obj.hostWallId = prevWallId;
+          obj.distanceFromStart = prevDist;
+          if (lastOpWarn !== "tclash_" + obj.id + "_" + tClash.wall.id) {
+            lastOpWarn = "tclash_" + obj.id + "_" + tClash.wall.id;
+            Utils.toast(`🚫 Blocco nodo a T: ${obj.code} interferisce con parete ${tClash.wall.wallCode || ""}`, 2400);
+          }
+        } else {
+          const ruleRes = Utils.validateOpeningRule(obj, state.walls, state.rooms);
+          obj._ruleWarn = ruleRes.ok ? "" : ruleRes.msg;
+          if (!ruleRes.ok && lastOpWarn !== ruleRes.msg) {
+            lastOpWarn = ruleRes.msg;
+            Utils.toast(ruleRes.msg, 2800);
+          } else if (ruleRes.ok) {
+            lastOpWarn = "";
+          }
+        }
       }
     } else if (selected.type === "electrical") {
       if (obj.kind === "ceiling_light" || obj.kind === "ril_fumo" || obj.kind === "sprinkler") {
@@ -4316,6 +4494,204 @@ const ProjectStore = (() => {
     if (typeof UI !== "undefined" && UI.openSiteClimateModal) setTimeout(() => UI.openSiteClimateModal(), 120);
   }
 
+
+  // POINT 1: MICRO-GAP (< 25 cm) & OPEN NODES DETECTOR + AUTO-CLOSE
+  function detectWallMicroGaps(maxGap = 0.25, notify = true) {
+    const epsTouch = 0.025, gaps = [], openNodes = [];
+    const walls = state.walls || [];
+    for (const w of walls) {
+      for (const endIdx of [1, 2]) {
+        const ex = endIdx === 1 ? w.x1 : w.x2, ey = endIdx === 1 ? w.y1 : w.y2;
+        let touches = false, nearest = null;
+        for (const o of walls) {
+          if (o.id === w.id) continue;
+          const pr = Utils.projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2);
+          if (pr.dist <= epsTouch) { touches = true; break; }
+          if (pr.dist <= maxGap && (!nearest || pr.dist < nearest.dist)) {
+            nearest = { targetWallId: o.id, tx: pr.x, ty: pr.y, dist: pr.dist };
+          }
+        }
+        if (!touches) {
+          if (nearest) {
+            gaps.push({ wallId: w.id, endIdx, x: ex, y: ey, tx: nearest.tx, ty: nearest.ty, dist: +nearest.dist.toFixed(3), targetWallId: nearest.targetWallId });
+          } else {
+            openNodes.push({ wallId: w.id, endIdx, x: ex, y: ey, code: w.wallCode || "" });
+          }
+        }
+      }
+    }
+    microGapDiag = { gaps, openNodes, maxGap, ts: Date.now() };
+    listeners.forEach(fn => fn(state, selected, "microgap"));
+    if (notify) {
+      if (!gaps.length && !openNodes.length) Utils.toast("✅ Involucro muri integro: 0 micro-gap (<25 cm) e 0 nodi aperti!");
+      else Utils.toast(`🔍 Rilevati ${gaps.length} micro-gap (<25 cm) e ${openNodes.length} nodi aperti (evidenziati in 2D)`, 3400);
+    }
+    return microGapDiag;
+  }
+
+  function closeMicroGaps(maxGap = 0.25) {
+    const diag = detectWallMicroGaps(maxGap, false);
+    if (!diag.gaps.length) {
+      Utils.toast("✅ Nessun micro-gap (<25 cm) da chiudere");
+      return 0;
+    }
+    snapshot();
+    let fixed = 0;
+    for (const g of diag.gaps) {
+      const w = getWallById(g.wallId);
+      if (!w) continue;
+      if (g.endIdx === 1) { w.x1 = +g.tx.toFixed(3); w.y1 = +g.ty.toFixed(3); }
+      else { w.x2 = +g.tx.toFixed(3); w.y2 = +g.ty.toFixed(3); }
+      fixed++;
+    }
+    syncRoomsFromWalls();
+    detectWallMicroGaps(maxGap, false);
+    emit("close_microgaps");
+    Utils.toast(`🔧 Chiusi automaticamente ${fixed} micro-gap (<25 cm)!`);
+    return fixed;
+  }
+
+  function clearDiagnostics() {
+    microGapDiag = null;
+    uncoveredRegions = [];
+    listeners.forEach(fn => fn(state, selected, "diag_clear"));
+  }
+
+  // POINT 1: 1-TAP CHIUDI BALCONE (generates missing IfcRailing parapets on open external edges)
+  function closeBalconyParapets(roomId = null) {
+    const targetRooms = roomId
+      ? (state.rooms || []).filter(r => r.id === roomId)
+      : (state.rooms || []).filter(r => Utils.isRoomExternal(r));
+    if (!targetRooms.length) {
+      Utils.toast("⚠️ Nessun vano esterno/balcone trovato da chiudere con parapetti");
+      return 0;
+    }
+    const eps = 0.16;
+    const toAdd = [];
+    for (const rm of targetRooms) {
+      if (!rm.poly || rm.poly.length < 3) continue;
+      const m = Utils.polygonMetrics(rm.poly);
+      for (let i = 0; i < rm.poly.length; i++) {
+        const a = rm.poly[i], b = rm.poly[(i + 1) % rm.poly.length];
+        const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (eLen < 0.25) continue;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const hasWall = state.walls.some(w => {
+          const pm = Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2);
+          const wv = Utils.wallVec(w);
+          const dx = (b.x - a.x) / eLen, dy = (b.y - a.y) / eLen;
+          return pm.dist < eps + (w.thickness || 0.12) && Math.abs(dx * wv.ux + dy * wv.uy) > 0.85;
+        });
+        if (!hasWall) {
+          const dx = b.x - a.x, dy = b.y - a.y, nx = -dy / eLen, ny = dx / eLen;
+          const toCenter = (m.cx - mx) * nx + (m.cy - my) * ny;
+          toAdd.push({
+            x1: +a.x.toFixed(3), y1: +a.y.toFixed(3),
+            x2: +b.x.toFixed(3), y2: +b.y.toFixed(3),
+            innerSide: toCenter >= 0 ? 1 : -1
+          });
+        }
+      }
+    }
+    if (!toAdd.length) {
+      Utils.toast("✅ Tutti i lati esterni del balcone hanno già un parapetto/muro!");
+      return 0;
+    }
+    snapshot();
+    const pref = Math.max(1, (state.rooms || []).length);
+    for (const p of toAdd) {
+      let idx = 1;
+      while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+      state.walls.push({
+        id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
+        ifcClass: "IfcRailing",
+        x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2,
+        thickness: 0.12, height: 1.00, wallType: "parapet", railingType: "ringhiera",
+        thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m (Chiudi Balcone)", innerSide: p.innerSide
+      });
+    }
+    emit("close_balcony");
+    Utils.toast(`⊞ Generati ${toAdd.length} parapetti (H=1,00 m) sui lati aperti del balcone!`);
+    return toAdd.length;
+  }
+
+  // POINT 3: VERIFICA COPERTURA VANI (finds closed wall-bounded regions without IfcSpace -> 1-tap create!)
+  function scanUncoveredRoomRegions(notify = true) {
+    uncoveredRegions = [];
+    if (!state.walls || state.walls.length < 3) {
+      if (notify) Utils.toast("⚠️ Servono almeno 3 muri chiusi per verificare la copertura vani");
+      listeners.forEach(fn => fn(state, selected, "uncovered"));
+      return uncoveredRegions;
+    }
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (const w of state.walls) {
+      minX = Math.min(minX, w.x1, w.x2); maxX = Math.max(maxX, w.x1, w.x2);
+      minY = Math.min(minY, w.y1, w.y2); maxY = Math.max(maxY, w.y1, w.y2);
+    }
+    const spanX = maxX - minX, spanY = maxY - minY;
+    if (spanX < 0.5 || spanY < 0.5) return uncoveredRegions;
+    const step = Utils.clamp(Math.min(spanX, spanY) / 14, 0.35, 0.75);
+    const isCovered = (px, py) => {
+      if ((state.rooms || []).some(rm => rm.poly && Utils.pointInPoly(px, py, rm.poly))) return true;
+      if (uncoveredRegions.some(u => Utils.pointInPoly(px, py, u.poly))) return true;
+      return false;
+    };
+    const isNearWall = (px, py) => state.walls.some(w => Utils.projectPointOnSegment(px, py, w.x1, w.y1, w.x2, w.y2).dist < Math.max(0.18, (w.thickness || 0.1) * 0.75));
+    for (let gx = minX + step * 0.5; gx < maxX; gx += step) {
+      for (let gy = minY + step * 0.5; gy < maxY; gy += step) {
+        if (isCovered(gx, gy) || isNearWall(gx, gy)) continue;
+        const poly = Utils.detectRoomPolygonAt(gx, gy, state.walls);
+        if (!poly || poly.length < 3) continue;
+        const m = Utils.polygonMetrics(poly);
+        if (m.area < 0.80 || m.area > 300) continue;
+        // Skip if centroid already inside an existing room or already found uncovered region
+        if (isCovered(m.cx, m.cy)) continue;
+        // Skip if region encloses an existing room centroid (prevents outer shell duplication)
+        if ((state.rooms || []).some(rm => { const rmM = Utils.polygonMetrics(rm.poly); return Utils.pointInPoly(rmM.cx, rmM.cy, poly); })) continue;
+        uncoveredRegions.push({ id: Utils.uid("unc"), poly, area: +m.area.toFixed(2), cx: m.cx, cy: m.cy });
+        if (uncoveredRegions.length >= 20) break;
+      }
+      if (uncoveredRegions.length >= 20) break;
+    }
+    listeners.forEach(fn => fn(state, selected, "uncovered"));
+    if (notify) {
+      if (!uncoveredRegions.length) Utils.toast("✅ Copertura vani 100%: nessuna regione chiusa priva di IfcSpace!");
+      else Utils.toast(`🧩 Trovate ${uncoveredRegions.length} regioni chiuse senza Vano: toccale in 2D per crearle in 1 tap!`, 3600);
+    }
+    return uncoveredRegions;
+  }
+
+  function createRoomFromUncovered(idx) {
+    const u = uncoveredRegions[idx];
+    if (!u || !u.poly) return null;
+    snapshot();
+    const rNum = (state.rooms || []).length + 1;
+    // Detect if bounded mainly by parapets -> external balcony
+    let parLen = 0, totLen = 0;
+    for (let i = 0; i < u.poly.length; i++) {
+      const a = u.poly[i], b = u.poly[(i + 1) % u.poly.length];
+      const eLen = Math.hypot(b.x - a.x, b.y - a.y);
+      totLen += eLen;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (state.walls.some(w => w.wallType === "parapet" && Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < 0.18)) parLen += eLen;
+    }
+    const isExt = parLen > totLen * 0.25;
+    const rm = {
+      id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+      code: `VANO ${String(rNum).padStart(2, "0")}`,
+      use: isExt ? "Balcone" : `Locale ${rNum}`,
+      isExternal: isExt, floorMat: isExt ? "cotto" : "parquet",
+      height: state.roomHeight, poly: u.poly.map(p => ({ x: p.x, y: p.y }))
+    };
+    state.rooms.push(rm);
+    uncoveredRegions.splice(idx, 1);
+    bindRoomVerticesToWalls(false);
+    setSelected({ type: "room", id: rm.id }, true);
+    emit("create_uncovered_room");
+    Utils.toast(`✅ Creato ${rm.code} (${u.area.toFixed(2)} m²)`);
+    return rm;
+  }
+
   return {
     get state() { return state; }, set state(s) { state = s; }, get selected() { return selected; },
     get angleSnapStep() { return angleSnapStep; }, set angleSnapStep(v) { angleSnapStep = v; },
@@ -4330,7 +4706,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, fitKitchenToNearestWall,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey
   };
@@ -5151,6 +5527,29 @@ const Plan2D = (() => {
               for (const [bx, by] of [[-0.18,-0.16],[0.18,-0.16],[-0.18,0.16],[0.18,0.16]]) {
                 ctx.beginPath(); ctx.arc(mcx + mw*bx, pd*by, Math.max(2.2, Math.min(mw,pd)*0.11), 0, Math.PI*2); ctx.stroke();
               }
+            } else if (mod.type === "fridge") {
+              ctx.fillStyle = isR ? "rgba(186,230,253,0.45)" : "rgba(224,242,254,0.65)";
+              ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
+              ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.05;
+              ctx.beginPath(); ctx.moveTo(x0 + 3, -pd/2 + 3); ctx.lineTo(x0 + mw - 3, pd/2 - 3);
+              ctx.moveTo(x0 + mw - 3, -pd/2 + 3); ctx.lineTo(x0 + 3, pd/2 - 3); ctx.stroke();
+              ctx.fillStyle = "#0369a1"; ctx.font = "800 7.2px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("FR 210", mcx, -2);
+            } else if (mod.type === "oven") {
+              ctx.fillStyle = isR ? "rgba(254,215,170,0.48)" : "rgba(255,237,213,0.7)";
+              ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
+              ctx.strokeStyle = "#c2410c"; ctx.lineWidth = 1.1;
+              rr(mcx - mw*0.36, -pd*0.30, mw*0.72, pd*0.56, 2); ctx.stroke();
+              ctx.fillStyle = "#9a3412"; ctx.font = "800 7.2px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("FO 210", mcx, -2);
+            } else if (mod.type === "dishwasher") {
+              ctx.fillStyle = isR ? "rgba(226,232,240,0.55)" : "rgba(241,245,249,0.75)";
+              ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
+              ctx.strokeStyle = "#475569"; ctx.lineWidth = 0.9; ctx.setLineDash([3, 2]);
+              ctx.beginPath(); ctx.moveTo(x0 + 3, pd/2 - 3); ctx.lineTo(mcx, -pd/2 + 4); ctx.lineTo(x0 + mw - 3, pd/2 - 3); ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = "#334155"; ctx.font = "800 7.0px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("DW", mcx, -1);
             }
             if (cam.scale >= 38) {
               ctx.fillStyle = isActM ? "#0369a1" : "#475569";
@@ -5728,6 +6127,18 @@ const Plan2D = (() => {
         ctx.fillText(`Soglia=${sVal}`, 0, 0);
         ctx.restore();
       }
+      if (op._ruleWarn || (isSel && op.hasShutterBox)) {
+        const wPt = worldToScreen(w.x1 + v.ux * midAlong, w.y1 + v.uy * midAlong);
+        ctx.save();
+        const badgeTxt = op._ruleWarn ? "⚠️ REGOLA" : "🌡️ CASSON.";
+        ctx.font = "800 7.5px ui-monospace, monospace";
+        const btw = ctx.measureText(badgeTxt).width + 8;
+        ctx.fillStyle = op._ruleWarn ? "rgba(220,38,38,0.92)" : "rgba(217,119,6,0.90)";
+        rr(wPt.x - btw/2, wPt.y - 22, btw, 13, 3.5); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(badgeTxt, wPt.x, wPt.y - 15.5);
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -6230,6 +6641,58 @@ const Plan2D = (() => {
       ctx.restore();
     }
 
+    // POINT 1: MICRO-GAP (< 25 cm) & OPEN NODES DIAGNOSTIC OVERLAY
+    if (ProjectStore.microGapDiag) {
+      const diag = ProjectStore.microGapDiag;
+      ctx.save();
+      for (const g of (diag.gaps || [])) {
+        const s1 = worldToScreen(g.x, g.y), s2 = worldToScreen(g.tx, g.ty);
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(245, 158, 11, 0.25)"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(s1.x, s1.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const lbl = `GAP ${Math.round(g.dist * 100)}cm`;
+        ctx.font = "800 8px ui-monospace, monospace";
+        const tw = ctx.measureText(lbl).width + 8;
+        ctx.fillStyle = "rgba(180, 83, 9, 0.94)"; rr(s1.x - tw/2, s1.y - 24, tw, 13, 3.5); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(lbl, s1.x, s1.y - 17.5);
+      }
+      for (const n of (diag.openNodes || [])) {
+        const sn = worldToScreen(n.x, n.y);
+        ctx.fillStyle = "rgba(239, 68, 68, 0.22)"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sn.x, sn.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#dc2626"; ctx.font = "800 7.5px ui-monospace, monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText("APERTO", sn.x, sn.y - 12);
+      }
+      ctx.restore();
+    }
+
+    // POINT 3: UNCOVERED CLOSED ROOM REGIONS OVERLAY (1-TAP -> IfcSpace)
+    if (ProjectStore.uncoveredRegions && ProjectStore.uncoveredRegions.length) {
+      ctx.save();
+      ProjectStore.uncoveredRegions.forEach((u, idx) => {
+        if (!u.poly || u.poly.length < 3) return;
+        ctx.beginPath();
+        u.poly.forEach((pt, i) => { const s = worldToScreen(pt.x, pt.y); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+        ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+        ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        const sc = worldToScreen(u.cx, u.cy);
+        const lbl = `+ CREA VANO (${u.area.toFixed(2)} m²)`;
+        ctx.font = "800 9px ui-monospace, monospace";
+        const tw = ctx.measureText(lbl).width + 12;
+        ctx.fillStyle = "rgba(2, 132, 199, 0.94)"; ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.2;
+        rr(sc.x - tw/2, sc.y - 10, tw, 20, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(lbl, sc.x, sc.y + 0.5);
+      });
+      ctx.restore();
+    }
+
     // SHARED WALL PREVIEW GHOST (from Chiudi Vano or 3D +Muro!)
     if (ProjectStore.wallPreview) {
       const wp = ProjectStore.wallPreview, wv = Utils.wallVec(wp);
@@ -6720,6 +7183,10 @@ const Plan2D = (() => {
         ProjectStore.emit("north_move");
         Utils.toast("🧭 Bussola Nord riposizionata!");
         return;
+      }
+      if (ProjectStore.uncoveredRegions && ProjectStore.uncoveredRegions.length) {
+        const hitUIdx = ProjectStore.uncoveredRegions.findIndex(u => u.poly && Utils.pointInPoly(wTap.x, wTap.y, u.poly));
+        if (hitUIdx >= 0) { ProjectStore.createRoomFromUncovered(hitUIdx); return; }
       }
       const h = hitTest2D(wTap.x, wTap.y);
       if (typeof OpeningReview !== "undefined" && OpeningReview.active && h && h.type === "opening") {
@@ -8355,16 +8822,36 @@ const WebGL3D = (() => {
           lc(0, 0, f.H*0.76, f.H*1.00, f.L*0.30, 10, [0.22,0.62,0.34,1]);
         } else if (f.kind==="kitchen") {
           lb(0, 0, 0.05, f.L, f.P*0.92, 0.10, dark);
-          lb(0, 0, f.H - 0.025, f.L + 0.02, f.P + 0.02, 0.05, [0.85,0.84,0.82,1]);
           const mods = ProjectStore.getKitchenModules(f);
           mods.forEach((mod) => {
             const mx = mod.xCenter, mL = mod.width;
-            lb(mx, 0, 0.10 + (f.H - 0.15)/2, Math.max(0.06, mL - 0.012), f.P*0.94, f.H - 0.15, [0.95,0.95,0.94,1]);
-            lb(mx, -f.P*0.48, f.H - 0.16, mL * 0.45, 0.02, 0.022, chrome);
-            if (mod.type === "sink") {
-              lb(mx, 0, f.H + 0.005, mL * 0.72, f.P * 0.68, 0.02, chrome);
-            } else if (mod.type === "hob") {
-              lb(mx, 0, f.H + 0.006, mL * 0.76, f.P * 0.72, 0.02, [0.10,0.12,0.15,1]);
+            const isTall = mod.type === "fridge" || mod.type === "oven";
+            if (isTall) {
+              const colH = 2.10;
+              const bodyCol = mod.type === "fridge" ? [0.82, 0.86, 0.90, 1] : [0.93, 0.92, 0.90, 1];
+              lb(mx, 0, 0.10 + (colH - 0.10)/2, Math.max(0.06, mL - 0.012), f.P*0.96, colH - 0.10, bodyCol);
+              if (mod.type === "fridge") {
+                // Split fridge/freezer doors + vertical chrome handles
+                lb(mx, -f.P*0.49, 0.85, mL * 0.92, 0.016, 0.012, dark);
+                lb(mx + mL*0.36, -f.P*0.50, 1.38, 0.022, 0.03, 0.48, chrome);
+                lb(mx + mL*0.36, -f.P*0.50, 0.52, 0.022, 0.03, 0.34, chrome);
+              } else {
+                // Tall oven column: recessed dark glass oven window + control panel at eye height
+                lb(mx, -f.P*0.495, 1.18, mL * 0.84, 0.02, 0.56, [0.10, 0.12, 0.16, 1]);
+                lb(mx, -f.P*0.505, 1.40, mL * 0.72, 0.02, 0.024, chrome);
+                lb(mx, -f.P*0.495, 1.66, mL * 0.84, 0.02, 0.32, [0.14, 0.16, 0.20, 1]);
+              }
+            } else {
+              lb(mx, 0, f.H - 0.025, mL + 0.008, f.P + 0.02, 0.05, [0.85,0.84,0.82,1]);
+              lb(mx, 0, 0.10 + (f.H - 0.15)/2, Math.max(0.06, mL - 0.012), f.P*0.94, f.H - 0.15, mod.type === "dishwasher" ? [0.88,0.90,0.92,1] : [0.95,0.95,0.94,1]);
+              lb(mx, -f.P*0.48, f.H - 0.16, mL * 0.45, 0.02, 0.022, chrome);
+              if (mod.type === "sink") {
+                lb(mx, 0, f.H + 0.005, mL * 0.72, f.P * 0.68, 0.02, chrome);
+              } else if (mod.type === "hob") {
+                lb(mx, 0, f.H + 0.006, mL * 0.76, f.P * 0.72, 0.02, [0.10,0.12,0.15,1]);
+              } else if (mod.type === "dishwasher") {
+                lb(mx, -f.P*0.49, f.H - 0.10, mL * 0.86, 0.018, 0.06, [0.22,0.26,0.32,1]);
+              }
             }
           });
         } else {
@@ -8989,13 +9476,14 @@ const Schedules = (() => {
     const rooms = (st.rooms || []).map(rm => {
       const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
       const isExt = Utils.isRoomExternal(rm);
-      const h = rm.height || st.roomHeight;
+      const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
+      const h = hInfo.hm;
       const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, raiRatioGlobal, glassFactor);
       return {
         id: rm.id, code: rm.code, use: rm.use, isExt,
         mat: (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label,
         grossFloor: m.grossArea, floor: m.netArea, deductFloor: m.deductedArea,
-        ceil: isExt ? 0 : m.netArea, perim: m.perim, h,
+        ceil: isExt ? 0 : m.netArea, perim: m.perim, h, isAttic: hInfo.isAttic, atticNote: hInfo.note, atticOk: hInfo.dmOk,
         vol: isExt ? 0 : +(m.netArea * h).toFixed(2),
         rai
       };
@@ -9012,10 +9500,12 @@ const Schedules = (() => {
       const isPart = w.wallType === "partition", isPar = w.wallType === "parapet";
       const faces = isPart ? 2 : 1;
       const exp = w.wallType === "external" ? Utils.cardinalFromNormal(-v.nx * w.innerSide, -v.ny * w.innerSide, st.northDeg || 0).code : "Int.";
+      const uInfo = Utils.estimateWallUValue(w);
       return {
         name: w.wallCode ? `Parete ${w.wallCode}` : `Parete ${i + 1}`,
         type: isPar ? "Parapetto" : (isPart ? "Tramezzo (2 facce)" : "Esterno (1 faccia int.)"),
-        isPart, isExtWall: w.wallType === "external", exp, faces, len, h: w.height, g, d, net: net1, netCME: net1 * faces
+        isPart, isExtWall: w.wallType === "external", exp, faces, len, h: w.height, g, d, net: net1, netCME: net1 * faces,
+        uVal: uInfo.u, uNote: uInfo.note
       };
     });
     const totInt = rooms.filter(r => !r.isExt).reduce((s, x) => s + x.floor, 0);
@@ -9064,8 +9554,10 @@ const Schedules = (() => {
       <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S<sub>fin</sub> (m²)</th><th>RAI (D.M. 5/7/75)</th></tr></thead><tbody>` +
       d.rooms.map(r => {
         const cls = r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
-        const note = r.rai.minAreaNote ? `<div style="font-size:9px;color:#94a3b8;">${E(r.rai.minAreaNote)}</div>` : "";
-        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${r.isExt?'—':r.h.toFixed(2)}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.glazedArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
+        const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
+        const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";
+        const hCell = r.isExt ? "—" : (r.isAttic ? `<b>Hm ${r.h.toFixed(2)}</b>` : r.h.toFixed(2));
+        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.glazedArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
       }).join("") +
       `<tr class="tot-row"><td colspan="3">TOTALE INTERNO NETTO (Esterni: ${d.totExt.toFixed(2)} m²)</td><td>${d.totF.toFixed(2)} m²</td><td>—</td><td>${d.totV.toFixed(2)} m³</td><td colspan="2">Nord: ${Math.round(st.northDeg||0)}° • ${E(site.comune||"")} (${E(site.prov||"")})</td></tr></tbody>`;
 
@@ -9078,9 +9570,9 @@ const Schedules = (() => {
         <option value="1.5" ${cmeThreshold===1.5?'selected':''}>Vuoto per pieno &lt; 1,50 m²</option>
       </select>`;
     document.getElementById("tblWalls").innerHTML = `
-      <thead><tr><th>Parete</th><th>Tipo</th><th>Esp.</th><th>L (m)</th><th>H (m)</th><th>Lorda 1F</th><th>Detraz.</th><th>Sup. CME</th></tr></thead><tbody>` +
-      d.walls.map(w=>`<tr><td>${E(w.name)}</td><td>${E(w.type)}</td><td><b>${E(w.exp)}</b></td><td>${w.len.toFixed(2)}</td><td>${w.h.toFixed(2)}</td><td>${w.g.toFixed(2)}</td><td>-${w.d.toFixed(2)}</td><td><b>${w.netCME.toFixed(2)}</b></td></tr>`).join("") +
-      `<tr class="tot-row"><td colspan="3">TOTALE PARETI</td><td>${d.totP.toFixed(2)}</td><td>—</td><td>${d.totG.toFixed(2)}</td><td>-${d.totD.toFixed(2)}</td><td>${d.totNCME.toFixed(2)} m²</td></tr></tbody>`;
+      <thead><tr><th>Parete</th><th>Tipo</th><th>Esp.</th><th>L (m)</th><th>H (m)</th><th>U (W/m²K)</th><th>Lorda 1F</th><th>Detraz.</th><th>Sup. CME</th></tr></thead><tbody>` +
+      d.walls.map(w=>`<tr><td>${E(w.name)}</td><td>${E(w.type)}</td><td><b>${E(w.exp)}</b></td><td>${w.len.toFixed(2)}</td><td>${w.h.toFixed(2)}</td><td>${w.uVal > 0 ? w.uVal.toFixed(2) : "—"}</td><td>${w.g.toFixed(2)}</td><td>-${w.d.toFixed(2)}</td><td><b>${w.netCME.toFixed(2)}</b></td></tr>`).join("") +
+      `<tr class="tot-row"><td colspan="3">TOTALE PARETI</td><td>${d.totP.toFixed(2)}</td><td>—</td><td>—</td><td>${d.totG.toFixed(2)}</td><td>-${d.totD.toFixed(2)}</td><td>${d.totNCME.toFixed(2)} m²</td></tr></tbody>`;
     const tblM = document.getElementById("tblMEP");
     if (tblM) {
       const els = ProjectStore.state.electrical || [];
@@ -9100,8 +9592,8 @@ const Schedules = (() => {
       ["Vano","Destinazione","Ambito","Materiale","Sup_Lorda_mq","Sup_Netta_mq","Perimetro_m","Altezza_m","Vol_Netto_Risc_mc","S_Finestrata_mq","Soglia_RAI","Esito_RAI"],
       ...d.rooms.map(r=>[r.code,r.use,r.isExt?"Esterno":"Interno",r.mat,r.grossFloor.toFixed(2),r.floor.toFixed(2),r.perim.toFixed(2),r.isExt?"0":r.h.toFixed(2),r.vol.toFixed(2),r.rai.glazedArea.toFixed(2),`1/${r.rai.ratio}`,r.rai.label]),
       [],
-      ["Parete","Tipo","Esposizione","L_m","H_m","Lorda_1F_mq","Detraz_CME_mq","Netta_1F_mq","Sup_Intonaco_CME_mq"],
-      ...d.walls.map(w=>[w.name,w.type,w.exp,w.len.toFixed(2),w.h.toFixed(2),w.g.toFixed(2),w.d.toFixed(2),w.net.toFixed(2),w.netCME.toFixed(2)])
+      ["Parete","Tipo","Esposizione","L_m","H_m","U_W_m2K","Lorda_1F_mq","Detraz_CME_mq","Netta_1F_mq","Sup_Intonaco_CME_mq"],
+      ...d.walls.map(w=>[w.name,w.type,w.exp,w.len.toFixed(2),w.h.toFixed(2),w.uVal>0?w.uVal.toFixed(2):"",w.g.toFixed(2),w.d.toFixed(2),w.net.toFixed(2),w.netCME.toFixed(2)])
     ];
     return "\uFEFF" + rows.map(r => r.map(Security.csvSafeCell).join(";")).join("\r\n");
   }
@@ -9178,7 +9670,7 @@ const Exporters = (() => {
     const org = add(`IFCORGANIZATION($,${ifcStr("OpenRilievo BIM (EUPL-1.2)")},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr("Marchione")},${ifcStr("P.")},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${org},$)`);
-    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.43_26")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.44_26")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.ADDED.,$,$,$,${Math.floor(Date.now()/1000)})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -9429,7 +9921,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(st.name + ".ifc")},'${new Date().toISOString().slice(0,19)}',(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.43_26','OpenRilievo BIM','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(st.name + ".ifc")},'${new Date().toISOString().slice(0,19)}',(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.44_26','OpenRilievo BIM','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -9453,7 +9945,7 @@ const Exporters = (() => {
     const org = add(`IFCORGANIZATION($,${ifcStr("OpenRilievo BIM (EUPL-1.2)")},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr("Marchione")},${ifcStr("P.")},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${org},$)`);
-    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.43_26")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${org},${ifcStr("v1.44_26")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.ADDED.,$,$,$,${Math.floor(Date.now()/1000)})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -9516,7 +10008,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]','Thermal Envelope Only'),'2;1');",
-      `FILE_NAME(${ifcStr(st.name + "_Thermal.ifc")},${ifcStr(new Date().toISOString().slice(0,19))},(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.43_26','OpenRilievo BIM','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(st.name + "_Thermal.ifc")},${ifcStr(new Date().toISOString().slice(0,19))},(${ifcStr("P. Marchione")}),(${ifcStr("OpenRilievo BIM (EUPL-1.2)")}),'OpenRilievo BIM v1.44_26','OpenRilievo BIM','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -9874,11 +10366,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.43_26.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.44_26.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.43_26.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.44_26.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -9911,7 +10403,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.43_26`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.44_26`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -9949,14 +10441,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.43_26.html`) e questo documento (`OpenRilievo_BIM_v1.43_26_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.44_26.html`) e questo documento (`OpenRilievo_BIM_v1.44_26_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.43_26_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.44_26_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -9987,7 +10479,7 @@ const Exporters = (() => {
     const selfHtmlStr = getCleanSelfHTML();
     const rawFiles = [
       { name: "ISTRUZIONI_NUOVA_CHAT_AI.md", content: buildAIHandoffInstructions() },
-      { name: "OpenRilievo_BIM_v1.43_26.html", content: selfHtmlStr },
+      { name: "OpenRilievo_BIM_v1.44_26.html", content: selfHtmlStr },
       { name: `${safeName}_IFC4X3.ifc`, content: buildIFC4X3String() },
       { name: `${safeName}_IFC4_Termico.ifc`, content: buildIFC4ThermalString() },
       { name: `${safeName}_gbXML.xml`, content: buildGbXMLString() },
@@ -10047,7 +10539,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.43_26 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.44_26 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -10059,7 +10551,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.43_26 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.44_26 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=-w.innerSide*w.thickness/2; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -10088,7 +10580,7 @@ const Exporters = (() => {
     const t = clone.querySelector("#toast"); if (t) { t.classList.remove("show"); t.textContent = ""; }
     return "<!DOCTYPE html>\n" + clone.outerHTML;
   }
-  const downloadSelfHTML = () => { UI.closeModals(); save(getCleanSelfHTML(), "OpenRilievo_BIM_v1.43_26.html", "text/html;charset=utf-8"); Utils.toast("App OpenRilievo_BIM_v1.43_26.html salvata in Download!"); };
+  const downloadSelfHTML = () => { UI.closeModals(); save(getCleanSelfHTML(), "OpenRilievo_BIM_v1.44_26.html", "text/html;charset=utf-8"); Utils.toast("App OpenRilievo_BIM_v1.44_26.html salvata in Download!"); };
 
   function buildSimpleZipBlob(entries) {
     const crcTable = new Uint32Array(256);
@@ -10126,7 +10618,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.43_26 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.44_26 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -10151,7 +10643,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.43_26.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.44_26.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -10168,7 +10660,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.43_26.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.44_26.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -10223,7 +10715,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.43_26";
+    const ver = "v1.44_26";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -10744,11 +11236,24 @@ const UI = (() => {
       addS("Superficie / Pavimento", curMat, [["ceramica","Ceramica"],["parquet","Parquet"],["marmo","Marmo"],["cotto","Cotto / Esterno"],["altro","Altro"]], v => obj.floorMat = v);
       if (curMat === "altro") addT("Specifica Pavimento", obj.floorMatCustom || "", v => obj.floorMatCustom = v);
       addN("Altezza (m)",obj.height,0.05,v=>obj.height=Utils.clamp(v,1.5,6));
+      if (!isExt) {
+        addC("Sottotetto / Mansarda (Hm)", !!obj.isAttic, v => {
+          obj.isAttic = v;
+          if (v) { if (obj.hMin === undefined) obj.hMin = 1.80; if (obj.hMax === undefined) obj.hMax = 3.20; obj.height = +((obj.hMin + obj.hMax) / 2).toFixed(2); }
+        });
+        if (obj.isAttic) {
+          addN("H min gronda (m)", obj.hMin !== undefined ? obj.hMin : 1.80, 0.05, v => { obj.hMin = Utils.clamp(v, 0.5, 6); obj.height = +((obj.hMin + (obj.hMax || 3.20)) / 2).toFixed(2); });
+          addN("H max colmo (m)", obj.hMax !== undefined ? obj.hMax : 3.20, 0.05, v => { obj.hMax = Utils.clamp(v, obj.hMin || 1.5, 8); obj.height = +(((obj.hMin || 1.80) + obj.hMax) / 2).toFixed(2); });
+        }
+      }
       addS("Soglia RAI (D.M. 5/7/75)", String(obj.raiRatio||0), [["0",`Globale (1/${Schedules.getRaiRatio()})`],["8","1/8 (Standard)"],["10","1/10 (Locale/Sott.)"],["12","1/12 (Montani >1000m)"]], v => obj.raiRatio = parseInt(v,10));
       addC("Vano Esterno (Terrazzo/Balcone)", isExt, v => obj.isExternal = v);
+      const hEff = Utils.getRoomEffectiveHeight(obj, st.roomHeight);
       const raiDiv = document.createElement("div"); raiDiv.className = "field"; raiDiv.style.gridColumn = "1 / -1";
       const cls = rai.status === "ok" ? "rai-ok" : (rai.status === "ko" ? "rai-ko" : "rai-na");
-      raiDiv.innerHTML = `<div class="rai-badge ${cls}" style="padding:5px 9px;border-radius:8px;white-space:normal;line-height:1.35;">☀️ <b>Verifica RAI (1/${rai.ratio}):</b> ${Security.escHtml(rai.label)} • S<sub>fin</sub>=${rai.glazedArea.toFixed(2)} m² (min. ${rai.reqArea.toFixed(2)} m²${rai.winCodes.length ? " • " + Security.escHtml(rai.winCodes.join(", ")) : ""})${rai.minAreaNote ? " • " + Security.escHtml(rai.minAreaNote) : ""}</div>`;
+      const atticBadge = hEff.isAttic ? `<div class="rai-badge ${hEff.dmOk ? 'rai-ok' : 'rai-ko'}" style="padding:4px 9px;border-radius:8px;margin-bottom:4px;white-space:normal;">📐 <b>Altezza Media Ponderata:</b> Hm = ${hEff.hm.toFixed(2)} m (h<sub>min</sub>=${hEff.hMin.toFixed(2)} • h<sub>max</sub>=${hEff.hMax.toFixed(2)}) — ${Security.escHtml(hEff.note)}</div>` : "";
+      const balcBtn = isExt ? `<div style="margin-top:5px;"><button class="btn sm primary" style="background:#0284c7;" onclick="ProjectStore.closeBalconyParapets('${obj.id}')">⊞ Chiudi Balcone (Genera Parapetti 1-Tap)</button></div>` : "";
+      raiDiv.innerHTML = `${atticBadge}<div class="rai-badge ${cls}" style="padding:5px 9px;border-radius:8px;white-space:normal;line-height:1.35;">☀️ <b>Verifica RAI (1/${rai.ratio}):</b> ${Security.escHtml(rai.label)} • S<sub>fin</sub>=${rai.glazedArea.toFixed(2)} m² (min. ${rai.reqArea.toFixed(2)} m²${rai.winCodes.length ? " • " + Security.escHtml(rai.winCodes.join(", ")) : ""})${rai.minAreaNote ? " • " + Security.escHtml(rai.minAreaNote) : ""}</div>${balcBtn}`;
       body.appendChild(raiDiv);
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":"▮ Parete"} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
@@ -10775,11 +11280,14 @@ const UI = (() => {
       addT("Stratigrafia",obj.stratigraphy||"",val=>obj.stratigraphy=val);
       addC("Spessore Noto",obj.thicknessKnown,val=>obj.thicknessKnown=val);
       const degW = +(((v.angle * 180 / Math.PI) % 360 + 360) % 360).toFixed(1);
+      const uInfo = Utils.estimateWallUValue(obj);
+      const uHtml = uInfo.u > 0 ? `<div class="rai-badge rai-na" style="padding:4px 8px;border-radius:7px;margin-bottom:4px;">🌡️ <b>Trasmittanza stimata:</b> U ≈ ${uInfo.u.toFixed(2)} W/m²K (${Security.escHtml(uInfo.note)})</div>` : "";
       const actDiv = document.createElement("div"); actDiv.className = "field"; actDiv.style.gridColumn = "1 / -1";
-      actDiv.innerHTML = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+      actDiv.innerHTML = `${uHtml}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
         <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" onclick="ProjectStore.straightenWall90('${obj.id}')">📐 Raddrizza 90° (att. ${degW}°)</button>
         <button class="btn sm" style="border-color:#38bdf8;color:#e0f2fe;" onclick="WallPhoto.open('${obj.id}')">📷 Foto Parete (Prospetto)</button>
         <button class="btn sm" onclick="ProjectStore.toggleMultiWallMode()">🧱 Multi-Muro (${ProjectStore.selectedWallIds.size})</button>
+        <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.detectWallMicroGaps(0.25,true)">🔍 Micro-Gap</button>
       </div>`;
       body.appendChild(actDiv);
     } else if (sel.type === "opening") {
@@ -10812,6 +11320,13 @@ const UI = (() => {
         addC("Cassonetto + Tapparella", !!obj.hasShutterBox, v => obj.hasShutterBox = v);
       }
       else if (obj.kind==="aperture") { addS("Forma",obj.archStyle||"rect",[["rect","Rettangolare"],["arch","Curva / Arco"]],v=>obj.archStyle=v); }
+      const uwInfo = Utils.estimateOpeningUw(obj);
+      const rVal = Utils.validateOpeningRule(obj, st.walls, st.rooms);
+      const opDiagDiv = document.createElement("div"); opDiagDiv.className = "field"; opDiagDiv.style.gridColumn = "1 / -1";
+      const uwBadge = uwInfo.uw > 0 ? `<span class="rai-badge ${uwInfo.thermalBridge ? 'rai-ko' : 'rai-na'}" style="margin-right:5px;">🌡️ U<sub>w</sub>≈${uwInfo.uw.toFixed(2)} W/m²K • ${Security.escHtml(uwInfo.note)}</span>` : "";
+      const ruleBadge = `<span class="rai-badge ${rVal.ok ? 'rai-ok' : 'rai-ko'}">${Security.escHtml(rVal.msg || "OK")}</span>`;
+      opDiagDiv.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">${uwBadge}${ruleBadge}</div>`;
+      body.appendChild(opDiagDiv);
     } else if (sel.type === "electrical") {
       title.textContent = `⚡ ${obj.label} (${obj.ifcClass})`;
       addT("Etichetta",obj.label,v=>obj.label=v);
@@ -10862,7 +11377,15 @@ const UI = (() => {
         const kMods = ProjectStore.getKitchenModules(obj);
         const kIdx = Utils.clamp(typeof obj.activeModIdx === "number" ? obj.activeModIdx : 0, 0, Math.max(0, kMods.length - 1));
         addS("Modulo", String(kIdx), kMods.map((m, i) => [String(i), `M${i+1} (${Math.round(m.width*100)}cm)`]), v => { obj.activeModIdx = parseInt(v, 10); });
-        addS("Tipo Modulo", kMods[kIdx] ? kMods[kIdx].type : "base60", [["base60","Base 60cm"],["base45","Base 45cm"],["sink","Lavello"],["hob","Cottura"]], v => { ProjectStore.setKitchenModuleType(obj.id, kIdx, v); });
+        addS("Tipo Modulo", kMods[kIdx] ? kMods[kIdx].type : "base60", [["base60","Base 60cm"],["base45","Base 45cm"],["sink","Lavello"],["hob","Cottura"],["dishwasher","Lavastoviglie 45/60"],["fridge","Colonna Frigo (60×210)"],["oven","Colonna Forno (60×210)"]], v => { ProjectStore.setKitchenModuleType(obj.id, kIdx, v); });
+        const kActDiv = document.createElement("div"); kActDiv.className = "field"; kActDiv.style.gridColumn = "1 / -1";
+        kActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx - 1 + kMods.length) % Math.max(1, kMods.length)})">← SX</button>
+          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx + 1) % Math.max(1, kMods.length)})">→ DX</button>
+          <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" onclick="ProjectStore.snapDishwasherNextToSink('${obj.id}')">🍽️ Lavast. accanto Lavello</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.fitKitchenToNearestWall('${obj.id}')">↔ Adatta a parete</button>
+        </div>`;
+        body.appendChild(kActDiv);
       }
       if (obj.kind === "wc") addS("Tipo W.C.", obj.wcType||"cassetta", [["cassetta","A cassetta"],["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.wcType=v);
       if (obj.kind === "bidet") addS("Tipo Bidet", obj.bidetType||"filo_muro", [["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.bidetType=v);
@@ -10924,6 +11447,17 @@ const UI = (() => {
     document.getElementById("btnPickWallInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Tramezzo (10 cm)"); });
     document.getElementById("btnPickParapet").addEventListener("click", () => { closeWallPopover(); Plan2D._parRailingType = "muratura"; Plan2D.setTool("wall-parapet"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⊞ Disegna Parapetto Balcone (H=1,00 m)"); });
     document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.previewCloseRoom(); });
+    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.closeBalconyParapets(); });
+    document.getElementById("btnCheckMicroGaps2D").addEventListener("click", () => {
+      closeWallPopover();
+      const diag = ProjectStore.detectWallMicroGaps(0.25, true);
+      if (diag && diag.gaps.length) {
+        UI.askConfirm("🔧 Chiudi Micro-Gap (<25 cm)", `Trovati ${diag.gaps.length} micro-gap e ${diag.openNodes.length} nodi aperti. Vuoi chiudere automaticamente i micro-gap?`, "Chiudi Gap", false).then(ok => {
+          if (ok) ProjectStore.closeMicroGaps(0.25);
+        });
+      }
+    });
+    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
     document.getElementById("btnCloseRoom3D").addEventListener("click", () => { ProjectStore.previewCloseRoom(); });
     document.getElementById("btnDrawWall3D").addEventListener("click", () => { WebGL3D.toggleDrawWall3D(); });
     document.getElementById("cwTypeSel").addEventListener("change", e => {
@@ -11714,7 +12248,7 @@ const UI = (() => {
         const curMod = mods[aIdx] || { index: 0, type: "base60", width: 0.60 };
         const items = [];
         mods.forEach((m, idx) => {
-          const mIcon = m.type === "sink" ? "🚰" : (m.type === "hob" ? "🔥" : "🗄️");
+          const mIcon = m.type === "sink" ? "🚰" : (m.type === "hob" ? "🔥" : (m.type === "fridge" ? "🧊" : (m.type === "oven" ? "♨️" : (m.type === "dishwasher" ? "🍽️" : "🗄️"))));
           items.push({
             id: "pick_m_" + idx,
             label: `${mIcon} M${idx + 1} (${Math.round(m.width * 100)})`,
@@ -11728,6 +12262,10 @@ const UI = (() => {
           { id: "m_base45", label: "🗄️ Base 45", svg: tileSVG("ward_1"), active: curMod.type === "base45", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "base45"); } },
           { id: "m_sink", label: "🚰 Lavello", svg: tileSVG("sink_rc"), active: curMod.type === "sink", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "sink"); } },
           { id: "m_hob", label: "🔥 Cottura", svg: tileSVG("kitchen"), active: curMod.type === "hob", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "hob"); } },
+          { id: "m_dw", label: "🍽️ Lavastov.", svg: tileSVG("kitchen"), active: curMod.type === "dishwasher", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "dishwasher"); } },
+          { id: "m_fridge", label: "🧊 Col. Frigo", svg: tileSVG("ward_1"), active: curMod.type === "fridge", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "fridge"); } },
+          { id: "m_oven", label: "♨️ Col. Forno", svg: tileSVG("ward_1"), active: curMod.type === "oven", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "oven"); } },
+          { id: "m_snap_dw", label: "🧲 DW↔Lavello", svg: tileSVG("sink_rc"), active: false, apply: (o) => { ProjectStore.snapDishwasherNextToSink(o.id); } },
           { id: "m_swap_sx", label: "← Sposta SX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const prv = (aIdx - 1 + mods.length) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, prv); } },
           { id: "m_swap_dx", label: "→ Sposta DX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const nxt = (aIdx + 1) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, nxt); } },
           { id: "m_fit_wall", label: "↔ Adatta a parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
@@ -14450,6 +14988,68 @@ const CadastralAI = (() => {
       }
     }
 
+    // 2c. SISTER/DOCFA Text & Annotation Anti-Noise Filter (removes isolated letter-sized glyphs & PDF text boxes!)
+    {
+      const pxPerM = 1 / Math.max(0.001, bg.mPerPx / scaleDown);
+      // Mask out known vector PDF text boxes (when not overlapping thick walls)
+      if (Array.isArray(bg.pdfTexts) && bg.pdfTexts.length) {
+        for (const t of bg.pdfTexts) {
+          if (typeof t.nx !== "number" || typeof t.ny !== "number") continue;
+          const px = Math.round((t.nx * iw - sx0) * scaleDown);
+          const py = Math.round((t.ny * ih - sy0) * scaleDown);
+          const lenChars = Math.max(2, String(t.text || "").length);
+          const halfW = Math.min(Math.round(pxPerM * 0.90), Math.round(lenChars * 4.2));
+          const halfH = Math.min(Math.round(pxPerM * 0.28), 11);
+          for (let yy = Math.max(0, py - halfH); yy <= Math.min(H - 1, py + halfH); yy++) {
+            for (let xx = Math.max(0, px - halfW); xx <= Math.min(W - 1, px + halfW); xx++) {
+              // Preserve pixels belonging to long structural strokes (>= 16 px continuous run)
+              let hRun = 0, vRun = 0;
+              for (let k = -8; k <= 8; k++) {
+                if (xx + k >= 0 && xx + k < W && dark[yy * W + (xx + k)]) hRun++;
+                if (yy + k >= 0 && yy + k < H && dark[(yy + k) * W + xx]) vRun++;
+              }
+              if (hRun < 14 && vRun < 14) dark[yy * W + xx] = 0;
+            }
+          }
+        }
+      }
+      // Connected-component glyph noise suppressor (isolated characters/dimension digits <= ~0.42 m)
+      const maxGlyphPx = Math.max(12, Math.min(34, Math.round(0.42 * pxPerM)));
+      const visited = new Uint8Array(W * H);
+      const q = new Int32Array(Math.min(W * H, 4096));
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const idx0 = y * W + x;
+          if (!dark[idx0] || visited[idx0]) continue;
+          let head = 0, tail = 0, minX = x, maxX = x, minY = y, maxY = y, overflow = false;
+          visited[idx0] = 1; q[tail++] = idx0;
+          while (head < tail) {
+            const cur = q[head++], cy = (cur / W) | 0, cx = cur - cy * W;
+            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+            if ((maxX - minX) > maxGlyphPx || (maxY - minY) > maxGlyphPx || tail >= q.length - 8) { overflow = true; break; }
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = cy + dy; if (ny < 0 || ny >= H) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = cx + dx; if (nx < 0 || nx >= W) continue;
+                const nIdx = ny * W + nx;
+                if (dark[nIdx] && !visited[nIdx]) { visited[nIdx] = 1; q[tail++] = nIdx; }
+              }
+            }
+          }
+          if (!overflow && tail < 260) {
+            const bw = maxX - minX + 1, bh = maxY - minY + 1;
+            const aspect = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+            // Delete isolated letter/digit/dot noise (skip elongated thin structural ticks with aspect > 4.5)
+            if (bw <= maxGlyphPx && bh <= maxGlyphPx && aspect < 4.5) {
+              for (let k = 0; k < tail; k++) dark[q[k]] = 0;
+            }
+          }
+        }
+      }
+    }
+
     // Helper: extract raw line segments + detect staircases FIRST (before wall pairing!)
     const runPipelineAtScale = (mPerPx, allowAutoRescale) => {
       const minRunPx = Math.max(6, Math.round(0.28 / mPerPx)); // Keeps 28cm+ masonry piers between facade windows!
@@ -17047,7 +17647,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.43_26",
+      appVersion: "v1.44_26",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -17102,7 +17702,7 @@ const FeedbackHub = (() => {
     saveLocalHistory(payload);
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Richiesta Utente (OpenRilievo BIM v1.43_26)",
+      "### Richiesta Utente (OpenRilievo BIM v1.44_26)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Pre-verifica locale:** ${audit.status.toUpperCase()}`,
