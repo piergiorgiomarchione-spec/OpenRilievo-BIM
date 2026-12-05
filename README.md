@@ -1,6 +1,6 @@
 # OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3
 
-[![Versione](https://img.shields.io/badge/versione-v1.29__26-0ea5e9.svg)](https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/)
+[![Versione](https://img.shields.io/badge/versione-v1.43__26-0ea5e9.svg)](https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/)
 [![Licenza Codice](https://img.shields.io/badge/licenza-EUPL--1.2-22c55e.svg)](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
 [![Licenza Docs](https://img.shields.io/badge/documentazione-CC%20BY--SA%204.0-64748b.svg)](https://creativecommons.org/licenses/by-sa/4.0/deed.it)
 [![Standard](https://img.shields.io/badge/openBIM-IFC4X3__ADD2-38bdf8.svg)](https://technical.buildingsmart.org/standards/ifc/)
