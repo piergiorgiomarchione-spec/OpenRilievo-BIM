@@ -1,0 +1,31 @@
+name: Build, Test & Verify OpenRilievo BIM (Single-File + WCAG + IFC4X3 E2E)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'publiccode.yml'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Assemble modular src/ into index.html
+        run: node scripts/build-singlefile.mjs
+      - name: Run full automated QA & End-to-End IFC4X3 test suite
+        run: node tests/run-tests.mjs
+      - name: Validate publiccode.yml syntax
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; print('publiccode.yml OK:', d['softwareVersion'])"
