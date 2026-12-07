@@ -66,7 +66,7 @@ const VoiceCmd = (() => {
     if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un\s+|una\s+|1\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)/.test(s)) {
       const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
       const sNoDim = mDim ? s.replace(mDim[0], " ") : s;
-      const mRoomNum = sNoDim.match(/(?:stanza|vano)\s+(\d+)/);
+      const mRoomNum = sNoDim.match(/(?:stanza|vano)\s+(\d+)\b/);
       const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ((st.rooms || []).length + 1));
       const L = mDim ? WalkScanner.round5cm(toMeters(mDim[1], 50)) : 4.00;
       const P = mDim ? WalkScanner.round5cm(toMeters(mDim[2], 50)) : 3.50;

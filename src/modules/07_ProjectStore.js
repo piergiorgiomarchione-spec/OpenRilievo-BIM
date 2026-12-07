@@ -50,7 +50,7 @@ const ProjectStore = (() => {
         { id: "w_w_cs", wallCode: "7.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.60, y1: 3.40, x2: 9.60, y2: 4.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
         { id: "w_int_db", wallCode: "3.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 2.40, y1: 4.50, x2: 2.40, y2: 6.50, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
         // Parapetto Balcone Esterno (loggia incassata tra Bagno e Studio, aperto sul lato Nord y=6.50)
-        { id: "w_par_n", wallCode: "5.3", globalId: Utils.ifcGuid(), ifcClass: "IfcRailing", x1: 8.60, y1: 6.50, x2: 5.20, y2: 6.50, thickness: 0.12, height: 1.00, wallType: "parapet", railingType: "ringhiera", thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m", innerSide: 1 }
+        { id: "w_par_n", wallCode: "5.3", globalId: Utils.ifcGuid(), ifcClass: "IfcRailing", x1: 8.60, y1: 6.50, x2: 5.20, y2: 6.50, thickness: 0.05, height: 1.00, wallType: "parapet", railingType: "ringhiera", thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m", innerSide: 1 }
       ],
       columns: [
         { id: "col_1", globalId: Utils.ifcGuid(), ifcClass: "IfcColumn", kind: "pillar", label: "Pilastro P1", x: 0.15, y: 0.15, z: 0, L: 0.30, P: 0.30, H: 2.70, rotDeg: 0 }
@@ -1169,12 +1169,20 @@ const ProjectStore = (() => {
     const obj = getSelectedObj();
     if (!selected || (selected.type !== "wall" && selected.type !== "wall_endpoint") || !obj) return;
     snapshot();
-    const toInt = obj.wallType === "external";
-    obj.wallType = toInt ? "partition" : "external";
-    obj.thickness = toInt ? 0.10 : 0.30;
-    obj.stratigraphy = toInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm";
+    if (obj.wallType === "external") {
+      obj.wallType = "partition"; obj.thickness = 0.10; obj.thicknessKnown = true;
+      obj.stratigraphy = "Tramezzo 10 cm (8 forato + 1 + 1)";
+      Utils.toast("▯ Convertito in Tramezzo Interno (10 cm)");
+    } else if (obj.wallType === "partition") {
+      obj.wallType = "boundary"; obj.thickness = 0.15; obj.thicknessKnown = false;
+      obj.stratigraphy = "Muro di confine (altra proprietà — spessore ignoto)";
+      Utils.toast("🔴 Convertito in Muro di Confine (mezzo muro + linea rossa trattopunto)");
+    } else {
+      obj.wallType = "external"; obj.thickness = 0.30; obj.thicknessKnown = true;
+      obj.stratigraphy = "Muratura esterna 30 cm";
+      Utils.toast("▮ Convertito in Muro Esterno (30 cm)");
+    }
     emit("wall_type");
-    Utils.toast(toInt ? "▯ Convertito in Muro Interno / Tramezzo (10 cm)" : "▮ Convertito in Muro Esterno (30 cm)");
   }
 
   function snapFurnitureToWall(f, dwx, dwy) {
@@ -1665,6 +1673,7 @@ const ProjectStore = (() => {
     state = createDemoState();
     activeProjId = "proj_demo"; state.projectId = activeProjId;
     selected = null; inspectorOpen = false;
+    if (typeof Plan2D !== "undefined" && Plan2D.clearBgPlan) Plan2D.clearBgPlan(true);
     if (typeof CV360 !== "undefined" && CV360.generateSynthetic360) CV360.generateSynthetic360();
     emit("reset");
     if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
@@ -1752,6 +1761,25 @@ const ProjectStore = (() => {
     Utils.toast("🔗 Anteprima chiusura vano attiva! Controlla il lato (⇄) e premi ✓ Crea.", 3000);
     return true;
   }
+
+  // AUTO-BIND & AUTO-SPLIT WHEN DRAGGING OR DRAWING A WALL INTO ANOTHER WALL
+  function autoConnectWall(wallId = null, notify = true) {
+    if (!state.walls || state.walls.length < 2) return 0;
+    const dedup = Utils.deduplicateParallelWalls(state.walls, state.openings, state.electrical, 0.35);
+    Utils.trimWallIntersectionsFlush(state.walls, 0.36);
+    Utils.splitIntersectingWalls(state.walls, state.openings, state.electrical, 0.14);
+    const trimmed = Utils.trimWallIntersectionsFlush(state.walls, 0.36);
+    const splits = Utils.splitIntersectingWalls(state.walls, state.openings, state.electrical, 0.14);
+    const total = dedup + trimmed + splits;
+    if (total > 0) {
+      bindRoomVerticesToWalls(true);
+      syncRoomsFromWalls();
+      emit("auto_connect_wall");
+      if (notify) Utils.toast(`🔗 Muri collegati e divisi all'intersezione (${splits ? splits + " divisioni" : "giunto a filo"})`);
+    }
+    return total;
+  }
+
   function commitWallPreview() {
     if (!wallPreview) return;
     const p = wallPreview;
@@ -1759,7 +1787,7 @@ const ProjectStore = (() => {
     if (len < 0.08) { setWallPreview(null); return; }
     snapshot();
     state.isDemo = false;
-    const isPar = p.wallType === "parapet", isInt = p.wallType === "partition";
+    const isPar = p.wallType === "parapet", isInt = p.wallType === "partition", isBnd = p.wallType === "boundary";
     const pref = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
     let idx = 1;
     while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
@@ -1767,15 +1795,16 @@ const ProjectStore = (() => {
       id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
       ifcClass: isPar ? "IfcRailing" : "IfcWall",
       x1: +p.x1.toFixed(3), y1: +p.y1.toFixed(3), x2: +p.x2.toFixed(3), y2: +p.y2.toFixed(3),
-      thickness: isPar ? 0.12 : (isInt ? 0.10 : 0.30),
+      thickness: isPar ? ((p.railingType==="ringhiera"||p.railingType==="vetro") ? 0.05 : 0.12) : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
       height: isPar ? 1.00 : state.roomHeight,
       wallType: p.wallType || "external",
       railingType: isPar ? "muratura" : undefined,
-      thicknessKnown: true,
-      stratigraphy: isPar ? "Parapetto H=1,00 m" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm"),
+      thicknessKnown: !isBnd,
+      stratigraphy: isPar ? "Parapetto H=1,00 m" : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm")),
       innerSide: p.innerSide || 1
     };
     state.walls.push(nw);
+    Utils.deduplicateParallelWalls(state.walls, state.openings, state.electrical, 0.35);
     // Auto-detect room if none exists yet inside the newly closed perimeter
     const nv = Utils.wallVec(nw);
     const testPt = { x: (nw.x1 + nw.x2)/2 + nv.nx * nw.innerSide * 0.35, y: (nw.y1 + nw.y2)/2 + nv.ny * nw.innerSide * 0.35 };
@@ -1805,6 +1834,7 @@ const ProjectStore = (() => {
     state.projectId = newId; activeProjId = newId;
     selected = null; inspectorOpen = false; setWallPreview(null);
     emit("new_survey"); saveNow(false);
+    if (typeof Plan2D !== "undefined" && Plan2D.clearBgPlan) Plan2D.clearBgPlan(true);
     if (typeof Plan2D !== "undefined") Plan2D.fitView();
     Utils.toast("🆕 Nuovo rilievo avviato dall'origine 0,0,0! Imposta Comune e Zona Climatica.");
     if (typeof UI !== "undefined" && UI.openSiteClimateModal) setTimeout(() => UI.openSiteClimateModal(), 120);
@@ -2079,8 +2109,8 @@ const ProjectStore = (() => {
         id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
         ifcClass: "IfcRailing",
         x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2,
-        thickness: 0.12, height: 1.00, wallType: "parapet", railingType: "ringhiera",
-        thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m (Chiudi Balcone)", innerSide: p.innerSide
+        thickness: 0.05, height: 1.00, wallType: "parapet", railingType: "ringhiera",
+        thicknessKnown: true, stratigraphy: "Parapetto Ringhiera 5 cm H=1,00 m", innerSide: p.innerSide
       });
     }
     emit("close_balcony");
@@ -2236,7 +2266,7 @@ const ProjectStore = (() => {
     isLayerOn, getLayerWeightMm, getLayerPx, subscribe, emit, snapshot, undo, redo, updateUndoButtons, getWallById, getActiveFloorMat, getSelectedObj, getHostedWorld,
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
-    startJoinPickMode, cancelJoinPickMode, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
+    startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo

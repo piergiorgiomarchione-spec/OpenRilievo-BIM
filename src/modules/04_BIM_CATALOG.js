@@ -223,9 +223,9 @@ const BIM_CATALOG = {
     {
       family: "parapet", icon: `<svg viewBox="0 0 20 14" width="15" height="11" style="vertical-align:-1px;"><line x1="1" y1="2.5" x2="19" y2="2.5" stroke="#38bdf8" stroke-width="1.8"/><line x1="1" y1="12" x2="19" y2="12" stroke="#94a3b8" stroke-width="1.4"/><line x1="3" y1="2.5" x2="3" y2="12" stroke="#cbd5e1" stroke-width="1.4"/><line x1="7.5" y1="2.5" x2="7.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="12.5" y1="2.5" x2="12.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="17" y1="2.5" x2="17" y2="12" stroke="#cbd5e1" stroke-width="1.4"/></svg>`, name: "Parapetto (H 1,00m)",
       variants: [
-        { id: "par_mur", label: "Muratura", svg: "par_m", railingType: "muratura" },
-        { id: "par_ring", label: "Ringhiera", svg: "par_r", railingType: "ringhiera" },
-        { id: "par_vetro", label: "Vetro", svg: "par_v", railingType: "vetro" }
+        { id: "par_mur", label: "Murat. 12cm", svg: "par_m", railingType: "muratura", thickness: 0.12 },
+        { id: "par_ring", label: "Ringh. 5cm", svg: "par_r", railingType: "ringhiera", thickness: 0.05 },
+        { id: "par_vetro", label: "Vetro 5cm", svg: "par_v", railingType: "vetro", thickness: 0.05 }
       ]
     },
     {
@@ -234,6 +234,20 @@ const BIM_CATALOG = {
         { id: "stair_1r", label: "1 Rampa", svg: "st_1r", config: "1_rampa", L: 3.60, P: 1.10, rampW: 1.05, midLandingL: 0.0, endLandingL: 1.00 },
         { id: "stair_2r_u", label: "2 Rampe U", svg: "st_2u", config: "2_rampe_u", L: 3.40, P: 2.30, rampW: 1.05, midLandingL: 1.10, endLandingL: 1.00 },
         { id: "stair_2r_l", label: "2 Rampe L", svg: "st_2l", config: "2_rampe_l", L: 3.20, P: 2.60, rampW: 1.05, midLandingL: 1.10, endLandingL: 1.00 }
+      ]
+    },
+    {
+      family: "elevator", icon: "🛗", name: "Ascensore (Auto-Piani)", sub: "Collegato ai piani dell'edificio", ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR",
+      variants: [
+        { id: "elev_4p", label: "4p 130×140", svg: "el_asc", config: "elev_4p", L: 1.30, P: 1.40, capacityKg: 320, autoFloors: true },
+        { id: "elev_dm", label: "DM236 140×160", svg: "el_asc", config: "elev_dm", L: 1.40, P: 1.60, capacityKg: 480, autoFloors: true },
+        { id: "elev_8p", label: "8p 160×180", svg: "el_asc", config: "elev_8p", L: 1.60, P: 1.80, capacityKg: 630, autoFloors: true }
+      ]
+    },
+    {
+      family: "boundary_wall", icon: "🔴", name: "Muro di Confine", sub: "Altra proprietà • spessore ignoto", ifcClass: "IfcWall",
+      variants: [
+        { id: "bnd_15", label: "Confine (Trattopunto)", svg: "w_bnd", thickness: 0.15 }
       ]
     }
   ]

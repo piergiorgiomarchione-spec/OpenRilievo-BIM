@@ -94,9 +94,9 @@ const Security = (() => {
         y1: safeNum(w && w.y1, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y1`),
         x2: safeNum(w && w.x2, -2000, 2000, 1, warnings, `${floorLabel}.${wid}.x2`),
         y2: safeNum(w && w.y2, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y2`),
-        thickness: safeNum(w && w.thickness, 0.05, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`),
+        thickness: safeNum(w && w.thickness, 0.04, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`),
         height: safeNum(w && w.height, 0.4, 8.0, 2.70, warnings, `${floorLabel}.${wid}.height`),
-        wallType: ["external", "partition", "parapet"].includes(w && w.wallType) ? w.wallType : "external",
+        wallType: ["external", "partition", "parapet", "boundary"].includes(w && w.wallType) ? w.wallType : "external",
         railingType: ["muratura", "ringhiera", "vetro"].includes(w && w.railingType) ? w.railingType : undefined,
         thicknessKnown: !w || w.thicknessKnown !== false,
         stratigraphy: safeStr(w && w.stratigraphy, 160, ""),
@@ -256,14 +256,24 @@ const Security = (() => {
     });
     const stairs = (Array.isArray(s.stairs) ? s.stairs : []).slice(0, 100).map((st0, i) => {
       const sid = safeId(st0 && st0.id, "st" + i);
+      const isElev = !!(st0 && st0.kind === "elevator");
       return {
-        id: sid, globalId: safeIfcGuid(st0 && st0.globalId, usedGuids, migrationLog, `${floorLabel}.stair.${sid}`), ifcClass: "IfcStair", kind: "stair",
-        config: ["1_rampa", "2_rampe_u", "2_rampe_l"].includes(st0 && st0.config) ? st0.config : "1_rampa",
-        label: safeStr(st0 && st0.label, 48, "Vano Scala"),
+        id: sid, globalId: safeIfcGuid(st0 && st0.globalId, usedGuids, migrationLog, `${floorLabel}.stair.${sid}`),
+        ifcClass: isElev ? "IfcTransportElement" : "IfcStair",
+        predefinedType: isElev ? "ELEVATOR" : undefined,
+        kind: isElev ? "elevator" : "stair",
+        config: isElev ? safeStr(st0 && st0.config, 24, "elev_4p") : (["1_rampa", "2_rampe_u", "2_rampe_l"].includes(st0 && st0.config) ? st0.config : "1_rampa"),
+        label: safeStr(st0 && st0.label, 48, isElev ? "Ascensore" : "Vano Scala"),
         x: safeNum(st0 && st0.x, -2000, 2000, 0), y: safeNum(st0 && st0.y, -2000, 2000, 0), z: 0,
-        L: safeNum(st0 && st0.L, 1.2, 12, 3.4), P: safeNum(st0 && st0.P, 0.8, 8, 1.1), rampW: safeNum(st0 && st0.rampW, 0.7, 3, 1.05),
+        L: safeNum(st0 && st0.L, isElev ? 0.80 : 1.2, 12, isElev ? 1.40 : 3.4),
+        P: safeNum(st0 && st0.P, 0.8, 8, isElev ? 1.50 : 1.1),
+        rampW: safeNum(st0 && st0.rampW, 0.7, 3, 1.05),
         midLandingL: safeNum(st0 && st0.midLandingL, 0, 4, 0), endLandingL: safeNum(st0 && st0.endLandingL, 0, 4, 1.0),
-        H: safeNum(st0 && st0.H, 0.8, 6, 2.7), climbDir: (st0 && st0.climbDir === "DX") ? "DX" : "SX", rotDeg: safeNum(st0 && st0.rotDeg, -360, 720, 0)
+        H: safeNum(st0 && st0.H, 0.8, 6, 2.7), climbDir: (st0 && st0.climbDir === "DX") ? "DX" : "SX",
+        autoFloors: isElev ? (st0.autoFloors !== false) : undefined,
+        floorsCount: isElev ? safeNum(st0 && st0.floorsCount, 1, 20, 1) : undefined,
+        capacityKg: isElev ? safeNum(st0 && st0.capacityKg, 150, 5000, 480) : undefined,
+        rotDeg: safeNum(st0 && st0.rotDeg, -360, 720, 0)
       };
     });
     return { walls, columns, stairs, rooms, openings, electrical, furniture };

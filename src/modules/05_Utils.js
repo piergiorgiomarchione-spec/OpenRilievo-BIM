@@ -24,7 +24,7 @@ const Utils = (() => {
     const v = wallVec(w), ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
     const ex1B = w.x1 + ox, ey1B = w.y1 + oy, ex2B = w.x2 + ox, ey2B = w.y2 + oy;
     let ext1 = { x: ex1B, y: ey1B }, ext2 = { x: ex2B, y: ey2B }, joinedStart = false, joinedEnd = false;
-    const eps = 0.08, maxMiter = Math.max(w.thickness, 0.35) * 3.2;
+    const eps = 0.08, maxMiter = Math.min(1.15, Math.max(w.thickness, 0.30) * 1.85);
     const ordered = [...allWalls].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
 
     const resolveCorner = (cornerX, cornerY, vwx, vwy, o, ov, oox, ooy, oex1, oey1, oex2, oey2) => {
@@ -53,7 +53,7 @@ const Utils = (() => {
       const dot = Math.abs(v.ux * ov.ux + v.uy * ov.uy);
       // L-junction at Start (w.x1, w.y1)
       if (!joinedStart && (Math.hypot(o.x1-w.x1,o.y1-w.y1)<eps || Math.hypot(o.x2-w.x1,o.y2-w.y1)<eps)) {
-        if (dot > 0.98) { joinedStart = true; }
+        if (dot > 0.78) { joinedStart = true; }
         else {
           const hit = resolveCorner(w.x1, w.y1, v.ux, v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
           if (hit) { ext1 = hit; joinedStart = true; }
@@ -61,14 +61,14 @@ const Utils = (() => {
       }
       // L-junction at End (w.x2, w.y2)
       if (!joinedEnd && (Math.hypot(o.x1-w.x2,o.y1-w.y2)<eps || Math.hypot(o.x2-w.x2,o.y2-w.y2)<eps)) {
-        if (dot > 0.98) { joinedEnd = true; }
+        if (dot > 0.78) { joinedEnd = true; }
         else {
           const hit = resolveCorner(w.x2, w.y2, -v.ux, -v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
           if (hit) { ext2 = hit; joinedEnd = true; }
         }
       }
       // T-junction at Start
-      if (!joinedStart && dot < 0.92) {
+      if (!joinedStart && dot < 0.72) {
         const pr1 = projectPointOnSegment(w.x1, w.y1, o.x1, o.y1, o.x2, o.y2);
         if (pr1.dist < eps && pr1.t > 0.01 && pr1.t < 0.99) {
           const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
@@ -76,7 +76,7 @@ const Utils = (() => {
         }
       }
       // T-junction at End
-      if (!joinedEnd && dot < 0.92) {
+      if (!joinedEnd && dot < 0.72) {
         const pr2 = projectPointOnSegment(w.x2, w.y2, o.x1, o.y1, o.x2, o.y2);
         if (pr2.dist < eps && pr2.t > 0.01 && pr2.t < 0.99) {
           const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
@@ -415,6 +415,7 @@ const Utils = (() => {
   function estimateWallUValue(w) {
     if (!w) return { u: 1.15, note: "Stimata", source: "estimated" };
     if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno", source: "na" };
+    if (w.wallType === "boundary") return { u: 1.10, note: "Muro di confine / Altra proprietà (spessore ignoto)", source: "estimated" };
     if (Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) {
       return { u: +Number(w.uDeclared).toFixed(2), note: "Trasmittanza dichiarata", source: "declared" };
     }
@@ -604,7 +605,320 @@ const Utils = (() => {
       : (hMin < 1.50 ? `⚠️ h_min=${hMin.toFixed(2)}m < 1,50m (da verificare)` : `⚠️ Hm=${hm.toFixed(2)}m < ${minReq.toFixed(2)}m (da verificare)`);
     return { hm, isAttic: true, hMin: +hMin.toFixed(2), hMax: +hMax.toFixed(2), dmOk, note, source: "linear_endpoints" };
   }
-  return { ifcGuid, uid, clamp, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+
+  // PERMANENT ARCHITECTURAL RULE: Two parallel side-by-side walls (overlapping or face-to-face gap < gapTol) NEVER exist!
+  function deduplicateParallelWalls(walls, openings = [], electrical = [], gapTol = 0.45, opts = {}) {
+    if (!Array.isArray(walls) || walls.length < 2) return 0;
+    const isCenterline = !!opts.isCenterline;
+    let removed = 0;
+    const getCenter = (w) => {
+      const v = wallVec(w);
+      if (isCenterline) return { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, v };
+      const sh = -w.innerSide * (w.thickness || 0.20) * 0.5;
+      return { x1: w.x1 + v.nx * sh, y1: w.y1 + v.ny * sh, x2: w.x2 + v.nx * sh, y2: w.y2 + v.ny * sh, v };
+    };
+    let changed = true, guard = 0;
+    while (changed && guard++ < 16) {
+      changed = false;
+      for (let i = 0; i < walls.length; i++) {
+        const wi = walls[i];
+        if (!wi || wi.wallType === "parapet") continue;
+        const ci = getCenter(wi), vi = ci.v;
+        for (let j = i + 1; j < walls.length; j++) {
+          const wj = walls[j];
+          if (!wj || wj.wallType === "parapet") continue;
+          const cj = getCenter(wj), vj = cj.v;
+          const dot = vi.ux * vj.ux + vi.uy * vj.uy;
+          if (Math.abs(dot) < 0.96) continue;
+          const dPerp = Math.abs(((cj.x1 + cj.x2) * 0.5 - ci.x1) * vi.nx + ((cj.y1 + cj.y2) * 0.5 - ci.y1) * vi.ny);
+          const halfSum = ((wi.thickness || 0.20) + (wj.thickness || 0.20)) * 0.5;
+          const faceGap = dPerp - halfSum;
+          if (faceGap >= gapTol) continue;
+          const t1 = (cj.x1 - ci.x1) * vi.ux + (cj.y1 - ci.y1) * vi.uy;
+          const t2 = (cj.x2 - ci.x1) * vi.ux + (cj.y2 - ci.y1) * vi.uy;
+          const jMin = Math.min(t1, t2), jMax = Math.max(t1, t2);
+          const ov = Math.min(vi.len, jMax) - Math.max(0, jMin);
+          if (ov < 0.22) continue;
+
+          const scoreI = vi.len + (wi.thickness || 0.2) * 1.5;
+          const scoreJ = vj.len + (wj.thickness || 0.2) * 1.5;
+          const keepIdx = scoreI >= scoreJ ? i : j;
+          const dropIdx = keepIdx === i ? j : i;
+          const wKeep = walls[keepIdx], wDrop = walls[dropIdx];
+          const vK = wallVec(wKeep);
+
+          if (dPerp <= halfSum + 0.18) {
+            const p1 = (wDrop.x1 - wKeep.x1) * vK.ux + (wDrop.y1 - wKeep.y1) * vK.uy;
+            const p2 = (wDrop.x2 - wKeep.x1) * vK.ux + (wDrop.y2 - wKeep.y1) * vK.uy;
+            const extMin = Math.min(0, p1, p2), extMax = Math.max(vK.len, p1, p2);
+            const origX1 = wKeep.x1, origY1 = wKeep.y1;
+            if (extMin < -0.02) {
+              wKeep.x1 = +(origX1 + vK.ux * extMin).toFixed(3);
+              wKeep.y1 = +(origY1 + vK.uy * extMin).toFixed(3);
+            }
+            if (extMax > vK.len + 0.02) {
+              wKeep.x2 = +(origX1 + vK.ux * extMax).toFixed(3);
+              wKeep.y2 = +(origY1 + vK.uy * extMax).toFixed(3);
+            }
+          }
+          const vKNew = wallVec(wKeep);
+          for (const op of (openings || [])) {
+            if (op.hostWallId === wDrop.id) {
+              const vD = wallVec(wDrop), midA = op.distanceFromStart + op.width * 0.5;
+              const mx = wDrop.x1 + vD.ux * midA, my = wDrop.y1 + vD.uy * midA;
+              const pr = projectPointOnSegment(mx, my, wKeep.x1, wKeep.y1, wKeep.x2, wKeep.y2);
+              op.hostWallId = wKeep.id;
+              op.distanceFromStart = clamp(+(pr.t * vKNew.len - op.width * 0.5).toFixed(2), 0.05, Math.max(0.05, vKNew.len - op.width - 0.05));
+            }
+          }
+          for (const el of (electrical || [])) {
+            if (el.hostWallId === wDrop.id) {
+              const vD = wallVec(wDrop);
+              const mx = wDrop.x1 + vD.ux * (el.distanceFromStart || 0), my = wDrop.y1 + vD.uy * (el.distanceFromStart || 0);
+              const pr = projectPointOnSegment(mx, my, wKeep.x1, wKeep.y1, wKeep.x2, wKeep.y2);
+              el.hostWallId = wKeep.id;
+              el.distanceFromStart = +(pr.t * vKNew.len).toFixed(2);
+            }
+          }
+          walls.splice(dropIdx, 1);
+          removed++;
+          changed = true;
+          break;
+        }
+        if (changed) break;
+      }
+    }
+    return removed;
+  }
+
+  // PRECISION T-JUNCTION & L-CORNER FLUSH TRIMMER:
+  // Trims every perpendicular partition/wall endpoint flush to the facing surface of the crossed wall (ZERO protrusion inside!)
+  // and cleanly intersects L-corners of perimeter walls for crisp architectural joints.
+  function trimWallIntersectionsFlush(walls, tol = 0.45) {
+    if (!Array.isArray(walls) || walls.length < 2) return 0;
+    let trimmed = 0;
+    const order = walls.map((w, i) => i).sort((a, b) => ((walls[a].thickness || 0.2) - (walls[b].thickness || 0.2)) || (wallVec(walls[a]).len - wallVec(walls[b]).len));
+    for (const wiIdx of order) {
+      const w = walls[wiIdx];
+      if (!w) continue;
+      const wv = wallVec(w);
+      if (wv.len < 0.25) continue;
+      const wMidX = (w.x1 + w.x2) * 0.5, wMidY = (w.y1 + w.y2) * 0.5;
+      for (const endIdx of [1, 2]) {
+        const ex = endIdx === 1 ? w.x1 : w.x2, ey = endIdx === 1 ? w.y1 : w.y2;
+        const ox = endIdx === 1 ? w.x2 : w.x1, oy = endIdx === 1 ? w.y2 : w.y1;
+        let best = null;
+        for (const o of walls) {
+          if (o.id === w.id) continue;
+          const ov = wallVec(o);
+          if (Math.abs(wv.ux * ov.ux + wv.uy * ov.uy) > 0.25) continue;
+          const oox = -ov.nx * o.innerSide * (o.thickness || 0.20);
+          const ooy = -ov.ny * o.innerSide * (o.thickness || 0.20);
+          const inA = { x: o.x1, y: o.y1 }, inB = { x: o.x2, y: o.y2 };
+          const extA = { x: o.x1 + oox, y: o.y1 + ooy }, extB = { x: o.x2 + oox, y: o.y2 + ooy };
+          const prIn = projectPointOnSegment(ex, ey, inA.x, inA.y, inB.x, inB.y);
+          const prExt = projectPointOnSegment(ex, ey, extA.x, extA.y, extB.x, extB.y);
+          const minFaceD = Math.min(prIn.dist, prExt.dist);
+          const sIn = (ex - inA.x) * ov.nx + (ey - inA.y) * ov.ny;
+          const sExt = (ex - extA.x) * ov.nx + (ey - extA.y) * ov.ny;
+          const insideBody = (sIn * sExt <= 0.0004) && prIn.t > -0.05 && prIn.t < 1.05;
+          if (!insideBody && minFaceD > tol) continue;
+          const alongO = (ex - inA.x) * ov.ux + (ey - inA.y) * ov.uy;
+          if (alongO < -tol || alongO > ov.len + tol) continue;
+
+          const nearOEnd = (alongO <= Math.max(0.35, o.thickness || 0.30)) || (alongO >= ov.len - Math.max(0.35, o.thickness || 0.30));
+          const sameTier = Math.abs((w.thickness || 0.2) - (o.thickness || 0.2)) <= 0.12 && w.wallType === o.wallType;
+          let targetLine;
+          if (nearOEnd && sameTier) {
+            targetLine = [inA, inB];
+          } else {
+            const dMidIn = Math.abs((wMidX - inA.x) * ov.nx + (wMidY - inA.y) * ov.ny);
+            const dMidExt = Math.abs((wMidX - extA.x) * ov.nx + (wMidY - extA.y) * ov.ny);
+            targetLine = dMidIn <= dMidExt ? [inA, inB] : [extA, extB];
+          }
+          const hit = lineIntersect(w.x1, w.y1, w.x2, w.y2, targetLine[0].x, targetLine[0].y, targetLine[1].x, targetLine[1].y);
+          if (!hit) continue;
+          const moveD = Math.hypot(hit.x - ex, hit.y - ey);
+          const newLen = Math.hypot(hit.x - ox, hit.y - oy);
+          if (moveD <= Math.max(tol, (o.thickness || 0.30) + 0.25) && newLen >= 0.25) {
+            const score = insideBody ? moveD * 0.5 : moveD;
+            if (!best || score < best.score) best = { x: hit.x, y: hit.y, score };
+          }
+        }
+        if (best) {
+          if (endIdx === 1) { w.x1 = +best.x.toFixed(3); w.y1 = +best.y.toFixed(3); }
+          else { w.x2 = +best.x.toFixed(3); w.y2 = +best.y.toFixed(3); }
+          trimmed++;
+        }
+      }
+    }
+    // Pass 2: Close mutual open L-corners where two perpendicular wall endpoints both stop short of their virtual corner I (<= 0.65m)
+    const cornerTol = Math.max(tol, 0.65);
+    for (let i = 0; i < walls.length; i++) {
+      const wi = walls[i], vi = wallVec(wi);
+      if (vi.len < 0.25) continue;
+      for (let j = i + 1; j < walls.length; j++) {
+        const wj = walls[j], vj = wallVec(wj);
+        if (vj.len < 0.25 || Math.abs(vi.ux * vj.ux + vi.uy * vj.uy) > 0.25) continue;
+        const hit = lineIntersect(wi.x1, wi.y1, wi.x2, wi.y2, wj.x1, wj.y1, wj.x2, wj.y2);
+        if (!hit) continue;
+        const dI1 = Math.hypot(wi.x1 - hit.x, wi.y1 - hit.y), dI2 = Math.hypot(wi.x2 - hit.x, wi.y2 - hit.y);
+        const dJ1 = Math.hypot(wj.x1 - hit.x, wj.y1 - hit.y), dJ2 = Math.hypot(wj.x2 - hit.x, wj.y2 - hit.y);
+        const minI = Math.min(dI1, dI2), minJ = Math.min(dJ1, dJ2);
+        if (minI > 0.03 && minI <= cornerTol && minJ > 0.03 && minJ <= cornerTol) {
+          // Ensure neither endpoint is already tightly connected to another wall
+          const isFree = (wSelf, ex, ey) => !walls.some(o => o.id !== wSelf.id && projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2).dist < 0.06);
+          const eIx = dI1 <= dI2 ? wi.x1 : wi.x2, eIy = dI1 <= dI2 ? wi.y1 : wi.y2;
+          const eJx = dJ1 <= dJ2 ? wj.x1 : wj.x2, eJy = dJ1 <= dJ2 ? wj.y1 : wj.y2;
+          if (isFree(wi, eIx, eIy) && isFree(wj, eJx, eJy)) {
+            const hx = +hit.x.toFixed(3), hy = +hit.y.toFixed(3);
+            if (dI1 <= dI2) { wi.x1 = hx; wi.y1 = hy; } else { wi.x2 = hx; wi.y2 = hy; }
+            if (dJ1 <= dJ2) { wj.x1 = hx; wj.y1 = hy; } else { wj.x2 = hx; wj.y2 = hy; }
+            trimmed += 2;
+          }
+        }
+      }
+    }
+    // Pass 3: Short-Step Jog Closer (Closes near-open stepped endpoints like 1.27 <-> 1.28 within 0.62 m!)
+    const isEndFree = (wSelf, ex, ey) => !walls.some(o => o.id !== wSelf.id && projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2).dist < 0.07);
+    const addedJogs = [];
+    for (let i = 0; i < walls.length; i++) {
+      const wi = walls[i], vi = wallVec(wi);
+      if (vi.len < 0.20 || wi.wallType === "parapet") continue;
+      for (const ei of [1, 2]) {
+        const ix = ei === 1 ? wi.x1 : wi.x2, iy = ei === 1 ? wi.y1 : wi.y2;
+        if (!isEndFree(wi, ix, iy)) continue;
+        let best = null;
+        for (let j = i + 1; j < walls.length; j++) {
+          const wj = walls[j], vj = wallVec(wj);
+          if (vj.len < 0.20 || wj.wallType === "parapet") continue;
+          if (Math.abs(vi.ux * vj.ux + vi.uy * vj.uy) < 0.92) continue;
+          for (const ej of [1, 2]) {
+            const jx = ej === 1 ? wj.x1 : wj.x2, jy = ej === 1 ? wj.y1 : wj.y2;
+            if (!isEndFree(wj, jx, jy)) continue;
+            const d = Math.hypot(jx - ix, jy - iy);
+            if (d > 0.06 && d <= 0.62) {
+              const perpD = Math.abs((jx - ix) * vi.nx + (jy - iy) * vi.ny);
+              const alongD = Math.abs((jx - ix) * vi.ux + (jy - iy) * vi.uy);
+              if (perpD <= 0.52 && alongD <= 0.55 && (!best || d < best.d)) {
+                best = { wj, ej, jx, jy, d, perpD, alongD };
+              }
+            }
+          }
+        }
+        if (best) {
+          if (best.perpD <= 0.14) {
+            const mx = +((ix + best.jx) * 0.5).toFixed(3), my = +((iy + best.jy) * 0.5).toFixed(3);
+            const sOff = (mx - wi.x1) * vi.nx + (my - wi.y1) * vi.ny;
+            const fx = +(mx - vi.nx * sOff).toFixed(3), fy = +(my - vi.ny * sOff).toFixed(3);
+            if (ei === 1) { wi.x1 = fx; wi.y1 = fy; } else { wi.x2 = fx; wi.y2 = fy; }
+            if (best.ej === 1) { best.wj.x1 = fx; best.wj.y1 = fy; } else { best.wj.x2 = fx; best.wj.y2 = fy; }
+            trimmed += 2;
+          } else {
+            const alongShift = (best.jx - ix) * vi.ux + (best.jy - iy) * vi.uy;
+            const cx = +(ix + vi.ux * alongShift).toFixed(3), cy = +(iy + vi.uy * alongShift).toFixed(3);
+            if (ei === 1) { wi.x1 = cx; wi.y1 = cy; } else { wi.x2 = cx; wi.y2 = cy; }
+            const jLen = Math.hypot(best.jx - cx, best.jy - cy);
+            if (jLen >= 0.14) {
+              addedJogs.push({
+                id: uid("w"), wallCode: `${wi.wallCode || "1"}j`, globalId: ifcGuid(), ifcClass: "IfcWall",
+                x1: cx, y1: cy, x2: best.jx, y2: best.jy,
+                thickness: Math.min(wi.thickness || 0.25, best.wj.thickness || 0.25),
+                height: wi.height || 2.70, wallType: wi.wallType === "boundary" ? "boundary" : "external",
+                thicknessKnown: wi.thicknessKnown !== false,
+                stratigraphy: wi.stratigraphy || "Raccordo muratura", innerSide: wi.innerSide || 1
+              });
+            }
+            trimmed += 2;
+          }
+        }
+      }
+    }
+    if (addedJogs.length) walls.push(...addedJogs);
+    return trimmed;
+  }
+
+  // AUTOMATIC INTERSECTION SPLITTER:
+  // Splits crossing walls (X-junctions) and T-joined host walls cleanly at the intersection point,
+  // transferring any hosted openings and electrical items to the correct sub-segment!
+  function splitIntersectingWalls(walls, openings = [], electrical = [], tol = 0.14) {
+    if (!Array.isArray(walls) || walls.length < 2) return 0;
+    let totalSplits = 0;
+    const splitSingle = (w, splitDist) => {
+      const v = wallVec(w);
+      if (splitDist <= 0.14 || splitDist >= v.len - 0.14) return null;
+      const sx = +(w.x1 + v.ux * splitDist).toFixed(3);
+      const sy = +(w.y1 + v.uy * splitDist).toFixed(3);
+      const w2 = {
+        ...JSON.parse(JSON.stringify(w)),
+        id: uid("w"), globalId: ifcGuid(),
+        wallCode: (w.wallCode || "1.1") + "b",
+        x1: sx, y1: sy, x2: w.x2, y2: w.y2
+      };
+      w.x2 = sx; w.y2 = sy;
+      walls.push(w2);
+      for (const op of (openings || [])) {
+        if (op.hostWallId === w.id && (op.distanceFromStart + op.width * 0.5) > splitDist) {
+          op.hostWallId = w2.id;
+          op.distanceFromStart = clamp(+(op.distanceFromStart - splitDist).toFixed(3), 0.05, Math.max(0.05, wallVec(w2).len - op.width - 0.05));
+        }
+      }
+      for (const el of (electrical || [])) {
+        if (el.hostWallId === w.id && (el.distanceFromStart || 0) > splitDist) {
+          el.hostWallId = w2.id;
+          el.distanceFromStart = clamp(+(el.distanceFromStart - splitDist).toFixed(3), 0.05, Math.max(0.05, wallVec(w2).len - 0.05));
+        }
+      }
+      return w2;
+    };
+
+    let changed = true, guard = 0;
+    while (changed && guard++ < 28) {
+      changed = false;
+      for (let i = 0; i < walls.length; i++) {
+        const wi = walls[i];
+        if (!wi) continue;
+        const vi = wallVec(wi);
+        if (vi.len < 0.30) continue;
+        for (let j = i + 1; j < walls.length; j++) {
+          const wj = walls[j];
+          if (!wj) continue;
+          const vj = wallVec(wj);
+          if (vj.len < 0.30) continue;
+          if (Math.abs(vi.ux * vj.ux + vi.uy * vj.uy) > 0.38) continue;
+          const hit = lineIntersect(wi.x1, wi.y1, wi.x2, wi.y2, wj.x1, wj.y1, wj.x2, wj.y2);
+          if (!hit) continue;
+          const di = (hit.x - wi.x1) * vi.ux + (hit.y - wi.y1) * vi.uy;
+          const dj = (hit.x - wj.x1) * vj.ux + (hit.y - wj.y1) * vj.uy;
+          const onI = di >= -tol && di <= vi.len + tol;
+          const onJ = dj >= -tol && dj <= vj.len + tol;
+          if (!onI || !onJ) continue;
+          const intI = di > 0.16 && di < vi.len - 0.16;
+          const intJ = dj > 0.16 && dj < vj.len - 0.16;
+          // Split X-crossing (both strictly interior) OR T-junction (one endpoint touches interior of the other!)
+          if (intI && intJ) {
+            if (splitSingle(wi, di)) totalSplits++;
+            if (splitSingle(wj, dj)) totalSplits++;
+            changed = true; break;
+          } else if (intI && !intJ) {
+            const dEndJ = Math.min(Math.abs(dj), Math.abs(dj - vj.len));
+            if (dEndJ <= tol + (wi.thickness || 0.25) * 0.65) {
+              if (splitSingle(wi, di)) { totalSplits++; changed = true; break; }
+            }
+          } else if (intJ && !intI) {
+            const dEndI = Math.min(Math.abs(di), Math.abs(di - vi.len));
+            if (dEndI <= tol + (wj.thickness || 0.25) * 0.65) {
+              if (splitSingle(wj, dj)) { totalSplits++; changed = true; break; }
+            }
+          }
+        }
+        if (changed) break;
+      }
+    }
+    return totalSplits;
+  }
+
+  return { ifcGuid, uid, clamp, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

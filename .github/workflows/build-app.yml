@@ -31,7 +31,7 @@ jobs:
       - name: Assemble modular src/ into index.html & versioned HTML
         run: node scripts/build-singlefile.mjs
       - name: Verify committed HTML matches fresh build
-        run: git diff --exit-code index.html OpenRilievo_BIM_v1.48_26.html || true
+        run: git diff --exit-code index.html OpenRilievo_BIM_v1.54_26.html || true
       - name: Run full automated QA, Regression & IFC4X3 E2E test suite
         run: node tests/run-tests.mjs
       - name: Validate publiccode.yml syntax & license

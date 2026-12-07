@@ -209,6 +209,9 @@ const CadastralAI = (() => {
     { rx: /\b(vano\s*scal[ae]|scal[ae]\s*comun[ei]|scal[ae]|pianerottol[oi]|ascensor[ei]|montacarich[ei]|andron[ei]|b\.?\s*c\.?\s*n\.?\s*c\.?|parti\s*comuni)\b/i, cat: "STAIR", label: "Vano Scala", mat: "marmo", ext: false },
     // 2. Pertinenze Esterne / Aree Scoperte (Poligoni D/F -> Parapetti H=1.00m + Porte-Finestre!)
     { rx: /\b(balcon[ei]|balc\.?|terrazz[oaie]|loggi[ae]|portic[oi]?|porticat[oi]|pati[oi]|verand[ae]|lastric[oi]\s*solar[ei])\b/i, cat: "BALCONY", label: "Balcone", mat: "cotto", ext: true },
+    { rx: /(?:^|\W)(rip\.?|ripost\.?|ripostigli[oi]|dispens[ae]|cantin[ae])(?:\W|$)/i, cat: "INTERIOR", label: "Ripostiglio", mat: "ceramica" },
+    { rx: /(?:^|\W)(asc\.?|ascensor[ei]|vano\s*asc)/i, cat: "STAIR", label: "Ascensore", mat: "marmo" },
+    { rx: /(?:^|\W)(int\.?\s*\d+|abitazion[ei]\s*int\.?\s*\d*|pianerottol[oi])(?:\W|$)/i, cat: "NEIGHBOR", label: "Altra U.I. / Pianerottolo", mat: "marmo" },
     { rx: /\b(cortil[ei](\s*intern[oi])?|cort[ei](\s*esclusiv[ae])?|giardin[oi]|chiostrin[ae]|cavedi[oi]|pozzo\s*luc[ei]|distacc[oi]|area\s*scopert[ae])\b/i, cat: "EXTERIOR", label: "Cortile / Esterno", mat: "cotto", ext: true },
     // 3. Confini Fuori Unità Immobiliare (da ESCLUDERE dai vani dell'U.I.!)
     { rx: /\b(altr[ae]\s*u\.?\s*i\.?u?\.?|altr[ae]\s*propriet[aà]|abitazion[ei]\s*int\.?\s*\d*|u\.?\s*i\.?\s*u\.?|propriet[aà]\s*\w*|fabbricat[oi]|strad[ae]|via\s+[a-z]|vial[ei]\s+[a-z]|piazz[ae]\s+[a-z]|cors[oi]\s+[a-z]|sub\.?\s*\d+|p\.?\s*lla|particell[ae])\b/i, cat: "NEIGHBOR", label: "Confine Esterno", mat: "altro", ext: true },
@@ -228,6 +231,268 @@ const CadastralAI = (() => {
     // 6. Accessori Indiretti (Poligono B/C)
     { rx: /\b(cantin[ae]|soffitt[ae]|sottotett[oi]|local[ei]\s*tecnic[oi]|central[ei]\s*termic[ae]|box|autorimess[ae]|garag[ei]|magazzin[oi])\b/i, cat: "INDIRECT", label: "Cantina / Loc. Acc.", mat: "ceramica", ext: false }
   ];
+
+
+  // --- PURE-JS OFFLINE MICRO-OCR FOR RASTER CADASTRAL DOCFA PLANS (0 External Dependencies, CSP-Strict!) ---
+  const MICRO_OCR_VOCAB = [
+    ["balcone", "BALCONY", "Balcone", "cotto"],
+    ["balc", "BALCONY", "Balcone", "cotto"],
+    ["terrazzo", "BALCONY", "Terrazzo", "cotto"],
+    ["loggia", "BALCONY", "Loggia", "cotto"],
+    ["bagno", "INTERIOR", "Bagno", "ceramica"],
+    ["wc", "INTERIOR", "W.C.", "ceramica"],
+    ["rip", "INTERIOR", "Ripostiglio", "ceramica"],
+    ["ripostiglio", "INTERIOR", "Ripostiglio", "ceramica"],
+    ["cucina", "INTERIOR", "Cucina", "ceramica"],
+    ["pranzo", "INTERIOR", "Pranzo", "parquet"],
+    ["soggiorno", "INTERIOR", "Soggiorno", "parquet"],
+    ["salone", "INTERIOR", "Salone", "parquet"],
+    ["camera", "INTERIOR", "Camera", "parquet"],
+    ["letto", "INTERIOR", "Camera da Letto", "parquet"],
+    ["studio", "INTERIOR", "Studio", "parquet"],
+    ["ingresso", "INTERIOR", "Ingresso", "marmo"],
+    ["disimpegno", "INTERIOR", "Disimpegno", "marmo"],
+    ["disimp", "INTERIOR", "Disimpegno", "marmo"],
+    ["corridoio", "INTERIOR", "Corridoio", "marmo"],
+    ["cortile", "EXTERIOR", "Cortile", "cotto"],
+    ["altra", "NEIGHBOR", "Altra Proprietà", "marmo"],
+    ["proprieta", "NEIGHBOR", "Altra Proprietà", "marmo"],
+    ["condominio", "NEIGHBOR", "Altra Proprietà", "marmo"],
+    ["fabbricato", "NEIGHBOR", "Altra Proprietà", "marmo"],
+    ["abitazione", "NEIGHBOR", "Altra U.I.", "marmo"],
+    ["scala", "STAIR", "Vano Scala", "marmo"],
+    ["ascensore", "STAIR", "Ascensore", "marmo"]
+  ];
+  let _docfaOcrTemplates = null;
+  function getMicroOcrTemplates() {
+    if (_docfaOcrTemplates) return _docfaOcrTemplates;
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789=";
+    const TW = 10, TH = 14, out = [];
+    const c = document.createElement("canvas"); c.width = 28; c.height = 28;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    for (const ch of chars) {
+      for (const fontSpec of ["400 18px sans-serif", "400 18px monospace"]) {
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 28, 28);
+        ctx.fillStyle = "#000000"; ctx.font = fontSpec; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(ch, 14, 14);
+        const d = ctx.getImageData(0, 0, 28, 28).data;
+        let x0 = 28, x1 = 0, y0 = 28, y1 = 0;
+        for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) {
+          if (d[(y * 28 + x) * 4] < 170) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < x0 || y1 < y0) continue;
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        const vec = new Float32Array(TW * TH);
+        for (let ty = 0; ty < TH; ty++) {
+          const sy = Math.min(27, y0 + Math.floor((ty + 0.5) * bh / TH));
+          for (let tx = 0; tx < TW; tx++) {
+            const sx = Math.min(27, x0 + Math.floor((tx + 0.5) * bw / TW));
+            vec[ty * TW + tx] = (255 - d[(sy * 28 + sx) * 4]) / 255;
+          }
+        }
+        const blur = new Float32Array(TW * TH);
+        let bNorm = 0;
+        for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+          let s = 0, w = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < TW && ny >= 0 && ny < TH) { const k = (dx === 0 && dy === 0) ? 4 : 1; s += vec[ny * TW + nx] * k; w += k; }
+          }
+          const bv = s / w; blur[y * TW + x] = bv; bNorm += bv * bv;
+        }
+        if (bNorm > 0.01) {
+          const inv = 1 / Math.sqrt(bNorm);
+          for (let i = 0; i < blur.length; i++) blur[i] *= inv;
+          out.push({ ch, vec: blur, asp: bw / Math.max(1, bh) });
+        }
+      }
+    }
+    _docfaOcrTemplates = out;
+    return out;
+  }
+  function levDist(a, b) {
+    const dp = new Int32Array(b.length + 1);
+    for (let j = 0; j <= b.length; j++) dp[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      let prev = dp[0]; dp[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = dp[j], cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[b.length];
+  }
+  function fuzzyMatchDocfaWord(rawWord) {
+    const w = String(rawWord || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (w.length < 2) return null;
+    if (/^h\d{3}$/.test(w)) {
+      const hm = parseInt(w.slice(1), 10) / 100;
+      if (hm >= 1.80 && hm <= 4.80) return { cat: "HEIGHT", label: `h=${hm.toFixed(2)}`, heightM: hm };
+    }
+    let best = null;
+    for (const [kw, cat, label, mat] of MICRO_OCR_VOCAB) {
+      if (Math.abs(w.length - kw.length) > Math.max(1, Math.floor(kw.length / 3))) continue;
+      const d = levDist(w, kw);
+      const maxD = kw.length <= 2 ? 0 : (kw.length <= 5 ? 1 : 2);
+      if (d <= maxD) {
+        const sc = d / kw.length;
+        if (!best || sc < best.sc) best = { sc, cat, label, mat, ext: cat === "BALCONY" };
+      }
+    }
+    return best;
+  }
+  function runMicroOcrOnDark(darkBuf, W, H, sx0, sy0, scaleDown, iw, ih) {
+    let tpls;
+    try { tpls = getMicroOcrTemplates(); } catch (_) { return []; }
+    if (!tpls || !tpls.length) return [];
+    const TW = 10, TH = 14;
+    const vis = new Uint8Array(W * H), q = new Int32Array(2048);
+    const glyphs = [];
+    for (let y = 2; y < H - 2; y++) {
+      for (let x = 2; x < W - 2; x++) {
+        const i0 = y * W + x;
+        if (!darkBuf[i0] || vis[i0]) continue;
+        let head = 0, tail = 0, minX = x, maxX = x, minY = y, maxY = y;
+        vis[i0] = 1; q[tail++] = i0;
+        while (head < tail && tail < q.length - 10) {
+          const cur = q[head++], cy = (cur / W) | 0, cx = cur - cy * W;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = cy + dy; if (ny < 0 || ny >= H) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const nx = cx + dx; if (nx < 0 || nx >= W) continue;
+              const ni = ny * W + nx;
+              if (darkBuf[ni] && !vis[ni]) { vis[ni] = 1; q[tail++] = ni; }
+            }
+          }
+        }
+        const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        if (bh >= 7 && bh <= 32 && bw >= 2 && bw <= 28 && tail >= 8 && tail <= 260 && (tail / (bw * bh)) < 0.72) {
+          glyphs.push({ minX, maxX, minY, maxY, bw, bh, cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5 });
+        }
+      }
+    }
+    if (glyphs.length < 2) return [];
+    const decodeGlyph = (g, rot90 = false) => {
+      const vec = new Float32Array(TW * TH);
+      for (let ty = 0; ty < TH; ty++) {
+        for (let tx = 0; tx < TW; tx++) {
+          let sx, sy;
+          if (!rot90) {
+            sx = Math.min(W - 1, g.minX + Math.floor((tx + 0.5) * g.bw / TW));
+            sy = Math.min(H - 1, g.minY + Math.floor((ty + 0.5) * g.bh / TH));
+          } else {
+            sx = Math.min(W - 1, g.minX + Math.floor((ty + 0.5) * g.bw / TH));
+            sy = Math.max(0, g.maxY - Math.floor((tx + 0.5) * g.bh / TW));
+          }
+          vec[ty * TW + tx] = darkBuf[sy * W + sx] ? 1 : 0;
+        }
+      }
+      const blur = new Float32Array(TW * TH);
+      let bNorm = 0;
+      for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+        let s = 0, w = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < TW && ny >= 0 && ny < TH) { const k = (dx === 0 && dy === 0) ? 4 : 1; s += vec[ny * TW + nx] * k; w += k; }
+        }
+        const bv = s / w; blur[y * TW + x] = bv; bNorm += bv * bv;
+      }
+      if (bNorm < 0.01) return "?";
+      const inv = 1 / Math.sqrt(bNorm);
+      for (let i = 0; i < blur.length; i++) blur[i] *= inv;
+      const gAsp = (rot90 ? g.bh : g.bw) / Math.max(1, (rot90 ? g.bw : g.bh));
+      let bestCh = "?", bestSc = -1;
+      for (const tp of tpls) {
+        if (Math.abs(tp.asp - gAsp) > 0.65) continue;
+        let dot = 0;
+        for (let i = 0; i < blur.length; i++) dot += blur[i] * tp.vec[i];
+        if (dot > bestSc) { bestSc = dot; bestCh = tp.ch; }
+      }
+      return bestSc >= 0.42 ? bestCh : "?";
+    };
+
+    const results = [];
+    const hSorted = glyphs.slice().sort((a, b) => a.cy - b.cy || a.minX - b.minX);
+    const hUsed = new Uint8Array(hSorted.length);
+    for (let i = 0; i < hSorted.length; i++) {
+      if (hUsed[i]) continue;
+      const line = [hSorted[i]]; hUsed[i] = 1;
+      let refH = hSorted[i].bh, refCy = hSorted[i].cy;
+      for (let j = i + 1; j < hSorted.length; j++) {
+        if (hUsed[j]) continue;
+        if (Math.abs(hSorted[j].cy - refCy) <= Math.max(refH, hSorted[j].bh) * 0.55 && Math.abs(hSorted[j].bh - refH) <= Math.max(refH, hSorted[j].bh) * 0.65) {
+          line.push(hSorted[j]); hUsed[j] = 1;
+        }
+      }
+      if (line.length < 2) continue;
+      line.sort((a, b) => a.minX - b.minX);
+      const avgH = line.reduce((s, g) => s + g.bh, 0) / line.length;
+      const words = [[line[0]]];
+      for (let k = 1; k < line.length; k++) {
+        const gap = line[k].minX - line[k - 1].maxX;
+        if (gap > avgH * 0.95) words.push([line[k]]);
+        else words[words.length - 1].push(line[k]);
+      }
+      for (const wd of words) {
+        if (wd.length < 2 || wd.length > 18) continue;
+        const str = wd.map(g => decodeGlyph(g, false)).join("");
+        const m = fuzzyMatchDocfaWord(str);
+        if (m) {
+          const cx = (wd[0].minX + wd[wd.length - 1].maxX) * 0.5;
+          const cy = wd.reduce((s, g) => s + g.cy, 0) / wd.length;
+          results.push({
+            text: m.label, rawOcr: str,
+            nx: (sx0 + cx / scaleDown) / iw,
+            ny: (sy0 + cy / scaleDown) / ih,
+            docfa: m.cat === "HEIGHT" ? null : m,
+            heightM: m.heightM || null
+          });
+        }
+      }
+    }
+    const vSorted = glyphs.slice().sort((a, b) => a.cx - b.cx || b.maxY - a.maxY);
+    const vUsed = new Uint8Array(vSorted.length);
+    for (let i = 0; i < vSorted.length; i++) {
+      if (vUsed[i]) continue;
+      const col = [vSorted[i]]; vUsed[i] = 1;
+      let refW = vSorted[i].bw, refCx = vSorted[i].cx;
+      for (let j = i + 1; j < vSorted.length; j++) {
+        if (vUsed[j]) continue;
+        if (Math.abs(vSorted[j].cx - refCx) <= Math.max(refW, vSorted[j].bw) * 0.65) {
+          col.push(vSorted[j]); vUsed[j] = 1;
+        }
+      }
+      if (col.length < 4) continue;
+      col.sort((a, b) => b.maxY - a.maxY);
+      const avgW = col.reduce((s, g) => s + g.bw, 0) / col.length;
+      const words = [[col[0]]];
+      for (let k = 1; k < col.length; k++) {
+        const gap = col[k - 1].minY - col[k].maxY;
+        if (gap > avgW * 1.05) words.push([col[k]]);
+        else words[words.length - 1].push(col[k]);
+      }
+      for (const wd of words) {
+        if (wd.length < 4 || wd.length > 18) continue;
+        const str = wd.map(g => decodeGlyph(g, true)).join("");
+        const m = fuzzyMatchDocfaWord(str);
+        if (m && m.cat === "NEIGHBOR") {
+          const cx = wd.reduce((s, g) => s + g.cx, 0) / wd.length;
+          const cy = (wd[0].maxY + wd[wd.length - 1].minY) * 0.5;
+          results.push({
+            text: m.label, rawOcr: str,
+            nx: (sx0 + cx / scaleDown) / iw,
+            ny: (sy0 + cy / scaleDown) / ih,
+            docfa: m
+          });
+        }
+      }
+    }
+    return results;
+  }
 
   function classifyDocfaText(raw) {
     const s = String(raw || "").replace(/\s+/g, " ").trim();
@@ -793,7 +1058,7 @@ const CadastralAI = (() => {
     const iw = bg.img.naturalWidth || bg.img.width, ih = bg.img.naturalHeight || bg.img.height;
     let wWorld = iw * bg.mPerPx, hWorld = ih * bg.mPerPx;
 
-    // 1. Source pixel crop box (Manual ROI OR automatic SISTER A4/A3 cartiglio exclusion including right-edge Agenzia Entrate bar!)
+    // 1. Source pixel crop box (Manual ROI OR automatic SISTER A4/A3 cartiglio exclusion ONLY on actual PDFs!)
     let sx0 = 0, sy0 = 0, sx1 = iw, sy1 = ih;
     if (bg.roi) {
       const rMinX = Math.min(bg.roi.x1, bg.roi.x2), rMaxX = Math.max(bg.roi.x1, bg.roi.x2);
@@ -803,8 +1068,7 @@ const CadastralAI = (() => {
       sx1 = Utils.clamp(Math.ceil((rMaxX - bgLeft) / bg.mPerPx), sx0 + 20, iw);
       sy0 = Utils.clamp(Math.floor((bgTop - rMaxY) / bg.mPerPx), 0, ih - 20);
       sy1 = Utils.clamp(Math.ceil((bgTop - rMinY) / bg.mPerPx), sy0 + 20, ih);
-    } else if (opts.skipCartiglio && (bg.isPdf || Math.max(iw, ih) / Math.min(iw, ih) > 1.22)) {
-      // Agenzia Entrate SISTER sheet: top header ~14%, right cartiglio strip ~13%, bottom footer ~9%, left margin ~4%
+    } else if (opts.skipCartiglio && bg.isPdf) {
       sx0 = Math.floor(iw * 0.04); sx1 = Math.ceil(iw * 0.87);
       sy0 = Math.floor(ih * 0.14); sy1 = Math.ceil(ih * 0.90);
     }
@@ -813,20 +1077,154 @@ const CadastralAI = (() => {
     const W = Math.max(40, Math.round(cropW * scaleDown));
     const H = Math.max(40, Math.round(cropH * scaleDown));
 
+    // Helper: compute white-balanced + 6x5 p92 illumination-flattened channels on canvas c
+    const analyzeCanvasPixels = (cnv) => {
+      const iData = cnv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+      const lum = new Uint8Array(W * H), lumHist = new Uint32Array(256);
+      for (let i = 0; i < W * H; i++) {
+        const di = i * 4;
+        const lv = Math.round(iData[di] * 0.299 + iData[di + 1] * 0.587 + iData[di + 2] * 0.114);
+        lum[i] = lv; lumHist[lv]++;
+      }
+      // Paper white-balance RGB (median of top 25% brightest pixels -> removes warm/sepia poster cast!)
+      const p75Target = Math.floor(W * H * 0.75);
+      let accL = 0, p75 = 180;
+      for (let v = 0; v < 256; v++) { accL += lumHist[v]; if (accL >= p75Target) { p75 = v; break; } }
+      const rH = new Uint32Array(256), gH = new Uint32Array(256), bH = new Uint32Array(256);
+      let bCnt = 0;
+      for (let i = 0; i < W * H; i += 2) {
+        if (lum[i] >= p75) { const di = i * 4; rH[iData[di]]++; gH[iData[di + 1]]++; bH[iData[di + 2]]++; bCnt++; }
+      }
+      const medOf = (h) => {
+        const half = Math.max(1, Math.floor(bCnt * 0.5)); let a = 0;
+        for (let v = 0; v < 256; v++) { a += h[v]; if (a >= half) return Math.max(55, v); }
+        return 220;
+      };
+      const bgR = medOf(rH), bgG = medOf(gH), bgB = medOf(bH);
+      const sR = 255 / bgR, sG = 255 / bgG, sB = 255 / bgB;
+
+      const gray = new Uint8Array(W * H);
+      const chromaW = new Uint8Array(W * H);
+      const isColoredInk = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) {
+        const di = i * 4;
+        const rW = Math.min(255, Math.round(iData[di] * sR));
+        const gW = Math.min(255, Math.round(iData[di + 1] * sG));
+        const bW = Math.min(255, Math.round(iData[di + 2] * sB));
+        gray[i] = Math.round(rW * 0.299 + gW * 0.587 + bW * 0.114);
+        const mx = rW > gW ? (rW > bW ? rW : bW) : (gW > bW ? gW : bW);
+        const mn = rW < gW ? (rW < bW ? rW : bW) : (gW < bW ? gW : bW);
+        const ch = mx - mn;
+        chromaW[i] = ch;
+        const sat = mx > 0 ? ch / mx : 0;
+        const isRed = (rW > gW + 30 && rW > bW + 34 && rW > 105 && sat >= 0.24);
+        const isGreen = (gW > rW + 18 && gW > bW + 16 && gW > 85 && sat >= 0.18);
+        const isBlue = (bW > rW + 28 && bW > gW + 20 && bW > 95 && sat >= 0.24);
+        if (isRed || isGreen || isBlue) isColoredInk[i] = 1;
+      }
+
+      // Coarse 6x5 92nd-percentile illumination grid (large tiles never get darkened by thick 45px+ masonry walls!)
+      const gxN = 6, gyN = 5, tileW = W / gxN, tileH = H / gyN;
+      const bgGrid = new Float32Array(gxN * gyN), tileHist = new Uint32Array(256);
+      for (let tj = 0; tj < gyN; tj++) {
+        const y0 = Math.floor(tj * tileH), y1 = Math.min(H, Math.ceil((tj + 1) * tileH));
+        for (let ti = 0; ti < gxN; ti++) {
+          const x0 = Math.floor(ti * tileW), x1 = Math.min(W, Math.ceil((ti + 1) * tileW));
+          tileHist.fill(0); let cnt = 0;
+          for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { tileHist[gray[y * W + x]]++; cnt++; }
+          const target = Math.max(1, Math.floor(cnt * 0.92));
+          let acc = 0, p92 = 220;
+          for (let v = 0; v < 256; v++) { acc += tileHist[v]; if (acc >= target) { p92 = v; break; } }
+          bgGrid[tj * gxN + ti] = Math.max(55, p92);
+        }
+      }
+      const normGray = new Uint8Array(W * H), hist = new Uint32Array(256);
+      for (let y = 0; y < H; y++) {
+        const fy = (y + 0.5) / tileH - 0.5, j0 = Utils.clamp(Math.floor(fy), 0, gyN - 1), j1 = Math.min(gyN - 1, j0 + 1), wy = Utils.clamp(fy - j0, 0, 1);
+        for (let x = 0; x < W; x++) {
+          const fx = (x + 0.5) / tileW - 0.5, i0 = Utils.clamp(Math.floor(fx), 0, gxN - 1), i1 = Math.min(gxN - 1, i0 + 1), wx = Utils.clamp(fx - i0, 0, 1);
+          const bgVal = bgGrid[j0 * gxN + i0] * (1 - wy) * (1 - wx) + bgGrid[j0 * gxN + i1] * (1 - wy) * wx +
+                        bgGrid[j1 * gxN + i0] * wy * (1 - wx) + bgGrid[j1 * gxN + i1] * wy * wx;
+          const ng = Math.min(255, Math.max(0, Math.round((gray[y * W + x] / bgVal) * 255)));
+          normGray[y * W + x] = ng; hist[ng]++;
+        }
+      }
+      return { normGray, hist, chromaW, isColoredInk, bgR, bgG, bgB };
+    };
+
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const ctx = c.getContext("2d", { willReadFrequently: true });
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(bg.img, sx0, sy0, cropW, cropH, 0, 0, W, H);
-    const imgData = ctx.getImageData(0, 0, W, H).data;
+    const drawSourceOnCanvas = (extraDeg = 0) => {
+      const totDeg = (bg.rotDeg || 0) + extraDeg;
+      ctx.save();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      if (Math.abs(totDeg) >= 0.25) {
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-totDeg * Math.PI / 180);
+        ctx.drawImage(bg.img, sx0, sy0, cropW, cropH, -W / 2, -H / 2, W, H);
+      } else {
+        ctx.drawImage(bg.img, sx0, sy0, cropW, cropH, 0, 0, W, H);
+      }
+      ctx.restore();
+    };
+    drawSourceOnCanvas(0);
+    let pxRes = analyzeCanvasPixels(c);
 
-    // 2. Grayscale + Hybrid Local Adaptive Threshold (Bradley-Roth integral image) + Despeckle
-    //    Handles both clean B&W SISTER PDFs and yellowed/uneven historical paper photos!
-    const gray = new Uint8Array(W * H), hist = new Uint32Array(256);
-    for (let i = 0; i < W * H; i++) {
-      const di = i * 4;
-      const g = Math.round(imgData[di]*0.299 + imgData[di+1]*0.587 + imgData[di+2]*0.114);
-      gray[i] = g; hist[g]++;
+    // 1b. AUTO-DESKEW (±6°, 0.5° step) on photographed non-PDF plans so handheld tilt (1°-5°) aligns crisp to 0°/90°!
+    let autoDeskewDeg = 0;
+    if (!bg.isPdf && opts.autoDeskew !== false) {
+      const dsSc = Math.min(1, 240 / Math.max(W, H));
+      const dW = Math.max(40, Math.round(W * dsSc)), dH = Math.max(40, Math.round(H * dsSc));
+      const srcSmall = document.createElement("canvas"); srcSmall.width = dW; srcSmall.height = dH;
+      const ssCtx = srcSmall.getContext("2d", { willReadFrequently: true });
+      const ssImg = ssCtx.createImageData(dW, dH);
+      for (let y = 0; y < dH; y++) {
+        const sy = Math.min(H - 1, Math.floor(y / dsSc));
+        for (let x = 0; x < dW; x++) {
+          const sx = Math.min(W - 1, Math.floor(x / dsSc));
+          const isInk = (pxRes.normGray[sy * W + sx] < 168 && !pxRes.isColoredInk[sy * W + sx]) ? 255 : 0;
+          const o = (y * dW + x) * 4;
+          ssImg.data[o] = isInk; ssImg.data[o + 1] = isInk; ssImg.data[o + 2] = isInk; ssImg.data[o + 3] = 255;
+        }
+      }
+      ssCtx.putImageData(ssImg, 0, 0);
+      const rotC = document.createElement("canvas"); rotC.width = dW; rotC.height = dH;
+      const rCtx = rotC.getContext("2d", { willReadFrequently: true });
+      let bestDeg = 0, bestScore = -1, zeroScore = 0;
+      const rowSums = new Float64Array(dH), colSums = new Float64Array(dW);
+      for (let deg = -6; deg <= 6; deg += 0.5) {
+        rCtx.fillStyle = "#000000"; rCtx.fillRect(0, 0, dW, dH);
+        rCtx.save(); rCtx.translate(dW / 2, dH / 2); rCtx.rotate(-deg * Math.PI / 180);
+        rCtx.drawImage(srcSmall, -dW / 2, -dH / 2); rCtx.restore();
+        const rd = rCtx.getImageData(0, 0, dW, dH).data;
+        rowSums.fill(0); colSums.fill(0);
+        for (let y = 0; y < dH; y++) {
+          for (let x = 0; x < dW; x++) {
+            if (rd[(y * dW + x) * 4] > 100) { rowSums[y]++; colSums[x]++; }
+          }
+        }
+        let mR = 0, mC = 0;
+        for (let y = 0; y < dH; y++) mR += rowSums[y]; mR /= dH;
+        for (let x = 0; x < dW; x++) mC += colSums[x]; mC /= dW;
+        let vR = 0, vC = 0;
+        for (let y = 0; y < dH; y++) { const d = rowSums[y] - mR; vR += d * d; }
+        for (let x = 0; x < dW; x++) { const d = colSums[x] - mC; vC += d * d; }
+        const scVal = vR / dH + vC / dW;
+        if (deg === 0) zeroScore = scVal;
+        if (scVal > bestScore) { bestScore = scVal; bestDeg = deg; }
+      }
+      if (Math.abs(bestDeg) >= 0.5 && bestScore > zeroScore * 1.03) {
+        autoDeskewDeg = bestDeg;
+        bg.rotDeg = +(((bg.rotDeg || 0) + autoDeskewDeg)).toFixed(1);
+        drawSourceOnCanvas(0);
+        pxRes = analyzeCanvasPixels(c);
+      }
     }
+
+    const { normGray, hist, chromaW, isColoredInk } = pxRes;
+
+    // 2. Otsu + Adaptive Thin-Gray Wall Preservation (handles solid black walls AND faint gray double-line architectural/fire plans!)
     let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
     let sumB = 0, wB = 0, maxVar = 0, thresh = 165;
     const total = W * H;
@@ -838,28 +1236,18 @@ const CadastralAI = (() => {
       const v = wB * wF * (mB - mF) * (mB - mF);
       if (v > maxVar) { maxVar = v; thresh = t; }
     }
-    thresh = Utils.clamp(thresh, 115, 212);
-    const integ = new Float64Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) {
-      let rowSum = 0;
-      const rOff = (y + 1) * (W + 1), pOff = y * (W + 1);
-      for (let x = 0; x < W; x++) {
-        rowSum += gray[y * W + x];
-        integ[rOff + x + 1] = integ[pOff + x + 1] + rowSum;
-      }
-    }
-    const rad = Math.max(10, Math.round(Math.min(W, H) * 0.028));
+    thresh = Utils.clamp(thresh, 120, 212);
+    // Faint gray thin-line threshold (for pale gray CAD/fire plans like Castello Sforzesco where walls are gray ~175..205 on 255 paper)
+    let darkRatio = 0;
+    for (let t = 0; t < Math.min(255, Math.round(thresh * 0.92)); t++) darkRatio += hist[t];
+    darkRatio /= Math.max(1, total);
+    const effThresh = (darkRatio < 0.035) ? Math.max(thresh * 0.96, 206) : Math.max(thresh * 0.92, 165);
+
     const darkRaw = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) {
-      const y0 = Math.max(0, y - rad), y1 = Math.min(H - 1, y + rad);
-      for (let x = 0; x < W; x++) {
-        const x0 = Math.max(0, x - rad), x1 = Math.min(W - 1, x + rad);
-        const area = (x1 - x0 + 1) * (y1 - y0 + 1);
-        const sVal = integ[(y1 + 1) * (W + 1) + (x1 + 1)] - integ[y0 * (W + 1) + (x1 + 1)] - integ[(y1 + 1) * (W + 1) + x0] + integ[y0 * (W + 1) + x0];
-        const localMean = sVal / area;
-        const g = gray[y * W + x];
-        darkRaw[y * W + x] = (g < localMean * 0.84 && g < localMean - 14) || (g < thresh * 0.88) ? 1 : 0;
-      }
+    for (let i = 0; i < W * H; i++) {
+      if (isColoredInk[i]) continue; // Exclude colored fire symbols, green arrows, red/brown titles!
+      const ng = normGray[i];
+      if (ng < effThresh && (chromaW[i] < 44 || ng < 76)) darkRaw[i] = 1;
     }
     const dark = new Uint8Array(W * H);
     for (let y = 1; y < H - 1; y++) {
@@ -872,32 +1260,53 @@ const CadastralAI = (() => {
       }
     }
 
-    // 2b. SISTER Cartiglio & Sheet-Frame Border Suppressor (erases full-width/height header & cartiglio border lines!)
-    if (opts.skipCartiglio !== false && !bg.roi) {
+    // 2b. SISTER PDF Thin Sheet-Frame Border Suppressor (ONLY on PDFs and ONLY thin <= 4px border strokes — NEVER erases solid masonry walls!)
+    if (opts.skipCartiglio !== false && bg.isPdf && !bg.roi) {
       for (let y = 0; y < H; y++) {
-        if (y >= H * 0.22 && y <= H * 0.86) continue;
-        let cnt = 0;
-        for (let x = 0; x < W; x++) if (dark[y * W + x]) cnt++;
-        if (cnt > W * 0.52) {
-          for (let yy = Math.max(0, y - 4); yy <= Math.min(H - 1, y + 4); yy++) dark.fill(0, yy * W, (yy + 1) * W);
+        if (y >= H * 0.18 && y <= H * 0.88) continue;
+        let cnt = 0, thickHits = 0;
+        for (let x = 0; x < W; x++) {
+          if (dark[y * W + x]) {
+            cnt++;
+            if (y >= 3 && y < H - 3 && dark[(y - 3) * W + x] && dark[(y + 3) * W + x]) thickHits++;
+          }
+        }
+        if (cnt > W * 0.62 && thickHits < cnt * 0.35) {
+          for (let yy = Math.max(0, y - 3); yy <= Math.min(H - 1, y + 3); yy++) dark.fill(0, yy * W, (yy + 1) * W);
         }
       }
       for (let x = 0; x < W; x++) {
-        if (x >= W * 0.12 && x <= W * 0.82) continue;
-        let cnt = 0;
-        for (let y = 0; y < H; y++) if (dark[y * W + x]) cnt++;
-        if (cnt > H * 0.52) {
-          for (let xx = Math.max(0, x - 4); xx <= Math.min(W - 1, x + 4); xx++) {
+        if (x >= W * 0.10 && x <= W * 0.85) continue;
+        let cnt = 0, thickHits = 0;
+        for (let y = 0; y < H; y++) {
+          if (dark[y * W + x]) {
+            cnt++;
+            if (x >= 3 && x < W - 3 && dark[y * W + (x - 3)] && dark[y * W + (x + 3)]) thickHits++;
+          }
+        }
+        if (cnt > H * 0.62 && thickHits < cnt * 0.35) {
+          for (let xx = Math.max(0, x - 3); xx <= Math.min(W - 1, x + 3); xx++) {
             for (let y = 0; y < H; y++) dark[y * W + xx] = 0;
           }
         }
       }
     }
 
-    // 2c. SISTER/DOCFA Text & Annotation Anti-Noise Filter (removes isolated letter-sized glyphs & PDF text boxes!)
+    // 2b-OCR. Run Pure-JS Micro-OCR BEFORE glyph removal when PDF/photo has no embedded vector DOCFA text!
+    const existingDocfa = (bg.pdfTexts || []).filter(t => t && t.docfa).length;
+    if (existingDocfa < 2) {
+      const ocrHits = runMicroOcrOnDark(dark, W, H, sx0, sy0, scaleDown, iw, ih);
+      if (ocrHits.length) {
+        if (!Array.isArray(bg.pdfTexts)) bg.pdfTexts = [];
+        for (const oh of ocrHits) {
+          if (oh.docfa) bg.pdfTexts.push(oh);
+        }
+      }
+    }
+
+    // 2c. SISTER/DOCFA Text & Annotation Anti-Noise Filter (preserves thick solid masonry piers!)
     {
       const pxPerM = 1 / Math.max(0.001, bg.mPerPx / scaleDown);
-      // Mask out known vector PDF text boxes (when not overlapping thick walls)
       if (Array.isArray(bg.pdfTexts) && bg.pdfTexts.length) {
         for (const t of bg.pdfTexts) {
           if (typeof t.nx !== "number" || typeof t.ny !== "number") continue;
@@ -908,7 +1317,6 @@ const CadastralAI = (() => {
           const halfH = Math.min(Math.round(pxPerM * 0.28), 11);
           for (let yy = Math.max(0, py - halfH); yy <= Math.min(H - 1, py + halfH); yy++) {
             for (let xx = Math.max(0, px - halfW); xx <= Math.min(W - 1, px + halfW); xx++) {
-              // Preserve pixels belonging to long structural strokes (>= 16 px continuous run)
               let hRun = 0, vRun = 0;
               for (let k = -8; k <= 8; k++) {
                 if (xx + k >= 0 && xx + k < W && dark[yy * W + (xx + k)]) hRun++;
@@ -919,8 +1327,7 @@ const CadastralAI = (() => {
           }
         }
       }
-      // Connected-component glyph noise suppressor (isolated characters/dimension digits <= ~0.42 m)
-      const maxGlyphPx = Math.max(12, Math.min(34, Math.round(0.42 * pxPerM)));
+      const maxGlyphPx = Math.max(10, Math.min(28, Math.round(0.36 * pxPerM)));
       const visited = new Uint8Array(W * H);
       const q = new Int32Array(Math.min(W * H, 4096));
       for (let y = 1; y < H - 1; y++) {
@@ -944,11 +1351,11 @@ const CadastralAI = (() => {
               }
             }
           }
-          if (!overflow && tail < 260) {
+          if (!overflow && tail < 220) {
             const bw = maxX - minX + 1, bh = maxY - minY + 1;
+            const fillRatio = tail / Math.max(1, bw * bh);
             const aspect = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
-            // Delete isolated letter/digit/dot noise (skip elongated thin structural ticks with aspect > 4.5)
-            if (bw <= maxGlyphPx && bh <= maxGlyphPx && aspect < 4.5) {
+            if (bw <= maxGlyphPx && bh <= maxGlyphPx && aspect < 4.2 && fillRatio < 0.72) {
               for (let k = 0; k < tail; k++) dark[q[k]] = 0;
             }
           }
@@ -1134,6 +1541,83 @@ const CadastralAI = (() => {
         }
       }
 
+      // 3b. AUTOMATIC CADASTRAL ELEVATOR SHAFT DETECTOR (Square/Rect 0.85..2.60 m with crossed X diagonals!)
+      const elevBoxes = [];
+      if (bg.isPdf) {
+        const minEvPx = Math.max(12, Math.round(0.80 / mPerPx));
+        const maxEvPx = Math.min(Math.min(W, H) * 0.35, Math.round(2.70 / mPerPx));
+        const hCands = rawHLines.filter(l => (l.p2 - l.p1) >= minEvPx && (l.p2 - l.p1) <= maxEvPx);
+        for (let i = 0; i < hCands.length; i++) {
+          const top = hCands[i];
+          const wBox = top.p2 - top.p1;
+          for (let j = i + 1; j < hCands.length; j++) {
+            const bot = hCands[j];
+            const hBox = bot.s - top.s;
+            if (hBox < minEvPx || hBox > maxEvPx) continue;
+            if (Math.abs(bot.p1 - top.p1) > 8 || Math.abs(bot.p2 - top.p2) > 8) continue;
+            const asp = Math.max(wBox, hBox) / Math.max(1, Math.min(wBox, hBox));
+            if (asp > 1.75) continue;
+            const x0 = Math.round((top.p1 + bot.p1) * 0.5), x1 = Math.round((top.p2 + bot.p2) * 0.5);
+            const y0 = Math.round(top.s), y1 = Math.round(bot.s);
+            const nSam = 24;
+            let hitD1 = 0, hitD2 = 0, midCross = 0;
+            for (let k = 3; k <= nSam - 3; k++) {
+              const t = k / nSam;
+              const px1 = Math.round(x0 + (x1 - x0) * t), py1 = Math.round(y0 + (y1 - y0) * t);
+              const px2 = Math.round(x1 - (x1 - x0) * t), py2 = py1;
+              let ok1 = false, ok2 = false;
+              for (let dy = -2; dy <= 2 && !ok1; dy++) for (let dx = -2; dx <= 2 && !ok1; dx++) {
+                const xx = px1 + dx, yy = py1 + dy;
+                if (xx >= 0 && xx < W && yy >= 0 && yy < H && dark[yy * W + xx]) ok1 = true;
+              }
+              for (let dy = -2; dy <= 2 && !ok2; dy++) for (let dx = -2; dx <= 2 && !ok2; dx++) {
+                const xx = px2 + dx, yy = py2 + dy;
+                if (xx >= 0 && xx < W && yy >= 0 && yy < H && dark[yy * W + xx]) ok2 = true;
+              }
+              if (ok1) hitD1++;
+              if (ok2) hitD2++;
+              if (k >= 10 && k <= 14 && ok1 && ok2) midCross++;
+            }
+            const reqHits = Math.floor((nSam - 5) * 0.68);
+            if (hitD1 >= reqHits && hitD2 >= reqHits && midCross >= 2) {
+              const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5;
+              const inStair = stairBoxes.some(sb => x0 < sb.x2 + 6 && x1 > sb.x1 - 6 && y0 < sb.y2 + 6 && y1 > sb.y1 - 6);
+              if (inStair) continue;
+              let lHits = 0, rHits = 0, ySteps = Math.max(1, y1 - y0);
+              for (let yy = y0; yy <= y1; yy += 2) {
+                let lo = false, ro = false;
+                for (let dx = -2; dx <= 2; dx++) {
+                  if (x0 + dx >= 0 && x0 + dx < W && dark[yy * W + (x0 + dx)]) lo = true;
+                  if (x1 + dx >= 0 && x1 + dx < W && dark[yy * W + (x1 + dx)]) ro = true;
+                }
+                if (lo) lHits++; if (ro) rHits++;
+              }
+              if (lHits < (ySteps / 2) * 0.55 || rHits < (ySteps / 2) * 0.55) continue;
+              let intTot = 0, intDark = 0;
+              for (let yy = y0 + 4; yy <= y1 - 4; yy += 2) {
+                const ty = (yy - y0) / Math.max(1, y1 - y0);
+                const d1x = x0 + (x1 - x0) * ty, d2x = x1 - (x1 - x0) * ty;
+                for (let xx = x0 + 4; xx <= x1 - 4; xx += 2) {
+                  if (Math.abs(xx - d1x) <= 4 || Math.abs(xx - d2x) <= 4) continue;
+                  intTot++;
+                  if (dark[yy * W + xx]) intDark++;
+                }
+              }
+              if (intTot > 0 && (intDark / intTot) > 0.14) continue;
+              const dup = elevBoxes.some(eb => Math.hypot((eb.x1 + eb.x2) * 0.5 - cx, (eb.y1 + eb.y2) * 0.5 - cy) < minEvPx * 0.9);
+              if (!dup) elevBoxes.push({ x1: x0, y1: y0, x2: x1, y2: y1 });
+            }
+          }
+        }
+        for (const eb of elevBoxes) {
+          for (let y = Math.max(0, eb.y1 + 2); y <= Math.min(H - 1, eb.y2 - 2); y++) {
+            for (let x = Math.max(0, eb.x1 + 2); x <= Math.min(W - 1, eb.x2 - 2); x++) {
+              hMask[y * W + x] = 0; vMask[y * W + x] = 0;
+            }
+          }
+        }
+      }
+
       // ERASE ENTIRE STAIRWELL INTERIOR (treads + central divider spine) from BOTH hMask & vMask (perimeter walls stay intact!)
       for (const sb of stairBoxes) {
         const padIn = Math.max(2, Math.round(0.06 / mPerPx));
@@ -1149,10 +1633,13 @@ const CadastralAI = (() => {
         }
       }
 
-      // 4. REAL-THICKNESS DOUBLE-LINE WALL BRIDGING (0.07m .. 0.58m — captures 25..55cm external masonry & 10cm partitions without bridging balcony lines!)
+      // 4. HYBRID SOLID-FILL + DOUBLE-LINE WALL EXTRACTION
+      //    Supports BOTH solid black filled walls (up to 1.50m / historic masonry!) AND hollow double-line CAD walls (0.07..0.65m)!
       const doubleOnly = opts.doubleOnly !== false;
       const minWallThickPx = Math.max(2, Math.round(0.07 / mPerPx));
-      const maxWallThickPx = Math.max(5, Math.round(0.58 / mPerPx));
+      const maxDoubleThickPx = Math.max(6, Math.round(0.65 / mPerPx));
+      const maxSolidThickPx = Math.max(maxDoubleThickPx, Math.round(1.50 / mPerPx), Math.round(Math.min(W, H) * 0.085));
+      const minSolidPx = Math.max(3, Math.round(0.09 / mPerPx));
       const hWall = new Uint8Array(W * H), vWall = new Uint8Array(W * H);
 
       const bridgeMask = (srcMask, dstMask, isHoriz) => {
@@ -1169,17 +1656,23 @@ const CadastralAI = (() => {
           }
           for (let r = 0; r < runs.length; r++) {
             const [a0, a1] = runs[r], thickA = a1 - a0 + 1;
+            // Priority 1: Solid-filled black wall band (always accepted up to maxSolidThickPx!)
+            if (thickA >= minSolidPx && thickA <= maxSolidThickPx) {
+              for (let k = a0; k <= a1; k++) dstMask[isHoriz ? (k * W + o) : (o * W + k)] = 1;
+              continue;
+            }
+            // Priority 2: Hollow double-line wall pair (e.g. SISTER cadastral 2 thin parallel lines)
             let paired = false;
             if (r + 1 < runs.length) {
               const [b0, b1] = runs[r + 1];
+              const thickB = b1 - b0 + 1;
               const span = b1 - a0 + 1;
-              if (span >= minWallThickPx && span <= maxWallThickPx) {
+              if (thickA <= Math.max(7, minSolidPx + 2) && thickB <= Math.max(7, minSolidPx + 2) && span >= minWallThickPx && span <= maxDoubleThickPx) {
                 for (let k = a0; k <= b1; k++) dstMask[isHoriz ? (k * W + o) : (o * W + k)] = 1;
                 paired = true; r += 1;
               }
             }
-            const minSolidPx = Math.max(3, Math.round(0.10 / mPerPx));
-            if (!paired && (!doubleOnly || thickA >= minSolidPx) && thickA <= maxWallThickPx) {
+            if (!paired && !doubleOnly && thickA <= maxSolidThickPx) {
               for (let k = a0; k <= a1; k++) dstMask[isHoriz ? (k * W + o) : (o * W + k)] = 1;
             }
           }
@@ -1202,41 +1695,41 @@ const CadastralAI = (() => {
             while (pEnd < primLen && mask[isHoriz ? (s * W + pEnd) : (pEnd * W + s)]) pEnd++;
             if (pEnd - p >= minRunPx) {
               let sEnd = s;
-              while (sEnd + 1 < secLen && (sEnd - s) < maxWallThickPx * 1.1) {
+              while (sEnd + 1 < secLen && (sEnd - s) < maxSolidThickPx * 1.15) {
                 let hits = 0;
                 for (let k = p; k < pEnd; k++) if (mask[isHoriz ? ((sEnd + 1) * W + k) : (k * W + (sEnd + 1))]) hits++;
-                if (hits >= (pEnd - p) * 0.50) sEnd++;
+                if (hits >= (pEnd - p) * 0.48) sEnd++;
                 else break;
               }
               for (let ss = s; ss <= sEnd; ss++) {
                 for (let k = p; k < pEnd; k++) visited[isHoriz ? (ss * W + k) : (k * W + ss)] = 1;
               }
               const thickPx = sEnd - s + 1;
-              if (thickPx <= maxWallThickPx * 1.15) {
+              if (thickPx <= maxSolidThickPx * 1.20) {
                 rawSegs.push({ p1: p, p2: pEnd, sc: (s + sEnd) / 2, thickPx, isHoriz });
               }
             }
             p = pEnd + 1;
           }
         }
-        const tolS = Math.max(2, Math.round(0.11 / mPerPx));
-        const tolG = Math.max(3, Math.round(0.09 / mPerPx));
+        const tolS = Math.max(3, Math.round(0.18 / mPerPx));
+        const tolG = Math.max(3, Math.round(0.10 / mPerPx));
         rawSegs.sort((a, b) => a.sc - b.sc || a.p1 - b.p1);
         const merged = [];
         for (const seg of rawSegs) {
-          const hit = merged.find(m => Math.abs(m.sc - seg.sc) <= tolS && seg.p1 <= m.p2 + tolG && seg.p2 >= m.p1 - tolG);
+          const hit = merged.find(m => Math.abs(m.sc - seg.sc) <= Math.max(tolS, Math.max(m.thickPx, seg.thickPx) * 0.45) && seg.p1 <= m.p2 + tolG && seg.p2 >= m.p1 - tolG);
           if (hit) {
             const w1 = hit.p2 - hit.p1, w2 = seg.p2 - seg.p1;
             hit.sc = (hit.sc * w1 + seg.sc * w2) / Math.max(1, w1 + w2);
             hit.p1 = Math.min(hit.p1, seg.p1);
             hit.p2 = Math.max(hit.p2, seg.p2);
-            hit.thickPx = Math.max(hit.thickPx, seg.thickPx);
+            hit.thickPx = Math.round((hit.thickPx * w1 + seg.thickPx * w2) / Math.max(1, w1 + w2));
           } else merged.push({ ...seg });
         }
         return merged.filter(s => {
           const lenM = (s.p2 - s.p1) * mPerPx;
-          if (lenM < 0.45) return false;
-          if (s.sc <= 4 || s.sc >= secLen - 5) return false;
+          if (lenM < 0.25) return false;
+          if (s.sc <= 2 || s.sc >= secLen - 3) return false;
           if (doubleOnly && s.thickPx < 2) return false;
           return true;
         });
@@ -1248,7 +1741,7 @@ const CadastralAI = (() => {
         return { error: "Pochi muri rilevati! Usa ✂️ Area Pianta sulla sola pianta o calibra 1:100 / 1:200 / 2Pt." };
       }
 
-      // Secondary auto-scale check (if no stairs detected, check median thick wall width!)
+      // Secondary auto-scale check (only for uncalibrated PDFs)
       if (allowAutoRescale && bg.isPdf && !bg.userCalibrated && !bg.scaleDenom && allFlights.length === 0) {
         const thicksM = [...hSegs, ...vSegs].map(s => s.thickPx * mPerPx).filter(v => v >= 0.45).sort((a, b) => a - b);
         const p85 = thicksM[Math.floor(thicksM.length * 0.85)] || 0;
@@ -1263,7 +1756,7 @@ const CadastralAI = (() => {
 
       // 6. STITCH COLLINEAR WALL SEGMENTS & RECORD CANDIDATE OPENING GAPS (0.55m .. 2.85m)
       const stitchWithOpenings = (segs, isHoriz) => {
-        const tolS = Math.max(3, Math.round(0.14 / mPerPx));
+        const tolS = Math.max(4, Math.round(0.24 / mPerPx));
         const groups = [];
         for (const s of segs) {
           let g = groups.find(gr => Math.abs(gr.sc - s.sc) <= tolS);
@@ -1278,7 +1771,7 @@ const CadastralAI = (() => {
           for (let i = 1; i < g.items.length; i++) {
             const nxt = g.items[i];
             const gapM = (nxt.p1 - cur.p2) * mPerPx;
-            if (gapM >= 0.55 && gapM <= 2.85) {
+            if (gapM >= 0.50 && gapM <= 3.40) {
               let darkInGap = 0, totalInGap = 0;
               const bandHalf = Math.max(2, Math.round(cur.thickPx * 0.5));
               for (let p = Math.round(cur.p2 + 2); p < Math.round(nxt.p1 - 2); p++) {
@@ -1291,11 +1784,13 @@ const CadastralAI = (() => {
               }
               const density = totalInGap ? darkInGap / totalInGap : 0;
               cur.openings.push({ pStart: cur.p2, pEnd: nxt.p1, density });
+              const wCur = Math.max(1, cur.p2 - cur.p1), wNxt = Math.max(1, nxt.p2 - nxt.p1);
+              cur.thickPx = Math.round((cur.thickPx * wCur + nxt.thickPx * wNxt) / (wCur + wNxt));
               cur.p2 = nxt.p2;
-              cur.thickPx = Math.max(cur.thickPx, nxt.thickPx);
             } else if (gapM < 0.55) {
+              const wCur = Math.max(1, cur.p2 - cur.p1), wNxt = Math.max(1, nxt.p2 - nxt.p1);
+              cur.thickPx = Math.round((cur.thickPx * wCur + nxt.thickPx * wNxt) / (wCur + wNxt));
               cur.p2 = Math.max(cur.p2, nxt.p2);
-              cur.thickPx = Math.max(cur.thickPx, nxt.thickPx);
             } else {
               wallsOut.push(cur);
               cur = { p1: nxt.p1, p2: nxt.p2, sc: g.sc, thickPx: nxt.thickPx, isHoriz, openings: [] };
@@ -1308,7 +1803,7 @@ const CadastralAI = (() => {
 
       // Inclined / Diagonal Wall Detector (ONLY for non-PDF plans with genuine oblique walls — never creates false diagonals on orthogonal SISTER PDFs!)
       const diagWalls = [];
-      if (!bg.isPdf) {
+      if (!bg.isPdf && opts.detectDiagonals === true) {
       const minDiagPx = Math.max(22, Math.round(1.10 / mPerPx));
       const usedDiag = new Uint8Array(W * H);
       for (let i = 0; i < W * H; i++) if (hMask[i] || vMask[i]) usedDiag[i] = 1;
@@ -1355,7 +1850,43 @@ const CadastralAI = (() => {
       }
 
       const rawWalls = [...stitchWithOpenings(hSegs, true), ...stitchWithOpenings(vSegs, false), ...diagWalls];
-      return { rawWalls, stairBoxes, rawHLines, rawVLines, mPerPx };
+      // Re-measure true cross-section thickness on inner 80% of each orthogonal wall (45th pct rejects T-junction crossings!)
+      for (const rw of rawWalls) {
+        if (rw.isDiag) continue;
+        const span = rw.p2 - rw.p1;
+        if (span < 12) continue;
+        const wMask = rw.isHoriz ? hWall : vWall;
+        const s0 = Math.round(rw.sc);
+        const samples = [];
+        for (let k = 0; k < 19; k++) {
+          const p = Math.round(rw.p1 + span * (0.10 + 0.80 * k / 18));
+          let found = -1;
+          for (let d = 0; d <= 6 && found < 0; d++) {
+            const cands = d === 0 ? [s0] : [s0 - d, s0 + d];
+            for (const ss of cands) {
+              if (rw.isHoriz ? (p >= 0 && p < W && ss >= 0 && ss < H && wMask[ss * W + p]) : (p >= 0 && p < H && ss >= 0 && ss < W && wMask[p * W + ss])) {
+                found = ss; break;
+              }
+            }
+          }
+          if (found < 0) continue;
+          let lo = found, hi = found;
+          if (rw.isHoriz) {
+            while (lo > 0 && wMask[(lo - 1) * W + p] && (found - lo) < maxSolidThickPx) lo--;
+            while (hi < H - 1 && wMask[(hi + 1) * W + p] && (hi - found) < maxSolidThickPx) hi++;
+          } else {
+            while (lo > 0 && wMask[p * W + (lo - 1)] && (found - lo) < maxSolidThickPx) lo--;
+            while (hi < W - 1 && wMask[p * W + (hi + 1)] && (hi - found) < maxSolidThickPx) hi++;
+          }
+          const th = hi - lo + 1;
+          if (th >= 2 && th <= maxSolidThickPx) samples.push(th);
+        }
+        if (samples.length >= 3) {
+          samples.sort((a, b) => a - b);
+          rw.thickPx = samples[Math.floor(samples.length * 0.45)];
+        }
+      }
+      return { rawWalls, stairBoxes, elevBoxes, rawHLines, rawVLines, mPerPx };
     };
 
     // Execute pipeline (with automatic 1:200 -> 1:100 self-correction when uncalibrated PDF is 2x too large!)
@@ -1372,7 +1903,7 @@ const CadastralAI = (() => {
     }
     if (resPipe.error) throw new Error(resPipe.error);
 
-    const { rawWalls, stairBoxes, rawHLines, rawVLines } = resPipe;
+    const { rawWalls, stairBoxes, elevBoxes = [], rawHLines, rawVLines } = resPipe;
     const mPerPx = curMPerPx;
     const minPX = Math.min(...rawWalls.map(s => s.isDiag ? Math.min(s.ax, s.bx) : (s.isHoriz ? s.p1 : s.sc)));
     const maxPX = Math.max(...rawWalls.map(s => s.isDiag ? Math.max(s.ax, s.bx) : (s.isHoriz ? s.p2 : s.sc)));
@@ -1402,7 +1933,7 @@ const CadastralAI = (() => {
     for (const sb of stairBoxes) {
       const x1 = toWX(sb.x1), x2 = toWX(sb.x2), y1 = toWY(sb.y2), y2 = toWY(sb.y1);
       const sw = Math.max(0.80, Math.abs(x2 - x1)), sh = Math.max(1.20, Math.abs(y2 - y1));
-      const horizMain = sw >= sh;
+      const horizMain = (typeof sb.treadsHoriz === "boolean") ? !sb.treadsHoriz : (sw >= sh);
       const L = +(horizMain ? sw : sh).toFixed(2), P = +(horizMain ? sh : sw).toFixed(2);
       const cx = +((x1 + x2) / 2).toFixed(2), cy = +((y1 + y2) / 2).toFixed(2);
       stairObjs.push({
@@ -1415,6 +1946,20 @@ const CadastralAI = (() => {
       });
       stairWorldBoxes.push({ minX: Math.min(x1, x2) - 0.35, maxX: Math.max(x1, x2) + 0.35, minY: Math.min(y1, y2) - 0.35, maxY: Math.max(y1, y2) + 0.35 });
     }
+    const nCurFloors = ProjectStore.getAllFloorsData().length;
+    for (const eb of elevBoxes) {
+      const x1 = toWX(eb.x1), x2 = toWX(eb.x2), y1 = toWY(eb.y2), y2 = toWY(eb.y1);
+      const ew = +Utils.clamp(Math.abs(x2 - x1), 0.90, 2.80).toFixed(2);
+      const eh = +Utils.clamp(Math.abs(y2 - y1), 0.90, 2.80).toFixed(2);
+      const cx = +((x1 + x2) / 2).toFixed(2), cy = +((y1 + y2) / 2).toFixed(2);
+      stairObjs.push({
+        id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR",
+        kind: "elevator", config: "elev_dm", label: "Ascensore (Rilevato)",
+        x: cx, y: cy, z: 0, L: ew, P: eh, H: stH,
+        autoFloors: true, floorsCount: nCurFloors, capacityKg: 480, rotDeg: 0
+      });
+      stairWorldBoxes.push({ minX: Math.min(x1, x2) - 0.20, maxX: Math.max(x1, x2) + 0.20, minY: Math.min(y1, y2) - 0.20, maxY: Math.max(y1, y2) + 0.20 });
+    }
 
     // Build initial Wall objects with REAL MEASURED THICKNESS
     const wallObjs = [];
@@ -1425,8 +1970,8 @@ const CadastralAI = (() => {
       const x2 = rw.isDiag ? toWX(rw.bx) : (rw.isHoriz ? toWX(rw.p2) : toWX(rw.sc));
       const y2 = rw.isDiag ? toWY(rw.by) : (rw.isHoriz ? toWY(rw.sc) : toWY(rw.p1));
       const len = Math.hypot(x2 - x1, y2 - y1);
-      if (len < 0.40) continue;
-      const measThick = +Utils.clamp(rw.thickPx * mPerPx, 0.08, 0.75).toFixed(2);
+      if (len < 0.22) continue;
+      const measThick = +Utils.clamp(rw.thickPx * mPerPx, 0.08, 1.20).toFixed(2);
       const wId = Utils.uid("w");
       wallObjs.push({
         id: wId, wallCode: `1.${wallObjs.length + 1}`, globalId: Utils.ifcGuid(), ifcClass: "IfcWall",
@@ -1461,16 +2006,38 @@ const CadastralAI = (() => {
       wallObjs.forEach((w, idx) => { w.wallCode = `1.${idx + 1}`; });
     }
 
-    // Snap wall endpoints to nearby perpendicular walls / corners (<= 0.38m) so envelope is watertight!
-    const snapTol = 0.38;
+    // STRICT ORTHOGONAL INTERSECTION SNAP (Extends/trims H walls only along X and V walls only along Y -> ZERO tilted walls!)
+    const snapTol = 0.42;
     for (const w of wallObjs) {
+      const wv = Utils.wallVec(w);
+      const isH = Math.abs(wv.uy) < 0.06, isV = Math.abs(wv.ux) < 0.06;
       for (const endIdx of [1, 2]) {
         const ex = endIdx === 1 ? w.x1 : w.x2, ey = endIdx === 1 ? w.y1 : w.y2;
         let best = null;
         for (const o of wallObjs) {
           if (o.id === w.id) continue;
-          const pr = Utils.projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2);
-          if (pr.dist <= snapTol && (!best || pr.dist < best.dist)) best = pr;
+          const ov = Utils.wallVec(o);
+          const dot = Math.abs(wv.ux * ov.ux + wv.uy * ov.uy);
+          if (isH) {
+            // Horizontal wall snaps strictly to a perpendicular vertical wall's X coordinate!
+            if (dot > 0.25) continue;
+            const oMinY = Math.min(o.y1, o.y2) - snapTol, oMaxY = Math.max(o.y1, o.y2) + snapTol;
+            if (ey < oMinY || ey > oMaxY) continue;
+            const targetX = (o.x1 + o.x2) * 0.5;
+            const d = Math.abs(ex - targetX);
+            if (d <= snapTol && (!best || d < best.dist)) best = { x: targetX, y: ey, dist: d };
+          } else if (isV) {
+            // Vertical wall snaps strictly to a perpendicular horizontal wall's Y coordinate!
+            if (dot > 0.25) continue;
+            const oMinX = Math.min(o.x1, o.x2) - snapTol, oMaxX = Math.max(o.x1, o.x2) + snapTol;
+            if (ex < oMinX || ex > oMaxX) continue;
+            const targetY = (o.y1 + o.y2) * 0.5;
+            const d = Math.abs(ey - targetY);
+            if (d <= snapTol && (!best || d < best.dist)) best = { x: ex, y: targetY, dist: d };
+          } else {
+            const pr = Utils.projectPointOnSegment(ex, ey, o.x1, o.y1, o.x2, o.y2);
+            if (pr.dist <= snapTol && (!best || pr.dist < best.dist)) best = pr;
+          }
         }
         if (best) {
           if (endIdx === 1) { w.x1 = +best.x.toFixed(3); w.y1 = +best.y.toFixed(3); }
@@ -1479,20 +2046,24 @@ const CadastralAI = (() => {
       }
     }
 
-    // 6b. CONNECTED-COMPONENT MAIN BUILDING FILTER (Eliminates cartiglio walls & floating sheet borders!)
+    // 6b. CONNECTED-COMPONENT + PIER-PRESERVING BUILDING FILTER
+    //     Eliminates distant cartiglio borders while ALWAYS preserving masonry piers separated by wide doors/windows!
     const nW = wallObjs.length;
     const adj = Array.from({ length: nW }, () => []);
     for (let i = 0; i < nW; i++) {
-      const wi = wallObjs[i];
+      const wi = wallObjs[i], vi = Utils.wallVec(wi);
       for (let j = i + 1; j < nW; j++) {
-        const wj = wallObjs[j];
+        const wj = wallObjs[j], vj = Utils.wallVec(wj);
         const dMin = Math.min(
           Utils.projectPointOnSegment(wi.x1, wi.y1, wj.x1, wj.y1, wj.x2, wj.y2).dist,
           Utils.projectPointOnSegment(wi.x2, wi.y2, wj.x1, wj.y1, wj.x2, wj.y2).dist,
           Utils.projectPointOnSegment(wj.x1, wj.y1, wi.x1, wi.y1, wi.x2, wi.y2).dist,
           Utils.projectPointOnSegment(wj.x2, wj.y2, wi.x1, wi.y1, wi.x2, wi.y2).dist
         );
-        if (dMin <= 0.50) { adj[i].push(j); adj[j].push(i); }
+        // Collinear walls separated by a wide doorway/window gap (up to 3.40m) belong to the SAME building component!
+        const collinear = Math.abs(vi.ux * vj.ux + vi.uy * vj.uy) > 0.96 &&
+                          Math.abs((wj.x1 - wi.x1) * vi.nx + (wj.y1 - wi.y1) * vi.ny) <= Math.max(0.35, Math.max(wi._measThick || 0.3, wj._measThick || 0.3));
+        if (dMin <= 0.65 || (collinear && dMin <= 3.40)) { adj[i].push(j); adj[j].push(i); }
       }
     }
     const compId = new Int32Array(nW).fill(-1);
@@ -1511,15 +2082,31 @@ const CadastralAI = (() => {
     comps.sort((a, b) => b.totL - a.totL);
     const mainL = comps[0] ? comps[0].totL : 0;
     const keepIdx = new Set();
+    let mMinX = 1e9, mMaxX = -1e9, mMinY = 1e9, mMaxY = -1e9;
+    if (comps[0]) {
+      for (const m of comps[0].members) {
+        keepIdx.add(m);
+        const w = wallObjs[m];
+        mMinX = Math.min(mMinX, w.x1, w.x2); mMaxX = Math.max(mMaxX, w.x1, w.x2);
+        mMinY = Math.min(mMinY, w.y1, w.y2); mMaxY = Math.max(mMaxY, w.y1, w.y2);
+      }
+    }
     for (const cp of comps) {
-      if (cp.cid === comps[0].cid || (cp.cnt >= 3 && cp.totL >= mainL * 0.25)) {
+      if (cp.cid === comps[0].cid) continue;
+      const insideMainBbox = cp.members.some(m => {
+        const w = wallObjs[m], mx = (w.x1 + w.x2) * 0.5, my = (w.y1 + w.y2) * 0.5;
+        return mx >= mMinX - 1.5 && mx <= mMaxX + 1.5 && my >= mMinY - 1.5 && my <= mMaxY + 1.5 && (w._measThick >= 0.22 || Utils.wallVec(w).len >= 0.90);
+      });
+      if ((cp.cnt >= 3 && cp.totL >= mainL * 0.20) || insideMainBbox) {
         for (const m of cp.members) keepIdx.add(m);
       }
     }
-    const keptWalls = wallObjs.filter((w, idx) => keepIdx.has(idx) && Utils.wallVec(w).len >= 0.40);
+    const keptWalls = wallObjs.filter((w, idx) => keepIdx.has(idx) && Utils.wallVec(w).len >= 0.22);
     const keptSet = new Set(keptWalls.map(w => w.id));
     wallObjs.length = 0; wallObjs.push(...keptWalls);
     const validOps = rawOpenQueue.filter(o => keptSet.has(o.hostWallId));
+    // PERMANENT RULE: Never allow two parallel side-by-side walls (gap < 0.45m)!
+    Utils.deduplicateParallelWalls(wallObjs, validOps, [], 0.45, { isCenterline: true });
 
     // 7. TRUE EXTERIOR / STAIRWELL / INTERIOR FLOOD-FILL (On centerline walls before inner-face shift!)
     const oxW = wallObjs.length ? Math.min(...wallObjs.map(w => Math.min(w.x1, w.x2))) : 0;
@@ -1591,7 +2178,7 @@ const CadastralAI = (() => {
           else if (d.cat === "BALCONY") { kind = "BALCONY"; use = d.label; mat = d.mat; }
           else if (d.cat === "EXTERIOR" || d.cat === "NEIGHBOR") { kind = "EXTERIOR"; use = d.label; mat = d.mat; }
           else { kind = "INTERIOR"; use = d.label; mat = d.mat; }
-        } else if (!inStair && area <= 16) {
+        } else if (bg.isPdf && !inStair && area <= 16) {
           // TRUE BALCONY CHECK: thin walls (<= 0.22m) count ONLY if they separate THIS region (comp.mark) from TRUE EXTERIOR (grid === 2)!
           // Internal partitions have internal rooms on both sides and NEVER count as balcony parapets!
           const shortSide = Math.min(x1 - x0, y1 - y0), longSide = Math.max(x1 - x0, y1 - y0);
@@ -1656,7 +2243,7 @@ const CadastralAI = (() => {
       const touchesBal = (kPos === "BALCONY" || kNeg === "BALCONY");
       const touchesStair = (kPos === "STAIR" || kNeg === "STAIR");
 
-      if (touchesBal && touchesExt && !touchesInt && w._measThick <= 0.24) {
+      if (bg.isPdf && touchesBal && touchesExt && !touchesInt && w._measThick <= 0.24) {
         w.wallType = "parapet";
         w.ifcClass = "IfcRailing";
         w.railingType = "muratura";
@@ -1740,12 +2327,35 @@ const CadastralAI = (() => {
       w.x2 = +(wc.x2 + v.nx * shift).toFixed(3);
       w.y2 = +(wc.y2 + v.ny * shift).toFixed(3);
     }
+    Utils.deduplicateParallelWalls(wallObjs, validOps, [], 0.45, { isCenterline: false });
+    Utils.trimWallIntersectionsFlush(wallObjs, 0.55);
+    Utils.splitIntersectingWalls(wallObjs, validOps, [], 0.14);
+    const neighborTexts = docfaWorldTexts.filter(dt => dt.docfa && dt.docfa.cat === "NEIGHBOR");
+    if (neighborTexts.length) {
+      for (const w of wallObjs) {
+        if (w.wallType !== "external") continue;
+        const v = Utils.wallVec(w);
+        const outNx = -v.nx * w.innerSide, outNy = -v.ny * w.innerSide;
+        const nearNeighbor = neighborTexts.some(nt => {
+          const pr = Utils.projectPointOnSegment(nt.x, nt.y, w.x1, w.y1, w.x2, w.y2);
+          if (pr.dist > 3.60) return false;
+          const sideDot = (nt.x - pr.x) * outNx + (nt.y - pr.y) * outNy;
+          return sideDot > 0.15;
+        });
+        if (nearNeighbor) {
+          w.wallType = "boundary";
+          w.thickness = 0.15;
+          w.thicknessKnown = false;
+          w.stratigraphy = "Muro di confine (altra proprietà — spessore ignoto)";
+        }
+      }
+    }
     wallObjs.forEach((w, idx) => { w.wallCode = `1.${idx + 1}`; });
 
     // 8b. AUTOMATIC FACADE-ATTACHED BALCONY DETECTOR (Catches thin 1px / open / scan-broken balconies on exterior facades!)
     const facadeBalconyBoxes = [];
     let autoBalconiesCount = 0;
-    (() => {
+    if (bg.isPdf) (() => {
       const mergeRawStrokes = (lines) => {
         const sorted = lines.slice().sort((a, b) => a.s - b.s || a.p1 - b.p1);
         const out = [], gapPx = Math.max(4, Math.round(0.45 / mPerPx));
@@ -1976,19 +2586,28 @@ const CadastralAI = (() => {
     bg.opacity = 0.42;
     bg._lastStairBoxes = stairWorldBoxes;
     ProjectStore.dxfUnderlay = null;
-    WebGL3D.setWallLabels(false);
-    WebGL3D.setOpeningLabels(false);
-    WebGL3D.setRoomLabels(false);
+    let symRes = { total: 0, counts: {} };
+    if (opts.detectSymbols === true) {
+      try { symRes = detectSymbolsOnBgPlan(bg, { noSnapshot: true, silentEmit: true }); } catch (_) {}
+    }
+    if (typeof WebGL3D !== "undefined") {
+      if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(false);
+      if (WebGL3D.setOpeningLabels) WebGL3D.setOpeningLabels(false);
+      if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(false);
+    }
     ProjectStore.bindRoomVerticesToWalls(true);
     ProjectStore.emit("cadastral_vectorize");
-    WebGL3D.setFloor2DSheet(true);
+    if (typeof WebGL3D !== "undefined" && WebGL3D.setFloor2DSheet) WebGL3D.setFloor2DSheet(true);
     Plan2D.syncBgUi();
     Plan2D.fitView();
-    WebGL3D.resetCamera();
-    return { walls: wallObjs.length, openings: finalOpenings.length, rooms: finalRooms.length, stairs: stairObjs.length, balconies: autoBalconiesCount, heightM: stH, docfaMatched: docfaWorldTexts.length, autoRescaledMsg };
+    if (typeof WebGL3D !== "undefined" && WebGL3D.resetCamera) WebGL3D.resetCamera();
+    return { walls: wallObjs.length, openings: finalOpenings.length, rooms: finalRooms.length, stairs: stairObjs.length, symbols: symRes.total, symbolCounts: symRes.counts, balconies: autoBalconiesCount, heightM: stH, docfaMatched: docfaWorldTexts.length, autoDeskewDeg, autoRescaledMsg };
   }
 
-  // STEP 2: Detect openings (doors, windows, French doors) along EXISTING walls (both auto & manually drawn!)
+  // STEP 2: Detect openings (doors, windows, French doors) along EXISTING walls
+  //         - White-balanced 6x5 p92 illumination normalization + colored fire-symbol exclusion
+  //         - 9-point cross-wall 30th-percentile probe (catches splayed windows & doors even under 1-px glazing lines!)
+  //         - Works even on unclosed building envelopes (never drops all openings when extPos && extNeg!)
   function detectOpeningsOnExistingWalls(bg, opts = {}) {
     if (!bg || !bg.img) throw new Error("Carica prima una planimetria!");
     const st = ProjectStore.state;
@@ -2002,13 +2621,65 @@ const CadastralAI = (() => {
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(bg.img, 0, 0, W, H);
     const imgData = ctx.getImageData(0, 0, W, H).data;
-    const gray = new Uint8Array(W * H);
+
+    const lum = new Uint8Array(W * H), lHist = new Uint32Array(256);
     for (let i = 0; i < W * H; i++) {
       const di = i * 4;
-      gray[i] = Math.round(imgData[di]*0.299 + imgData[di+1]*0.587 + imgData[di+2]*0.114);
+      const lv = Math.round(imgData[di] * 0.299 + imgData[di + 1] * 0.587 + imgData[di + 2] * 0.114);
+      lum[i] = lv; lHist[lv]++;
+    }
+    let accL = 0, p75 = 180;
+    const p75Target = Math.floor(W * H * 0.75);
+    for (let v = 0; v < 256; v++) { accL += lHist[v]; if (accL >= p75Target) { p75 = v; break; } }
+    const rH = new Uint32Array(256), gH = new Uint32Array(256), bH = new Uint32Array(256);
+    let bCnt = 0;
+    for (let i = 0; i < W * H; i += 2) {
+      if (lum[i] >= p75) { const di = i * 4; rH[imgData[di]]++; gH[imgData[di + 1]]++; bH[imgData[di + 2]]++; bCnt++; }
+    }
+    const medOf = (h) => {
+      const half = Math.max(1, Math.floor(bCnt * 0.5)); let a = 0;
+      for (let v = 0; v < 256; v++) { a += h[v]; if (a >= half) return Math.max(55, v); }
+      return 220;
+    };
+    const sR = 255 / medOf(rH), sG = 255 / medOf(gH), sB = 255 / medOf(bH);
+    const gray = new Uint8Array(W * H), isCol = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      const di = i * 4;
+      const rW = Math.min(255, Math.round(imgData[di] * sR));
+      const gW = Math.min(255, Math.round(imgData[di + 1] * sG));
+      const bW = Math.min(255, Math.round(imgData[di + 2] * sB));
+      gray[i] = Math.round(rW * 0.299 + gW * 0.587 + bW * 0.114);
+      const mx = rW > gW ? (rW > bW ? rW : bW) : (gW > bW ? gW : bW);
+      const mn = rW < gW ? (rW < bW ? rW : bW) : (gW < bW ? gW : bW);
+      const sat = mx > 0 ? (mx - mn) / mx : 0;
+      if ((rW > gW + 30 && rW > bW + 34 && sat >= 0.24) || (gW > rW + 18 && gW > bW + 16 && sat >= 0.18) || (bW > rW + 28 && bW > gW + 20 && sat >= 0.24)) isCol[i] = 1;
+    }
+
+    const gxN = 6, gyN = 5, tileW = W / gxN, tileH = H / gyN;
+    const bgGrid = new Float32Array(gxN * gyN), tileHist = new Uint32Array(256);
+    for (let tj = 0; tj < gyN; tj++) {
+      const y0 = Math.floor(tj * tileH), y1 = Math.min(H, Math.ceil((tj + 1) * tileH));
+      for (let ti = 0; ti < gxN; ti++) {
+        const x0 = Math.floor(ti * tileW), x1 = Math.min(W, Math.ceil((ti + 1) * tileW));
+        tileHist.fill(0); let cnt = 0;
+        for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { tileHist[gray[y * W + x]]++; cnt++; }
+        const target = Math.max(1, Math.floor(cnt * 0.92));
+        let acc = 0, p92 = 220;
+        for (let v = 0; v < 256; v++) { acc += tileHist[v]; if (acc >= target) { p92 = v; break; } }
+        bgGrid[tj * gxN + ti] = Math.max(55, p92);
+      }
+    }
+    const normGray = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const fy = (y + 0.5) / tileH - 0.5, j0 = Utils.clamp(Math.floor(fy), 0, gyN - 1), j1 = Math.min(gyN - 1, j0 + 1), wy = Utils.clamp(fy - j0, 0, 1);
+      for (let x = 0; x < W; x++) {
+        const fx = (x + 0.5) / tileW - 0.5, i0 = Utils.clamp(Math.floor(fx), 0, gxN - 1), i1 = Math.min(gxN - 1, i0 + 1), wx = Utils.clamp(fx - i0, 0, 1);
+        const bgVal = bgGrid[j0 * gxN + i0] * (1 - wy) * (1 - wx) + bgGrid[j0 * gxN + i1] * (1 - wy) * wx + bgGrid[j1 * gxN + i0] * wy * (1 - wx) + bgGrid[j1 * gxN + i1] * wy * wx;
+        normGray[y * W + x] = isCol[y * W + x] ? 255 : Math.min(255, Math.max(0, Math.round((gray[y * W + x] / bgVal) * 255)));
+      }
     }
     const bgLeft = bg.x - wWorld / 2, bgTop = bg.y + hWorld / 2;
-    const radRot = (bg.rotDeg || 0) * Math.PI / 180;
+    const radRot = -(bg.rotDeg || 0) * Math.PI / 180;
     const cosR = Math.cos(radRot), sinR = Math.sin(radRot);
     const worldToBgPx = (wx, wy) => {
       const dx = wx - bg.x, dy = wy - bg.y;
@@ -2020,14 +2691,13 @@ const CadastralAI = (() => {
       };
     };
 
-    // Build exterior vs interior occupancy grid from existing walls so openings know whether a wall separates two rooms or faces outside!
     const xsW = st.walls.flatMap(w => [w.x1, w.x2]), ysW = st.walls.flatMap(w => [w.y1, w.y2]);
-    const gMinX = Math.min(...xsW) - 1.0, gMaxX = Math.max(...xsW) + 1.0;
-    const gMinY = Math.min(...ysW) - 1.0, gMaxY = Math.max(...ysW) + 1.0;
+    const bMinX = Math.min(...xsW), bMaxX = Math.max(...xsW), bMinY = Math.min(...ysW), bMaxY = Math.max(...ysW);
+    const gMinX = bMinX - 1.0, gMaxX = bMaxX + 1.0, gMinY = bMinY - 1.0, gMaxY = bMaxY + 1.0;
     const gCell = 0.15;
     const occW = Math.min(300, Math.max(16, Math.ceil((gMaxX - gMinX) / gCell)));
     const occH = Math.min(300, Math.max(16, Math.ceil((gMaxY - gMinY) / gCell)));
-    const occ = new Uint8Array(occW * occH); // 0=interior, 1=wall, 2=exterior
+    const occ = new Uint8Array(occW * occH);
     const toOx = x => Utils.clamp(Math.floor((x - gMinX) / gCell), 0, occW - 1);
     const toOy = y => Utils.clamp(Math.floor((y - gMinY) / gCell), 0, occH - 1);
     for (const w of st.walls) {
@@ -2044,11 +2714,11 @@ const CadastralAI = (() => {
       }
     }
     const qExt = [];
-    for (let x = 0; x < occW; x++) { if (occ[x] === 0) { occ[x] = 2; qExt.push(x, 0); } if (occ[(occH-1)*occW+x] === 0) { occ[(occH-1)*occW+x] = 2; qExt.push(x, occH-1); } }
-    for (let y = 0; y < occH; y++) { if (occ[y*occW] === 0) { occ[y*occW] = 2; qExt.push(0, y); } if (occ[y*occW+occW-1] === 0) { occ[y*occW+occW-1] = 2; qExt.push(occW-1, y); } }
+    for (let x = 0; x < occW; x++) { if (occ[x] === 0) { occ[x] = 2; qExt.push(x, 0); } if (occ[(occH - 1) * occW + x] === 0) { occ[(occH - 1) * occW + x] = 2; qExt.push(x, occH - 1); } }
+    for (let y = 0; y < occH; y++) { if (occ[y * occW] === 0) { occ[y * occW] = 2; qExt.push(0, y); } if (occ[y * occW + occW - 1] === 0) { occ[y * occW + occW - 1] = 2; qExt.push(occW - 1, y); } }
     for (let qi = 0; qi < qExt.length; qi += 2) {
-      const x = qExt[qi], y = qExt[qi+1];
-      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const x = qExt[qi], y = qExt[qi + 1];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy;
         if (nx >= 0 && nx < occW && ny >= 0 && ny < occH && occ[ny * occW + nx] === 0) { occ[ny * occW + nx] = 2; qExt.push(nx, ny); }
       }
@@ -2056,35 +2726,59 @@ const CadastralAI = (() => {
     const isPointExterior = (wx, wy) => occ[toOy(wy) * occW + toOx(wx)] === 2;
 
     const r5 = v => +(Math.round(v * 20) / 20).toFixed(2);
+    const pxM = bg.mPerPx / scaleDown;
+    const minOpM = (bg.isPdf || bg.userCalibrated) ? 0.58 : 0.48;
+    const stairBoxes = (bg && Array.isArray(bg._lastStairBoxes)) ? bg._lastStairBoxes : [];
+    const inStairOrElev = (wx, wy) =>
+      (st.stairs || []).some(sr => Math.abs(wx - sr.x) <= sr.L * 0.58 && Math.abs(wy - sr.y) <= sr.P * 0.58) ||
+      stairBoxes.some(sb => wx >= sb.minX && wx <= sb.maxX && wy >= sb.minY && wy <= sb.maxY);
+
     const newOpenings = [];
     for (const w of st.walls) {
       if (w.wallType === "parapet") continue;
       const v = Utils.wallVec(w);
       if (v.len < 0.85) continue;
-      const stepM = 0.04;
+      const stepM = Math.max(0.02, Math.min(0.04, pxM * 1.5));
       const nSteps = Math.floor(v.len / stepM);
-      if (nSteps < 18) continue;
-      const prof = new Float32Array(nSteps + 1);
+      if (nSteps < 16) continue;
+      const solidProf = new Float32Array(nSteps + 1);
+      const borderProf = new Float32Array(nSteps + 1);
       const centerShift = -w.innerSide * (w.thickness * 0.5);
+      const halfSpan = Math.max(0.08, w.thickness * 0.54);
+      const probes = [];
+      for (let k = 0; k < 9; k++) probes.push(-halfSpan + (2 * halfSpan * k) / 8);
+
       for (let i = 0; i <= nSteps; i++) {
         const d = i * stepM;
         const bx = w.x1 + v.ux * d + v.nx * centerShift;
         const by = w.y1 + v.uy * d + v.ny * centerShift;
-        let sumG = 0, cntG = 0;
-        for (const offN of [-0.04, 0, 0.04]) {
-          const pt = worldToBgPx(bx + v.nx * offN, by + v.ny * offN);
-          if (pt.px >= 0 && pt.px < W && pt.py >= 0 && pt.py < H) {
-            sumG += gray[pt.py * W + pt.px];
-            cntG++;
-          }
+        const vals = [];
+        let edgeMinA = 255, edgeMinB = 255;
+        for (let k = 0; k < probes.length; k++) {
+          const pt = worldToBgPx(bx + v.nx * probes[k], by + v.ny * probes[k]);
+          const gv = (pt.px >= 0 && pt.px < W && pt.py >= 0 && pt.py < H) ? normGray[pt.py * W + pt.px] : 255;
+          vals.push(gv);
+          if (k <= 2) edgeMinA = Math.min(edgeMinA, gv);
+          if (k >= 6) edgeMinB = Math.min(edgeMinB, gv);
         }
-        prof[i] = cntG ? (sumG / cntG) : 255;
+        vals.sort((a, b) => a - b);
+        solidProf[i] = vals.length >= 3 ? vals[2] : 255;
+        borderProf[i] = Math.max(edgeMinA, edgeMinB);
       }
+
+      const sortedSolid = Array.from(solidProf).sort((a, b) => a - b);
+      const isHollowWall = sortedSolid[Math.floor(sortedSolid.length * 0.45)] > 175;
+      const prof = isHollowWall ? borderProf : solidProf;
       const sortedG = Array.from(prof).sort((a, b) => a - b);
       const masonryInk = sortedG[Math.floor(sortedG.length * 0.25)];
-      const paperBg = sortedG[Math.floor(sortedG.length * 0.85)];
-      if (paperBg - masonryInk < 28) continue;
-      const openThresh = masonryInk + (paperBg - masonryInk) * 0.56;
+      const paperBg = sortedG[Math.floor(sortedG.length * 0.92)];
+      if (paperBg - masonryInk < 35) continue;
+      const openThresh = masonryInk + (paperBg - masonryInk) * (isHollowWall ? 0.56 : 0.50);
+
+      const wMidX = (w.x1 + w.x2) * 0.5 + v.nx * centerShift;
+      const wMidY = (w.y1 + w.y2) * 0.5 + v.ny * centerShift;
+      const onOuterBbox = (Math.abs(v.uy) < 0.25 && (Math.abs(wMidY - bMinY) < 0.85 || Math.abs(wMidY - bMaxY) < 0.85)) ||
+                          (Math.abs(v.ux) < 0.25 && (Math.abs(wMidX - bMinX) < 0.85 || Math.abs(wMidX - bMaxX) < 0.85));
 
       let runStart = null;
       for (let i = 1; i < nSteps; i++) {
@@ -2092,28 +2786,43 @@ const CadastralAI = (() => {
         if (isOpen && runStart === null) runStart = i;
         else if ((!isOpen || i === nSteps - 1) && runStart !== null) {
           const iEnd = isOpen ? i : (i - 1);
-          const d0 = runStart * stepM, d1 = iEnd * stepM, wOp = r5(d1 - d0);
-          if (wOp >= 0.65 && wOp <= 1.60 && d0 >= 0.15 && (v.len - d1) >= 0.15) {
-            const exists = (st.openings || []).some(o => o.hostWallId === w.id && Math.abs(o.distanceFromStart - d0) < 0.45);
-            if (!exists) {
-              const midA = (d0 + d1) * 0.5;
-              const cx = w.x1 + v.ux * midA + v.nx * centerShift;
-              const cy = w.y1 + v.uy * midA + v.ny * centerShift;
+          const d0 = runStart * stepM, d1 = iEnd * stepM, rawW = d1 - d0;
+          if (rawW >= minOpM && rawW <= 3.10 && d0 >= 0.14 && (v.len - d1) >= 0.14) {
+            const wOp = r5(Utils.clamp(rawW, minOpM, 3.10));
+            const distStart = Utils.clamp(r5(d0), 0.08, Math.max(0.08, v.len - wOp - 0.08));
+            const midA = (d0 + d1) * 0.5;
+            const cx = w.x1 + v.ux * midA + v.nx * centerShift;
+            const cy = w.y1 + v.uy * midA + v.ny * centerShift;
+            if (inStairOrElev(cx, cy)) { runStart = null; continue; }
+            const exists = (st.openings || []).some(o => o.hostWallId === w.id && Math.abs(o.distanceFromStart - distStart) < Math.max(0.30, wOp * 0.65));
+            const candObj = { hostWallId: w.id, distanceFromStart: distStart, width: wOp };
+            const tClash = Utils.hasOpeningTWallClash(candObj, w, st.walls);
+            if (!exists && !tClash) {
               const probeD = w.thickness * 0.5 + 0.45;
               const extPos = isPointExterior(cx + v.nx * probeD, cy + v.ny * probeD);
               const extNeg = isPointExterior(cx - v.nx * probeD, cy - v.ny * probeD);
-              if (extPos && extNeg) { runStart = null; continue; }
-              const facesOutside = (extPos !== extNeg);
-              const k = facesOutside ? (wOp >= 1.25 ? "french_door" : "window") : "door";
-              const pref = k === "door" ? "P" : (k === "french_door" ? "PF" : "F");
+              const facesOutside = (extPos !== extNeg) ? true : ((extPos && extNeg) ? (onOuterBbox && w.wallType === "external") : false);
+              const facesBalcony = (() => {
+                for (const sgn of [1, -1]) {
+                  const pxB = cx + v.nx * sgn * (w.thickness * 0.5 + 0.55), pyB = cy + v.ny * sgn * (w.thickness * 0.5 + 0.55);
+                  if ((st.rooms || []).some(rm => Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(pxB, pyB, rm.poly))) return true;
+                  if (st.walls.some(pw => pw.wallType === "parapet" && Utils.projectPointOnSegment(pxB, pyB, pw.x1, pw.y1, pw.x2, pw.y2).dist < 1.35)) return true;
+                  if (bg && Array.isArray(bg.pdfTexts) && bg.pdfTexts.some(t => {
+                    if (!t.docfa || t.docfa.cat !== "BALCONY") return false;
+                    const wxT = bgLeft + t.nx * wWorld, wyT = bgTop - t.ny * hWorld;
+                    return Math.hypot(wxT - pxB, wyT - pyB) < 1.55;
+                  })) return true;
+                }
+                return false;
+              })();
+              const k = facesBalcony ? "french_door" : (facesOutside ? "window" : "door");
+              const pref = k === "french_door" ? "PF" : (k === "door" ? "P" : "F");
               const cnt = st.openings.filter(o => o.kind === k).length + newOpenings.filter(o => o.kind === k).length + 1;
               newOpenings.push({
                 id: Utils.uid("op"), globalId: Utils.ifcGuid(),
                 ifcClass: k === "door" ? "IfcDoor" : "IfcWindow",
                 kind: k, code: `${pref}${cnt}`, isEntrance: false,
-                hostWallId: w.id,
-                distanceFromStart: Utils.clamp(r5(d0), 0.05, Math.max(0.05, v.len - wOp - 0.05)),
-                width: wOp,
+                hostWallId: w.id, distanceFromStart: distStart, width: wOp,
                 height: k === "window" ? 1.40 : (k === "french_door" ? 2.20 : 2.10),
                 zElevation: k === "window" ? 1.00 : 0.0,
                 side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere",
@@ -2125,6 +2834,97 @@ const CadastralAI = (() => {
         }
       }
     }
+
+    // 90% CADASTRAL RULE: Pick at most ONE entrance arrow strictly on the EXTERIOR / STAIRWELL LANDING side -> SINGLE Portone P0!
+    if (bg.isPdf && !st.openings.some(o => o.isEntrance)) {
+      const darkArr = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) if (normGray[i] < 165) darkArr[i] = 1;
+      const visA = new Uint8Array(W * H), qA = new Int32Array(2048);
+      const minAPx = Math.max(10, Math.round(0.28 / pxM)), maxAPx = Math.min(68, Math.round(1.10 / pxM));
+      const invRot = (bg.rotDeg || 0) * Math.PI / 180, cIR = Math.cos(invRot), sIR = Math.sin(invRot);
+      const bgPxToWorld = (px, py) => {
+        const ux = bgLeft + (px / scaleDown) * bg.mPerPx, uy = bgTop - (py / scaleDown) * bg.mPerPx;
+        const dx = ux - bg.x, dy = uy - bg.y;
+        return { x: bg.x + dx * cIR - dy * sIR, y: bg.y + dx * sIR + dy * cIR };
+      };
+      let bestCand = null;
+      for (let y = 2; y < H - 2; y++) {
+        for (let x = 2; x < W - 2; x++) {
+          const i0 = y * W + x;
+          if (!darkArr[i0] || visA[i0]) continue;
+          let head = 0, tail = 0, minX = x, maxX = x, minY = y, maxY = y;
+          visA[i0] = 1; qA[tail++] = i0;
+          while (head < tail && tail < qA.length - 10) {
+            const cur = qA[head++], cy = (cur / W) | 0, cx = cur - cy * W;
+            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = cy + dy; if (ny < 0 || ny >= H) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = cx + dx; if (nx < 0 || nx >= W) continue;
+                const ni = ny * W + nx;
+                if (darkArr[ni] && !visA[ni]) { visA[ni] = 1; qA[tail++] = ni; }
+              }
+            }
+          }
+          const bw = maxX - minX + 1, bh = maxY - minY + 1;
+          if (bw < minAPx || bh < minAPx || bw > maxAPx || bh > maxAPx || tail > 380) continue;
+          const fill = tail / (bw * bh);
+          if (fill < 0.08 || fill > 0.28) continue;
+          const asp = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+          if (asp > 1.85) continue;
+          let topCnt = 0, botCnt = 0, leftCnt = 0, rightCnt = 0;
+          const mX = (minX + maxX) * 0.5, mY = (minY + maxY) * 0.5;
+          for (let k = 0; k < tail; k++) {
+            const py = (qA[k] / W) | 0, px = qA[k] - py * W;
+            if (px <= minX + bw * 0.25) leftCnt++;
+            if (px >= maxX - bw * 0.25) rightCnt++;
+            if (py <= minY + bh * 0.25) topCnt++;
+            if (py >= maxY - bh * 0.25) botCnt++;
+          }
+          const asymX = Math.abs(leftCnt - rightCnt) / Math.max(1, leftCnt + rightCnt);
+          const asymY = Math.abs(topCnt - botCnt) / Math.max(1, topCnt + botCnt);
+          const asym = Math.max(asymX, asymY);
+          if (asym < 0.34) continue;
+          const wp = bgPxToWorld(mX, mY);
+          if (!isPointExterior(wp.x, wp.y)) continue;
+          const nearBalc = st.walls.some(pw => pw.wallType === "parapet" && Utils.projectPointOnSegment(wp.x, wp.y, pw.x1, pw.y1, pw.x2, pw.y2).dist < 1.80);
+          if (nearBalc) continue;
+          let bestW = null, bestPr = null;
+          for (const w of st.walls) {
+            if (w.wallType === "parapet") continue;
+            const v = Utils.wallVec(w), cs = -w.innerSide * w.thickness * 0.5;
+            const pr = Utils.projectPointOnSegment(wp.x, wp.y, w.x1 + v.nx * cs, w.y1 + v.ny * cs, w.x2 + v.nx * cs, w.y2 + v.ny * cs);
+            if (pr.dist <= 1.05 && pr.t > 0.08 && pr.t < 0.92 && (!bestPr || pr.dist < bestPr.dist)) { bestW = w; bestPr = pr; }
+          }
+          if (!bestW) continue;
+          const nearStair = (st.stairs || []).some(sr => Math.hypot(wp.x - sr.x, wp.y - sr.y) < 4.5) ||
+                            stairBoxes.some(sb => wp.x >= sb.minX - 3.0 && wp.x <= sb.maxX + 3.0 && wp.y >= sb.minY - 3.5 && wp.y <= sb.maxY + 3.5);
+          if ((st.stairs && st.stairs.length > 0) && !nearStair) continue;
+          const score = asym * 2.0 + (nearStair ? 3.0 : 0) - bestPr.dist;
+          if (!bestCand || score > bestCand.score) bestCand = { score, w: bestW, pr: bestPr };
+        }
+      }
+      if (bestCand) {
+        const { w: bestW, pr: bestPr } = bestCand;
+        const bv = Utils.wallVec(bestW);
+        const dEnt = Utils.clamp(r5(bestPr.t * bv.len - 0.45), 0.08, Math.max(0.08, bv.len - 0.98));
+        const allOps = [...(st.openings || []), ...newOpenings];
+        const nearOp = allOps.find(o => o.hostWallId === bestW.id && Math.abs((o.distanceFromStart + o.width * 0.5) - bestPr.t * bv.len) < 0.85);
+        if (nearOp) {
+          nearOp.kind = "door"; nearOp.ifcClass = "IfcDoor"; nearOp.isEntrance = true; nearOp.code = "P0"; nearOp.zElevation = 0.0; nearOp.height = 2.10;
+        } else {
+          newOpenings.push({
+            id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcDoor",
+            kind: "door", code: "P0", isEntrance: true, hostWallId: bestW.id,
+            distanceFromStart: dEnt, width: 0.90, height: 2.10, zElevation: 0.0,
+            side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere", leaves: 1, archStyle: "rect"
+          });
+        }
+      }
+    }
+
     if (newOpenings.length) {
       ProjectStore.snapshot();
       st.openings.push(...newOpenings);
@@ -2133,12 +2933,252 @@ const CadastralAI = (() => {
         st.layers.QUOTE_OGGETTI = false;
         st.layers.ABACHI_2D = false;
       }
-      WebGL3D.setWallLabels(false);
-      WebGL3D.setOpeningLabels(false);
-      WebGL3D.setRoomLabels(false);
+      if (typeof WebGL3D !== "undefined") {
+        if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(false);
+        if (WebGL3D.setOpeningLabels) WebGL3D.setOpeningLabels(false);
+        if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(false);
+      }
       ProjectStore.emit("cadastral_openings");
     }
     return { openings: newOpenings.length };
+  }
+
+  // STEP 2b: WHITE-BALANCED FIRE-SAFETY & TECHNICAL SYMBOL DETECTOR
+  //          - White-balances warm/sepia paper before RGB separation (0 false reds on museum/cadastral posters!)
+  //          - Filters horizontal colored text words ("Sala XVII") before icon matching
+  //          - Uses exact wall centerline + wall.innerSide sign so symbols ALWAYS sit on the real wall face (2D & 3D)!
+  function detectSymbolsOnBgPlan(bg, opts = {}) {
+    if (!bg || !bg.img) throw new Error("Carica prima una planimetria!");
+    const st = ProjectStore.state;
+    const iw = bg.img.naturalWidth || bg.img.width, ih = bg.img.naturalHeight || bg.img.height;
+    const wWorld = iw * bg.mPerPx, hWorld = ih * bg.mPerPx;
+    const scaleDown = Math.min(1, 1000 / Math.max(iw, ih));
+    const W = Math.max(40, Math.round(iw * scaleDown)), H = Math.max(40, Math.round(ih * scaleDown));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(bg.img, 0, 0, W, H);
+    const data = ctx.getImageData(0, 0, W, H).data;
+
+    // 1. Automatic Paper White-Balance (median RGB of top 25% brightest pixels)
+    const lum = new Uint8Array(W * H), lHist = new Uint32Array(256);
+    for (let i = 0; i < W * H; i++) {
+      const di = i * 4;
+      const lv = Math.round(data[di] * 0.299 + data[di + 1] * 0.587 + data[di + 2] * 0.114);
+      lum[i] = lv; lHist[lv]++;
+    }
+    let accL = 0, p75 = 180;
+    const p75Target = Math.floor(W * H * 0.75);
+    for (let v = 0; v < 256; v++) { accL += lHist[v]; if (accL >= p75Target) { p75 = v; break; } }
+    const rH = new Uint32Array(256), gH = new Uint32Array(256), bH = new Uint32Array(256);
+    let bCnt = 0;
+    for (let i = 0; i < W * H; i += 2) {
+      if (lum[i] >= p75) { const di = i * 4; rH[data[di]]++; gH[data[di + 1]]++; bH[data[di + 2]]++; bCnt++; }
+    }
+    const medOf = (h) => {
+      const half = Math.max(1, Math.floor(bCnt * 0.5)); let a = 0;
+      for (let v = 0; v < 256; v++) { a += h[v]; if (a >= half) return Math.max(55, v); }
+      return 220;
+    };
+    const sR = 255 / medOf(rH), sG = 255 / medOf(gH), sB = 255 / medOf(bH);
+
+    // 2. White-balanced ISO 7010 pure color masks (rejects warm beige/terracotta/brown!)
+    const redMask = new Uint8Array(W * H);
+    const greenMask = new Uint8Array(W * H);
+    const blueMask = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      const di = i * 4;
+      const rW = Math.min(255, Math.round(data[di] * sR));
+      const gW = Math.min(255, Math.round(data[di + 1] * sG));
+      const bW = Math.min(255, Math.round(data[di + 2] * sB));
+      const mx = rW > gW ? (rW > bW ? rW : bW) : (gW > bW ? gW : bW);
+      const mn = rW < gW ? (rW < bW ? rW : bW) : (gW < bW ? gW : bW);
+      if (mx < 90) continue;
+      const sat = (mx - mn) / mx;
+      if (rW > gW + 34 && rW > bW + 38 && rW > 110 && sat >= 0.26 && (rW - gW) >= 0.55 * (rW - bW)) redMask[i] = 1;
+      else if (gW > rW + 22 && gW > bW + 20 && gW > 95 && sat >= 0.22) greenMask[i] = 1;
+      else if (bW > rW + 34 && bW > gW + 24 && bW > 105 && sat >= 0.28) blueMask[i] = 1;
+    }
+
+    const bgLeft = bg.x - wWorld / 2, bgTop = bg.y + hWorld / 2;
+    const radRot = (bg.rotDeg || 0) * Math.PI / 180;
+    const cosR = Math.cos(radRot), sinR = Math.sin(radRot);
+    const pxToWorld = (px, py) => {
+      // Matches Plan2D ctx.rotate(-bg.rotDeg) in screen coords (where +Y is down, so world +Y rotates by +bg.rotDeg!)
+      const ux = bgLeft + (px / scaleDown) * bg.mPerPx;
+      const uy = bgTop - (py / scaleDown) * bg.mPerPx;
+      const dx = ux - bg.x, dy = uy - bg.y;
+      return { x: +(bg.x + dx * cosR - dy * sinR).toFixed(3), y: +(bg.y + dx * sinR + dy * cosR).toFixed(3) };
+    };
+
+    // Extract ALL blobs first, reject horizontal word-text lines BEFORE applying filled-icon criteria!
+    const extractColorSymbols = (mask, minPx, maxPx, minFill, maxAspect) => {
+      const vis = new Uint8Array(W * H), allBlobs = [];
+      const q = new Int32Array(Math.min(W * H, 16384));
+      for (let y = 2; y < H - 2; y++) {
+        for (let x = 2; x < W - 2; x++) {
+          const i0 = y * W + x;
+          if (!mask[i0] || vis[i0]) continue;
+          let head = 0, tail = 0, minX = x, maxX = x, minY = y, maxY = y, sx = 0, sy = 0;
+          vis[i0] = 1; q[tail++] = i0;
+          while (head < tail && tail < q.length - 12) {
+            const cur = q[head++], cy = (cur / W) | 0, cx = cur - cy * W;
+            sx += cx; sy += cy;
+            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = cy + dy; if (ny < 0 || ny >= H) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = cx + dx; if (nx < 0 || nx >= W) continue;
+                const ni = ny * W + nx;
+                if (mask[ni] && !vis[ni]) { vis[ni] = 1; q[tail++] = ni; }
+              }
+            }
+          }
+          const bw = maxX - minX + 1, bh = maxY - minY + 1;
+          if (tail < 12 || tail > maxPx || bw < 4 || bh < 4 || bw > W * 0.14 || bh > H * 0.14) continue;
+          allBlobs.push({ cx: sx / tail, cy: sy / tail, bw, bh, areaPx: tail, fill: tail / Math.max(1, bw * bh), aspect: Math.max(bw, bh) / Math.max(1, Math.min(bw, bh)) });
+        }
+      }
+      // Reject glyphs belonging to horizontal text words (e.g. "Sala XVII", "Maestri di stile", legend lines)
+      const symbols = [];
+      for (let i = 0; i < allBlobs.length; i++) {
+        const b = allBlobs[i];
+        if (b.areaPx < minPx || b.bw < 8 || b.bh < 8 || b.aspect > maxAspect || b.fill < minFill) continue;
+        let textPeers = 0;
+        for (let j = 0; j < allBlobs.length; j++) {
+          if (i === j) continue;
+          const o = allBlobs[j];
+          const maxH = Math.max(b.bh, o.bh), maxW = Math.max(b.bw, o.bw);
+          if (Math.abs(o.cy - b.cy) <= maxH * 0.65 && Math.abs(o.cx - b.cx) <= maxW * 4.5 && Math.abs(o.bh - b.bh) <= maxH * 0.45) {
+            textPeers++;
+          }
+        }
+        if (textPeers >= 2) continue;
+        symbols.push(b);
+      }
+      return symbols;
+    };
+
+    const redBlobs = extractColorSymbols(redMask, 30, 5500, 0.44, 1.85);
+    const greenBlobs = extractColorSymbols(greenMask, 32, 5500, 0.42, 2.35);
+    const blueBlobs = extractColorSymbols(blueMask, 32, 4500, 0.42, 2.00);
+
+    // Restrict to building bounds (+0.85m margin) so external legends are ignored
+    let wMinX = -1e9, wMaxX = 1e9, wMinY = -1e9, wMaxY = 1e9;
+    if (st.walls && st.walls.length >= 2) {
+      const xs = st.walls.flatMap(w => [w.x1, w.x2]), ys = st.walls.flatMap(w => [w.y1, w.y2]);
+      wMinX = Math.min(...xs) - 0.85; wMaxX = Math.max(...xs) + 0.85;
+      wMinY = Math.min(...ys) - 0.85; wMaxY = Math.max(...ys) + 0.85;
+    }
+
+    // EXACT WALL-CENTERLINE & innerSide SIGN SNAP (Fixes symbols appearing on the wrong/outer wall face!)
+    const snapToNearestWall = (wx, wy, maxDist = 1.40) => {
+      let best = null;
+      for (const w of (st.walls || [])) {
+        const v = Utils.wallVec(w);
+        const halfTh = (w.thickness || 0.20) * 0.5;
+        const cShiftX = -v.nx * w.innerSide * halfTh;
+        const cShiftY = -v.ny * w.innerSide * halfTh;
+        const prC = Utils.projectPointOnSegment(wx, wy, w.x1 + cShiftX, w.y1 + cShiftY, w.x2 + cShiftX, w.y2 + cShiftY);
+        const faceDist = Math.max(0, prC.dist - halfTh);
+        if (faceDist <= maxDist && (!best || faceDist < best.dist)) {
+          const signedFromCenter = (wx - prC.x) * v.nx + (wy - prC.y) * v.ny;
+          const side = (signedFromCenter * w.innerSide) >= 0 ? 1 : -1;
+          best = { wall: w, dist: faceDist, along: +(prC.t * v.len).toFixed(2), side };
+        }
+      }
+      return best;
+    };
+
+    const added = [];
+    const counts = { ext: 0, hyd: 0, btn: 0, exit: 0, ps: 0, panel: 0 };
+    const isDup = (wx, wy, kind) => [...(st.electrical || []), ...added].some(e => {
+      const hw = e.hostWallId ? ProjectStore.getHostedWorld(e) : { x: e.x || 0, y: e.y || 0 };
+      const off = (e.hostWallId && hw.wall) ? Utils.getWallMountedOffset(hw.wall, e.side, 0.08) : 0;
+      const ex = hw.x + hw.nx * off, ey = hw.y + hw.ny * off;
+      return e.kind === kind && Math.hypot(ex - wx, ey - wy) < 0.45;
+    });
+
+    const medRedArea = redBlobs.length ? redBlobs.map(b => b.areaPx).sort((a, b) => a - b)[Math.floor(redBlobs.length / 2)] : 120;
+    for (const b of redBlobs) {
+      const wp = pxToWorld(b.cx, b.cy);
+      if (wp.x < wMinX || wp.x > wMaxX || wp.y < wMinY || wp.y > wMaxY) continue;
+      const snap = snapToNearestWall(wp.x, wp.y, 1.40);
+      if (st.walls && st.walls.length >= 2 && !snap) continue;
+      let spec;
+      if (b.areaPx >= medRedArea * 1.65 && Math.max(b.bw, b.bh) >= 16) {
+        spec = { family: "fire_hydrant", variant: "idrante_45", kind: "idrante_45", label: "Idrante UNI 45 (Rilevato)", ifcClass: "IfcFireSuppressionTerminal", predefinedType: "FIREHYDRANT", L: 0.55, H: 0.65, z: 1.10, radius: 20, key: "hyd" };
+      } else if (b.areaPx <= medRedArea * 0.48 && b.areaPx < 90) {
+        spec = { family: "fire_alarm", variant: "pulsante_em", kind: "pulsante_em", label: "Pulsante Allarme (Rilevato)", ifcClass: "IfcAlarm", predefinedType: "BREAKGLASSBUTTON", L: 0.14, H: 0.14, z: 1.25, key: "btn" };
+      } else {
+        spec = { family: "fire_ext", variant: "ext_polv", kind: "ext_polv", label: "Estintore Polvere 6 kg (Rilevato)", ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", extType: "Polvere", kg: 6, L: 0.22, H: 0.58, z: 0.90, radius: 15, key: "ext" };
+      }
+      if (isDup(wp.x, wp.y, spec.kind)) continue;
+      added.push({
+        id: Utils.uid("el"), globalId: Utils.ifcGuid(),
+        ifcClass: spec.ifcClass, predefinedType: spec.predefinedType,
+        family: spec.family, variant: spec.variant, kind: spec.kind,
+        layer: "SICUREZZA_ANTINCENDIO", label: spec.label,
+        L: spec.L, H: spec.H, radius: spec.radius, extType: spec.extType, kg: spec.kg,
+        hostWallId: snap ? snap.wall.id : null,
+        distanceFromStart: snap ? snap.along : 0.5,
+        x: wp.x, y: wp.y, zElevation: spec.z, side: snap ? snap.side : 1
+      });
+      counts[spec.key]++;
+    }
+
+    for (const b of greenBlobs) {
+      const wp = pxToWorld(b.cx, b.cy);
+      if (wp.x < wMinX || wp.x > wMaxX || wp.y < wMinY || wp.y > wMaxY) continue;
+      const snap = snapToNearestWall(wp.x, wp.y, 1.40);
+      if (st.walls && st.walls.length >= 2 && !snap) continue;
+      const isExit = b.aspect >= 1.22 || (st.openings || []).some(o => {
+        const hw = ProjectStore.getHostedWorld(o);
+        return Math.hypot(hw.x - wp.x, hw.y - wp.y) < 1.10;
+      });
+      const spec = isExit
+        ? { family: "fire_sign", variant: "luce_em", kind: "luce_em", label: "Uscita Emergenza (Rilevata)", ifcClass: "IfcLightFixture", predefinedType: "SECURITYLIGHTING", L: 0.32, H: 0.14, z: 2.30, key: "exit" }
+        : { family: "fire_sign", variant: "cassetta_ps", kind: "cassetta_ps", label: "Pronto Soccorso (Rilevato)", ifcClass: "IfcFurnishingElement", predefinedType: "USERDEFINED", L: 0.36, H: 0.28, z: 1.50, key: "ps" };
+      if (isDup(wp.x, wp.y, spec.kind)) continue;
+      added.push({
+        id: Utils.uid("el"), globalId: Utils.ifcGuid(),
+        ifcClass: spec.ifcClass, predefinedType: spec.predefinedType,
+        family: spec.family, variant: spec.variant, kind: spec.kind,
+        layer: "SICUREZZA_ANTINCENDIO", label: spec.label,
+        L: spec.L, H: spec.H,
+        hostWallId: snap ? snap.wall.id : null,
+        distanceFromStart: snap ? snap.along : 0.5,
+        x: wp.x, y: wp.y, zElevation: spec.z, side: snap ? snap.side : 1
+      });
+      counts[spec.key]++;
+    }
+
+    for (const b of blueBlobs) {
+      const wp = pxToWorld(b.cx, b.cy);
+      if (wp.x < wMinX || wp.x > wMaxX || wp.y < wMinY || wp.y > wMaxY) continue;
+      const snap = snapToNearestWall(wp.x, wp.y, 1.20);
+      if (!snap || isDup(wp.x, wp.y, "panel")) continue;
+      added.push({
+        id: Utils.uid("el"), globalId: Utils.ifcGuid(),
+        ifcClass: "IfcElectricDistributionBoard", predefinedType: "DISTRIBUTIONBOARD",
+        family: "panel", variant: "q_6", kind: "panel",
+        layer: "IMPIANTI_FM", label: "Quadro Elettrico (Rilevato)",
+        modules: 6, L: 0.22, H: 0.16,
+        hostWallId: snap.wall.id, distanceFromStart: snap.along,
+        x: wp.x, y: wp.y, zElevation: 1.50, side: snap.side
+      });
+      counts.panel++;
+    }
+
+    if (added.length) {
+      if (!opts.noSnapshot) ProjectStore.snapshot();
+      st.electrical.push(...added);
+      if (st.layers) st.layers.SICUREZZA_ANTINCENDIO = true;
+      if (!opts.silentEmit) ProjectStore.emit("cadastral_symbols");
+    }
+    return { total: added.length, counts };
   }
 
   // STEP 3: Detect all enclosed rooms (including L-shaped & angled/oblique wings!) by tracing exact region boundary polygons
@@ -2256,6 +3296,24 @@ const CadastralAI = (() => {
     const bg = (typeof Plan2D !== "undefined") ? Plan2D.bgPlan : null;
     const stairBoxes = (bg && Array.isArray(bg._lastStairBoxes)) ? bg._lastStairBoxes : [];
 
+    if (bg && bg.img && (!Array.isArray(bg.pdfTexts) || !bg.pdfTexts.some(t => t && t.docfa))) {
+      try {
+        const iwO = bg.img.naturalWidth || bg.img.width, ihO = bg.img.naturalHeight || bg.img.height;
+        const scO = Math.min(1, 1000 / Math.max(iwO, ihO));
+        const wO = Math.max(40, Math.round(iwO * scO)), hO = Math.max(40, Math.round(ihO * scO));
+        const cO = document.createElement("canvas"); cO.width = wO; cO.height = hO;
+        const xO = cO.getContext("2d", { willReadFrequently: true });
+        xO.fillStyle = "#ffffff"; xO.fillRect(0, 0, wO, hO); xO.drawImage(bg.img, 0, 0, wO, hO);
+        const dO = xO.getImageData(0, 0, wO, hO).data;
+        const dkO = new Uint8Array(wO * hO);
+        for (let i = 0; i < wO * hO; i++) {
+          const di = i * 4;
+          if ((dO[di] * 0.299 + dO[di + 1] * 0.587 + dO[di + 2] * 0.114) < 175) dkO[i] = 1;
+        }
+        const hitsO = runMicroOcrOnDark(dkO, wO, hO, 0, 0, scO, iwO, ihO);
+        if (hitsO.length) bg.pdfTexts = hitsO.filter(h => h.docfa);
+      } catch (_) {}
+    }
     const detectedRooms = [];
     let markId = 3;
     for (let gy = 1; gy < gh - 1; gy++) {
@@ -2272,13 +3330,46 @@ const CadastralAI = (() => {
         if (!poly || poly.length < 3) continue;
         const pm = Utils.polygonMetrics(poly);
         if (pm.area < 0.80) continue;
+        let rUse = pm.area < 5.5 ? "Bagno / Disimp." : "Locale";
+        let rMat = pm.area < 5.5 ? "ceramica" : "parquet";
+        let rExt = false;
+        let skipRoom = false;
+        if (bg && bg.img && Array.isArray(bg.pdfTexts) && bg.pdfTexts.length) {
+          const iwB = bg.img.naturalWidth || bg.img.width || 1, ihB = bg.img.naturalHeight || bg.img.height || 1;
+          const wWB = iwB * bg.mPerPx, hWB = ihB * bg.mPerPx;
+          const bL = bg.x - wWB / 2, bT = bg.y + hWB / 2;
+          const rR = (bg.rotDeg || 0) * Math.PI / 180, cR = Math.cos(rR), sR = Math.sin(rR);
+          const xsP = poly.map(p => p.x), ysP = poly.map(p => p.y);
+          const pMinX = Math.min(...xsP) - 0.15, pMaxX = Math.max(...xsP) + 0.15;
+          const pMinY = Math.min(...ysP) - 0.15, pMaxY = Math.max(...ysP) + 0.15;
+          for (const t of bg.pdfTexts) {
+            if (!t.docfa) continue;
+            const ux = bL + t.nx * wWB, uy = bT - t.ny * hWB;
+            const dx = ux - bg.x, dy = uy - bg.y;
+            const wxT = bg.x + dx * cR - dy * sR, wyT = bg.y + dx * sR + dy * cR;
+            if (Utils.pointInPoly(wxT, wyT, poly) || (wxT >= pMinX && wxT <= pMaxX && wyT >= pMinY && wyT <= pMaxY)) {
+              const d = t.docfa;
+              if (d.cat === "STAIR" || d.cat === "EXTERIOR" || d.cat === "NEIGHBOR") { skipRoom = true; break; }
+              if (d.cat === "BALCONY") { rExt = true; rUse = d.label; rMat = "cotto"; break; }
+              rUse = d.label; rMat = d.mat || rMat; break;
+            }
+          }
+        }
+        if (skipRoom) continue;
+        if (!rExt) {
+          const parTouches = st.walls.filter(w => w.wallType === "parapet" && poly.some((a, idx) => {
+            const b = poly[(idx + 1) % poly.length], mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+            return Utils.projectPointOnSegment(mx, my, w.x1, w.y1, w.x2, w.y2).dist < 0.28;
+          })).length;
+          if (parTouches >= 1) { rExt = true; rUse = "Balcone"; rMat = "cotto"; }
+        }
         const rn = detectedRooms.length + 1;
         detectedRooms.push({
           id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
           code: `VANO ${String(rn).padStart(2, "0")}`,
-          use: pm.area < 5.5 ? "Bagno / Disimp." : "Locale",
-          isExternal: false,
-          floorMat: pm.area < 5.5 ? "ceramica" : "parquet",
+          use: rUse,
+          isExternal: rExt,
+          floorMat: rMat,
           height: st.roomHeight,
           poly
         });
@@ -2293,7 +3384,7 @@ const CadastralAI = (() => {
     return { rooms: detectedRooms.length, totalArea };
   }
 
-  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectRoomsFromExistingWalls };
+  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls };
 })();
 
 /* ============================================================================

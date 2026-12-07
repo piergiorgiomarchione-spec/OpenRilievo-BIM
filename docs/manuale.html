@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenRilievo BIM v1.48_26 — Manuale Operativo</title>
+<title>OpenRilievo BIM v1.54_26 — Manuale Operativo</title>
 <style>
   :root { --bg:#0b1017; --card:#131a24; --border:#283548; --text:#e6edf7; --dim:#a5b8d0; --accent:#38bdf8; }
   * { box-sizing:border-box; }
@@ -23,13 +23,13 @@
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <h1>OpenRilievo BIM v1.48_26 — Manuale Operativo (Beta / Consolidamento)</h1>
+    <h1>OpenRilievo BIM v1.54_26 — Manuale Operativo (Beta / Consolidamento)</h1>
     <div style="color:var(--dim);font-size:13px;">Autore: P. Marchione · Codice: EUPL-1.2 · Documentazione: CC BY-SA 4.0 · 100% Offline (zero audio)</div>
   </div>
 </header>
 <main class="wrap">
   <div class="note">
-    <b>Nota sulla versione:</b> <code>v1.48_26</code> è una versione di consolidamento tecnico. Le catture schermate e i video dimostrativi muti vanno rigenerati in ambiente locale/CI con <code>node scripts/capture-manual.mjs</code> (nessun riferimento rotto a media mancanti è incluso in questo documento).
+    <b>Nota sulla versione:</b> <code>v1.54_26</code> è una versione di consolidamento tecnico. Le catture schermate e i video dimostrativi muti vanno rigenerati in ambiente locale/CI con <code>node scripts/capture-manual.mjs</code> (nessun riferimento rotto a media mancanti è incluso in questo documento).
   </div>
   <div class="card">
     <h2>1. Avvio, salvataggio verificato e isolamento DEMO</h2>
@@ -43,7 +43,7 @@
     <h2>2. Aggiornamento da v1.46 e Rollback senza perdita dati</h2>
     <ol>
       <li>Prima di sostituire l'app, esportare un backup <code>.json</code> di ogni rilievo attivo dal pannello <code>💾 Progetti Locali</code> o <code>⬇ Esporta → Backup (.JSON)</code>.</li>
-      <li>Aprire <code>OpenRilievo_BIM_v1.48_26.html</code> (o aggiornare i file PWA sullo stesso origin).</li>
+      <li>Aprire <code>OpenRilievo_BIM_v1.54_26.html</code> (o aggiornare i file PWA sullo stesso origin).</li>
       <li>I progetti salvati in IndexedDB vengono letti, validati su tutti i piani e migrati in modo non distruttivo (mappa di riconciliazione GUID conservata in <code>guidMigrationMap</code>).</li>
       <li><b>Rollback:</b> per tornare a <code>v1.46_26</code>, ricaricare il file HTML della v1.46 ed eventualmente reimportare il backup <code>.json</code> salvato al passo 1.</li>
     </ol>

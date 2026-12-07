@@ -140,6 +140,11 @@ const Schedules = (() => {
         els.map(e => {
           const det = [e.modules?`${e.modules} Moduli`:null, e.elements?`${e.mat||"Alu"} — ${e.elements} el.`:null, e.install?e.install:null, e.liters?`${e.liters} L`:null, e.kw?`${e.kw} kW`:null, e.radius?`R=${e.radius}m`:null].filter(Boolean).join(" • ") || "—";
           return `<tr><td><b>${E(e.label)}</b></td><td>${E(e.ifcClass||"IfcDistributionElement")}</td><td>${E(e.layer||"IMPIANTI")}</td><td>${(e.zElevation||0).toFixed(2)}</td><td>${E(det)}</td></tr>`;
+        }).join("") +
+        (ProjectStore.state.stairs || []).filter(sr => sr.kind === "elevator").map(sr => {
+          const nFl = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
+          const det = `${nFl} ${nFl === 1 ? "piano" : "piani"}${sr.autoFloors !== false ? " (Auto)" : ""} • ${sr.L.toFixed(2)}×${sr.P.toFixed(2)} m • ${sr.capacityKg || 480} kg`;
+          return `<tr><td><b>🛗 ${E(sr.label)}</b></td><td>IfcTransportElement (.ELEVATOR.)</td><td>TRASPORTO_VERTICALE</td><td>0.00</td><td>${E(det)}</td></tr>`;
         }).join("") + `</tbody>`;
     }
   }

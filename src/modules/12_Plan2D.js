@@ -7,7 +7,7 @@ const Plan2D = (() => {
   const patterns = {};
   // BACKGROUND CATASTRAL FLOORPLAN STATE (Ricalco 2D con calibrazione metrica 2 punti)
   const bgPlan = { img: null, dataUrl: null, x: 0, y: 0, mPerPx: 0.01, opacity: 0.48, rotDeg: 0, visible: true, fileName: "", isPdf: false, roi: null, pdfTexts: [], pageW_m: 0.210, pageH_m: 0.297, scaleDenom: null, userCalibrated: false, heightM: null };
-  let bgCalibPts = [], bgRoiDrag = null;
+  let bgCalibPts = [], bgRoiDrag = null, bgRectPts = null, bgRectDragIdx = -1;
 
   function resize() {
     const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
@@ -43,10 +43,8 @@ const Plan2D = (() => {
     if (sel.type === "room_vertex") { const pt = obj.poly && obj.poly[sel.vIdx]; return pt ? worldToScreen(pt.x, pt.y) : null; }
     if (sel.type === "north") { const np = getNorthWorldPos(); return worldToScreen(np.x, np.y); }
     if (sel.type === "bgplan" && bgPlan.img) {
-      const ih = bgPlan.img.naturalHeight || bgPlan.img.height || 1;
-      const topY = bgPlan.y + (ih * bgPlan.mPerPx) * 0.46;
-      const scTop = worldToScreen(bgPlan.x, topY);
-      return { x: scTop.x, y: Math.max(96, scTop.y) };
+      const r = canvas.getBoundingClientRect();
+      return { x: Math.max(150, r.width * 0.52), y: Math.max(146, Math.min(r.height - 34, 152)) };
     }
     if (sel.type === "room") { const m = Utils.polygonMetrics(obj.poly); return worldToScreen(m.cx, m.cy); }
     return worldToScreen(obj.x, obj.y);
@@ -709,7 +707,8 @@ const Plan2D = (() => {
     for (const { w, m, v, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
-      ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#e2e8f0"));
+      const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
+      ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isBnd ? (isR ? "rgba(148,163,184,0.34)" : "rgba(226,232,240,0.42)") : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#e2e8f0")));
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
         const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
@@ -721,7 +720,8 @@ const Plan2D = (() => {
     for (const { w, m, v, ops, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
-      const wLyrId = w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI";
+      const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
+      const wLyrId = isBnd ? "MURI_SPESSORE_IGNOTO" : (w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI");
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
         const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
@@ -732,9 +732,16 @@ const Plan2D = (() => {
         ctx.lineWidth = isSel ? 2.6 : (isPar ? 1.3 : ProjectStore.getLayerPx(wLyrId, isR ? 5.2 : 6.8));
         ctx.lineCap = "square"; ctx.setLineDash([]);
         ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.stroke();
-        if (w.thicknessKnown || ProjectStore.isLayerOn("MURI_SPESSORE_IGNOTO")) {
-          ctx.strokeStyle = isSel ? "#0ea5e9" : (w.thicknessKnown ? (isPar?"#475569":(isR?"#1e293b":"#000000")) : "#d97706");
-          ctx.setLineDash(w.thicknessKnown ? [] : [7,5]); ctx.beginPath(); ctx.moveTo(se1.x,se1.y); ctx.lineTo(se2.x,se2.y); ctx.stroke();
+        if (isBnd) {
+          if (ProjectStore.isLayerOn("MURI_SPESSORE_IGNOTO")) {
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#dc2626";
+            ctx.lineWidth = isSel ? 2.6 : 2.1;
+            ctx.setLineDash([12, 4, 2, 4]);
+            ctx.beginPath(); ctx.moveTo(se1.x, se1.y); ctx.lineTo(se2.x, se2.y); ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = isSel ? "#0ea5e9" : (isPar?"#475569":(isR?"#1e293b":"#000000"));
+          ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(se1.x,se1.y); ctx.lineTo(se2.x,se2.y); ctx.stroke();
         }
         if (isPar && w.railingType === "ringhiera") {
           ctx.setLineDash([4,4]); ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.0;
@@ -879,6 +886,32 @@ const Plan2D = (() => {
           ctx.lineTo(b[0] - Math.cos(ang+0.45)*ah, b[1] - Math.sin(ang+0.45)*ah);
           ctx.closePath(); ctx.fill();
         };
+        if (sr.kind === "elevator") {
+          // Architectural Elevator Shaft (IfcTransportElement): outer shaft, X diagonals, inner cabin, door opening & auto-floors badge!
+          const nFl = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
+          ctx.fillStyle = isSel ? "rgba(56,189,248,0.24)" : (isR ? "#e2e8f0" : "#ffffff");
+          ctx.strokeStyle = isSel ? "#0ea5e9" : "#0f172a";
+          ctx.lineWidth = isSel ? 2.2 : 1.5;
+          ctx.fillRect(-pw/2, -pd/2, pw, pd); ctx.strokeRect(-pw/2, -pd/2, pw, pd);
+          const pad = Math.min(pw, pd) * 0.12;
+          ctx.strokeStyle = isSel ? "#0284c7" : "#475569"; ctx.lineWidth = 1.05;
+          ctx.strokeRect(-pw/2 + pad, -pd/2 + pad, pw - pad*2, pd - pad*2);
+          ctx.beginPath();
+          ctx.moveTo(-pw/2, -pd/2); ctx.lineTo(pw/2, pd/2);
+          ctx.moveTo(pw/2, -pd/2); ctx.lineTo(-pw/2, pd/2);
+          ctx.stroke();
+          // Sliding door bar at front (-pd/2)
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(-pw*0.30, -pd/2 - 2.5, pw*0.60, 4.5);
+          // Live badge showing floor count linked to building storeys
+          ctx.fillStyle = "rgba(15,23,42,0.88)";
+          const bw = Math.max(46, Math.min(pw * 0.92, 74)), bh = 16;
+          ctx.fillRect(-bw/2, -bh/2, bw, bh);
+          ctx.fillStyle = "#38bdf8"; ctx.font = "800 8.5px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(`ASC · ${nFl}P`, 0, 0.5);
+          ctx.restore();
+          continue;
+        }
         const treadPx = 0.28 * cam.scale;
         if (sr.config === "1_rampa") {
           const xEndLand = pw/2 - endL;
@@ -1063,6 +1096,34 @@ const Plan2D = (() => {
         if ((op.leaves || 2) === 2 && !(op.kind === "french_door" && op.doorType === "scorrevole")) {
           const midD = (d0 + d1) / 2;
           drawFrameRect(midD - cenW / 2, midD + cenW / 2, cenD);
+        }
+        if (op.kind === "french_door" && op.doorType !== "scorrevole") {
+          const inSign = w.innerSide, nLeaves = (op.leaves || 2) === 2 ? 2 : 1;
+          const swX = v.nx * inSign, swY = v.ny * inSign;
+          const drawPfLeaf = (hingeD, openDir, leafW) => {
+            const hW = { x: w.x1 + v.ux * hingeD, y: w.y1 + v.uy * hingeD };
+            const sH = worldToScreen(hW.x, hW.y);
+            const sTip = worldToScreen(hW.x + swX * leafW, hW.y + swY * leafW);
+            const sEnd = worldToScreen(hW.x + v.ux * openDir * leafW, hW.y + v.uy * openDir * leafW);
+            const rPx = leafW * cam.scale;
+            ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#334155");
+            ctx.lineWidth = 1.6; ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(sH.x, sH.y); ctx.lineTo(sTip.x, sTip.y); ctx.stroke();
+            const a1 = Math.atan2(sEnd.y - sH.y, sEnd.x - sH.x), a2 = Math.atan2(sTip.y - sH.y, sTip.x - sH.x);
+            let da = a2 - a1; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+            ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.arc(sH.x, sH.y, rPx, a1, a2, da < 0); ctx.stroke();
+            ctx.setLineDash([]);
+          };
+          if (nLeaves === 2) {
+            const lw = Math.max(0.25, (op.width - latW * 2) * 0.5);
+            drawPfLeaf(d0 + latW, 1, lw);
+            drawPfLeaf(d1 - latW, -1, lw);
+          } else {
+            const lw = Math.max(0.35, op.width - latW * 2);
+            if (op.swingDir === "DX") drawPfLeaf(d1 - latW, -1, lw);
+            else drawPfLeaf(d0 + latW, 1, lw);
+          }
         }
         if (op.openMode === "vasistas") {
           const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
@@ -1830,6 +1891,26 @@ const Plan2D = (() => {
     }
 
     // BACKGROUND 2-POINT CALIBRATION OVERLAY
+    if (tool === "bg-rectify" && bgRectPts && bgRectPts.length === 4) {
+      ctx.save();
+      const sPts = bgRectPts.map(p => worldToScreen(p.x, p.y));
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.setLineDash([7, 4]);
+      ctx.beginPath(); ctx.moveTo(sPts[0].x, sPts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(sPts[i].x, sPts[i].y);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      const lbls = ["1·AS", "2·AD", "3·BD", "4·BS"];
+      sPts.forEach((sp, i) => {
+        ctx.fillStyle = i === bgRectDragIdx ? "#22c55e" : "#0284c7";
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 9px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(i + 1), sp.x, sp.y);
+        ctx.fillStyle = "#e0f2fe"; ctx.font = "700 9px sans-serif";
+        ctx.fillText(lbls[i], sp.x, sp.y - 16);
+      });
+      ctx.restore();
+    }
     if (tool === "bg-calibrate" && bgCalibPts.length) {
       ctx.save();
       const sPts = bgCalibPts.map(p => worldToScreen(p.x, p.y));
@@ -1932,6 +2013,16 @@ const Plan2D = (() => {
         dragState = { mode: "pan" };
         return;
       }
+      if (tool === "bg-rectify" && bgRectPts && bgRectPts.length === 4) {
+        let bestI = -1, bestD = 32;
+        bgRectPts.forEach((p, idx) => {
+          const sp = worldToScreen(p.x, p.y);
+          const d = Math.hypot(sp.x - pt.x, sp.y - pt.y);
+          if (d < bestD) { bestD = d; bestI = idx; }
+        });
+        if (bestI >= 0) { bgRectDragIdx = bestI; dragState = { mode: "bg_rect" }; render(); return; }
+        dragState = { mode: "pan" }; return;
+      }
       if (tool === "bg-roi") {
         bgRoiDrag = { x1: wpt.x, y1: wpt.y, x2: wpt.x, y2: wpt.y };
         dragState = { mode: "bg_roi" };
@@ -2025,7 +2116,7 @@ const Plan2D = (() => {
         }
         render(); return;
       }
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room") {
+      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") {
         const snap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (!drawStart) {
           drawStart = { x: snap.x, y: snap.y };
@@ -2115,13 +2206,14 @@ const Plan2D = (() => {
     },
     onSingleMove(pt, dx, dy) {
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room" || tool === "draw-kitchen") {
+      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen") {
         hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (dragState && dragState.mode === "draw_wall_refine") dragState.moved = true;
         syncWallHud();
         render(); return;
       }
       if (!dragState) return;
+      if (dragState.mode === "bg_rect" && bgRectPts && bgRectDragIdx >= 0) { bgRectPts[bgRectDragIdx] = { x: +wpt.x.toFixed(3), y: +wpt.y.toFixed(3) }; render(); return; }
       if (dragState.mode === "bg_roi" && bgRoiDrag) { bgRoiDrag.x2 = wpt.x; bgRoiDrag.y2 = wpt.y; render(); return; }
       if (dragState.mode === "bg_move") { bgPlan.x = +(bgPlan.x + (wpt.x - dragState.lastW.x)).toFixed(3); bgPlan.y = +(bgPlan.y + (wpt.y - dragState.lastW.y)).toFixed(3); dragState.lastW = { ...wpt }; render(); return; }
       if (dragState.mode === "pan") { cam.x -= dx/cam.scale; cam.y += dy/cam.scale; render(); UI.positionMiniMenu(); }
@@ -2190,7 +2282,7 @@ const Plan2D = (() => {
       }
     },
     onSingleUp(pt, moved) {
-      if ((tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room") && drawStart && hoverSnap) {
+      if ((tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") && drawStart && hoverSnap) {
         // Tap on second point (not a drag refinement) commits the ghost wall immediately!
         if (tool === "rect-room") {
           const okRect = Math.abs(hoverSnap.x - drawStart.x) >= 0.30 && Math.abs(hoverSnap.y - drawStart.y) >= 0.30;
@@ -2201,6 +2293,7 @@ const Plan2D = (() => {
           commitGhostWall();
         }
       }
+      if (dragState && dragState.mode === "bg_rect") { bgRectDragIdx = -1; dragState = null; render(); return; }
       if (dragState && dragState.mode === "bg_roi" && bgRoiDrag) {
         if (Math.abs(bgRoiDrag.x2 - bgRoiDrag.x1) > 0.5 && Math.abs(bgRoiDrag.y2 - bgRoiDrag.y1) > 0.5) {
           bgPlan.roi = { ...bgRoiDrag };
@@ -2211,7 +2304,11 @@ const Plan2D = (() => {
         }
         bgRoiDrag = null;
       }
-      clearTimeout(northHoldTimer); clearTimeout(parapetHoldTimer); northMoveActive = false; ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); dragState = null; render();
+      const wasWallDrag = moved && dragState && (dragState.mode === "drag_obj") && ProjectStore.selected && (ProjectStore.selected.type === "wall" || ProjectStore.selected.type === "wall_endpoint");
+      const draggedWId = wasWallDrag ? ProjectStore.selected.id : null;
+      clearTimeout(northHoldTimer); clearTimeout(parapetHoldTimer); northMoveActive = false; ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); dragState = null;
+      if (wasWallDrag && !ProjectStore.wallsLocked) ProjectStore.autoConnectWall(draggedWId, true);
+      render();
     },
     onTap(pt) {
       if (tool !== "select") return;
@@ -2248,7 +2345,7 @@ const Plan2D = (() => {
     if (!hud) return;
     const kHud = document.getElementById("kitchenDrawHud");
     if (kHud) kHud.classList.toggle("open", tool === "draw-kitchen");
-    const isWallTool = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room");
+    const isWallTool = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room");
     if (!isWallTool || !drawStart) { hud.classList.remove("open"); return; }
     hud.classList.add("open");
     document.getElementById("wdTypeLbl").textContent = tool === "rect-room" ? "▭ Vano 4M" : (tool === "wall-parapet" ? "⊞ Parap. 1m" : (tool === "wall-chain-ext" ? "⛓️ Est. 30" : (tool === "wall-chain-int" ? "⛓️ Int. 10" : (tool === "wall-int" ? "▯ 10cm" : "▮ 30cm"))));
@@ -2283,7 +2380,9 @@ const Plan2D = (() => {
     const len = Utils.dist2D(drawStart, hoverSnap);
     if (len < 0.05) return Utils.toast("Sposta il dito o inserisci una misura!");
     const isChain = (tool === "wall-chain-ext" || tool === "wall-chain-int");
-    const isInt = (tool === "wall-int" || tool === "wall-chain-int"), isPar = tool === "wall-parapet";
+    const isInt = (tool === "wall-int" || tool === "wall-chain-int"), isPar = tool === "wall-parapet", isBnd = tool === "wall-boundary";
+    const parRType = isPar ? (Plan2D._parRailingType || "ringhiera") : undefined;
+    const parTh = isPar ? ((parRType === "ringhiera" || parRType === "vetro") ? 0.05 : 0.12) : 0.12;
     const endX = +hoverSnap.x.toFixed(3), endY = +hoverSnap.y.toFixed(3);
     const closedExisting = st.walls.some(o => Math.hypot(o.x1 - endX, o.y1 - endY) < 0.08 || Math.hypot(o.x2 - endX, o.y2 - endY) < 0.08);
     ProjectStore.snapshot();
@@ -2292,15 +2391,16 @@ const Plan2D = (() => {
       id: Utils.uid("w"), globalId: Utils.ifcGuid(), ifcClass: isPar ? "IfcRailing" : "IfcWall",
       x1: +drawStart.x.toFixed(3), y1: +drawStart.y.toFixed(3),
       x2: endX, y2: endY,
-      thickness: isPar ? 0.12 : (isInt ? 0.10 : 0.30),
+      thickness: isPar ? parTh : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
       height: isPar ? 1.00 : st.roomHeight,
-      wallType: isPar ? "parapet" : (isInt ? "partition" : "external"),
-      railingType: isPar ? (Plan2D._parRailingType || "muratura") : undefined,
-      thicknessKnown: true,
-      stratigraphy: isPar ? "Parapetto H=1,00 m" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm"),
+      wallType: isPar ? "parapet" : (isBnd ? "boundary" : (isInt ? "partition" : "external")),
+      railingType: parRType,
+      thicknessKnown: !isBnd,
+      stratigraphy: isPar ? `Parapetto ${parRType} (${Math.round(parTh*100)} cm)` : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm")),
       innerSide: drawInnerSide
     };
     st.walls.push(nw);
+    ProjectStore.autoConnectWall(nw.id, false);
     let autoCreatedRoom = null;
     const closedChainOrigin = chainPts.length >= 3 && Math.hypot(endX - chainPts[0].x, endY - chainPts[0].y) < 0.08;
     if (closedChainOrigin) {
@@ -2450,7 +2550,7 @@ const Plan2D = (() => {
         info.textContent = `✅ ${bgPlan.fileName || "Pianta"} • ${wM}×${hM}m${sTxt}${hTxt}${dTxt}${roiTxt}`;
       } else info.textContent = "Nessuna planimetria caricata (supporta PDF SISTER/DOCFA e JPG/PNG).";
     }
-    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgCropRoi","btnBgAutoVectorize","btnBgDetectOpeningsModal"].forEach(id => {
+    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgCropRoi", "btnBgRectify4Pt","btnBgAutoVectorize","btnBgDetectOpeningsModal"].forEach(id => {
       const el = document.getElementById(id); if (el) el.disabled = !has;
     });
     const scIn = document.getElementById("inputBgScale"); if (scIn) scIn.value = bgPlan.mPerPx.toFixed(4);
@@ -2583,24 +2683,136 @@ const Plan2D = (() => {
     if (hud) hud.classList.add("open");
     render();
   }
+  function solveLinear8Bg(A, b) {
+    const n = 8, M = A.map((r, i) => [...r, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      if (Math.abs(M[piv][col]) < 1e-11) return null;
+      [M[col], M[piv]] = [M[piv], M[col]];
+      const div = M[col][col];
+      for (let c = col; c <= n; c++) M[col][c] /= div;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = M[r][col];
+        for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+      }
+    }
+    return M.map(r => r[n]);
+  }
+  function computeBgHomography(dstPts, srcPts) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const X = dstPts[i].x, Y = dstPts[i].y, u = srcPts[i].x, v = srcPts[i].y;
+      A.push([X, Y, 1, 0, 0, 0, -u * X, -u * Y]); b.push(u);
+      A.push([0, 0, 0, X, Y, 1, -v * X, -v * Y]); b.push(v);
+    }
+    const h = solveLinear8Bg(A, b);
+    return h ? [...h, 1] : null;
+  }
+  function startBgRectify() {
+    if (!bgPlan.img) return Utils.toast("Carica prima una planimetria!");
+    bgCalibPts = []; bgRoiDrag = null; bgRectDragIdx = -1;
+    const iw = bgPlan.img.naturalWidth || bgPlan.img.width || 1;
+    const ih = bgPlan.img.naturalHeight || bgPlan.img.height || 1;
+    const hw = (iw * bgPlan.mPerPx) * 0.42, hh = (ih * bgPlan.mPerPx) * 0.42;
+    bgRectPts = [
+      { x: +(bgPlan.x - hw).toFixed(3), y: +(bgPlan.y + hh).toFixed(3) },
+      { x: +(bgPlan.x + hw).toFixed(3), y: +(bgPlan.y + hh).toFixed(3) },
+      { x: +(bgPlan.x + hw).toFixed(3), y: +(bgPlan.y - hh).toFixed(3) },
+      { x: +(bgPlan.x - hw).toFixed(3), y: +(bgPlan.y - hh).toFixed(3) }
+    ];
+    tool = "bg-rectify";
+    UI.closeModals();
+    const hud = document.getElementById("bgCalibHud");
+    const lbl = document.getElementById("bgCalibLbl");
+    const btnOk = document.getElementById("btnBgRectifyApply");
+    if (lbl) lbl.textContent = "📐 Trascina i 4 spigoli (1-4) sui vertici della pianta, poi premi ✓";
+    if (btnOk) btnOk.style.display = "inline-flex";
+    if (hud) hud.classList.add("open");
+    render();
+  }
+  function applyBgPerspectiveRectify() {
+    if (!bgPlan.img || !bgRectPts || bgRectPts.length !== 4) return;
+    const iw = bgPlan.img.naturalWidth || bgPlan.img.width, ih = bgPlan.img.naturalHeight || bgPlan.img.height;
+    const wWorld = iw * bgPlan.mPerPx, hWorld = ih * bgPlan.mPerPx;
+    const bgLeft = bgPlan.x - wWorld / 2, bgTop = bgPlan.y + hWorld / 2;
+    const rad = -(bgPlan.rotDeg || 0) * Math.PI / 180, cosR = Math.cos(rad), sinR = Math.sin(rad);
+    const srcPts = bgRectPts.map(p => {
+      const dx = p.x - bgPlan.x, dy = p.y - bgPlan.y;
+      const ux = dx * cosR - dy * sinR + bgPlan.x;
+      const uy = dx * sinR + dy * cosR + bgPlan.y;
+      return { x: Utils.clamp((ux - bgLeft) / bgPlan.mPerPx, 0, iw - 1), y: Utils.clamp((bgTop - uy) / bgPlan.mPerPx, 0, ih - 1) };
+    });
+    const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
+    const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
+    const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
+    const rightH = Math.hypot(srcPts[2].x - srcPts[1].x, srcPts[2].y - srcPts[1].y);
+    const avgW = Math.max(80, (topW + botW) * 0.5), avgH = Math.max(80, (leftH + rightH) * 0.5);
+    const scOut = Math.min(1, 1600 / Math.max(avgW, avgH));
+    const outW = Math.max(80, Math.round(avgW * scOut)), outH = Math.max(80, Math.round(avgH * scOut));
+    const dstPts = [{ x: 0, y: 0 }, { x: outW - 1, y: 0 }, { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }];
+    const Hmat = computeBgHomography(dstPts, srcPts);
+    if (!Hmat) return Utils.toast("⚠️ Spigoli non validi (quadrilatero degenere)");
+
+    const srcC = document.createElement("canvas"); srcC.width = iw; srcC.height = ih;
+    const sCtx = srcC.getContext("2d", { willReadFrequently: true }); sCtx.drawImage(bgPlan.img, 0, 0);
+    const sDat = sCtx.getImageData(0, 0, iw, ih).data;
+    const dstC = document.createElement("canvas"); dstC.width = outW; dstC.height = outH;
+    const dCtx = dstC.getContext("2d");
+    const dImg = dCtx.createImageData(outW, outH), dDat = dImg.data;
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        const denom = Hmat[6] * x + Hmat[7] * y + 1;
+        const sx = (Hmat[0] * x + Hmat[1] * y + Hmat[2]) / denom;
+        const sy = (Hmat[3] * x + Hmat[4] * y + Hmat[5]) / denom;
+        const o = (y * outW + x) * 4;
+        if (sx >= 0 && sx < iw - 1 && sy >= 0 && sy < ih - 1) {
+          const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0;
+          const i00 = (y0 * iw + x0) * 4, i10 = i00 + 4, i01 = i00 + iw * 4, i11 = i01 + 4;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          dDat[o] = (sDat[i00] * w00 + sDat[i10] * w10 + sDat[i01] * w01 + sDat[i11] * w11) | 0;
+          dDat[o + 1] = (sDat[i00 + 1] * w00 + sDat[i10 + 1] * w10 + sDat[i01 + 1] * w01 + sDat[i11 + 1] * w11) | 0;
+          dDat[o + 2] = (sDat[i00 + 2] * w00 + sDat[i10 + 2] * w10 + sDat[i01 + 2] * w01 + sDat[i11 + 2] * w11) | 0;
+          dDat[o + 3] = 255;
+        } else { dDat[o] = 255; dDat[o + 1] = 255; dDat[o + 2] = 255; dDat[o + 3] = 255; }
+      }
+    }
+    dCtx.putImageData(dImg, 0, 0);
+    const newUrl = dstC.toDataURL("image/jpeg", 0.92);
+    const newImg = new Image();
+    const newMPerPx = +(bgPlan.mPerPx / scOut).toFixed(5);
+    newImg.onload = () => {
+      bgPlan.img = newImg; bgPlan.dataUrl = newUrl; bgPlan.rotDeg = 0; bgPlan.roi = null;
+      bgPlan.mPerPx = newMPerPx;
+      stopBgTool(); syncBgUi();
+      ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
+      render();
+      Utils.toast("✅ Prospettiva foto raddrizzata in pianta piana! Ora calibra 2Pt e premi 🧱 Genera Muri.", 3600);
+    };
+    newImg.src = newUrl;
+  }
   function stopBgTool() {
-    bgCalibPts = []; bgRoiDrag = null;
-    if (tool === "bg-calibrate" || tool === "bg-move" || tool === "bg-roi") tool = "select";
+    bgCalibPts = []; bgRoiDrag = null; bgRectPts = null; bgRectDragIdx = -1;
+    if (tool === "bg-calibrate" || tool === "bg-move" || tool === "bg-roi" || tool === "bg-rectify") tool = "select";
+    const bRa = document.getElementById("btnBgRectifyApply"); if (bRa) bRa.style.display = "none";
     const hud = document.getElementById("bgCalibHud"); if (hud) hud.classList.remove("open");
     document.getElementById("btnToolSelect").classList.add("active");
     render();
   }
-  function clearBgPlan() {
+  function clearBgPlan(silent = false) {
     bgPlan.img = null; bgPlan.dataUrl = null; bgPlan.fileName = ""; bgPlan.roi = null; bgPlan.isPdf = false;
+    bgPlan.rotDeg = 0; bgPlan.scaleDenom = null; bgPlan.userCalibrated = false; bgPlan.heightM = null; bgPlan.pdfTexts = [];
+    const fInp = document.getElementById("inputBgPlanFile"); if (fInp) fInp.value = "";
     stopBgTool(); syncBgUi(); render();
-    Utils.toast("🗑 Sfondo planimetria rimosso");
+    if (!silent) Utils.toast("🗑 Sfondo planimetria rimosso");
   }
   function setBgParam(k, v) {
     bgPlan[k] = v; syncBgUi(); render();
   }
   function toggleNorthPinMove() { northPinMove = !northPinMove; northMoveActive = northPinMove; render(); if (northPinMove) Utils.toast("✥ Trascina o tocca il punto in cui spostare il Nord", 2600); return northPinMove; }
   function updateCursor2D(pt = null) {
-    const isDraw = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room" || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
+    const isDraw = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
     if (isDraw) { canvas.style.cursor = "crosshair"; return; }
     if (tool === "bg-move") { canvas.style.cursor = (dragState && dragState.mode === "bg_move") ? "grabbing" : "grab"; return; }
     if (dragState && dragState.mode === "pan") { canvas.style.cursor = "grabbing"; return; }
@@ -2618,7 +2830,7 @@ const Plan2D = (() => {
     if (e.buttons !== 0) return;
     const rect = canvas.getBoundingClientRect();
     const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    const isWallHover = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "rect-room" || tool === "draw-kitchen");
+    const isWallHover = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen");
     if (isWallHover) {
       const wpt = screenToWorld(pt.x, pt.y);
       hoverSnap = SnapEngine.findSnap(wpt, drawStart, ProjectStore.state.walls, 16 / cam.scale, null, true);
@@ -2627,7 +2839,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================

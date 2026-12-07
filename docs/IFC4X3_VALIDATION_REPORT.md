@@ -1,12 +1,12 @@
-# Report Validazione IFC4X3_ADD2 — OpenRilievo BIM v1.48_26
+# Report Validazione IFC4X3_ADD2 — OpenRilievo BIM v1.54_26
 
 - **Data aggiornamento:** 2026-12-05
 - **Schema target:** ISO 10303-21 (STEP) — `IFC4X3_ADD2` (`ViewDefinition [ReferenceView]`)
 - **Stato:** **Consolidamento esteso pronto per collaudo esterno con IfcOpenShell (`express_rules=True`) e buildingSMART Validation Service.**
 
-## Tab. 1 — Interventi applicati in `v1.48_26` rispetto all'audit `v1.46_26`
+## Tab. 1 — Interventi applicati in `v1.54_26` rispetto all'audit `v1.46_26`
 
-| Difetto rilevato in `v1.46_26` | Correzione applicata in `v1.48_26` | Verifica richiesta in ambiente locale/CI |
+| Difetto rilevato in `v1.46_26` | Correzione applicata in `v1.54_26` | Verifica richiesta in ambiente locale/CI |
 | :--- | :--- | :--- |
 | `IfcOwnerHistory.CorrectChangeAction` (`.ADDED.` con `LastModifiedDate=$`) | Impostato `.NOCHANGE.` su `IFCOWNERHISTORY` (sia IFC4X3 sia IFC4 Termico) | Eseguire `ifcopenshell.validate(..., express_rules=True)` + `validate.buildingsmart.org` |
 | `IfcFireSuppressionTerminal.CorrectPredefinedType` (`.USERDEFINED.` senza `ObjectType`) | Valorizzato `ObjectType` per tutte le entità `.USERDEFINED.` (es. `FIRE_EXTINGUISHER_POLVERE`) | Eseguire `ifcopenshell.validate(..., express_rules=True)` |

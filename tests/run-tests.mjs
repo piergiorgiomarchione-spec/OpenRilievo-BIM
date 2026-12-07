@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3 E2E Test Suite (OpenRilievo BIM v1.48_26)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3 E2E Test Suite (OpenRilievo BIM v1.54_26)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.48_26 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.54_26 Automated Test Suite ===");
 
 // 1. Modular build byte-for-byte integrity
 const html = fs.readFileSync("index.html", "utf8");
@@ -36,6 +36,11 @@ assert.ok(!head.includes("maximum-scale=1"), "Viewport must not cap zoom at 1.0"
 const markup = html.slice(0, html.indexOf("<script>"));
 const modals = markup.match(/<div class="modal-backdrop"[^>]*>/g) || [];
 assert.ok(modals.length >= 18 && modals.every((m) => m.includes('role="dialog"') && m.includes('aria-modal="true"')), "All modals must declare role=dialog aria-modal=true");
+assert.ok(html.includes("function runMicroOcrOnDark(") && html.includes("wall-boundary") && html.includes("Muro di Confine") && html.includes("drawPfLeaf") && html.includes("intDark / intTot"), "v1.53 Micro-OCR, Muro di Confine, PF 1/2 ante swing & elevator interior check must be present");
+assert.ok(html.includes("function splitIntersectingWalls(") && html.includes("IfcTransportElement") && html.includes("autoConnectWall") && html.includes("isHollowWall"), "v1.52 elevator, wall intersection splitter, autoConnectWall & dual-mode hollow openings must be present");
+assert.ok(html.includes("function deduplicateParallelWalls(") && html.includes("function trimWallIntersectionsFlush(") && html.includes("Plan2D.clearBgPlan(true)"), "v1.51 anti-parallel walls, flush T/L trimmer & clearBgPlan on Nuovo must be present");
+assert.ok(markup.includes('id="mmBgRectify"') && markup.includes('id="btnBgRectify4Pt"') && html.includes("applyBgPerspectiveRectify") && html.includes("signedFromCenter * w.innerSide"), "v1.50 perspective rectify & innerSide symbol snap must be present");
+assert.ok(markup.includes('id="mmBgSymbols"') && html.includes("setOpeningLabels(") && html.includes("detectSymbolsOnBgPlan"), "v1.49 setOpeningLabels and fire-safety symbol detector must be present");
 assert.ok(markup.includes('id="modeLauncher"') && markup.includes('id="btnLaunchBasic"') && markup.includes('id="btnLaunchExpert"') && markup.includes('id="basicBottomBar"'), "Basic/Expert dual-mode launcher and Basic bottom bar must be present");
 console.log(`✔ [3/10] Markup ARIA & zoom checks OK (${modals.length} modals)`);
 
@@ -153,6 +158,21 @@ ProjectStore.state.walls = [
 ProjectStore.closeMicroGaps();
 assert.equal(ProjectStore.state.walls[0].x2, 1.06, "Collinear gap must meet at midpoint 1.06 without overlap");
 assert.equal(ProjectStore.state.walls[1].x1, 1.06, "Collinear gap must meet at midpoint 1.06 without overlap");
+// v1.51: Permanent rule — two parallel side-by-side walls must deduplicate into 1, and T-junction must trim flush!
+const parWalls = [
+  { id: "pw1", x1: 0, y1: 0, x2: 0, y2: 6, thickness: 0.30, innerSide: 1, wallType: "external" },
+  { id: "pw2", x1: 0.35, y1: 0.5, x2: 0.35, y2: 5.5, thickness: 0.25, innerSide: 1, wallType: "external" }
+];
+assert.equal(Utils.deduplicateParallelWalls(parWalls, [], [], 0.45), 1, "Side-by-side parallel walls must be merged into one");
+assert.equal(parWalls.length, 1, "Exactly one wall must remain after parallel deduplication");
+const tWalls = [
+  { id: "tw_top", x1: 0, y1: 4, x2: 6, y2: 4, thickness: 0.50, innerSide: -1, wallType: "external" },
+  { id: "tw_part", x1: 2, y1: 0, x2: 2, y2: 4.30, thickness: 0.12, innerSide: 1, wallType: "partition" }
+];
+Utils.trimWallIntersectionsFlush(tWalls, 0.48);
+const xWalls = [{ id: "xw1", x1: 0, y1: 2, x2: 6, y2: 2, thickness: 0.20, innerSide: 1, wallType: "partition" }, { id: "xw2", x1: 3, y1: 0, x2: 3, y2: 4, thickness: 0.20, innerSide: 1, wallType: "partition" }];
+assert.ok(Utils.splitIntersectingWalls(xWalls, [], [], 0.14) >= 2 && xWalls.length === 4, "Crossing X-walls must split into 4 segments");
+assert.equal(tWalls[1].y2, 4, "Partition penetrating top wall must trim flush to y=4.000");
 console.log(`✔ [7/10] P0.5 Geometry OK (F3 valid, Balcony ${oldBalc}->${newBalc} m², micro-gap midpoint 1.06)`);
 
 // 9. P0.1 Persistence failure guard + P0.4 Clean HTML isolation
@@ -170,8 +190,8 @@ console.log("✔ [8/10] P0.1 Save failure guard & P0.4 Clean HTML isolation OK")
 const ifc1 = Exporters.buildIFC4X3String();
 const ifc2 = Exporters.buildIFC4X3String();
 assert.equal(Security.sha256Hex(ifc1), Security.sha256Hex(ifc2), "Consecutive IFC exports on same revision must have identical SHA-256");
-fs.writeFileSync("/tmp/demo_v148.ifc", ifc1, "utf8");
-const vDemo = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v148.ifc"], { encoding: "utf8" }));
+fs.writeFileSync("/tmp/demo_v153.ifc", ifc1, "utf8");
+const vDemo = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v153.ifc"], { encoding: "utf8" }));
 assert.equal(vDemo.ok, true, `DEMO IFC validation failed: ${JSON.stringify(vDemo.errors)}`);
 
 // Multi-storey shared slab test (P1 room directly above PT VANO 01)
@@ -181,17 +201,17 @@ Object.assign(r0, { id: "upper", code: "TEST", globalId: Utils.ifcGuid() });
 ProjectStore.state.rooms.push(r0);
 ProjectStore.emit("test_p1");
 const ifcMulti = Exporters.buildIFC4X3String();
-fs.writeFileSync("/tmp/multi_v148.ifc", ifcMulti, "utf8");
-const vMulti = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/multi_v148.ifc"], { encoding: "utf8" }));
+fs.writeFileSync("/tmp/multi_v153.ifc", ifcMulti, "utf8");
+const vMulti = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/multi_v153.ifc"], { encoding: "utf8" }));
 assert.equal(vMulti.ok, true, `Multi-storey IFC validation failed: ${JSON.stringify(vMulti.errors)}`);
 assert.ok(ifcMulti.includes("Solaio Interpiano Condiviso TEST"), "Expected shared inter-storey slab");
 assert.ok(!ifcMulti.includes("Solaio Superiore VANO 01"), "Covered PT room must not emit overlapping upper slab");
 
 // Negative test: validator MUST reject 21-char GlobalId!
 const badIfc = ifc1.replace(/IFCWALL\('([^']{22})'/, (_, g) => `IFCWALL('${g.slice(0, 21)}'`);
-fs.writeFileSync("/tmp/bad_guid_v148.ifc", badIfc, "utf8");
+fs.writeFileSync("/tmp/bad_guid_v153.ifc", badIfc, "utf8");
 let badRejected = false;
-try { execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/bad_guid_v148.ifc"], { encoding: "utf8" }); }
+try { execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/bad_guid_v153.ifc"], { encoding: "utf8" }); }
 catch (err) { badRejected = err.stdout && err.stdout.includes("invalid IFC GlobalId"); }
 assert.equal(badRejected, true, "validate-ifc.py MUST reject 21-char GlobalId");
 console.log("✔ [9/10] P0.5b/P0.6 Deterministic IFC4X3, shared inter-storey slabs & EXPRESS rules OK");

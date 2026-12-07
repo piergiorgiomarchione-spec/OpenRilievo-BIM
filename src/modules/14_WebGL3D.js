@@ -317,7 +317,7 @@ const WebGL3D = (() => {
       const isPar = w.wallType === "parapet";
       const col=isSel?hiCol:(thermalMode3D
         ? (isPar ? [0.50,0.56,0.64,0.16] : (w.wallType==="partition" ? [0.64,0.68,0.74,0.11] : [0.46,0.52,0.60,0.16]))
-        : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):(w.thicknessKnown?wallCol:[0.95,0.78,0.42,0.95])));
+        : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):((w.wallType==="boundary"||!w.thicknessKnown)?[0.88,0.52,0.48,0.88]:wallCol)));
       const wallTarget = thermalMode3D ? transTris : tris;
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
       const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0},i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
@@ -364,6 +364,27 @@ const WebGL3D = (() => {
           const fly = ly * flipY;
           pushBox(tris, sr.x + lx*c - fly*s, sr.y + lx*s + fly*c, lz, sx, sy, sz, yaw, isSel ? hiCol : col);
         };
+        if (sr.kind === "elevator") {
+          const flCount = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
+          const flH = (sr.H || st.roomHeight) + 0.30;
+          const totH = Math.max(sr.H || st.roomHeight, flCount * flH);
+          const frameCol = [0.22, 0.28, 0.36, 1], cabCol = [0.76, 0.80, 0.86, 1], doorCol = [0.58, 0.64, 0.72, 1], glassCol = [0.46, 0.76, 0.92, 0.28];
+          const pSz = 0.08;
+          for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+            sb(sx * (sr.L/2 - pSz/2), sy * (sr.P/2 - pSz/2), totH/2, pSz, pSz, totH, frameCol);
+          }
+          sb(0, 0, 0.05, sr.L - 0.14, sr.P - 0.14, 0.10, cabCol);
+          sb(0, 0, Math.min(2.20, sr.H || 2.70), sr.L - 0.14, sr.P - 0.14, 0.08, cabCol);
+          sb(0, sr.P/2 - 0.06, Math.min(1.10, (sr.H || 2.70) * 0.45), sr.L - 0.18, 0.05, Math.min(2.10, (sr.H || 2.70) - 0.15), cabCol);
+          for (let fli = 0; fli < flCount; fli++) {
+            const zBase = fli * flH;
+            sb(0, -sr.P/2 + 0.04, zBase + 1.05, Math.min(0.95, sr.L * 0.68), 0.06, 2.10, doorCol);
+            sb(0, 0, zBase + flH - 0.04, sr.L, sr.P, 0.08, frameCol);
+          }
+          // Translucent shaft enclosure
+          pushBox(tris, sr.x, sr.y, totH / 2, sr.L - 0.04, sr.P - 0.04, totH, yaw, isSel ? hiCol : glassCol);
+          continue;
+        }
         const H = sr.H || st.roomHeight, rw = Utils.clamp(sr.rampW || 1.05, 0.70, sr.P);
         const midL = Math.max(0, sr.midLandingL || 0), endL = Math.max(0, sr.endLandingL || 0);
         const stepCol = [0.84, 0.86, 0.89, 1], landCol = [0.76, 0.79, 0.83, 1];
@@ -1441,7 +1462,7 @@ const WebGL3D = (() => {
       canvas.style.cursor = "default";
       rebuildScene();
       Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
-    }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;},
+    }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
     setWallLabels(on){ showWallLabels=!!on; const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); render(); return showWallLabels; },
     toggleWallLabels(){ return WebGL3D.setWallLabels(!showWallLabels); },
