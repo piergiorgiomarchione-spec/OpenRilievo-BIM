@@ -94,7 +94,7 @@ const Security = (() => {
         y1: safeNum(w && w.y1, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y1`),
         x2: safeNum(w && w.x2, -2000, 2000, 1, warnings, `${floorLabel}.${wid}.x2`),
         y2: safeNum(w && w.y2, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y2`),
-        thickness: safeNum(w && w.thickness, 0.04, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`),
+        thickness: safeNum(w && w.thickness, 0.05, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`),
         height: safeNum(w && w.height, 0.4, 8.0, 2.70, warnings, `${floorLabel}.${wid}.height`),
         wallType: ["external", "partition", "parapet", "boundary"].includes(w && w.wallType) ? w.wallType : "external",
         railingType: ["muratura", "ringhiera", "vetro"].includes(w && w.railingType) ? w.railingType : undefined,
