@@ -175,6 +175,7 @@ console.log("✔ [8/12] P0.1/P0.2/P0.3 Save guard, copy-by-default import, undo 
 ProjectStore.resetDemo();
 ProjectStore.state.modelAuthor = "Ing. Giulia Bianchi"; ProjectStore.state.modelOrg = "Comune di Test";
 ProjectStore.state.stairs = [{ id: "el_auto_1", globalId: Utils.ifcGuid(), ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR", kind: "elevator", config: "elev_4p", label: "Ascensore 4p", x: 1.5, y: 1.5, z: 0, L: 1.30, P: 1.40, H: 2.70, autoFloors: true, floorsCount: 2, capacityKg: 320, rotDeg: 0 }];
+ProjectStore.getAllFloorsData();
 assert.ok(Exporters.buildEmergencyJSONPayload().content.includes("el_auto_1"));
 const snap1 = Exporters.buildReleaseSnapshot(true), snap2 = Exporters.buildReleaseSnapshot(true);
 assert.equal(snap1.manifest.files.length, 8);
