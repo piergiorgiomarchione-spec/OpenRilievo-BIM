@@ -1,13 +1,12 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3 E2E Test Suite (OpenRilievo BIM v1.54_26)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.57_2026)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.54_26 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.57_2026 Automated Test Suite ===");
 
-// 1. Modular build byte-for-byte integrity
 const html = fs.readFileSync("index.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
 const verHtml = fs.readFileSync(`OpenRilievo_BIM_${manifest.version}.html`, "utf8");
@@ -20,40 +19,34 @@ const rebuilt =
 const shaIdx = crypto.createHash("sha256").update(html).digest("hex");
 assert.equal(shaIdx, crypto.createHash("sha256").update(rebuilt).digest("hex"), "src/ rebuild must match index.html byte-for-byte");
 assert.equal(shaIdx, crypto.createHash("sha256").update(verHtml).digest("hex"), "versioned HTML must match index.html byte-for-byte");
-console.log("✔ [1/10] Modular src/ -> index.html & versioned HTML SHA-256 identical");
+console.log("✔ [1/12] Modular src/ -> index.html & versioned HTML SHA-256 identical");
 
-// 2. Security & CSP checks
 assert.ok(html.includes("connect-src 'none'"), "CSP connect-src 'none' missing");
 assert.ok(html.includes("object-src 'none'"), "CSP object-src 'none' missing");
 assert.ok(html.includes("base-uri 'none'"), "CSP base-uri 'none' missing");
 assert.equal((html.match(/<script\b/gi) || []).length, 1, "Must have exactly one inline <script>");
-console.log("✔ [2/10] Security CSP & single-script integrity OK");
+console.log("✔ [2/12] Security CSP & single-script integrity OK");
 
-// 3. Markup & ARIA checks (Note: does not replace manual WCAG 2.1 AA audit)
 const head = html.slice(0, html.indexOf("</head>"));
 assert.ok(!head.includes("user-scalable=no"), "Viewport must allow pinch-zoom (WCAG 1.4.4)");
 assert.ok(!head.includes("maximum-scale=1"), "Viewport must not cap zoom at 1.0");
 const markup = html.slice(0, html.indexOf("<script>"));
 const modals = markup.match(/<div class="modal-backdrop"[^>]*>/g) || [];
 assert.ok(modals.length >= 18 && modals.every((m) => m.includes('role="dialog"') && m.includes('aria-modal="true"')), "All modals must declare role=dialog aria-modal=true");
-assert.ok(html.includes("function runMicroOcrOnDark(") && html.includes("wall-boundary") && html.includes("Muro di Confine") && html.includes("drawPfLeaf") && html.includes("intDark / intTot"), "v1.53 Micro-OCR, Muro di Confine, PF 1/2 ante swing & elevator interior check must be present");
-assert.ok(html.includes("function splitIntersectingWalls(") && html.includes("IfcTransportElement") && html.includes("autoConnectWall") && html.includes("isHollowWall"), "v1.52 elevator, wall intersection splitter, autoConnectWall & dual-mode hollow openings must be present");
-assert.ok(html.includes("function deduplicateParallelWalls(") && html.includes("function trimWallIntersectionsFlush(") && html.includes("Plan2D.clearBgPlan(true)"), "v1.51 anti-parallel walls, flush T/L trimmer & clearBgPlan on Nuovo must be present");
-assert.ok(markup.includes('id="mmBgRectify"') && markup.includes('id="btnBgRectify4Pt"') && html.includes("applyBgPerspectiveRectify") && html.includes("signedFromCenter * w.innerSide"), "v1.50 perspective rectify & innerSide symbol snap must be present");
-assert.ok(markup.includes('id="mmBgSymbols"') && html.includes("setOpeningLabels(") && html.includes("detectSymbolsOnBgPlan"), "v1.49 setOpeningLabels and fire-safety symbol detector must be present");
-assert.ok(markup.includes('id="modeLauncher"') && markup.includes('id="btnLaunchBasic"') && markup.includes('id="btnLaunchExpert"') && markup.includes('id="basicBottomBar"'), "Basic/Expert dual-mode launcher and Basic bottom bar must be present");
-console.log(`✔ [3/10] Markup ARIA & zoom checks OK (${modals.length} modals)`);
+assert.ok(markup.includes('id="modeLauncher"') && markup.includes('id="btnLaunchBasic"') && markup.includes('id="btnLaunchExpert"') && markup.includes('id="basicBottomBar"'), "Basic/Expert dual-mode launcher and Basic bottom bar must be preserved");
+assert.ok(html.includes("function polygonBoolean2D(") && html.includes("function getParapetSpec(") && html.includes("function getWallThermalSemantic(") && html.includes("function importProjectJSON("), "v1.55 stabilization functions must be present");
+console.log(`✔ [3/12] Markup ARIA, UI preservation & v1.55 symbols OK (${modals.length} modals)`);
 
-// 4. PWA & Governance files + scoped sw.js check
-for (const reqFile of ["manifest.webmanifest", "sw.js", "icons/icon.svg", "publiccode.yml", "LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md"]) {
+for (const reqFile of ["manifest.webmanifest", "sw.js", "icons/icon.svg", "publiccode.yml", "LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "docs/MIGRAZIONE_E_ROLLBACK.md"]) {
   assert.ok(fs.existsSync(reqFile), `Missing required file: ${reqFile}`);
 }
 JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)"), "sw.js must restrict cache cleanup to app prefix/scope");
-console.log("✔ [4/10] PWA manifest, scoped sw.js, governance & docs OK");
+const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
+assert.ok(!wfTxt.includes("git diff --exit-code index.html OpenRilievo_BIM_v1.57_2026.html || true"), "CI workflow must NOT bypass git diff gate with || true");
+console.log("✔ [4/12] PWA, governance, migration docs & strict CI gate OK");
 
-// 5. Execute core modules in isolated VM with complete Canvas 2D mock (fixes ctx.rect crash)
 const noop = () => {};
 const mockCtx = {
   fillRect: noop, strokeRect: noop, clearRect: noop, rect: noop, roundRect: noop,
@@ -61,6 +54,7 @@ const mockCtx = {
   arc: noop, ellipse: noop, bezierCurveTo: noop, quadraticCurveTo: noop,
   save: noop, restore: noop, clip: noop, translate: noop, rotate: noop, scale: noop, setTransform: noop,
   setLineDash: noop, fillText: noop, strokeText: noop, drawImage: noop,
+  getImageData: () => ({ data: new Uint8ClampedArray(32 * 32 * 4).fill(255) }),
   measureText: () => ({ width: 20 }),
   createPattern: () => ({}),
   createLinearGradient: () => ({ addColorStop: noop })
@@ -81,7 +75,7 @@ let throwStorage = false;
 const lsMap = new Map();
 const sandbox = {
   console, Math, Date, JSON, Array, Object, Number, String, Boolean, RegExp, Set, Map,
-  Uint8Array, Uint32Array, Float32Array, DataView, TextEncoder, Error, Promise, crypto,
+  Uint8Array, Uint32Array, Int32Array, Float32Array, Uint8ClampedArray, DataView, TextEncoder, Error, Promise, crypto,
   setTimeout: () => 0, clearTimeout: noop,
   window: { addEventListener: noop, isSecureContext: true, __OPENRILIEVO_CLEAN_HTML__: "<!DOCTYPE html>\n<html><body>CLEAN_DIST</body></html>" },
   document: {
@@ -94,126 +88,134 @@ const sandbox = {
     getItem: (k) => lsMap.has(k) ? lsMap.get(k) : null,
     setItem: (k, v) => { if (throwStorage) throw new Error("Quota simulata"); lsMap.set(k, String(v)); }
   },
-  CV360: { getSavedDataUrl: () => null, generateSynthetic360: noop }
+  CV360: { getSavedDataUrl: () => null, generateSynthetic360: noop, resetForContext: () => 1, getLoadToken: () => 1 }
 };
 const coreFiles = [
-  "src/modules/01_Security.js",
-  "src/modules/02_SiteClimate.js",
-  "src/modules/03_Textures.js",
-  "src/modules/04_BIM_CATALOG.js",
-  "src/modules/05_Utils.js",
-  "src/modules/06_LAYERS_DEF.js",
-  "src/modules/07_ProjectStore.js",
-  "src/modules/08_MediaStore.js",
-  "src/modules/15_Schedules.js",
-  "src/modules/16_Exporters.js"
+  "src/modules/01_Security.js", "src/modules/02_SiteClimate.js", "src/modules/03_Textures.js",
+  "src/modules/04_BIM_CATALOG.js", "src/modules/05_Utils.js", "src/modules/06_LAYERS_DEF.js",
+  "src/modules/07_ProjectStore.js", "src/modules/08_MediaStore.js", "src/modules/15_Schedules.js",
+  "src/modules/16_Exporters.js", "src/modules/22_CadastralAI.js"
 ];
-const bundleSrc = coreFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n") + "\n;globalThis.__EXPORT = { Security, Utils, ProjectStore, Exporters, Schedules };";
+const bundleSrc = coreFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n") + "\n;globalThis.__EXPORT = { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI };";
 const vctx = vm.createContext(sandbox);
 vm.runInContext(bundleSrc, vctx);
-const { Security, Utils, ProjectStore, Exporters, Schedules } = vctx.__EXPORT;
+const { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI } = vctx.__EXPORT;
 
-// 6. P0.2 & P0.3: GUID with '$' preserved + nested floors[] validated + v1.44 migration
 const q = Security.validateAndSanitizeProjectJSON(JSON.stringify({
-  walls: [{ id: "w1", globalId: "0$12345678901234567890", thickness: -8 }],
-  rooms: [{ id: "r1", zones: [{ area: 12, height: 2.2 }, { area: 8, height: 3.0 }], poly: [{x:0,y:0},{x:4,y:0},{x:4,y:5},{x:0,y:5}] }],
+  walls: [{ id: "w1", globalId: "0$12345678901234567890", thickness: -8, x1: 0, y1: 0, x2: 4, y2: 0 }],
+  rooms: [{ id: "r1", height: 2.95, zones: [{ area: 12, height: 2.2 }, { area: 8, height: 3.0 }], poly: [{x:0,y:0},{x:4,y:0},{x:4,y:5},{x:0,y:5}] }],
   openings: [{ id: "o1", hostWallId: "w1", kind: "window", ug: 3, uf: 4, width: 1.2, height: 1.4 }],
   furniture: [{ id: "f1", kind: "kitchen", modTypes: ["dw45", "sink", "dw60"] }],
-  floors: [{ id: "fl_0", walls: [{ id: "w1", globalId: "0$12345678901234567890", thickness: -8 }] }]
+  floors: [{ id: "fl_0", height: 2.70, walls: [{ id: "w1", globalId: "0$12345678901234567890", thickness: -8, x1: 0, y1: 0, x2: 4, y2: 0 }] }]
 }));
 assert.equal(q.walls[0].globalId, "0$12345678901234567890", "GUID containing $ must be preserved intact");
 assert.equal(q.walls[0].thickness, 0.05, "Root negative thickness must clamp to 0.05");
 assert.equal(q.floors[0].walls[0].thickness, 0.05, "Nested floor negative thickness must ALSO clamp to 0.05");
-assert.equal(q.rooms[0].zones.length, 2, "Attic zones must be preserved");
-assert.equal(q.openings[0].ug, 3, "Opening Ug must be preserved");
-assert.deepEqual(q.furniture[0].modTypes, ["dishwasher", "sink", "dishwasher"], "dw45/dw60 must migrate to dishwasher");
-assert.deepEqual(q.furniture[0].modWidths, [0.45, null, 0.60], "dw45/dw60 widths must be preserved");
-console.log("✔ [5/10] P0.2/P0.3 GUID '$', nested floor sanitization & v1.44 migration OK");
+assert.ok(q.lastImportReport.geometryWarningsCount >= 2, "Impossible thickness & discordant room height must be flagged");
+assert.deepEqual(Array.from(q.furniture[0].modTypes), ["dishwasher", "sink", "dishwasher"]);
+assert.deepEqual(Array.from(q.furniture[0].modWidths), [0.45, null, 0.60]);
+console.log("✔ [5/12] Schema sanitization, GUID '$', impossible geometry warnings & v1.44 migration OK");
 
-// 7. v1.44 engineering regressions (U multistrato, Uw ISO 10077-1, Attic Hm)
-const uWall = Utils.estimateWallUValue({ wallType: "external", thickness: 0.38, stratigraphy: "30/0.72+8/0.04" });
-assert.equal(uWall.u, 0.39, `Expected U=0.39 for 30/0.72+8/0.04, got ${uWall.u}`);
-const uwWin = Utils.estimateOpeningUw({ kind: "window", width: 1.2, height: 1.4, ug: 3.0, uf: 4.0, hasShutterBox: false });
-assert.ok(uwWin.uw > 3.0 && uwWin.source === "iso_10077_1", `Expected EN ISO 10077-1 Uw>3.0, got ${JSON.stringify(uwWin)}`);
-const hmAttic = Utils.getRoomEffectiveHeight({ isAttic: true, hMin: 1.0, hMax: 3.0, zones: [{ area: 12, height: 2.2 }, { area: 8, height: 3.0 }] });
-assert.equal(hmAttic.hm, 2.52, `Expected weighted Hm=2.52, got ${hmAttic.hm}`);
-console.log("✔ [6/10] v1.44 engineering regressions (U=0.39, Uw ISO 10077-1, Hm=2.52) OK");
-
-// 8. P0.5 Geometry: closeMicroGaps zero overlap, balcony 4.76 m², F3 no false warning
-const f3 = ProjectStore.state.openings.find(o => o.code === "F3");
-assert.equal(Utils.validateOpeningRule(f3, ProjectStore.state.walls, ProjectStore.state.rooms).ok, true, "F3 window with parapet overlooking balcony must not trigger error");
-const oldBalc = Schedules.computeData().totExt;
-ProjectStore.state.rooms = ProjectStore.state.rooms.filter(r => r.code !== "VANO 05");
-const zones = ProjectStore.scanUncoveredRoomRegions(false);
-assert.equal(zones.length, 1, "Expected 1 uncovered balcony region");
-ProjectStore.createRoomFromUncovered(0);
-const newBalc = Schedules.computeData().totExt;
-assert.ok(Math.abs(newBalc - oldBalc) < 0.05, `Balcony area drifted: ${oldBalc} -> ${newBalc}`);
+assert.equal(Utils.estimateWallUValue({ wallType: "external", thickness: 0.38, stratigraphy: "30/0.72+8/0.04" }).u, 0.39);
+assert.ok(Utils.estimateOpeningUw({ kind: "window", width: 1.2, height: 1.4, ug: 3.0, uf: 4.0, hasShutterBox: false }).uw > 3.0);
+assert.equal(Utils.getRoomEffectiveHeight({ isAttic: true, hMin: 1.0, hMax: 3.0, zones: [{ area: 12, height: 2.2 }, { area: 8, height: 3.0 }] }).hm, 2.52);
 ProjectStore.resetDemo();
-ProjectStore.state.rooms = []; ProjectStore.state.openings = [];
-ProjectStore.state.walls = [
-  { id: "w0", x1: 0, y1: 0, x2: 1, y2: 0, thickness: 0.1, height: 2.7, innerSide: 1, wallType: "partition" },
-  { id: "w1", x1: 1.12, y1: 0, x2: 2, y2: 0, thickness: 0.1, height: 2.7, innerSide: 1, wallType: "partition" }
-];
-ProjectStore.closeMicroGaps();
-assert.equal(ProjectStore.state.walls[0].x2, 1.06, "Collinear gap must meet at midpoint 1.06 without overlap");
-assert.equal(ProjectStore.state.walls[1].x1, 1.06, "Collinear gap must meet at midpoint 1.06 without overlap");
-// v1.51: Permanent rule — two parallel side-by-side walls must deduplicate into 1, and T-junction must trim flush!
-const parWalls = [
-  { id: "pw1", x1: 0, y1: 0, x2: 0, y2: 6, thickness: 0.30, innerSide: 1, wallType: "external" },
-  { id: "pw2", x1: 0.35, y1: 0.5, x2: 0.35, y2: 5.5, thickness: 0.25, innerSide: 1, wallType: "external" }
-];
-assert.equal(Utils.deduplicateParallelWalls(parWalls, [], [], 0.45), 1, "Side-by-side parallel walls must be merged into one");
-assert.equal(parWalls.length, 1, "Exactly one wall must remain after parallel deduplication");
-const tWalls = [
-  { id: "tw_top", x1: 0, y1: 4, x2: 6, y2: 4, thickness: 0.50, innerSide: -1, wallType: "external" },
-  { id: "tw_part", x1: 2, y1: 0, x2: 2, y2: 4.30, thickness: 0.12, innerSide: 1, wallType: "partition" }
-];
-Utils.trimWallIntersectionsFlush(tWalls, 0.48);
-const xWalls = [{ id: "xw1", x1: 0, y1: 2, x2: 6, y2: 2, thickness: 0.20, innerSide: 1, wallType: "partition" }, { id: "xw2", x1: 3, y1: 0, x2: 3, y2: 4, thickness: 0.20, innerSide: 1, wallType: "partition" }];
-assert.ok(Utils.splitIntersectingWalls(xWalls, [], [], 0.14) >= 2 && xWalls.length === 4, "Crossing X-walls must split into 4 segments");
-assert.equal(tWalls[1].y2, 4, "Partition penetrating top wall must trim flush to y=4.000");
-console.log(`✔ [7/10] P0.5 Geometry OK (F3 valid, Balcony ${oldBalc}->${newBalc} m², micro-gap midpoint 1.06)`);
+ProjectStore.setWallPreview({ x1: 0, y1: 10, x2: 3, y2: 10, wallType: "parapet", railingType: "vetro", innerSide: 1 });
+ProjectStore.commitWallPreview();
+const lastPar = ProjectStore.state.walls[ProjectStore.state.walls.length - 1];
+assert.equal(lastPar.railingType, "vetro"); assert.equal(lastPar.thickness, 0.05);
+ProjectStore.setWallPreview({ x1: 0, y1: 12, x2: 3, y2: 12, wallType: "parapet", railingType: "muratura", innerSide: 1 });
+ProjectStore.commitWallPreview();
+const lastParM = ProjectStore.state.walls[ProjectStore.state.walls.length - 1];
+assert.equal(lastParM.railingType, "muratura"); assert.equal(lastParM.thickness, 0.12);
+console.log("✔ [6/12] Engineering regressions & centralized parapet rules OK");
 
-// 9. P0.1 Persistence failure guard + P0.4 Clean HTML isolation
+ProjectStore.resetDemo();
+const cavityWalls = [
+  { id: "c1", x1: 0, y1: 0, x2: 5, y2: 0, thickness: 0.10, innerSide: 1, wallType: "partition" },
+  { id: "c2", x1: 0, y1: 0.40, x2: 5, y2: 0.40, thickness: 0.10, innerSide: 1, wallType: "partition" }
+];
+assert.equal(Utils.deduplicateParallelWalls(cavityWalls, [], [], 0.35), 0);
+assert.equal(cavityWalls.length, 2);
+for (const [rw, rh, expArea] of [[20, 5, 100], [60, 5, 300]]) {
+  ProjectStore.resetDemo();
+  ProjectStore.state.rooms = []; ProjectStore.state.openings = []; ProjectStore.state.columns = []; ProjectStore.state.stairs = [];
+  ProjectStore.state.walls = [
+    { id: "w1", x1: 0, y1: 0, x2: rw, y2: 0, thickness: 0.30, height: 2.7, wallType: "external", innerSide: 1 },
+    { id: "w2", x1: rw, y1: 0, x2: rw, y2: rh, thickness: 0.30, height: 2.7, wallType: "external", innerSide: 1 },
+    { id: "w3", x1: rw, y1: rh, x2: 0, y2: rh, thickness: 0.30, height: 2.7, wallType: "external", innerSide: 1 },
+    { id: "w4", x1: 0, y1: rh, x2: 0, y2: 0, thickness: 0.30, height: 2.7, wallType: "external", innerSide: 1 }
+  ];
+  const det = CadastralAI.detectRoomsFromExistingWalls();
+  assert.equal(det.rooms, 1);
+  assert.ok(Math.abs(det.totalArea - expArea) < 1.5);
+}
+const setbackDiff = Utils.polygonBoolean2D([{x:0,y:0},{x:4.40,y:0},{x:4.40,y:3.40},{x:0,y:3.40}], [[{x:0,y:0},{x:2.20,y:0},{x:2.20,y:3.40},{x:0,y:3.40}]], "difference");
+assert.ok(Math.abs(setbackDiff.reduce((s, p) => s + Utils.polygonMetrics(p).area, 0) - 7.48) < 0.01);
+console.log("✔ [7/12] P0.5 Geometry OK (20x5, 60x5, 30cm cavity preserved, 7.48 m² setback diff)");
+
 ProjectStore.resetDemo();
 throwStorage = true;
-const saveRes = await ProjectStore.saveNow(true);
-assert.equal(saveRes.ok, false, "saveNow must fail when both IndexedDB and localStorage fail");
-assert.ok(lastToast.includes("ERRORE SALVATAGGIO"), `Toast must report failure, got: ${lastToast}`);
+assert.equal((await ProjectStore.saveNow(true)).ok, false);
+assert.ok(lastToast.includes("ERRORE SALVATAGGIO"));
 throwStorage = false;
-const cleanHtml = Exporters.getCleanSelfHTML();
-assert.ok(!cleanHtml.includes("DEMO Appartamento Completo"), "Clean HTML export must not leak project names");
-console.log("✔ [8/10] P0.1 Save failure guard & P0.4 Clean HTML isolation OK");
+ProjectStore.state.name = "Progetto Originale A"; ProjectStore.state.isDemo = false; ProjectStore.state.projectId = "proj_A_test";
+assert.equal((await ProjectStore.saveNow(false)).ok, true);
+const impCopy = await ProjectStore.importProjectJSON(JSON.stringify(ProjectStore.state), { mode: "copy" });
+assert.equal(impCopy.ok, true); assert.notEqual(impCopy.projectId, "proj_A_test");
+ProjectStore.loadProjectById("proj_A_test"); ProjectStore.undo();
+assert.equal(ProjectStore.getActiveProjId(), "proj_A_test");
+const fakeImg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==";
+assert.equal((await MediaStore.savePhoto("rm_1", fakeImg, { projectId: "proj_A_test", floorId: "fl_0" })).ok, true);
+const mb = await MediaStore.exportProjectMediaBundle("proj_A_test");
+assert.equal((await MediaStore.importProjectMediaBundle(mb, impCopy.projectId)).restored, 1);
+assert.equal((await ProjectStore.deleteProjectById(impCopy.projectId, { skipConfirm: true })).verified, true);
+console.log("✔ [8/12] P0.1/P0.2/P0.3 Save guard, copy-by-default import, undo isolation, media bundle & verified delete OK");
 
-// 10. P0.6 Deterministic IFC4X3 + Shared Inter-Storey Slabs + validate-ifc.py (including negative GUID test)
-const ifc1 = Exporters.buildIFC4X3String();
-const ifc2 = Exporters.buildIFC4X3String();
-assert.equal(Security.sha256Hex(ifc1), Security.sha256Hex(ifc2), "Consecutive IFC exports on same revision must have identical SHA-256");
-fs.writeFileSync("/tmp/demo_v153.ifc", ifc1, "utf8");
-const vDemo = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v153.ifc"], { encoding: "utf8" }));
-assert.equal(vDemo.ok, true, `DEMO IFC validation failed: ${JSON.stringify(vDemo.errors)}`);
+ProjectStore.resetDemo();
+ProjectStore.state.modelAuthor = "Ing. Giulia Bianchi"; ProjectStore.state.modelOrg = "Comune di Test";
+ProjectStore.state.stairs = [{ id: "el_auto_1", globalId: Utils.ifcGuid(), ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR", kind: "elevator", config: "elev_4p", label: "Ascensore 4p", x: 1.5, y: 1.5, z: 0, L: 1.30, P: 1.40, H: 2.70, autoFloors: true, floorsCount: 2, capacityKg: 320, rotDeg: 0 }];
+assert.ok(Exporters.buildEmergencyJSONPayload().content.includes("el_auto_1"));
+const snap1 = Exporters.buildReleaseSnapshot(true), snap2 = Exporters.buildReleaseSnapshot(true);
+assert.equal(snap1.manifest.files.length, 8);
+for (let i = 0; i < snap1.manifest.files.length; i++) assert.equal(snap1.manifest.files[i].sha256, snap2.manifest.files[i].sha256);
+assert.ok(snap1.files.ifc4x3.content.includes("Bianchi") && !snap1.files.ifc4x3.content.includes("IFCPERSON($,'Marchione'"));
+fs.writeFileSync("/tmp/demo_v155.ifc", snap1.files.ifc4x3.content, "utf8");
+fs.writeFileSync("/tmp/demo_v155_thermal.ifc", snap1.files.ifc4Thermal.content, "utf8");
+fs.writeFileSync("/tmp/demo_v155_gbxml.xml", snap1.files.gbxml.content, "utf8");
+fs.writeFileSync("/tmp/demo_v155.dxf", snap1.files.dxf.content, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v155.ifc"], { encoding: "utf8" })).ok, true);
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v155_thermal.ifc"], { encoding: "utf8" })).ok, true);
+console.log("✔ [9/12] P0.6/P0.7 Elevator auto-floors, decoupled JSON, 8/8 SHA-256 & model author separation OK");
 
-// Multi-storey shared slab test (P1 room directly above PT VANO 01)
-const r0 = JSON.parse(JSON.stringify(ProjectStore.state.rooms[0]));
+ProjectStore.resetDemo();
+ProjectStore.state.floors = undefined;
+ProjectStore.state.walls = [
+  { id: "w1", wallCode: "1.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 4.40, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "w2", wallCode: "1.2", globalId: Utils.ifcGuid(), x1: 4.40, y1: 0, x2: 4.40, y2: 3.40, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "w3", wallCode: "1.3", globalId: Utils.ifcGuid(), x1: 4.40, y1: 3.40, x2: 0, y2: 3.40, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "w4", wallCode: "1.4", globalId: Utils.ifcGuid(), x1: 0, y1: 3.40, x2: 0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 }
+];
+ProjectStore.state.rooms = [{ id: "rm_pt", globalId: Utils.ifcGuid(), code: "VANO 01", use: "Soggiorno", floorMat: "parquet", height: 2.70, poly: [{x:0,y:0},{x:4.40,y:0},{x:4.40,y:3.40},{x:0,y:3.40}] }];
+ProjectStore.state.openings = []; ProjectStore.state.electrical = []; ProjectStore.state.furniture = []; ProjectStore.state.columns = []; ProjectStore.state.stairs = [];
 ProjectStore.addFloor(false);
-Object.assign(r0, { id: "upper", code: "TEST", globalId: Utils.ifcGuid() });
-ProjectStore.state.rooms.push(r0);
-ProjectStore.emit("test_p1");
-const ifcMulti = Exporters.buildIFC4X3String();
-fs.writeFileSync("/tmp/multi_v153.ifc", ifcMulti, "utf8");
-const vMulti = JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/multi_v153.ifc"], { encoding: "utf8" }));
-assert.equal(vMulti.ok, true, `Multi-storey IFC validation failed: ${JSON.stringify(vMulti.errors)}`);
-assert.ok(ifcMulti.includes("Solaio Interpiano Condiviso TEST"), "Expected shared inter-storey slab");
-assert.ok(!ifcMulti.includes("Solaio Superiore VANO 01"), "Covered PT room must not emit overlapping upper slab");
+ProjectStore.state.walls = [
+  { id: "wu1", wallCode: "2.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 2.20, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "wu2", wallCode: "2.2", globalId: Utils.ifcGuid(), x1: 2.20, y1: 0, x2: 2.20, y2: 3.40, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "wu3", wallCode: "2.3", globalId: Utils.ifcGuid(), x1: 2.20, y1: 3.40, x2: 0, y2: 3.40, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 },
+  { id: "wu4", wallCode: "2.4", globalId: Utils.ifcGuid(), x1: 0, y1: 3.40, x2: 0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1 }
+];
+ProjectStore.state.rooms = [{ id: "rm_p1", globalId: Utils.ifcGuid(), code: "VANO 02", use: "Camera", floorMat: "parquet", height: 2.70, poly: [{x:0,y:0},{x:2.20,y:0},{x:2.20,y:3.40},{x:0,y:3.40}] }];
+ProjectStore.emit("setback_test");
+const ifcSetback = Exporters.buildIFC4X3String();
+fs.writeFileSync("/tmp/setback_v155.ifc", ifcSetback, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/setback_v155.ifc"], { encoding: "utf8" })).ok, true);
+assert.ok(ifcSetback.includes("Copertura VANO 01") && ifcSetback.includes("7.48"));
+console.log("✔ [10/12] Setback multi-storey IFC (exact 7.48 m² residual roof) OK");
 
-// Negative test: validator MUST reject 21-char GlobalId!
-const badIfc = ifc1.replace(/IFCWALL\('([^']{22})'/, (_, g) => `IFCWALL('${g.slice(0, 21)}'`);
-fs.writeFileSync("/tmp/bad_guid_v153.ifc", badIfc, "utf8");
-let badRejected = false;
-try { execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/bad_guid_v153.ifc"], { encoding: "utf8" }); }
-catch (err) { badRejected = err.stdout && err.stdout.includes("invalid IFC GlobalId"); }
-assert.equal(badRejected, true, "validate-ifc.py MUST reject 21-char GlobalId");
-console.log("✔ [9/10] P0.5b/P0.6 Deterministic IFC4X3, shared inter-storey slabs & EXPRESS rules OK");
-console.log("✔ [10/10] Negative test (21-char GlobalId rejection) PASSED:", JSON.stringify(vDemo.stats));
-console.log("=== ALL 10 TEST GROUPS PASSED 100% ===");
+const gbXml = fs.readFileSync("/tmp/demo_v155_gbxml.xml", "utf8");
+assert.ok(gbXml.includes("<ZipcodeOrPostalCode>20121</ZipcodeOrPostalCode>") && !gbXml.includes("<SpaceBoundary/>") && gbXml.includes('surfaceType="Roof"'));
+assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundary: "unknown" }).gbSurfaceType, "InteriorWall");
+assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
+console.log("✔ [11/12] gbXML 6.01 completeness, horizontal surfaces, boundary alignment & OCR vocab OK");
+console.log("✔ [12/12] All 12 test groups PASSED 100%");

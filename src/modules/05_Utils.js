@@ -415,7 +415,11 @@ const Utils = (() => {
   function estimateWallUValue(w) {
     if (!w) return { u: 1.15, note: "Stimata", source: "estimated" };
     if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno", source: "na" };
-    if (w.wallType === "boundary") return { u: 1.10, note: "Muro di confine / Altra proprietà (spessore ignoto)", source: "estimated" };
+    if (w.wallType === "boundary") {
+      const tb = w.thermalBoundary || "unknown";
+      const tbLbl = tb === "exterior" ? "verso esterno" : (tb === "ground" ? "contro terra" : (tb === "heated_adjacent" ? "verso vano riscaldato" : (tb === "unheated_adjacent" ? "verso vano non riscaldato" : "condizione termica ignota")));
+      return { u: 1.10, note: `Muro di confine (${tbLbl} • stima convenzionale)`, source: "assumed" };
+    }
     if (Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) {
       return { u: +Number(w.uDeclared).toFixed(2), note: "Trasmittanza dichiarata", source: "declared" };
     }
@@ -633,7 +637,10 @@ const Utils = (() => {
           const dPerp = Math.abs(((cj.x1 + cj.x2) * 0.5 - ci.x1) * vi.nx + ((cj.y1 + cj.y2) * 0.5 - ci.y1) * vi.ny);
           const halfSum = ((wi.thickness || 0.20) + (wj.thickness || 0.20)) * 0.5;
           const faceGap = dPerp - halfSum;
-          if (faceGap >= gapTol) continue;
+          const allowCavityMerge = !!opts.allowCavityMerge;
+          const effMaxGap = allowCavityMerge ? gapTol : Math.min(gapTol, 0.18);
+          if (faceGap >= effMaxGap) continue;
+          if (!allowCavityMerge && faceGap >= 0.15) continue;
           const t1 = (cj.x1 - ci.x1) * vi.ux + (cj.y1 - ci.y1) * vi.uy;
           const t2 = (cj.x2 - ci.x1) * vi.ux + (cj.y2 - ci.y1) * vi.uy;
           const jMin = Math.min(t1, t2), jMax = Math.max(t1, t2);
@@ -918,7 +925,193 @@ const Utils = (() => {
     return totalSplits;
   }
 
-  return { ifcGuid, uid, clamp, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+
+  function getParapetSpec(railingType = "ringhiera") {
+    const rt = ["muratura", "ringhiera", "vetro"].includes(railingType) ? railingType : "ringhiera";
+    const thickness = rt === "muratura" ? 0.12 : 0.05;
+    const label = rt === "muratura" ? "Muratura (12 cm)" : (rt === "vetro" ? "Vetro (5 cm)" : "Ringhiera (5 cm)");
+    return { railingType: rt, thickness, height: 1.00, label, stratigraphy: `Parapetto ${label} H=1,00 m` };
+  }
+
+  function getWallThermalSemantic(w) {
+    if (!w || w.wallType === "parapet") return { isExternal: true, gbSurfaceType: "Shade", exposedToSun: true, boundaryCondition: "exterior" };
+    if (w.wallType === "partition") return { isExternal: false, gbSurfaceType: "InteriorWall", exposedToSun: false, boundaryCondition: "heated_adjacent" };
+    if (w.wallType === "boundary") {
+      const tb = w.thermalBoundary || "unknown";
+      if (tb === "exterior") return { isExternal: true, gbSurfaceType: "ExteriorWall", exposedToSun: true, boundaryCondition: "exterior" };
+      if (tb === "ground") return { isExternal: true, gbSurfaceType: "UndergroundWall", exposedToSun: false, boundaryCondition: "ground" };
+      if (tb === "unheated_adjacent") return { isExternal: false, gbSurfaceType: "InteriorWall", exposedToSun: false, boundaryCondition: "unheated_adjacent" };
+      if (tb === "heated_adjacent") return { isExternal: false, gbSurfaceType: "InteriorWall", exposedToSun: false, boundaryCondition: "heated_adjacent" };
+      return { isExternal: false, gbSurfaceType: "InteriorWall", exposedToSun: false, boundaryCondition: "unknown" };
+    }
+    const tbE = w.thermalBoundary || "exterior";
+    if (tbE === "ground") return { isExternal: true, gbSurfaceType: "UndergroundWall", exposedToSun: false, boundaryCondition: "ground" };
+    return { isExternal: true, gbSurfaceType: "ExteriorWall", exposedToSun: true, boundaryCondition: "exterior" };
+  }
+
+  function polygonBoolean2D(subjectPoly, clipPolys = [], mode = "difference") {
+    const signedArea = (pts) => {
+      let a = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], q = pts[(i + 1) % pts.length];
+        a += p.x * q.y - q.x * p.y;
+      }
+      return a * 0.5;
+    };
+    const normCCW = (pts) => {
+      if (!Array.isArray(pts) || pts.length < 3) return null;
+      const clean = pts.map(p => ({ x: +Number(p.x).toFixed(4), y: +Number(p.y).toFixed(4) }));
+      const a = signedArea(clean);
+      if (Math.abs(a) < 1e-5) return null;
+      return a >= 0 ? clean : clean.slice().reverse();
+    };
+    const subj = normCCW(subjectPoly);
+    if (!subj) return [];
+    const clips = (clipPolys || []).map(normCCW).filter(Boolean);
+    if (!clips.length) return mode === "difference" ? [subj] : [];
+
+    const pipStrict = (px, py, poly) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        if ((yi > py) !== (yj > py)) {
+          const xInt = (xj - xi) * (py - yi) / (yj - yi) + xi;
+          if (px < xInt) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const segParams = (a, b, c, d) => {
+      const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y;
+      const denom = rx * sy - ry * sx;
+      const qpx = c.x - a.x, qpy = c.y - a.y;
+      if (Math.abs(denom) < 1e-10) {
+        if (Math.abs(qpx * ry - qpy * rx) > 1e-7) return [];
+        const r2 = rx * rx + ry * ry;
+        if (r2 < 1e-12) return [];
+        const t0 = (qpx * rx + qpy * ry) / r2;
+        const t1 = ((d.x - a.x) * rx + (d.y - a.y) * ry) / r2;
+        const res = [];
+        if (t0 > 1e-6 && t0 < 1 - 1e-6) res.push(t0);
+        if (t1 > 1e-6 && t1 < 1 - 1e-6) res.push(t1);
+        return res;
+      }
+      const t = (qpx * sy - qpy * sx) / denom;
+      const u = (qpx * ry - qpy * rx) / denom;
+      if (t >= -1e-7 && t <= 1 + 1e-7 && u >= -1e-7 && u <= 1 + 1e-7 && t > 1e-6 && t < 1 - 1e-6) return [t];
+      return [];
+    };
+
+    const rawSegs = [];
+    const allPolys = [subj, ...clips];
+    let minY = 1e9, maxY = -1e9;
+    for (const p of subj) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
+    for (const poly of allPolys) {
+      for (let i = 0; i < poly.length; i++) rawSegs.push([poly[i], poly[(i + 1) % poly.length]]);
+    }
+    const cutXs = new Set();
+    for (const cp of clips) {
+      for (const v of cp) {
+        if (pipStrict(v.x, v.y, subj)) cutXs.add(+v.x.toFixed(4));
+      }
+    }
+    for (const cx of cutXs) rawSegs.push([{ x: cx, y: minY - 1.0 }, { x: cx, y: maxY + 1.0 }]);
+
+    const qPt = (x, y) => `${(+x.toFixed(4)).toFixed(4)},${(+y.toFixed(4)).toFixed(4)}`;
+    const ptCache = new Map();
+    const getKey = (x, y) => {
+      const rx = +x.toFixed(4), ry = +y.toFixed(4);
+      const k = qPt(rx, ry);
+      if (!ptCache.has(k)) ptCache.set(k, { x: rx, y: ry });
+      return k;
+    };
+
+    const edgeSet = new Set();
+    for (let i = 0; i < rawSegs.length; i++) {
+      const [a, b] = rawSegs[i];
+      const ts = [0, 1];
+      for (let j = 0; j < rawSegs.length; j++) {
+        if (i === j) continue;
+        const ps = segParams(a, b, rawSegs[j][0], rawSegs[j][1]);
+        for (const t of ps) ts.push(t);
+      }
+      ts.sort((u, v) => u - v);
+      const cleanTs = [ts[0]];
+      for (let k = 1; k < ts.length; k++) if (ts[k] - cleanTs[cleanTs.length - 1] > 1e-6) cleanTs.push(ts[k]);
+      for (let k = 0; k < cleanTs.length - 1; k++) {
+        const t0 = cleanTs[k], t1 = cleanTs[k + 1];
+        const k0 = getKey(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0);
+        const k1 = getKey(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1);
+        if (k0 !== k1) edgeSet.add(k0 < k1 ? `${k0}|${k1}` : `${k1}|${k0}`);
+      }
+    }
+
+    const adj = new Map();
+    for (const ek of edgeSet) {
+      const [u, v] = ek.split("|");
+      if (!adj.has(u)) adj.set(u, []);
+      if (!adj.has(v)) adj.set(v, []);
+      adj.get(u).push(v);
+      adj.get(v).push(u);
+    }
+    for (const [u, nbrs] of adj.entries()) {
+      const pu = ptCache.get(u);
+      nbrs.sort((ka, kb) => {
+        const pa = ptCache.get(ka), pb = ptCache.get(kb);
+        return Math.atan2(pa.y - pu.y, pa.x - pu.x) - Math.atan2(pb.y - pu.y, pb.x - pu.x);
+      });
+    }
+
+    const visited = new Set(), faces = [];
+    for (const [u, nbrs] of adj.entries()) {
+      for (const v of nbrs) {
+        const startHE = `${u}>${v}`;
+        if (visited.has(startHE)) continue;
+        const cycle = [];
+        let cu = u, cv = v, ok = true, guard = 0;
+        while (guard++ < 5000) {
+          const he = `${cu}>${cv}`;
+          if (visited.has(he)) { ok = false; break; }
+          visited.add(he);
+          cycle.push(ptCache.get(cu));
+          const vNbrs = adj.get(cv);
+          const idx = vNbrs.indexOf(cu);
+          const nxt = vNbrs[(idx - 1 + vNbrs.length) % vNbrs.length];
+          cu = cv; cv = nxt;
+          if (cu === u && cv === v) break;
+        }
+        if (ok && guard < 5000 && cycle.length >= 3 && signedArea(cycle) > 1e-4) faces.push(cycle);
+      }
+    }
+
+    const interiorPoint = (poly) => {
+      const ys = [...new Set(poly.map(p => p.y))].sort((a, b) => a - b);
+      for (let k = 0; k < ys.length - 1; k++) {
+        const ym = 0.5 * (ys[k] + ys[k + 1]);
+        const xs = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          if ((a.y > ym) !== (b.y > ym)) xs.push((b.x - a.x) * (ym - a.y) / (b.y - a.y) + a.x);
+        }
+        xs.sort((a, b) => a - b);
+        if (xs.length >= 2) return { x: 0.5 * (xs[0] + xs[1]), y: ym };
+      }
+      return { x: poly.reduce((s, p) => s + p.x, 0) / poly.length, y: poly.reduce((s, p) => s + p.y, 0) / poly.length };
+    };
+
+    const result = [];
+    for (const f of faces) {
+      const ip = interiorPoint(f);
+      if (!pipStrict(ip.x, ip.y, subj)) continue;
+      const inClip = clips.some(cp => pipStrict(ip.x, ip.y, cp));
+      if ((mode === "difference" && !inClip) || (mode === "intersection" && inClip)) {
+        result.push(f.map(p => ({ x: +p.x.toFixed(3), y: +p.y.toFixed(3) })));
+      }
+    }
+    return result;
+  }
+
+  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

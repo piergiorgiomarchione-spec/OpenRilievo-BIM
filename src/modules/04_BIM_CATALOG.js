@@ -90,7 +90,7 @@ const BIM_CATALOG = {
   ],
   impianti: [
     {
-      family: "panel", icon: "🎛️", name: "Quadro Elettrico", sub: "(Indica moduli)", ifcClass: "IfcElectricDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", layer: "IMPIANTI_FM", defaultZ: 1.50,
+      family: "panel", icon: "🎛️", name: "Quadro Elettrico", sub: "(Indica moduli)", ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", layer: "IMPIANTI_FM", defaultZ: 1.50,
       variants: [
         { id: "q_3", label: "3 Mod", svg: "q_3", L: 0.16, H: 0.14, modules: 3 },
         { id: "q_6", label: "6 Mod", svg: "q_6", L: 0.22, H: 0.16, modules: 6 },

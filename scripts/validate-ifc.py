@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/validate-ifc.py — OpenRilievo BIM v1.54_26 (EUPL-1.2)
+scripts/validate-ifc.py — OpenRilievo BIM v1.57_2026 (EUPL-1.2)
 Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
 - Verifica header/schema IFC4X3_ADD2
 - Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)
@@ -16,7 +16,7 @@ IFC4X3_ATTR_COUNTS = {
     "IFCORGANIZATION": 5, "IFCPERSON": 8, "IFCPERSONANDORGANIZATION": 3, "IFCAPPLICATION": 4,
     "IFCOWNERHISTORY": 8, "IFCCARTESIANPOINT": 1, "IFCDIRECTION": 1, "IFCAXIS2PLACEMENT3D": 3,
     "IFCAXIS2PLACEMENT2D": 2, "IFCGEOMETRICREPRESENTATIONCONTEXT": 6,
-    "IFCGEOMETRICREPRESENTATIONSUBCONTEXT": 10, "IFCSIUNIT": 4, "IFCUNITASSIGNMENT": 1,
+    "IFCGEOMETRICREPRESENTATIONSUBCONTEXT": 10, "IFCSIUNIT": 4, "IFCUNITASSIGNMENT": 1, "IFCPROJECTEDCRS": 7, "IFCMAPCONVERSION": 8,
     "IFCPROJECT": 9, "IFCLOCALPLACEMENT": 2, "IFCSITE": 14, "IFCBUILDING": 12,
     "IFCBUILDINGSTOREY": 10, "IFCRELAGGREGATES": 6, "IFCRELCONTAINEDINSPATIALSTRUCTURE": 6,
     "IFCRELVOIDSELEMENT": 6, "IFCRELFILLSELEMENT": 6, "IFCRELDEFINESBYPROPERTIES": 6,
@@ -29,9 +29,9 @@ IFC4X3_ATTR_COUNTS = {
     "IFCELEMENTQUANTITY": 6, "IFCQUANTITYLENGTH": 5, "IFCQUANTITYAREA": 5, "IFCQUANTITYVOLUME": 5,
     "IFCPROPERTYSINGLEVALUE": 4, "IFCPROPERTYSET": 5,
     "IFCWALL": 9, "IFCSLAB": 9, "IFCRAILING": 9, "IFCOPENINGELEMENT": 9, "IFCDOOR": 13, "IFCWINDOW": 13,
-    "IFCCOLUMN": 9, "IFCSTAIR": 9, "IFCSPACE": 11,
+    "IFCCOLUMN": 9, "IFCSTAIR": 9, "IFCTRANSPORTELEMENT": 9, "IFCSPACE": 11,
     "IFCFURNITURE": 9, "IFCSANITARYTERMINAL": 9, "IFCDISTRIBUTIONELEMENT": 8,
-    "IFCSWITCHINGDEVICE": 9, "IFCELECTRICDISTRIBUTIONBOARD": 9, "IFCSPACEHEATER": 9,
+    "IFCSWITCHINGDEVICE": 9, "IFCDISTRIBUTIONBOARD": 9, "IFCELECTRICDISTRIBUTIONBOARD": 9, "IFCSPACEHEATER": 9,
     "IFCUNITARYEQUIPMENT": 9, "IFCBOILER": 9, "IFCLIGHTFIXTURE": 9, "IFCOUTLET": 9,
     "IFCFIRESUPPRESSIONTERMINAL": 9, "IFCALARM": 9, "IFCSENSOR": 9,
 }
@@ -39,8 +39,8 @@ IFC4X3_ATTR_COUNTS = {
 IFCROOT_TYPES = {
     "IFCPROJECT", "IFCSITE", "IFCBUILDING", "IFCBUILDINGSTOREY", "IFCSPACE",
     "IFCWALL", "IFCSLAB", "IFCRAILING", "IFCOPENINGELEMENT", "IFCDOOR", "IFCWINDOW",
-    "IFCCOLUMN", "IFCSTAIR", "IFCFURNITURE", "IFCSANITARYTERMINAL", "IFCDISTRIBUTIONELEMENT",
-    "IFCSWITCHINGDEVICE", "IFCELECTRICDISTRIBUTIONBOARD", "IFCSPACEHEATER", "IFCUNITARYEQUIPMENT",
+    "IFCCOLUMN", "IFCSTAIR", "IFCTRANSPORTELEMENT", "IFCFURNITURE", "IFCSANITARYTERMINAL", "IFCDISTRIBUTIONELEMENT",
+    "IFCSWITCHINGDEVICE", "IFCDISTRIBUTIONBOARD", "IFCELECTRICDISTRIBUTIONBOARD", "IFCSPACEHEATER", "IFCUNITARYEQUIPMENT",
     "IFCBOILER", "IFCLIGHTFIXTURE", "IFCOUTLET", "IFCFIRESUPPRESSIONTERMINAL", "IFCALARM", "IFCSENSOR",
     "IFCRELAGGREGATES", "IFCRELCONTAINEDINSPATIALSTRUCTURE", "IFCRELVOIDSELEMENT", "IFCRELFILLSELEMENT",
     "IFCRELDEFINESBYPROPERTIES", "IFCRELASSOCIATESMATERIAL", "IFCRELASSOCIATESCLASSIFICATION", "IFCRELSPACEBOUNDARY",
@@ -49,9 +49,9 @@ IFCROOT_TYPES = {
 
 PREDEFINED_TYPE_POS = {
     "IFCWALL": 8, "IFCSLAB": 8, "IFCRAILING": 8, "IFCOPENINGELEMENT": 8,
-    "IFCDOOR": 10, "IFCWINDOW": 10, "IFCCOLUMN": 8, "IFCSTAIR": 8,
+    "IFCDOOR": 10, "IFCWINDOW": 10, "IFCCOLUMN": 8, "IFCSTAIR": 8, "IFCTRANSPORTELEMENT": 8,
     "IFCFURNITURE": 8, "IFCSANITARYTERMINAL": 8, "IFCSWITCHINGDEVICE": 8,
-    "IFCELECTRICDISTRIBUTIONBOARD": 8, "IFCSPACEHEATER": 8, "IFCUNITARYEQUIPMENT": 8,
+    "IFCDISTRIBUTIONBOARD": 8, "IFCELECTRICDISTRIBUTIONBOARD": 8, "IFCSPACEHEATER": 8, "IFCUNITARYEQUIPMENT": 8,
     "IFCBOILER": 8, "IFCLIGHTFIXTURE": 8, "IFCOUTLET": 8,
     "IFCFIRESUPPRESSIONTERMINAL": 8, "IFCALARM": 8, "IFCSENSOR": 8,
 }
@@ -84,8 +84,61 @@ def validate_ifc_text(text):
     errors = []
     if not text.startswith("ISO-10303-21;") or "END-ISO-10303-21;" not in text:
         errors.append("Missing ISO-10303-21 header/footer")
-    if "FILE_SCHEMA(('IFC4X3_ADD2'));" not in text:
-        errors.append("Schema is not IFC4X3_ADD2")
+    if "FILE_SCHEMA(('IFC4X3_ADD2'));" not in text and "FILE_SCHEMA(('IFC4'));" not in text:
+        errors.append("Schema is neither IFC4X3_ADD2 nor IFC4")
+
+    # buildingSMART STEP SPF strict printable-ASCII check (ISO 10303-21: only 0x20..0x7E allowed inside lines!)
+    for ln_no, raw_ln in enumerate(text.splitlines(), 1):
+        for col_no, ch in enumerate(raw_ln, 1):
+            oc = ord(ch)
+            if oc < 0x20 or oc > 0x7E:
+                errors.append(f"STEP Syntax line {ln_no} col {col_no}: non-ASCII 0x{oc:04X} ({repr(ch)})")
+                if len(errors) > 20:
+                    break
+
+    # buildingSMART Header Policy checks (FILE_DESCRIPTION MVD & FILE_NAME Originating System)
+    m_desc = re.search(r"FILE_DESCRIPTION\(\(([^)]*)\)", text)
+    if not m_desc or len(re.findall(r"'[^']*'", m_desc.group(1))) != 1 or "ViewDefinition [" not in m_desc.group(1):
+        errors.append("Header Policy (MVD): FILE_DESCRIPTION must declare exactly one 'ViewDefinition [...]'")
+    m_fn = re.search(r"FILE_NAME\(([^;]+)\);", text)
+    if m_fn:
+        fn_strs = re.findall(r"'((?:[^']|'')*)'", m_fn.group(1))
+        if len(fn_strs) >= 6:
+            orig_sys = fn_strs[-2]
+            parts = orig_sys.split(" - ")
+            if len(parts) != 3 or any(not p.strip() or "-" in p or p != p.strip() for p in parts):
+                errors.append(f"Header Policy (Originating System): expected 'Company - App - Version', got {repr(orig_sys)}")
+
+
+    # buildingSMART IFC102 (No deprecated Wall .STANDARD., Space .INTERNAL./.EXTERNAL. in IFC4X3, Storey Elevation in IFC4X3)
+    is_ifc4x3 = "FILE_SCHEMA(('IFC4X3_ADD2'));" in text
+    if re.search(r"IFCWALL\([^;]*,\.STANDARD\.\);", text):
+        errors.append("Normative Rule IFC102: deprecated IfcWall.PredefinedType .STANDARD. (use .SOLIDWALL. or .PARTITIONING.)")
+    if is_ifc4x3:
+        if re.search(r"IFCSPACE\([^;]*,\.(INTERNAL|EXTERNAL)\.,[^;]*\);", text):
+            errors.append("Normative Rule IFC102: deprecated IfcSpace.PredefinedType .INTERNAL./.EXTERNAL. in IFC4X3 (use .SPACE.)")
+        if re.search(r"IFCBUILDINGSTOREY\([^;]*,\.ELEMENT\.,[^$][^;]*\);", text):
+            errors.append("Normative Rule IFC102: deprecated IfcBuildingStorey.Elevation in IFC4X3 (must be $)")
+        if "IFCELECTRICDISTRIBUTIONBOARD(" in text:
+            errors.append("Normative Rule IFC102: deprecated IfcElectricDistributionBoard in IFC4X3 (use IfcDistributionBoard)")
+
+    # buildingSMART QTY001 (Qto_* MethodOfMeasurement = 'BaseQuantities' & GrossFootPrintArea casing)
+    for m_q in re.finditer(r"IFCELEMENTQUANTITY\([^,]+,[^,]+,'(Qto_[^']+)',([^,]+),([^,]+),", text):
+        if m_q.group(3).strip() != "'BaseQuantities'":
+            errors.append(f"Normative Rule QTY001: {m_q.group(1)} MethodOfMeasurement must be 'BaseQuantities', got {m_q.group(3).strip()}")
+    if "'GrossFootprintArea'" in text:
+        errors.append("Normative Rule QTY001: 'GrossFootprintArea' must be 'GrossFootPrintArea' (capital P)")
+
+    # buildingSMART GRF003 (IfcProjectedCRS / IfcCoordinateReferenceSystem presence when IfcBuilding is present)
+    if "IFCBUILDING(" in text and "IFCPROJECTEDCRS(" not in text:
+        errors.append("Industry Practice GRF003: missing IfcProjectedCRS + IfcMapConversion")
+
+    # buildingSMART Normative Rule PSE001: custom PropertySets must NOT use reserved 'Pset_' prefix
+    ALLOWED_PSETS = {"Pset_WallCommon", "Pset_DoorCommon", "Pset_WindowCommon", "Pset_SlabCommon", "Pset_SpaceCommon", "Pset_BuildingCommon"}
+    for m_ps in re.finditer(r"IFCPROPERTYSET\([^,]+,[^,]+,'([^']+)'", text):
+        pname = m_ps.group(1)
+        if pname.startswith("Pset_") and pname not in ALLOWED_PSETS:
+            errors.append(f"Normative Rule PSE001: custom PropertySet {repr(pname)} uses reserved 'Pset_' prefix")
     m_data = re.search(r"DATA;\s*([\s\S]*?)\s*ENDSEC;", text)
     if not m_data:
         return {"ok": False, "errors": ["DATA section not found"], "stats": {}}

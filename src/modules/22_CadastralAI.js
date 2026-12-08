@@ -238,23 +238,34 @@ const CadastralAI = (() => {
     ["balcone", "BALCONY", "Balcone", "cotto"],
     ["balc", "BALCONY", "Balcone", "cotto"],
     ["terrazzo", "BALCONY", "Terrazzo", "cotto"],
+    ["terrazza", "BALCONY", "Terrazza", "cotto"],
     ["loggia", "BALCONY", "Loggia", "cotto"],
+    ["portico", "BALCONY", "Portico", "cotto"],
     ["bagno", "INTERIOR", "Bagno", "ceramica"],
+    ["antibagno", "INTERIOR", "Antibagno", "ceramica"],
     ["wc", "INTERIOR", "W.C.", "ceramica"],
     ["rip", "INTERIOR", "Ripostiglio", "ceramica"],
     ["ripostiglio", "INTERIOR", "Ripostiglio", "ceramica"],
+    ["lavanderia", "INTERIOR", "Lavanderia", "ceramica"],
     ["cucina", "INTERIOR", "Cucina", "ceramica"],
+    ["cottura", "INTERIOR", "Angolo Cottura", "ceramica"],
     ["pranzo", "INTERIOR", "Pranzo", "parquet"],
     ["soggiorno", "INTERIOR", "Soggiorno", "parquet"],
     ["salone", "INTERIOR", "Salone", "parquet"],
     ["camera", "INTERIOR", "Camera", "parquet"],
     ["letto", "INTERIOR", "Camera da Letto", "parquet"],
     ["studio", "INTERIOR", "Studio", "parquet"],
+    ["ufficio", "INTERIOR", "Ufficio", "parquet"],
+    ["archivio", "INTERIOR", "Archivio", "ceramica"],
     ["ingresso", "INTERIOR", "Ingresso", "marmo"],
     ["disimpegno", "INTERIOR", "Disimpegno", "marmo"],
     ["disimp", "INTERIOR", "Disimpegno", "marmo"],
     ["corridoio", "INTERIOR", "Corridoio", "marmo"],
+    ["cantina", "INTERIOR", "Cantina", "ceramica"],
+    ["garage", "INTERIOR", "Garage", "ceramica"],
+    ["box", "INTERIOR", "Box", "ceramica"],
     ["cortile", "EXTERIOR", "Cortile", "cotto"],
+    ["giardino", "EXTERIOR", "Giardino", "cotto"],
     ["altra", "NEIGHBOR", "Altra Proprietà", "marmo"],
     ["proprieta", "NEIGHBOR", "Altra Proprietà", "marmo"],
     ["condominio", "NEIGHBOR", "Altra Proprietà", "marmo"],
@@ -266,28 +277,29 @@ const CadastralAI = (() => {
   let _docfaOcrTemplates = null;
   function getMicroOcrTemplates() {
     if (_docfaOcrTemplates) return _docfaOcrTemplates;
-    const chars = "abcdefghijklmnopqrstuvwxyz0123456789=";
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789=";
     const TW = 10, TH = 14, out = [];
-    const c = document.createElement("canvas"); c.width = 28; c.height = 28;
+    const c = document.createElement("canvas"); c.width = 32; c.height = 32;
     const ctx = c.getContext("2d", { willReadFrequently: true });
     for (const ch of chars) {
-      for (const fontSpec of ["400 18px sans-serif", "400 18px monospace"]) {
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 28, 28);
+      const normCh = ch.toLowerCase();
+      for (const fontSpec of ["400 20px sans-serif", "600 20px sans-serif", "400 20px monospace"]) {
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 32, 32);
         ctx.fillStyle = "#000000"; ctx.font = fontSpec; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(ch, 14, 14);
-        const d = ctx.getImageData(0, 0, 28, 28).data;
-        let x0 = 28, x1 = 0, y0 = 28, y1 = 0;
-        for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) {
-          if (d[(y * 28 + x) * 4] < 170) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        ctx.fillText(ch, 16, 16);
+        const d = ctx.getImageData(0, 0, 32, 32).data;
+        let x0 = 32, x1 = 0, y0 = 32, y1 = 0;
+        for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+          if (d[(y * 32 + x) * 4] < 170) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         }
         if (x1 < x0 || y1 < y0) continue;
         const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
         const vec = new Float32Array(TW * TH);
         for (let ty = 0; ty < TH; ty++) {
-          const sy = Math.min(27, y0 + Math.floor((ty + 0.5) * bh / TH));
+          const sy = Math.min(31, y0 + Math.floor((ty + 0.5) * bh / TH));
           for (let tx = 0; tx < TW; tx++) {
-            const sx = Math.min(27, x0 + Math.floor((tx + 0.5) * bw / TW));
-            vec[ty * TW + tx] = (255 - d[(sy * 28 + sx) * 4]) / 255;
+            const sx = Math.min(31, x0 + Math.floor((tx + 0.5) * bw / TW));
+            vec[ty * TW + tx] = (255 - d[(sy * 32 + sx) * 4]) / 255;
           }
         }
         const blur = new Float32Array(TW * TH);
@@ -303,7 +315,7 @@ const CadastralAI = (() => {
         if (bNorm > 0.01) {
           const inv = 1 / Math.sqrt(bNorm);
           for (let i = 0; i < blur.length; i++) blur[i] *= inv;
-          out.push({ ch, vec: blur, asp: bw / Math.max(1, bh) });
+          out.push({ ch: normCh, vec: blur, asp: bw / Math.max(1, bh) });
         }
       }
     }
@@ -328,7 +340,7 @@ const CadastralAI = (() => {
     if (w.length < 2) return null;
     if (/^h\d{3}$/.test(w)) {
       const hm = parseInt(w.slice(1), 10) / 100;
-      if (hm >= 1.80 && hm <= 4.80) return { cat: "HEIGHT", label: `h=${hm.toFixed(2)}`, heightM: hm };
+      if (hm >= 1.80 && hm <= 4.80) return { cat: "HEIGHT", label: `h=${hm.toFixed(2)}`, heightM: hm, confidence: 0.92, uncertain: false };
     }
     let best = null;
     for (const [kw, cat, label, mat] of MICRO_OCR_VOCAB) {
@@ -337,7 +349,8 @@ const CadastralAI = (() => {
       const maxD = kw.length <= 2 ? 0 : (kw.length <= 5 ? 1 : 2);
       if (d <= maxD) {
         const sc = d / kw.length;
-        if (!best || sc < best.sc) best = { sc, cat, label, mat, ext: cat === "BALCONY" };
+        const conf = +(Math.max(0.35, 1 - sc * 0.9)).toFixed(2);
+        if (!best || sc < best.sc) best = { sc, confidence: conf, uncertain: conf < 0.72, cat, label, mat, ext: cat === "BALCONY" };
       }
     }
     return best;
@@ -370,23 +383,26 @@ const CadastralAI = (() => {
           }
         }
         const bw = maxX - minX + 1, bh = maxY - minY + 1;
-        if (bh >= 7 && bh <= 32 && bw >= 2 && bw <= 28 && tail >= 8 && tail <= 260 && (tail / (bw * bh)) < 0.72) {
+        if (bh >= 6 && bh <= 40 && bw >= 2 && bw <= 36 && tail >= 7 && tail <= 420 && (tail / (bw * bh)) < 0.78) {
           glyphs.push({ minX, maxX, minY, maxY, bw, bh, cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5 });
         }
       }
     }
     if (glyphs.length < 2) return [];
-    const decodeGlyph = (g, rot90 = false) => {
+    const decodeGlyph = (g, rotMode = 0) => {
       const vec = new Float32Array(TW * TH);
       for (let ty = 0; ty < TH; ty++) {
         for (let tx = 0; tx < TW; tx++) {
           let sx, sy;
-          if (!rot90) {
+          if (rotMode === 0) {
             sx = Math.min(W - 1, g.minX + Math.floor((tx + 0.5) * g.bw / TW));
             sy = Math.min(H - 1, g.minY + Math.floor((ty + 0.5) * g.bh / TH));
-          } else {
+          } else if (rotMode === 1) {
             sx = Math.min(W - 1, g.minX + Math.floor((ty + 0.5) * g.bw / TH));
             sy = Math.max(0, g.maxY - Math.floor((tx + 0.5) * g.bh / TW));
+          } else {
+            sx = Math.max(0, g.maxX - Math.floor((ty + 0.5) * g.bw / TH));
+            sy = Math.min(H - 1, g.minY + Math.floor((tx + 0.5) * g.bh / TW));
           }
           vec[ty * TW + tx] = darkBuf[sy * W + sx] ? 1 : 0;
         }
@@ -401,57 +417,54 @@ const CadastralAI = (() => {
         }
         const bv = s / w; blur[y * TW + x] = bv; bNorm += bv * bv;
       }
-      if (bNorm < 0.01) return "?";
+      if (bNorm < 0.01) return { ch: "?", sc: 0 };
       const inv = 1 / Math.sqrt(bNorm);
       for (let i = 0; i < blur.length; i++) blur[i] *= inv;
-      const gAsp = (rot90 ? g.bh : g.bw) / Math.max(1, (rot90 ? g.bw : g.bh));
+      const gAsp = (rotMode !== 0 ? g.bh : g.bw) / Math.max(1, (rotMode !== 0 ? g.bw : g.bh));
       let bestCh = "?", bestSc = -1;
       for (const tp of tpls) {
-        if (Math.abs(tp.asp - gAsp) > 0.65) continue;
+        if (Math.abs(tp.asp - gAsp) > 0.72) continue;
         let dot = 0;
         for (let i = 0; i < blur.length; i++) dot += blur[i] * tp.vec[i];
         if (dot > bestSc) { bestSc = dot; bestCh = tp.ch; }
       }
-      return bestSc >= 0.42 ? bestCh : "?";
+      return bestSc >= 0.42 ? { ch: bestCh, sc: bestSc } : { ch: "?", sc: bestSc };
     };
 
     const results = [];
-    const hSorted = glyphs.slice().sort((a, b) => a.cy - b.cy || a.minX - b.minX);
+    const hSorted = glyphs.slice().sort((a, b) => a.minX - b.minX || a.cy - b.cy);
     const hUsed = new Uint8Array(hSorted.length);
     for (let i = 0; i < hSorted.length; i++) {
       if (hUsed[i]) continue;
-      const line = [hSorted[i]]; hUsed[i] = 1;
-      let refH = hSorted[i].bh, refCy = hSorted[i].cy;
+      const wd = [hSorted[i]]; hUsed[i] = 1;
+      let last = hSorted[i];
       for (let j = i + 1; j < hSorted.length; j++) {
         if (hUsed[j]) continue;
-        if (Math.abs(hSorted[j].cy - refCy) <= Math.max(refH, hSorted[j].bh) * 0.55 && Math.abs(hSorted[j].bh - refH) <= Math.max(refH, hSorted[j].bh) * 0.65) {
-          line.push(hSorted[j]); hUsed[j] = 1;
+        const g = hSorted[j];
+        const gapX = g.minX - last.maxX;
+        const maxH = Math.max(last.bh, g.bh);
+        if (gapX > maxH * 1.15) break;
+        if (gapX >= -3 && Math.abs(g.cy - last.cy) <= maxH * 0.65 && Math.abs(g.bh - last.bh) <= maxH * 0.65) {
+          wd.push(g); hUsed[j] = 1; last = g;
         }
       }
-      if (line.length < 2) continue;
-      line.sort((a, b) => a.minX - b.minX);
-      const avgH = line.reduce((s, g) => s + g.bh, 0) / line.length;
-      const words = [[line[0]]];
-      for (let k = 1; k < line.length; k++) {
-        const gap = line[k].minX - line[k - 1].maxX;
-        if (gap > avgH * 0.95) words.push([line[k]]);
-        else words[words.length - 1].push(line[k]);
-      }
-      for (const wd of words) {
-        if (wd.length < 2 || wd.length > 18) continue;
-        const str = wd.map(g => decodeGlyph(g, false)).join("");
-        const m = fuzzyMatchDocfaWord(str);
-        if (m) {
-          const cx = (wd[0].minX + wd[wd.length - 1].maxX) * 0.5;
-          const cy = wd.reduce((s, g) => s + g.cy, 0) / wd.length;
-          results.push({
-            text: m.label, rawOcr: str,
-            nx: (sx0 + cx / scaleDown) / iw,
-            ny: (sy0 + cy / scaleDown) / ih,
-            docfa: m.cat === "HEIGHT" ? null : m,
-            heightM: m.heightM || null
-          });
-        }
+      if (wd.length < 2 || wd.length > 18) continue;
+      const dec = wd.map(g => decodeGlyph(g, 0));
+      const str = dec.map(d => d.ch).join("");
+      const avgGlyphSc = dec.reduce((s, d) => s + Math.max(0, d.sc), 0) / dec.length;
+      const m = fuzzyMatchDocfaWord(str);
+      if (m) {
+        const cx = (wd[0].minX + wd[wd.length - 1].maxX) * 0.5;
+        const cy = wd.reduce((s, g) => s + g.cy, 0) / wd.length;
+        const combConf = +(Math.min(1, m.confidence * 0.65 + avgGlyphSc * 0.35)).toFixed(2);
+        results.push({
+          text: m.label, rawOcr: str, orientation: "horizontal",
+          confidence: combConf, uncertain: combConf < 0.72 || m.uncertain,
+          nx: (sx0 + cx / scaleDown) / iw,
+          ny: (sy0 + cy / scaleDown) / ih,
+          docfa: m.cat === "HEIGHT" ? null : m,
+          heightM: m.heightM || null
+        });
       }
     }
     const vSorted = glyphs.slice().sort((a, b) => a.cx - b.cx || b.maxY - a.maxY);
@@ -466,27 +479,38 @@ const CadastralAI = (() => {
           col.push(vSorted[j]); vUsed[j] = 1;
         }
       }
-      if (col.length < 4) continue;
+      if (col.length < 3) continue;
       col.sort((a, b) => b.maxY - a.maxY);
       const avgW = col.reduce((s, g) => s + g.bw, 0) / col.length;
       const words = [[col[0]]];
       for (let k = 1; k < col.length; k++) {
         const gap = col[k - 1].minY - col[k].maxY;
-        if (gap > avgW * 1.05) words.push([col[k]]);
+        if (gap > avgW * 1.15) words.push([col[k]]);
         else words[words.length - 1].push(col[k]);
       }
       for (const wd of words) {
-        if (wd.length < 4 || wd.length > 18) continue;
-        const str = wd.map(g => decodeGlyph(g, true)).join("");
-        const m = fuzzyMatchDocfaWord(str);
-        if (m && m.cat === "NEIGHBOR") {
+        if (wd.length < 3 || wd.length > 18) continue;
+        const decUp = wd.map(g => decodeGlyph(g, 1));
+        const strUp = decUp.map(d => d.ch).join("");
+        const mUp = fuzzyMatchDocfaWord(strUp);
+        const wdDown = wd.slice().reverse();
+        const decDn = wdDown.map(g => decodeGlyph(g, -1));
+        const strDn = decDn.map(d => d.ch).join("");
+        const mDn = fuzzyMatchDocfaWord(strDn);
+        const pick = (mUp && (!mDn || mUp.confidence >= mDn.confidence))
+          ? { m: mUp, raw: strUp, orient: "vertical_ccw", sc: decUp.reduce((s, d) => s + Math.max(0, d.sc), 0) / decUp.length }
+          : (mDn ? { m: mDn, raw: strDn, orient: "vertical_cw", sc: decDn.reduce((s, d) => s + Math.max(0, d.sc), 0) / decDn.length } : null);
+        if (pick && pick.m) {
           const cx = wd.reduce((s, g) => s + g.cx, 0) / wd.length;
           const cy = (wd[0].maxY + wd[wd.length - 1].minY) * 0.5;
+          const combConf = +(Math.min(1, pick.m.confidence * 0.65 + pick.sc * 0.35)).toFixed(2);
           results.push({
-            text: m.label, rawOcr: str,
+            text: pick.m.label, rawOcr: pick.raw, orientation: pick.orient,
+            confidence: combConf, uncertain: combConf < 0.72 || pick.m.uncertain,
             nx: (sx0 + cx / scaleDown) / iw,
             ny: (sy0 + cy / scaleDown) / ih,
-            docfa: m
+            docfa: pick.m.cat === "HEIGHT" ? null : pick.m,
+            heightM: pick.m.heightM || null
           });
         }
       }
@@ -1910,7 +1934,7 @@ const CadastralAI = (() => {
     const minPY = Math.min(...rawWalls.map(s => s.isDiag ? Math.min(s.ay, s.by) : (s.isHoriz ? s.sc : s.p1)));
     const maxPY = Math.max(...rawWalls.map(s => s.isDiag ? Math.max(s.ay, s.by) : (s.isHoriz ? s.sc : s.p2)));
 
-    const r5 = v => +(Math.round(v * 20) / 20).toFixed(2);
+    const r5 = v => +Number(v).toFixed(3);
     const toWX = px => r5((px - minPX) * mPerPx);
     const toWY = py => r5((maxPY - py) * mPerPx);
     const planW = Math.max(1, (maxPX - minPX) * mPerPx);
@@ -2725,7 +2749,7 @@ const CadastralAI = (() => {
     }
     const isPointExterior = (wx, wy) => occ[toOy(wy) * occW + toOx(wx)] === 2;
 
-    const r5 = v => +(Math.round(v * 20) / 20).toFixed(2);
+    const r5 = v => +Number(v).toFixed(3);
     const pxM = bg.mPerPx / scaleDown;
     const minOpM = (bg.isPdf || bg.userCalibrated) ? 0.58 : 0.48;
     const stairBoxes = (bg && Array.isArray(bg._lastStairBoxes)) ? bg._lastStairBoxes : [];
@@ -3188,12 +3212,23 @@ const CadastralAI = (() => {
     const xs = st.walls.flatMap(w => [w.x1, w.x2]), ys = st.walls.flatMap(w => [w.y1, w.y2]);
     const minX = Math.min(...xs) - 1.0, maxX = Math.max(...xs) + 1.0;
     const minY = Math.min(...ys) - 1.0, maxY = Math.max(...ys) + 1.0;
-    const cell = 0.12;
-    const gw = Math.min(360, Math.max(16, Math.ceil((maxX - minX) / cell)));
-    const gh = Math.min(360, Math.max(16, Math.ceil((maxY - minY) / cell)));
-    const grid = new Uint8Array(gw * gh);
-    const toGx = x => Utils.clamp(Math.floor((x - minX) / cell), 0, gw - 1);
-    const toGy = y => Utils.clamp(Math.floor((y - minY) / cell), 0, gh - 1);
+    const spanX = Math.max(1.0, maxX - minX), spanY = Math.max(1.0, maxY - minY);
+    const maxSpan = Math.max(spanX, spanY);
+    const cell = maxSpan <= 120 ? 0.10 : +Math.max(0.10, Math.ceil((maxSpan / 1200) * 100) / 100).toFixed(3);
+    const gw = Math.max(16, Math.ceil(spanX / cell) + 2);
+    const gh = Math.max(16, Math.ceil(spanY / cell) + 2);
+    if (gw * gh > 4000000) throw new Error(`Estensione planimetria troppo grande (${spanX.toFixed(1)}×${spanY.toFixed(1)} m) per rilevamento griglia senza perdita: verifica la scala!`);
+    const grid = new Uint32Array(gw * gh);
+    const toGx = x => {
+      const idx = Math.floor((x - minX) / cell);
+      if (idx < 0 || idx >= gw) throw new Error("Coordinate muro fuori griglia di rilevamento: rilevamento parziale bloccato");
+      return idx;
+    };
+    const toGy = y => {
+      const idx = Math.floor((y - minY) / cell);
+      if (idx < 0 || idx >= gh) throw new Error("Coordinate muro fuori griglia di rilevamento: rilevamento parziale bloccato");
+      return idx;
+    };
 
     for (const w of st.walls) {
       const v = Utils.wallVec(w);
@@ -3249,7 +3284,8 @@ const CadastralAI = (() => {
       const [sx, sy] = startKey.split(",").map(Number);
       const rawPts = [{ x: sx, y: sy }];
       let cx = sx, cy = sy, safety = 0;
-      while (safety++ < 4000) {
+      const maxTraceSteps = Math.max(40000, gw * gh);
+      while (safety++ < maxTraceSteps) {
         const list = edges.get(`${cx},${cy}`);
         if (!list || !list.length) break;
         const [nx, ny] = list.pop();
@@ -3311,7 +3347,10 @@ const CadastralAI = (() => {
           if ((dO[di] * 0.299 + dO[di + 1] * 0.587 + dO[di + 2] * 0.114) < 175) dkO[i] = 1;
         }
         const hitsO = runMicroOcrOnDark(dkO, wO, hO, 0, 0, scO, iwO, ihO);
-        if (hitsO.length) bg.pdfTexts = hitsO.filter(h => h.docfa);
+        if (hitsO.length) {
+          bg.pdfTexts = hitsO.filter(h => h.docfa);
+          bg._cadastralReviewQueue = hitsO.filter(h => h.uncertain).map(h => ({ rawOcr: h.rawOcr, matched: h.text, confidence: h.confidence, orientation: h.orientation }));
+        }
       } catch (_) {}
     }
     const detectedRooms = [];
@@ -3321,7 +3360,7 @@ const CadastralAI = (() => {
         if (grid[gy * gw + gx] !== 0) continue;
         const comp = flood(gx, gy, markId++);
         const area = comp.cnt * cell * cell;
-        if (area < 0.85 || area > 260) continue;
+        if (area < 0.85 || area > 100000) continue;
         const inStair = (st.stairs || []).some(sr => Math.abs(comp.cx - sr.x) <= sr.L * 0.55 && Math.abs(comp.cy - sr.y) <= sr.P * 0.55)
           || stairBoxes.some(sb => comp.cx >= sb.minX && comp.cx <= sb.maxX && comp.cy >= sb.minY && comp.cy <= sb.maxY);
         if (inStair) continue;
@@ -3384,7 +3423,7 @@ const CadastralAI = (() => {
     return { rooms: detectedRooms.length, totalArea };
   }
 
-  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls };
+  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
 })();
 
 /* ============================================================================

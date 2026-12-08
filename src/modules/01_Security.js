@@ -76,7 +76,7 @@ const Security = (() => {
     }
     return clean;
   }
-  function sanitizeFloorEntities(src, usedGuids, migrationLog, warnings, floorLabel = "root") {
+  function sanitizeFloorEntities(src, usedGuids, migrationLog, warnings, floorLabel = "root", geometryWarnings = null, floorHeightRef = null) {
     const s = (src && typeof src === "object") ? src : {};
     const walls = (Array.isArray(s.walls) ? s.walls : []).slice(0, 1500).map((w, i) => {
       const wid = safeId(w && w.id, "w" + i);
@@ -94,11 +94,22 @@ const Security = (() => {
         y1: safeNum(w && w.y1, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y1`),
         x2: safeNum(w && w.x2, -2000, 2000, 1, warnings, `${floorLabel}.${wid}.x2`),
         y2: safeNum(w && w.y2, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y2`),
-        thickness: safeNum(w && w.thickness, 0.05, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`),
+        thickness: (() => {
+          const rawT = Number(w && w.thickness);
+          if (w && w.thickness !== undefined && (!Number.isFinite(rawT) || rawT < 0.05 || rawT > 1.5)) {
+            if (Array.isArray(geometryWarnings)) geometryWarnings.push(`${floorLabel}.${wid}.thickness impossibile (${w.thickness}) -> normalizzato`);
+          }
+          return safeNum(w && w.thickness, 0.05, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`);
+        })(),
         height: safeNum(w && w.height, 0.4, 8.0, 2.70, warnings, `${floorLabel}.${wid}.height`),
         wallType: ["external", "partition", "parapet", "boundary"].includes(w && w.wallType) ? w.wallType : "external",
+        thermalBoundary: ["exterior", "ground", "heated_adjacent", "unheated_adjacent", "unknown"].includes(w && w.thermalBoundary)
+          ? w.thermalBoundary
+          : ((w && w.wallType === "boundary") ? "unknown" : ((w && w.wallType === "partition") ? "heated_adjacent" : "exterior")),
         railingType: ["muratura", "ringhiera", "vetro"].includes(w && w.railingType) ? w.railingType : undefined,
-        thicknessKnown: !w || w.thicknessKnown !== false,
+        thicknessKnown: !w ? false : (w.thicknessKnown === true ? true : (w.thicknessKnown === false ? false : (w.thicknessSource !== "assumed"))),
+        thicknessSource: ["observed", "calculated", "assumed"].includes(w && w.thicknessSource) ? w.thicknessSource : ((!w || w.thicknessKnown === false || w.wallType === "boundary") ? "assumed" : "observed"),
+        dimSource: ["observed", "calculated", "assumed"].includes(w && w.dimSource) ? w.dimSource : "observed",
         stratigraphy: safeStr(w && w.stratigraphy, 160, ""),
         layers: rawLayers,
         uDeclared: (w && w.uDeclared !== undefined && Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) ? safeNum(w.uDeclared, 0.05, 8.0, 0) : undefined,
@@ -272,10 +283,33 @@ const Security = (() => {
         H: safeNum(st0 && st0.H, 0.8, 6, 2.7), climbDir: (st0 && st0.climbDir === "DX") ? "DX" : "SX",
         autoFloors: isElev ? (st0.autoFloors !== false) : undefined,
         floorsCount: isElev ? safeNum(st0 && st0.floorsCount, 1, 20, 1) : undefined,
+        servedFloorIds: (isElev && Array.isArray(st0.servedFloorIds)) ? st0.servedFloorIds.slice(0, 20).map(x => safeId(x, "fl")) : undefined,
+        shaftId: (isElev && st0.shaftId) ? safeId(st0.shaftId, "shaft") : undefined,
         capacityKg: isElev ? safeNum(st0 && st0.capacityKg, 150, 5000, 480) : undefined,
         rotDeg: safeNum(st0 && st0.rotDeg, -360, 720, 0)
       };
     });
+    if (Array.isArray(geometryWarnings)) {
+      const wMap = new Map(walls.map(w => [w.id, w]));
+      for (const w of walls) {
+        const wLen = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+        if (wLen < 0.05) geometryWarnings.push(`${floorLabel}.${w.id}: lunghezza muro impossibile (${wLen.toFixed(3)} m < 0.05 m)`);
+      }
+      for (const op of openings) {
+        const hw = wMap.get(op.hostWallId);
+        if (hw) {
+          const wLen = Math.hypot(hw.x2 - hw.x1, hw.y2 - hw.y1);
+          if (op.width > wLen + 0.01) geometryWarnings.push(`${floorLabel}.${op.code}: larghezza apertura (${op.width} m) > parete ospite (${wLen.toFixed(2)} m)`);
+        }
+      }
+      if (Number.isFinite(floorHeightRef)) {
+        for (const rm of rooms) {
+          if (Math.abs((rm.height || floorHeightRef) - floorHeightRef) > 0.01) {
+            geometryWarnings.push(`${floorLabel}.${rm.code}: altezza vano (${rm.height} m) discordante da altezza piano (${floorHeightRef} m)`);
+          }
+        }
+      }
+    }
     return { walls, columns, stairs, rooms, openings, electrical, furniture };
   }
   function validateAndSanitizeProjectJSON(rawText) {
@@ -283,7 +317,7 @@ const Security = (() => {
     if (rawText.length > 16 * 1024 * 1024) throw new Error("File JSON superiore al limite di 16 MB");
     const parsed = stripProtoKeys(JSON.parse(rawText));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Struttura JSON non valida");
-    const usedGuids = new Set(), migrationLog = [], warnings = [];
+    const usedGuids = new Set(), migrationLog = [], warnings = [], geometryWarnings = [];
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
       layers[l.id] = parsed.layers && typeof parsed.layers[l.id] === "boolean" ? parsed.layers[l.id] : true;
@@ -292,7 +326,8 @@ const Security = (() => {
     const projectGuid = safeIfcGuid(parsed.projectGuid, usedGuids, migrationLog, "projectGuid");
     const siteGuid = safeIfcGuid(parsed.siteGuid, usedGuids, migrationLog, "siteGuid");
     const buildingGuid = safeIfcGuid(parsed.buildingGuid, usedGuids, migrationLog, "buildingGuid");
-    const rootEnt = sanitizeFloorEntities(parsed, usedGuids, migrationLog, warnings, "root");
+    const rootH = safeNum(parsed.roomHeight, 1.8, 6.0, 2.70);
+    const rootEnt = sanitizeFloorEntities(parsed, usedGuids, migrationLog, warnings, "root", geometryWarnings, rootH);
     const activeFloorId = safeId(parsed.activeFloorId, "fl_0");
     let floors = undefined;
     if (Array.isArray(parsed.floors) && parsed.floors.length) {
@@ -301,7 +336,8 @@ const Security = (() => {
         const flId = safeId(fl && fl.id, "fl_" + fi);
         const isAct = flId === activeFloorId;
         const flUsed = isAct ? new Set() : usedGuids;
-        const flEnt = sanitizeFloorEntities(fl, flUsed, migrationLog, warnings, `floor[${fi}]`);
+        const flHRef = safeNum(fl && fl.height, 1.8, 6.0, rootH);
+        const flEnt = sanitizeFloorEntities(fl, flUsed, migrationLog, warnings, `floor[${fi}]`, geometryWarnings, flHRef);
         if (isAct) { for (const g of flUsed) usedGuids.add(g); }
         return {
           id: flId,
@@ -326,14 +362,19 @@ const Security = (() => {
       revision: safeNum(parsed.revision, 0, 1000000, 1),
       updatedAt: safeNum(parsed.updatedAt, 0, 9999999999999, Date.now()),
       name: safeStr(parsed.name, 80, "Rilievo Importato"),
+      modelAuthor: safeStr(parsed.modelAuthor, 80, ""),
+      modelOrg: safeStr(parsed.modelOrg, 100, ""),
+      reviewer: safeStr(parsed.reviewer, 80, ""),
+      buildingType: ["SingleFamily", "MultiFamily", "Office", "SchoolOrUniversity", "Retail", "Hospital", "Hotel", "Warehouse", "Unknown"].includes(parsed.buildingType) ? parsed.buildingType : "SingleFamily",
       unit: parsed.unit === "cm" ? "cm" : "m",
-      roomHeight: safeNum(parsed.roomHeight, 1.8, 6.0, 2.70),
+      roomHeight: rootH,
       northDeg: safeNum(parsed.northDeg, 0, 360, 0) % 360,
       northConfirmed: !!parsed.northConfirmed,
       northPos: (parsed.northPos && typeof parsed.northPos === "object" && Number.isFinite(Number(parsed.northPos.x)) && Number.isFinite(Number(parsed.northPos.y)))
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
       site: {
         comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"),
+        cap: safeStr(stSite.cap, 12, ""),
         lat: safeNum(stSite.lat, -90, 90, 45.464), lon: safeNum(stSite.lon, -180, 180, 9.190),
         alt: safeNum(stSite.alt, 0, 4500, 122), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "E",
         gg: safeNum(stSite.gg, 0, 6500, 2404), tEst: safeNum(stSite.tEst, -30, 15, -5)
@@ -350,8 +391,10 @@ const Security = (() => {
       guidMigrationMap: mergedMig.length ? mergedMig : undefined,
       lastImportReport: {
         warningsCount: warnings.length,
+        geometryWarningsCount: geometryWarnings.length,
         guidMigrationsCount: migrationLog.length,
-        warnings: warnings.slice(0, 50)
+        warnings: warnings.slice(0, 50),
+        geometryWarnings: geometryWarnings.slice(0, 50)
       }
     };
   }

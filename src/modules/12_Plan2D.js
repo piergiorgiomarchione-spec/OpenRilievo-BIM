@@ -2381,8 +2381,9 @@ const Plan2D = (() => {
     if (len < 0.05) return Utils.toast("Sposta il dito o inserisci una misura!");
     const isChain = (tool === "wall-chain-ext" || tool === "wall-chain-int");
     const isInt = (tool === "wall-int" || tool === "wall-chain-int"), isPar = tool === "wall-parapet", isBnd = tool === "wall-boundary";
-    const parRType = isPar ? (Plan2D._parRailingType || "ringhiera") : undefined;
-    const parTh = isPar ? ((parRType === "ringhiera" || parRType === "vetro") ? 0.05 : 0.12) : 0.12;
+    const parSpec = isPar ? Utils.getParapetSpec(Plan2D._parRailingType || "ringhiera") : null;
+    const parRType = parSpec ? parSpec.railingType : undefined;
+    const parTh = parSpec ? parSpec.thickness : 0.12;
     const endX = +hoverSnap.x.toFixed(3), endY = +hoverSnap.y.toFixed(3);
     const closedExisting = st.walls.some(o => Math.hypot(o.x1 - endX, o.y1 - endY) < 0.08 || Math.hypot(o.x2 - endX, o.y2 - endY) < 0.08);
     ProjectStore.snapshot();
@@ -2395,8 +2396,11 @@ const Plan2D = (() => {
       height: isPar ? 1.00 : st.roomHeight,
       wallType: isPar ? "parapet" : (isBnd ? "boundary" : (isInt ? "partition" : "external")),
       railingType: parRType,
-      thicknessKnown: !isBnd,
-      stratigraphy: isPar ? `Parapetto ${parRType} (${Math.round(parTh*100)} cm)` : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm")),
+      thermalBoundary: isBnd ? "unknown" : (isInt ? "heated_adjacent" : "exterior"),
+      thicknessKnown: isPar ? true : false,
+      thicknessSource: isPar ? "observed" : "assumed",
+      dimSource: "observed",
+      stratigraphy: isPar ? parSpec.stratigraphy : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
       innerSide: drawInnerSide
     };
     st.walls.push(nw);

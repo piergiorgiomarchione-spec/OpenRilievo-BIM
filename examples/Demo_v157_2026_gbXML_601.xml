@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OpenRilievo BIM v1.57_2026 — Reference Demo gbXML 6.01 -->
+<gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
+  <Campus id="campus_1">
+    <Location>
+      <ZipcodeOrPostalCode>20121</ZipcodeOrPostalCode>
+      <Name>Milano (MI) — Zona E 2404 GG</Name>
+      <Latitude>45.4640</Latitude>
+      <Longitude>9.1900</Longitude>
+      <Elevation>122.0</Elevation>
+      <CADModelAzimuth>0</CADModelAzimuth>
+    </Location>
+    <Building id="bldg_1" buildingType="SingleFamily">
+      <Name>Demo v1.55</Name>
+      <Area>14.96</Area>
+      <Space id="sp_1" zoneIdRef="zone_riscaldata">
+        <Name>VANO 01 - Soggiorno</Name>
+        <Area>14.96</Area>
+        <Volume>40.39</Volume>
+        <SpaceBoundary isSecondLevelBoundary="false" surfaceIdRef="sf_w_1">
+          <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        </SpaceBoundary>
+        <SpaceBoundary isSecondLevelBoundary="false" surfaceIdRef="sf_fl_1">
+          <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>3.400</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>3.400</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        </SpaceBoundary>
+        <SpaceBoundary isSecondLevelBoundary="false" surfaceIdRef="sf_rf_1">
+          <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>3.400</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>3.400</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+        </SpaceBoundary>
+      </Space>
+    </Building>
+    <Surface id="sf_w_1" surfaceType="ExteriorWall" constructionIdRef="cons_1" exposedToSun="true">
+      <Name>Parete 1.1</Name>
+      <AdjacentSpaceId spaceIdRef="sp_1"/>
+      <RectangularGeometry><Azimuth>180</Azimuth><Tilt>90</Tilt><Width>4.400</Width><Height>2.700</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      <Opening id="op_1_1" openingType="OperableWindow" windowTypeIdRef="wt_1">
+        <Name>F1</Name>
+        <RectangularGeometry><Azimuth>180</Azimuth><Tilt>90</Tilt><Width>1.400</Width><Height>1.400</Height></RectangularGeometry>
+        <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>1.500</Coordinate><Coordinate>0.000</Coordinate><Coordinate>1.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>2.900</Coordinate><Coordinate>0.000</Coordinate><Coordinate>1.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>2.900</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.400</Coordinate></CartesianPoint><CartesianPoint><Coordinate>1.500</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.400</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+      </Opening>
+    </Surface>
+    <Surface id="sf_fl_1" surfaceType="SlabOnGrade" constructionIdRef="cons_2" exposedToSun="false">
+      <Name>Pavimento VANO 01</Name>
+      <AdjacentSpaceId spaceIdRef="sp_1"/>
+      <RectangularGeometry><Azimuth>0</Azimuth><Tilt>180</Tilt><Width>4.400</Width><Height>3.400</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>3.400</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>3.400</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+    </Surface>
+    <Surface id="sf_rf_1" surfaceType="Roof" constructionIdRef="cons_3" exposedToSun="true">
+      <Name>Copertura VANO 01</Name>
+      <AdjacentSpaceId spaceIdRef="sp_1"/>
+      <RectangularGeometry><Azimuth>0</Azimuth><Tilt>0</Tilt><Width>4.400</Width><Height>3.400</Height></RectangularGeometry>
+      <PlanarGeometry><PolyLoop><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>0.000</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>4.400</Coordinate><Coordinate>3.400</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint><CartesianPoint><Coordinate>0.000</Coordinate><Coordinate>3.400</Coordinate><Coordinate>2.700</Coordinate></CartesianPoint></PolyLoop></PlanarGeometry>
+    </Surface>
+  </Campus>
+  <Construction id="cons_1"><Name>Muratura Esterna 30 cm (conv.)</Name><U-value unit="WPerSquareMeterK">1.190</U-value><LayerId layerIdRef="lyr_1"/></Construction>
+  <Construction id="cons_2"><Name>Solaio Pavimento (conv.)</Name><U-value unit="WPerSquareMeterK">0.950</U-value><LayerId layerIdRef="lyr_2"/></Construction>
+  <Construction id="cons_3"><Name>Solaio Copertura (conv.)</Name><U-value unit="WPerSquareMeterK">0.850</U-value><LayerId layerIdRef="lyr_3"/></Construction>
+  <Layer id="lyr_1"><Name>Strato Muratura</Name><MaterialId materialIdRef="mat_1"/></Layer>
+  <Layer id="lyr_2"><Name>Strato Pavimento</Name><MaterialId materialIdRef="mat_2"/></Layer>
+  <Layer id="lyr_3"><Name>Strato Copertura</Name><MaterialId materialIdRef="mat_3"/></Layer>
+  <Material id="mat_1"><Name>Muratura Esterna 30 cm (conv.)</Name><R-value unit="SquareMeterKPerW">0.8403</R-value><Thickness unit="Meters">0.300</Thickness></Material>
+  <Material id="mat_2"><Name>Solaio Pavimento (conv.)</Name><R-value unit="SquareMeterKPerW">1.0526</R-value><Thickness unit="Meters">0.300</Thickness></Material>
+  <Material id="mat_3"><Name>Solaio Copertura (conv.)</Name><R-value unit="SquareMeterKPerW">1.1765</R-value><Thickness unit="Meters">0.250</Thickness></Material>
+  <WindowType id="wt_1"><Name>Finestra</Name><U-value unit="WPerSquareMeterK">1.750</U-value></WindowType>
+  <Zone id="zone_riscaldata"><Name>Zona Riscaldata</Name></Zone>
+</gbXML>

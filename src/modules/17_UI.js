@@ -531,7 +531,21 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",v.len,0.05,nl=>{ ProjectStore.setWallLengthTopology(obj.id, nl); });
-      addN("Spessore (m)",obj.thickness,0.01,val=>obj.thickness=Utils.clamp(val,0.05,1.2));
+      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";});
+      if (obj.wallType === "boundary" || obj.wallType === "external") {
+        addS("Confine Termico", obj.thermalBoundary || (obj.wallType==="boundary"?"unknown":"exterior"), [
+          ["exterior","Esterno (aria)"],
+          ["ground","Contro terra"],
+          ["heated_adjacent","Vano riscaldato adiac."],
+          ["unheated_adjacent","Vano non riscaldato"],
+          ["unknown","Ignoto (da verificare)"]
+        ], val => { obj.thermalBoundary = val; });
+      }
+      addS("Origine Spessore", obj.thicknessSource || (obj.thicknessKnown ? "observed" : "assumed"), [
+        ["observed","Osservata (misurata)"],
+        ["calculated","Calcolata"],
+        ["assumed","Ipotizzata / Convenz."]
+      ], val => { obj.thicknessSource = val; obj.thicknessKnown = (val === "observed"); });
       addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
       addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","🔴 Muro di Confine (Altra Prop.)"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà — spessore ignoto)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}});
       if (obj.wallType === "parapet") {
@@ -694,11 +708,38 @@ const UI = (() => {
       title.textContent = `⬛ ${obj.label} (IfcColumn)`;
       addN("L (m)",obj.L,0.05,v=>obj.L=Utils.clamp(v,0.15,2)); addN("P (m)",obj.P,0.05,v=>obj.P=Utils.clamp(v,0.15,2)); addN("H (m)",obj.H,0.05,v=>obj.H=Utils.clamp(v,0.5,6));
     } else if (sel.type === "stair" && obj.kind === "elevator") {
-      const bFloors = ProjectStore.getAllFloorsData().length;
-      const effFl = obj.autoFloors !== false ? bFloors : (obj.floorsCount || 1);
-      title.textContent = `🛗 ${obj.label} (${effFl} ${effFl===1?"piano":"piani"} • IfcTransportElement)`;
-      addC(`Collega auto ai piani edificio (${bFloors})`, obj.autoFloors !== false, v => { obj.autoFloors = v; if (v) obj.floorsCount = bFloors; });
-      if (obj.autoFloors === false) addN("N° Piani Manuale", obj.floorsCount || bFloors, 1, v => obj.floorsCount = Utils.clamp(Math.round(v), 1, 20));
+      const allFlList = ProjectStore.getAllFloorsData();
+      const bFloors = allFlList.length;
+      const curServed = (Array.isArray(obj.servedFloorIds) && obj.servedFloorIds.length)
+        ? obj.servedFloorIds.filter(id => allFlList.some(f => f.id === id))
+        : (obj.autoFloors !== false ? allFlList.map(f => f.id) : [ProjectStore.state.activeFloorId || allFlList[0].id]);
+      const effFl = curServed.length;
+      title.textContent = `🛗 ${obj.label} (${effFl}/${bFloors} piani serviti • IfcTransportElement)`;
+      addC(`Servi tutti i piani presenti (${bFloors})`, obj.autoFloors !== false, v => {
+        obj.autoFloors = v;
+        if (v) { obj.servedFloorIds = allFlList.map(f => f.id); obj.floorsCount = bFloors; }
+      });
+      if (obj.autoFloors === false) {
+        addN("N° Fermate Servite", obj.floorsCount || effFl, 1, v => obj.floorsCount = Utils.clamp(Math.round(v), 1, bFloors));
+        const sfWrap = document.createElement("div"); sfWrap.className = "field"; sfWrap.style.gridColumn = "1 / -1";
+        const lb = document.createElement("label"); lb.textContent = "Piani serviti dall'ascensore";
+        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;";
+        for (const fl of allFlList) {
+          const isOn = curServed.includes(fl.id);
+          const b = document.createElement("button");
+          b.className = "btn sm" + (isOn ? " active" : "");
+          b.textContent = `${isOn ? "✓ " : ""}${fl.code || fl.name}`;
+          b.addEventListener("click", () => {
+            ProjectStore.snapshot();
+            const set = new Set(curServed);
+            if (set.has(fl.id) && set.size > 1) set.delete(fl.id); else set.add(fl.id);
+            obj.servedFloorIds = [...set]; obj.floorsCount = obj.servedFloorIds.length;
+            ProjectStore.emit("elev_floors");
+          });
+          row.appendChild(b);
+        }
+        sfWrap.append(lb, row); body.appendChild(sfWrap);
+      }
       addN("Larghezza Vano L (m)", obj.L, 0.05, v => obj.L = Utils.clamp(v, 0.80, 4.0));
       addN("Profondità Vano P (m)", obj.P, 0.05, v => obj.P = Utils.clamp(v, 0.80, 4.0));
       addN("Portata (kg)", obj.capacityKg || 480, 50, v => obj.capacityKg = Utils.clamp(Math.round(v), 150, 5000));
@@ -920,22 +961,50 @@ const UI = (() => {
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
-    document.getElementById("btnProjectModal").addEventListener("click", async () => { document.getElementById("inputProjName").value=ProjectStore.state.name; document.getElementById("inputRoomHeight").value=ProjectStore.state.roomHeight; await ProjectStore.refreshProjectList(); renderProjectsList(); openModal("modalProject"); });
+    document.getElementById("btnProjectModal").addEventListener("click", async () => {
+      const st = ProjectStore.state;
+      document.getElementById("inputProjName").value = st.name || "";
+      document.getElementById("inputRoomHeight").value = st.roomHeight;
+      const elAuth = document.getElementById("inputModelAuthor"), elOrg = document.getElementById("inputModelOrg"), elBt = document.getElementById("inputBuildingType");
+      if (elAuth) elAuth.value = st.modelAuthor || "";
+      if (elOrg) elOrg.value = st.modelOrg || "";
+      if (elBt) elBt.value = st.buildingType || "SingleFamily";
+      await ProjectStore.refreshProjectList(); renderProjectsList(); openModal("modalProject");
+    });
     document.getElementById("inputProjName").addEventListener("change", e => { ProjectStore.state.name=e.target.value; ProjectStore.emit("m"); });
-    document.getElementById("inputRoomHeight").addEventListener("change", e => { const h=parseFloat(e.target.value); if(h>=1.8&&h<=6){ProjectStore.state.roomHeight=h;ProjectStore.emit("m");} });
+    document.getElementById("inputModelAuthor")?.addEventListener("change", e => { ProjectStore.state.modelAuthor=e.target.value.trim(); ProjectStore.emit("m"); });
+    document.getElementById("inputModelOrg")?.addEventListener("change", e => { ProjectStore.state.modelOrg=e.target.value.trim(); ProjectStore.emit("m"); });
+    document.getElementById("inputBuildingType")?.addEventListener("change", e => { ProjectStore.state.buildingType=e.target.value; ProjectStore.emit("m"); });
+    document.getElementById("inputRoomHeight").addEventListener("change", e => { const h=parseFloat(String(e.target.value).replace(",",".")); if(h>=1.8&&h<=6){ProjectStore.state.roomHeight=+h.toFixed(3);ProjectStore.emit("m");} });
     document.getElementById("inputImportJSON").addEventListener("change", e => {
       const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-      if (f.size > 8 * 1024 * 1024) { Utils.toast("⚠️ JSON superiore al limite di 8 MB", 3000); return; }
+      if (f.size > 16 * 1024 * 1024) { Utils.toast("⚠️ JSON superiore al limite di 16 MB", 3000); return; }
       const r = new FileReader();
-      r.onload = ev => {
+      r.onload = async ev => {
         try {
-          const clean = Security.validateAndSanitizeProjectJSON(ev.target.result);
-          ProjectStore.snapshot();
-          ProjectStore.state = clean;
-          ProjectStore.setSelected(null);
-          ProjectStore.emit("imp");
+          const rawTxt = ev.target.result;
+          const preview = Security.validateAndSanitizeProjectJSON(rawTxt);
+          const sameExists = ProjectStore.getProjectList().some(p => p && p.id === preview.projectId);
+          let mode = "copy";
+          if (sameExists) {
+            const wantReplace = await askConfirm(
+              "📂 Progetto già presente",
+              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Annulla per importare in COPIA sicura senza sovrascrivere)`,
+              "Sostituisci",
+              true
+            );
+            mode = wantReplace ? "replace" : "copy";
+          }
+          const res = await ProjectStore.importProjectJSON(rawTxt, { mode });
           Plan2D.fitView(); closeModals();
-          const rep = clean.lastImportReport; Utils.toast(rep && (rep.warningsCount || rep.guidMigrationsCount) ? `✅ JSON importato (${rep.warningsCount} avvisi schema, ${rep.guidMigrationsCount} GUID migrati)` : "✅ JSON verificato, sanitizzato e importato!", 3400);
+          const rep = res.report;
+          const warnTot = (rep ? (rep.warningsCount + (rep.geometryWarningsCount || 0)) : 0);
+          Utils.toast(
+            warnTot || (rep && rep.guidMigrationsCount)
+              ? `✅ JSON importato (${mode === "copy" ? "in copia" : "sostituito"} • ${warnTot} avvisi, ${rep.guidMigrationsCount} GUID migrati)`
+              : `✅ JSON verificato e importato (${mode === "copy" ? "nuova copia locale" : "sostituito"})!`,
+            3600
+          );
         } catch (err) { Utils.toast("⚠️ Importazione rifiutata: " + err.message, 3400); }
       };
       r.readAsText(f);
@@ -1206,11 +1275,14 @@ const UI = (() => {
     });
     document.getElementById("selRoom360").addEventListener("change", async e => {
       const rm = (ProjectStore.state.rooms || []).find(r => r.id === e.target.value);
+      const tok = CV360.resetForContext();
       if (rm) {
+        const pidSnap = ProjectStore.getActiveProjId(), fidSnap = ProjectStore.state.activeFloorId || "fl_0";
         const m = Utils.polygonMetrics(rm.poly);
         ProjectStore.state.station360 = { x: m.cx, y: m.cy, z: 1.50 };
-        const dataUrl = await MediaStore.loadPhoto(rm.id);
-        if (dataUrl) CV360.loadImageFromDataUrl(dataUrl, false);
+        const dataUrl = await MediaStore.loadPhoto(rm.id, { projectId: pidSnap, floorId: fidSnap });
+        if (CV360.getLoadToken() !== tok || ProjectStore.getActiveProjId() !== pidSnap) return;
+        if (dataUrl) CV360.loadImageFromDataUrl(dataUrl, false, tok);
         else { CV360.generateSynthetic360(); Viewer360.render(); }
         Utils.toast(`📷 Stazione 360°: ${rm.code} (${rm.use})`);
       }
@@ -1252,25 +1324,48 @@ const UI = (() => {
       openModal("modalQuickRoom");
     });
     document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
-      const L = WalkScanner.round5cm(parseFloat(document.getElementById("qrL").value) || 4.0);
-      const P = WalkScanner.round5cm(parseFloat(document.getElementById("qrP").value) || 3.5);
-      const H = WalkScanner.round5cm(parseFloat(document.getElementById("qrH").value) || 2.7);
+      const parseMm = (raw) => {
+        const n = parseFloat(String(raw || "").replace(",", "."));
+        return Number.isFinite(n) ? +n.toFixed(3) : NaN;
+      };
+      const L = parseMm(document.getElementById("qrL").value);
+      const P = parseMm(document.getElementById("qrP").value);
+      const H = parseMm(document.getElementById("qrH").value);
+      if (!Number.isFinite(L) || !Number.isFinite(P) || !Number.isFinite(H) || L < 0.30 || P < 0.30 || L > 200 || P > 200 || H < 1.50 || H > 8.0) {
+        Utils.toast("⚠️ Misure non valide o impossibili (L/P: 0,30–200 m; H: 1,50–8,00 m)", 3400);
+        return;
+      }
       const code = document.getElementById("qrCode").value.trim() || "VANO 01";
       const use = document.getElementById("qrUse").value.trim() || "Locale";
       const mat = document.getElementById("qrMat").value || "parquet";
       const st = ProjectStore.state;
       closeModals();
       if (st.walls.length > 0) {
+        if (Math.abs(H - (st.roomHeight || 2.70)) > 0.005) {
+          Utils.toast(`⚠️ Altezza vano (${H.toFixed(3)} m) diversa dall'altezza piano (${(st.roomHeight||2.7).toFixed(3)} m)`, 3200);
+        }
         if (activeTab !== "plan2d") switchTab("plan2d");
         Plan2D.startQuickRoomPreview({ L, P, H, code, use, mat });
         return;
       }
       ProjectStore.snapshot(); st.isDemo = false;
-      const x0 = 0, y0 = 0, x1 = +L.toFixed(3), y1 = +P.toFixed(3), rNum = 1;
-      const addWC = (ax, ay, bx, by, wc) => st.walls.push({ id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: ax, y1: ay, x2: bx, y2: by, thickness: 0.30, height: H, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 });
+      st.roomHeight = H;
+      const x0 = 0, y0 = 0, x1 = L, y1 = P, rNum = 1;
+      const addWC = (ax, ay, bx, by, wc) => st.walls.push({
+        id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(), ifcClass: "IfcWall",
+        x1: ax, y1: ay, x2: bx, y2: by, thickness: 0.30, height: H, wallType: "external",
+        thermalBoundary: "exterior", thicknessKnown: false, thicknessSource: "assumed", dimSource: "observed",
+        stratigraphy: "Muratura esterna 30 cm (spessore convenzionale)", innerSide: 1
+      });
       addWC(x0,y0,x1,y0,`${rNum}.1`); addWC(x1,y0,x1,y1,`${rNum}.2`); addWC(x1,y1,x0,y1,`${rNum}.3`); addWC(x0,y1,x0,y0,`${rNum}.4`);
-      st.rooms.push({ id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code, use, isExternal: /balcon|terraz|loggi|patio|estern|portic/i.test(use+" "+code), floorMat: mat, height: H, poly: [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}] });
-      ProjectStore.emit("quick_room"); Plan2D.fitView(); Utils.toast(`${code} (${L.toFixed(2)}×${P.toFixed(2)}m) generato!`);
+      st.rooms.push({
+        id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+        code, use, isExternal: /balcon|terraz|loggi|patio|estern|portic/i.test(use+" "+code),
+        floorMat: mat, height: H, dimSource: "observed",
+        poly: [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]
+      });
+      ProjectStore.emit("quick_room"); Plan2D.fitView();
+      Utils.toast(`${code} (${L.toFixed(3)}×${P.toFixed(3)}×${H.toFixed(3)} m) generato • spessori muri convenzionali (da verificare)!`, 3200);
     });
     document.getElementById("btnQrFlip").addEventListener("click", Plan2D.flipQuickRoomPreview);
     document.getElementById("btnQrConfirm").addEventListener("click", Plan2D.confirmQuickRoomPreview);

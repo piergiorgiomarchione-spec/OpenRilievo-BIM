@@ -5,7 +5,7 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.54_26</span>
+      <span class="brand-badge">v1.57_2026</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -386,6 +386,11 @@
 <div class="modal-backdrop" id="modalExport" role="dialog" aria-modal="true" aria-label="Esportazione BIM, CAD e Render">
   <div class="modal">
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
+      <b>🏆 Traguardo buildingSMART Validation Service (08/12/2026):</b><br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r999200887</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b>.<br>
+      ✅ <b>IFC4 Termico</b> (<code>r453077106</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
+    </div>
     <div class="modal-grid">
       <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>🏗️ IFC4X3_ADD2 (Completo)</strong><span>Tutti gli elementi BIM + Pset_* + IfcSite per Bonsai/Blender</span></button>
       <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>🌡️ IFC4 Termico (Solo Involucro)</strong><span>Solo pareti (IsExternal), finestre, volumi IfcSpace e Nord</span></button>
@@ -414,7 +419,8 @@
       <button class="card-opt" onclick="Exporters.downloadOBJ()"><strong>🧊 Modello 3D (.OBJ)</strong><span>Geometria raggruppata</span></button>
       <button class="card-opt" onclick="Exporters.downloadProjectZIP()"><strong>🗜️ Pacchetto Completo (.ZIP)</strong><span>App HTML + Istruzioni AI + IFC4X3 + DXF + CSV + JSON</span></button>
       <button class="card-opt" onclick="Exporters.downloadAIInstructions()"><strong>📝 Specifiche Markdown (.MD)</strong><span>Documentazione completa + Prompt Nuova Chat A.I.</span></button>
-      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup (.JSON)</strong><span>Salvataggio locale</span></button>
+      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>
+      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>
       <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>
     </div>
   </div>
@@ -425,7 +431,12 @@
   <div class="modal">
     <h3>💾 Progetti Locali (Multi-Slot IndexedDB) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="field" style="margin-bottom:8px;"><label>Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
-    <div class="field" style="margin-bottom:10px;"><label>Altezza Stanza Default (m)</label><input type="number" id="inputRoomHeight" step="0.05" min="1.8" max="6"></div>
+    <div class="insp-grid" style="margin-bottom:8px;">
+      <div class="field"><label>Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
+      <div class="field"><label>Organizzazione / Studio</label><input type="text" id="inputModelOrg" placeholder="Es. Studio Tecnico / Ente"></div>
+      <div class="field"><label>Altezza Piano Default (m)</label><input type="number" id="inputRoomHeight" step="0.001" min="1.8" max="6"></div>
+      <div class="field"><label>Tipologia Edificio (gbXML)</label><select id="inputBuildingType"><option value="SingleFamily">Residenziale Singolo</option><option value="MultiFamily">Condominio / Multi-U.I.</option><option value="Office">Uffici / PA</option><option value="SchoolOrUniversity">Scuola / Università</option><option value="Retail">Commerciale</option><option value="Hospital">Sanitario</option><option value="Hotel">Alberghiero</option><option value="Warehouse">Deposito / Industriale</option><option value="Unknown">Non specificata</option></select></div>
+    </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
       <button class="btn primary" onclick="ProjectStore.saveNow(true)">💾 Salva Corrente</button>
       <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.saveAsNewProject()">➕ Salva come Nuovo</button>
@@ -450,11 +461,17 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.54_26 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.57_2026 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
+    <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
+      <b>🏆 Traguardo OpenBIM — Validazione buildingSMART International (08/12/2026):</b><br>
+      • <b>IFC4X3_ADD2</b> (report <code>r999200887</code>): <b>Valid</b> su tutti i 4 layer principali — <b>0 errori</b> su STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> e <b>7/7 Industry Practices</b>.<br>
+      • <b>IFC4 Termico</b> (report <code>r453077106</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
+      <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
+    </div>
     <div class="guide-step" style="border-left-color:#38bdf8;background:rgba(14,165,233,0.10);">
       <b>🔗 Link Utili (Software Gratuiti BIM / CAD &amp; Risorse):</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
@@ -493,13 +510,13 @@
 <!-- MODAL: GENERA VANO RAPIDO DA MISURE -->
 <div class="modal-backdrop" id="modalQuickRoom" role="dialog" aria-modal="true" aria-label="Genera Vano Rapido">
   <div class="modal">
-    <h3>⚡ Genera Vano da Misure (Arrotond. ,0 / ,5 cm) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <h3>⚡ Genera Vano da Misure (Precisione 1 mm) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="insp-grid" style="margin-bottom:10px;">
       <div class="field"><label>Codice Vano</label><input type="text" id="qrCode" value="VANO 01"></div>
       <div class="field"><label>Destinazione</label><input type="text" id="qrUse" value="Soggiorno"></div>
-      <div class="field"><label>Larghezza L (m)</label><input type="number" id="qrL" step="0.05" value="4.50"></div>
-      <div class="field"><label>Profondità P (m)</label><input type="number" id="qrP" step="0.05" value="3.80"></div>
-      <div class="field"><label>Altezza H (m)</label><input type="number" id="qrH" step="0.05" value="2.70"></div>
+      <div class="field"><label>Larghezza L (m)</label><input type="number" id="qrL" step="0.001" value="4.50"></div>
+      <div class="field"><label>Profondità P (m)</label><input type="number" id="qrP" step="0.001" value="3.80"></div>
+      <div class="field"><label>Altezza H (m)</label><input type="number" id="qrH" step="0.001" value="2.70"></div>
       <div class="field"><label>Pavimento</label>
         <select id="qrMat">
           <option value="parquet">Parquet</option>
@@ -895,7 +912,7 @@
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-header">
     <div class="ml-brand">
-      <span class="brand-badge">v1.54_26</span>
+      <span class="brand-badge">v1.57_2026</span>
       <div>
         <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM — Scegli la modalità</div>
         <div class="ml-brand-sub">by P. Marchione · 100% Offline · EUPL-1.2</div>
@@ -930,7 +947,7 @@
         <div class="ml-chips">
           <span class="ml-chip">📐 CAD 2D, Layer &amp; DXF/Catasto</span>
           <span class="ml-chip">🌡️ Stratigrafie, U/Uw, RAI &amp; Solai</span>
-          <span class="ml-chip">🏗️ IFC4X3, gbXML &amp; Fascicolo SHA-256</span>
+          <span class="ml-chip" style="border-color:rgba(74,222,128,0.65);color:#bbf7d0;">✅ IFC4X3 &amp; IFC4 Validati buildingSMART · gbXML · SHA-256</span>
         </div>
       </div>
       <span class="ml-card-cta">Avvia Expert →</span>
@@ -939,6 +956,7 @@
   <div class="ml-footer">
     <label class="ml-remember"><input type="checkbox" id="chkRememberMode"> Ricorda la mia scelta al prossimo avvio (sempre modificabile in alto)</label>
     <div style="display:flex;gap:8px;align-items:center;">
+      <span class="ml-status-pill" style="border-color:rgba(34,197,94,0.55);color:#bbf7d0;background:rgba(22,163,74,0.16);" title="IFC4X3_ADD2 (r999200887) e IFC4 Termico (r453077106) validati su validate.buildingsmart.org il 08/12/2026">🏆 Validato buildingSMART IFC4X3 / IFC4</span>
       <button class="btn sm" id="btnLauncherDemo">👁️ Prova la DEMO</button>
     </div>
   </div>

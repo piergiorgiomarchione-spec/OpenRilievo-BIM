@@ -20,9 +20,9 @@ const ProjectStore = (() => {
       isDemo: true,
       projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
       revision: 1, updatedAt: 1764892800000,
-      name: "DEMO Appartamento Completo", unit: "m", roomHeight: 2.70,
+      name: "DEMO Appartamento Completo", modelAuthor: "", modelOrg: "", reviewer: "", buildingType: "SingleFamily", unit: "m", roomHeight: 2.70,
       northDeg: 0, northConfirmed: false, northPos: null,
-      site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
+      site: { comune: "Milano", prov: "MI", cap: "20121", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
       station360: { x: 2.20, y: 1.70, z: 1.50 },
       layers, layerWeights,
       walls: [
@@ -83,7 +83,7 @@ const ProjectStore = (() => {
       ],
       electrical: [
         { id: "el_1", globalId: Utils.ifcGuid(), ifcClass: "IfcSwitchingDevice", family: "elec_base", variant: "switch", kind: "switch", layer: "IMPIANTI_LUCE", label: "Placca Luce", hostWallId: "w_int_cor_n", distanceFromStart: 3.30, zElevation: 1.10, side: 1 },
-        { id: "el_2", globalId: Utils.ifcGuid(), ifcClass: "IfcElectricDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: "Quadro 12M", modules: 12, L: 0.34, H: 0.24, hostWallId: "w_w1", distanceFromStart: 0.90, zElevation: 1.50, side: 1 },
+        { id: "el_2", globalId: Utils.ifcGuid(), ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: "Quadro 12M", modules: 12, L: 0.34, H: 0.24, hostWallId: "w_w1", distanceFromStart: 0.90, zElevation: 1.50, side: 1 },
         { id: "el_3", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 10, L: 1.00, H: 0.60, hostWallId: "w_s1", distanceFromStart: 2.20, zElevation: 0.50, side: 1 },
         { id: "el_rad2", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 8, L: 0.80, H: 0.60, hostWallId: "w_s2", distanceFromStart: 2.10, zElevation: 0.50, side: 1 },
         { id: "el_rad3", globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "termoarredo", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "termoarr.", mat: "Termoarredo", elements: 12, L: 0.50, H: 1.10, hostWallId: "w_n1", distanceFromStart: 2.05, zElevation: 1.45, side: 1 },
@@ -128,9 +128,9 @@ const ProjectStore = (() => {
       isDemo: false,
       projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
       revision: 1, updatedAt: Date.now(),
-      name: "Nuovo Rilievo", unit: "m", roomHeight: 2.70,
+      name: "Nuovo Rilievo", modelAuthor: "", modelOrg: "", reviewer: "", buildingType: "SingleFamily", unit: "m", roomHeight: 2.70,
       northDeg: 0, northConfirmed: false, northPos: null,
-      site: { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
+      site: { comune: "Milano", prov: "MI", cap: "20121", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
       station360: { x: 2.00, y: 2.00, z: 1.50 },
       layers, layerWeights, walls: [], columns: [], stairs: [], rooms: [], openings: [], electrical: [], furniture: []
     };
@@ -138,7 +138,20 @@ const ProjectStore = (() => {
 
   let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
   let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set();
-  const listeners = new Set(), undoStack = [], redoStack = [];
+  const listeners = new Set(), historyByProject = new Map();
+  let undoStack = [], redoStack = [];
+  function switchHistoryBucket(projId) {
+    const key = projId || "proj_default";
+    if (!historyByProject.has(key)) historyByProject.set(key, { undo: [], redo: [] });
+    const b = historyByProject.get(key);
+    undoStack = b.undo; redoStack = b.redo;
+    updateUndoButtons();
+  }
+  function clearHistoryBucket(projId) {
+    const key = projId || activeProjId || "proj_default";
+    historyByProject.set(key, { undo: [], redo: [] });
+    switchHistoryBucket(key);
+  }
   const isLayerOn = (id) => !state.layers || state.layers[id] !== false;
   function getLayerWeightMm(id) {
     if (state.layerWeights && typeof state.layerWeights[id] === "number") return state.layerWeights[id];
@@ -212,7 +225,12 @@ const ProjectStore = (() => {
     if (!undoStack.length) return Utils.toast("Nulla da annullare (0/30)");
     redoStack.push(JSON.stringify(state));
     if (redoStack.length > MAX_UNDO) redoStack.shift();
-    state = JSON.parse(undoStack.pop());
+    const prevSnap = JSON.parse(undoStack.pop());
+    if (prevSnap && prevSnap.projectId && activeProjId && prevSnap.projectId !== activeProjId) {
+      undoStack.length = 0; redoStack.length = 0; updateUndoButtons();
+      return Utils.toast("⚠️ Cronologia isolata per progetto: impossibile ripristinare un altro rilievo.");
+    }
+    state = prevSnap;
     selected = null; inspectorOpen = false;
     updateUndoButtons();
     emit("undo");
@@ -818,8 +836,10 @@ const ProjectStore = (() => {
           height: isExtRoom ? 1.00 : H,
           wallType: isExtRoom ? "parapet" : "external",
           railingType: isExtRoom ? "muratura" : undefined,
-          thicknessKnown: true,
-          stratigraphy: isExtRoom ? "Parapetto H=1,00 m" : "Muratura esterna 30 cm",
+          thicknessKnown: false,
+          thicknessSource: "assumed",
+          dimSource: "observed",
+          stratigraphy: isExtRoom ? "Parapetto H=1,00 m" : "Muratura esterna 30 cm (spessore convenzionale)",
           innerSide: 1
         });
       });
@@ -1440,23 +1460,114 @@ const ProjectStore = (() => {
     if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
     activeProjId = state.projectId;
   }
-  function refreshProjectList() {
-    return new Promise((res) => {
-      if (!db) {
-        try {
-          const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
-          projectList = Object.values(all).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        } catch (_) { projectList = []; }
-        return res(projectList);
+  const LS_PROJS_KEY = "openrilievo_projects_v1_26";
+  const LS_REVS_KEY = "openrilievo_revisions_v1_55";
+  const LS_ACTIVE_KEY = "openrilievo_active_proj_v1_26";
+  const LS_META_KEY = "openrilievo_meta_v1_47";
+  const MAX_SAVED_REVS = 6;
+  let lastReconciliationInfo = null;
+
+  function readLocalStorageProjectsMap() {
+    if (typeof localStorage === "undefined") return {};
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LS_PROJS_KEY) || "{}");
+      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+    } catch (_) { return {}; }
+  }
+  function saveRevisionSnapshotLS(projId, rev, data) {
+    if (typeof localStorage === "undefined") return;
+    try {
+      const all = JSON.parse(localStorage.getItem(LS_REVS_KEY) || "{}");
+      const list = Array.isArray(all[projId]) ? all[projId] : [];
+      if (!list.some(x => x && x.rev === rev)) {
+        list.unshift({ rev, updatedAt: Date.now(), sha256: Security.sha256Hex(JSON.stringify(data)), data });
+        all[projId] = list.slice(0, MAX_SAVED_REVS);
+        localStorage.setItem(LS_REVS_KEY, JSON.stringify(all));
       }
-      const tx = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
-      tx.onsuccess = () => {
-        projectList = (tx.result || []).filter(r => r && r.data).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        res(projectList);
-      };
-      tx.onerror = () => res(projectList);
+    } catch (_) {}
+  }
+  function getRevisionHistory(projId = null) {
+    const pid = projId || activeProjId;
+    return new Promise((res) => {
+      const merged = new Map();
+      if (typeof localStorage !== "undefined") {
+        try {
+          const all = JSON.parse(localStorage.getItem(LS_REVS_KEY) || "{}");
+          for (const item of (Array.isArray(all[pid]) ? all[pid] : [])) {
+            if (item && item.data) merged.set(Number(item.rev) || 0, item);
+          }
+        } catch (_) {}
+      }
+      if (!db || !db.objectStoreNames.contains("project_revisions")) {
+        return res([...merged.values()].sort((a, b) => (b.rev || 0) - (a.rev || 0)));
+      }
+      try {
+        const req = db.transaction("project_revisions", "readonly").objectStore("project_revisions").getAll();
+        req.onsuccess = () => {
+          for (const item of (req.result || [])) {
+            if (item && item.projectId === pid && item.data) merged.set(Number(item.rev) || 0, item);
+          }
+          res([...merged.values()].sort((a, b) => (b.rev || 0) - (a.rev || 0)));
+        };
+        req.onerror = () => res([...merged.values()].sort((a, b) => (b.rev || 0) - (a.rev || 0)));
+      } catch (_) {
+        res([...merged.values()].sort((a, b) => (b.rev || 0) - (a.rev || 0)));
+      }
     });
   }
+  async function restoreRevision(projId, rev) {
+    const hist = await getRevisionHistory(projId || activeProjId);
+    const hit = hist.find(h => Number(h.rev) === Number(rev));
+    if (!hit || !hit.data) return { ok: false, error: "Revisione non trovata" };
+    clearTimeout(saveT);
+    const validated = Security.validateAndSanitizeProjectJSON(JSON.stringify(hit.data));
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    state = validated;
+    activeProjId = projId || state.projectId || activeProjId;
+    state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = Math.max(committedRev, Number(hit.rev) || 1);
+    dirtyRev = committedRev;
+    selected = null; inspectorOpen = false;
+    emit("restore_rev");
+    Utils.toast(`⏪ Ripristinata revisione ${rev} di "${state.name}"`);
+    return { ok: true, rev };
+  }
+
+  function refreshProjectList() {
+    return new Promise((res) => {
+      const lsMap = readLocalStorageProjectsMap();
+      const mergeSources = (idbRows) => {
+        const byId = new Map();
+        const reconciledFromLS = [];
+        for (const r of (idbRows || [])) {
+          if (r && r.id && r.data) byId.set(r.id, { ...r, _source: "indexeddb" });
+        }
+        for (const r of Object.values(lsMap)) {
+          if (!r || !r.id || !r.data) continue;
+          const prev = byId.get(r.id);
+          const lsRev = Number(r.rev || (r.data && r.data.revision) || 0);
+          const idbRev = prev ? Number(prev.rev || (prev.data && prev.data.revision) || 0) : -1;
+          const lsTs = Number(r.updatedAt || 0), idbTs = prev ? Number(prev.updatedAt || 0) : -1;
+          if (!prev || lsRev > idbRev || (lsRev === idbRev && lsTs > idbTs)) {
+            byId.set(r.id, { ...r, _source: "localStorage", _reconciledNewerThanIdb: !!prev });
+            reconciledFromLS.push({ id: r.id, lsRev, idbRev });
+          }
+        }
+        lastReconciliationInfo = { reconciledFromLS, totalProjects: byId.size };
+        projectList = [...byId.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        return projectList;
+      };
+      if (!db) return res(mergeSources([]));
+      try {
+        const tx = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+        tx.onsuccess = () => res(mergeSources(tx.result || []));
+        tx.onerror = () => res(mergeSources([]));
+      } catch (_) { res(mergeSources([])); }
+    });
+  }
+
   function ensureIdentityGuids(stObj) {
     if (!stObj) return;
     if (!Security.isValidIfcGuid(stObj.projectGuid)) stObj.projectGuid = Utils.ifcGuid();
@@ -1465,15 +1576,19 @@ const ProjectStore = (() => {
     if (!Number.isFinite(Number(stObj.revision))) stObj.revision = 1;
     if (!Number.isFinite(Number(stObj.updatedAt))) stObj.updatedAt = Date.now();
   }
+
   function initDB() {
     return new Promise((res) => {
+      clearTimeout(saveT);
       state = createDemoState();
       activeProjId = "proj_demo";
       state.projectId = activeProjId;
+      switchHistoryBucket(activeProjId);
       ensureIdentityGuids(state);
-      const restoreLastValid = () => {
+      const restoreLastValid = async () => {
         try {
-          const lastId = (typeof localStorage !== "undefined") ? localStorage.getItem("openrilievo_active_proj_v1_26") : null;
+          if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+          const lastId = (typeof localStorage !== "undefined") ? localStorage.getItem(LS_ACTIVE_KEY) : null;
           if (lastId && lastId !== "proj_demo") {
             const rec = projectList.find(p => p && p.id === lastId && p.data && !p.data.isDemo);
             if (rec) {
@@ -1481,66 +1596,143 @@ const ProjectStore = (() => {
               state = sanitized;
               activeProjId = rec.id;
               state.projectId = rec.id;
+              switchHistoryBucket(activeProjId);
               committedRev = Number(rec.rev || state.revision || 1);
               dirtyRev = committedRev;
-              saveStatus = { state: "saved", rev: committedRev, lastSavedAt: rec.updatedAt || Date.now(), lastError: null, storageMode: db ? "indexeddb" : "degraded" };
-              if (rec.mediaDataUrl && typeof CV360 !== "undefined" && CV360.loadImageFromDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
+              saveStatus = {
+                state: rec._source === "localStorage" && db ? "degraded" : "saved",
+                rev: committedRev,
+                lastSavedAt: rec.updatedAt || Date.now(),
+                lastError: rec._reconciledNewerThanIdb ? "Recuperata revisione più recente da localStorage" : null,
+                storageMode: rec._source === "localStorage" ? "degraded" : (db ? "indexeddb" : "degraded")
+              };
+              if (rec._source === "localStorage" && db) {
+                try {
+                  const healRec = { id: rec.id, rev: committedRev, updatedAt: rec.updatedAt || Date.now(), data: JSON.parse(JSON.stringify(state)), contentSha256: Security.sha256Hex(JSON.stringify(state)) };
+                  await idbPutAndVerify(healRec, Number.POSITIVE_INFINITY);
+                  saveStatus = { ...saveStatus, state: "saved", storageMode: "indexeddb", lastError: null };
+                } catch (_) {}
+              }
+              const firstRm = (state.rooms || [])[0];
+              if (firstRm && typeof MediaStore !== "undefined" && MediaStore.loadPhoto && typeof CV360 !== "undefined") {
+                const tok = CV360.getLoadToken ? CV360.getLoadToken() : 0;
+                const dUrl = await MediaStore.loadPhoto(firstRm.id, { projectId: activeProjId, floorId: state.activeFloorId || "fl_0" });
+                if (dUrl && (!CV360.getLoadToken || CV360.getLoadToken() === tok) && activeProjId === rec.id) {
+                  CV360.loadImageFromDataUrl(dUrl, false, tok);
+                }
+              }
             }
           }
         } catch (_) {}
       };
       if (typeof window === "undefined" || !window.indexedDB) {
-        refreshProjectList().then(() => { restoreLastValid(); emit("init"); res(); });
+        refreshProjectList().then(async () => { await restoreLastValid(); emit("init"); res(); });
         return;
       }
-      const req = indexedDB.open(DB_NAME, 2);
+      const req = indexedDB.open(DB_NAME, 3);
       req.onupgradeneeded = e => {
         const d = e.target.result;
         if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: "id" });
         if (!d.objectStoreNames.contains("media360")) d.createObjectStore("media360", { keyPath: "key" });
+        if (!d.objectStoreNames.contains("project_revisions")) d.createObjectStore("project_revisions", { keyPath: "key" });
       };
       req.onsuccess = async e => {
         db = e.target.result;
         await refreshProjectList();
-        restoreLastValid();
+        await restoreLastValid();
         emit("init"); res();
       };
       req.onerror = () => {
         saveStatus = { ...saveStatus, state: "degraded", lastError: "IndexedDB non disponibile", storageMode: "degraded" };
-        refreshProjectList().then(() => { restoreLastValid(); emit("init"); res(); });
+        refreshProjectList().then(async () => { await restoreLastValid(); emit("init"); res(); });
       };
     });
   }
+
   let saveT = null;
   function scheduleAutoSave() {
     clearTimeout(saveT);
     if (activeProjId === "proj_demo" && state.isDemo) return;
-    saveT = setTimeout(() => { saveNow(false).catch(() => {}); }, 600);
+    const scheduledProjId = activeProjId;
+    saveT = setTimeout(() => {
+      if (activeProjId !== scheduledProjId) return;
+      saveNow(false).catch(() => {});
+    }, 600);
   }
-  function idbPutAndVerify(rec) {
+
+  function idbPutAndVerify(rec, expectedBaseRev) {
     return new Promise((resolve, reject) => {
       if (!db) return reject(new Error("Database IndexedDB non inizializzato"));
+      const stores = db.objectStoreNames.contains("project_revisions") ? [STORE_NAME, "project_revisions"] : [STORE_NAME];
       let tx;
-      try { tx = db.transaction(STORE_NAME, "readwrite"); } catch (err) { return reject(err); }
+      try { tx = db.transaction(stores, "readwrite"); } catch (err) { return reject(err); }
+      let conflictInfo = null;
+      let writtenId = rec.id;
+      const expectedHash = rec.contentSha256 || Security.sha256Hex(JSON.stringify(rec.data));
+      rec.contentSha256 = expectedHash;
+
       tx.onabort = () => reject(tx.error || new Error("Transazione IndexedDB annullata"));
       tx.onerror = () => reject(tx.error || new Error("Errore scrittura IndexedDB"));
       tx.oncomplete = () => {
         try {
           const rtx = db.transaction(STORE_NAME, "readonly");
-          const getReq = rtx.objectStore(STORE_NAME).get(rec.id);
+          const getReq = rtx.objectStore(STORE_NAME).get(writtenId);
           getReq.onsuccess = () => {
             const stored = getReq.result;
-            if (!stored || stored.rev !== rec.rev || !stored.data || stored.data.projectId !== rec.id) {
+            if (!stored || !stored.data || stored.data.projectId !== writtenId) {
               return reject(new Error("Verifica rilettura IndexedDB fallita"));
             }
-            resolve(stored);
+            const actualHash = Security.sha256Hex(JSON.stringify(stored.data));
+            const expectCheckHash = conflictInfo ? Security.sha256Hex(JSON.stringify(conflictInfo.conflictData)) : expectedHash;
+            if (actualHash !== expectCheckHash) {
+              return reject(new Error("Verifica integrità contenuto IndexedDB fallita"));
+            }
+            if (conflictInfo) return resolve({ stored, conflict: true, ...conflictInfo });
+            if (stored.rev !== rec.rev) return reject(new Error("Revisione riletta non coerente"));
+            resolve({ stored, conflict: false });
           };
           getReq.onerror = () => reject(getReq.error || new Error("Errore rilettura IndexedDB"));
         } catch (rerr) { reject(rerr); }
       };
-      try { tx.objectStore(STORE_NAME).put(rec); } catch (perr) { reject(perr); }
+
+      try {
+        const st = tx.objectStore(STORE_NAME);
+        const curReq = st.get(rec.id);
+        curReq.onsuccess = () => {
+          const existing = curReq.result;
+          const existingRev = existing ? Number(existing.rev || (existing.data && existing.data.revision) || 0) : 0;
+          if (existing && Number.isFinite(expectedBaseRev) && existingRev > expectedBaseRev) {
+            const conflictId = `${rec.id}__conflict_r${rec.rev}_${Date.now()}`;
+            const conflictData = JSON.parse(JSON.stringify(rec.data));
+            conflictData.projectId = conflictId;
+            conflictData.name = `${conflictData.name || "Rilievo"} (Conflitto rev.${rec.rev} vs ${existingRev})`;
+            writtenId = conflictId;
+            conflictInfo = { conflictId, remoteRev: existingRev, localRev: rec.rev, conflictData };
+            st.put({
+              id: conflictId, rev: rec.rev, updatedAt: rec.updatedAt,
+              isConflict: true, conflictOf: rec.id, baseRev: expectedBaseRev, remoteRev: existingRev,
+              contentSha256: Security.sha256Hex(JSON.stringify(conflictData)),
+              data: conflictData
+            });
+          } else {
+            if (existing && existing.data && stores.includes("project_revisions")) {
+              try {
+                tx.objectStore("project_revisions").put({
+                  key: `${rec.id}__r${existingRev}`,
+                  projectId: rec.id, rev: existingRev, updatedAt: existing.updatedAt || Date.now(),
+                  sha256: existing.contentSha256 || Security.sha256Hex(JSON.stringify(existing.data)),
+                  data: existing.data
+                });
+              } catch (_) {}
+            }
+            st.put(rec);
+          }
+        };
+        curReq.onerror = () => { try { tx.abort(); } catch (_) {} };
+      } catch (perr) { reject(perr); }
     });
   }
+
   function saveNow(notify = false) {
     ensureProjId();
     ensureIdentityGuids(state);
@@ -1549,42 +1741,91 @@ const ProjectStore = (() => {
       activeProjId = Utils.uid("proj");
       state.projectId = activeProjId;
       state.isDemo = false;
+      switchHistoryBucket(activeProjId);
       if (state.name === "DEMO Appartamento Completo") state.name = "Copia DEMO " + new Date().toLocaleDateString("it-IT");
+      committedRev = 0; dirtyRev = 0;
     }
-    const targetRev = Math.max(dirtyRev + 1, (Number(state.revision) || 1));
+    const targetProjId = activeProjId;
+    const baseRev = committedRev;
+    const targetRev = Math.max(baseRev + 1, dirtyRev + 1, (Number(state.revision) || 1));
     dirtyRev = targetRev;
     state.revision = targetRev;
     state.updatedAt = Date.now();
     const snapData = JSON.parse(JSON.stringify(state));
+    const contentSha256 = Security.sha256Hex(JSON.stringify(snapData));
     const rec = {
-      id: activeProjId, rev: targetRev, updatedAt: state.updatedAt, data: snapData,
-      mediaDataUrl: (typeof CV360 !== "undefined" && CV360.getSavedDataUrl) ? CV360.getSavedDataUrl() : null
+      id: targetProjId, rev: targetRev, updatedAt: state.updatedAt,
+      contentSha256, data: snapData
     };
     saveStatus = { ...saveStatus, state: "saving", lastError: null };
     updateSaveIndicator();
 
     const run = async () => {
-      let idbOk = false, idbErr = null, lsOk = false, lsErr = null;
+      let idbOk = false, idbErr = null, idbConflict = null, lsOk = false, lsErr = null;
       if (db) {
-        try { await idbPutAndVerify(rec); idbOk = true; } catch (err) { idbErr = err; }
+        try {
+          const putRes = await idbPutAndVerify(rec, baseRev);
+          if (putRes && putRes.conflict) idbConflict = putRes;
+          else idbOk = true;
+        } catch (err) { idbErr = err; }
       } else { idbErr = new Error("IndexedDB non disponibile"); }
+
+      if (idbConflict) {
+        if (targetProjId === activeProjId) {
+          saveStatus = {
+            state: "error", rev: committedRev, lastSavedAt: saveStatus.lastSavedAt,
+            lastError: `Conflitto di salvataggio: un'altra scheda ha già salvato rev.${idbConflict.remoteRev}. Salvata copia "${idbConflict.conflictId}".`,
+            storageMode: "indexeddb"
+          };
+          updateSaveIndicator();
+        }
+        await refreshProjectList();
+        if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
+        Utils.toast(`⚠️ CONFLITTO SCHEDE: rev.${idbConflict.remoteRev} già presente! Salvata copia separata senza sovrascrivere.`, 5200);
+        return { ok: false, conflict: true, conflictId: idbConflict.conflictId, remoteRev: idbConflict.remoteRev, localRev: targetRev, projectId: targetProjId };
+      }
+
       if (typeof localStorage !== "undefined") {
         try {
-          localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId);
-          localStorage.setItem("openrilievo_meta_v1_47", JSON.stringify({ id: activeProjId, rev: targetRev, updatedAt: rec.updatedAt, name: snapData.name }));
+          if (targetProjId === activeProjId) {
+            localStorage.setItem(LS_ACTIVE_KEY, targetProjId);
+            localStorage.setItem(LS_META_KEY, JSON.stringify({ id: targetProjId, rev: targetRev, updatedAt: rec.updatedAt, name: snapData.name, contentSha256 }));
+          }
+          const all = readLocalStorageProjectsMap();
+          const prevLs = all[targetProjId];
+          const prevLsRev = prevLs ? Number(prevLs.rev || (prevLs.data && prevLs.data.revision) || 0) : 0;
+          if (!db && prevLs && prevLsRev > baseRev) {
+            const cId = `${targetProjId}__conflict_r${targetRev}_${Date.now()}`;
+            const cData = JSON.parse(JSON.stringify(snapData));
+            cData.projectId = cId;
+            cData.name = `${cData.name || "Rilievo"} (Conflitto rev.${targetRev} vs ${prevLsRev})`;
+            all[cId] = { id: cId, rev: targetRev, updatedAt: rec.updatedAt, isConflict: true, conflictOf: targetProjId, contentSha256: Security.sha256Hex(JSON.stringify(cData)), data: cData };
+            localStorage.setItem(LS_PROJS_KEY, JSON.stringify(all));
+            await refreshProjectList();
+            return { ok: false, conflict: true, conflictId: cId, remoteRev: prevLsRev, localRev: targetRev, projectId: targetProjId };
+          }
           if (!idbOk) {
-            const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
-            all[activeProjId] = { id: activeProjId, rev: targetRev, updatedAt: rec.updatedAt, data: snapData };
-            localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
-            const checkRaw = localStorage.getItem("openrilievo_projects_v1_26");
-            if (!checkRaw || !checkRaw.includes(activeProjId)) throw new Error("Verifica localStorage fallita");
+            if (prevLs && prevLs.data) saveRevisionSnapshotLS(targetProjId, prevLsRev, prevLs.data);
+            all[targetProjId] = { id: targetProjId, rev: targetRev, updatedAt: rec.updatedAt, contentSha256, data: snapData };
+            localStorage.setItem(LS_PROJS_KEY, JSON.stringify(all));
+            const verifyMap = readLocalStorageProjectsMap();
+            const storedLs = verifyMap[targetProjId];
+            if (!storedLs || storedLs.rev !== targetRev || Security.sha256Hex(JSON.stringify(storedLs.data)) !== contentSha256) {
+              throw new Error("Verifica rilettura localStorage fallita");
+            }
+          } else {
+            if (all[targetProjId]) {
+              all[targetProjId] = { id: targetProjId, rev: targetRev, updatedAt: rec.updatedAt, contentSha256, data: snapData };
+              localStorage.setItem(LS_PROJS_KEY, JSON.stringify(all));
+            }
+            saveRevisionSnapshotLS(targetProjId, targetRev, snapData);
           }
           lsOk = true;
         } catch (err) { lsErr = err; }
       } else { lsErr = new Error("localStorage non disponibile"); }
 
       if (idbOk) {
-        if (targetRev >= committedRev) {
+        if (targetProjId === activeProjId && targetRev >= committedRev) {
           committedRev = targetRev;
           saveStatus = { state: "saved", rev: targetRev, lastSavedAt: rec.updatedAt, lastError: null, storageMode: "indexeddb" };
         }
@@ -1592,10 +1833,10 @@ const ProjectStore = (() => {
         if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
         updateSaveIndicator();
         if (notify) Utils.toast(`💾 "${snapData.name}" salvato e verificato (rev.${targetRev})!`);
-        return { ok: true, mode: "indexeddb", rev: targetRev };
+        return { ok: true, mode: "indexeddb", rev: targetRev, projectId: targetProjId, contentSha256 };
       }
       if (lsOk) {
-        if (targetRev >= committedRev) {
+        if (targetProjId === activeProjId && targetRev >= committedRev) {
           committedRev = targetRev;
           saveStatus = { state: "degraded", rev: targetRev, lastSavedAt: rec.updatedAt, lastError: idbErr ? String(idbErr.message || idbErr) : "IndexedDB non attivo", storageMode: "degraded" };
         }
@@ -1603,17 +1844,20 @@ const ProjectStore = (() => {
         if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
         updateSaveIndicator();
         if (notify) Utils.toast(`⚠️ "${snapData.name}" salvato in modalità degradata (localStorage, rev.${targetRev}). Consigliato export JSON.`, 3600);
-        return { ok: true, mode: "degraded", rev: targetRev, warning: saveStatus.lastError };
+        return { ok: true, mode: "degraded", rev: targetRev, projectId: targetProjId, contentSha256, warning: saveStatus.lastError };
       }
       const errMsg = [idbErr && (idbErr.message || String(idbErr)), lsErr && (lsErr.message || String(lsErr))].filter(Boolean).join(" | ") || "Archivio non scrivibile";
-      saveStatus = { state: "error", rev: committedRev, lastSavedAt: saveStatus.lastSavedAt, lastError: errMsg, storageMode: "none" };
-      updateSaveIndicator();
+      if (targetProjId === activeProjId) {
+        saveStatus = { state: "error", rev: committedRev, lastSavedAt: saveStatus.lastSavedAt, lastError: errMsg, storageMode: "none" };
+        updateSaveIndicator();
+      }
       Utils.toast(`❌ ERRORE SALVATAGGIO (${errMsg}) — Dati mantenuti in memoria: usa Esporta JSON!`, 5000);
-      return { ok: false, error: errMsg, rev: targetRev };
+      return { ok: false, error: errMsg, rev: targetRev, projectId: targetProjId };
     };
     saveChain = saveChain.then(run, run);
     return saveChain;
   }
+
   function loadProjectById(id) {
     const rec = projectList.find(p => p.id === id);
     if (!rec || !rec.data) return { ok: false, error: "Progetto non trovato" };
@@ -1625,60 +1869,155 @@ const ProjectStore = (() => {
       Utils.toast(`❌ Progetto non valido (${msg}) — stato attuale preservato`, 4200);
       return { ok: false, error: msg };
     }
-    snapshot();
+    clearTimeout(saveT);
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     state = validated;
     activeProjId = rec.id; state.projectId = rec.id;
+    switchHistoryBucket(activeProjId);
     committedRev = Number(rec.rev || state.revision || 1);
     dirtyRev = committedRev;
-    saveStatus = { state: "saved", rev: committedRev, lastSavedAt: rec.updatedAt || Date.now(), lastError: null, storageMode: db ? "indexeddb" : "degraded" };
-    try { if (typeof localStorage !== "undefined") localStorage.setItem("openrilievo_active_proj_v1_26", activeProjId); } catch (_) {}
+    saveStatus = { state: rec._source === "localStorage" && db ? "degraded" : "saved", rev: committedRev, lastSavedAt: rec.updatedAt || Date.now(), lastError: null, storageMode: rec._source === "localStorage" ? "degraded" : (db ? "indexeddb" : "degraded") };
+    try { if (typeof localStorage !== "undefined") localStorage.setItem(LS_ACTIVE_KEY, activeProjId); } catch (_) {}
     selected = null; inspectorOpen = false;
-    if (rec.mediaDataUrl && typeof CV360 !== "undefined" && CV360.loadImageFromDataUrl) CV360.loadImageFromDataUrl(rec.mediaDataUrl, false);
     emit("load_proj");
+    const firstRm = (state.rooms || [])[0];
+    if (firstRm && typeof MediaStore !== "undefined" && MediaStore.loadPhoto && typeof CV360 !== "undefined") {
+      const tok = CV360.getLoadToken ? CV360.getLoadToken() : 0;
+      const pidSnap = activeProjId, fidSnap = state.activeFloorId || "fl_0";
+      MediaStore.loadPhoto(firstRm.id, { projectId: pidSnap, floorId: fidSnap }).then(dUrl => {
+        if (dUrl && activeProjId === pidSnap && (!CV360.getLoadToken || CV360.getLoadToken() === tok)) {
+          CV360.loadImageFromDataUrl(dUrl, false, tok);
+        }
+      }).catch(() => {});
+    }
     if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
     if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
     const rep = state.lastImportReport;
-    if (rep && (rep.warningsCount > 0 || rep.guidMigrationsCount > 0)) {
-      Utils.toast(`📂 Caricato "${state.name}" (${rep.warningsCount} avvisi schema, ${rep.guidMigrationsCount} GUID migrati)`, 3600);
+    if (rep && (rep.warningsCount > 0 || rep.guidMigrationsCount > 0 || rep.geometryWarningsCount > 0)) {
+      Utils.toast(`📂 Caricato "${state.name}" (${rep.warningsCount + (rep.geometryWarningsCount || 0)} avvisi, ${rep.guidMigrationsCount} GUID migrati)`, 3600);
     } else {
       Utils.toast(`📂 Caricato: "${state.name}"`);
     }
     return { ok: true, report: rep };
   }
-  function saveAsNewProject() {
+
+  async function importProjectJSON(rawText, opts = {}) {
+    const mode = opts.mode === "replace" ? "replace" : "copy";
+    let mediaBundle = null;
+    try {
+      const rawObj = JSON.parse(rawText);
+      if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
+    } catch (_) {}
+    const clean = Security.validateAndSanitizeProjectJSON(rawText);
+    const origId = clean.projectId;
+    const existsConflict = projectList.some(p => p && p.id === origId);
+    clearTimeout(saveT);
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+
+    let targetId = origId;
+    if (mode !== "replace") {
+      targetId = Utils.uid("proj");
+      clean.projectId = targetId;
+      if (existsConflict && !/\(Copia\)/i.test(clean.name || "")) clean.name = `${clean.name || "Rilievo Importato"} (Copia)`;
+      clean.revision = 1;
+    }
+    state = clean;
+    activeProjId = targetId;
+    state.projectId = targetId;
+    state.isDemo = false;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
+    dirtyRev = committedRev;
+    selected = null; inspectorOpen = false;
+    if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
+      await MediaStore.importProjectMediaBundle(mediaBundle, activeProjId);
+    }
+    emit("imp");
+    const saveRes = await saveNow(false);
+    return { ok: true, projectId: activeProjId, mode, existsConflict, report: clean.lastImportReport, saveRes };
+  }
+
+  async function saveAsNewProject() {
+    const prevId = activeProjId;
     const newId = Utils.uid("proj");
+    clearTimeout(saveT);
     activeProjId = newId; state.projectId = newId; state.isDemo = false;
     state.projectGuid = Utils.ifcGuid();
+    switchHistoryBucket(newId);
+    clearHistoryBucket(newId);
+    committedRev = 0; dirtyRev = 0;
     if (!state.name || state.name === "DEMO Appartamento Completo" || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
+    if (prevId && prevId !== newId && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
+      await MediaStore.duplicateProjectMedia(prevId, newId);
+    }
     return saveNow(true);
   }
-  async function deleteProjectById(id) {
-    if (!(await UI.askConfirm("🗑 Elimina Progetto", "Eliminare definitivamente questo rilievo salvato e i relativi allegati?", "Elimina", true))) return;
+
+  async function deleteProjectById(id, opts = {}) {
+    if (!opts.skipConfirm && typeof UI !== "undefined" && UI.askConfirm) {
+      if (!(await UI.askConfirm("🗑 Elimina Progetto", "Eliminare definitivamente questo rilievo salvato e i relativi allegati?", "Elimina", true))) return { ok: false, cancelled: true };
+    }
+    if (id === activeProjId) clearTimeout(saveT);
+    let idbDelOk = true, lsDelOk = true, mediaRes = { ok: true, removed: 0, remaining: 0 };
     if (db) {
-      await new Promise(r => {
-        try { const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).delete(id); tx.oncomplete = r; tx.onerror = r; tx.onabort = r; } catch (_) { r(); }
+      idbDelOk = await new Promise(r => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => {
+            try {
+              const rtx = db.transaction(STORE_NAME, "readonly");
+              const chk = rtx.objectStore(STORE_NAME).get(id);
+              chk.onsuccess = () => r(!chk.result);
+              chk.onerror = () => r(false);
+            } catch (_) { r(false); }
+          };
+          tx.onerror = () => r(false);
+          tx.onabort = () => r(false);
+        } catch (_) { r(false); }
       });
     }
-    if (typeof MediaStore !== "undefined" && MediaStore.deleteProjectMedia) await MediaStore.deleteProjectMedia(id);
-    try {
-      const all = JSON.parse(localStorage.getItem("openrilievo_projects_v1_26") || "{}");
-      delete all[id]; localStorage.setItem("openrilievo_projects_v1_26", JSON.stringify(all));
-    } catch (_) {}
+    if (typeof MediaStore !== "undefined" && MediaStore.deleteProjectMedia) {
+      mediaRes = await MediaStore.deleteProjectMedia(id);
+    }
+    if (typeof localStorage !== "undefined") {
+      try {
+        const all = readLocalStorageProjectsMap();
+        delete all[id];
+        localStorage.setItem(LS_PROJS_KEY, JSON.stringify(all));
+        const verifyMap = readLocalStorageProjectsMap();
+        lsDelOk = !verifyMap[id];
+      } catch (_) { lsDelOk = false; }
+    }
+    historyByProject.delete(id);
     await refreshProjectList();
     if (typeof UI !== "undefined" && UI.renderProjectsList) UI.renderProjectsList();
-    Utils.toast("🗑️ Progetto ed allegati eliminati");
+    const verified = !!(idbDelOk && lsDelOk && (!mediaRes || mediaRes.ok !== false));
+    if (verified) {
+      Utils.toast("🗑️ Progetto ed allegati eliminati e verificati");
+      return { ok: true, verified: true, id };
+    }
+    Utils.toast("⚠️ Eliminazione incompleta: alcuni dati risultano ancora presenti in archivio", 4200);
+    return { ok: false, verified: false, id, idbDelOk, lsDelOk, mediaRes };
   }
+
   function resetDemo() {
-    snapshot(); dxfUnderlay = null;
+    clearTimeout(saveT);
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    dxfUnderlay = null;
     state = createDemoState();
     activeProjId = "proj_demo"; state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = 1; dirtyRev = 1;
     selected = null; inspectorOpen = false;
     if (typeof Plan2D !== "undefined" && Plan2D.clearBgPlan) Plan2D.clearBgPlan(true);
-    if (typeof CV360 !== "undefined" && CV360.generateSynthetic360) CV360.generateSynthetic360();
     emit("reset");
     if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
     Utils.toast("Demo ripristinata in spazio isolato (progetti utente preservati)");
   }
+
   function setWallPreview(prev) {
     wallPreview = prev;
     const hud = document.getElementById("closeWallHud");
@@ -1795,12 +2134,15 @@ const ProjectStore = (() => {
       id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(),
       ifcClass: isPar ? "IfcRailing" : "IfcWall",
       x1: +p.x1.toFixed(3), y1: +p.y1.toFixed(3), x2: +p.x2.toFixed(3), y2: +p.y2.toFixed(3),
-      thickness: isPar ? ((p.railingType==="ringhiera"||p.railingType==="vetro") ? 0.05 : 0.12) : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
-      height: isPar ? 1.00 : state.roomHeight,
+      thickness: isPar ? Utils.getParapetSpec(p.railingType || "ringhiera").thickness : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
+      height: isPar ? Utils.getParapetSpec(p.railingType || "ringhiera").height : state.roomHeight,
       wallType: p.wallType || "external",
-      railingType: isPar ? "muratura" : undefined,
-      thicknessKnown: !isBnd,
-      stratigraphy: isPar ? "Parapetto H=1,00 m" : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (8 forato + 1 + 1)" : "Muratura esterna 30 cm")),
+      thermalBoundary: isBnd ? "unknown" : (isInt ? "heated_adjacent" : "exterior"),
+      railingType: isPar ? Utils.getParapetSpec(p.railingType || "ringhiera").railingType : undefined,
+      thicknessKnown: isPar ? true : false,
+      thicknessSource: isPar ? "observed" : "assumed",
+      dimSource: "observed",
+      stratigraphy: isPar ? Utils.getParapetSpec(p.railingType || "ringhiera").stratigraphy : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
       innerSide: p.innerSide || 1
     };
     state.walls.push(nw);
@@ -1827,11 +2169,14 @@ const ProjectStore = (() => {
   }
   async function clearAllForNewSurvey() {
     if (!(await UI.askConfirm("🆕 Nuovo Rilievo", "Iniziare un rilievo vuoto? (I progetti salvati restano in Memoria 💾)", "Inizia Nuovo", true))) return;
-    saveNow(false);
-    snapshot();
+    clearTimeout(saveT);
+    if (activeProjId !== "proj_demo" || !state.isDemo) await saveNow(false);
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     const newId = Utils.uid("proj");
     state = createEmptyState(); dxfUnderlay = null;
     state.projectId = newId; activeProjId = newId;
+    switchHistoryBucket(newId); clearHistoryBucket(newId);
+    committedRev = 0; dirtyRev = 0;
     selected = null; inspectorOpen = false; setWallPreview(null);
     emit("new_survey"); saveNow(false);
     if (typeof Plan2D !== "undefined" && Plan2D.clearBgPlan) Plan2D.clearBgPlan(true);
@@ -1894,6 +2239,7 @@ const ProjectStore = (() => {
     state.openings = Array.isArray(target.openings) ? target.openings : [];
     state.electrical = Array.isArray(target.electrical) ? target.electrical : [];
     state.furniture = Array.isArray(target.furniture) ? target.furniture : [];
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     selected = null; inspectorOpen = false;
     bindRoomVerticesToWalls(false);
     emit("floor_switch");
@@ -1936,6 +2282,8 @@ const ProjectStore = (() => {
     state.roomHeight = newH;
     state.walls = newFl.walls; state.columns = newFl.columns; state.stairs = newFl.stairs;
     state.rooms = newFl.rooms; state.openings = newFl.openings; state.electrical = newFl.electrical; state.furniture = newFl.furniture;
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    syncElevatorsAfterFloorChange();
     selected = null; inspectorOpen = false;
     emit("floor_add");
     Utils.toast(`🏢 Creato ${newFl.name} (Quota +${newElev.toFixed(2)} m${copyPerimeter ? " • perimetro copiato" : ""})!`, 2800);
@@ -1957,9 +2305,46 @@ const ProjectStore = (() => {
     state.roomHeight = fallback.height || 2.70;
     state.walls = fallback.walls; state.columns = fallback.columns; state.stairs = fallback.stairs;
     state.rooms = fallback.rooms; state.openings = fallback.openings; state.electrical = fallback.electrical; state.furniture = fallback.furniture;
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    syncElevatorsAfterFloorChange();
     selected = null; inspectorOpen = false;
     emit("floor_delete");
     Utils.toast(`🗑️ Eliminato ${cur.name} — tornato a ${fallback.name}`);
+    return true;
+  }
+
+  function syncElevatorsAfterFloorChange() {
+    ensureFloors();
+    const validIds = new Set(state.floors.map(f => f.id));
+    for (const fl of state.floors) {
+      for (const sr of (fl.stairs || [])) {
+        if (sr.kind !== "elevator") continue;
+        if (Array.isArray(sr.servedFloorIds)) {
+          sr.servedFloorIds = sr.servedFloorIds.filter(fid => validIds.has(fid));
+          if (!sr.servedFloorIds.length) sr.servedFloorIds = [fl.id];
+          sr.floorsCount = sr.servedFloorIds.length;
+        } else if (sr.autoFloors !== false) {
+          sr.floorsCount = state.floors.length;
+        }
+      }
+    }
+  }
+
+  function reorderFloor(fromIdx, toIdx) {
+    ensureFloors();
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= state.floors.length || toIdx >= state.floors.length || fromIdx === toIdx) return false;
+    snapshot();
+    syncActiveFloor();
+    const [moved] = state.floors.splice(fromIdx, 1);
+    state.floors.splice(toIdx, 0, moved);
+    let curElev = 0;
+    state.floors.forEach((fl, idx) => {
+      fl.elevation = +curElev.toFixed(2);
+      fl.code = idx === 0 ? "PT" : `P${idx}`;
+      curElev += (Number(fl.height) || 2.70) + 0.30;
+    });
+    syncElevatorsAfterFloorChange();
+    emit("floor_reorder");
     return true;
   }
 
@@ -2269,7 +2654,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, deleteProjectById, refreshProjectList, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 

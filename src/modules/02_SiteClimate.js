@@ -20,7 +20,26 @@ const SiteClimate = (() => {
     return { cap: best, distKm: +bestD.toFixed(1) };
   }
   const getHeatingText = z => HEATING_RULES[z] || HEATING_RULES.E;
-  return { CAPITALS, nearestCapital, getHeatingText };
+  const CAP_BY_PROV = {
+    AG:"92100",AL:"15121",AN:"60121",AO:"11100",AR:"52100",AP:"63100",AT:"14100",AV:"83100",BA:"70121",BT:"76121",
+    BL:"32100",BN:"82100",BG:"24121",BI:"13900",BO:"40121",BZ:"39100",BS:"25121",BR:"72100",CA:"09121",CL:"93100",
+    CB:"86100",CE:"81100",CT:"95121",CZ:"88100",CH:"66100",CO:"22100",CS:"87100",CR:"26100",KR:"88900",CN:"12100",
+    EN:"94100",FM:"63900",FE:"44121",FI:"50121",FG:"71121",FC:"47121",FR:"03100",GE:"16121",GO:"34170",GR:"58100",
+    IM:"18100",IS:"86170",AQ:"67100",SP:"19121",LT:"04100",LE:"73100",LC:"23900",LI:"57121",LO:"26900",LU:"55100",
+    MC:"62100",MN:"46100",MS:"54100",MT:"75100",ME:"98121",MI:"20121",MO:"41121",MB:"20900",NA:"80121",NO:"28100",
+    NU:"08100",OR:"09170",PD:"35121",PA:"90121",PR:"43121",PV:"27100",PG:"06121",PU:"61121",PE:"65121",PC:"29121",
+    PI:"56121",PT:"51100",PN:"33170",PZ:"85100",PO:"59100",RG:"97100",RA:"48121",RC:"89121",RE:"42121",RI:"02100",
+    RN:"47921",RM:"00184",RO:"45100",SA:"84121",SS:"07100",SV:"17100",SI:"53100",SR:"96100",SO:"23100",SU:"09013",
+    TA:"74121",TE:"64100",TR:"05100",TO:"10121",TP:"91100",TN:"38121",TV:"31100",TS:"34121",UD:"33100",VA:"21100",
+    VE:"30121",VB:"28921",VC:"13100",VR:"37121",VV:"89900",VI:"36100",VT:"01100"
+  };
+  const getCapForProv = (prov, explicitCap) => {
+    const c = String(explicitCap || "").trim();
+    if (/^[0-9]{5}$/.test(c)) return c;
+    const p = String(prov || "").trim().toUpperCase();
+    return CAP_BY_PROV[p] || "";
+  };
+  return { CAPITALS, CAP_BY_PROV, getCapForProv, nearestCapital, getHeatingText };
 })();
 
 /* ============================================================================

@@ -1,5 +1,5 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.54_26 (EUPL-1.2)
-// Assembla i sorgenti modulari src/ in index.html + OpenRilievo_BIM_v1.54_26.html identici byte-per-byte
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.57_2026 (EUPL-1.2)
+// Assembla i sorgenti modulari src/ in index.html + OpenRilievo_BIM_v1.57_2026.html identici byte-per-byte
 import fs from "node:fs";
 import crypto from "node:crypto";
 
