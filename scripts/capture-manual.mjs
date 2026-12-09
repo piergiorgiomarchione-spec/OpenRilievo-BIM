@@ -23,6 +23,22 @@ async function enterExpertMode(page) {
   }
 }
 
+async function confirmNorthIfOpen(page) {
+  const modal = page.locator("#modalNorthAlert.open");
+  if (await modal.count()) {
+    await page.click("#btnConfirmCurrentNorth");
+    await page.waitForTimeout(400);
+  }
+}
+
+async function dismissCompactDialogIfOpen(page) {
+  const dlg = page.locator("#modalCompactDialog.open");
+  if (await dlg.count()) {
+    await page.click("#btnCdCancel");
+    await page.waitForTimeout(250);
+  }
+}
+
 async function recordGesture(browser, name, stepsFn, keepLauncher = false) {
   const tmpDir = path.resolve(VIDEOS_DIR, "_tmp_" + name);
   fs.mkdirSync(tmpDir, { recursive: true });
@@ -82,7 +98,9 @@ async function main() {
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "03_view3d_dollhouse.png") });
 
   await page.click("#btnIfcSpatial3D");
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(300);
+  await confirmNorthIfOpen(page);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "04_view3d_ifc_spaziale.png") });
 
   await page.click('[data-tab="schedules"]');
@@ -111,7 +129,9 @@ async function main() {
     await p.mouse.up();
     await p.waitForTimeout(550);
     await p.click("#btnIfcSpatial3D");
-    await p.waitForTimeout(750);
+    await p.waitForTimeout(300);
+    await confirmNorthIfOpen(p);
+    await p.waitForTimeout(700);
     await p.click('[data-tab="schedules"]');
     await p.waitForTimeout(750);
     await p.click("#btnExportModal");
@@ -131,14 +151,18 @@ async function main() {
     await p.mouse.up();
     await p.waitForTimeout(500);
     await p.click("#btnIfcSpatial3D");
-    await p.waitForTimeout(650);
+    await p.waitForTimeout(300);
+    await confirmNorthIfOpen(p);
+    await p.waitForTimeout(600);
   });
 
   await recordGesture(browser, "gesto_diagnostica_muri_vani", async (p) => {
     await p.click("#btnToolWall");
     await p.waitForTimeout(500);
     await p.click("#btnCheckMicroGaps2D");
-    await p.waitForTimeout(750);
+    await p.waitForTimeout(500);
+    await dismissCompactDialogIfOpen(p);
+    await p.waitForTimeout(350);
     await p.click("#btnToolWall");
     await p.waitForTimeout(400);
     await p.click("#btnCheckRoomsCov2D");
