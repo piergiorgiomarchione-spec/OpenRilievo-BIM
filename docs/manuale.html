@@ -3,74 +3,280 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenRilievo BIM v1.60_2026 — Manuale Operativo</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<title>OpenRilievo BIM v1.61_2026 — Manuale Operativo Completo</title>
 <style>
-  :root { --bg:#0b1017; --card:#131a24; --border:#283548; --text:#e6edf7; --dim:#a5b8d0; --accent:#38bdf8; }
+  :root { --bg:#f5f2eb; --card:#ffffff; --border:#d8d1c4; --text:#1e293b; --dim:#475569; --accent:#0284c7; --head:#efeae0; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
-  header { padding:20px; background:var(--card); border-bottom:1px solid var(--border); }
-  .wrap { max-width:940px; margin:0 auto; padding:20px; }
-  h1 { margin:0 0 6px; font-size:22px; color:var(--accent); }
-  h2 { margin:22px 0 8px; font-size:16px; color:#f8fafc; border-bottom:1px solid var(--border); padding-bottom:4px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
-  code { background:#0a0e14; padding:2px 6px; border-radius:4px; color:#7dd3fc; font-size:12px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
-  th, td { border:1px solid var(--border); padding:6px 8px; text-align:left; }
-  th { background:#1c2635; }
-  .note { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); border-radius:8px; padding:10px 12px; font-size:13px; color:#fde68a; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:#0f172a; color:#f8fafc; padding:22px 20px; border-bottom:3px solid var(--accent); }
+  .wrap { max-width:1080px; margin:0 auto; padding:20px; }
+  h1 { margin:0 0 6px; font-size:24px; color:#38bdf8; }
+  h2 { margin:0 0 10px; font-size:18px; color:#0f172a; border-bottom:2px solid #e7e1d5; padding-bottom:6px; }
+  h3 { margin:14px 0 6px; font-size:14.5px; color:#0369a1; }
+  .top-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .top-nav a { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:5px 11px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; }
+  .top-nav a:hover { border-color:#38bdf8; color:#fff; }
+  .search-bar { margin:0 0 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .search-bar input { flex:1; min-width:240px; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; color:#0f172a; }
+  .toc { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:6px 14px; font-size:13px; }
+  .toc a { color:#0369a1; font-weight:700; text-decoration:none; }
+  .toc a:hover { text-decoration:underline; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; box-shadow:0 3px 10px rgba(15,23,42,0.04); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0; }
+  th, td { border:1px solid #e2ddd3; padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--head); color:#0f172a; font-weight:800; font-size:12px; text-transform:uppercase; }
+  tbody tr:nth-child(even) { background:#faf8f4; }
+  code { background:#eef2f7; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; color:#0369a1; font-size:12px; font-family:ui-monospace,monospace; }
+  .tip { background:#eff6ff; border-left:4px solid #0284c7; padding:10px 14px; border-radius:8px; font-size:13px; margin:10px 0; }
+  .ok-box { background:#ecfdf5; border:1.5px solid #4ade80; padding:12px 14px; border-radius:10px; font-size:13px; margin:10px 0; }
+  .shot-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:12px; margin-top:10px; }
+  .shot-grid figure { margin:0; background:#faf8f4; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .shot-grid img { width:100%; height:175px; object-fit:cover; display:block; }
+  .shot-grid figcaption { padding:7px 10px; font-size:12px; color:#334155; font-weight:600; }
+  .hidden { display:none !important; }
+  @media print { .search-bar, .top-nav { display:none; } body { background:#fff; } .card { break-inside:avoid; box-shadow:none; } }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <h1>OpenRilievo BIM v1.60_2026 — Manuale Operativo (Beta / Consolidamento)</h1>
-    <div style="color:var(--dim);font-size:13px;">Autore: P. Marchione · Codice: EUPL-1.2 · Documentazione: CC BY-SA 4.0 · 100% Offline (zero audio)</div>
+    <h1>OpenRilievo BIM v1.61_2026 — Manuale Operativo Completo</h1>
+    <div style="color:#cbd5e1;font-size:13.5px;">Guida di riferimento completa di ogni comando, oggetto BIM, formula tecnica, Foto Parete, 360° e Comandi Vocali · Autore: P. Marchione · Licenza EUPL-1.2 / CC BY-SA 4.0</div>
+    <div class="top-nav">
+      <a href="../index.html">🏠 Sito Vetrina</a>
+      <a href="../app.html" style="background:#0284c7;border-color:#7dd3fc;color:#fff;">▶ Apri App Online</a>
+      <a href="javascript:window.print()">🖨️ Stampa / Salva PDF</a>
+    </div>
   </div>
 </header>
+
 <main class="wrap">
-  <div class="note">
-    <b>Nota sulla versione:</b> <code>v1.60_2026</code> separa la <a href="../index.html" style="color:#38bdf8;font-weight:700;">Pagina Vetrina (<code>index.html</code>)</a> dall'<a href="../app.html" style="color:#38bdf8;font-weight:700;">App OpenRilievo BIM (<code>app.html</code>)</a> e introduce il workflow Playwright automatizzato in GitHub Actions (<code>.github/workflows/build-manual.yml</code>) per rigenerare schermate PNG e clip video mute in <code>docs/assets/</code>.
+  <div class="search-bar">
+    <input type="search" id="manualSearch" placeholder="🔎 Cerca un comando, oggetto o formula (es. Fili Fissi, Cassonetto, BTU, Voce, 360, Armadio, Pensile, IFC)...">
+    <span id="searchCount" style="font-size:12.5px;color:var(--dim);font-weight:700;">11 capitoli completi</span>
   </div>
-  <div class="card" style="border-color:rgba(34,197,94,0.55);background:rgba(22,163,74,0.10);">
-    <h2 style="margin-top:0;color:#86efac;border-bottom-color:rgba(34,197,94,0.35);">🏆 Traguardo Validazione buildingSMART (08/12/2026)</h2>
-    <p style="margin:6px 0 0;font-size:13px;">Le esportazioni OpenBIM di OpenRilievo BIM hanno superato i controlli del <b>buildingSMART International Validation Service</b>:</p>
-    <ul style="margin:6px 0 0;">
-      <li><b>IFC4X3_ADD2</b> (report <code>r999200887</code>): <b>0 errori</b> su STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> e <b>7/7 Industry Practices</b>.</li>
-      <li><b>IFC4 Termico</b> (report <code>r453077106</code>): <b>No issues recorded</b> (<b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>).</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h2>1. Avvio, salvataggio verificato e isolamento DEMO</h2>
-    <ul>
-      <li>All'avvio l'app ripristina l'ultimo progetto utente valido oppure apre la <b>DEMO</b> in uno spazio isolato (<code>proj_demo</code>).</li>
-      <li>Il pulsante <code>💾</code> mostra in tempo reale lo stato: <code>✓💾</code> (verificato su IndexedDB), <code>●💾</code> (modifiche pendenti), <code>⏳💾</code> (salvataggio in corso), <code>⚠️💾</code> (modalità degradata o errore di scrittura con invito all'export JSON).</li>
-      <li>I progetti salvati ed i relativi allegati 360° sono isolati per <code>projectId</code>, piano e vano.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h2>2. Aggiornamento da v1.46 e Rollback senza perdita dati</h2>
-    <ol>
-      <li>Prima di sostituire l'app, esportare un backup <code>.json</code> di ogni rilievo attivo dal pannello <code>💾 Progetti Locali</code> o <code>⬇ Esporta → Backup (.JSON)</code>.</li>
-      <li>Aprire <code>OpenRilievo_BIM_v1.60_2026.html</code> (o aggiornare i file PWA sullo stesso origin).</li>
-      <li>I progetti salvati in IndexedDB vengono letti, validati su tutti i piani e migrati in modo non distruttivo (mappa di riconciliazione GUID conservata in <code>guidMigrationMap</code>).</li>
-      <li><b>Rollback:</b> per tornare a <code>v1.46_26</code>, ricaricare il file HTML della v1.46 ed eventualmente reimportare il backup <code>.json</code> salvato al passo 1.</li>
-    </ol>
-  </div>
-  <div class="card">
-    <h2>3. Tab. 1 — Ambito dei formati esportati</h2>
+
+  <nav class="toc" aria-label="Indice del manuale">
+    <a href="#cap-1">1. Avvio, Basic/Expert &amp; Salvataggio</a>
+    <a href="#cap-2">2. Barra Superiore (Topbar) &amp; Altro</a>
+    <a href="#cap-3">3. Muri, Fili Fissi, Arco &amp; Strumenti</a>
+    <a href="#cap-4">4. Catalogo Completo Oggetti BIM</a>
+    <a href="#cap-5">5. Vista 3D Studio &amp; IFC Spaziale</a>
+    <a href="#cap-6">6. Foto Parete: Stretch 4Pt &amp; Auto-Detect</a>
+    <a href="#cap-7">7. Fotocamera 360° (Centro Stanza)</a>
+    <a href="#cap-8">8. Import Catasto PDF &amp; DXF/DWG</a>
+    <a href="#cap-voce">9. Comandi Vocali &amp; Barra CAD (Speech)</a>
+    <a href="#cap-10">10. Abachi, RAI, CME, BTU &amp; Export BIM</a>
+    <a href="#cap-11">11. Scorciatoie Tastiera, Mouse &amp; Touchpad</a>
+  </nav>
+
+  <!-- CAP 1 -->
+  <section class="card" id="cap-1">
+    <h2>1. Avvio, Modalità Basic / Expert &amp; Persistenza Locale</h2>
+    <p>All'apertura di <code>app.html</code> (o del file autonomo <code>OpenRilievo_BIM_v1.61_2026.html</code>) l'app si avvia sempre su una <strong>DEMO pulita</strong>, così da non sovrascrivere né mescolare rilievi precedenti. I tuoi progetti salvati restano al sicuro nella memoria locale del browser (IndexedDB verificato) e possono essere riaperti in 1 clic:</p>
     <table>
-      <thead><tr><th>Formato</th><th>Ambito coperto</th><th>Note tecniche</th></tr></thead>
+      <thead><tr><th>Comando / Elemento</th><th>Funzione esatta</th></tr></thead>
       <tbody>
-        <tr><td><code>.json</code></td><td>Edificio completo (tutti i piani)</td><td>Stato canonico serializzato con rientri (SHA-256 coerente con Fascicolo PA)</td></tr>
-        <tr><td><code>_IFC4X3.ifc</code></td><td>Edificio completo (tutti i piani)</td><td>Solai interpiano condivisi, <code>IfcRelSpaceBoundary</code>, deterministico per revisione</td></tr>
-        <tr><td><code>_IFC4_Termico.ifc</code></td><td>Piano attivo</td><td>Involucro termico essenziale e <code>IfcSpace</code></td></tr>
-        <tr><td><code>_gbXML.xml</code></td><td>Piano attivo</td><td>Superfici disperdenti e aperture per software termici</td></tr>
-        <tr><td><code>_COMPLETO.dxf</code></td><td>Piano attivo</td><td>DXF AC1015 con blocchi nominati e layer UNI/CEI</td></tr>
-        <tr><td><code>.csv</code></td><td>Piano attivo</td><td>Abachi vani, RAI, pareti, CME e impianti</td></tr>
-        <tr><td><code>.zip</code></td><td>Pacchetto completo + <code>MANIFEST_SHA256.json</code></td><td>Include copia HTML pulita priva di dati locali</td></tr>
+        <tr><td><strong>Modalità Basic — Misura Casa</strong></td><td>Interfaccia semplificata per smartphone, tablet e cittadini con barra inferiore a 6 pulsanti grandi (<code>Selez.</code>, <code>Stanza</code>, <code>Infissi</code>, <code>Arredi</code>, <code>Calcola</code>, <code>Salva</code>) e riepilogo pittura/pavimento/battiscopa.</td></tr>
+        <tr><td><strong>Modalità Expert — Tecnico CAD/OpenBIM</strong></td><td>Espone tutti gli strumenti professionali: Fili Fissi, 17 layer UNI/CEI, multi-piano, PDF catastale, DXF, stratigrafie U/Uw, verifiche RAI/BTU ed esportazione IFC4X3/gbXML/Fascicolo PA.</td></tr>
+        <tr><td><code>▶ Riprendi: &lt;Nome&gt;</code></td><td>Apre immediatamente l'ultimo rilievo utente salvato su IndexedDB.</td></tr>
+        <tr><td><code>🆕 Nuovo</code></td><td>Azzera completamente il foglio per iniziare un rilievo da zero (chiede conferma se presenti modifiche).</td></tr>
+        <tr><td><code>💾</code> (Stato Salvataggio)</td><td><code>✓💾</code> salvato e verificato su IndexedDB · <code>●💾</code> modifiche non salvate · <code>⏳💾</code> salvataggio in corso · <code>⚠️💾</code> errore/modalità degradata (esporta subito JSON).</td></tr>
       </tbody>
     </table>
-  </div>
+  </section>
+
+  <!-- CAP 2 -->
+  <section class="card" id="cap-2">
+    <h2>2. Barra Superiore (Topbar) &amp; Menu «Altro»</h2>
+    <table>
+      <thead><tr><th>Pulsante</th><th>Dove si trova</th><th>Cosa fa esattamente</th></tr></thead>
+      <tbody>
+        <tr><td><code>⚙️ Expert</code> / <code>⚡ Basic</code></td><td>Topbar</td><td>Passa istantaneamente tra Modalità Basic e Modalità Expert senza perdere dati.</td></tr>
+        <tr><td><code>↶</code> / <code>↷</code></td><td>Topbar</td><td>Annulla (<code>Ctrl+Z</code>) e Ripeti (<code>Ctrl+Y</code>) fino a 30 passaggi, isolati per singolo progetto.</td></tr>
+        <tr><td><code>m</code> / <code>cm</code></td><td>Topbar</td><td>Alterna l'unità di misura visualizzata su quote, ispettore e abachi tra metri (<code>m</code>) e centimetri (<code>cm</code>).</td></tr>
+        <tr><td><code>Abachi 2D</code></td><td>Topbar</td><td>Mostra/nasconde le 3 tabelle tecniche a destra della pianta 2D (Infissi, Termosifoni, Prese/Impianti — esportate anche nel DXF). Attivo di default.</td></tr>
+        <tr><td><code>Layer</code></td><td>Topbar</td><td>Apre la gestione dei 17 layer CAD UNI/CEI (visibilità ON/OFF e spessore tratto in mm).</td></tr>
+        <tr><td><code>☀️</code> (Tema)</td><td>Topbar</td><td>Alterna tra <strong>Tema Scuro CAD</strong> e <strong>Tema Chiaro Cantiere</strong> (alta leggibilità al sole).</td></tr>
+        <tr><td><code>🎤 Voce</code></td><td>Topbar</td><td>Apre la Barra Comandi Vocali &amp; CAD per disegnare pareti, stanze e oggetti parlando o scrivendo (vedi Cap. 9).</td></tr>
+        <tr><td><code>⬇ Esporta</code></td><td>Topbar</td><td>Apre il pannello di esportazione: IFC4X3_ADD2, IFC4 Termico, gbXML, DXF con blocchi, PNG HD, Tavola PDF, Fascicolo PA, OBJ, ZIP e JSON.</td></tr>
+        <tr><td><code>💾</code> (Progetti)</td><td>Topbar</td><td>Gestione multi-slot IndexedDB, Salva come Nuovo, Cartella <code>OpenRilievo/01_...</code>, Importa JSON/DXF e Ultimi 3 Recenti.</td></tr>
+        <tr><td><code>Altro ⋯</code></td><td>Topbar</td><td>Raccoglie: <code>🔓 Muri</code> (blocca muri mentre arredi), <code>🧲 Snap</code>, <code>↻ 90°</code> (snap rotazione), <code>🎯 15m</code> (cerchi copertura estintori/idranti), <code>📱 Demo AR</code>, <code>🏠 Calcola Casa</code>, <code>🕒 Recenti</code>, <code>💬 Feedback</code>, <code>👋 Tour</code>, <code>❓ Guida</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CAP 3 -->
+  <section class="card" id="cap-3">
+    <h2>3. Disegno Muri, Motore Fili Fissi, Riunificazione &amp; Comandi Geometrici</h2>
+    <h3>3.1 Menu MURO (4 mini-icone + Spessore + Filo Fisso)</h3>
+    <table>
+      <thead><tr><th>Strumento</th><th>Funzionamento</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Singolo</strong></td><td>Traccia un singolo segmento muro (clic inizio → clic fine, oppure digita la lunghezza esatta nel campo <code>L</code> e premi Invio / frecce <code>↑↓←→</code>).</td></tr>
+        <tr><td><strong>Concatenato</strong></td><td>Traccia una poligonale continua di muri collegati. Chiudendo sul punto iniziale genera automaticamente il vano (<code>IfcSpace</code>). Premi <code>Esc</code> o tasto destro per terminare.</td></tr>
+        <tr><td><strong>Arco</strong></td><td>Traccia un muro curvo in 3 clic: <code>P1</code> (inizio), <code>P2</code> (fine) e <code>P3</code> (freccia/curvatura). Genera automaticamente tratti <code>IfcWall</code> raccordati conformi IFC4X3.</td></tr>
+        <tr><td><strong>Disegna Vano</strong></td><td>Trascina 2 angoli opposti per creare un vano rettangolare completo di 4 pareti (con conversione automatica dei lati condivisi in tramezzi da 10 cm).</td></tr>
+        <tr><td><strong>Spessore / Tipo</strong></td><td>Seleziona prima o durante il disegno tra <code>30 cm</code> (esterno), <code>10 cm</code> (tramezzo interno) o <code>Confine</code> (altra proprietà, linea rossa trattopunto).</td></tr>
+        <tr><td><strong>Motore Fili Fissi (<code>Filo Int</code> / <code>Asse</code> / <code>Filo Est</code>)</strong></td><td>Blocca la faccia di riferimento del muro (tasto rapido <code>R</code> in disegno o su muro selezionato; tasto <code>F</code> ribalta lato spessore). Cambiando spessore (es. <code>30 → 40 cm</code>) la faccia bloccata <strong>non si sposta mai</strong> (luce netta vano invariata su <code>Filo Int</code>, sagoma facciata invariata su <code>Filo Est</code>).</td></tr>
+        <tr><td><strong>Riunificazione automatica muri (<code>1.3a + 1.3b → 1.3</code>)</strong></td><td>Quando un nuovo muro interseca una parete esistente, questa si divide in <code>1.3a</code> e <code>1.3b</code>. Se successivamente cancelli il muro trasversale, i due tratti collineari si <strong>riunificano automaticamente in <code>1.3</code></strong> conservando tutti gli infissi e impianti ospitati.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 Menu «Strum.» (Comandi &amp; Verifiche Geometriche)</h3>
+    <table>
+      <thead><tr><th>Comando</th><th>Cosa fa</th></tr></thead>
+      <tbody>
+        <tr><td><strong>📐 Fuori Squadro (Diagonali)</strong></td><td>Costruisce vani a 4 lati o angoli fuori squadro a partire dalle misure reali dei lati e della diagonale (<code>d13</code> o <code>d24</code>) con controllo triangolazione in tempo reale.</td></tr>
+        <tr><td><strong>🔗 Chiudi Vano Automatico</strong></td><td>Individua due estremi muro aperti e propone l'anteprima del muro di chiusura con scelta tipo e lato spessore.</td></tr>
+        <tr><td><strong>⊞ Chiudi Balcone</strong></td><td>Aggiunge automaticamente i parapetti lungo il bordo libero di un balcone o loggia.</td></tr>
+        <tr><td><strong>🔍 Controllo Giunzioni Muri (Micro-Gap)</strong></td><td>Analizza tutti i nodi tra pareti, evidenzia fessure inferiori a 25 cm o estremi aperti e consente di saldarli in 1 clic.</td></tr>
+        <tr><td><strong>🧩 Rileva Vani Mancanti</strong></td><td>Individua aree chiuse da muri prive di poligono <code>IfcSpace</code> e consente di crearne il vano con calcolo immediato della superficie netta.</td></tr>
+        <tr><td><strong>🏢 Traccia Piano Inferiore (Ghost)</strong></td><td>Sui piani superiori (<code>P1, P2…</code>) mostra in trasparenza il filo esterno del piano sottostante rendendolo agganciabile dallo Snap.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CAP 4 -->
+  <section class="card" id="cap-4">
+    <h2>4. Catalogo Completo Oggetti BIM (Colorato a Sfondo Pastello)</h2>
+    <p>Ogni categoria del catalogo ha uno sfondo pastello distinto (Verde = Arredi, Giallo = Impianti, Rosso chiaro = Sicurezza, Azzurro = Infissi, Ardesia = Strutture, Lavanda = Altro). Ogni oggetto ha dimensioni editabili in 2D e 3D e <strong>quote automatiche di distanza dai muri</strong> quando selezionato.</p>
+    <table>
+      <thead><tr><th>Categoria &amp; Oggetto</th><th>Classe IFC4X3</th><th>Funzioni e Parametri Specifici</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Finestre &amp; Porte-Finestre</strong></td><td><code>IfcWindow</code></td><td>1/2 ante o Vasistas; ante battenti <strong>tratteggiate sottili</strong> in 2D; <strong>Materiale Telaio</strong> (PVC / Legno / Alluminio TT) + <strong>Vetro</strong> (Singolo / Doppio / Triplo) con <code>Uw</code> standardizzata esportata in IFC4X3 e IFC4 Termico; <strong>Cassonetto</strong> selezionabile <em>Sporgente interno</em> o <em>Filo muro</em> con codice integrato <code>F1,c</code>.</td></tr>
+        <tr><td><strong>Porte &amp; Aperture</strong></td><td><code>IfcDoor</code> / <code>IfcOpeningElement</code></td><td>Battente o Scorrevole; porta ingresso <code>P0</code> (≥90 cm) con freccia rossa; cerniera <code>SX/DX</code> e senso <code>Spingere/Tirare</code>; varco libero rettangolare o ad arco.</td></tr>
+        <tr><td><strong>Cucina Modulare</strong></td><td><code>IfcFurnishingElement</code></td><td>Snap rigido <strong>ortogonale/parallelo</strong> ai muri; selezione singolo modulo (Base, Lavello, Cottura, Lavastoviglie, Colonna Frigo/Forno 210 cm); cambio larghezza singolo modulo (<code>30/45/60/90 cm</code>); pulsanti <strong><code>+</code> / <code>−</code></strong> lato muro per aggiungere/rimuovere <strong>pensili 2D/3D</strong>; <code>Specchia ⇄</code> inverte i moduli SX↔DX; <code>Adatta a parete</code>.</td></tr>
+        <tr><td><strong>Armadio Modulare</strong></td><td><code>IfcFurnishingElement</code></td><td>Ante battenti o scorrevoli; pulsanti <strong><code>+</code> cerchiati SX/DX</strong> in pianta per aggiungere nuove ante; cliccando una singola anta scegli larghezza <code>45 / 60 / 90 cm</code> o la rimuovi.</td></tr>
+        <tr><td><strong>Divani, Tavoli, Letti, Scrivania, Bagno</strong></td><td><code>IfcFurnishingElement</code> / <code>IfcSanitaryTerminal</code></td><td>Divani 1P/2P/3P/Penisola (specchiabile); Tavoli tondi/quadrati/rettangolari con 0–4 sedie e accessori tavola; Scrivania con sedia e notebook; Sanitari (WC a cassetta/filo/sospeso, Bidet, Lavabo, Doccia con cabina box dinamica che omette i vetri sui lati a muro).</td></tr>
+        <tr><td><strong>Termosifoni</strong></td><td><code>IfcSpaceHeater</code></td><td>Tipologie con 3D differenziato: <strong>Alluminio</strong>, <strong>Ghisa</strong> (più spesso 16 cm), <strong>Acciaio</strong> (grigio metallizzato), <strong>Termoarredo</strong> (tubolari verticali + collettore centrale). N° elementi (10 cm/el.) e altezza editabili.</td></tr>
+        <tr><td><strong>Split Clima &amp; Fancoil</strong></td><td><code>IfcUnitaryEquipment</code></td><td>Menu a tendina <strong>BTU/h</strong> (7.000–36.000), modalità <strong>Solo Freddo / Solo Caldo / Caldo+Freddo</strong>, potenze kW raffr./risc., <strong>frecce 3D blu/rosse</strong> uscenti dalla bocchetta e verifica automatica su volume in Tab. 4.</td></tr>
+        <tr><td><strong>Caldaia, Scaldabagno, Quadri, Prese, Luci</strong></td><td><code>IfcBoiler</code> / <code>IfcDistributionBoard</code> / <code>IfcOutlet</code> / <code>IfcLightFixture</code></td><td>Caldaia proporzionata 50 cm con simbolo <code>C</code> centrale (auto Interna/Esterna + scarico fumi); Scaldabagno El. / PdC; Quadri modulari; Prese 503/504/505/Circolari; Applique interne/esterne IP65 e Punti luce a soffitto.</td></tr>
+        <tr><td><strong>Sicurezza Antincendio</strong></td><td><code>IfcFireSuppressionTerminal</code> / <code>IfcAlarm</code> / <code>IfcSensor</code></td><td>Estintore proporzionato (Polvere/CO2/Schiuma, kg, raggio 15 m), Idrante UNI 45 e Naspo (raggio 20 m), Pulsante Emergenza, Sirena, Rilevatore Fumo/Gas, Sprinkler, Luce Emergenza e Cassetta Pronto Soccorso.</td></tr>
+        <tr><td><strong>Strutture &amp; Altro</strong></td><td><code>IfcColumn</code> / <code>IfcRailing</code> / <code>IfcStair</code> / <code>IfcTransportElement</code></td><td>Pilastri e Colonne (con quote automatiche dai muri in 2D e 3D); Parapetti balcone (Muratura 12 cm, Ringhiera 5 cm, Vetro 5 cm); Scale 1 rampa / 2 rampe U / L; Ascensori auto-collegati a tutti i piani dell'edificio.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CAP 5 -->
+  <section class="card" id="cap-5">
+    <h2>5. Vista 3D Studio, Quote Live, Filo Fisso 3D &amp; IFC Spaziale</h2>
+    <ul>
+      <li><strong>Sfondo Bianco &amp; Quote Immediate:</strong> all'apertura del 3D lo sfondo è bianco pulito (commutabile in nero con <code>⬜ Sfondo</code>) e le <strong>Quote Muri</strong> sono subito visibili e cliccabili per cambiare lunghezza direttamente in 3D.</li>
+      <li><strong>Evidenziazione Filo Fisso 3D:</strong> selezionando un muro in 3D, il filo fisso attivo (<code>Filo:Int</code> / <code>Asse</code> / <code>Est</code>) viene evidenziato con una barra oro/ciano lungo la base e la sommità della parete.</li>
+      <li><strong>Quote Distanze Oggetti 3D:</strong> selezionando qualsiasi arredo, pilastro, finestra o impianto in 3D compaiono le frecce gialle con le distanze nette dai muri circostanti.</li>
+      <li><strong><code>🧊 IFC Spaziale</code>:</strong> mostra l'involucro semitrasparente con i volumi netti riscaldati (<code>IfcSpace</code>) ed esposizioni cardinali N/S/E/O prima di esportare in IFC4X3 o gbXML.</li>
+      <li><strong><code>📄 2D Terra</code>:</strong> si attiva solo quando è caricata una planimetria catastale (PDF/JPG) o un DXF, proiettando il disegno originale sotto il modello 3D.</li>
+      <li><strong><code>Mesh</code>:</strong> proietta la texture della Foto 360° sulle superfici interne del modello 3D (utile quando hai caricato una foto 360° reale della stanza).</li>
+    </ul>
+  </section>
+
+  <!-- CAP 6 -->
+  <section class="card" id="cap-6">
+    <h2>6. Foto Parete: Stretch 4 Spigoli &amp; Riconoscimento Automatico</h2>
+    <p>Seleziona qualsiasi parete in 2D o 3D e clicca l'icona <strong><code>📷</code></strong> (oppure <code>📷 Foto Parete</code> nell'ispettore):</p>
+    <ol>
+      <li><strong>Carica o scatta</strong> una foto interna della parete (puoi testare subito con <code>examples/DemoFinestraFronte.jpg</code>, <code>DemoTerrazzoFronte.jpg</code> o <code>DemoCucinaFronte.jpg</code>).</li>
+      <li><strong>Stretch 4 Spigoli (Omografia 1:1):</strong> trascina i 4 marcatori numerati (<code>1·AS, 2·AD, 3·BD, 4·BS</code>) sui 4 angoli reali della parete e premi <strong>✨ 1. Raddrizza Parete</strong>. L'immagine viene ortogonalizzata nella scala esatta della parete (<code>L × H</code>).</li>
+      <li><strong>Riconoscimento Automatico:</strong> premi <strong>🔍 Rileva Censiti</strong> per individuare automaticamente porte, finestre, porte-finestre, termosifoni, fancoil, clima split, prese 503, interruttori, applique, quadri elettrici, estintori e cucine lineari. Puoi anche aggiungere/correggere manualmente cliccando sulla foto.</li>
+      <li><strong>Inserimento nel modello BIM:</strong> premi <strong>✅ Inserisci su Parete (2D/3D)</strong> per trasferire tutti gli elementi con quote SX/DX e altezza da pavimento esatte.</li>
+    </ol>
+    <div class="shot-grid">
+      <figure><img src="../examples/DemoFinestraFronte.jpg" alt="Esempio Foto Parete Finestra"><figcaption>Esempio 1: DemoFinestraFronte.jpg (Porta + Applique + Presa + Finestra + Termosifone)</figcaption></figure>
+      <figure><img src="../examples/DemoTerrazzoFronte.jpg" alt="Esempio Foto Parete Terrazzo"><figcaption>Esempio 2: DemoTerrazzoFronte.jpg (Porta + Applique + Fancoil + Porta-Finestra)</figcaption></figure>
+      <figure><img src="../examples/DemoCucinaFronte.jpg" alt="Esempio Foto Parete Cucina"><figcaption>Esempio 3: DemoCucinaFronte.jpg (Frigo + Cucina + Pensili + Prese)</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- CAP 7 -->
+  <section class="card" id="cap-7">
+    <h2>7. Fotocamera 360° (Posizionamento a Centro Stanza)</h2>
+    <div class="tip">
+      <strong>Regola operativa per foto 360° metriche (Insta360, Ricoh Theta, ecc.):</strong> posiziona la fotocamera <strong>al centro della stanza</strong> su un treppiede in bolla ad altezza obiettivo <code>Hcam = 1,40 – 1,60 m</code>, lontano da sedie o ostacoli ravvicinati. Inserisci l'altezza esatta nel campo <code>Hcam</code> in alto nella scheda <code>Foto 360</code>.
+    </div>
+    <ul>
+      <li><strong><code>📐 Rileva</code>:</strong> tocca i 4 spigoli a pavimento della stanza e poi 1 spigolo a soffitto (eventualmente calibra 1 lato noto con <code>📏 Calibra Lato</code>) → premi <strong>✅ Ricostruisci Vano + 3D</strong>.</li>
+      <li><strong><code>🤖 Auto-Arredi 360°</code>:</strong> analizza il panorama 360° per rilevare aperture esterne, porte in legno, firma cucina/soggiorno e inserire automaticamente infissi, arredi principali e luce a soffitto.</li>
+      <li><strong><code>🖼️ Parete→Foto</code>:</strong> inquadra una parete nella vista 360° e clicca questo pulsante per estrarne il prospetto piano 1:1 dentro <em>Foto Parete</em> e rilevare prese, termosifoni e infissi.</li>
+    </ul>
+  </section>
+
+  <!-- CAP 8 -->
+  <section class="card" id="cap-8">
+    <h2>8. Importazione Planimetrie Catastali (PDF SISTER/DOCFA) &amp; DXF/DWG</h2>
+    <ul>
+      <li><strong>PDF Catastale / JPG (<code>🗺️ PDF/Sfondo</code>):</strong> decodifica 100% offline PDF SISTER/DOCFA (CCITT Group 4, Flate, JPEG) leggendo scala e altezza <code>h=</code>. Sequenza consigliata: <strong>1) Scala</strong> (<code>1:200 A4</code>, <code>1:100 A4</code> o <code>📏 Calibra 2Pt</code>; se foto inclinata usa <code>📐 Raddrizza 4Pt</code>) → <strong>2) <code>✂️ Area Pianta</code></strong> (opzionale per escludere cartiglio) → <strong>3) <code>🧱 Genera Muri</code></strong> → <strong>4) <code>🚪 Genera Aperture</code></strong> → <strong>5) <code>🏷️ Rileva Vani</code></strong>.</li>
+      <li><strong>Import DXF (<code>📐 +DXF</code>):</strong> importa esclusivamente lo Spazio Modello (escludendo Layout/Spazio Carta), abbina muri a doppia linea, riconosce porte da archi, finestre, blocchi arredi/impianti e apre la revisione interattiva varchi (<code>🔍 Varchi</code>).</li>
+    </ul>
+  </section>
+
+  <!-- CAP 9 -->
+  <section class="card" id="cap-voce">
+    <h2>9. Comandi Vocali &amp; Barra Comandi CAD (Speech IT + Offline)</h2>
+    <p>Premi <strong><code>🎤 Voce</code></strong> nella barra superiore per aprire la barra comandi. Funziona <strong>100% offline</strong> scrivendo (o usando il microfono nativo della tastiera smartphone) oppure attivando Web Speech IT in sessione.</p>
+    <table>
+      <thead><tr><th>Categoria</th><th>Esempio di Comando Parlato / Scritto</th><th>Azione eseguita</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Muro Singolo</strong></td><td><code>Disegna muro 4,50 est</code> · <code>Disegna tramezzo 3,20 nord</code></td><td>Crea una parete esterna (30 cm) o tramezzo (10 cm) della lunghezza e direzione indicate.</td></tr>
+        <tr><td><strong>Stanza / Vano</strong></td><td><code>Disegna stanza 1 3x5,50</code> · <code>Crea camera 4x3,50 alta 2,80 adiacente parete 1.2</code></td><td>Genera il vano con 4 muri codificati (<code>1.1–1.4</code>) e aggancio automatico a parete.</td></tr>
+        <tr><td><strong>Porte &amp; Finestre</strong></td><td><code>Aggiungi porta battente 80x210 su parete 1.1</code><br><code>Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente</code></td><td>Inserisce infissi parametrici con misure esatte, ante, verso <code>SX/DX</code>, <code>scorrevole</code> e <code>soglia</code>.</td></tr>
+        <tr><td><strong>Punti Luce Soffitto</strong></td><td><code>Aggiungi punto luce centrale</code> · <code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Posiziona 1–6 luci centrate nel vano attivo con interasse preciso.</td></tr>
+        <tr><td><strong>Impianti &amp; Antincendio</strong></td><td><code>Aggiungi 2 interruttori su parete 1.3</code> · <code>Aggiungi 3 prese su parete 1.4</code><br><code>Aggiungi termosifone 10 elementi alluminio su parete 1.2</code><br><code>Aggiungi quadro 12 moduli su parete 1.1</code> · <code>Aggiungi estintore su parete 1.1</code></td><td>Distribuisce automaticamente gli elementi MEP e antincendio sulla parete indicata.</td></tr>
+        <tr><td><strong>Navigazione</strong></td><td><code>Passa al 3D</code> · <code>Vista 2D</code> · <code>Apri abachi</code> · <code>Centra</code> · <code>Chiudi vano</code> · <code>Annulla</code></td><td>Controlla viste, zoom, chiusura vano e cronologia Undo/Redo.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CAP 10 -->
+  <section class="card" id="cap-10">
+    <h2>10. Abachi Chiari, Formule Tecniche (RAI, CME, BTU) &amp; Export OpenBIM</h2>
+    <div class="ok-box">
+      <strong>🏆 Conformità buildingSMART Validation Service (08/12/2026):</strong> <code>IFC4X3_ADD2</code> (report <code>r999200887</code>: 0 errori, 25/25 Normative Rules, 7/7 Industry Practices) · <code>IFC4 Termico</code> (report <code>r453077106</code>: 0 errori, 0 warning, 21/21 Normative, 6/6 Industry).
+    </div>
+    <ul>
+      <li><strong>Tab. 1 — Abaco Vani &amp; RAI (D.M. 5/7/1975):</strong> calcola superficie netta (detratti tramezzi e pilastri), volume netto riscaldato, altezza media mansarde e rapporto aeroilluminante (<code>1/8</code>, <code>1/10</code> o <code>1/12</code>, foro muro 100% o vetro netto 85%).</li>
+      <li><strong>Tab. 2 — Abaco Pareti &amp; CME:</strong> esposizione cardinale rispetto al Nord, trasmittanza <code>U</code> stimata o calcolata da stratigrafia, superficie lorda, detrazioni vuoto per pieno (<code>0 / 1,00 / 1,50 m²</code>) e superficie netta intonaco/pittura (2 facce per tramezzi).</li>
+      <li><strong>Tab. 3 — Abaco Impianti &amp; Antincendio:</strong> elenco completo con classi IFC4X3, moduli, elementi, BTU/kW, capacità e ascensori multi-piano.</li>
+      <li><strong>Tab. 4 — Verifica Climatizzazione (BTU / kW su Volume Vano):</strong> stima speditiva del fabbisogno di raffrescamento (<code>120 BTU/h·m³</code> standard; <code>132 BTU/h·m³</code> in mansarda o zone A–C; <code>1 kW = 3.412 BTU/h</code>) e riscaldamento per Zona Climatica (<code>A/B: 30</code>, <code>C: 35</code>, <code>D: 40</code>, <code>E: 45</code>, <code>F: 55 W/m³</code>), confrontato con gli split/fancoil presenti nel vano.</li>
+    </ul>
+  </section>
+
+  <!-- CAP 11 -->
+  <section class="card" id="cap-11">
+    <h2>11. Scorciatoie Tastiera, Mouse &amp; Touchpad</h2>
+    <table>
+      <thead><tr><th>Input / Tasto</th><th>Azione in 2D e 3D</th></tr></thead>
+      <tbody>
+        <tr><td><code>Canc</code> (<code>Delete</code>) / <code>Backspace</code></td><td>Elimina l'elemento selezionato (riunificando automaticamente le pareti divise <code>1.3a+1.3b → 1.3</code>).</td></tr>
+        <tr><td><code>Esc</code></td><td>Termina tracciamento muri, chiude modali/popover e deseleziona l'elemento attivo.</td></tr>
+        <tr><td><code>R</code> / <code>F</code></td><td><code>R</code> cambia il <strong>Filo Fisso</strong> (<code>Int → Asse → Est</code>) in disegno o su muro selezionato; <code>F</code> ribalta il lato dello spessore durante il tracciamento.</td></tr>
+        <tr><td><code>Ctrl+Z</code> / <code>Ctrl+Y</code></td><td>Annulla / Ripeti (fino a 30 passaggi).</td></tr>
+        <tr><td><strong>Rotella Mouse / Pinch Touchpad</strong></td><td>Zoom fluido centrato sul cursore (sia in 2D che in 3D).</td></tr>
+        <tr><td><strong>Tasto Destro / Centrale / 2 Dita Touchpad</strong></td><td>Pan (spostamento vista) in 2D e 3D. <code>Shift + Rotella</code> ruota l'oggetto selezionato di ±15°.</td></tr>
+      </tbody>
+    </table>
+  </section>
 </main>
+
+<script>
+(function () {
+  const inp = document.getElementById("manualSearch");
+  const cnt = document.getElementById("searchCount");
+  const cards = Array.from(document.querySelectorAll("main section.card"));
+  if (!inp) return;
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLowerCase();
+    let vis = 0;
+    cards.forEach(c => {
+      const match = !q || c.textContent.toLowerCase().includes(q);
+      c.classList.toggle("hidden", !match);
+      if (match) vis++;
+    });
+    cnt.textContent = q ? `${vis} / ${cards.length} capitoli trovati` : `${cards.length} capitoli completi`;
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 const WebGL3D = (() => {
   const canvas = document.getElementById("canvas3D"), gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: true });
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = false, showOpeningLabels = false, showRoomLabels = false, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = false, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;

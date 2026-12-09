@@ -1,4 +1,4 @@
-# OpenRilievo BIM (`v1.60_2026`)
+# OpenRilievo BIM (`v1.61_2026`)
 
 👉 **[Apri il sito ufficiale `openrilievo.it`](https://openrilievo.it/)** · **[▶ Avvia subito l'App (`app.html`)](https://openrilievo.it/app.html)** · **[📖 Manuale Operativo](https://openrilievo.it/docs/manuale.html)**
 
@@ -13,7 +13,7 @@
 - **Architettura file pubblicati:**
   - `index.html` — Pagina vetrina leggibile per utenti non tecnici e PA (compilata da `src/landing.html`, zero cookie, workflow dinamico muto generato da Playwright CI).
   - `app.html` — Indirizzo web stabile dell'applicazione (usato anche come `start_url` della PWA).
-  - `OpenRilievo_BIM_v1.60_2026.html` — Copia identica byte-per-byte di `app.html` con numero di versione nel nome, per il download offline immediato.
+  - `OpenRilievo_BIM_v1.61_2026.html` — Copia identica byte-per-byte di `app.html` con numero di versione nel nome, per il download offline immediato.
 
 ## Build, Test e Cattura Showcase Playwright
 ```bash
@@ -28,5 +28,5 @@ python3 scripts/validate-ifc.py <modello.ifc>
 
 ## Aggiornamento e Rollback senza perdita dati
 1. Prima dell'aggiornamento esportare un backup `.json` di ciascun rilievo.
-2. Sostituire `index.html`, `app.html`, `OpenRilievo_BIM_v1.60_2026.html`, `sw.js` e `manifest.webmanifest`.
+2. Sostituire `index.html`, `app.html`, `OpenRilievo_BIM_v1.61_2026.html`, `sw.js` e `manifest.webmanifest`.
 3. Per effettuare rollback a una versione precedente, ripristinare i file relativi e reimportare il backup `.json`.

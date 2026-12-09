@@ -4,8 +4,8 @@ import path from "node:path";
 import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.60_2026.html");
-const outDir = path.resolve("docs/screenshots_v160");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.61_2026.html");
+const outDir = path.resolve("docs/screenshots_v161");
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
@@ -36,7 +36,7 @@ for (let i = 1; i <= 1000; i++) {
   stats.readbackOk++;
   if (i % 65 === 0) {
     await page.reload({ waitUntil: "load" });
-    await page.click("#btnLaunchExpert");
+    await page.click("#btnLauncherResume");
     assert.equal(await page.evaluate(() => ProjectStore.state.name), `Stress1000_c${i}`);
     stats.reloadOk++;
   }

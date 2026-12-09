@@ -62,6 +62,41 @@ const VoiceCmd = (() => {
     if (/(centra|inquadra)/.test(s)) { Plan2D.fitView(); return; }
     if (/(chiudi\s+(?:vano|stanza|muro|perimetro)|ricostruisci\s+muro)/.test(s)) { ProjectStore.previewCloseRoom(); return; }
 
+    // 2a. DRAW SINGLE WALL: "Disegna muro 4,50" / "Disegna parete 3,20 nord" / "Disegna tramezzo 2,80"
+    if (/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+)?(muro|parete|tramezzo)/.test(s) && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|estintor|luce)/.test(s)) {
+      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const len = mLen ? WalkScanner.round5cm(toMeters(mLen[1], 25, mLen[2] || "")) : 3.00;
+      const isInt = /tramezzo|intern/.test(s);
+      let dx = 1, dy = 0, dirLbl = "Est";
+      if (/nord|su|alto/.test(s)) { dx = 0; dy = 1; dirLbl = "Nord"; }
+      else if (/sud|giu|basso/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
+      else if (/ovest|sinistra|sx/.test(s)) { dx = -1; dy = 0; dirLbl = "Ovest"; }
+      ProjectStore.snapshot();
+      if (st.isDemo) {
+        st.isDemo = false; st.name = "Rilievo Vocale";
+        st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+      }
+      let sx = 0, sy = 0;
+      if (st.walls.length) { const lw = st.walls[st.walls.length - 1]; sx = lw.x2; sy = lw.y2; }
+      const ex = +(sx + dx * len).toFixed(3), ey = +(sy + dy * len).toFixed(3);
+      const pref = Math.max(1, (st.rooms || []).length || 1);
+      let idx = 1; while (st.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+      const nw = {
+        id: Utils.uid("w"), wallCode: `${pref}.${idx}`, globalId: Utils.ifcGuid(), ifcClass: "IfcWall",
+        x1: sx, y1: sy, x2: ex, y2: ey,
+        thickness: isInt ? 0.10 : 0.30, height: st.roomHeight,
+        wallType: isInt ? "partition" : "external", thicknessKnown: true,
+        stratigraphy: isInt ? "Tramezzo 10 cm (vocale)" : "Muratura 30 cm (vocale)",
+        innerSide: 1, referenceLine: "inner"
+      };
+      st.walls.push(nw);
+      ProjectStore.setSelected({ type: "wall", id: nw.id }, false);
+      ProjectStore.emit("voice_wall");
+      Plan2D.fitView();
+      Utils.toast(`✅ ${isInt ? "Tramezzo" : "Parete"} ${nw.wallCode} (${len.toFixed(2)} m → ${dirLbl}) creata!`, 2600);
+      return;
+    }
+
     // 2. DRAW ROOM: "Disegna stanza 4x3,50" OR "Disegna stanza 1 3x5,50" (never mistake first dim "4" for room number!)
     if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un\s+|una\s+|1\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)/.test(s)) {
       const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);

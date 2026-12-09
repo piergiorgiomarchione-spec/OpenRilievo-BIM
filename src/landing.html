@@ -4,24 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
-<meta name="description" content="OpenRilievo BIM — Web App OpenBIM gratuita, 100% offline e open source (EUPL-1.2) per rilievo edilizio 2D/3D, IFC4X3_ADD2, IFC4 Termico (validati buildingSMART), gbXML e DXF.">
+<meta name="description" content="OpenRilievo BIM — Web App OpenBIM gratuita, 100% offline e open source (EUPL-1.2) per rilievo edilizio 2D/3D, Foto Parete con stretch 4 spigoli e riconoscimento automatico, Comandi Vocali CAD, IFC4X3_ADD2, IFC4 Termico (validati buildingSMART), gbXML e DXF.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3 dal Browser (Gratis & Offline)</title>
+<title>OpenRilievo BIM — Rilievo Edilizio 2D/3D, Foto Parete &amp; OpenBIM IFC4X3 (Gratis &amp; Offline)</title>
 <style>
   :root {
-    --bg: #0b1017;
-    --panel: #131b27;
-    --elev: #1b2637;
-    --border: #2a3a52;
-    --text: #e8eef8;
-    --dim: #9fb2ca;
-    --accent: #38bdf8;
-    --accent-strong: #0284c7;
-    --ok: #22c55e;
-    --ok-bg: rgba(22, 163, 74, 0.14);
-    --warn: #f59e0b;
+    --bg: #0b1017; --panel: #131b27; --elev: #1b2637; --border: #2a3a52;
+    --text: #e8eef8; --dim: #9fb2ca; --accent: #38bdf8; --accent-strong: #0284c7;
+    --ok: #22c55e; --ok-bg: rgba(22, 163, 74, 0.14); --warn: #f59e0b;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -30,172 +22,144 @@
     background: radial-gradient(circle at 18% 0%, #15253d 0%, #0b1017 48%, #070b10 100%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
 
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-
-  /* Top Navigation */
   .nav {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(11, 16, 23, 0.88);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    background: rgba(11, 16, 23, 0.90); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
-  .nav-inner {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; min-height: 62px; flex-wrap: wrap; padding: 8px 0;
-  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; flex-wrap: wrap; padding: 8px 0; }
   .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 16px; }
   .brand:hover { text-decoration: none; }
-  .brand-pill {
-    background: linear-gradient(135deg, #0ea5e9, #6366f1);
-    color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
-  }
-  .nav-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; }
+  .brand-pill { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+  .nav-links { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
   .nav-links a { color: var(--dim); }
   .nav-links a:hover { color: #fff; text-decoration: none; }
 
-  /* Buttons */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 12px 20px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    padding: 11px 19px; border-radius: 12px; font-weight: 800; font-size: 14.5px;
     border: 1px solid var(--border); background: var(--elev); color: #fff;
-    cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s;
-    text-decoration: none;
+    cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s; text-decoration: none;
   }
   .btn:hover { background: #243349; border-color: var(--accent); text-decoration: none; }
   .btn:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #16a34a);
-    border-color: #7dd3fc; color: #fff;
-    box-shadow: 0 8px 26px rgba(14, 165, 233, 0.28);
-  }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #16a34a); border-color: #7dd3fc; color: #fff; box-shadow: 0 8px 26px rgba(14, 165, 233, 0.28); }
   .btn-primary:hover { filter: brightness(1.08); }
-  .btn-secondary {
-    background: rgba(19, 27, 39, 0.92);
-    border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe;
-  }
-  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+  .btn-secondary { background: rgba(19, 27, 39, 0.92); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe; }
+  .btn-sm { padding: 7px 13px; font-size: 12.8px; border-radius: 9px; }
 
-  /* Hero */
-  .hero { padding: 48px 0 34px; }
+  .hero { padding: 44px 0 28px; }
   .hero-badge {
     display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
     background: var(--ok-bg); border: 1px solid rgba(34, 197, 94, 0.55);
-    color: #bbf7d0; font-size: 12.5px; font-weight: 700;
-    padding: 6px 13px; border-radius: 999px; margin-bottom: 18px;
+    color: #bbf7d0; font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px; margin-bottom: 16px;
   }
-  .hero h1 {
-    margin: 0 0 14px; font-size: clamp(28px, 4.6vw, 46px);
-    line-height: 1.12; letter-spacing: -0.02em; color: #ffffff; max-width: 860px;
-  }
-  .hero p.lead {
-    margin: 0 0 24px; font-size: clamp(15px, 2vw, 18px); color: #c7d5e8; max-width: 760px;
-  }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
-  .trust-row {
-    display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--dim);
-    padding-top: 12px; border-top: 1px solid rgba(42, 58, 82, 0.6);
-  }
+  .hero h1 { margin: 0 0 14px; font-size: clamp(28px, 4.5vw, 45px); line-height: 1.12; letter-spacing: -0.02em; color: #fff; max-width: 880px; }
+  .hero p.lead { margin: 0 0 22px; font-size: clamp(15px, 2vw, 17.5px); color: #c7d5e8; max-width: 790px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; margin-bottom: 20px; }
+  .trust-row { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--dim); padding-top: 12px; border-top: 1px solid rgba(42, 58, 82, 0.6); }
   .trust-item { display: inline-flex; align-items: center; gap: 6px; }
 
-  /* Sections */
   section { padding: 26px 0; }
   .sec-title { margin: 0 0 6px; font-size: clamp(20px, 2.8vw, 28px); color: #fff; }
-  .sec-sub { margin: 0 0 20px; font-size: 14.5px; color: var(--dim); }
+  .sec-sub { margin: 0 0 18px; font-size: 14.5px; color: var(--dim); max-width: 840px; }
 
-  /* buildingSMART Milestone Box */
-  .bsi-box {
-    background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(19, 27, 39, 0.96) 65%);
-    border: 1.5px solid rgba(34, 197, 94, 0.58);
-    border-radius: 16px; padding: 20px 22px;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
-  }
-  .bsi-card {
-    background: rgba(11, 16, 23, 0.72); border: 1px solid rgba(34, 197, 94, 0.35);
-    border-radius: 12px; padding: 14px 16px;
-  }
-  .bsi-card h3 { margin: 0 0 6px; font-size: 15px; color: #86efac; }
-  .bsi-card p { margin: 0; font-size: 13.5px; color: #dbe7f5; }
-  .bsi-card code {
-    background: #09111b; border: 1px solid var(--border); padding: 1px 6px;
-    border-radius: 5px; color: #7dd3fc; font-size: 12px;
-  }
-
-  /* Dynamic Workflow Showcase (Mute / Zero Audio) */
   .showcase {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 18px; padding: 18px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
   }
-  .wf-tabs {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 8px; margin-bottom: 16px;
-  }
+  .wf-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .wf-tab {
     text-align: left; background: var(--elev); border: 1px solid var(--border);
-    border-radius: 11px; padding: 10px 12px; color: var(--dim); cursor: pointer;
-    transition: all 0.15s; font-family: inherit;
+    border-radius: 11px; padding: 9px 11px; color: var(--dim); cursor: pointer; transition: all 0.15s; font-family: inherit;
   }
-  .wf-tab strong { display: block; color: #f8fafc; font-size: 13.5px; margin-bottom: 2px; }
-  .wf-tab span { font-size: 11.8px; line-height: 1.3; display: block; }
-  .wf-tab.active {
-    background: rgba(14, 165, 233, 0.2); border-color: var(--accent); color: #e0f2fe;
-  }
-
+  .wf-tab strong { display: block; color: #f8fafc; font-size: 13px; margin-bottom: 2px; }
+  .wf-tab span { font-size: 11.4px; line-height: 1.3; display: block; }
+  .wf-tab.active { background: rgba(14, 165, 233, 0.22); border-color: var(--accent); color: #e0f2fe; }
   .wf-stage {
     position: relative; background: #070b11; border: 1px solid var(--border);
-    border-radius: 13px; overflow: hidden; min-height: 320px;
-    display: flex; align-items: center; justify-content: center;
+    border-radius: 13px; overflow: hidden; min-height: 340px; display: flex; align-items: center; justify-content: center;
   }
-  .wf-media { width: 100%; height: auto; display: block; max-height: 540px; object-fit: contain; }
-  .wf-fallback {
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 28px 20px; gap: 12px; width: 100%;
-  }
+  .wf-media { width: 100%; height: auto; display: block; max-height: 560px; object-fit: contain; }
+  .wf-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px 20px; gap: 12px; width: 100%; }
   .wf-fallback.show { display: flex; }
-  .wf-caption {
-    margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: #cbd5e1;
-  }
-  .wf-chip {
-    font-size: 11.5px; font-weight: 700; color: #7dd3fc;
-    background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 999px; padding: 3px 10px;
-  }
+  .wf-caption { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: #cbd5e1; }
+  .wf-chip { font-size: 11.5px; font-weight: 700; color: #7dd3fc; background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 999px; padding: 3px 10px; }
 
-  /* Feature / Audience Grid */
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; padding: 18px;
+  /* Interactive Visual Foto Parete Showcase */
+  .fp-shell {
+    background: var(--panel); border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 18px; padding: 18px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start;
   }
-  .card h3 { margin: 0 0 8px; font-size: 16px; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 860px) { .fp-shell { grid-template-columns: 1fr; } }
+  .fp-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .fp-btn {
+    background: var(--elev); color: #cbd5e1; border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 12px; font-size: 12.2px; font-weight: 700; cursor: pointer;
+  }
+  .fp-btn.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+  .fp-canvas-wrap {
+    position: relative; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--border); background: #070b11;
+  }
+  .fp-canvas-wrap img { width: 100%; height: auto; display: block; }
+  .fp-svg-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .fp-step-list { display: flex; flex-direction: column; gap: 10px; }
+  .fp-step {
+    background: rgba(11, 16, 23, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  }
+  .fp-step h3 { margin: 0 0 5px; font-size: 14.5px; color: #7dd3fc; }
+  .fp-step p { margin: 0; font-size: 13px; color: #dbe7f5; }
+  .fp-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .fp-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.16); border: 1px solid rgba(74,222,128,0.5); color: #bbf7d0; }
+
+  /* Voice / Speech Section */
+  .voice-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: stretch; }
+  @media (max-width: 840px) { .voice-grid { grid-template-columns: 1fr; } }
+  .cmd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cmd-table th, .cmd-table td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  .cmd-table th { color: #7dd3fc; font-size: 11.5px; text-transform: uppercase; background: rgba(14,165,233,0.10); }
+  .cmd-table code { background: #09111b; border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; color: #86efac; font-size: 12.2px; }
+
+  /* Examples Gallery */
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; }
+  .ex-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 13px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ex-thumb { width: 100%; height: 138px; object-fit: cover; background: #070b11; border-bottom: 1px solid var(--border); display: block; }
+  .ex-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .ex-body strong { font-size: 13.5px; color: #fff; }
+  .ex-body span { font-size: 12px; color: var(--dim); flex: 1; }
+
+  .bsi-box {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(19, 27, 39, 0.96) 65%);
+    border: 1.5px solid rgba(34, 197, 94, 0.58); border-radius: 16px; padding: 18px 20px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;
+  }
+  .bsi-card { background: rgba(11, 16, 23, 0.72); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 12px; padding: 14px 16px; }
+  .bsi-card h3 { margin: 0 0 6px; font-size: 15px; color: #86efac; }
+  .bsi-card p { margin: 0; font-size: 13.5px; color: #dbe7f5; }
+  .bsi-card code { background: #09111b; border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; color: #7dd3fc; font-size: 12px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; display: flex; align-items: center; gap: 8px; }
   .card p { margin: 0; font-size: 13.8px; color: var(--dim); }
 
-  /* How to install offline */
   .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .step-box {
-    background: rgba(19, 27, 39, 0.85); border: 1px solid var(--border);
-    border-radius: 12px; padding: 15px;
-  }
-  .step-num {
-    display: inline-flex; width: 26px; height: 26px; border-radius: 999px;
-    background: var(--accent-strong); color: #fff; font-weight: 800; font-size: 13px;
-    align-items: center; justify-content: center; margin-bottom: 8px;
-  }
+  .step-box { background: rgba(19, 27, 39, 0.85); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+  .step-num { display: inline-flex; width: 26px; height: 26px; border-radius: 999px; background: var(--accent-strong); color: #fff; font-weight: 800; font-size: 13px; align-items: center; justify-content: center; margin-bottom: 8px; }
   .step-box h4 { margin: 0 0 4px; font-size: 14.5px; color: #fff; }
   .step-box p { margin: 0; font-size: 13px; color: var(--dim); }
 
-  /* Footer */
-  footer {
-    margin-top: 32px; border-top: 1px solid var(--border);
-    background: rgba(9, 13, 19, 0.9); padding: 26px 0 38px; font-size: 13px; color: var(--dim);
-  }
+  footer { margin-top: 32px; border-top: 1px solid var(--border); background: rgba(9, 13, 19, 0.9); padding: 26px 0 38px; font-size: 13px; color: var(--dim); }
   .foot-grid { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 18px; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
 </style>
@@ -206,14 +170,15 @@
       <a class="brand" href="./index.html" aria-label="Home OpenRilievo BIM">
         <img src="./icons/icon.svg" alt="" width="28" height="28" style="border-radius:7px;">
         <span>OpenRilievo BIM</span>
-        <span class="brand-pill">v1.60_2026</span>
+        <span class="brand-pill">v1.61_2026</span>
       </a>
       <nav class="nav-links" aria-label="Navigazione principale">
-        <a href="#workflow">Come funziona</a>
-        <a href="#foto-parete">Foto Parete</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#foto-parete">Foto Parete &amp; 360°</a>
+        <a href="#comandi-vocali">Comandi Vocali</a>
+        <a href="#esempi">File Esempio</a>
         <a href="#validazione">Validazione IFC</a>
-        <a href="#utilizzo">Offline &amp; Mobile</a>
-        <a href="./docs/manuale.html">Manuale</a>
+        <a href="./docs/manuale.html">Manuale Completo</a>
         <a class="btn btn-primary btn-sm" href="./app.html">▶ Apri App</a>
       </nav>
     </div>
@@ -227,115 +192,255 @@
         <span>·</span>
         <span>IFC4X3_ADD2 (0 errori) &amp; IFC4 Termico (0 errori / 0 warning)</span>
       </div>
-      <h1>Rilievo edilizio 2D/3D e OpenBIM IFC4X3 direttamente dal browser.</h1>
+      <h1>Rilievo edilizio 2D/3D, Foto Parete automatica e OpenBIM IFC4X3 dal browser.</h1>
       <p class="lead">
-        Progettato per geometri, architetti, ingegneri e uffici tecnici della Pubblica Amministrazione:
-        disegna o importa dal Catasto, verifica in 3D con abachi RAI e trasmittanze, ed esporta in
-        <strong>IFC4X3_ADD2</strong>, <strong>IFC4 Termico</strong>, <strong>gbXML</strong> e <strong>DXF</strong>.
-        Gratis, open source <strong>EUPL-1.2</strong>, senza account e <strong>100% offline</strong>.
+        Progettato per ingegneri, architetti, geometri, Pubbliche Amministrazioni e cittadini: disegna con
+        <strong>Fili Fissi</strong> o <strong>Comandi Vocali</strong>, raddrizza le <strong>foto delle pareti</strong> con riconoscimento automatico di porte, finestre e impianti, importa dal Catasto PDF/DXF ed esporta in <strong>IFC4X3_ADD2</strong>, <strong>IFC4 Termico</strong>, <strong>gbXML</strong> e <strong>DXF</strong>. Gratis, open source <strong>EUPL-1.2</strong>, <strong>100% offline</strong>.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="./app.html" id="ctaLaunchApp">▶ Avvia App Online</a>
-        <a class="btn btn-secondary" href="./OpenRilievo_BIM_v1.60_2026.html" download="OpenRilievo_BIM_v1.60_2026.html" id="ctaDownloadOffline">⬇ Scarica File Offline (v1.60_2026)</a>
-        <a class="btn btn-sm" href="./docs/manuale.html">📖 Manuale Operativo</a>
+        <a class="btn btn-secondary" href="./OpenRilievo_BIM_v1.61_2026.html" download="OpenRilievo_BIM_v1.61_2026.html" id="ctaDownloadOffline">⬇ Scarica File Offline (v1.61_2026)</a>
+        <a class="btn btn-sm" href="./docs/manuale.html">📖 Manuale Operativo Completo</a>
+        <a class="btn btn-sm" href="#esempi">📂 Scarica Foto &amp; File Demo</a>
       </div>
       <div class="trust-row">
         <span class="trust-item">🔒 <b>Privacy totale:</b> CSP <code>connect-src 'none'</code>, zero server, zero cookie</span>
-        <span class="trust-item">📱 <b>PC, Android &amp; iPhone:</b> modalità guidata <b>Basic</b> e tecnica <b>Expert</b></span>
+        <span class="trust-item">🎤 <b>Disegno Vocale &amp; Tastiera:</b> detta pareti, stanze e oggetti in italiano</span>
         <span class="trust-item">⚖️ <b>Licenza EUPL-1.2:</b> riuso gratuito conforme art. 69 CAD / AgID</span>
       </div>
     </section>
 
-    <!-- DYNAMIC WORKFLOW SHOWCASE (REAL PLAYWRIGHT CAPTURES, 100% MUTE) -->
+    <!-- 1. WORKFLOW REALE DELL'INTERFACCIA -->
     <section id="workflow">
       <h2 class="sec-title">Workflow reale dell'interfaccia</h2>
       <p class="sec-sub">
-        Sequenza acquisita automaticamente sull'applicazione reale tramite Playwright + GitHub Actions.
-        Seleziona una fase oppure guarda l'anteprima continua muta.
+        Sequenza reale registrata passo-passo sull'app: importazione catastale anonima, ricerca automatica Comune (Roma), disegno vano 3×4 m, modifica quote in 2D e 3D, Foto Parete raddrizzata con rilevamento automatico, Comandi Vocali, Foto 360° e Abachi chiari con verifica BTU/Volume.
       </p>
 
       <div class="showcase">
         <div class="wf-tabs" role="tablist" aria-label="Fasi del workflow OpenRilievo BIM">
           <button type="button" class="wf-tab active" role="tab" aria-selected="true" data-step="video">
             <strong>🎬 Flusso Completo</strong>
-            <span>Catasto, Comune Roma, Vano 3×4, Quote 2D/3D, Foto Parete &amp; 360°</span>
+            <span>Catasto, Roma, Vano 3×4, 2D/3D, Foto Parete &amp; Voce</span>
           </button>
           <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step1">
-            <strong>1. Planimetria 2D &amp; Basic</strong>
-            <span>Vani rapidi, muri, Catasto PDF e DXF</span>
-          </button>
-          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step2">
-            <strong>2. CAD UNI/CEI &amp; Oggetti</strong>
-            <span>Infissi, arredi, impianti e antincendio</span>
+            <strong>1. Planimetria 2D</strong>
+            <span>Fili Fissi, quote cliccabili e Abachi 2D</span>
           </button>
           <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step3">
-            <strong>3. Vista 3D &amp; IFC Spaziale</strong>
-            <span>Dollhouse 3D, multi-piano e volumi IfcSpace</span>
+            <strong>2. Vista 3D + Quote</strong>
+            <span>Sfondo bianco, quote 3D live e IFC Spaziale</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="stepFoto">
+            <strong>3. Foto Parete Auto</strong>
+            <span>Stretch 4 spigoli → rileva porte, finestre e impianti</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="stepVoce">
+            <strong>4. Comandi Vocali</strong>
+            <span>Detta pareti, stanze e oggetti con precisione</span>
           </button>
           <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step4">
-            <strong>4. Abachi &amp; Export BIM</strong>
-            <span>RAI 1/8, CME, IFC4X3, gbXML e Fascicolo PA</span>
+            <strong>5. Abachi &amp; Export</strong>
+            <span>Abachi chiari, RAI, BTU/Volume e IFC4X3</span>
           </button>
         </div>
 
         <div class="wf-stage" id="wfStage">
-          <video id="wfVideo" class="wf-media" muted autoplay loop playsinline preload="metadata" poster="./docs/assets/shots/01_plan2d_materiali.png" aria-label="Video dimostrativo muto del workflow di OpenRilievo BIM">
+          <video id="wfVideo" class="wf-media" controls muted autoplay loop playsinline preload="metadata" poster="./docs/assets/shots/01_plan2d_materiali.png" aria-label="Video dimostrativo del workflow di OpenRilievo BIM">
             <source src="./docs/assets/videos/workflow_showcase.webm" type="video/webm">
           </video>
           <img id="wfImage" class="wf-media" alt="Schermata reale dell'interfaccia OpenRilievo BIM" style="display:none;">
           <div id="wfFallback" class="wf-fallback" aria-live="polite">
-            <svg viewBox="0 0 640 240" width="520" style="max-width:100%;height:auto;" aria-hidden="true">
-              <rect x="8" y="8" width="624" height="224" rx="14" fill="#0f1724" stroke="#2a3a52" stroke-width="2"/>
-              <rect x="28" y="28" width="260" height="184" rx="10" fill="#131e2e" stroke="#38bdf8" stroke-width="1.5"/>
-              <rect x="52" y="54" width="120" height="86" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2.5"/>
-              <rect x="172" y="54" width="90" height="86" fill="rgba(34,197,94,0.12)" stroke="#4ade80" stroke-width="2"/>
-              <rect x="52" y="140" width="210" height="48" fill="rgba(245,158,11,0.10)" stroke="#94a3b8" stroke-width="1.8"/>
-              <text x="112" y="102" fill="#e0f2fe" font-size="13" font-family="sans-serif" text-anchor="middle" font-weight="700">PLAN 2D</text>
-              <text x="217" y="102" fill="#bbf7d0" font-size="12" font-family="sans-serif" text-anchor="middle">VANO 02</text>
-              <polygon points="350,150 470,96 590,150 470,202" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
-              <polygon points="350,150 350,86 470,36 470,96" fill="rgba(14,165,233,0.22)" stroke="#7dd3fc" stroke-width="1.6"/>
-              <polygon points="470,36 590,86 590,150 470,96" fill="rgba(34,197,94,0.20)" stroke="#4ade80" stroke-width="1.6"/>
-              <text x="470" y="218" fill="#cbd5e1" font-size="12" font-family="sans-serif" text-anchor="middle" font-weight="700">3D LIVE + IFC4X3_ADD2 VALIDATO</text>
-            </svg>
-            <div style="font-size:14px;color:#e2e8f0;font-weight:700;" id="wfFallbackTitle">Anteprima live pronta: avvia l'app per esplorare il rilievo DEMO interattivo</div>
-            <div style="font-size:12.5px;color:#9fb2ca;max-width:560px;">
-              Le immagini e il video muto reali vengono generati automaticamente dal workflow GitHub Actions
-              <code>Build Manual &amp; Showcase (Playwright)</code> dentro <code>docs/assets/</code>.
-            </div>
-            <a class="btn btn-primary btn-sm" href="./app.html">▶ Prova la DEMO dal vivo adesso</a>
+            <div style="font-size:14.5px;color:#e2e8f0;font-weight:700;">Video in aggiornamento automatico da GitHub Actions Playwright</div>
+            <div style="font-size:12.5px;color:#9fb2ca;max-width:560px;">Puoi già provare subito dal vivo l'app completa con le foto di esempio oppure scaricare il pacchetto offline.</div>
+            <a class="btn btn-primary btn-sm" href="./app.html">▶ Avvia la DEMO dal vivo</a>
           </div>
         </div>
 
         <div class="wf-caption">
-          <span id="wfCaptionText">Flusso completo: caricamento planimetria catastale anonima, ricerca automatica Comune (Roma), disegno vano 3×4, modifica quote 2D/3D e riconoscimento automatico da Foto Parete e 360°.</span>
-          <span class="wf-chip" id="wfBadge">Cattura Reale · Playwright</span>
+          <span id="wfCaptionText">Flusso completo passo-passo con didascalie: Catasto PDF, ricerca Roma, Vano 3×4, modifica quote 2D/3D, Foto Parete raddrizzata, Comandi Vocali, 360° e Abachi chiari.</span>
+          <span class="wf-chip" id="wfBadge">Demo Live · Playwright CI</span>
         </div>
       </div>
     </section>
 
-    <!-- WALL PHOTO RECTIFICATION & AUTOMATIC OBJECT RECOGNITION HIGHLIGHT (v1.60_2026) -->
+    <!-- 2. FOTO PARETE VISIVA: MODALITÀ STRETCH 4 SPIGOLI + RICONOSCIMENTO AUTOMATICO + 360° -->
     <section id="foto-parete">
-      <h2 class="sec-title">Scatta la foto di una parete → Ortogonalizzazione &amp; Riconoscimento Oggetti</h2>
+      <h2 class="sec-title">Foto Parete: Stretch 4 Spigoli, Ortogonalizzazione &amp; Riconoscimento Automatico</h2>
       <p class="sec-sub">
-        Una delle funzioni più apprezzate in cantiere: partendo da una semplice foto scattata con lo smartphone, OpenRilievo BIM raddrizza la prospettiva in scala reale e riconosce automaticamente gli elementi tecnici sulla parete, <strong>100% offline</strong>.
+        In cantiere non serve misurare a mano ogni presa o finestra: scatta una foto interna della parete con lo smartphone, trascina i <strong>4 spigoli di stretch prospettico</strong> sugli angoli della parete e lascia che OpenRilievo BIM raddrizzi il prospetto in scala 1:1 e riconosca gli elementi censiti <strong>100% offline</strong>.
       </p>
-      <div class="bsi-box" style="border-color:rgba(56,189,248,0.58);background:linear-gradient(135deg, rgba(14,165,233,0.16), rgba(19,27,39,0.96) 65%);">
-        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
-          <h3 style="color:#7dd3fc;">1. Scatta &amp; Ortogonalizza sui 4 Spigoli</h3>
-          <p>Seleziona qualsiasi parete in 2D o 3D, carica o scatta una foto interna e trascina i 4 spigoli sugli angoli reali: il motore omografico calcola il <strong>prospetto piano 1:1</strong> con griglia metrica esatta.</p>
+
+      <div class="fp-shell">
+        <div>
+          <div class="fp-controls" role="tablist" aria-label="Seleziona ambiente dimostrativo Foto Parete">
+            <button type="button" class="fp-btn active" data-fp="finestra">🪟 Parete Finestra + Termo</button>
+            <button type="button" class="fp-btn" data-fp="terrazzo">🚪 Parete PF + Fancoil</button>
+            <button type="button" class="fp-btn" data-fp="cucina">🍳 Parete Cucina</button>
+            <button type="button" class="fp-btn" data-fp="p360">📷 Foto 360° Centro Stanza</button>
+          </div>
+          <div class="fp-controls" id="fpModeBar">
+            <button type="button" class="fp-btn active" data-fpmode="detect">🔍 Mostra Riconoscimento Automatico</button>
+            <button type="button" class="fp-btn" data-fpmode="stretch">📐 Mostra Stretch 4 Spigoli (Omografia)</button>
+          </div>
+          <div class="fp-canvas-wrap">
+            <img id="fpImg" src="./examples/DemoFinestraFronte.jpg" alt="Foto parete dimostrativa con riconoscimento automatico elementi BIM">
+            <svg id="fpSvg" class="fp-svg-ov" viewBox="0 0 1000 666" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:#cbd5e1;">
+            <span id="fpCaption">DemoFinestraFronte.jpg — Rilevati automaticamente: Porta, Punto Luce Parete, Presa 503, Finestra e Termosifone.</span>
+            <a id="fpDlLink" class="btn btn-sm" href="./examples/DemoFinestraFronte.jpg" download>⬇ Scarica questa foto demo</a>
+          </div>
         </div>
-        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
-          <h3 style="color:#7dd3fc;">2. Riconoscimento Automatico Oggetti (Offline)</h3>
-          <p>Il rilevatore locale individua automaticamente <strong>porte, finestre, porte-finestre, interruttori, prese 503/504, quadri elettrici, termosifoni, fancoil, split clima, estintori, idranti e arredi a parete</strong>, scartando il rumore non censito.</p>
-        </div>
-        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
-          <h3 style="color:#7dd3fc;">3. Fotocamera 360° a Centro Stanza → Vano &amp; Arredi</h3>
-          <p>Usi una fotocamera 360° (Insta360, Ricoh Theta)? <strong>Piazzala al centro della stanza</strong> su treppiede in bolla (<code>H = 1,40–1,60 m</code>): l'app ricostruisce le dimensioni della stanza, estrae le singole pareti piane e individua aperture e arredi principali.</p>
+
+        <div class="fp-step-list">
+          <div class="fp-step">
+            <h3>1. Due modalità di Stretch Prospettico (Omografia 4 Punti)</h3>
+            <p>
+              • <strong>Foto Parete (<code>📷</code> sul muro selezionato):</strong> trascini i 4 spigoli (<code>AS, AD, BD, BS</code>) sugli angoli reali della parete; l'omografia proiettiva genera il prospetto piano 1:1 in scala reale <code>L × H</code>.<br>
+              • <strong>Planimetria fotografata (<code>PDF/Sfondo → Raddrizza 4Pt</code>):</strong> raddrizza foto inclinate di piante cartacee o catastali prima di generare muri e aperture.
+            </p>
+          </div>
+          <div class="fp-step">
+            <h3>2. Riconoscimento Automatico Oggetti Censiti (Offline)</h3>
+            <p>
+              Premendo <strong>🔍 Rileva Censiti</strong> il motore locale analizza il prospetto raddrizzato con quote arrotondate ai 5 cm ed esclude quadri e rumore non tecnico:
+            </p>
+            <div class="fp-tags">
+              <span class="fp-tag">Porte &amp; PF</span>
+              <span class="fp-tag">Finestre</span>
+              <span class="fp-tag">Termosifoni</span>
+              <span class="fp-tag">Fancoil &amp; Split</span>
+              <span class="fp-tag">Prese 503 &amp; Interruttori</span>
+              <span class="fp-tag">Applique / Luci</span>
+              <span class="fp-tag">Quadri Elettrici</span>
+              <span class="fp-tag">Estintori &amp; Idranti</span>
+              <span class="fp-tag">Cucine &amp; Armadi</span>
+            </div>
+          </div>
+          <div class="fp-step">
+            <h3>3. Fotocamera 360° (Insta360 / Ricoh Theta)</h3>
+            <p>
+              <strong>Regola d'oro in cantiere:</strong> posiziona la camera 360° al <strong>centro della stanza</strong> su treppiede in bolla (<code>Hcam = 1,40–1,60 m</code>). In <code>Foto 360</code> puoi tracciare gli spigoli a pavimento + 1 punto soffitto per ricostruire il vano, usare <strong>🤖 Auto-Arredi 360°</strong> o cliccare <strong>🖼️ Parete→Foto</strong> per estrarre una singola parete piana.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BUILDINGSMART VALIDATION -->
+    <!-- 3. COMANDI VOCALI & BARRA CAD (SPEECH -> DISEGNO PRECISO) -->
+    <section id="comandi-vocali">
+      <h2 class="sec-title">🎤 Disegna parlando o digitando (Comandi Vocali &amp; Barra CAD)</h2>
+      <p class="sec-sub">
+        In cantiere con il metro laser in mano puoi aprire <strong>🎤 Voce</strong> nella barra in alto e dettare (o scrivere offline) pareti, stanze e oggetti con dimensioni esatte al centimetro, senza toccare menu.
+      </p>
+      <div class="voice-grid">
+        <div class="card">
+          <h3>🎙️ Come funziona (100% Privacy-First)</h3>
+          <p style="margin-bottom:10px;">
+            • <strong>Modalità Offline Testuale (sempre attiva):</strong> scrivi nella barra comandi o usa il microfono nativo della tastiera del telefono.<br>
+            • <strong>Web Speech API Italiano (su consenso esplicito):</strong> abilita il microfono diretto in sessione per dettare a mani libere durante il sopralluogo.<br>
+            • <strong>Precisione parametrica:</strong> riconosce codici parete (<code>1.1</code>, <code>1.2</code>…), centimetri e metri, numero elementi termosifone, moduli quadro elettrico e interassi punti luce.
+          </p>
+          <a class="btn btn-secondary btn-sm" href="./docs/manuale.html#cap-voce">📖 Tutte le sintassi nel Manuale →</a>
+        </div>
+        <div class="card" style="padding:12px 14px;">
+          <table class="cmd-table">
+            <thead><tr><th>Cosa pronunci o scrivi</th><th>Risultato automatico in 2D &amp; 3D</th></tr></thead>
+            <tbody>
+              <tr><td><code>Disegna muro 4,50 est</code></td><td>Crea una parete da 4,50 m verso Est (o Nord/Sud/Ovest)</td></tr>
+              <tr><td><code>Disegna stanza 1 3x5,50</code></td><td>Genera VANO 01 (3,00×5,50 m) + pareti <code>1.1–1.4</code></td></tr>
+              <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce <code>P1</code> (0,80×2,10 m) centrata sulla parete <code>1.1</code></td></tr>
+              <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente</code></td><td>Inserisce <code>F1</code> (1,00×1,50 m, 1 anta) con quota parapetto</td></tr>
+              <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.2</code></td><td>Posiziona termosifone 10 el. (1,00 m) sulla parete <code>1.2</code></td></tr>
+              <tr><td><code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Centra 2 luci a soffitto spaziate esattamente 50 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GALLERIA FILE ESEMPIO SCARICABILI (examples/) -->
+    <section id="esempi">
+      <h2 class="sec-title">📂 Galleria File Esempio pronti da testare (<code>examples/</code>)</h2>
+      <p class="sec-sub">
+        Scarica subito queste immagini reali (senza dati sensibili) e caricale in OpenRilievo BIM per provare <strong>Foto Parete</strong>, <strong>Foto 360°</strong>, <strong>Catasto Auto-Muri</strong> e i modelli <strong>IFC4X3 / gbXML</strong>.
+      </p>
+      <div class="ex-grid">
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoFinestraFronte.jpg" alt="Parete con porta, applique, presa, finestra e termosifone">
+          <div class="ex-body">
+            <strong>DemoFinestraFronte.jpg</strong>
+            <span>Foto parete frontale: porta legno, applique, presa 503, finestra 2 ante e termosifone.</span>
+            <a class="btn btn-sm" href="./examples/DemoFinestraFronte.jpg" download>⬇ Scarica JPG</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoTerrazzoFronte.jpg" alt="Parete con porta, applique, fancoil e portafinestra">
+          <div class="ex-body">
+            <strong>DemoTerrazzoFronte.jpg</strong>
+            <span>Foto parete frontale: porta interna, applique, presa, fancoil e portafinestra terrazzo.</span>
+            <a class="btn btn-sm" href="./examples/DemoTerrazzoFronte.jpg" download>⬇ Scarica JPG</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoCucinaFronte.jpg" alt="Parete cucina verde salvia e rovere">
+          <div class="ex-body">
+            <strong>DemoCucinaFronte.jpg</strong>
+            <span>Foto parete cucina: frigo, basi, lavello, forno, pensili rovere e prese paraschizzi.</span>
+            <a class="btn btn-sm" href="./examples/DemoCucinaFronte.jpg" download>⬇ Scarica JPG</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoSoggiornoFronte.jpg" alt="Parete soggiorno con divano e porta">
+          <div class="ex-body">
+            <strong>DemoSoggiornoFronte.jpg</strong>
+            <span>Foto parete soggiorno: divano con penisola, 2 applique, presa e porta legno.</span>
+            <a class="btn btn-sm" href="./examples/DemoSoggiornoFronte.jpg" download>⬇ Scarica JPG</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoCucina360.jpg" alt="Panorama 360 cucina italiana">
+          <div class="ex-body">
+            <strong>DemoCucina360.jpg (360°)</strong>
+            <span>Foto equirettangolare 360° da centro stanza: cucina, portafinestra, tavolo e porta.</span>
+            <a class="btn btn-sm" href="./examples/DemoCucina360.jpg" download>⬇ Scarica 360°</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoSoggiorno360.jpg" alt="Panorama 360 soggiorno moderno">
+          <div class="ex-body">
+            <strong>DemoSoggiorno360.jpg (360°)</strong>
+            <span>Foto equirettangolare 360° da centro stanza: soggiorno, divano angolare, TV e terrazzo.</span>
+            <a class="btn btn-sm" href="./examples/DemoSoggiorno360.jpg" download>⬇ Scarica 360°</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoCatastoAnonimo.png" alt="Planimetria catastale dimostrativa anonima 1:100">
+          <div class="ex-body">
+            <strong>DemoCatastoAnonimo.png</strong>
+            <span>Planimetria catastale demo anonima 1:100 (senza dati sensibili) per testare Genera Muri.</span>
+            <a class="btn btn-sm" href="./examples/DemoCatastoAnonimo.png" download>⬇ Scarica PNG</a>
+          </div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-thumb" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#7dd3fc;font-weight:800;font-size:15px;">
+            <span>🏗️ IFC4X3 &amp; gbXML</span>
+            <span style="font-size:11px;color:#86efac;">0 errori buildingSMART</span>
+          </div>
+          <div class="ex-body">
+            <strong>Modelli OpenBIM di Esempio</strong>
+            <span>Edificio multi-piano con arretramento e ascensore in IFC4X3_ADD2 e gbXML 6.01.</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="btn btn-sm" href="./examples/Demo_v158_2026_Arretramento_Ascensore.ifc" download>⬇ IFC4X3</a>
+              <a class="btn btn-sm" href="./examples/Demo_v158_2026_gbXML_601.xml" download>⬇ gbXML</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BUILDINGSMART VALIDATION -->
     <section id="validazione">
       <h2 class="sec-title">Conformità OpenBIM verificata su buildingSMART</h2>
       <p class="sec-sub">
@@ -366,18 +471,18 @@
       </div>
     </section>
 
-    <!-- WHO IT IS FOR (3 TARGETS: CITTADINI · TECNICI · PA) -->
+    <!-- 6. THREE TARGETS -->
     <section>
       <h2 class="sec-title">Tre percorsi su misura: Cittadini, Tecnici e PA</h2>
       <p class="sec-sub">Un'unica app gratuita e 100% offline che si adatta al tuo livello: scegli tra <strong>Misura Casa (Basic)</strong> ed <strong>Expert</strong>.</p>
       <div class="grid-3">
         <div class="card">
           <h3>🏠 Cittadini — "Misura Casa"</h3>
-          <p>Inserisci le stanze senza conoscere il CAD, verifica gli ingombri di divani, cucine e armadi in 3D, scatta foto alle pareti per posizionare infissi e prese, e calcola subito <strong>m² pittura, pavimento (+10% sfrido) e battiscopa</strong>.</p>
+          <p>Inserisci le stanze senza conoscere il CAD, verifica ingombri di cucine e armadi in 3D, scatta foto alle pareti per posizionare infissi e prese, e calcola subito <strong>m² pittura, pavimento (+10% sfrido) e battiscopa</strong>.</p>
         </div>
         <div class="card">
           <h3>📐 Professionisti Tecnici</h3>
-          <p>Motore <strong>Fili Fissi</strong> (Interno / Asse / Esterno), muri dritti, concatenati e ad arco, snap a pilastri e multipiano, PDF catastali SISTER/DOCFA, DXF, foto pareti ortogonalizzate, abachi RAI 1/8 e computo CME.</p>
+          <p>Motore <strong>Fili Fissi</strong> (Interno / Asse / Esterno), muri dritti, concatenati e ad arco, snap a pilastri e multipiano, PDF catastali SISTER/DOCFA, DXF, foto pareti ortogonalizzate, abachi RAI 1/8, CME e verifica climatizzazione BTU/Volume.</p>
         </div>
         <div class="card">
           <h3>🏛️ Pubbliche Amministrazioni</h3>
@@ -386,10 +491,9 @@
       </div>
     </section>
 
-    <!-- HOW TO USE OFFLINE / MOBILE -->
+    <!-- 7. OFFLINE / MOBILE -->
     <section id="utilizzo">
       <h2 class="sec-title">Come usarlo in cantiere senza connessione</h2>
-      <p class="sec-sub">Due modi semplici, entrambi gratuiti e funzionanti in modalità aereo.</p>
       <div class="steps-grid">
         <div class="step-box">
           <span class="step-num">1</span>
@@ -399,12 +503,12 @@
         <div class="step-box">
           <span class="step-num">2</span>
           <h4>Oppure scarica il singolo file</h4>
-          <p>Su PC o Android puoi scaricare <code>OpenRilievo_BIM_v1.60_2026.html</code> (un unico file HTML autonomo) e aprirlo nel browser anche senza rete. *(Su iPhone usa sempre il link web HTTPS.)*</p>
+          <p>Su PC o Android puoi scaricare <code>OpenRilievo_BIM_v1.61_2026.html</code> (unico file HTML autonomo) e aprirlo nel browser anche senza rete. *(Su iPhone usa sempre il link web HTTPS.)*</p>
         </div>
         <div class="step-box">
           <span class="step-num">3</span>
           <h4>Salva ed esporta in locale</h4>
-          <p>I rilievi restano nella memoria locale del dispositivo (IndexedDB verificato). Prima di cambiare dispositivo esporta sempre un backup <code>.json</code> o il pacchetto <code>.zip</code>.</p>
+          <p>All'avvio si apre la DEMO pulita: per riaprire il tuo ultimo lavoro clicca <strong>▶ Riprendi</strong> oppure <strong>🕒 Recenti</strong>. Esporta sempre un backup <code>.json</code> o <code>.zip</code>.</p>
         </div>
       </div>
     </section>
@@ -413,17 +517,16 @@
   <footer>
     <div class="wrap foot-grid">
       <div>
-        <strong style="color:#fff;">OpenRilievo BIM v1.60_2026</strong> — Autore: P. Marchione<br>
+        <strong style="color:#fff;">OpenRilievo BIM v1.61_2026</strong> — Autore: P. Marchione<br>
         Codice sorgente: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong><br>
         Nessun cookie di profilazione, nessun tracciamento esterno, elaborazione 100% locale.
       </div>
       <div class="foot-links">
         <a href="./app.html">Avvia App</a>
-        <a href="./OpenRilievo_BIM_v1.60_2026.html" download="OpenRilievo_BIM_v1.60_2026.html">Scarica HTML Offline</a>
-        <a href="./docs/manuale.html">Manuale Operativo</a>
+        <a href="./OpenRilievo_BIM_v1.61_2026.html" download="OpenRilievo_BIM_v1.61_2026.html">Scarica HTML Offline</a>
+        <a href="./docs/manuale.html">Manuale Operativo Completo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">Codice su GitHub</a>
-        <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/releases" target="_blank" rel="noopener">Tutte le Release</a>
       </div>
     </div>
   </footer>
@@ -432,85 +535,159 @@
   (function () {
     const STEPS = {
       video: {
-        type: "video",
-        src: "./docs/assets/videos/workflow_showcase.webm",
-        caption: "Flusso completo: caricamento planimetria catastale anonima, ricerca automatica Roma, disegno vano 3×4, modifica quote 2D/3D, Foto Parete raddrizzata e Foto 360°.",
+        type: "video", src: "./docs/assets/videos/workflow_showcase.webm",
+        caption: "Flusso completo passo-passo con didascalie: Catasto PDF, ricerca Roma, Vano 3×4, modifica quote 2D/3D, Foto Parete raddrizzata, Comandi Vocali, 360° e Abachi chiari.",
         badge: "Demo Live · Playwright CI"
       },
       step1: {
-        type: "img",
-        src: "./docs/assets/shots/01_plan2d_materiali.png",
-        caption: "Planimetria 2D con materiali, quote cliccabili, vani automatici e barra rapida per nuovo rilievo o importazione PDF catastale/DXF.",
-        badge: "Passo 1 · Planimetria 2D"
-      },
-      step2: {
-        type: "img",
-        src: "./docs/assets/shots/02_plan2d_cad_uni.png",
-        caption: "Switch istantaneo alla vista tecnica CAD UNI/CEI con 17 layer, infissi parametrici, cucina modulare, impianti MEP e sicurezza antincendio.",
-        badge: "Passo 2 · CAD UNI/CEI"
+        type: "img", src: "./docs/assets/shots/01_plan2d_materiali.png",
+        caption: "Planimetria 2D con materiali, Motore Fili Fissi, quote cliccabili, Abachi 2D a destra e nuovi pittogrammi SVG ad alto contrasto.",
+        badge: "1 · Planimetria 2D"
       },
       step3: {
-        type: "img",
-        src: "./docs/assets/shots/03_view3d_dollhouse.png",
-        caption: "Modello 3D WebGL in tempo reale con rotazione fluida, multi-piano IfcBuildingStorey e modalità anteprima IFC Spaziale.",
-        badge: "Passo 3 · 3D & IFC Spaziale"
+        type: "img", src: "./docs/assets/shots/03_view3d_dollhouse.png",
+        caption: "Vista 3D su sfondo bianco con quote muri subito visibili e cliccabili, filo fisso evidenziato e multi-piano IfcBuildingStorey.",
+        badge: "2 · Vista 3D + Quote Live"
+      },
+      stepFoto: {
+        type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png",
+        caption: "Foto Parete raddrizzata con omografia a 4 spigoli e riconoscimento automatico di porte, finestre, termosifoni, applique e prese.",
+        badge: "3 · Foto Parete Automatica"
+      },
+      stepVoce: {
+        type: "img", src: "./docs/assets/shots/08_comandi_vocali.png",
+        caption: "Barra Comandi Vocali & CAD: disegna pareti, stanze, infissi, termosifoni e punti luce parlando o digitando in italiano.",
+        badge: "4 · Comandi Vocali / CAD"
       },
       step4: {
-        type: "img",
-        src: "./docs/assets/shots/06_export_buildingsmart.png",
-        caption: "Abachi RAI 1/8, computo CME ed esportazione aperta IFC4X3_ADD2 (0 errori), IFC4 Termico (0 errori/0 warning), gbXML, DXF e Fascicolo PA.",
-        badge: "Passo 4 · Export OpenBIM"
+        type: "img", src: "./docs/assets/shots/05_abachi_rai_cme.png",
+        caption: "Nuovi Abachi chiari (bianco/panna/beige) con verifica RAI 1/8, computo CME, verifica climatizzazione BTU/Volume ed export IFC4X3 validato.",
+        badge: "5 · Abachi Chiari & Export"
       }
     };
 
-    const videoEl = document.getElementById("wfVideo");
-    const imgEl = document.getElementById("wfImage");
-    const fbEl = document.getElementById("wfFallback");
-    const capEl = document.getElementById("wfCaptionText");
-    const badgeEl = document.getElementById("wfBadge");
+    const videoEl = document.getElementById("wfVideo"), imgEl = document.getElementById("wfImage"), fbEl = document.getElementById("wfFallback");
+    const capEl = document.getElementById("wfCaptionText"), badgeEl = document.getElementById("wfBadge");
     const tabs = Array.from(document.querySelectorAll(".wf-tab"));
     let currentKey = "video";
 
-    function showFallback() {
-      videoEl.style.display = "none";
-      imgEl.style.display = "none";
-      fbEl.classList.add("show");
-    }
-
+    function showFallback() { videoEl.style.display = "none"; imgEl.style.display = "none"; fbEl.classList.add("show"); }
     function activateStep(key) {
-      const cfg = STEPS[key] || STEPS.video;
-      currentKey = key;
-      tabs.forEach((t) => {
-        const on = t.dataset.step === key;
-        t.classList.toggle("active", on);
-        t.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      capEl.textContent = cfg.caption;
-      badgeEl.textContent = cfg.badge;
-      fbEl.classList.remove("show");
-
+      const cfg = STEPS[key] || STEPS.video; currentKey = key;
+      tabs.forEach((t) => { const on = t.dataset.step === key; t.classList.toggle("active", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
+      capEl.textContent = cfg.caption; badgeEl.textContent = cfg.badge; fbEl.classList.remove("show");
       if (cfg.type === "video") {
-        imgEl.style.display = "none";
-        videoEl.style.display = "block";
-        videoEl.muted = true;
-        videoEl.currentTime = 0;
-        const p = videoEl.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
+        imgEl.style.display = "none"; videoEl.style.display = "block"; videoEl.muted = true; videoEl.currentTime = 0;
+        const p = videoEl.play(); if (p && typeof p.catch === "function") p.catch(() => {});
       } else {
-        videoEl.pause();
-        videoEl.style.display = "none";
-        imgEl.style.display = "block";
-        imgEl.src = cfg.src;
+        videoEl.pause(); videoEl.style.display = "none"; imgEl.style.display = "block"; imgEl.src = cfg.src;
       }
     }
-
     videoEl.addEventListener("error", () => { if (currentKey === "video") showFallback(); });
     const srcEl = videoEl.querySelector("source");
     if (srcEl) srcEl.addEventListener("error", () => { if (currentKey === "video") showFallback(); });
     imgEl.addEventListener("error", () => { if (currentKey !== "video") showFallback(); });
-
     tabs.forEach((btn) => btn.addEventListener("click", () => activateStep(btn.dataset.step)));
     activateStep("video");
+
+    // Interactive Foto Parete Stretch / Auto-Detection Visual Demo
+    const FP_DATA = {
+      finestra: {
+        src: "./examples/DemoFinestraFronte.jpg", vb: "0 0 1000 666",
+        caption: "DemoFinestraFronte.jpg — 5/5 elementi rilevati offline: Porta (x=0,00), Applique (z=1,90), Presa 503 (z=0,35), Finestra 2 ante e Termosifone.",
+        corners: [[40,30],[960,30],[960,590],[40,590]],
+        boxes: [
+          { x:70, y:118, w:212, h:468, col:"#f59e0b", lbl:"Porta (Auto)" },
+          { x:436, y:168, w:76, h:34, col:"#eab308", lbl:"Luce Parete" },
+          { x:455, y:498, w:36, h:26, col:"#fb923c", lbl:"Presa 503" },
+          { x:662, y:88, w:286, h:302, col:"#38bdf8", lbl:"Finestra 2A" },
+          { x:690, y:414, w:252, h:154, col:"#22c55e", lbl:"Termosifone" }
+        ]
+      },
+      terrazzo: {
+        src: "./examples/DemoTerrazzoFronte.jpg", vb: "0 0 1000 666",
+        caption: "DemoTerrazzoFronte.jpg — Rilevati offline: Porta legno, Punto Luce Parete, Presa, Fancoil a pavimento e Porta-Finestra 2 ante su terrazzo.",
+        corners: [[85,95],[940,95],[940,536],[85,536]],
+        boxes: [
+          { x:122, y:166, w:166, h:370, col:"#f59e0b", lbl:"Porta (Auto)" },
+          { x:428, y:206, w:62, h:28, col:"#eab308", lbl:"Luce Parete" },
+          { x:432, y:468, w:28, h:22, col:"#fb923c", lbl:"Presa 503" },
+          { x:478, y:422, w:184, h:120, col:"#22c55e", lbl:"Fancoil" },
+          { x:680, y:136, w:238, h:400, col:"#a855f7", lbl:"Porta-Finestra" }
+        ]
+      },
+      cucina: {
+        src: "./examples/DemoCucinaFronte.jpg", vb: "0 0 1000 666",
+        caption: "DemoCucinaFronte.jpg — Rilevati offline: Parete Cucina completa (Frigo, Basi, Lavello, Forno, Pensili) + 3 prese paraschizzi.",
+        corners: [[36,88],[964,88],[964,568],[36,568]],
+        boxes: [
+          { x:42, y:120, w:140, h:448, col:"#38bdf8", lbl:"Colonna Frigo" },
+          { x:176, y:386, w:798, h:182, col:"#22c55e", lbl:"Cucina Lineare (Basi + Lavello + Forno)" },
+          { x:202, y:120, w:346, h:148, col:"#f59e0b", lbl:"Pensili Rovere" },
+          { x:694, y:132, w:266, h:136, col:"#f59e0b", lbl:"Pensili DX" },
+          { x:220, y:318, w:34, h:22, col:"#fb923c", lbl:"503" },
+          { x:516, y:318, w:34, h:22, col:"#fb923c", lbl:"503" },
+          { x:870, y:318, w:34, h:22, col:"#fb923c", lbl:"503" }
+        ]
+      },
+      p360: {
+        src: "./examples/DemoCucina360.jpg", vb: "0 0 1000 500",
+        caption: "DemoCucina360.jpg — Scatto 360° da centro stanza (Hcam=1,50m): rilevati Porta-Finestra, Cucina, Tavolo Pranzo, Lampada Soffitto e Porta.",
+        corners: [[60,120],[940,120],[940,420],[60,420]],
+        boxes: [
+          { x:104, y:172, w:115, h:196, col:"#a855f7", lbl:"PF Terrazzo" },
+          { x:248, y:168, w:420, h:216, col:"#22c55e", lbl:"Cucina 360°" },
+          { x:728, y:276, w:182, h:134, col:"#38bdf8", lbl:"Tavolo + Sedie" },
+          { x:932, y:184, w:64, h:166, col:"#f59e0b", lbl:"Porta" }
+        ]
+      }
+    };
+    let curFp = "finestra", curFpMode = "detect";
+    const fpImg = document.getElementById("fpImg"), fpSvg = document.getElementById("fpSvg");
+    const fpCap = document.getElementById("fpCaption"), fpDl = document.getElementById("fpDlLink");
+    function renderFp() {
+      const cfg = FP_DATA[curFp] || FP_DATA.finestra;
+      fpImg.src = cfg.src; fpSvg.setAttribute("viewBox", cfg.vb);
+      fpCap.textContent = cfg.caption; fpDl.href = cfg.src;
+      const [c0,c1,c2,c3] = cfg.corners;
+      if (curFpMode === "stretch") {
+        let g = `<polygon points="${c0[0]},${c0[1]} ${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${c3[0]},${c3[1]}" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="4" stroke-dasharray="14,8"/>`;
+        for (let k = 1; k <= 3; k++) {
+          const t = k / 4;
+          const xT = c0[0]+(c1[0]-c0[0])*t, yT = c0[1]+(c1[1]-c0[1])*t;
+          const xB = c3[0]+(c2[0]-c3[0])*t, yB = c3[1]+(c2[1]-c3[1])*t;
+          const xL = c0[0]+(c3[0]-c0[0])*t, yL = c0[1]+(c3[1]-c0[1])*t;
+          const xR = c1[0]+(c2[0]-c1[0])*t, yR = c1[1]+(c2[1]-c1[1])*t;
+          g += `<line x1="${xT}" y1="${yT}" x2="${xB}" y2="${yB}" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>`;
+          g += `<line x1="${xL}" y1="${yL}" x2="${xR}" y2="${yR}" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>`;
+        }
+        const names = ["1·AS", "2·AD", "3·BD", "4·BS"];
+        cfg.corners.forEach((pt, idx) => {
+          g += `<circle cx="${pt[0]}" cy="${pt[1]}" r="18" fill="#f59e0b" stroke="#ffffff" stroke-width="3.5"/>`;
+          g += `<text x="${pt[0]}" y="${pt[1]+5}" fill="#0f172a" font-size="13" font-weight="800" text-anchor="middle" font-family="sans-serif">${idx+1}</text>`;
+          g += `<rect x="${pt[0]-28}" y="${pt[1]+22}" width="56" height="20" rx="5" fill="rgba(15,23,42,0.92)" stroke="#f59e0b" stroke-width="1.5"/>`;
+          g += `<text x="${pt[0]}" y="${pt[1]+36}" fill="#fde68a" font-size="12" font-weight="800" text-anchor="middle" font-family="monospace">${names[idx]}</text>`;
+        });
+        fpSvg.innerHTML = g;
+      } else {
+        fpSvg.innerHTML = cfg.boxes.map(b => {
+          const bw = Math.max(76, b.lbl.length * 8.2 + 16);
+          const ly = Math.max(24, b.y - 6);
+          return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" fill="${b.col}" fill-opacity="0.18" stroke="${b.col}" stroke-width="3.5"/>` +
+                 `<rect x="${b.x}" y="${ly-22}" width="${bw}" height="24" rx="6" fill="rgba(15,23,42,0.94)" stroke="${b.col}" stroke-width="1.8"/>` +
+                 `<text x="${b.x+8}" y="${ly-6}" fill="#ffffff" font-size="13.5" font-weight="800" font-family="sans-serif">${b.lbl}</text>`;
+        }).join("");
+      }
+    }
+    document.querySelectorAll("[data-fp]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-fp]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); curFp = b.dataset.fp; renderFp();
+    }));
+    document.querySelectorAll("[data-fpmode]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-fpmode]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); curFpMode = b.dataset.fpmode; renderFp();
+    }));
+    renderFp();
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

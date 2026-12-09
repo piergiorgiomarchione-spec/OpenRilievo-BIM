@@ -1,7 +1,7 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.60_2026 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.61_2026 (EUPL-1.2)
 // Assembla:
 // 1) src/landing.html -> index.html (Pagina Vetrina openrilievo.it)
-// 2) src/ moduli -> app.html + OpenRilievo_BIM_v1.60_2026.html (identici byte-per-byte)
+// 2) src/ moduli -> app.html + OpenRilievo_BIM_v1.61_2026.html (identici byte-per-byte)
 import fs from "node:fs";
 import crypto from "node:crypto";
 

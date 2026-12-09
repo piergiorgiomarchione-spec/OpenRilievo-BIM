@@ -1993,7 +1993,7 @@ const ProjectStore = (() => {
         } catch (_) {}
       };
       if (typeof window === "undefined" || !window.indexedDB) {
-        refreshProjectList().then(async () => { await restoreLastValid(); emit("init"); res(); });
+        refreshProjectList().then(() => { emit("init"); res(); });
         return;
       }
       const req = indexedDB.open(DB_NAME, 3);
@@ -2006,12 +2006,11 @@ const ProjectStore = (() => {
       req.onsuccess = async e => {
         db = e.target.result;
         await refreshProjectList();
-        await restoreLastValid();
         emit("init"); res();
       };
       req.onerror = () => {
         saveStatus = { ...saveStatus, state: "degraded", lastError: "IndexedDB non disponibile", storageMode: "degraded" };
-        refreshProjectList().then(async () => { await restoreLastValid(); emit("init"); res(); });
+        refreshProjectList().then(() => { emit("init"); res(); });
       };
     });
   }
