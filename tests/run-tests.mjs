@@ -1,13 +1,15 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.57_2026)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.58_2026)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.57_2026 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.58_2026 Automated Test Suite ===");
 
-const html = fs.readFileSync("index.html", "utf8");
+const landingHtml = fs.readFileSync("index.html", "utf8");
+const landingSrc = fs.readFileSync("src/landing.html", "utf8");
+const html = fs.readFileSync("app.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
 const verHtml = fs.readFileSync(`OpenRilievo_BIM_${manifest.version}.html`, "utf8");
 const rebuilt =
@@ -16,10 +18,12 @@ const rebuilt =
   fs.readFileSync("src/body.html", "utf8") +
   "<script>" + manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("") + fs.readFileSync("src/boot.js", "utf8") + "</script>" +
   fs.readFileSync("src/tail.html", "utf8");
-const shaIdx = crypto.createHash("sha256").update(html).digest("hex");
-assert.equal(shaIdx, crypto.createHash("sha256").update(rebuilt).digest("hex"), "src/ rebuild must match index.html byte-for-byte");
-assert.equal(shaIdx, crypto.createHash("sha256").update(verHtml).digest("hex"), "versioned HTML must match index.html byte-for-byte");
-console.log("✔ [1/12] Modular src/ -> index.html & versioned HTML SHA-256 identical");
+const shaApp = crypto.createHash("sha256").update(html).digest("hex");
+assert.equal(shaApp, crypto.createHash("sha256").update(rebuilt).digest("hex"), "src/ rebuild must match app.html byte-for-byte");
+assert.equal(shaApp, crypto.createHash("sha256").update(verHtml).digest("hex"), "versioned HTML must match app.html byte-for-byte");
+assert.equal(crypto.createHash("sha256").update(landingHtml).digest("hex"), crypto.createHash("sha256").update(landingSrc).digest("hex"), "src/landing.html must match index.html byte-for-byte");
+assert.ok(landingHtml.includes("connect-src 'none'") && landingHtml.includes("./app.html") && landingHtml.includes(`OpenRilievo_BIM_${manifest.version}.html`) && !landingHtml.includes("speechSynthesis"), "index.html landing checks failed");
+console.log("✔ [1/12] Modular src/ -> app.html, versioned HTML & index.html landing SHA-256 identical");
 
 assert.ok(html.includes("connect-src 'none'"), "CSP connect-src 'none' missing");
 assert.ok(html.includes("object-src 'none'"), "CSP object-src 'none' missing");
@@ -37,14 +41,15 @@ assert.ok(markup.includes('id="modeLauncher"') && markup.includes('id="btnLaunch
 assert.ok(html.includes("function polygonBoolean2D(") && html.includes("function getParapetSpec(") && html.includes("function getWallThermalSemantic(") && html.includes("function importProjectJSON("), "v1.55 stabilization functions must be present");
 console.log(`✔ [3/12] Markup ARIA, UI preservation & v1.55 symbols OK (${modals.length} modals)`);
 
-for (const reqFile of ["manifest.webmanifest", "sw.js", "icons/icon.svg", "publiccode.yml", "LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "docs/MIGRAZIONE_E_ROLLBACK.md"]) {
+for (const reqFile of ["index.html", "app.html", "src/landing.html", "manifest.webmanifest", "sw.js", "icons/icon.svg", "publiccode.yml", "LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "docs/MIGRAZIONE_E_ROLLBACK.md", ".github/workflows/build-manual.yml"]) {
   assert.ok(fs.existsSync(reqFile), `Missing required file: ${reqFile}`);
 }
-JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+const pwaMan = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.html directly");
 const swTxt = fs.readFileSync("sw.js", "utf8");
-assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)"), "sw.js must restrict cache cleanup to app prefix/scope");
+assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(!wfTxt.includes("git diff --exit-code index.html OpenRilievo_BIM_v1.57_2026.html || true"), "CI workflow must NOT bypass git diff gate with || true");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.58_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.58_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/12] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -175,7 +180,6 @@ console.log("✔ [8/12] P0.1/P0.2/P0.3 Save guard, copy-by-default import, undo 
 ProjectStore.resetDemo();
 ProjectStore.state.modelAuthor = "Ing. Giulia Bianchi"; ProjectStore.state.modelOrg = "Comune di Test";
 ProjectStore.state.stairs = [{ id: "el_auto_1", globalId: Utils.ifcGuid(), ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR", kind: "elevator", config: "elev_4p", label: "Ascensore 4p", x: 1.5, y: 1.5, z: 0, L: 1.30, P: 1.40, H: 2.70, autoFloors: true, floorsCount: 2, capacityKg: 320, rotDeg: 0 }];
-ProjectStore.getAllFloorsData();
 assert.ok(Exporters.buildEmergencyJSONPayload().content.includes("el_auto_1"));
 const snap1 = Exporters.buildReleaseSnapshot(true), snap2 = Exporters.buildReleaseSnapshot(true);
 assert.equal(snap1.manifest.files.length, 8);

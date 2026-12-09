@@ -1,4 +1,4 @@
-name: Build, Test & Verify OpenRilievo BIM (Single-File + QA + IFC4X3 + gbXML XSD + Playwright)
+name: Build, Test & Verify OpenRilievo BIM (Single-File + Landing + QA + IFC4X3 + gbXML)
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - 'tests/**'
       - 'docs/**'
       - '*.html'
-      - '.github/workflows/**'
+      - '.github/workflows/build-app.yml'
       - 'publiccode.yml'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -28,14 +28,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Assemble modular src/ into index.html & versioned HTML
+      - name: Assemble modular src/ into index.html (vetrina), app.html & versioned HTML
         run: node scripts/build-singlefile.mjs
-      - name: Verify committed HTML matches fresh build (blocking gate — no bypass!)
-        run: git diff --exit-code index.html OpenRilievo_BIM_v1.57_2026.html
+      - name: Verify committed HTMLs match fresh build (blocking gate — no bypass!)
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.58_2026.html
       - name: Run full automated QA, Regression & IFC4X3/gbXML E2E test suite
         run: node tests/run-tests.mjs
-      - name: Validate publiccode.yml syntax, license & beta status
-        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.57_2026'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'])"
+      - name: Validate publiccode.yml syntax, license & landingURL
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.58_2026'; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['landingURL'])"
       - name: Validate gbXML 6.01 (XSD) & IfcOpenShell/ezdxf (when installed)
         run: |
           python3 -m pip install --quiet lxml ezdxf ifcopenshell || true

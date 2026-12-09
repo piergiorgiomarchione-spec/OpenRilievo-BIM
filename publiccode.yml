@@ -3,9 +3,9 @@ publiccodeYmlVersion: '0.4'
 name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
-landingURL: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/
-softwareVersion: '1.57_2026'
-releaseDate: '2026-12-08'
+landingURL: https://openrilievo.it/
+softwareVersion: '1.58_2026'
+releaseDate: '2026-12-09'
 platforms:
   - web
 categories:
@@ -34,7 +34,7 @@ description:
       SHA-256 coerenti. Stato attuale: versione beta/sperimentale in preparazione alla
       sperimentazione pilota su campo; verifiche normative, metriche e di accessibilita'
       su dispositivo reale restano in corso.
-    documentation: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/docs/manuale.html
+    documentation: https://openrilievo.it/docs/manuale.html
     features:
       - File singolo HTML offline + PWA con cache isolata per installazione
       - Persistenza verificata su IndexedDB con gestione errori e isolamento DEMO

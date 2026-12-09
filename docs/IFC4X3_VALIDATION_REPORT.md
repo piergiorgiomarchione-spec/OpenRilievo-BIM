@@ -1,4 +1,4 @@
-# Report Validazione buildingSMART — OpenRilievo BIM v1.57_2026
+# Report Validazione buildingSMART — OpenRilievo BIM v1.58_2026
 
 - **Data validazione ufficiale:** 08/12/2026 09:30 UTC
 - **Servizio utilizzato:** [buildingSMART International Validation Service](https://validate.buildingsmart.org/)
@@ -21,7 +21,7 @@
 | Regola / Controllo | Soluzione implementata in OpenRilievo BIM |
 | :--- | :--- |
 | **ISO 10303-21 STEP ASCII** | Codifica automatica `\X2\XXXX\X0\` / `\X4\...` in `ifcStr()` per qualsiasi carattere non-ASCII |
-| **Header Policy (`Originating System` & `MVD`)** | Formato ufficiale `OpenRilievo - OpenRilievo BIM - 1.57.2026`; `ReferenceView_V1.2` per IFC4 Termico e `DesignTransferView` per IFC4X3_ADD2 (coerente con geometria parametrica estrusa, stratigrafie e `IfcRelSpaceBoundary`) |
+| **Header Policy (`Originating System` & `MVD`)** | Formato ufficiale `OpenRilievo - OpenRilievo BIM - 1.58.2026`; `ReferenceView_V1.2` per IFC4 Termico e `DesignTransferView` per IFC4X3_ADD2 (coerente con geometria parametrica estrusa, stratigrafie e `IfcRelSpaceBoundary`) |
 | **`IFC102` (Absence of deprecated entities)** | `IfcWall.PredefinedType = .SOLIDWALL.`/`.PARTITIONING.`; `IfcSpace.PredefinedType = .SPACE.` + `Pset_SpaceCommon.IsExternal`; `IfcBuildingStorey.Elevation = $` in IFC4X3; `IfcDistributionBoard` al posto di `IfcElectricDistributionBoard` |
 | **`QTY001` (Standard quantities)** | `MethodOfMeasurement = 'BaseQuantities'` su tutti gli `IfcElementQuantity` e `GrossFootPrintArea` conforme |
 | **`PSE001` / `PSE002` (Property sets)** | Rimosso il prefisso riservato `Pset_` dai set personalizzati (`OpenRilievo_Boundary`, `OpenRilievo_Elevator`, `OpenRilievo_MEP_Fire`) |

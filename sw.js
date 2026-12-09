@@ -1,10 +1,10 @@
-// sw.js — OpenRilievo BIM v1.57_2026 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.58_2026 (EUPL-1.2)
 // Service Worker cache-first 100% offline con isolamento per installazione/scope
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.57_2026`;
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const CACHE_NAME = `${CACHE_PREFIX}v1.58_2026`;
+const ASSETS = ["./", "./index.html", "./app.html", "./manifest.webmanifest", "./icons/icon.svg"];
 const ALLOWED_PATHS = new Set(ASSETS.map((a) => new URL(a, self.location.href).pathname));
 
 self.addEventListener("install", (event) => {
@@ -37,6 +37,9 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
       }
       return resp;
-    }).catch(() => (isNav ? caches.match("./index.html") : Response.error())))
+    }).catch(() => {
+      if (!isNav) return Response.error();
+      return url.pathname.endsWith("app.html") ? caches.match("./app.html") : caches.match("./index.html");
+    }))
   );
 });

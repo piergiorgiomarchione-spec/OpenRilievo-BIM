@@ -1,7 +1,7 @@
 # Politica di Sicurezza — OpenRilievo BIM
 
 ## Versioni supportate
-- `v1.57_2026` (beta / consolidamento esteso): supportata per segnalazioni di sicurezza.
+- `v1.58_2026` (beta / consolidamento esteso): supportata per segnalazioni di sicurezza.
 - `v1.46_26` e precedenti: archiviate come riferimento storico.
 
 ## Modello di sicurezza e limiti noti

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1017">
+<meta name="description" content="OpenRilievo BIM — Web App OpenBIM gratuita, 100% offline e open source (EUPL-1.2) per rilievo edilizio 2D/3D, IFC4X3_ADD2, IFC4 Termico (validati buildingSMART), gbXML e DXF.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<title>OpenRilievo BIM — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3 dal Browser (Gratis & Offline)</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #131b27;
+    --elev: #1b2637;
+    --border: #2a3a52;
+    --text: #e8eef8;
+    --dim: #9fb2ca;
+    --accent: #38bdf8;
+    --accent-strong: #0284c7;
+    --ok: #22c55e;
+    --ok-bg: rgba(22, 163, 74, 0.14);
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 18% 0%, #15253d 0%, #0b1017 48%, #070b10 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* Top Navigation */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 16, 23, 0.88);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; min-height: 62px; flex-wrap: wrap; padding: 8px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 16px; }
+  .brand:hover { text-decoration: none; }
+  .brand-pill {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+  }
+  .nav-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; }
+  .nav-links a { color: var(--dim); }
+  .nav-links a:hover { color: #fff; text-decoration: none; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    border: 1px solid var(--border); background: var(--elev); color: #fff;
+    cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    text-decoration: none;
+  }
+  .btn:hover { background: #243349; border-color: var(--accent); text-decoration: none; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #16a34a);
+    border-color: #7dd3fc; color: #fff;
+    box-shadow: 0 8px 26px rgba(14, 165, 233, 0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary {
+    background: rgba(19, 27, 39, 0.92);
+    border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe;
+  }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
+
+  /* Hero */
+  .hero { padding: 48px 0 34px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--ok-bg); border: 1px solid rgba(34, 197, 94, 0.55);
+    color: #bbf7d0; font-size: 12.5px; font-weight: 700;
+    padding: 6px 13px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin: 0 0 14px; font-size: clamp(28px, 4.6vw, 46px);
+    line-height: 1.12; letter-spacing: -0.02em; color: #ffffff; max-width: 860px;
+  }
+  .hero p.lead {
+    margin: 0 0 24px; font-size: clamp(15px, 2vw, 18px); color: #c7d5e8; max-width: 760px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+  .trust-row {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--dim);
+    padding-top: 12px; border-top: 1px solid rgba(42, 58, 82, 0.6);
+  }
+  .trust-item { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Sections */
+  section { padding: 26px 0; }
+  .sec-title { margin: 0 0 6px; font-size: clamp(20px, 2.8vw, 28px); color: #fff; }
+  .sec-sub { margin: 0 0 20px; font-size: 14.5px; color: var(--dim); }
+
+  /* buildingSMART Milestone Box */
+  .bsi-box {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(19, 27, 39, 0.96) 65%);
+    border: 1.5px solid rgba(34, 197, 94, 0.58);
+    border-radius: 16px; padding: 20px 22px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+  }
+  .bsi-card {
+    background: rgba(11, 16, 23, 0.72); border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .bsi-card h3 { margin: 0 0 6px; font-size: 15px; color: #86efac; }
+  .bsi-card p { margin: 0; font-size: 13.5px; color: #dbe7f5; }
+  .bsi-card code {
+    background: #09111b; border: 1px solid var(--border); padding: 1px 6px;
+    border-radius: 5px; color: #7dd3fc; font-size: 12px;
+  }
+
+  /* Dynamic Workflow Showcase (Mute / Zero Audio) */
+  .showcase {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+  }
+  .wf-tabs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px; margin-bottom: 16px;
+  }
+  .wf-tab {
+    text-align: left; background: var(--elev); border: 1px solid var(--border);
+    border-radius: 11px; padding: 10px 12px; color: var(--dim); cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .wf-tab strong { display: block; color: #f8fafc; font-size: 13.5px; margin-bottom: 2px; }
+  .wf-tab span { font-size: 11.8px; line-height: 1.3; display: block; }
+  .wf-tab.active {
+    background: rgba(14, 165, 233, 0.2); border-color: var(--accent); color: #e0f2fe;
+  }
+
+  .wf-stage {
+    position: relative; background: #070b11; border: 1px solid var(--border);
+    border-radius: 13px; overflow: hidden; min-height: 320px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wf-media { width: 100%; height: auto; display: block; max-height: 540px; object-fit: contain; }
+  .wf-fallback {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 28px 20px; gap: 12px; width: 100%;
+  }
+  .wf-fallback.show { display: flex; }
+  .wf-caption {
+    margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: #cbd5e1;
+  }
+  .wf-chip {
+    font-size: 11.5px; font-weight: 700; color: #7dd3fc;
+    background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 999px; padding: 3px 10px;
+  }
+
+  /* Feature / Audience Grid */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0; font-size: 13.8px; color: var(--dim); }
+
+  /* How to install offline */
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .step-box {
+    background: rgba(19, 27, 39, 0.85); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .step-num {
+    display: inline-flex; width: 26px; height: 26px; border-radius: 999px;
+    background: var(--accent-strong); color: #fff; font-weight: 800; font-size: 13px;
+    align-items: center; justify-content: center; margin-bottom: 8px;
+  }
+  .step-box h4 { margin: 0 0 4px; font-size: 14.5px; color: #fff; }
+  .step-box p { margin: 0; font-size: 13px; color: var(--dim); }
+
+  /* Footer */
+  footer {
+    margin-top: 32px; border-top: 1px solid var(--border);
+    background: rgba(9, 13, 19, 0.9); padding: 26px 0 38px; font-size: 13px; color: var(--dim);
+  }
+  .foot-grid { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 18px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./index.html" aria-label="Home OpenRilievo BIM">
+        <img src="./icons/icon.svg" alt="" width="28" height="28" style="border-radius:7px;">
+        <span>OpenRilievo BIM</span>
+        <span class="brand-pill">v1.58_2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigazione principale">
+        <a href="#workflow">Come funziona</a>
+        <a href="#validazione">Validazione IFC</a>
+        <a href="#utilizzo">Offline &amp; Mobile</a>
+        <a href="./docs/manuale.html">Manuale</a>
+        <a class="btn btn-primary btn-sm" href="./app.html">▶ Apri App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span>🏆 Validato buildingSMART International (08/12/2026)</span>
+        <span>·</span>
+        <span>IFC4X3_ADD2 (0 errori) &amp; IFC4 Termico (0 errori / 0 warning)</span>
+      </div>
+      <h1>Rilievo edilizio 2D/3D e OpenBIM IFC4X3 direttamente dal browser.</h1>
+      <p class="lead">
+        Progettato per geometri, architetti, ingegneri e uffici tecnici della Pubblica Amministrazione:
+        disegna o importa dal Catasto, verifica in 3D con abachi RAI e trasmittanze, ed esporta in
+        <strong>IFC4X3_ADD2</strong>, <strong>IFC4 Termico</strong>, <strong>gbXML</strong> e <strong>DXF</strong>.
+        Gratis, open source <strong>EUPL-1.2</strong>, senza account e <strong>100% offline</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="./app.html" id="ctaLaunchApp">▶ Avvia App Online</a>
+        <a class="btn btn-secondary" href="./OpenRilievo_BIM_v1.58_2026.html" download="OpenRilievo_BIM_v1.58_2026.html" id="ctaDownloadOffline">⬇ Scarica File Offline (v1.58_2026)</a>
+        <a class="btn btn-sm" href="./docs/manuale.html">📖 Manuale Operativo</a>
+      </div>
+      <div class="trust-row">
+        <span class="trust-item">🔒 <b>Privacy totale:</b> CSP <code>connect-src 'none'</code>, zero server, zero cookie</span>
+        <span class="trust-item">📱 <b>PC, Android &amp; iPhone:</b> modalità guidata <b>Basic</b> e tecnica <b>Expert</b></span>
+        <span class="trust-item">⚖️ <b>Licenza EUPL-1.2:</b> riuso gratuito conforme art. 69 CAD / AgID</span>
+      </div>
+    </section>
+
+    <!-- DYNAMIC WORKFLOW SHOWCASE (REAL PLAYWRIGHT CAPTURES, 100% MUTE) -->
+    <section id="workflow">
+      <h2 class="sec-title">Workflow reale dell'interfaccia (senza audio)</h2>
+      <p class="sec-sub">
+        Sequenza acquisita automaticamente sull'applicazione reale tramite Playwright + GitHub Actions.
+        Seleziona una fase oppure guarda l'anteprima continua muta.
+      </p>
+
+      <div class="showcase">
+        <div class="wf-tabs" role="tablist" aria-label="Fasi del workflow OpenRilievo BIM">
+          <button type="button" class="wf-tab active" role="tab" aria-selected="true" data-step="video">
+            <strong>🎬 Flusso Completo (Muto)</strong>
+            <span>Dal lancio Basic/Expert al 3D ed export IFC</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step1">
+            <strong>1. Planimetria 2D &amp; Basic</strong>
+            <span>Vani rapidi, muri, Catasto PDF e DXF</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step2">
+            <strong>2. CAD UNI/CEI &amp; Oggetti</strong>
+            <span>Infissi, arredi, impianti e antincendio</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step3">
+            <strong>3. Vista 3D &amp; IFC Spaziale</strong>
+            <span>Dollhouse 3D, multi-piano e volumi IfcSpace</span>
+          </button>
+          <button type="button" class="wf-tab" role="tab" aria-selected="false" data-step="step4">
+            <strong>4. Abachi &amp; Export BIM</strong>
+            <span>RAI 1/8, CME, IFC4X3, gbXML e Fascicolo PA</span>
+          </button>
+        </div>
+
+        <div class="wf-stage" id="wfStage">
+          <video id="wfVideo" class="wf-media" muted autoplay loop playsinline preload="metadata" poster="./docs/assets/shots/01_plan2d_materiali.png" aria-label="Video dimostrativo muto del workflow di OpenRilievo BIM">
+            <source src="./docs/assets/videos/workflow_showcase.webm" type="video/webm">
+          </video>
+          <img id="wfImage" class="wf-media" alt="Schermata reale dell'interfaccia OpenRilievo BIM" style="display:none;">
+          <div id="wfFallback" class="wf-fallback" aria-live="polite">
+            <svg viewBox="0 0 640 240" width="520" style="max-width:100%;height:auto;" aria-hidden="true">
+              <rect x="8" y="8" width="624" height="224" rx="14" fill="#0f1724" stroke="#2a3a52" stroke-width="2"/>
+              <rect x="28" y="28" width="260" height="184" rx="10" fill="#131e2e" stroke="#38bdf8" stroke-width="1.5"/>
+              <rect x="52" y="54" width="120" height="86" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="172" y="54" width="90" height="86" fill="rgba(34,197,94,0.12)" stroke="#4ade80" stroke-width="2"/>
+              <rect x="52" y="140" width="210" height="48" fill="rgba(245,158,11,0.10)" stroke="#94a3b8" stroke-width="1.8"/>
+              <text x="112" y="102" fill="#e0f2fe" font-size="13" font-family="sans-serif" text-anchor="middle" font-weight="700">PLAN 2D</text>
+              <text x="217" y="102" fill="#bbf7d0" font-size="12" font-family="sans-serif" text-anchor="middle">VANO 02</text>
+              <polygon points="350,150 470,96 590,150 470,202" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+              <polygon points="350,150 350,86 470,36 470,96" fill="rgba(14,165,233,0.22)" stroke="#7dd3fc" stroke-width="1.6"/>
+              <polygon points="470,36 590,86 590,150 470,96" fill="rgba(34,197,94,0.20)" stroke="#4ade80" stroke-width="1.6"/>
+              <text x="470" y="218" fill="#cbd5e1" font-size="12" font-family="sans-serif" text-anchor="middle" font-weight="700">3D LIVE + IFC4X3_ADD2 VALIDATO</text>
+            </svg>
+            <div style="font-size:14px;color:#e2e8f0;font-weight:700;" id="wfFallbackTitle">Anteprima live pronta: avvia l'app per esplorare il rilievo DEMO interattivo</div>
+            <div style="font-size:12.5px;color:#9fb2ca;max-width:560px;">
+              Le immagini e il video muto reali vengono generati automaticamente dal workflow GitHub Actions
+              <code>Build Manual &amp; Showcase (Playwright)</code> dentro <code>docs/assets/</code>.
+            </div>
+            <a class="btn btn-primary btn-sm" href="./app.html">▶ Prova la DEMO dal vivo adesso</a>
+          </div>
+        </div>
+
+        <div class="wf-caption">
+          <span id="wfCaptionText">Flusso completo muto: scelta modalità Basic/Expert, rilievo 2D sincronizzato, vista 3D e validazione IFC4X3/IFC4.</span>
+          <span class="wf-chip" id="wfBadge">100% Muto · Cattura Playwright</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILDINGSMART VALIDATION -->
+    <section id="validazione">
+      <h2 class="sec-title">Conformità OpenBIM verificata su buildingSMART</h2>
+      <p class="sec-sub">
+        Esportazioni controllate il 08/12/2026 tramite il servizio ufficiale
+        <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener">buildingSMART International Validation Service</a>.
+      </p>
+      <div class="bsi-box">
+        <div class="bsi-card">
+          <h3>✅ IFC4X3_ADD2 — Modello Completo</h3>
+          <p>
+            Report <code>r999200887</code>: <strong>0 errori</strong> su STEP Syntax, IFC Schema EXPRESS,
+            <strong>25/25 Normative IFC Rules</strong> e <strong>7/7 Industry Practices</strong>
+            (multi-piano con solai interpiano condivisi, <code>IfcRelSpaceBoundary</code>, georeferenziazione <code>IfcProjectedCRS</code>).
+          </p>
+        </div>
+        <div class="bsi-card">
+          <h3>✅ IFC4 Termico — Involucro Energetico</h3>
+          <p>
+            Report <code>r453077106</code>: <strong>No issues recorded</strong> — <strong>0 errori e 0 warning</strong>
+            su Header Policy, STEP Syntax, IFC Schema, <strong>21/21 Normative Rules</strong> e
+            <strong>6/6 Industry Practices</strong>.
+          </p>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:12.5px;color:var(--dim);">
+        Nota trasparente: il Validation Service verifica la conformità sintattica, di schema e normativa del file IFC generato (non costituisce certificazione commerciale).
+        <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Leggi il report tecnico completo →</a>
+      </div>
+    </section>
+
+    <!-- WHO IT IS FOR -->
+    <section>
+      <h2 class="sec-title">Pensato per chi lavora sul campo</h2>
+      <p class="sec-sub">Nessuna conoscenza informatica richiesta: scegli tra la modalità guidata Basic e quella completa Expert.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>📐 Professionisti Tecnici</h3>
+          <p>Rilievo speditivo multi-piano da smartphone o tablet, fuori squadro con diagonali, importazione planimetrie catastali PDF SISTER/DOCFA e DXF, abachi RAI 1/8 e computo CME.</p>
+        </div>
+        <div class="card">
+          <h3>🏛️ Pubbliche Amministrazioni</h3>
+          <p>Software open source <strong>EUPL-1.2</strong> pronto per il riuso (art. 69 CAD), zero dati su server esterni, Fascicolo SUE/Patrimonio stampabile con impronte crittografiche <strong>SHA-256</strong> coerenti.</p>
+        </div>
+        <div class="card">
+          <h3>🔄 Interoperabilità Reale</h3>
+          <p>Apri i modelli generati su <strong>Bonsai / BlenderBIM</strong>, <strong>LibreCAD</strong>, <strong>QCAD</strong>, software termotecnici <strong>gbXML</strong> e qualsiasi visualizzatore OpenBIM senza lock-in proprietario.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO USE OFFLINE / MOBILE -->
+    <section id="utilizzo">
+      <h2 class="sec-title">Come usarlo in cantiere senza connessione</h2>
+      <p class="sec-sub">Due modi semplici, entrambi gratuiti e funzionanti in modalità aereo.</p>
+      <div class="steps-grid">
+        <div class="step-box">
+          <span class="step-num">1</span>
+          <h4>Avvia online e installa (PWA)</h4>
+          <p>Apri <a href="./app.html"><strong>openrilievo.it/app.html</strong></a> su Chrome (Android/PC) o Safari (iPhone) e tocca <em>"Aggiungi a schermata Home"</em>: l'app resta disponibile offline.</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">2</span>
+          <h4>Oppure scarica il singolo file</h4>
+          <p>Su PC o Android puoi scaricare <code>OpenRilievo_BIM_v1.58_2026.html</code> (un unico file HTML autonomo) e aprirlo nel browser anche senza rete. *(Su iPhone usa sempre il link web HTTPS.)*</p>
+        </div>
+        <div class="step-box">
+          <span class="step-num">3</span>
+          <h4>Salva ed esporta in locale</h4>
+          <p>I rilievi restano nella memoria locale del dispositivo (IndexedDB verificato). Prima di cambiare dispositivo esporta sempre un backup <code>.json</code> o il pacchetto <code>.zip</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-grid">
+      <div>
+        <strong style="color:#fff;">OpenRilievo BIM v1.58_2026</strong> — Autore: P. Marchione<br>
+        Codice sorgente: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong><br>
+        Nessun cookie di profilazione, nessun tracciamento esterno, elaborazione 100% locale.
+      </div>
+      <div class="foot-links">
+        <a href="./app.html">Avvia App</a>
+        <a href="./OpenRilievo_BIM_v1.58_2026.html" download="OpenRilievo_BIM_v1.58_2026.html">Scarica HTML Offline</a>
+        <a href="./docs/manuale.html">Manuale Operativo</a>
+        <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
+        <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">Codice su GitHub</a>
+        <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/releases" target="_blank" rel="noopener">Tutte le Release</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    const STEPS = {
+      video: {
+        type: "video",
+        src: "./docs/assets/videos/workflow_showcase.webm",
+        caption: "Flusso completo muto: schermata Basic/Expert, rilievo 2D sincronizzato, vista 3D dollhouse, IFC Spaziale, Abachi ed Export validato buildingSMART.",
+        badge: "Video Muto · Playwright CI"
+      },
+      step1: {
+        type: "img",
+        src: "./docs/assets/shots/01_plan2d_materiali.png",
+        caption: "Planimetria 2D con materiali, quote cliccabili, vani automatici e barra rapida per nuovo rilievo o importazione PDF catastale/DXF.",
+        badge: "Passo 1 · Planimetria 2D"
+      },
+      step2: {
+        type: "img",
+        src: "./docs/assets/shots/02_plan2d_cad_uni.png",
+        caption: "Switch istantaneo alla vista tecnica CAD UNI/CEI con 17 layer, infissi parametrici, cucina modulare, impianti MEP e sicurezza antincendio.",
+        badge: "Passo 2 · CAD UNI/CEI"
+      },
+      step3: {
+        type: "img",
+        src: "./docs/assets/shots/03_view3d_dollhouse.png",
+        caption: "Modello 3D WebGL in tempo reale con rotazione fluida, multi-piano IfcBuildingStorey e modalità anteprima IFC Spaziale.",
+        badge: "Passo 3 · 3D & IFC Spaziale"
+      },
+      step4: {
+        type: "img",
+        src: "./docs/assets/shots/06_export_buildingsmart.png",
+        caption: "Abachi RAI 1/8, computo CME ed esportazione aperta IFC4X3_ADD2 (0 errori), IFC4 Termico (0 errori/0 warning), gbXML, DXF e Fascicolo PA.",
+        badge: "Passo 4 · Export OpenBIM"
+      }
+    };
+
+    const videoEl = document.getElementById("wfVideo");
+    const imgEl = document.getElementById("wfImage");
+    const fbEl = document.getElementById("wfFallback");
+    const capEl = document.getElementById("wfCaptionText");
+    const badgeEl = document.getElementById("wfBadge");
+    const tabs = Array.from(document.querySelectorAll(".wf-tab"));
+    let currentKey = "video";
+
+    function showFallback() {
+      videoEl.style.display = "none";
+      imgEl.style.display = "none";
+      fbEl.classList.add("show");
+    }
+
+    function activateStep(key) {
+      const cfg = STEPS[key] || STEPS.video;
+      currentKey = key;
+      tabs.forEach((t) => {
+        const on = t.dataset.step === key;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      capEl.textContent = cfg.caption;
+      badgeEl.textContent = cfg.badge;
+      fbEl.classList.remove("show");
+
+      if (cfg.type === "video") {
+        imgEl.style.display = "none";
+        videoEl.style.display = "block";
+        videoEl.muted = true;
+        videoEl.currentTime = 0;
+        const p = videoEl.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } else {
+        videoEl.pause();
+        videoEl.style.display = "none";
+        imgEl.style.display = "block";
+        imgEl.src = cfg.src;
+      }
+    }
+
+    videoEl.addEventListener("error", () => { if (currentKey === "video") showFallback(); });
+    const srcEl = videoEl.querySelector("source");
+    if (srcEl) srcEl.addEventListener("error", () => { if (currentKey === "video") showFallback(); });
+    imgEl.addEventListener("error", () => { if (currentKey !== "video") showFallback(); });
+
+    tabs.forEach((btn) => btn.addEventListener("click", () => activateStep(btn.dataset.step)));
+    activateStep("video");
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>

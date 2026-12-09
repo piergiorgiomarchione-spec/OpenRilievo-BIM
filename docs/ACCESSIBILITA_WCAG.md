@@ -1,6 +1,6 @@
-# Stato Tecnico Accessibilità — OpenRilievo BIM v1.57_2026
+# Stato Tecnico Accessibilità — OpenRilievo BIM v1.58_2026
 
-- **Software:** OpenRilievo BIM `v1.57_2026` (beta / consolidamento esteso)
+- **Software:** OpenRilievo BIM `v1.58_2026` (beta / consolidamento esteso)
 - **Data aggiornamento:** 2026-12-05
 - **Stato dichiarazione:** **Verifica parziale — NON ancora conforme WCAG 2.1 AA.** La conformità completa richiede test manuali su dispositivo reale (tastiera, TalkBack, NVDA, ingrandimento 200%, target touch).
 

@@ -1,5 +1,16 @@
 # Changelog — OpenRilievo BIM
 
+## v1.58_2026 (2026-12-09) — Pagina Vetrina `openrilievo.it`, Separazione `app.html`, Fix Test 9/12 & Playwright Showcase CI
+- **Separazione Vetrina / App (`src/landing.html` → `index.html`, moduli `src/` → `app.html` + `OpenRilievo_BIM_v1.58_2026.html`):**
+  - Nuova pagina vetrina `index.html` chiara per utenti non tecnici e PA, 100% offline/zero-cookie (`connect-src 'none'`), con pulsanti diretti **▶ Avvia App Online** (`./app.html`) e **⬇ Scarica File Offline** (`./OpenRilievo_BIM_v1.58_2026.html`), sezione validazione buildingSMART (`r999200887` / `r453077106`) e **showcase interattivo del workflow reale (100% muto)**.
+  - Mantenuto l'URL stabile `app.html` per segnalibri e PWA (`manifest.webmanifest` aggiornato a `"start_url": "./app.html"`, `sw.js` con cache isolata per `index.html` e `app.html`) affiancato dalla copia identica versionata `OpenRilievo_BIM_v1.58_2026.html` per il download offline.
+- **Playwright + GitHub Actions Showcase (`scripts/capture-manual.mjs` + `.github/workflows/build-manual.yml`):**
+  - Aggiornato `scripts/capture-manual.mjs` per aprire `app.html`, gestire la schermata `Basic / Expert`, verificare 0 errori pagina e catturare automaticamente 8 screenshot PNG e 4 video muti WebM (incluso `workflow_showcase.webm` per la vetrina).
+  - Incluso il workflow `.github/workflows/build-manual.yml` con esecuzione manuale 1-click (`workflow_dispatch`) o automatica su modifica sorgenti e commit sicuro dei media in `docs/assets/`.
+- **Fix definitivo Test `[9/12]` SHA-256 (`src/modules/16_Exporters.js`):**
+  - Sincronizzazione preventiva `ProjectStore.getAllFloorsData()` prima della serializzazione JSON in `buildReleaseSnapshot()` e `buildEmergencyJSONPayload()`, garantendo impronte SHA-256 100% identiche fin dalla prima esportazione (GitHub Actions `12/12` verde).
+- **Allineamento dominio ufficiale `https://openrilievo.it/`** in `publiccode.yml`, `README.md` e Guida dell'app (`src/body.html`).
+
 ## v1.57_2026 (2026-12-08) — Traguardo Validazione buildingSMART (IFC4X3_ADD2 & IFC4)
 - **Traguardo buildingSMART International Validation Service integrato nell'app e nella documentazione (`src/body.html`, `docs/IFC4X3_VALIDATION_REPORT.md`, `README.md`, `docs/manuale.html`, `publiccode.yml`):**
   - **`IFC4X3_ADD2`** (report `r999200887`, 08/12/2026 09:30 UTC): **Valid** su tutti i 4 layer principali — **0 errori** su STEP Syntax, IFC Schema EXPRESS, **25/25 Normative IFC Rules** e **7/7 Industry Practices**.
