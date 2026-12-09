@@ -4,8 +4,8 @@ import path from "node:path";
 import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.61_2026.html");
-const outDir = path.resolve("docs/screenshots_v161");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.62_2026.html");
+const outDir = path.resolve("docs/screenshots_v162");
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });

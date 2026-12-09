@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.61_2026 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.62_2026 (EUPL-1.2)
 // Genera screenshot PNG (inclusi Foto Parete & Comandi Vocali) e video workflow LENTO e leggibile
 // con barra didascalica su ogni passaggio usando le foto reali in examples/.
 import { chromium } from "playwright";
@@ -130,7 +130,7 @@ async function main() {
 
   // 2. VIDEO PRINCIPALE LENTO, CHIARO E COMPLETO PER OPENRILIEVO.IT (2.2-3.2s per step!)
   await recordGesture(browser, "workflow_showcase", async (p) => {
-    await setBanner(p, "OpenRilievo BIM v1.61 — Workflow Reale Completo", "Scelta modalità Basic (Misura Casa) o Expert (CAD / OpenBIM)");
+    await setBanner(p, "OpenRilievo BIM v1.62 — 100% Locale, Senza AI", "Scelta modalità Basic (Misura Casa) o Expert (CAD / OpenBIM)");
     await p.waitForTimeout(2200);
     await enterExpertMode(p);
     await p.waitForTimeout(1600);
@@ -252,7 +252,11 @@ async function main() {
     await p.waitForTimeout(1600);
     await p.click("#btnCmdExec");
     await p.waitForTimeout(2000);
-    await p.fill("#cmdInput", "Aggiungi estintore su parete 1.2");
+    await p.fill("#cmdInput", "Altezza appartamento 3 metri");
+    await p.waitForTimeout(1500);
+    await p.click("#btnCmdExec");
+    await p.waitForTimeout(1600);
+    await p.fill("#cmdInput", "Inserisci divano 3 posti");
     await p.waitForTimeout(1500);
     await p.click("#btnCmdExec");
     await p.waitForTimeout(1800);

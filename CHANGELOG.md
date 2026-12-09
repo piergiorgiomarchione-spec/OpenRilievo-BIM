@@ -1,3 +1,13 @@
+## v1.62_2026 (2026-12-10) — Nuova Home Luminosa «100% Locale, Senza AI» con Foto Demo & Slider Prima/Dopo + 18 Nuovi Comandi Vocali/CAD
+- **Nuova Home Page (`index.html` = `src/landing.html`):** restyling luminoso su fondo bianco caldo con hero *"Tu detti. La stanza prende forma."*, badge e sezione dedicata **"Tutto in LOCALE, senza AI"** (`connect-src 'none'`), 3 percorsi illustrati con le foto demo reali, visualizzatore interattivo su tutte le **6 foto demo** (`DemoFinestraFronte`, `DemoTerrazzoFronte`, `DemoCucinaFronte`, `DemoSoggiornoFronte`, `DemoCucina360`, `DemoSoggiorno360`) con **Confronto Scorrevole Prima/Dopo** e **Modalità Stretch 4 Spigoli**, video Playwright, tabella comandi vocali, galleria `examples/` scaricabile e sezione Tecnici & PA.
+- **Pacchetto 18 Nuovi Comandi Vocali / Testuali (`19_VoiceCmd.js`):**
+  - Altezze e muri: `Altezza appartamento 3 metri`, `Altezza vano 1 2,40`, `Cambia parete 1.3 a 5,20`, `Spessore parete 1.2 10 cm`, `Filo interno / asse / esterno`.
+  - Vani e finiture: `Rinomina vano 1 soggiorno`, `Pavimento vano 1 parquet/ceramica/marmo/cotto`.
+  - Arredi e moduli: `Inserisci divano 3 posti / penisola / letto / tavolo / scrivania / sanitari`, `Inserisci cucina 3 metri su parete 1.2`, `Inserisci armadio 4 ante su parete 1.4`.
+  - Infissi e HVAC: `Aggiungi cassonetto a F1`, `F1 vetro triplo legno`, `Aggiungi split 12000 btu caldo freddo su parete 1.4`.
+  - Controllo, sito e export: `Imposta comune Roma`, `Imposta nord 45 gradi`, `Aggiungi piano superiore`, `Vai al piano terra`, `Apri foto parete 1.2`, `Calcola casa`, `Ruota`, `Specchia`, `Cancella parete 1.2`, `Salva rilievo`, `Esporta IFC / DXF / gbXML / Stampa PDF`.
+- **Manuale Operativo (`docs/manuale.html`) & Test Suite (`[16/16]`):** documentati tutti i nuovi comandi vocali e aggiunti test automatici nel gruppo 16.
+
 ## v1.61_2026 (2026-12-09) — Vetrina Interattiva Foto Parete/Voce/Esempi, Manuale Enciclopedico, Video Lento Didascalico, Avvio Pulito DEMO & Quote 3D Immediate
 - **Sito `openrilievo.it` (`index.html`) riprogettato per Tecnici e Utenti:**
   - Sezione **Foto Parete** interattiva con le foto reali (`DemoFinestraFronte.jpg`, `DemoTerrazzoFronte.jpg`, `DemoCucinaFronte.jpg`, `DemoCucina360.jpg`) e switch visivo tra **Stretch 4 Spigoli (Omografia 1:1)** e **Riconoscimento Automatico Oggetti**.

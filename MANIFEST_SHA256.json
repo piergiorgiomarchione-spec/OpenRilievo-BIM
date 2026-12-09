@@ -1,16 +1,16 @@
 {
-  "package": "OpenRilievo_BIM_v1.61_2026",
+  "package": "OpenRilievo_BIM_v1.62_2026",
   "status": "beta",
   "license": "EUPL-1.2",
   "landingURL": "https://openrilievo.it/",
   "appURL": "https://openrilievo.it/app.html",
-  "generatedAt": "2026-12-09T23:55:00Z",
+  "generatedAt": "2026-12-10T00:15:00Z",
   "fileCount": 69,
   "files": [
     {
       "file": "CHANGELOG.md",
-      "bytes": 27517,
-      "sha256": "98f8fd3e1905bc5eafcaeaf8e4e818645d4abc3645a32d0bd20a508abef59459"
+      "bytes": 29361,
+      "sha256": "5217afc922c4f0dfd7e2cd80f8041983bbad2eb8bfc3936d37ca67737f73dce2"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -23,29 +23,29 @@
       "sha256": "ca7511be59f0bcf85e55bf74dc2c5360733fbfd892524e17c8d7cdcfe80928bc"
     },
     {
-      "file": "OpenRilievo_BIM_v1.61_2026.html",
-      "bytes": 1523980,
-      "sha256": "9d0126e4358033c8f4cb05fc414a346751b3a6e102b050113b5528797b74b92a"
+      "file": "OpenRilievo_BIM_v1.62_2026.html",
+      "bytes": 1544986,
+      "sha256": "04f361ca5634fa30359f7536996ec5ff7a5a590ba9f9a8852d84e62c644eb8f5"
     },
     {
       "file": "README.md",
       "bytes": 2307,
-      "sha256": "e405137eb3a00c5fadf54b6f8e99fee3ec799cc42ce1eaa4399e1ffb0209d19d"
+      "sha256": "a8f8e6aa16213717aac8268196a68711b8b3db34479779de2ddf4125ab234115"
     },
     {
       "file": "SECURITY.md",
       "bytes": 1266,
-      "sha256": "49a351f74c8b186c56b234ee18fa31bc0fdc2c92f7630be4bc970999dd96e71b"
+      "sha256": "e3049d1dd5331b7ed8d99a0ac9bd08877da972cfe88e21f63d51f8a0c9cfe2c3"
     },
     {
       "file": "app.html",
-      "bytes": 1523980,
-      "sha256": "9d0126e4358033c8f4cb05fc414a346751b3a6e102b050113b5528797b74b92a"
+      "bytes": 1544986,
+      "sha256": "04f361ca5634fa30359f7536996ec5ff7a5a590ba9f9a8852d84e62c644eb8f5"
     },
     {
       "file": "index.html",
-      "bytes": 44733,
-      "sha256": "61a956ec69e3457da9e24210bd7232b8d283afcd60ab118c00363c85038f9761"
+      "bytes": 56541,
+      "sha256": "ba698da5d9d644b732611bce5378fdf3b70870401dcdd501c3fd32432be11993"
     },
     {
       "file": "manifest.webmanifest",
@@ -55,22 +55,22 @@
     {
       "file": "publiccode.yml",
       "bytes": 3339,
-      "sha256": "c2559a17d5c0b51b39514dcfb8fea7987192f47d9088d93b91cff7c6399a5880"
+      "sha256": "d6f7523a5e0a59a4d69805d7ee2351dbfcdb3c0d015c64a3ca56e6391d564bca"
     },
     {
       "file": "sw.js",
       "bytes": 1983,
-      "sha256": "52104dc612f136e0c0e972796499c7217f4ff9214fa7f5d68e4844cb711fb360"
+      "sha256": "ba7ecb1697a90422d168a64597c9254e92a6cd6abfd39c2758dbc6fe1b84e53f"
     },
     {
       "file": ".github/workflows/build-app.yml",
       "bytes": 1755,
-      "sha256": "05650cc3e3e4d5671a99c77b0030d15f704dd88dba35ee783409ce2c79a338dd"
+      "sha256": "e809b24b3ddd5fbd7da3163ea49b4f5375341c16c5f0c5a4aa7b0a99edbf20ae"
     },
     {
       "file": ".github/workflows/build-manual.yml",
       "bytes": 1558,
-      "sha256": "44bdc23eeb80049eecf7a128d81d5c9e2f94259c5c93b55aba83504306d90dcc"
+      "sha256": "69fc38173ce8ef1a5b9991b9673ef7fab226c8206e189fafcc1833585d2048df"
     },
     {
       "file": "docs/ACCESSIBILITA_WCAG.md",
@@ -94,8 +94,8 @@
     },
     {
       "file": "docs/manuale.html",
-      "bytes": 30508,
-      "sha256": "1b32194de6359b3170cdc6a42671dc88491aa69632b3d3b91161905b0e5c0cce"
+      "bytes": 32723,
+      "sha256": "86a44779c271f542d5d618bb2eb6849b9edd86861b46e125266b978ab9b0d9cb"
     },
     {
       "file": "examples/DemoCatastoAnonimo.png",
@@ -150,12 +150,12 @@
     {
       "file": "scripts/build-singlefile.mjs",
       "bytes": 1472,
-      "sha256": "dba4e7d3d0f93964092f21c461393d6d75844c6b060b2ea3af20e4f7e2b9edbe"
+      "sha256": "33087c1d761d4cfcce05ca509e924badcc09f20a791c6ff789d3b0f6eb5a9a2e"
     },
     {
       "file": "scripts/capture-manual.mjs",
-      "bytes": 15335,
-      "sha256": "6d763c4e8a928cc8a6d571b8cb09949983fc822fd1af87b87bd8f9df5d538dde"
+      "bytes": 15490,
+      "sha256": "55a2c8b394afeb5cd3bdf26651a9857efaff93695d48af33fd16a38ca41a6fde"
     },
     {
       "file": "scripts/validate-gbxml-xsd.py",
@@ -165,7 +165,7 @@
     {
       "file": "scripts/validate-ifc.py",
       "bytes": 13334,
-      "sha256": "af05d947f38e587cd8e99dd91f5716bbb6192f695076292fbc8ced5afbee52c9"
+      "sha256": "127476a08920afecb772e8f7ae6eb06b15f981c5190a5cfd371f25b5b47ca04c"
     },
     {
       "file": "scripts/validate-ifcopenshell-ezdxf.py",
@@ -174,8 +174,8 @@
     },
     {
       "file": "src/body.html",
-      "bytes": 109057,
-      "sha256": "d946c8c136f13eae3c98b3796846194e06ea8b977f046c8e777eb45d4f576e56"
+      "bytes": 109510,
+      "sha256": "4237388ae3d7613eca8fbb04a27aae7bbee3cfc9b30cc090ce974d7fd0bbc37e"
     },
     {
       "file": "src/boot.js",
@@ -185,17 +185,17 @@
     {
       "file": "src/head.html",
       "bytes": 707,
-      "sha256": "df4a6f677cfb1f31a09831f44b68054ba730e1d9c58b6e6945fefda7dc3f1a00"
+      "sha256": "ef002cb989039c29c98fa228d1ed49c4da3564ce8bf85fe5ad9ce6d97119fa4e"
     },
     {
       "file": "src/landing.html",
-      "bytes": 44733,
-      "sha256": "61a956ec69e3457da9e24210bd7232b8d283afcd60ab118c00363c85038f9761"
+      "bytes": 56541,
+      "sha256": "ba698da5d9d644b732611bce5378fdf3b70870401dcdd501c3fd32432be11993"
     },
     {
       "file": "src/manifest.json",
       "bytes": 1000,
-      "sha256": "8d952df029e976f10a7d1af027d1e8078058dadb7e8f99dec521b0e8c9a86606"
+      "sha256": "f69735f2ce47cbcd06294081864e374c316095b0ba36a052a8a30368f5e463a3"
     },
     {
       "file": "src/styles.css",
@@ -290,7 +290,7 @@
     {
       "file": "src/modules/16_Exporters.js",
       "bytes": 137553,
-      "sha256": "1dedebbdb582da599acae03d5c70b7178554987858a97ef5312445ce387ceb5c"
+      "sha256": "92fed57a57bca0e150dd033b4bd038de16f9638aee661ff3eb337db7f9233e6c"
     },
     {
       "file": "src/modules/17_UI.js",
@@ -304,8 +304,8 @@
     },
     {
       "file": "src/modules/19_VoiceCmd.js",
-      "bytes": 21750,
-      "sha256": "6a457c1114ff1385bfc9c209cd45285e319b5c33f4a148457ece3fd536e02cc3"
+      "bytes": 42303,
+      "sha256": "0ab715055f5a1c90eaf1a22e6616a93debcd9778e3dde61a7eb27d2f5c10db33"
     },
     {
       "file": "src/modules/20_WallPhoto.js",
@@ -335,7 +335,7 @@
     {
       "file": "src/modules/25_FeedbackHub.js",
       "bytes": 8995,
-      "sha256": "3e515327c378fca2155c91d927984ba181d6f937ea4c34eb05f3f5be31985e09"
+      "sha256": "df00a92cd7944cc26a6a9908980ff536c03a0e65d07b76e48c4118d552ca8a66"
     },
     {
       "file": "src/modules/26_GuidedTour.js",
@@ -345,12 +345,12 @@
     {
       "file": "tests/playwright-e2e.mjs",
       "bytes": 2342,
-      "sha256": "f3900212da3a4c83f079a21438efacdf62fc34f81ab1a729bb3357bc9b07e8eb"
+      "sha256": "48a52d06bd50cf3b424ef0e7cb2c460c0f05120caa215d7f036e18cd931b3cff"
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 26004,
-      "sha256": "f71dd641c49dc767b7d574d5535a32002439d880ed9dad050bd02dd38979dd57"
+      "bytes": 27790,
+      "sha256": "d3e0e9c71678d74910ed954a79f92764a0255038e88cfc2e4cb534057e0a90e2"
     }
   ]
 }

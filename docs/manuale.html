@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>OpenRilievo BIM v1.61_2026 — Manuale Operativo Completo</title>
+<title>OpenRilievo BIM v1.62_2026 — Manuale Operativo Completo</title>
 <style>
   :root { --bg:#f5f2eb; --card:#ffffff; --border:#d8d1c4; --text:#1e293b; --dim:#475569; --accent:#0284c7; --head:#efeae0; }
   * { box-sizing:border-box; }
@@ -42,8 +42,8 @@
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <h1>OpenRilievo BIM v1.61_2026 — Manuale Operativo Completo</h1>
-    <div style="color:#cbd5e1;font-size:13.5px;">Guida di riferimento completa di ogni comando, oggetto BIM, formula tecnica, Foto Parete, 360° e Comandi Vocali · Autore: P. Marchione · Licenza EUPL-1.2 / CC BY-SA 4.0</div>
+    <h1>OpenRilievo BIM v1.62_2026 — Manuale Operativo Completo</h1>
+    <div style="color:#cbd5e1;font-size:13.5px;">Guida di riferimento completa (100% in LOCALE, senza AI, senza cloud) di ogni comando, oggetto BIM, formula tecnica, Foto Parete, 360° e Comandi Vocali · Autore: P. Marchione · Licenza EUPL-1.2 / CC BY-SA 4.0</div>
     <div class="top-nav">
       <a href="../index.html">🏠 Sito Vetrina</a>
       <a href="../app.html" style="background:#0284c7;border-color:#7dd3fc;color:#fff;">▶ Apri App Online</a>
@@ -75,7 +75,7 @@
   <!-- CAP 1 -->
   <section class="card" id="cap-1">
     <h2>1. Avvio, Modalità Basic / Expert &amp; Persistenza Locale</h2>
-    <p>All'apertura di <code>app.html</code> (o del file autonomo <code>OpenRilievo_BIM_v1.61_2026.html</code>) l'app si avvia sempre su una <strong>DEMO pulita</strong>, così da non sovrascrivere né mescolare rilievi precedenti. I tuoi progetti salvati restano al sicuro nella memoria locale del browser (IndexedDB verificato) e possono essere riaperti in 1 clic:</p>
+    <p>All'apertura di <code>app.html</code> (o del file autonomo <code>OpenRilievo_BIM_v1.62_2026.html</code>) l'app si avvia sempre su una <strong>DEMO pulita</strong>, così da non sovrascrivere né mescolare rilievi precedenti. I tuoi progetti salvati restano al sicuro nella memoria locale del browser (IndexedDB verificato) e possono essere riaperti in 1 clic:</p>
     <table>
       <thead><tr><th>Comando / Elemento</th><th>Funzione esatta</th></tr></thead>
       <tbody>
@@ -224,6 +224,12 @@
         <tr><td><strong>Porte &amp; Finestre</strong></td><td><code>Aggiungi porta battente 80x210 su parete 1.1</code><br><code>Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente</code></td><td>Inserisce infissi parametrici con misure esatte, ante, verso <code>SX/DX</code>, <code>scorrevole</code> e <code>soglia</code>.</td></tr>
         <tr><td><strong>Punti Luce Soffitto</strong></td><td><code>Aggiungi punto luce centrale</code> · <code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Posiziona 1–6 luci centrate nel vano attivo con interasse preciso.</td></tr>
         <tr><td><strong>Impianti &amp; Antincendio</strong></td><td><code>Aggiungi 2 interruttori su parete 1.3</code> · <code>Aggiungi 3 prese su parete 1.4</code><br><code>Aggiungi termosifone 10 elementi alluminio su parete 1.2</code><br><code>Aggiungi quadro 12 moduli su parete 1.1</code> · <code>Aggiungi estintore su parete 1.1</code></td><td>Distribuisce automaticamente gli elementi MEP e antincendio sulla parete indicata.</td></tr>
+        <tr><td><strong>Altezze &amp; Quote Muri</strong></td><td><code>Altezza appartamento 3 metri</code> · <code>Altezza vano 1 2,40</code><br><code>Cambia parete 1.3 a 5,20</code> · <code>Spessore parete 1.2 10 cm</code> · <code>Filo interno / asse / esterno</code></td><td>Modifica altezza piano o singolo vano, lunghezza parete, spessore e Filo Fisso.</td></tr>
+        <tr><td><strong>Vani &amp; Pavimenti</strong></td><td><code>Rinomina vano 1 soggiorno</code> · <code>Pavimento vano 1 parquet</code> (o <code>ceramica/marmo/cotto</code>)</td><td>Aggiorna destinazione d'uso (RAI) e finitura pavimento 2D/3D.</td></tr>
+        <tr><td><strong>Arredi, Cucina &amp; Armadio</strong></td><td><code>Inserisci divano 3 posti</code> · <code>Inserisci letto doppio</code> · <code>Inserisci tavolo tondo</code><br><code>Inserisci cucina 3 metri su parete 1.2</code> · <code>Inserisci armadio 4 ante su parete 1.4</code></td><td>Inserisce arredi centrati nel vano o allineati ortogonalmente alla parete indicata.</td></tr>
+        <tr><td><strong>Finestre &amp; Clima BTU</strong></td><td><code>Aggiungi cassonetto a F1</code> · <code>F1 vetro triplo legno</code><br><code>Aggiungi split 12000 btu caldo freddo su parete 1.4</code> · <code>fancoil 9000 btu solo freddo</code></td><td>Imposta cassonetto/telaio/vetro (Uw in IFC) e climatizzatori con verifica BTU/Volume.</td></tr>
+        <tr><td><strong>Comune, Nord &amp; Piani</strong></td><td><code>Imposta comune Roma</code> · <code>Imposta nord 45 gradi</code> (o <code>Nord a destra</code>)<br><code>Aggiungi piano superiore</code> · <code>Vai al piano terra</code> / <code>piano 1</code></td><td>Compila zona climatica/GG offline, ruota il Nord e gestisce i piani edificio.</td></tr>
+        <tr><td><strong>Azioni, Foto &amp; Export</strong></td><td><code>Ruota</code> · <code>Specchia</code> · <code>Cancella parete 1.2</code> · <code>Apri foto parete 1.2</code><br><code>Calcola casa</code> · <code>Salva rilievo</code> · <code>Esporta IFC</code> · <code>Esporta DXF</code> · <code>Stampa PDF</code></td><td>Controlla oggetti, apre Foto Parete o Calcola Casa ed esegue salvataggi/export.</td></tr>
         <tr><td><strong>Navigazione</strong></td><td><code>Passa al 3D</code> · <code>Vista 2D</code> · <code>Apri abachi</code> · <code>Centra</code> · <code>Chiudi vano</code> · <code>Annulla</code></td><td>Controlla viste, zoom, chiusura vano e cronologia Undo/Redo.</td></tr>
       </tbody>
     </table>

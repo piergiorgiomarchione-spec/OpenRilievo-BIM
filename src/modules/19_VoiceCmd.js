@@ -10,24 +10,50 @@ const VoiceCmd = (() => {
     return n >= forceCmThreshold ? +(n / 100).toFixed(3) : +n.toFixed(3);
   }
 
-  function findWallByCode(txt) {
+  function findWallByCode(txt, allowDefault = true) {
     const st = ProjectStore.state;
-    // Match explicit "parete 1.2", "muro 2,1", "su 1.3", "parete 1 2"
     const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,\s]\s*(\d+)/i) || txt.match(/\b(\d+)\s*[\.,]\s*(\d+)\b/);
     if (m) {
       const target = `${m[1]}.${m[2]}`;
       const found = st.walls.find(w => w.wallCode === target);
-      if (found) return { wall: found, missingCode: null };
-      // Do NOT silently attach to another room's wall! Report exact missing wall code!
-      return { wall: null, missingCode: target };
+      if (found) return { wall: found, missingCode: null, explicit: true };
+      return { wall: null, missingCode: target, explicit: true };
     }
     const sel = ProjectStore.selected;
-    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null };
-    return { wall: st.walls[0] || null, missingCode: null };
+    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null, explicit: false };
+    return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, explicit: false };
+  }
+
+  function findRoomByQuery(s) {
+    const st = ProjectStore.state;
+    const rooms = st.rooms || [];
+    if (!rooms.length) return null;
+    const mNum = s.match(/(?:vano|stanza|locale)\s+0*(\d+)\b/);
+    if (mNum) {
+      const n = parseInt(mNum[1], 10);
+      const pad = `VANO ${String(n).padStart(2, "0")}`;
+      const byCode = rooms.find(r => String(r.code || "").toUpperCase() === pad) || rooms[n - 1];
+      if (byCode) return byCode;
+    }
+    const useKeys = ["soggiorno", "cucina", "bagno", "camera", "studio", "disimpegno", "corridoio", "balcone", "ingresso", "ripostiglio", "terrazzo"];
+    for (const uk of useKeys) {
+      if (new RegExp(`\\b${uk}\\b`).test(s)) {
+        const found = rooms.find(r => String(r.use || "").toLowerCase().includes(uk));
+        if (found) return found;
+      }
+    }
+    const sel = ProjectStore.selected;
+    if (sel && sel.type === "room") return rooms.find(r => r.id === sel.id) || null;
+    return rooms[rooms.length - 1] || null;
   }
 
   function getActiveRoomCenter() {
     const st = ProjectStore.state;
+    const sel = ProjectStore.selected;
+    if (sel && sel.type === "room") {
+      const sRm = (st.rooms || []).find(r => r.id === sel.id);
+      if (sRm) { const m = Utils.polygonMetrics(sRm.poly); return { cx: m.cx, cy: m.cy, rm: sRm }; }
+    }
     if (st.rooms && st.rooms.length) {
       const rm = st.rooms[st.rooms.length - 1];
       const m = Utils.polygonMetrics(rm.poly);
@@ -38,8 +64,17 @@ const VoiceCmd = (() => {
 
   function normalizeSpokenItalian(raw) {
     let s = raw.toLowerCase().trim();
-    const words = { "uno": "1", "una": "1", "un": "1", "due": "2", "tre": "3", "quattro": "4", "cinque": "5", "sei": "6", "sette": "7", "otto": "8", "nove": "9", "dieci": "10", "dodici": "12", "zero": "0" };
-    s = s.replace(/\b(zero|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\b/g, m => words[m] || m);
+    s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
+    s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
+    const words = {
+      "zero": "0", "uno": "1", "una": "1", "un": "1", "due": "2", "tre": "3",
+      "quattro": "4", "cinque": "5", "sei": "6", "sette": "7", "otto": "8",
+      "nove": "9", "dieci": "10", "dodici": "12", "quindici": "15",
+      "venti": "20", "trenta": "30", "quaranta": "40", "quarantacinque": "45",
+      "cinquanta": "50", "sessanta": "60", "ottanta": "80", "novanta": "90",
+      "cento": "100", "novemila": "9000", "dodicimila": "12000", "diciottomila": "18000"
+    };
+    s = s.replace(/\b(zero|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|quarantacinque|cinquanta|sessanta|ottanta|novanta|cento|novemila|dodicimila|diciottomila)\b/g, m => words[m] || m);
     s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
     return s;
   }
@@ -52,7 +87,7 @@ const VoiceCmd = (() => {
     const s = normalizeSpokenItalian(txt);
     const st = ProjectStore.state;
 
-    // 1. NAVIGATION & CONTROL COMMANDS
+    // 1. NAVIGATION, SAVE, EXPORT & EDIT CONTROLS
     if (/^(annulla|undo|indietro)\b/.test(s)) { ProjectStore.undo(); return; }
     if (/^(ripeti|redo)\b/.test(s)) { ProjectStore.redo(); return; }
     if (/(passa|vai|apri|vista).*(3d|studio)/.test(s)) { document.querySelector('[data-tab="view3d"]').click(); Utils.toast("Vista 3D Studio"); return; }
@@ -61,15 +96,304 @@ const VoiceCmd = (() => {
     if (/(nuovo rilievo|cancella tutto|azzera)/.test(s)) { ProjectStore.clearAllForNewSurvey(); return; }
     if (/(centra|inquadra)/.test(s)) { Plan2D.fitView(); return; }
     if (/(chiudi\s+(?:vano|stanza|muro|perimetro)|ricostruisci\s+muro)/.test(s)) { ProjectStore.previewCloseRoom(); return; }
+    if (/(calcola\s+casa|calcola\s+pittura|misura\s+casa)/.test(s)) { UI.openMisuraCasa(); return; }
+    if (/^(salva|salva rilievo|salva progetto)\b/.test(s)) { ProjectStore.saveNow(true); return; }
+    if (/(esporta|scarica).*(ifc\s*termic|termic)/.test(s)) { Exporters.downloadIFC4Thermal(); return; }
+    if (/(esporta|scarica).*ifc/.test(s)) { Exporters.downloadIFC4X3(); return; }
+    if (/(esporta|scarica).*dxf/.test(s)) { Exporters.downloadDXF(); return; }
+    if (/(esporta|scarica).*gbxml/.test(s)) { Exporters.downloadGbXML(); return; }
+    if (/(stampa|esporta).*(pdf|tavola)/.test(s)) { Exporters.printPDFSheet(); return; }
 
-    // 2a. DRAW SINGLE WALL: "Disegna muro 4,50" / "Disegna parete 3,20 nord" / "Disegna tramezzo 2,80"
-    if (/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+)?(muro|parete|tramezzo)/.test(s) && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|estintor|luce)/.test(s)) {
-      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
-      const len = mLen ? WalkScanner.round5cm(toMeters(mLen[1], 25, mLen[2] || "")) : 3.00;
+    // 1b. OPEN WALL PHOTO: "Apri foto parete 1.2"
+    if (/(apri|mostra).*foto\s+parete/.test(s)) {
+      const wRes = findWallByCode(s);
+      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
+      if (!wRes.wall) return Utils.toast("⚠️ Seleziona o indica una parete (es. Apri foto parete 1.2)");
+      WallPhoto.open(wRes.wall.id);
+      return;
+    }
+
+    // 1c. ROTATE / MIRROR / DELETE SELECTED OR SPECIFIC WALL
+    if (/^(ruota|gira)\b/.test(s)) {
+      const mDeg = s.match(/(-?\d+)/);
+      const deg = mDeg ? parseInt(mDeg[1], 10) : 90;
+      ProjectStore.rotateSelectedBy(deg);
+      return;
+    }
+    if (/^(specchia|ribalta|inverti)\b/.test(s)) {
+      ProjectStore.mirrorSelected();
+      return;
+    }
+    if (/^(elimina|cancella|rimuovi)\b/.test(s)) {
+      const wRes = findWallByCode(s, false);
+      if (wRes.explicit && wRes.wall) {
+        ProjectStore.setSelected({ type: "wall", id: wRes.wall.id }, false);
+        ProjectStore.deleteSelected();
+        return;
+      }
+      if (ProjectStore.selected) { ProjectStore.deleteSelected(); return; }
+      Utils.toast("⚠️ Seleziona un elemento o indica una parete (es. Cancella parete 1.2)");
+      return;
+    }
+
+    // 1d. SITE / COMUNE & NORTH & FLOORS
+    if (/(imposta|cambia|seleziona)?\s*(comune|citta|città|localita|località)\s+([a-zàèéìòù'\s]{2,})/.test(s)) {
+      const mC = s.match(/(?:comune|citta|città|localita|località)\s+(?:di\s+)?([a-zàèéìòù'\s]{2,})/);
+      const q = mC ? mC[1].trim() : "";
+      const hit = SiteClimate.CAPITALS.find(c => c[0].toLowerCase() === q) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().startsWith(q)) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().includes(q));
+      if (!hit) return Utils.toast(`⚠️ Comune "${q}" non trovato nel database offline (107 province).`);
+      ProjectStore.snapshot();
+      st.site = {
+        comune: hit[0], prov: hit[1], cap: SiteClimate.getCapForProv(hit[1], ""),
+        lat: hit[2], lon: hit[3], alt: hit[4], zona: hit[5], gg: hit[6], tEst: hit[7]
+      };
+      ProjectStore.emit("voice_site");
+      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • Zona ${hit[5]} • ${hit[6]} GG`, 2800);
+      return;
+    }
+    if (/(imposta|ruota|metti)?\s*\bnord\b/.test(s)) {
+      let deg = null;
+      const mD = s.match(/(\d+(?:[\.,]\d+)?)\s*(?:grad|°)?/);
+      if (mD) deg = ((parseFloat(mD[1].replace(",", ".")) % 360) + 360) % 360;
+      else if (/destr|est/.test(s)) deg = 90;
+      else if (/bass|giu|giù|sud/.test(s)) deg = 180;
+      else if (/sinistr|ovest/.test(s)) deg = 270;
+      else if (/alt|su/.test(s)) deg = 0;
+      if (deg !== null) {
+        ProjectStore.snapshot();
+        st.northDeg = Math.round(deg);
+        st.northConfirmed = true;
+        ProjectStore.emit("voice_north");
+        Utils.toast(`🧭 Nord impostato a ${st.northDeg}° (confermato)`);
+        return;
+      }
+    }
+    if (/(aggiungi|crea|nuovo)\s+piano(\s+superiore)?/.test(s)) {
+      ProjectStore.addFloor();
+      return;
+    }
+    if (/(vai|passa|sposta).*\bpiano\b/.test(s)) {
+      const fls = ProjectStore.getAllFloorsData();
+      if (/terra|pt|0/.test(s) && fls[0]) { ProjectStore.switchFloor(fls[0].id); return; }
+      const mF = s.match(/piano\s+(\d+)/);
+      if (mF) {
+        const idx = parseInt(mF[1], 10);
+        if (fls[idx]) { ProjectStore.switchFloor(fls[idx].id); return; }
+      }
+    }
+
+    // 1e. FIXED-LINE (FILO FISSO): "Filo interno" / "Filo asse" / "Filo esterno"
+    if (/^(?:imposta\s+)?filo\s+(interno|int|asse|centrale|esterno|est)\b/.test(s)) {
+      const ref = /asse|central/.test(s) ? "center" : (/estern|est\b/.test(s) ? "outer" : "inner");
+      const lbl = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" }[ref];
+      const wRes = findWallByCode(s, false);
+      if (wRes.wall) {
+        ProjectStore.snapshot();
+        ProjectStore.setWallReferenceLine(wRes.wall.id, ref, true);
+        ProjectStore.emit("voice_refline");
+        Utils.toast(`📏 ${lbl} applicato a parete ${wRes.wall.wallCode || ""}`);
+      } else {
+        const pill = document.querySelector(`#wpRefPills [data-wref="${ref}"]`);
+        if (pill) pill.click();
+        Utils.toast(`📏 ${lbl} impostato per i prossimi muri`);
+      }
+      return;
+    }
+
+    // 1f. HEIGHT COMMANDS: "Altezza appartamento 3 metri" / "Altezza vano 1 2,40" / "Altezza bagno 2,40"
+    if (/(?:imposta\s+|cambia\s+)?altezza\b/.test(s) && !/(porta|finestra|apertura|stanza\s+\d+\s+\d+x|disegna|crea)/.test(s)) {
+      const isRoomSpecific = /(vano|stanza|bagno|soggiorno|cucina|camera|studio|disimpegno|corridoio)/.test(s) && !/(appartamento|tutto|piano|soffitto)/.test(s);
+      const sCleanH = s.replace(/(?:vano|stanza|locale)\s+0*\d+\b/g, " ");
+      const mH = sCleanH.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+      if (mH) {
+        const unit = mH[2] === "cm" ? "cm" : (mH[2] ? "m" : "");
+        const H = Utils.clamp(toMeters(mH[1], 10, unit), 1.80, 6.00);
+        if (isRoomSpecific) {
+          const rm = findRoomByQuery(s);
+          if (rm) { ProjectStore.setApartmentHeight(H, rm.id); return; }
+        }
+        ProjectStore.setApartmentHeight(H, null);
+        return;
+      }
+    }
+
+    // 1g. RESIZE EXISTING WALL LENGTH: "Cambia parete 1.3 a 5,20" / "Parete 1.3 lunga 5,20"
+    if (/(cambia|modifica|allunga|accorcia|porta)\s+(?:la\s+)?(?:parete|muro)\s+\d+[\.,]\d+|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:lunga|lunghezza|a)\s+\d/.test(s)) {
+      const wRes = findWallByCode(s, false);
+      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
+      if (wRes.wall) {
+        const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
+        const mL = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+        if (mL) {
+          const newLen = Utils.clamp(toMeters(mL[1], 25, mL[2] === "cm" ? "cm" : (mL[2] ? "m" : "")), 0.25, 60);
+          ProjectStore.snapshot();
+          ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
+          ProjectStore.emit("voice_wall_len");
+          Utils.toast(`📏 Parete ${wRes.wall.wallCode} ridimensionata a ${newLen.toFixed(2)} m`);
+          return;
+        }
+      }
+    }
+
+    // 1h. WALL THICKNESS / TYPE: "Spessore parete 1.2 10 cm" / "Parete 1.2 tramezzo"
+    if (/spessore\s+(?:parete|muro)|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:tramezzo|interna|esterna|confine)/.test(s)) {
+      const wRes = findWallByCode(s);
+      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
+      if (wRes.wall) {
+        const w = wRes.wall;
+        const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
+        const mT = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+        ProjectStore.snapshot();
+        if (/tramezzo|interna/.test(s)) { w.wallType = "partition"; w.thickness = mT ? Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2) : 0.10; }
+        else if (/confine/.test(s)) { w.wallType = "boundary"; w.thickness = mT ? Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2) : 0.15; }
+        else if (/esterna/.test(s)) { w.wallType = "external"; w.thickness = mT ? Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2) : 0.30; }
+        else if (mT) { w.thickness = Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2); }
+        w.thicknessKnown = true;
+        ProjectStore.syncRoomsFromWalls();
+        ProjectStore.emit("voice_wall_thick");
+        Utils.toast(`🧱 Parete ${w.wallCode}: spessore ${Math.round(w.thickness * 100)} cm (${w.wallType})`);
+        return;
+      }
+    }
+
+    // 1i. RENAME ROOM & CHANGE ROOM FLOOR MATERIAL: "Rinomina vano 1 soggiorno" / "Pavimento vano 1 parquet"
+    if (/(rinomina|chiama)\s+(?:vano|stanza)\s+0*\d+\s+([a-zàèéìòù\s]+)|^vano\s+0*\d+\s+(soggiorno|cucina|bagno|camera|studio|disimpegno|corridoio|balcone|ingresso|ripostiglio|terrazzo)\b/.test(s)) {
+      const rm = findRoomByQuery(s);
+      const mUse = s.match(/(?:rinomina|chiama)\s+(?:vano|stanza)\s+0*\d+\s+([a-zàèéìòù\s]{2,28})/) || s.match(/^vano\s+0*\d+\s+([a-zàèéìòù\s]{2,28})/);
+      if (rm && mUse) {
+        const rawU = mUse[1].trim();
+        const niceU = rawU[0].toUpperCase() + rawU.slice(1);
+        ProjectStore.snapshot();
+        rm.use = niceU;
+        rm.isExternal = /balcon|terraz|loggi|estern/.test(rawU);
+        ProjectStore.emit("voice_room_rename");
+        Utils.toast(`🏷️ ${rm.code} rinominato in "${rm.use}"`);
+        return;
+      }
+    }
+    if (/pavimento\b/.test(s)) {
+      const rm = findRoomByQuery(s);
+      const mat = /ceram|gres|piastrell/.test(s) ? "ceramica" : (/marm/.test(s) ? "marmo" : (/cott|estern/.test(s) ? "cotto" : (/parquet|legno/.test(s) ? "parquet" : null)));
+      if (rm && mat) {
+        ProjectStore.snapshot();
+        rm.floorMat = mat;
+        ProjectStore.emit("voice_room_mat");
+        Utils.toast(`🎨 Pavimento ${rm.code} impostato su ${Textures.getMaterial(mat).label}`);
+        return;
+      }
+    }
+
+    // 1j. UPDATE EXISTING WINDOW (SHUTTER BOX / FRAME / GLAZING): "Aggiungi cassonetto a F1" / "F1 vetro triplo legno"
+    const mWinCode = s.match(/\b(pf|f)\s*(\d+)\b/i);
+    if (mWinCode && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent)/.test(s)) {
+      const code = (mWinCode[1] + mWinCode[2]).toUpperCase();
+      const op = (st.openings || []).find(o => String(o.code || "").toUpperCase() === code);
+      if (!op) return Utils.toast(`⚠️ Infisso ${code} non trovato!`);
+      ProjectStore.snapshot();
+      if (/cassonett/.test(s)) {
+        op.hasShutterBox = !/rimuovi|togli|senza/.test(s);
+        if (/filo\s*muro|incass/.test(s)) op.shutterBoxType = "filo_muro";
+        else if (/sporg/.test(s)) op.shutterBoxType = "sporgente";
+      }
+      if (/legno/.test(s)) op.frameMat = "legno";
+      else if (/allumini/.test(s)) op.frameMat = "alluminio";
+      else if (/pvc/.test(s)) op.frameMat = "pvc";
+      if (/tripl/.test(s)) op.glassType = "triplo";
+      else if (/singol/.test(s)) op.glassType = "singolo";
+      else if (/doppi/.test(s)) op.glassType = "doppio";
+      const uw = Utils.estimateOpeningUw(op);
+      ProjectStore.emit("voice_win_spec");
+      Utils.toast(`🪟 ${op.code}: ${uw.note} (Uw≈${uw.uw.toFixed(2)} W/m²K)`, 2800);
+      return;
+    }
+
+    // 1k. QUICK FURNITURE & WALL-ALIGNED KITCHEN / WARDROBE:
+    //     "Inserisci divano 3 posti" / "Inserisci cucina su parete 1.2" / "Inserisci armadio 4 ante su parete 1.4"
+    if (/(inserisci|aggiungi|metti|crea)\s+(?:un\s+|una\s+|il\s+|la\s+)?(divano|poltrona|letto|tavolo|scrivania|mobile\s*tv|tappeto|pianta|doccia|wc|water|bidet|lavabo|cucina|armadio)/.test(s)) {
+      const { cx, cy } = getActiveRoomCenter();
+      ProjectStore.snapshot();
+      let fu = null;
+      if (/cucina/.test(s)) {
+        const wRes = findWallByCode(s);
+        const w = wRes.wall;
+        const mLen = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ").match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+        const L = mLen ? Utils.clamp(toMeters(mLen[1], 25, mLen[2] === "cm" ? "cm" : (mLen[2] ? "m" : "")), 1.20, 6.00) : 2.40;
+        let fx = cx, fy = cy, rotDeg = 0;
+        if (w) {
+          const wv = Utils.wallVec(w), off = Utils.getWallOffsets(w);
+          const midX = (w.x1 + w.x2) / 2, midY = (w.y1 + w.y2) / 2;
+          const distIn = off.dIn + off.sIn * 0.31;
+          fx = +(midX + wv.nx * distIn).toFixed(3); fy = +(midY + wv.ny * distIn).toFixed(3);
+          let deg = ((Math.atan2(-wv.ny * off.sIn, -wv.nx * off.sIn) * 180 / Math.PI) - 90 + 360) % 360;
+          rotDeg = Math.round(deg / 90) * 90 % 360;
+        }
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: `Cucina ${L.toFixed(2)}m`, modStep: 0.60, x: fx, y: fy, z: 0, L, P: 0.60, H: 0.90, rotDeg };
+        ProjectStore.refreshKitchenLabel(fu);
+      } else if (/armadio/.test(s)) {
+        const wRes = findWallByCode(s, false);
+        const w = wRes.wall;
+        const mAnt = s.match(/(\d+)\s*ant/);
+        const nAnt = mAnt ? Utils.clamp(parseInt(mAnt[1], 10), 1, 8) : 4;
+        const L = +(nAnt * 0.60).toFixed(2);
+        let fx = cx, fy = cy, rotDeg = 0;
+        if (w) {
+          const wv = Utils.wallVec(w), off = Utils.getWallOffsets(w);
+          const midX = (w.x1 + w.x2) / 2, midY = (w.y1 + w.y2) / 2;
+          const distIn = off.dIn + off.sIn * 0.31;
+          fx = +(midX + wv.nx * distIn).toFixed(3); fy = +(midY + wv.ny * distIn).toFixed(3);
+          let deg = ((Math.atan2(-wv.ny * off.sIn, -wv.nx * off.sIn) * 180 / Math.PI) - 90 + 360) % 360;
+          rotDeg = Math.round(deg / 90) * 90 % 360;
+        }
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "wardrobe", variant: nAnt <= 1 ? "1a" : (nAnt === 2 ? "2a" : "4a"), kind: "wardrobe", label: `Armadio ${nAnt} Ante (${L.toFixed(2)}m)`, doors: nAnt, doorWidths: Array.from({ length: nAnt }, () => 0.60), doorType: /scorrev/.test(s) ? "scorrevole" : "battente", x: fx, y: fy, z: 0, L, P: 0.60, H: 2.40, rotDeg };
+      } else if (/divano|poltrona/.test(s)) {
+        const vId = /poltrona|1\s*post/.test(s) ? "1p" : (/penisol|angol|isol/.test(s) ? "isola" : (/2\s*post/.test(s) ? "2p" : "3p"));
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "sofa");
+        const v = fam.variants.find(x => x.id === vId) || fam.variants[1];
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: v.id, kind: "sofa", label: `Divano ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
+      } else if (/letto/.test(s)) {
+        const vId = /singol/.test(s) ? "single" : (/castell/.test(s) ? "bunk" : "double");
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "bed");
+        const v = fam.variants.find(x => x.id === vId) || fam.variants[1];
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: v.id, kind: "bed", label: `Letto ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
+      } else if (/tavolo/.test(s)) {
+        const vId = /tond|circ/.test(s) ? "round_110" : (/quad/.test(s) ? "sq_90" : (/oval/.test(s) ? "oval_180" : "rect_160"));
+        const fam = BIM_CATALOG.arredi.find(x => x.family === "table");
+        const v = fam.variants.find(x => x.id === vId) || fam.variants[3];
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: v.id, kind: "table", label: `Tavolo ${v.label}`, hasChairs: true, chairCount: v.chairCount || 4, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
+      } else if (/scrivania/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "desk", variant: "desk_140", kind: "desk", label: "Scrivania 140×70", hasChair: true, hasNotebook: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.40, P: 0.70, H: 0.75, rotDeg: 0 };
+      } else if (/mobile\s*tv/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "tv_unit", kind: "tv_unit", label: "Mobile TV", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.60, P: 0.45, H: 1.25, rotDeg: 0 };
+      } else if (/tappeto/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "rug", kind: "rug", label: "Tappeto", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 2.40, P: 1.60, H: 0.02, rotDeg: 0 };
+      } else if (/pianta/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "plant", kind: "plant", label: "Pianta", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.48, P: 0.48, H: 1.38, rotDeg: 0 };
+      } else if (/doccia/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", family: "shower", variant: "shower_box", kind: "shower", label: "Doccia Cabina Box", hasCabin: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.90, P: 0.90, H: 2.05, rotDeg: 0 };
+      } else if (/wc|water/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", family: "wc", variant: "wc_filo", kind: "wc", label: "W.C. Filo muro", wcType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 };
+      } else if (/bidet/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", family: "bidet", variant: "bidet_filo", kind: "bidet", label: "Bidet Filo muro", bidetType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 };
+      } else if (/lavabo/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", family: "sink", variant: "sink_rect", kind: "sink", label: "Lavabo Rettang.", sinkShape: "rect", sinkPedestal: "semicolonna", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.65, P: 0.48, H: 0.85, rotDeg: 0 };
+      }
+      if (fu) {
+        st.furniture.push(fu);
+        ProjectStore.setSelected({ type: "furniture", id: fu.id }, false);
+        ProjectStore.emit("voice_furniture");
+        Utils.toast(`🛋️ ${fu.label} inserito!`);
+        return;
+      }
+    }
+
+    // 2a. DRAW SINGLE WALL: "Disegna muro 4,50 est" / "Disegna tramezzo 3,20 nord"
+    if (/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+|1\s+)?(muro|parete|tramezzo)/.test(s) && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|split|fancoil|estintor|luce)/.test(s)) {
+      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+      const len = mLen ? WalkScanner.round5cm(toMeters(mLen[1], 25, mLen[2] === "cm" ? "cm" : (mLen[2] ? "m" : ""))) : 3.00;
       const isInt = /tramezzo|intern/.test(s);
       let dx = 1, dy = 0, dirLbl = "Est";
       if (/nord|su|alto/.test(s)) { dx = 0; dy = 1; dirLbl = "Nord"; }
-      else if (/sud|giu|basso/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
+      else if (/sud|giu|giù|basso/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
       else if (/ovest|sinistra|sx/.test(s)) { dx = -1; dy = 0; dirLbl = "Ovest"; }
       ProjectStore.snapshot();
       if (st.isDemo) {
@@ -97,7 +421,7 @@ const VoiceCmd = (() => {
       return;
     }
 
-    // 2. DRAW ROOM: "Disegna stanza 4x3,50" OR "Disegna stanza 1 3x5,50" (never mistake first dim "4" for room number!)
+    // 2. DRAW ROOM: "Disegna stanza 4x3,50" OR "Disegna stanza 1 3x5,50"
     if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un\s+|una\s+|1\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)/.test(s)) {
       const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
       const sNoDim = mDim ? s.replace(mDim[0], " ") : s;
@@ -112,7 +436,6 @@ const VoiceCmd = (() => {
 
       ProjectStore.snapshot();
       if (st.isDemo) {
-        // Clear demo automatically on first voice room creation so numbering starts clean!
         st.isDemo = false; st.name = "Rilievo Vocale";
         st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
       }
@@ -158,9 +481,7 @@ const VoiceCmd = (() => {
       return;
     }
 
-    // 3. DOOR / WINDOW / FRENCH DOOR:
-    //    "Aggiungi porta battente 80x210 su parete 1.1"
-    //    "Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente"
+    // 3. DOOR / WINDOW / FRENCH DOOR
     if (/(porta|finestra|apertura)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
@@ -203,6 +524,10 @@ const VoiceCmd = (() => {
         width: Utils.clamp(width, 0.40, Math.max(0.45, vLen - 0.15)),
         height: Utils.clamp(height, 0.40, w.height - 0.05),
         zElevation: zElev, side: 1, doorType: /scorrev/.test(s) ? "scorrevole" : "battente",
+        hasShutterBox: /cassonett/.test(s),
+        shutterBoxType: /filo\s*muro/.test(s) ? "filo_muro" : "sporgente",
+        frameMat: /legno/.test(s) ? "legno" : (/allumini/.test(s) ? "alluminio" : (/pvc/.test(s) ? "pvc" : undefined)),
+        glassType: /tripl/.test(s) ? "triplo" : (/singol/.test(s) ? "singolo" : (/doppi/.test(s) ? "doppio" : undefined)),
         swingDir, swingSense: /tirare/.test(s) ? "tirare" : "spingere", leaves
       };
       st.openings.push(op);
@@ -212,9 +537,7 @@ const VoiceCmd = (() => {
       return;
     }
 
-    // 4. CEILING LIGHTS:
-    //    "Aggiungi punto luce centrale"
-    //    "Aggiungi 2 punti luce distanti 50 cm tra di loro a soffitto"
+    // 4. CEILING LIGHTS
     if (/(punto\s*luce|punti\s*luce|luce.*soffitto|lampada.*soffitto)/.test(s) && !/parete\s+\d/.test(s)) {
       const mQty = s.match(/(\d+)\s*(?:punti?\s*luce|luci|lampad)/);
       const qty = mQty ? Utils.clamp(parseInt(mQty[1], 10), 1, 6) : 1;
@@ -240,12 +563,8 @@ const VoiceCmd = (() => {
       return;
     }
 
-    // 5. WALL-HOSTED MEP & FIRE SAFETY:
-    //    "Aggiungi 2 interruttori su parete 1.3"
-    //    "Aggiungi 3 prese su parete 1.4"
-    //    "Aggiungi termosifone 10 elementi alluminio su parete 1.2"
-    //    "Aggiungi estintore su parete 1.1" / "Aggiungi quadro 12 moduli su parete 1.1"
-    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|estintor|idrant|nasp|pulsante|applique|luce)/.test(s)) {
+    // 5. WALL-HOSTED MEP, HVAC (BTU + MODE) & FIRE SAFETY
+    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|split|fancoil|estintor|idrant|nasp|pulsante|applique|luce)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
         const avail = st.walls.map(x => x.wallCode).filter(Boolean).join(", ") || "nessuna";
@@ -254,7 +573,7 @@ const VoiceCmd = (() => {
       const w = wRes.wall;
       if (!w) return Utils.toast("⚠️ Specifica una parete valida (es. parete 1.1).");
       const vLen = Utils.wallVec(w).len;
-      const mQty = s.match(/(?:aggiungi|inserisci|metti)\s+(\d+)\s+(?!element|modul)/);
+      const mQty = s.match(/(?:aggiungi|inserisci|metti)\s+(\d+)\s+(?!element|modul|btu)/);
       const qty = mQty ? Utils.clamp(parseInt(mQty[1], 10), 1, 8) : 1;
 
       ProjectStore.snapshot();
@@ -272,16 +591,16 @@ const VoiceCmd = (() => {
           const mEl = s.match(/(\d+)\s*element/);
           const elements = mEl ? Utils.clamp(parseInt(mEl[1], 10), 2, 30) : 8;
           const mat = /ghisa/.test(s) ? "Ghisa" : (/acciaio/.test(s) ? "Acciaio" : (/termoarred/.test(s) ? "Termoarredo" : "Alluminio"));
-          const L = +(elements * (mat === "Ghisa" ? 0.07 : 0.08)).toFixed(2);
+          const L = +(elements * 0.10).toFixed(2);
           obj = { ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: mat.toLowerCase(), kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: `Termosifone ${mat} (${elements}el)`, mat, elements, L, H: mat === "Termoarredo" ? 1.20 : 0.60, zElevation: mat === "Termoarredo" ? 1.20 : 0.50 };
           desc = `Termosifone ${mat} ${elements}el`;
         } else if (/quadr/.test(s)) {
           const mMod = s.match(/(\d+)\s*modul/);
           const modules = mMod ? Utils.clamp(parseInt(mMod[1], 10), 2, 48) : 6;
-          obj = { ifcClass: "IfcElectricDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: `Quadro ${modules}M`, modules, L: +(0.08 + modules * 0.022).toFixed(2), H: 0.18, zElevation: 1.50 };
+          obj = { ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: `Quadro ${modules}M`, modules, L: +(0.08 + modules * 0.022).toFixed(2), H: 0.18, zElevation: 1.50 };
           desc = `Quadro ${modules}M`;
         } else if (/estintor/.test(s)) {
-          obj = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", family: "fire_ext", variant: "ext_polv", kind: "ext_polv", layer: "SICUREZZA_ANTINCENDIO", label: "Estintore Polvere 6 kg", radius: 15, L: 0.22, H: 0.55, zElevation: 0.90 };
+          obj = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", family: "fire_ext", variant: "ext_polv", kind: "ext_polv", layer: "SICUREZZA_ANTINCENDIO", label: "Estintore Polvere 6 kg", radius: 15, L: 0.22, H: 0.58, zElevation: 0.90 };
           desc = `Estintore`;
         } else if (/idrant|nasp/.test(s)) {
           const isN = /nasp/.test(s);
@@ -290,12 +609,18 @@ const VoiceCmd = (() => {
         } else if (/pulsante/.test(s)) {
           obj = { ifcClass: "IfcAlarm", predefinedType: "BREAKGLASSBUTTON", family: "fire_alarm", variant: "pulsante_em", kind: "pulsante_em", layer: "SICUREZZA_ANTINCENDIO", label: "Pulsante Emergenza", L: 0.14, H: 0.14, zElevation: 1.25 };
           desc = `${qty} puls. emergenza`;
-        } else if (/clima|condizionator/.test(s)) {
-          obj = { ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: "ac_split", kind: "ac_split", layer: "IMPIANTI_IDRAULICI", label: "Clima Split", L: 0.85, H: 0.28, zElevation: 2.30 };
-          desc = "Clima Split";
+        } else if (/clima|condizionator|split|fancoil/.test(s)) {
+          const isFc = /fancoil/.test(s);
+          const mBtu = s.match(/(\d{4,5})\s*(?:btu)?/);
+          const btu = mBtu ? Utils.clamp(parseInt(mBtu[1], 10), 7000, 36000) : (isFc ? 9000 : 12000);
+          const hvacMode = /solo\s+fredd/.test(s) ? "cool" : (/solo\s+cald/.test(s) ? "heat" : "both");
+          const kwCool = +(btu / 3412).toFixed(2);
+          const kwHeat = +(kwCool * 1.08).toFixed(2);
+          obj = { ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: isFc ? "fancoil" : "ac_split", kind: isFc ? "fancoil" : "ac_split", layer: "IMPIANTI_IDRAULICI", label: `${isFc ? "Fancoil" : "Split"} ${btu} BTU`, L: isFc ? 0.90 : 0.85, H: isFc ? 0.52 : 0.28, zElevation: isFc ? 0.35 : 2.30, btu, hvacMode, kwCool, kwHeat, kw: String(kwCool) };
+          desc = `${isFc ? "Fancoil" : "Split"} ${btu} BTU`;
         } else if (/caldai/.test(s)) {
           const est = /estern/.test(s);
-          obj = { ifcClass: "IfcBoiler", predefinedType: "WATER", family: "boiler", variant: est ? "caldaia_est" : "caldaia_int", kind: est ? "caldaia_est" : "caldaia_int", layer: "IMPIANTI_GAS", label: est ? "Caldaia Esterno" : "Caldaia Interno", install: est ? "Esterno" : "Interno", L: 0.44, H: 0.74, zElevation: 1.65 };
+          obj = { ifcClass: "IfcBoiler", predefinedType: "WATER", family: "boiler", variant: est ? "caldaia_est" : "caldaia_int", kind: est ? "caldaia_est" : "caldaia_int", layer: "IMPIANTI_GAS", label: est ? "Caldaia Est." : "Caldaia Int.", install: est ? "Esterna" : "Interna", L: 0.50, H: 0.76, zElevation: 1.65, kw: "24" };
           desc = obj.label;
         } else {
           const isExtL = /estern|balcon|terraz|ip65/.test(s);
@@ -309,7 +634,7 @@ const VoiceCmd = (() => {
       return;
     }
 
-    Utils.toast("❓ Comando non riconosciuto. Prova: 'Disegna stanza 1 3x5,50' o 'Aggiungi porta 80x210 su parete 1.1'", 3200);
+    Utils.toast("❓ Comando non riconosciuto. Prova: 'Altezza appartamento 3 metri', 'Disegna stanza 1 4x3', 'Imposta comune Roma' o 'Inserisci divano 3 posti'", 3400);
   }
 
   function toggleMic() {
