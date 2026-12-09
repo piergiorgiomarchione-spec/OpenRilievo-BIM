@@ -1121,3 +1121,47 @@ body.theme-light .sched-card h4 { color: #0f172a; }
 body.theme-light .demo-pill { background: rgba(255,255,255,0.94); color: #92400e; }
 body.theme-light .demo-pill.live { color: #166534; }
 body.theme-light .shadow-btn { background: rgba(255,255,255,0.94); color: #1e293b; border-color: #94a3b8; }
+
+
+/* ============================================================================
+   v1.60_2026: LIGHT ARCHITECTURAL ABACHI (BIANCO / PANNA / BEIGE),
+   NON-OVERLAPPING MINIMENU & DESCRIPTIVE TOOLS POPOVER
+   ============================================================================ */
+#miniMenu { transform: translate(-50%, -100%); }
+#toolsPopover { min-width: 268px; gap: 6px; }
+.tool-cmd-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: var(--bg-elev); border: 1.3px solid var(--border); border-radius: 9px;
+  padding: 7px 9px; text-align: left; cursor: pointer; color: #f8fafc; transition: all 0.14s;
+}
+.tool-cmd-btn strong { font-size: 11px; font-weight: 800; line-height: 1.15; }
+.tool-cmd-btn span { font-size: 9.6px; color: #9fb2ca; line-height: 1.25; font-weight: 500; }
+.tool-cmd-btn:hover { background: rgba(14, 165, 233, 0.2); transform: translateX(2px); }
+.tool-cmd-btn.active { background: rgba(14, 165, 233, 0.24); }
+body.theme-light .tool-cmd-btn { background: #f8fafc; color: #0f172a; }
+body.theme-light .tool-cmd-btn span { color: #475569; }
+
+/* ELEGANT ARCHITECTURAL LIGHT SCHEDULES TAB (#pane-schedules: Bianco + Panna/Beige + Grigio) */
+#pane-schedules { background: #f5f2eb; color: #1e293b; padding: 14px 16px 52px; }
+#pane-schedules .sched-header h3 { color: #0f172a !important; font-size: 16px; }
+#pane-schedules .sched-header > div > div { color: #475569 !important; }
+#pane-schedules .btn { background: #ffffff; color: #1e293b; border-color: #cbd5e1; }
+#pane-schedules .btn:hover { background: #f1efe9; border-color: #0284c7; }
+#pane-schedules .btn.primary { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+#pane-schedules .kpi-card { background: #ffffff; border: 1px solid #dfd9ce; border-radius: 10px; padding: 8px 11px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
+#pane-schedules .kpi-card .k-lbl { color: #64748b; font-weight: 700; }
+#pane-schedules .kpi-card .k-val { color: #0f172a; font-size: 14.5px; }
+#pane-schedules .sched-card { background: #ffffff; border: 1px solid #ddd7cc; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05); }
+#pane-schedules .sched-card h4 { color: #1e293b; font-size: 13.5px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1.5px solid #ebe5d9; }
+#pane-schedules .sched-ctrl { color: #475569; }
+#pane-schedules .sched-ctrl select { background: #faf8f3; color: #0f172a; border: 1px solid #cfc8bb; border-radius: 7px; padding: 4px 8px; }
+#pane-schedules table.abaco { color: #1e293b; font-size: 11.5px; }
+#pane-schedules table.abaco thead tr { background: #efeae0; }
+#pane-schedules table.abaco th { color: #334155; font-weight: 800; border-bottom: 1.5px solid #d5cec0; padding: 7px 8px; }
+#pane-schedules table.abaco td { border-bottom: 1px solid #ece7dd; padding: 6px 8px; }
+#pane-schedules table.abaco tbody tr:nth-child(even) { background: #faf8f4; }
+#pane-schedules table.abaco tbody tr:hover { background: #f1f5f9; }
+#pane-schedules table.abaco tr.tot-row td { background: #e9e4d9 !important; color: #0f172a !important; font-weight: 800; border-top: 2px solid #c9c0b0; }
+#pane-schedules .rai-ok { background: #dcfce7; color: #166534; border-color: #4ade80; }
+#pane-schedules .rai-ko { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+#pane-schedules .rai-na { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }

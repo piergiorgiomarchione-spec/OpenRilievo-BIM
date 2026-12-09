@@ -1,7 +1,7 @@
 
 </head>
 <body>
-<!-- UNIFIED OFFLINE SVG ICON SPRITE (v1.59_2026 — 0 external dependencies) -->
+<!-- UNIFIED OFFLINE SVG ICON SPRITE (v1.60_2026 — 0 external dependencies) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="14.5" x2="21" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="4" x2="12" y2="9.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="9.5" x2="8" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="9.5" x2="16" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="14.5" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -31,7 +31,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.59_2026</span>
+      <span class="brand-badge">v1.60_2026</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -109,7 +109,7 @@
         <button class="btn sm" id="btn360AutoFurnish" style="border-color:#4ade80;color:#bbf7d0;" title="Inserisce automaticamente gli arredi rilevati nella stanza">🤖 Auto-Arredi 360°</button>
         <button class="btn sm danger" id="btn360ResetPts" aria-label="Chiudi">✕</button>
       </div>
-      <div class="hud-pill" id="hud360Hint">Max 1 Foto 360° per stanza • Trascina = Ruota • Pinch = Zoom • Usa 📐 Rileva per ricostruire dimensioni e arredi</div>
+      <div class="hud-pill" id="hud360Hint">📷 <b>Consiglio scatto 360°:</b> piazza la camera al <b>centro stanza</b> su treppiede in bolla (H<sub>cam</sub> 1,40–1,60 m, lontano da ostacoli) • Trascina = Ruota • Usa 📐 Rileva o 🖼️ Parete→Foto</div>
     </section>
 
     <!-- TAB 2: PLAN 2D -->
@@ -124,7 +124,7 @@
         <button class="dock-btn dock-cat-sicur" data-flyout="antincendio" onclick="UI.openCatalog('antincendio')" title="Sicurezza Antincendio"><span class="ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span>Sicur.</button>
         <button class="dock-btn dock-cat-strutt" data-flyout="strutture" id="btnAddObjModal" onclick="UI.openCatalog('strutture')" title="Pilastri, Colonne, Parapetti, Scale"><span class="ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span>Strutt.</button>
         <div class="dock-sep"></div>
-        <button class="dock-btn" id="btnToolsMenu" title="Comandi Geometrici (Fuori Squadro, Chiudi Vano/Balcone, Micro-Gap, Copertura Vani)"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
+        <button class="dock-btn" id="btnToolsMenu" aria-label="Comandi e Verifiche"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
         <button class="dock-btn active" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span>F10</button>
         <button class="dock-btn active" id="btnSnap" title="Snap su fili muri, pilastri e piano inferiore"><span class="ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span>Snap</button>
         <button class="dock-btn" id="btnFit2D" title="Centra e adatta la pianta allo schermo"><span class="ic"><svg class="ico-lg"><use href="#ico-fit"/></svg></span>Centra</button>
@@ -163,15 +163,15 @@
           <button type="button" class="wp-pill" data-wref="outer">Filo Est</button>
         </div>
       </div>
-      <!-- COMANDI GEOMETRICI POPOVER (Separati dagli oggetti muro!) -->
+      <!-- COMANDI GEOMETRICI POPOVER (Con descrizione chiara per ogni comando!) -->
       <div id="toolsPopover" role="menu" aria-label="Comandi e Verifiche Geometriche">
         <div class="wp-pop-head"><span>Comandi &amp; Verifiche</span><button class="btn sm" onclick="UI.closeToolsPopover()" aria-label="Chiudi">✕</button></div>
-        <button class="btn sm" id="btnOpenTriangulateWall" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Squadro (Diagonali)</button>
-        <button class="btn sm" id="btnCloseRoom2D" style="border-color:#22c55e;color:#bbf7d0;">🔗 Chiudi Vano (Anteprima)</button>
-        <button class="btn sm" id="btnCloseBalcony2D" style="border-color:#38bdf8;color:#bae6fd;">⊞ Chiudi Balcone (1-Tap)</button>
-        <button class="btn sm" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;color:#fde68a;">🔍 Micro-Gap (&lt;25 cm) / Nodi</button>
-        <button class="btn sm" id="btnCheckRoomsCov2D" style="border-color:#a855f7;color:#e9d5ff;">🧩 Verifica Copertura Vani</button>
-        <button class="btn sm active" id="btnToggleGhostLower" style="border-color:#38bdf8;color:#bae6fd;">🏢 Filo Piano Inferiore (Ghost)</button>
+        <button class="tool-cmd-btn" id="btnOpenTriangulateWall" style="border-color:#f59e0b;"><strong>📐 Fuori Squadro (Diagonali)</strong><span>Disegna stanze non a 90° inserendo lati + diagonale</span></button>
+        <button class="tool-cmd-btn" id="btnCloseRoom2D" style="border-color:#22c55e;"><strong>🔗 Chiudi Vano Automatico</strong><span>Crea il muro mancante tra 2 estremi aperti</span></button>
+        <button class="tool-cmd-btn" id="btnCloseBalcony2D" style="border-color:#38bdf8;"><strong>⊞ Chiudi Balcone</strong><span>Aggiunge automaticamente i parapetti lungo il bordo</span></button>
+        <button class="tool-cmd-btn" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;"><strong>🔍 Controllo Giunzioni Muri</strong><span>Trova e salda piccole fessure (&lt; 25 cm) tra pareti</span></button>
+        <button class="tool-cmd-btn" id="btnCheckRoomsCov2D" style="border-color:#a855f7;"><strong>🧩 Rileva Vani Mancanti</strong><span>Cerca stanze chiuse senza etichetta/superficie</span></button>
+        <button class="tool-cmd-btn active" id="btnToggleGhostLower" style="border-color:#38bdf8;"><strong>🏢 Traccia Piano Inferiore</strong><span>Mostra in trasparenza il perimetro del piano sotto</span></button>
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
@@ -252,12 +252,12 @@
       </div>
       <div class="demo-bar" id="bar3DControls" style="z-index:22;">
         <button class="quick-btn" id="btnPassa2D" style="background:linear-gradient(135deg,rgba(14,165,233,0.92),rgba(79,70,229,0.90));border-color:#7dd3fc;" title="Torna subito alla Planimetria 2D">📐 2D</button>
-        <button class="btn sm" id="btnFloor2D3D" style="border-color:#38bdf8;color:#bae6fd;" title="Mostra il disegno 2D appoggiato a terra nel 3D come un foglio di carta (non selezionabile e non editabile)">📄 2D Terra</button>
+        <button class="btn sm" id="btnFloor2D3D" disabled="" style="border-color:#38bdf8;color:#bae6fd;" title="Mostra catastale/DXF appoggiato a terra nel 3D (attivo dopo caricamento PDF/JPG o DXF)">📄 2D Terra</button>
         <button class="btn sm" id="btnReviewOpenings3D" style="border-color:#a855f7;color:#e9d5ff;" title="Apri la verifica interattiva varchi (Porta / Finestra / Porta-Finestra / Varco / Chiudi muro)">🔍 Varchi</button>
         <button class="btn sm" id="btn3DWallLabels" title="Mostra/Nascondi Quote e Codici Muri in 3D (disattiva per vista render pulita)">Quote</button>
         <button class="btn sm" id="btnToggle3DLabels" title="Mostra/Nascondi Etichetta Finestre e Porte in 3D">Infissi</button>
         <button class="btn sm" id="btn3DRoomLabels" title="Mostra/Nascondi Etichetta Vani in 3D">Vani</button>
-        <button class="btn sm" id="btnBg3D" title="Alterna sfondo 3D Nero / Bianco">⬛ Sfondo</button>
+        <button class="btn sm light-on" id="btnBg3D" title="Alterna sfondo 3D Bianco / Nero">⬜ Sfondo</button>
         <button class="btn sm active" id="btnAllFloors3D" style="border-color:#22c55e;color:#bbf7d0;" title="Mostra/Nascondi tutti i piani impilati in 3D (IfcBuildingStorey)">🏢 Piani</button>
         <button class="btn sm" id="btnIfcSpatial3D" style="border-color:#f59e0b;color:#fde68a;" title="Visualizza anteprima IFC Spaziale (IfcSpace, involucro termico, volumi ed esposizioni) prima di esportare">🧊 IFC</button>
       </div>
@@ -291,6 +291,7 @@
       <div class="sched-card"><h4>Tab. 1 — Abaco Vani &amp; Locali (IfcSpace)</h4><div id="tblRoomsControls" class="sched-ctrl"></div><div class="tbl-wrap"><table class="abaco" id="tblRooms"></table></div></div>
       <div class="sched-card"><h4>Tab. 2 — Abaco Pareti &amp; Superfici (IfcWall)</h4><div id="tblWallsControls" class="sched-ctrl"></div><div class="tbl-wrap"><table class="abaco" id="tblWalls"></table></div></div>
       <div class="sched-card"><h4>Tab. 3 — Abaco Impianti &amp; Sicurezza Antincendio (MEP / Fire Safety)</h4><div class="tbl-wrap"><table class="abaco" id="tblMEP"></table></div></div>
+      <div class="sched-card"><h4>Tab. 4 — Verifica Climatizzazione (BTU / kW su Volume Vano)</h4><div style="font-size:10.5px;color:#64748b;margin-bottom:6px;">Stima preliminare speditiva su volume netto e Zona Climatica (raffrescamento 120–132 BTU/h·m³; riscaldamento 30–55 W/m³). Non sostituisce il calcolo termotecnico Legge 10 / UNI EN 12831.</div><div class="tbl-wrap"><table class="abaco" id="tblHVAC"></table></div></div>
     </section>
 
     <!-- SEMANTIC ULTRA-COMPACT SEMI-TRANSPARENT CONTEXT PILL (no cramped move icon; drag object directly!) -->
@@ -547,10 +548,11 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.59_2026 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.60_2026 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
+    <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>🤖 Auto-Arredi 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
       <b>🏆 Traguardo OpenBIM — Validazione buildingSMART International (08/12/2026):</b><br>
@@ -998,7 +1000,7 @@
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-header">
     <div class="ml-brand">
-      <span class="brand-badge">v1.59_2026</span>
+      <span class="brand-badge">v1.60_2026</span>
       <div>
         <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM — Scegli la modalità</div>
         <div class="ml-brand-sub">by P. Marchione · 100% Offline · EUPL-1.2</div>

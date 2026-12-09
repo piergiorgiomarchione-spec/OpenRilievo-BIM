@@ -1,5 +1,5 @@
 {
-  "version": "v1.59_2026",
+  "version": "v1.60_2026",
   "modules": [
     "src/modules/00_header.js",
     "src/modules/01_Security.js",

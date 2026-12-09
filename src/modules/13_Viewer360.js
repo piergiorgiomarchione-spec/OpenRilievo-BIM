@@ -273,6 +273,46 @@ const Viewer360 = (() => {
     document.querySelector('[data-tab="plan2d"]').click();
     Plan2D.fitView();
   }
+  function analyze360Panorama() {
+    const src = CV360.mediaEl || CV360.canvas;
+    if (!src) return null;
+    const W = 256, H = 128;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const cx = c.getContext("2d", { willReadFrequently: true });
+    try { cx.drawImage(src, 0, 0, W, H); } catch (_) { return null; }
+    const d = cx.getImageData(0, 0, W, H).data;
+    // Scan 64 azimuth columns along the mid-wall horizon band (y: 28%..74%)
+    const nCol = 64, colW = W / nCol;
+    const stats = [];
+    for (let k = 0; k < nCol; k++) {
+      let brightOut = 0, greenOut = 0, woodDoor = 0, darkTv = 0, sageCab = 0, warmUp = 0, cnt = 0;
+      const x0 = Math.floor(k * colW), x1 = Math.floor((k + 1) * colW);
+      for (let y = Math.floor(H * 0.28); y < Math.floor(H * 0.74); y++) {
+        const yFrac = y / H;
+        for (let x = x0; x < x1; x++) {
+          const i = (y * W + x) * 4, r = d[i], g = d[i+1], b = d[i+2];
+          const lum = 0.299*r + 0.587*g + 0.114*b;
+          cnt++;
+          if ((b - r > 12 && lum > 125) || (lum > 228)) brightOut++;
+          if (g - Math.max(r, b) > 10 && lum > 70) greenOut++;
+          if (r - b > 36 && lum > 70 && lum < 175 && yFrac > 0.34 && yFrac < 0.72) woodDoor++;
+          if (lum < 48 && Math.abs(r - b) < 22 && yFrac > 0.36 && yFrac < 0.64) darkTv++;
+          if (g > r + 4 && g > b + 6 && lum > 70 && lum < 165 && yFrac > 0.52) sageCab++;
+          if (r - b > 32 && lum > 80 && lum < 185 && yFrac >= 0.30 && yFrac <= 0.48) warmUp++;
+        }
+      }
+      stats.push({ k, frac: k / nCol, brightOut: brightOut / cnt, greenOut: greenOut / cnt, woodDoor: woodDoor / cnt, darkTv: darkTv / cnt, sageCab: sageCab / cnt, warmUp: warmUp / cnt });
+    }
+    const maxSage = Math.max(...stats.map(s => s.sageCab));
+    const maxWarmUp = Math.max(...stats.map(s => s.warmUp));
+    const maxDarkTv = Math.max(...stats.map(s => s.darkTv));
+    const hasKitchenSig = (maxSage > 0.08 && maxWarmUp > 0.14) || stats.filter(s => s.warmUp > 0.22).length >= 8;
+    const hasTvSig = maxDarkTv > 0.16;
+    const outCols = stats.filter(s => (s.brightOut + s.greenOut) > 0.22);
+    const doorCols = stats.filter(s => s.woodDoor > 0.32 && (s.brightOut + s.greenOut) < 0.10);
+    return { hasKitchenSig, hasTvSig, hasOutdoorOpening: outCols.length >= 2, hasWoodDoor: doorCols.length >= 2, outAzFrac: outCols.length ? outCols[Math.floor(outCols.length / 2)].frac : 0.15, doorAzFrac: doorCols.length ? doorCols[Math.floor(doorCols.length / 2)].frac : 0.85 };
+  }
+
   async function autoFurnishActiveRoom(targetRoomId = null) {
     const st = ProjectStore.state;
     const s360 = document.getElementById("selRoom360");
@@ -284,12 +324,36 @@ const Viewer360 = (() => {
     const rL = maxX - minX, rP = maxY - minY, cx = (minX+maxX)/2, cy = (minY+maxY)/2;
     if (rL < 1.2 || rP < 1.2) return Utils.toast("Vano troppo piccolo per auto-arredo");
     const existing = st.furniture.filter(f => Utils.pointInPoly(f.x, f.y, rm.poly));
-    if (existing.length > 0 && !targetRoomId && !(await UI.askConfirm(`🤖 Auto-Arredi — ${rm.code}`, `Il vano ha già ${existing.length} arredi. Inserire comunque gli arredi da Foto 360°?`, "Inserisci"))) return;
+    if (existing.length > 0 && !targetRoomId && !(await UI.askConfirm(`🤖 Auto-Arredi — ${rm.code}`, `Il vano ha già ${existing.length} arredi. Inserire comunque gli arredi rilevati da Foto 360°?`, "Inserisci"))) return;
     ProjectStore.snapshot();
+    const scan360 = analyze360Panorama();
     const useTxt = ((rm.use || "") + " " + (rm.code || "")).toLowerCase();
+    const isKitchen360 = /cucin/.test(useTxt) || (scan360 && scan360.hasKitchenSig && !/bagn|camer/.test(useTxt));
     const addF = (family, variant, kind, label, x, y, L, P, H, rotDeg = 0, extra = {}) => {
       st.furniture.push({ id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: extra.ifcClass || "IfcFurnishingElement", family, variant, kind, label, x: +x.toFixed(2), y: +y.toFixed(2), z: 0, L, P, H, rotDeg, ...extra });
     };
+    // Auto-place detected outdoor French Door & internal Wood Door on room perimeter walls when missing!
+    let opAdded = 0;
+    const roomWalls = (st.walls || []).filter(w => {
+      const mx = (w.x1+w.x2)/2, my = (w.y1+w.y2)/2;
+      return mx >= minX - 0.35 && mx <= maxX + 0.35 && my >= minY - 0.35 && my <= maxY + 0.35;
+    });
+    if (scan360 && roomWalls.length >= 2) {
+      const hasAnyPF = st.openings.some(o => (o.kind === "french_door" || o.kind === "window") && roomWalls.some(w => w.id === o.hostWallId));
+      const hasAnyDr = st.openings.some(o => o.kind === "door" && roomWalls.some(w => w.id === o.hostWallId));
+      const wWest = roomWalls.find(w => Math.abs((w.x1+w.x2)/2 - minX) < 0.35) || roomWalls[0];
+      const wEast = roomWalls.find(w => Math.abs((w.x1+w.x2)/2 - maxX) < 0.35) || roomWalls[roomWalls.length - 1];
+      if (scan360.hasOutdoorOpening && !hasAnyPF && wWest && Utils.wallVec(wWest).len >= 1.8) {
+        const wl = Utils.wallVec(wWest).len;
+        st.openings.push({ id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: `PF${st.openings.filter(o=>o.kind==="french_door").length+1}`, hostWallId: wWest.id, distanceFromStart: +(wl*0.32).toFixed(2), width: 1.40, height: 2.20, zElevation: 0.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "SX" });
+        opAdded++;
+      }
+      if (scan360.hasWoodDoor && !hasAnyDr && wEast && wEast.id !== wWest.id && Utils.wallVec(wEast).len >= 1.4) {
+        const wl = Utils.wallVec(wEast).len;
+        st.openings.push({ id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: `P${st.openings.filter(o=>o.kind==="door").length+1}`, hostWallId: wEast.id, distanceFromStart: +(wl*0.35).toFixed(2), width: 0.85, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" });
+        opAdded++;
+      }
+    }
     let count = 0;
     if (/bagn/.test(useTxt)) {
       addF("shower", "shower_box", "shower", "Doccia Box (360°)", maxX - 0.50, minY + 0.50, 0.90, 0.90, 2.05, 0, { ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", hasCabin: true });
@@ -302,19 +366,29 @@ const Viewer360 = (() => {
       addF("bed", isDouble ? "double" : "single", "bed", isDouble ? "Letto Doppio (360°)" : "Letto Singolo (360°)", maxX - 1.10, cy, isDouble ? 1.70 : 0.95, 2.05, 0.55, 270);
       addF("wardrobe", "4a", "wardrobe", "Armadio (360°)", minX + 0.35, cy, Math.min(2.40, Math.max(1.20, rP - 0.80)), 0.60, 2.40, 90, { doors: 4, doorType: "battente" });
       count = 2;
-    } else if (/cucin/.test(useTxt)) {
-      addF("other_fu", "kitchen", "kitchen", "Cucina Lineare (360°)", cx, maxY - 0.36, Math.min(2.60, rL - 0.40), 0.65, 0.92, 0);
-      addF("table", "rect_160", "table", "Tavolo Cucina (360°)", cx, minY + Math.min(1.20, rP * 0.4), Math.min(1.40, rL * 0.5), 0.85, 0.75, 0, { hasChairs: true, chairCount: 4 });
+    } else if (isKitchen360) {
+      if (rm.use === "Rilievo 360°" || rm.use === "Locale") rm.use = "Cucina (360°)";
+      const kL = +Math.min(3.60, Math.max(2.40, rL - 0.60)).toFixed(2);
+      addF("kitchen_fam", "kitchen_poly_60", "kitchen", `Cucina ${kL.toFixed(2)}m (360°)`, cx, maxY - 0.32, kL, 0.60, 0.90, 0, { modStep: 0.60, modTypes: ["fridge", "sink", "base60", "hob", "base60"], wallCabinets: [false, true, true, false, true] });
+      addF("table", "round_110", "table", "Tavolo Pranzo (360°)", maxX - Math.min(1.15, rL * 0.28), minY + Math.min(1.20, rP * 0.40), 1.15, 1.15, 0.75, 0, { hasChairs: true, chairCount: 4 });
       count = 2;
     } else if (!Utils.isRoomExternal(rm)) {
-      addF("sofa", rL >= 3.2 ? "3p" : "2p", "sofa", "Divano (360°)", cx, maxY - 0.52, rL >= 3.2 ? 2.15 : 1.65, 0.92, 0.82, 0);
-      addF("tv_unit", "tv_160", "tv_unit", "Mobile TV (360°)", minX + 0.28, cy, Math.min(1.60, rP * 0.55), 0.45, 1.25, 90);
-      addF("table", "round_110", "table", "Tavolo Circ. (360°)", maxX - Math.min(1.10, rL * 0.32), minY + Math.min(1.10, rP * 0.35), 1.10, 1.10, 0.75, 0, { hasChairs: true, chairCount: 3 });
-      count = 3;
+      if (rm.use === "Rilievo 360°" || rm.use === "Locale") rm.use = "Soggiorno (360°)";
+      addF("sofa", rL >= 3.6 ? "isola" : (rL >= 3.0 ? "3p" : "2p"), "sofa", "Divano (360°)", cx, maxY - 0.65, rL >= 3.6 ? 2.55 : 2.15, rL >= 3.6 ? 1.55 : 0.92, 0.82, 0);
+      if (!scan360 || scan360.hasTvSig) {
+        addF("other_fu", "tv_unit", "tv_unit", "Mobile TV (360°)", maxX - 0.28, cy, Math.min(1.80, rP * 0.55), 0.45, 1.25, 270);
+        count++;
+      }
+      addF("table", "round_110", "table", "Tavolino (360°)", cx, cy - 0.35, 1.00, 1.00, 0.42, 0, { hasChairs: false, chairCount: 0 });
+      count += 2;
     }
-    if (count > 0) {
+    // Add central ceiling light if room has none
+    if (!st.electrical.some(e => e.kind === "ceiling_light" && Utils.pointInPoly(e.x, e.y, rm.poly))) {
+      st.electrical.push({ id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE", label: "Punto Luce Soffitto (360°)", kw: "0.02", hostWallId: null, x: +cx.toFixed(2), y: +cy.toFixed(2), zElevation: rm.height || st.roomHeight });
+    }
+    if (count > 0 || opAdded > 0) {
       ProjectStore.emit("auto_furnish_360");
-      Utils.toast(`🤖 ${count} arredi inseriti automaticamente in ${rm.code} da Foto 360°!`, 2800);
+      Utils.toast(`🤖 Foto 360° analizzata: ${count} arredi${opAdded ? ` + ${opAdded} infissi` : ""} inseriti in ${rm.code}!`, 3200);
     }
   }
   function setSubTool(t) {

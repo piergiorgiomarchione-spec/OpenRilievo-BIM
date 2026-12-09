@@ -2,7 +2,7 @@ const WebGL3D = (() => {
   const canvas = document.getElementById("canvas3D"), gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: true });
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
   let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = false, showOpeningLabels = false, showRoomLabels = false, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
-  let bgTheme3D = "dark", parHold3D = null; // bgTheme3D: "dark" (Nero) | "light" (Bianco)
+  let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
 
@@ -336,6 +336,16 @@ const WebGL3D = (() => {
       } else {
         const tCol = isSel ? [0.14, 0.92, 1.0, 1] : [0.95, 0.35, 0.35, 0.50];
         ln(m.in1, m.in2, w.height + 0.015, tCol);
+        if (isSel && !isPar) {
+          const refCol = [0.98, 0.62, 0.04, 1.0];
+          pushBox(tris, (w.x1+w.x2)/2, (w.y1+w.y2)/2, w.height + 0.032, v.len, 0.044, 0.032, v.angle, refCol);
+          pushBox(tris, (w.x1+w.x2)/2, (w.y1+w.y2)/2, 0.022, v.len, 0.044, 0.026, v.angle, refCol);
+          const nDash = Math.max(4, Math.min(20, Math.round(v.len / 0.35)));
+          for (let dk = 0; dk < nDash; dk++) {
+            const ta = dk / nDash, tb = Math.min(1, (dk + 0.55) / nDash);
+            ln({ x: w.x1 + (w.x2-w.x1)*ta, y: w.y1 + (w.y2-w.y1)*ta }, { x: w.x1 + (w.x2-w.x1)*tb, y: w.y1 + (w.y2-w.y1)*tb }, w.height + 0.06, [0.02, 0.52, 0.88, 1]);
+          }
+        }
         const showCorners = isSel || (showWallLabels && visWalls.length <= 24);
         if (showCorners) {
           for (const [eIdx, ex, ey] of [[1, w.x1, w.y1], [2, w.x2, w.y2]]) {
@@ -505,7 +515,11 @@ const WebGL3D = (() => {
           if (op.hasShutterBox) {
             const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
             const boxZ = op.zElevation + op.height + 0.13;
-            pushBox(tris, cx + inX*(w.thickness*0.5 + 0.07), cy + inY*(w.thickness*0.5 + 0.07), boxZ, op.width + 0.12, 0.16, 0.26, v.angle, isSel?hiCol:[0.93,0.92,0.90,1]);
+            if (op.shutterBoxType === "filo_muro") {
+              pushBox(tris, cx + inX*(w.thickness*0.5 - 0.01), cy + inY*(w.thickness*0.5 - 0.01), boxZ, op.width + 0.08, 0.04, 0.24, v.angle, isSel?hiCol:[0.89,0.90,0.92,1]);
+            } else {
+              pushBox(tris, cx + inX*(w.thickness*0.5 + 0.08), cy + inY*(w.thickness*0.5 + 0.08), boxZ, op.width + 0.12, 0.18, 0.26, v.angle, isSel?hiCol:[0.93,0.92,0.90,1]);
+            }
             const slH = op.height * 0.28;
             pushBox(tris, cx - inX*(w.thickness*0.5 - 0.03), cy - inY*(w.thickness*0.5 - 0.03), op.zElevation + op.height - slH/2, op.width - 0.04, 0.025, slH, v.angle, [0.58,0.60,0.62,1]);
           }
@@ -533,11 +547,49 @@ const WebGL3D = (() => {
         pushCyl(tris,ex,ey,st.roomHeight-0.18,st.roomHeight,0.015,8,[0.25,0.28,0.32,1]);
         pushCyl(tris,ex,ey,st.roomHeight-0.24,st.roomHeight-0.17,0.18,14,isSel?hiCol:[1,0.97,0.82,1]);
       } else if (el.kind==="radiator") {
-        const n=el.elements||8, rCol=el.inVoid?[0.98,0.15,0.15,1]:(isSel?hiCol:(el.mat==="Ghisa"?[0.72,0.74,0.76,1]:[0.95,0.96,0.98,1]));
-        for(let i=0;i<n;i++){ const u=-L/2+(i+0.5)*(L/n); pushBox(tris,ex+p.ux*u,ey+p.uy*u,el.zElevation, (L/n)*0.72, 0.09, H, p.angle, rCol); }
+        const mat = el.mat || "Alluminio";
+        const rCol = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : (mat==="Ghisa" ? [0.80,0.78,0.74,1] : (mat==="Acciaio" ? [0.64,0.69,0.74,1] : [0.94,0.95,0.97,1])));
+        if (mat === "Termoarredo") {
+          const nT = Math.max(5, Math.min(14, Math.round(L / 0.065)));
+          for (const zc of [el.zElevation - H*0.44, el.zElevation, el.zElevation + H*0.44]) {
+            pushBox(tris, ex, ey, zc, L, 0.045, 0.032, p.angle, rCol);
+          }
+          for (let i = 0; i < nT; i++) {
+            const u = -L*0.45 + (nT > 1 ? i * (L*0.90 / (nT - 1)) : 0);
+            pushCyl(tris, ex + p.ux*u, ey + p.uy*u, el.zElevation - H*0.48, el.zElevation + H*0.48, 0.015, 8, rCol);
+          }
+        } else {
+          const n = el.elements || 8;
+          const dep = mat === "Ghisa" ? 0.16 : (mat === "Acciaio" ? 0.08 : 0.10);
+          for (let i = 0; i < n; i++) {
+            const u = -L/2 + (i + 0.5) * (L/n);
+            pushBox(tris, ex + p.ux*u, ey + p.uy*u, el.zElevation, (L/n) * (mat === "Ghisa" ? 0.80 : 0.72), dep, H, p.angle, rCol);
+          }
+          if (mat === "Ghisa") {
+            pushBox(tris, ex, ey, el.zElevation + H*0.38, L*0.96, dep*0.7, 0.04, p.angle, rCol);
+            pushBox(tris, ex, ey, el.zElevation - H*0.38, L*0.96, dep*0.7, 0.04, p.angle, rCol);
+          }
+        }
       } else if (el.kind==="ac_split" || el.kind==="fancoil") {
-        pushBox(tris,ex,ey,el.zElevation,L,0.18,H,p.angle,el.inVoid?[0.98,0.15,0.15,1]:(isSel?hiCol:[0.95,0.96,0.98,1]));
-        pushBox(tris,ex+p.nx*off*1.5,ey+p.ny*off*1.5,el.zElevation-H*0.25,L*0.86,0.03,0.04,p.angle,[0.18,0.22,0.28,1]);
+        const bodyC = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : [0.95,0.96,0.98,1]);
+        pushBox(tris, ex, ey, el.zElevation, L, 0.20, H, p.angle, bodyC);
+        const dirOut = (el.side || 1) >= 0 ? (p.wall ? p.wall.innerSide : 1) : -(p.wall ? p.wall.innerSide : 1);
+        const outX = p.nx * dirOut, outY = p.ny * dirOut;
+        pushBox(tris, ex + outX*0.10, ey + outY*0.10, el.zElevation - H*0.25, L*0.86, 0.03, 0.04, p.angle, [0.18,0.22,0.28,1]);
+        const hMode = el.hvacMode || "both";
+        const drawAirArrow = (uOff, colA) => {
+          const zA = el.zElevation - (el.kind === "ac_split" ? H*0.28 : -H*0.22);
+          const ax0 = ex + p.ux * uOff + outX * 0.24, ay0 = ey + p.uy * uOff + outY * 0.24;
+          const aYaw = Math.atan2(outY, outX);
+          pushBox(tris, ax0, ay0, zA, 0.22, 0.045, 0.045, aYaw, colA);
+          pushBox(tris, ax0 + outX * 0.14, ay0 + outY * 0.14, zA, 0.11, 0.11, 0.055, aYaw + Math.PI / 4, colA);
+        };
+        if (hMode === "cool") drawAirArrow(0, [0.06, 0.56, 0.96, 1]);
+        else if (hMode === "heat") drawAirArrow(0, [0.92, 0.18, 0.18, 1]);
+        else {
+          drawAirArrow(-0.14, [0.06, 0.56, 0.96, 1]);
+          drawAirArrow( 0.14, [0.92, 0.18, 0.18, 1]);
+        }
       } else if (el.kind==="scaldabagno_el" || el.kind==="scaldaacqua_pdc") {
         const z0 = Math.max(0.05, el.zElevation - H/2);
         pushCyl(tris, ex, ey, z0, z0 + H, L/2, 14, el.inVoid?[0.98,0.15,0.15,1]:(isSel?hiCol:(el.kind==="scaldaacqua_pdc"?[0.86,0.92,0.96,1]:[0.96,0.97,0.98,1])));
@@ -599,8 +651,9 @@ const WebGL3D = (() => {
     if (!thermalMode3D && ProjectStore.isLayerOn("ARREDI")) {
       for (const f of st.furniture) {
         const isSel=sel&&sel.type==="furniture"&&sel.id===f.id, yaw=f.rotDeg*Math.PI/180, c=Math.cos(yaw), s=Math.sin(yaw);
-        const lb=(lx,ly,lz,sx,sy,sz,col)=>pushBox(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,lz,sx,sy,sz,yaw,isSel?hiCol:col);
-        const lc=(lx,ly,z0,z1,rad,segs,col)=>pushCyl(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,z0,z1,rad,segs,isSel?hiCol:col);
+        const preserveMatOnSel = (f.kind === "kitchen" || f.kind === "wardrobe");
+        const lb=(lx,ly,lz,sx,sy,sz,col)=>pushBox(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,lz,sx,sy,sz,yaw,(isSel && !preserveMatOnSel)?hiCol:col);
+        const lc=(lx,ly,z0,z1,rad,segs,col)=>pushCyl(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,z0,z1,rad,segs,(isSel && !preserveMatOnSel)?hiCol:col);
         const wood=[0.66,0.48,0.31,1], woodD=[0.46,0.32,0.20,1], dark=[0.18,0.21,0.26,1], chrome=[0.78,0.82,0.86,1];
         const fab=[0.88,0.89,0.91,1], fab2=[0.94,0.95,0.96,1], cer=[0.97,0.98,0.99,1], cerIn=[0.86,0.89,0.92,1];
 
@@ -824,12 +877,14 @@ const WebGL3D = (() => {
         } else if (f.kind==="kitchen") {
           lb(0, 0, 0.05, f.L, f.P*0.92, 0.10, dark);
           const mods = ProjectStore.getKitchenModules(f);
-          mods.forEach((mod) => {
+          const actK = typeof f.activeModIdx === "number" ? f.activeModIdx : -1;
+          mods.forEach((mod, mi) => {
             const mx = mod.xCenter, mL = mod.width;
             const isTall = mod.type === "fridge" || mod.type === "oven";
+            const isActM = isSel && mi === actK;
             if (isTall) {
               const colH = 2.10;
-              const bodyCol = mod.type === "fridge" ? [0.82, 0.86, 0.90, 1] : [0.93, 0.92, 0.90, 1];
+              const bodyCol = isActM ? [0.72, 0.89, 0.98, 1] : (mod.type === "fridge" ? [0.82, 0.86, 0.90, 1] : [0.93, 0.92, 0.90, 1]);
               lb(mx, 0, 0.10 + (colH - 0.10)/2, Math.max(0.06, mL - 0.012), f.P*0.96, colH - 0.10, bodyCol);
               if (mod.type === "fridge") {
                 // Split fridge/freezer doors + vertical chrome handles
@@ -843,8 +898,13 @@ const WebGL3D = (() => {
                 lb(mx, -f.P*0.495, 1.66, mL * 0.84, 0.02, 0.32, [0.14, 0.16, 0.20, 1]);
               }
             } else {
-              lb(mx, 0, f.H - 0.025, mL + 0.008, f.P + 0.02, 0.05, [0.85,0.84,0.82,1]);
-              lb(mx, 0, 0.10 + (f.H - 0.15)/2, Math.max(0.06, mL - 0.012), f.P*0.94, f.H - 0.15, mod.type === "dishwasher" ? [0.88,0.90,0.92,1] : [0.95,0.95,0.94,1]);
+              lb(mx, 0, f.H - 0.025, mL + 0.008, f.P + 0.02, 0.05, isActM ? [0.55,0.84,0.98,1] : [0.85,0.84,0.82,1]);
+              lb(mx, 0, 0.10 + (f.H - 0.15)/2, Math.max(0.06, mL - 0.012), f.P*0.94, f.H - 0.15, isActM ? [0.76,0.91,0.98,1] : (mod.type === "dishwasher" ? [0.88,0.90,0.92,1] : [0.95,0.95,0.94,1]));
+              if (Array.isArray(f.wallCabinets) && f.wallCabinets[mi]) {
+                const cabY = f.P * 0.5 - 0.175;
+                lb(mx, cabY, 1.83, Math.max(0.06, mL - 0.012), 0.35, 0.70, isActM ? [0.74,0.90,0.98,1] : [0.95,0.94,0.92,1]);
+                lb(mx, cabY - 0.18, 1.54, mL * 0.42, 0.018, 0.018, chrome);
+              }
               lb(mx, -f.P*0.48, f.H - 0.16, mL * 0.45, 0.02, 0.022, chrome);
               if (mod.type === "sink") {
                 lb(mx, 0, f.H + 0.005, mL * 0.72, f.P * 0.68, 0.02, chrome);
@@ -1215,6 +1275,15 @@ const WebGL3D = (() => {
           }
           htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;" onclick="UI.editObjDimsInline()"><span class="op-code">${Security.escHtml(obj.label)}</span><span class="op-dim">${Security.escHtml(dimTxt)}</span></button>`;
         }
+        const dists3D = Utils.computeObjectWallDistances(obj, st.walls);
+        const zDim = Math.min(Math.max(0.35, (obj.H || 0.8) * 0.45), 1.35);
+        for (const ds of dists3D) {
+          const pA = projectToScreen3D(ds.x1, ds.y1, zDim, mvp);
+          const pB = projectToScreen3D(ds.x2, ds.y2, zDim, mvp);
+          const pM = projectToScreen3D((ds.x1+ds.x2)/2, (ds.y1+ds.y2)/2, zDim, mvp);
+          addArrowLine(pA, pB, "#facc15", 1.8);
+          if (pM) htmlPills += `<span class="dim3d-pill op-dist" style="left:${pM.x.toFixed(1)}px;top:${pM.y.toFixed(1)}px;">${ds.key} ${Utils.fmtDim(ds.dist, st.unit)}</span>`;
+        }
       }
     }
     // 4. Selected Electrical / MEP: 2-line label; Caldaia/Scaldabagno/PdC show ONLY kW & Liters (no H=...)!
@@ -1230,6 +1299,25 @@ const WebGL3D = (() => {
           if (isBoiler) { mainTitle = "Caldaia"; sub = obj.kw ? `${obj.kw} kW` : ""; }
           else if (isWaterH) sub = `(${obj.liters || 80} L • ${obj.kw || "1.5"} kW)`;
           htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" onclick="ProjectStore.inspectorOpen=true"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
+        }
+        if (p.wall) {
+          const wv = Utils.wallVec(p.wall), offIn = 0.08 * (p.wall.innerSide || 1);
+          const dL = Math.max(0, obj.distanceFromStart || 0), dR = Math.max(0, wv.len - dL);
+          const zEl = Utils.clamp(obj.zElevation || 1.0, 0.25, p.wall.height - 0.20);
+          if (dL > 0.06) {
+            const sxA = projectToScreen3D(p.wall.x1 + wv.nx*offIn, p.wall.y1 + wv.ny*offIn, zEl, mvp);
+            const sxB = projectToScreen3D(p.x + wv.nx*offIn, p.y + wv.ny*offIn, zEl, mvp);
+            const sxM = projectToScreen3D(p.wall.x1 + wv.ux*(dL/2) + wv.nx*offIn, p.wall.y1 + wv.uy*(dL/2) + wv.ny*offIn, zEl, mvp);
+            addArrowLine(sxA, sxB, "#facc15", 1.7);
+            if (sxM) htmlPills += `<span class="dim3d-pill op-dist" style="left:${sxM.x.toFixed(1)}px;top:${sxM.y.toFixed(1)}px;">SX ${Utils.fmtDim(dL, st.unit)}</span>`;
+          }
+          if (dR > 0.06) {
+            const dxA = projectToScreen3D(p.x + wv.nx*offIn, p.y + wv.ny*offIn, zEl, mvp);
+            const dxB = projectToScreen3D(p.wall.x2 + wv.nx*offIn, p.wall.y2 + wv.ny*offIn, zEl, mvp);
+            const dxM = projectToScreen3D(p.wall.x1 + wv.ux*(dL + dR/2) + wv.nx*offIn, p.wall.y1 + wv.uy*(dL + dR/2) + wv.ny*offIn, zEl, mvp);
+            addArrowLine(dxA, dxB, "#facc15", 1.7);
+            if (dxM) htmlPills += `<span class="dim3d-pill op-dist" style="left:${dxM.x.toFixed(1)}px;top:${dxM.y.toFixed(1)}px;">DX ${Utils.fmtDim(dR, st.unit)}</span>`;
+          }
         }
       }
     }
@@ -1274,6 +1362,15 @@ const WebGL3D = (() => {
     resumeSingleAfterPinch: true,
     onTwoFingerStart() { ProjectStore.endCornerDrag(); drag3D = null; stretchGuide3D = null; },
     onZoom(f){ orbit.dist=Utils.clamp(orbit.dist/f,1.2,160); render(); UI.positionMiniMenu(); },
+    onWheelPan(dx, dy) {
+      const rect = canvas.getBoundingClientRect();
+      const sp = orbit.dist * (2 * Math.tan(23 * Math.PI / 180)) / Math.max(240, rect.height || 600);
+      const sinY = Math.sin(orbit.yaw), cosY = Math.cos(orbit.yaw);
+      const depthBoost = Math.min(2.2, 1 / Math.max(0.42, Math.sin(orbit.pitch)));
+      orbit.tx += (-dx * cosY - dy * sinY * depthBoost) * sp;
+      orbit.tz += ( dx * sinY - dy * cosY * depthBoost) * sp;
+      render(); UI.positionMiniMenu();
+    },
     onPinch(f,dx,dy){
       orbit.dist = Utils.clamp(orbit.dist / f, 1.2, 160);
       const rect = canvas.getBoundingClientRect();
@@ -1468,7 +1565,9 @@ const WebGL3D = (() => {
     setWallLabels(on){ showWallLabels=!!on; const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); render(); return showWallLabels; },
     toggleWallLabels(){ return WebGL3D.setWallLabels(!showWallLabels); },
     get showFloor2DSheet() { return showFloor2DSheet; }, get showAllFloors3D() { return showAllFloors3D; }, set showAllFloors3D(v) { showAllFloors3D = !!v; rebuildScene(); },
-    setFloor2DSheet(on) { showFloor2DSheet = !!on; const b = document.getElementById("btnFloor2D3D"); if (b) b.classList.toggle("active", showFloor2DSheet); rebuildFloor2DSheet(); render(); return showFloor2DSheet; },
+    has2DSource() { return !!((typeof Plan2D !== "undefined" && Plan2D.bgPlan && Plan2D.bgPlan.img) || ProjectStore.dxfUnderlay); },
+    syncFloor2DBtn() { const b = document.getElementById("btnFloor2D3D"); if (!b) return; const ok = WebGL3D.has2DSource(); b.disabled = !ok; if (!ok && showFloor2DSheet) { showFloor2DSheet = false; b.classList.remove("active"); } },
+    setFloor2DSheet(on) { if (on && !WebGL3D.has2DSource()) { Utils.toast("ℹ️ Carica prima una planimetria catastale (PDF/JPG) o un file DXF per attivare 2D Terra"); return false; } showFloor2DSheet = !!on; const b = document.getElementById("btnFloor2D3D"); if (b) b.classList.toggle("active", showFloor2DSheet); rebuildFloor2DSheet(); render(); return showFloor2DSheet; },
     toggleFloor2DSheet() { return WebGL3D.setFloor2DSheet(!showFloor2DSheet); },
     get bgTheme3D() { return bgTheme3D; },
     setBgTheme3D(mode) {

@@ -14,13 +14,14 @@ const Schedules = (() => {
       const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
       const h = hInfo.hm;
       const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, raiRatioGlobal, glassFactor);
+      const hvac = Utils.computeRoomHVAC(rm, st.walls, st.electrical, st.site || {});
       return {
         id: rm.id, code: rm.code, use: rm.use, isExt,
         mat: (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label,
         grossFloor: m.grossArea, floor: m.netArea, deductFloor: m.deductedArea,
         ceil: isExt ? 0 : m.netArea, perim: m.perim, h, isAttic: hInfo.isAttic, atticNote: hInfo.note, atticOk: hInfo.dmOk,
         vol: isExt ? 0 : +(m.netArea * h).toFixed(2),
-        rai
+        rai, hvac
       };
     });
     const walls = st.walls.map((w, i) => {
@@ -138,7 +139,8 @@ const Schedules = (() => {
       const els = ProjectStore.state.electrical || [];
       tblM.innerHTML = `<thead><tr><th>Elemento</th><th>Classe IFC4X3</th><th>Layer</th><th>Quota H (m)</th><th>Dettagli (Moduli / Elementi / kW)</th></tr></thead><tbody>` +
         els.map(e => {
-          const det = [e.modules?`${e.modules} Moduli`:null, e.elements?`${e.mat||"Alu"} — ${e.elements} el.`:null, e.install?e.install:null, e.liters?`${e.liters} L`:null, e.kw?`${e.kw} kW`:null, e.radius?`R=${e.radius}m`:null].filter(Boolean).join(" • ") || "—";
+          const hModeLbl = e.hvacMode === "cool" ? "Solo Freddo" : (e.hvacMode === "heat" ? "Solo Caldo" : (e.hvacMode === "both" ? "Caldo+Freddo" : null));
+          const det = [e.modules?`${e.modules} Moduli`:null, e.elements?`${e.mat||"Alu"} — ${e.elements} el.`:null, e.btu?`${e.btu} BTU/h`:null, hModeLbl, e.kwCool?`Raffr. ${e.kwCool} kW`:null, e.kwHeat?`Risc. ${e.kwHeat} kW`:null, e.install?e.install:null, e.liters?`${e.liters} L`:null, (!e.btu && e.kw)?`${e.kw} kW`:null, e.radius?`R=${e.radius}m`:null].filter(Boolean).join(" • ") || "—";
           return `<tr><td><b>${E(e.label)}</b></td><td>${E(e.ifcClass||"IfcDistributionElement")}</td><td>${E(e.layer||"IMPIANTI")}</td><td>${(e.zElevation||0).toFixed(2)}</td><td>${E(det)}</td></tr>`;
         }).join("") +
         (ProjectStore.state.stairs || []).filter(sr => sr.kind === "elevator").map(sr => {
@@ -146,6 +148,20 @@ const Schedules = (() => {
           const det = `${nFl} ${nFl === 1 ? "piano" : "piani"}${sr.autoFloors !== false ? " (Auto)" : ""} • ${sr.L.toFixed(2)}×${sr.P.toFixed(2)} m • ${sr.capacityKg || 480} kg`;
           return `<tr><td><b>🛗 ${E(sr.label)}</b></td><td>IfcTransportElement (.ELEVATOR.)</td><td>TRASPORTO_VERTICALE</td><td>0.00</td><td>${E(det)}</td></tr>`;
         }).join("") + `</tbody>`;
+    }
+    const tblH = document.getElementById("tblHVAC");
+    if (tblH) {
+      const intRooms = d.rooms.filter(r => !r.isExt);
+      const rowsH = intRooms.map(r => {
+        const hv = r.hvac;
+        const cls = hv.status === "ok" ? "rai-ok" : (hv.status === "ko" ? "rai-ko" : "rai-na");
+        const instTxt = hv.units.length ? `${hv.instBtuCool ? hv.instBtuCool + " BTU (" + hv.instKwCool + " kW)" : "—"} / ${hv.instKwHeat ? hv.instKwHeat + " kW" : "—"}` : "—";
+        return `<tr><td><b>${E(r.code)}</b> (${E(r.use)})</td><td>${hv.vol.toFixed(2)} m³</td><td>${hv.reqBtuCool} BTU (${hv.reqKwCool} kW)</td><td>${hv.reqKwHeat} kW (${hv.reqBtuHeat} BTU)</td><td>${E(instTxt)}</td><td><span class="rai-badge ${cls}">${E(hv.label)}</span></td></tr>`;
+      }).join("");
+      const totReqBtu = intRooms.reduce((s, r) => s + r.hvac.reqBtuCool, 0);
+      const totReqKwH = intRooms.reduce((s, r) => s + r.hvac.reqKwHeat, 0);
+      const totInstBtu = intRooms.reduce((s, r) => s + r.hvac.instBtuCool, 0);
+      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Fabb. Raffr. (stima)</th><th>Fabb. Risc. (Zona ${E(site.zona||"E")})</th><th>Installato (Raffr. / Risc.)</th><th>Verifica BTU/Volume</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${totReqBtu} BTU (${(totReqBtu/3412).toFixed(2)} kW)</td><td>${totReqKwH.toFixed(2)} kW</td><td>${totInstBtu} BTU</td><td>Stima preliminare (no L.10)</td></tr></tbody>`;
     }
   }
   function buildCSVString() {
@@ -178,7 +194,7 @@ const Schedules = (() => {
     const x0 = +(maxX + 1.85).toFixed(2), yTop = +(maxY - 0.05).toFixed(2);
     const ops = st.openings || [];
     const opRows = ops.map(op => [
-      op.code,
+      (op.hasShutterBox && (op.kind==="window"||op.kind==="french_door")) ? `${op.code},c` : op.code,
       op.kind === "door" ? "Porta" : (op.kind === "window" ? "Finestra" : (op.kind === "french_door" ? "Porta-Fin." : "Apertura")),
       `${Utils.fmtDim(op.width, u)}x${Utils.fmtDim(op.height, u)}`,
       op.kind === "window" ? `Hp=${Utils.fmtDim(op.zElevation, u)}` : (op.swingDir || "—")

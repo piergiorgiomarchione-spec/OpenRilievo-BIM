@@ -168,7 +168,11 @@ const Security = (() => {
         zElevation: safeNum(o.zElevation, 0, 5, 0), side: o.side === -1 ? -1 : 1,
         doorType: o.doorType === "scorrevole" ? "scorrevole" : "battente",
         openMode: o.openMode === "vasistas" ? "vasistas" : "battente",
-        hasShutterBox: !!o.hasShutterBox, swingDir: o.swingDir === "DX" ? "DX" : "SX",
+        hasShutterBox: !!o.hasShutterBox,
+        shutterBoxType: ["filo_muro", "sporgente"].includes(o.shutterBoxType) ? o.shutterBoxType : "sporgente",
+        frameMat: ["pvc", "legno", "alluminio"].includes(o.frameMat) ? o.frameMat : undefined,
+        glassType: ["singolo", "doppio", "triplo"].includes(o.glassType) ? o.glassType : undefined,
+        swingDir: o.swingDir === "DX" ? "DX" : "SX",
         swingSense: o.swingSense === "tirare" ? "tirare" : "spingere",
         leaves: o.leaves === 1 ? 1 : 2, archStyle: o.archStyle === "arch" ? "arch" : "rect",
         uwDeclared: (o.uwDeclared !== undefined && Number(o.uwDeclared) > 0) ? safeNum(o.uwDeclared, 0.3, 8.0, 0) : undefined,
@@ -199,6 +203,10 @@ const Security = (() => {
         install: (e && e.install) ? safeStr(e.install, 24) : undefined,
         liters: (e && e.liters) ? safeNum(e.liters, 10, 500, 80) : undefined,
         kw: (e && e.kw !== undefined) ? safeStr(e.kw, 16) : undefined,
+        btu: (e && e.btu !== undefined && Number(e.btu) > 0) ? safeNum(e.btu, 3000, 120000, 12000) : undefined,
+        hvacMode: ["cool", "heat", "both"].includes(e && e.hvacMode) ? e.hvacMode : undefined,
+        kwCool: (e && e.kwCool !== undefined && Number(e.kwCool) >= 0) ? safeNum(e.kwCool, 0, 50, 3.5) : undefined,
+        kwHeat: (e && e.kwHeat !== undefined && Number(e.kwHeat) >= 0) ? safeNum(e.kwHeat, 0, 50, 3.8) : undefined,
         radius: (e && e.radius) ? safeNum(e.radius, 1, 50, 15) : undefined,
         extType: (e && e.extType) ? safeStr(e.extType, 24) : undefined,
         kg: (e && e.kg) ? safeNum(e.kg, 1, 50, 6) : undefined,
@@ -256,6 +264,9 @@ const Security = (() => {
         sinkShape: (f && f.sinkShape) ? safeStr(f.sinkShape, 20) : undefined, sinkPedestal: (f && f.sinkPedestal) ? safeStr(f.sinkPedestal, 20) : undefined,
         hasCabin: !!(f && f.hasCabin), modStep: (f && f.modStep) ? safeNum(f.modStep, 0.15, 1.2, 0.60) : undefined,
         modTypes, modWidths,
+        wallCabinets: Array.isArray(f && f.wallCabinets) ? f.wallCabinets.slice(0, 24).map(Boolean) : undefined,
+        doorWidths: Array.isArray(f && f.doorWidths) ? f.doorWidths.slice(0, 20).map(v => safeNum(v, 0.30, 1.20, 0.60)) : undefined,
+        activeDoorIdx: (f && f.activeDoorIdx !== undefined) ? safeNum(f.activeDoorIdx, 0, 19, 0) : undefined,
         activeModIdx: (f && f.activeModIdx !== undefined) ? safeNum(f.activeModIdx, 0, 23, 0) : undefined
       };
     });

@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.59_2026)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.60_2026)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.59_2026 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.60_2026 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -49,7 +49,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.59_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.59_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.60_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.60_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/12] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -224,7 +224,7 @@ assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundar
 assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
 console.log("✔ [11/12] gbXML 6.01 completeness, horizontal surfaces, boundary alignment & OCR vocab OK");
 console.log("✔ [12/12] Core 12 test groups PASSED 100%");
-// [13/13] v1.59_2026: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
+// [13/13] v1.60_2026: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
 ProjectStore.resetDemo();
 assert.equal(ProjectStore.isLayerOn("ABACHI_2D"), true, "ABACHI_2D must be ON by default so 2D right-side schedules appear");
 const wRefTest = { id: "wf_1", wallCode: "9.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 4.0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1, referenceLine: "inner" };
@@ -270,4 +270,38 @@ fs.writeFileSync("/tmp/v159_fili_fissi.ifc", ifcV159, "utf8");
 assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v159_fili_fissi.ifc"], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
 assert.ok(html.includes('id="btnPickWallArc"') && html.includes('id="toolsPopover"') && html.includes('id="modalMisuraCasa"') && landingHtml.includes('id="foto-parete"'), "v1.59 UI & landing markers must exist");
 console.log("✔ [13/13] v1.59_2026 Fili Fissi, Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D & IFC4X3 PASSED");
+// [14/14] v1.60_2026: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
+ProjectStore.resetDemo();
+const winOp = ProjectStore.state.openings.find(o => o.kind === "window");
+winOp.frameMat = "legno"; winOp.glassType = "triplo"; winOp.hasShutterBox = true; winOp.shutterBoxType = "filo_muro";
+const uwStd = Utils.estimateOpeningUw(winOp);
+assert.ok(uwStd.uw > 0.7 && uwStd.uw < 1.6, "Legno + Triplo Vetro standardized Uw must be realistic");
+const ifc160 = Exporters.buildIFC4X3String();
+const ifc160T = Exporters.buildIFC4ThermalString();
+assert.ok(ifc160.includes("OR_WindowThermalSpec") && ifc160.includes("LEGNO") && ifc160.includes("triplo"), "IFC4X3 must include window frame/glass/shutter specs");
+assert.ok(ifc160T.includes("Pset_WindowCommon") && ifc160T.includes("ThermalTransmittance"), "IFC4 Thermal must include Pset_WindowCommon ThermalTransmittance");
+fs.writeFileSync("/tmp/v160_full.ifc", ifc160, "utf8");
+fs.writeFileSync("/tmp/v160_thermal.ifc", ifc160T, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v160_full.ifc"], { encoding: "utf8" })).ok, true, "v1.60 IFC4X3 must pass with 0 errors");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v160_thermal.ifc"], { encoding: "utf8" })).ok, true, "v1.60 IFC4 Thermal must pass with 0 errors");
+const wFu = ProjectStore.state.furniture.find(f => f.kind === "wardrobe");
+const beforeL = wFu.L;
+ProjectStore.addWardrobeDoor(wFu.id, "dx", 0.60);
+assert.ok(wFu.L > beforeL + 0.50, "Adding wardrobe door must extend L");
+ProjectStore.setWardrobeDoorWidth(wFu.id, 0, 0.90);
+assert.equal(ProjectStore.getWardrobeDoors(wFu)[0].width, 0.90);
+const kFu = ProjectStore.state.furniture.find(f => f.kind === "kitchen");
+ProjectStore.setKitchenModuleWidth(kFu.id, 0, 0.45);
+assert.equal(ProjectStore.getKitchenModules(kFu)[0].width, 0.45);
+ProjectStore.toggleKitchenWallCabinet(kFu.id, 1);
+assert.equal(kFu.wallCabinets[1], true);
+const typesBeforeMir = ProjectStore.getKitchenModules(kFu).map(m => m.type);
+ProjectStore.setSelected({ type: "furniture", id: kFu.id }, false);
+ProjectStore.mirrorSelected();
+assert.deepEqual(ProjectStore.getKitchenModules(kFu).map(m => m.type), typesBeforeMir.reverse(), "Mirroring kitchen must reverse module order SX<->DX");
+const hvSogg = Utils.computeRoomHVAC(ProjectStore.state.rooms[0], ProjectStore.state.walls, ProjectStore.state.electrical, ProjectStore.state.site);
+assert.ok(hvSogg.vol > 10 && hvSogg.reqBtuCool > 1000 && hvSogg.reqKwHeat > 0.5, "HVAC room calculation must estimate cooling BTU and heating kW");
+assert.ok(html.includes('id="tblHVAC"') && landingHtml.includes("Workflow reale dell'interfaccia</h2>"), "v1.60 HVAC schedule & clean landing title must exist");
+console.log("✔ [14/14] v1.60_2026 Windows Thermal/IFC, Modular Wardrobe/Kitchen, HVAC BTU Check & Light Abachi PASSED");
+
 

@@ -552,12 +552,127 @@ const Utils = (() => {
         source: "iso_10077_1", note: hasBox ? "Calcolata EN ISO 10077-1 (cassonetto componente separato)" : "Calcolata EN ISO 10077-1"
       };
     }
+    if ((op.kind === "window" || op.kind === "french_door") && (op.frameMat || op.glassType)) {
+      const FM_UF = { pvc: 1.30, legno: 1.80, alluminio: 2.20 };
+      const FM_LBL = { pvc: "PVC", legno: "Legno", alluminio: "Alluminio TT" };
+      const GT_UG = { singolo: 5.70, doppio: 1.40, triplo: 0.80 };
+      const GT_LBL = { singolo: "Vetro Singolo", doppio: "Doppio Vetro", triplo: "Triplo Vetro" };
+      const fKey = op.frameMat || "pvc", gKey = op.glassType || "doppio";
+      const ufStd = FM_UF[fKey] || 1.30, ugStd = GT_UG[gKey] || 1.40;
+      const wM = Number(op.width) || 1.20, hM = Number(op.height) || 1.40;
+      const totA = Math.max(0.10, wM * hM);
+      const ag = totA * 0.72, af = totA - ag;
+      const lg = 2 * (Math.max(0.2, wM - 0.16) + Math.max(0.2, hM - 0.16));
+      const psiStd = gKey === "singolo" ? 0.04 : (gKey === "triplo" ? 0.05 : 0.06);
+      const uwStd = +(((ag * ugStd) + (af * ufStd) + (lg * psiStd)) / totA).toFixed(2);
+      const boxStr = hasBox ? (op.shutterBoxType === "filo_muro" ? " + cassonetto filo muro" : " + cassonetto sporgente") : "";
+      return {
+        uw: uwStd, uwWithBox: +(uwStd + boxDelta).toFixed(2), thermalBridge: hasBox, shutterBox: shutterBoxComponent,
+        source: "iso_10077_1_std", frameMat: fKey, glassType: gKey, uf: ufStd, ug: ugStd,
+        note: `${FM_LBL[fKey]} + ${GT_LBL[gKey]}${boxStr}`
+      };
+    }
     const base = op.kind === "door" ? (op.isEntrance ? 2.20 : 2.60) : (op.kind === "french_door" ? 1.85 : 1.75);
     const uwWithBox = hasBox ? +(base + 0.35).toFixed(2) : base;
     return {
       uw: +base.toFixed(2), uwWithBox, thermalBridge: hasBox, shutterBox: shutterBoxComponent, source: "estimated",
       note: hasBox ? "Stima tipologica + cassonetto separato (+0,35 ind.)" : (op.kind === "door" ? (op.isEntrance ? "Ingresso cieco (stima)" : "Porta interna (stima)") : "Doppio vetro std (stima)")
     };
+  }
+
+  function computeRoomHVAC(rm, walls, electrical, site = {}) {
+    const isExt = isRoomExternal(rm);
+    const m = computeRoomNetArea(rm, walls, []);
+    const hInfo = getRoomEffectiveHeight(rm, 2.70);
+    const vol = isExt ? 0 : +(m.netArea * hInfo.hm).toFixed(2);
+    if (isExt || vol < 0.5) {
+      return { status: "ext", vol: 0, reqBtuCool: 0, reqKwCool: 0, reqBtuHeat: 0, reqKwHeat: 0, instBtuCool: 0, instKwCool: 0, instBtuHeat: 0, instKwHeat: 0, units: [], label: "Esterno" };
+    }
+    const zona = String((site && site.zona) || "E").toUpperCase();
+    const kCoolBtu = (hInfo.isAttic || ["A", "B", "C"].includes(zona)) ? 132 : 120;
+    const reqBtuCool = Math.round(vol * kCoolBtu);
+    const reqKwCool = +(reqBtuCool / 3412).toFixed(2);
+    const kHeatW = ({ A: 30, B: 30, C: 35, D: 40, E: 45, F: 55 })[zona] || 45;
+    const reqKwHeat = +((vol * kHeatW) / 1000).toFixed(2);
+    const reqBtuHeat = Math.round(reqKwHeat * 3412);
+
+    let instBtuCool = 0, instKwCool = 0, instBtuHeat = 0, instKwHeat = 0;
+    const units = [];
+    for (const el of (electrical || [])) {
+      if (el.kind !== "ac_split" && el.kind !== "fancoil") continue;
+      let ux = el.x || 0, uy = el.y || 0;
+      if (el.hostWallId) {
+        const w = (walls || []).find(x => x.id === el.hostWallId);
+        if (w) {
+          const wv = wallVec(w);
+          const off = getWallMountedOffset(w, el.side, 0.30);
+          ux = w.x1 + wv.ux * (el.distanceFromStart || 0) + wv.nx * off;
+          uy = w.y1 + wv.uy * (el.distanceFromStart || 0) + wv.ny * off;
+        }
+      }
+      if (!rm.poly || !pointInPoly(ux, uy, rm.poly)) continue;
+      const mode = el.hvacMode || "both";
+      const btuBase = Number(el.btu) || Math.round((parseFloat(el.kw) || 3.5) * 3412);
+      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : +(btuBase / 3412).toFixed(2);
+      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : +(kwC * 1.08).toFixed(2);
+      if (mode === "cool" || mode === "both") { instBtuCool += btuBase; instKwCool += kwC; }
+      if (mode === "heat" || mode === "both") { instBtuHeat += Math.round(kwH * 3412); instKwHeat += kwH; }
+      units.push({ label: el.label, kind: el.kind, mode, btu: btuBase, kwCool: kwC, kwHeat: kwH });
+    }
+    instKwCool = +instKwCool.toFixed(2);
+    instKwHeat = +instKwHeat.toFixed(2);
+    let status = "none", label = "Non climatizzato";
+    if (units.length) {
+      const hasCool = instBtuCool > 0, hasHeat = instBtuHeat > 0;
+      const okCool = !hasCool || instBtuCool >= reqBtuCool * 0.95;
+      const okHeat = !hasHeat || instKwHeat >= reqKwHeat * 0.95;
+      if (okCool && okHeat) {
+        status = "ok";
+        label = `✅ OK (${Math.round(instBtuCool || instBtuHeat)} BTU/h)`;
+      } else {
+        status = "ko";
+        const missC = hasCool && !okCool ? `Raffr. -${Math.max(0, reqBtuCool - instBtuCool)} BTU` : "";
+        const missH = hasHeat && !okHeat ? `Risc. -${Math.max(0, reqKwHeat - instKwHeat).toFixed(1)} kW` : "";
+        label = `⚠️ Sottodim. (${[missC, missH].filter(Boolean).join(" / ")})`;
+      }
+    }
+    return { status, vol, zona, kCoolBtu, kHeatW, reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat, instBtuCool, instKwCool, instBtuHeat, instKwHeat, units, label };
+  }
+
+  function computeObjectWallDistances(obj, walls) {
+    if (!obj || !Array.isArray(walls) || !walls.length) return [];
+    const yaw = (obj.rotDeg || 0) * Math.PI / 180;
+    const cs = Math.abs(Math.cos(yaw)), sn = Math.abs(Math.sin(yaw));
+    const hx = ((obj.L || 0.30) * cs + (obj.P || 0.30) * sn) * 0.5;
+    const hy = ((obj.L || 0.30) * sn + (obj.P || 0.30) * cs) * 0.5;
+    const cx = obj.x || 0, cy = obj.y || 0;
+    const dirs = [
+      { key: "O", dx: -1, dy: 0, sx: cx - hx, sy: cy },
+      { key: "E", dx:  1, dy: 0, sx: cx + hx, sy: cy },
+      { key: "S", dx:  0, dy: -1, sx: cx, sy: cy - hy },
+      { key: "N", dx:  0, dy:  1, sx: cx, sy: cy + hy }
+    ];
+    const out = [];
+    for (const d of dirs) {
+      let best = null;
+      for (const w of walls) {
+        const m = computeWallMiter(w, walls);
+        for (const [a, b] of [[m.in1, m.in2], [m.ext1, m.ext2]]) {
+          const wx = b.x - a.x, wy = b.y - a.y;
+          const denom = d.dx * wy - d.dy * wx;
+          if (Math.abs(denom) < 1e-6) continue;
+          const t = ((a.x - d.sx) * wy - (a.y - d.sy) * wx) / denom;
+          const u = ((a.x - d.sx) * d.dy - (a.y - d.sy) * d.dx) / denom;
+          if (t >= 0.02 && t <= 12.0 && u >= -0.02 && u <= 1.02) {
+            if (!best || t < best.dist) {
+              best = { key: d.key, dist: +t.toFixed(3), x1: d.sx, y1: d.sy, x2: +(d.sx + d.dx * t).toFixed(3), y2: +(d.sy + d.dy * t).toFixed(3) };
+            }
+          }
+        }
+      }
+      if (best && best.dist >= 0.04) out.push(best);
+    }
+    return out;
   }
 
   function validateOpeningRule(op, walls, rooms, opts = {}) {
@@ -1167,7 +1282,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

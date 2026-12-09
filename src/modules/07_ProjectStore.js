@@ -541,6 +541,120 @@ const ProjectStore = (() => {
     return true;
   }
 
+  function setKitchenModuleWidth(fuId, modIdx, newWidthM) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    const wVal = Utils.clamp(+Number(newWidthM).toFixed(2), 0.30, 1.20);
+    const mods = getKitchenModules(f);
+    if (modIdx < 0 || modIdx >= mods.length) return false;
+    snapshot();
+    f.modTypes = mods.map(m => m.type);
+    const curW = mods.map(m => m.width);
+    curW[modIdx] = wVal;
+    f.modWidths = curW;
+    f.L = +curW.reduce((s, x) => s + x, 0).toFixed(3);
+    f.activeModIdx = modIdx;
+    refreshKitchenLabel(f);
+    emit("kitchen_mod_width");
+    Utils.toast(`📐 Modulo M${modIdx + 1} impostato a ${Math.round(wVal * 100)} cm (Totale ${f.L.toFixed(2)} m)`);
+    return true;
+  }
+
+  function toggleKitchenWallCabinet(fuId, modIdx) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
+    if (!f) return false;
+    const mods = getKitchenModules(f);
+    if (modIdx < 0 || modIdx >= mods.length) return false;
+    if (mods[modIdx].type === "fridge" || mods[modIdx].type === "oven") {
+      Utils.toast("ℹ️ Le colonne alte (Frigo/Forno 210 cm) non prevedono pensile.");
+      return false;
+    }
+    snapshot();
+    if (!Array.isArray(f.wallCabinets)) f.wallCabinets = mods.map(() => false);
+    while (f.wallCabinets.length < mods.length) f.wallCabinets.push(false);
+    f.wallCabinets[modIdx] = !f.wallCabinets[modIdx];
+    emit("kitchen_cabinet");
+    Utils.toast(f.wallCabinets[modIdx] ? `🗄️ Pensile aggiunto sopra modulo M${modIdx + 1}` : `🗄️ Pensile rimosso da modulo M${modIdx + 1}`);
+    return true;
+  }
+
+  function getWardrobeDoors(f) {
+    if (!f) return [];
+    let ws;
+    if (Array.isArray(f.doorWidths) && f.doorWidths.length) {
+      ws = f.doorWidths.map(v => Utils.clamp(+Number(v).toFixed(2), 0.30, 1.20));
+    } else {
+      const n = Math.max(1, Math.round((f.L || 1.20) / 0.60));
+      const each = +((f.L || 1.20) / n).toFixed(3);
+      ws = Array.from({ length: n }, () => each);
+    }
+    const tot = ws.reduce((s, x) => s + x, 0) || (f.L || 1.20);
+    let cur = -tot / 2;
+    return ws.map((w, i) => {
+      const item = { index: i, width: w, xStart: +cur.toFixed(3), xCenter: +(cur + w / 2).toFixed(3) };
+      cur += w;
+      return item;
+    });
+  }
+
+  function addWardrobeDoor(fuId, side = "dx", doorW = 0.60) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "wardrobe");
+    if (!f) return false;
+    const cur = getWardrobeDoors(f).map(d => d.width);
+    if (cur.length >= 16) return false;
+    snapshot();
+    const wAdd = Utils.clamp(+Number(doorW).toFixed(2), 0.45, 0.90);
+    if (side === "sx") cur.unshift(wAdd);
+    else cur.push(wAdd);
+    const yaw = (f.rotDeg || 0) * Math.PI / 180;
+    const dir = side === "sx" ? -1 : 1;
+    f.x = +(f.x + Math.cos(yaw) * dir * (wAdd / 2)).toFixed(3);
+    f.y = +(f.y + Math.sin(yaw) * dir * (wAdd / 2)).toFixed(3);
+    f.doorWidths = cur;
+    f.doors = cur.length;
+    f.L = +cur.reduce((s, x) => s + x, 0).toFixed(3);
+    f.activeDoorIdx = side === "sx" ? 0 : (cur.length - 1);
+    f.label = `Armadio ${cur.length} Ante (${f.L.toFixed(2)}m)`;
+    emit("wardrobe_add_door");
+    Utils.toast(`➕ Anta ${Math.round(wAdd * 100)} cm aggiunta (${cur.length} ante • ${f.L.toFixed(2)} m)`);
+    return true;
+  }
+
+  function setWardrobeDoorWidth(fuId, doorIdx, widthM) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "wardrobe");
+    if (!f) return false;
+    const cur = getWardrobeDoors(f).map(d => d.width);
+    if (doorIdx < 0 || doorIdx >= cur.length) return false;
+    const wVal = Utils.clamp(+Number(widthM).toFixed(2), 0.45, 0.90);
+    snapshot();
+    cur[doorIdx] = wVal;
+    f.doorWidths = cur;
+    f.doors = cur.length;
+    f.L = +cur.reduce((s, x) => s + x, 0).toFixed(3);
+    f.activeDoorIdx = doorIdx;
+    f.label = `Armadio ${cur.length} Ante (${f.L.toFixed(2)}m)`;
+    emit("wardrobe_door_width");
+    Utils.toast(`📐 Anta ${doorIdx + 1} impostata a ${Math.round(wVal * 100)} cm (Tot. ${f.L.toFixed(2)} m)`);
+    return true;
+  }
+
+  function removeWardrobeDoor(fuId, doorIdx) {
+    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "wardrobe");
+    if (!f) return false;
+    const cur = getWardrobeDoors(f).map(d => d.width);
+    if (cur.length <= 1 || doorIdx < 0 || doorIdx >= cur.length) return false;
+    snapshot();
+    cur.splice(doorIdx, 1);
+    f.doorWidths = cur;
+    f.doors = cur.length;
+    f.L = +cur.reduce((s, x) => s + x, 0).toFixed(3);
+    f.activeDoorIdx = Math.min(doorIdx, cur.length - 1);
+    f.label = `Armadio ${cur.length} Ante (${f.L.toFixed(2)}m)`;
+    emit("wardrobe_rem_door");
+    Utils.toast(`➖ Anta rimossa (${cur.length} ante • ${f.L.toFixed(2)} m)`);
+    return true;
+  }
+
   function getHostedWorld(item) {
     if (!item.hostWallId) return { x: item.x || 0, y: item.y || 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
     const w = getWallById(item.hostWallId); if (!w) return { x: 0, y: 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
@@ -1316,8 +1430,21 @@ const ProjectStore = (() => {
     snapshot();
     if (selected.type === "opening") { obj.swingDir = obj.swingDir === "SX" ? "DX" : "SX"; Utils.toast("Cerniera: " + obj.swingDir); }
     else if (selected.type === "furniture" && obj.kind === "sofa" && obj.variant === "isola") { obj.mirrorX = !obj.mirrorX; Utils.toast("Penisola spostata lato opposto ⇄"); }
+    else if (selected.type === "furniture" && obj.kind === "kitchen") {
+      const mods = getKitchenModules(obj);
+      obj.modTypes = mods.map(m => m.type).reverse();
+      obj.modWidths = mods.map(m => m.width).reverse();
+      if (Array.isArray(obj.wallCabinets)) {
+        const wc = obj.wallCabinets.slice(0, mods.length);
+        while (wc.length < mods.length) wc.push(false);
+        obj.wallCabinets = wc.reverse();
+      }
+      if (typeof obj.activeModIdx === "number") obj.activeModIdx = (mods.length - 1) - obj.activeModIdx;
+      refreshKitchenLabel(obj);
+      Utils.toast("🍳 Moduli cucina specchiati SX ↔ DX!");
+    }
     else if (selected.type === "stair") { obj.climbDir = obj.climbDir === "DX" ? "SX" : "DX"; Utils.toast("Verso salita scala: " + obj.climbDir); }
-    else if (selected.type === "furniture" || selected.type === "column") { obj.rotDeg = ((obj.rotDeg || 0) + 180) % 360; Utils.toast("Specchiato 180°"); }
+    else if (selected.type === "furniture") { obj.rotDeg = ((obj.rotDeg || 0) + 180) % 360; Utils.toast("Specchiato 180°"); }
     else if (selected.type === "wall") { obj.innerSide = -obj.innerSide; syncRoomsFromWalls(); Utils.toast("Lato spessore invertito (polilinea aggiornata)"); }
     emit("mirror");
   }
@@ -1344,27 +1471,35 @@ const ProjectStore = (() => {
 
   function snapFurnitureToWall(f, dwx, dwy) {
     if (!wallMagnet || f.kind === "rug" || f.kind === "plant") return;
-    // Allow smooth pass-through across walls when user keeps dragging with intentional speed
-    if (Math.hypot(dwx, dwy) > 0.032) return;
-    const targetDist = f.P / 2 + 0.02;
+    const isOrthoPref = (f.kind === "kitchen" || f.kind === "wardrobe");
+    const maxSpeed = isOrthoPref ? 0.055 : 0.032;
+    if (Math.hypot(dwx, dwy) > maxSpeed) return;
+    const targetDist = f.P / 2 + 0.015;
     let best = null;
     for (const w of state.walls) {
-      const pr = Utils.projectPointOnSegment(f.x, f.y, w.x1, w.y1, w.x2, w.y2);
-      // Light magnetic band ONLY right at the wall surface (never traps object when crossing through!)
-      if (pr.t > 0.04 && pr.t < 0.96 && Math.abs(pr.dist - targetDist) < 0.038) {
-        if (!best || pr.dist < best.dist) best = { w, pr };
+      const v = Utils.wallVec(w), off = Utils.getWallOffsets(w);
+      const fIn = Utils.projectPointOnSegment(f.x, f.y, w.x1 + v.nx * off.dIn, w.y1 + v.ny * off.dIn, w.x2 + v.nx * off.dIn, w.y2 + v.ny * off.dIn);
+      const fEx = Utils.projectPointOnSegment(f.x, f.y, w.x1 + v.nx * off.dOut, w.y1 + v.ny * off.dOut, w.x2 + v.nx * off.dOut, w.y2 + v.ny * off.dOut);
+      const pr = fIn.dist <= fEx.dist ? fIn : fEx;
+      const band = isOrthoPref ? 0.08 : 0.038;
+      if (pr.t > 0.02 && pr.t < 0.98 && Math.abs(pr.dist - targetDist) < band) {
+        if (!best || pr.dist < best.dist) best = { w, v, pr };
       }
     }
     if (best) {
-      const v = Utils.wallVec(best.w);
-      const signed = (f.x - best.pr.x) * v.nx + (f.y - best.pr.y) * v.ny;
+      const { v, pr } = best;
+      const signed = (f.x - pr.x) * v.nx + (f.y - pr.y) * v.ny;
       const side = signed >= 0 ? 1 : -1;
-      const movingAway = (dwx * v.nx * side + dwy * v.ny * side) > 0.002;
+      const movingAway = (dwx * v.nx * side + dwy * v.ny * side) > 0.004;
       if (movingAway) return;
-      f.x = +(best.pr.x + v.nx * side * targetDist).toFixed(3);
-      f.y = +(best.pr.y + v.ny * side * targetDist).toFixed(3);
-      const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
-      f.rotDeg = Math.round(((deg % 360) + 360) % 360);
+      f.x = +(pr.x + v.nx * side * targetDist).toFixed(3);
+      f.y = +(pr.y + v.ny * side * targetDist).toFixed(3);
+      let deg = ((Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90 + 360) % 360;
+      if (isOrthoPref) {
+        const nearest90 = Math.round(deg / 90) * 90;
+        if (Math.abs(deg - nearest90) <= 8) deg = nearest90 % 360;
+      }
+      f.rotDeg = Math.round(deg);
     }
   }
 
@@ -2901,7 +3036,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

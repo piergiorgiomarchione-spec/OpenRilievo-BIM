@@ -3,7 +3,7 @@ const Plan2D = (() => {
   let cam = { x: 2.6, y: 2.05, scale: 92 }, tool = "select";
   let drawStart = null, arcEndPt = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, drawWallType = "external", drawRefLine = "inner", chainPts = [];
   let qrPreview = null, northHoldTimer = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
-  let dimHitBoxes = [], placedLabelRects = [];
+  let dimHitBoxes = [], placedLabelRects = [], objActionButtons = [];
   const isWallDrawingTool = (t) => (t === "wall-single" || t === "wall-chain" || t === "wall-arc" || t === "wall-int" || t === "wall-ext" || t === "wall-chain-ext" || t === "wall-chain-int" || t === "wall-parapet" || t === "wall-boundary" || t === "rect-room");
   const getDrawSpec = () => {
     if (tool === "wall-parapet") {
@@ -58,9 +58,23 @@ const Plan2D = (() => {
   }
   function getSelectedScreenPos() {
     const sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj(); if (!sel || !obj) return null;
-    if (sel.type === "wall") return worldToScreen((obj.x1+obj.x2)/2, (obj.y1+obj.y2)/2);
-    if (sel.type === "wall_endpoint") return worldToScreen(sel.endIdx===1?obj.x1:obj.x2, sel.endIdx===1?obj.y1:obj.y2);
-    if (sel.type === "opening" || sel.type === "electrical") { const p = ProjectStore.getHostedWorld(obj); return worldToScreen(p.x, p.y); }
+    if (sel.type === "wall") {
+      const s1 = worldToScreen(obj.x1, obj.y1), s2 = worldToScreen(obj.x2, obj.y2);
+      return { x: (s1.x + s2.x) / 2, y: Math.min(s1.y, s2.y) - 24 };
+    }
+    if (sel.type === "wall_endpoint") {
+      const s = worldToScreen(sel.endIdx===1?obj.x1:obj.x2, sel.endIdx===1?obj.y1:obj.y2);
+      return { x: s.x, y: s.y - 18 };
+    }
+    if (sel.type === "opening") {
+      const p = ProjectStore.getHostedWorld(obj), sc = worldToScreen(p.x, p.y);
+      const wH = (p.wall ? p.wall.thickness : 0.30) * cam.scale;
+      return { x: sc.x, y: sc.y - Math.max(38, wH * 0.8 + 26) };
+    }
+    if (sel.type === "electrical") {
+      const p = ProjectStore.getHostedWorld(obj), sc = worldToScreen(p.x, p.y);
+      return { x: sc.x, y: sc.y - 26 };
+    }
     if (sel.type === "room_vertex") { const pt = obj.poly && obj.poly[sel.vIdx]; return pt ? worldToScreen(pt.x, pt.y) : null; }
     if (sel.type === "north") { const np = getNorthWorldPos(); return worldToScreen(np.x, np.y); }
     if (sel.type === "bgplan" && bgPlan.img) {
@@ -68,7 +82,10 @@ const Plan2D = (() => {
       return { x: Math.max(150, r.width * 0.52), y: Math.max(146, Math.min(r.height - 34, 152)) };
     }
     if (sel.type === "room") { const m = Utils.polygonMetrics(obj.poly); return worldToScreen(m.cx, m.cy); }
-    return worldToScreen(obj.x, obj.y);
+    const rad = (obj.rotDeg || 0) * Math.PI / 180;
+    const hYWorld = (Math.abs((obj.L || 0.6) * Math.sin(rad)) + Math.abs((obj.P || 0.6) * Math.cos(rad))) * 0.5;
+    const scTop = worldToScreen(obj.x, obj.y + hYWorld);
+    return { x: scTop.x, y: scTop.y - 24 };
   }
   function getNorthWorldPos() {
     const st = ProjectStore.state;
@@ -119,6 +136,13 @@ const Plan2D = (() => {
             if (lx >= mods[i].xStart - 0.02 && lx <= mods[i].xStart + mods[i].width + 0.02) { hitIdx = i; break; }
           }
           f.activeModIdx = hitIdx;
+        } else if (f.kind === "wardrobe") {
+          const wDoors = ProjectStore.getWardrobeDoors(f);
+          let hitD = 0;
+          for (let i = 0; i < wDoors.length; i++) {
+            if (lx >= wDoors[i].xStart - 0.02 && lx <= wDoors[i].xStart + wDoors[i].width + 0.02) { hitD = i; break; }
+          }
+          f.activeDoorIdx = hitD;
         }
         return { type: "furniture", id: f.id };
       }
@@ -216,7 +240,7 @@ const Plan2D = (() => {
 
   function render() {
     const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-    dimHitBoxes = []; placedLabelRects = [];
+    dimHitBoxes = []; placedLabelRects = []; objActionButtons = [];
     const st = ProjectStore.state, sel = ProjectStore.selected, isR = ProjectStore.renderStyle === "render";
 
     ctx.clearRect(0, 0, r.width, r.height);
@@ -466,46 +490,55 @@ const Plan2D = (() => {
           }
         } else if (f.kind === "wardrobe") {
           ctx.fillStyle = isR ? "#e5e7eb" : "rgba(148,163,184,0.20)"; rr(-pw/2,-pd/2,pw,pd,2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
-          // Architectural wardrobe: 60cm modules, each with an internal "X"
-          const mods = Math.max(1, Math.round(f.L / 0.60));
-          const mw = pw / mods;
+          const wDoors = ProjectStore.getWardrobeDoors(f);
+          const actD = Utils.clamp(typeof f.activeDoorIdx === "number" ? f.activeDoorIdx : 0, 0, Math.max(0, wDoors.length - 1));
           const isSlide = f.doorType === "scorrevole";
-          ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 0.9;
-          for (let i = 0; i < mods; i++) {
-            const x0 = -pw/2 + i * mw, x1 = x0 + mw;
+          wDoors.forEach((dr, i) => {
+            const x0 = dr.xStart * cam.scale, mw = dr.width * cam.scale, x1 = x0 + mw;
+            const isActD = isSel && i === actD;
+            if (isActD) {
+              ctx.save(); ctx.fillStyle = "rgba(14,165,233,0.22)"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.6;
+              ctx.fillRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.strokeRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.restore();
+            }
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 0.9;
             if (i > 0) { ctx.beginPath(); ctx.moveTo(x0, -pd/2); ctx.lineTo(x0, pd/2); ctx.stroke(); }
-            // "X" inside every 60cm module
             ctx.beginPath();
             ctx.moveTo(x0 + 2, -pd/2 + 2); ctx.lineTo(x1 - 2, pd/2 - 2);
             ctx.moveTo(x1 - 2, -pd/2 + 2); ctx.lineTo(x0 + 2, pd/2 - 2);
             ctx.stroke();
-          }
-          if (isSlide) {
-            // Sliding wardrobe: offset overlapping rails along front edge
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = 1.6;
-            for (let i = 0; i < mods; i++) {
-              const x0 = -pw/2 + i * mw + 3, x1 = -pw/2 + (i + 1) * mw - 3, yOff = (i % 2 === 0) ? pd/2 - 3 : pd/2 - 7;
-              ctx.beginPath(); ctx.moveTo(x0, yOff); ctx.lineTo(x1, yOff); ctx.stroke();
+            if (isSel && cam.scale >= 34) {
+              ctx.fillStyle = isActD ? "#0369a1" : "#334155"; ctx.font = "800 7.5px ui-monospace, monospace";
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(String(Math.round(dr.width * 100)), (x0 + x1) / 2, 0);
             }
+          });
+          if (isSlide) {
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = 1.6;
+            wDoors.forEach((dr, i) => {
+              const x0 = dr.xStart * cam.scale + 3, x1 = (dr.xStart + dr.width) * cam.scale - 3, yOff = (i % 2 === 0) ? pd/2 - 3 : pd/2 - 7;
+              ctx.beginPath(); ctx.moveTo(x0, yOff); ctx.lineTo(x1, yOff); ctx.stroke();
+            });
           } else {
-            // Hinged wardrobe: dashed opening door leaves & clearance arcs on front (+pd/2)
-            ctx.save();
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b";
-            ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
-            for (let i = 0; i < mods; i++) {
-              const x0 = -pw/2 + i * mw, x1 = x0 + mw;
-              const hingeLeft = (i % 2 === 0);
-              const hx = hingeLeft ? x0 : x1;
-              const leafR = mw * 0.92;
-              // Dashed open leaf perpendicular to front
+            ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
+            wDoors.forEach((dr, i) => {
+              const x0 = dr.xStart * cam.scale, mw = dr.width * cam.scale, x1 = x0 + mw;
+              const hingeLeft = (i % 2 === 0), hx = hingeLeft ? x0 : x1, leafR = mw * 0.92;
               ctx.beginPath(); ctx.moveTo(hx, pd/2); ctx.lineTo(hx, pd/2 + leafR); ctx.stroke();
-              // Dashed quarter-circle clearance arc
               ctx.beginPath();
               if (hingeLeft) ctx.arc(hx, pd/2, leafR, 0, Math.PI / 2, false);
               else ctx.arc(hx, pd/2, leafR, Math.PI / 2, Math.PI, false);
               ctx.stroke();
-            }
+            });
             ctx.restore();
+          }
+          if (isSel) {
+            const radW = (f.rotDeg || 0) * Math.PI / 180, cwR = Math.cos(radW), swR = Math.sin(radW);
+            const offW = f.L / 2 + Math.max(0.24, 18 / cam.scale);
+            for (const [sideK, sgn] of [["sx", -1], ["dx", 1]]) {
+              const bx = f.x + cwR * sgn * offW, by = f.y + swR * sgn * offW;
+              const sb = worldToScreen(bx, by);
+              objActionButtons.push({ x: sb.x, y: sb.y, r: 12, kind: "ward_add", fuId: f.id, side: sideK, symbol: "+", color: "#16a34a", title: "Aggiungi Anta" });
+            }
           }
         } else if (f.kind === "wc") {
           ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = isSel ? 1.8 : 1.1;
@@ -613,6 +646,24 @@ const Plan2D = (() => {
               ctx.setLineDash([]);
               ctx.fillStyle = "#334155"; ctx.font = "800 7.0px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
               ctx.fillText("DW", mcx, -1);
+            }
+            const hasCab = !!(Array.isArray(f.wallCabinets) && f.wallCabinets[mi] && mod.type !== "fridge" && mod.type !== "oven");
+            if (hasCab) {
+              const cabD = Math.min(pd * 0.62, 0.35 * cam.scale);
+              ctx.save();
+              ctx.fillStyle = "rgba(14, 165, 233, 0.16)";
+              ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 2]);
+              ctx.fillRect(x0 + 1, -pd/2 + 1, mw - 2, cabD);
+              ctx.strokeRect(x0 + 1, -pd/2 + 1, mw - 2, cabD);
+              ctx.restore();
+            }
+            if (isSel && mod.type !== "fridge" && mod.type !== "oven") {
+              const radK = (f.rotDeg || 0) * Math.PI / 180, ckR = Math.cos(radK), skR = Math.sin(radK);
+              const lxB = mod.xCenter;
+              const lyB = hasCab ? (f.P * 0.5 - 0.17) : (f.P * 0.5 + Math.max(0.18, 14 / cam.scale));
+              const bx = f.x + lxB * ckR - lyB * skR, by = f.y + lxB * skR + lyB * ckR;
+              const sb = worldToScreen(bx, by);
+              objActionButtons.push({ x: sb.x, y: sb.y, r: 10, kind: "kit_cab", fuId: f.id, modIdx: mi, symbol: hasCab ? "−" : "+", color: hasCab ? "#dc2626" : "#16a34a", title: hasCab ? "Rimuovi Pensile" : "Aggiungi Pensile" });
             }
             if (cam.scale >= 38) {
               ctx.fillStyle = isActM ? "#0369a1" : "#475569";
@@ -1210,12 +1261,44 @@ const Plan2D = (() => {
           ctx.beginPath(); ctx.moveTo(va.x,va.y); ctx.lineTo(vm.x,vm.y); ctx.lineTo(vb.x,vb.y); ctx.stroke();
           ctx.setLineDash([]);
         }
+        if (op.kind === "window" && op.openMode !== "vasistas") {
+          const inX = v.nx * wOff.sIn, inY = v.ny * wOff.sIn;
+          const nL = op.leaves === 1 ? 1 : 2;
+          const leafW = op.width / nL;
+          const b0x = w.x1 + v.ux * d0 + inOffX, b0y = w.y1 + v.uy * d0 + inOffY;
+          const b1x = w.x1 + v.ux * d1 + inOffX, b1y = w.y1 + v.uy * d1 + inOffY;
+          ctx.save();
+          ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#64748b");
+          ctx.lineWidth = 0.78; ctx.setLineDash([3.5, 3]);
+          const drawWinLeaf = (hxW, hyW, tipX, tipY) => {
+            const sh = worldToScreen(hxW, hyW);
+            const sOpen = worldToScreen(hxW + inX * leafW, hyW + inY * leafW);
+            const sClosed = worldToScreen(tipX, tipY);
+            ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sOpen.x, sOpen.y); ctx.stroke();
+            const rPx = Math.hypot(sOpen.x - sh.x, sOpen.y - sh.y);
+            const a1 = Math.atan2(sClosed.y - sh.y, sClosed.x - sh.x);
+            const a2 = Math.atan2(sOpen.y - sh.y, sOpen.x - sh.x);
+            let diff = a2 - a1; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+            ctx.beginPath(); ctx.arc(sh.x, sh.y, rPx, a1, a2, diff < 0); ctx.stroke();
+          };
+          if (nL === 1) {
+            if (op.swingDir === "DX") drawWinLeaf(b1x, b1y, b0x, b0y);
+            else drawWinLeaf(b0x, b0y, b1x, b1y);
+          } else {
+            const bmx = (b0x + b1x) * 0.5, bmy = (b0y + b1y) * 0.5;
+            drawWinLeaf(b0x, b0y, bmx, bmy);
+            drawWinLeaf(b1x, b1y, bmx, bmy);
+          }
+          ctx.restore();
+        }
         if (op.hasShutterBox) {
-          const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide, sbD = 0.14;
-          const sa = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06), w.y1+v.uy*Math.max(0, d0-0.06));
-          const sb = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06), w.y1+v.uy*Math.min(v.len, d1+0.06));
-          const sc = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inX*sbD, w.y1+v.uy*Math.min(v.len, d1+0.06)+inY*sbD);
-          const sd = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inX*sbD, w.y1+v.uy*Math.max(0, d0-0.06)+inY*sbD);
+          const inX = v.nx * wOff.sIn, inY = v.ny * wOff.sIn;
+          const isFlush = op.shutterBoxType === "filo_muro";
+          const sbD = isFlush ? -Math.min(0.14, wOff.th * 0.55) : 0.14;
+          const sa = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inOffX, w.y1+v.uy*Math.max(0, d0-0.06)+inOffY);
+          const sb = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY);
+          const sc = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY+inY*sbD);
+          const sd = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.max(0, d0-0.06)+inOffY+inY*sbD);
           ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.9; ctx.setLineDash([3,3]);
           ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sd.x,sd.y); ctx.lineTo(sc.x,sc.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
           ctx.setLineDash([]);
@@ -1257,12 +1340,14 @@ const Plan2D = (() => {
       ctx.fillStyle = "rgba(255,255,255,0.94)";
       ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? (op.kind==="door" ? "#b45309" : "#0284c7") : "#475569");
       ctx.lineWidth = 1.05;
+      const codeLbl = (op.hasShutterBox && (op.kind === "window" || op.kind === "french_door")) ? `${op.code},c` : op.code;
+      const radB = codeLbl.length > 3 ? 12.5 : 10;
       if (op.kind === "door") { ctx.fillRect(-11, -7, 22, 14); ctx.strokeRect(-11, -7, 22, 14); }
-      else { ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-      ctx.font = "700 8px ui-monospace, monospace";
+      else { ctx.beginPath(); ctx.arc(0, 0, radB, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.font = codeLbl.length > 3 ? "700 7.2px ui-monospace, monospace" : "700 8px ui-monospace, monospace";
       ctx.fillStyle = isSel ? "#0ea5e9" : (isR ? "#0f172a" : "#334155");
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(op.code, 0, 0.5);
+      ctx.fillText(codeLbl, 0, 0.5);
       ctx.restore();
 
       // L and H straddling the perpendicular axis RIGHT AFTER the wall face (with crisp background halo)
@@ -1304,13 +1389,13 @@ const Plan2D = (() => {
         ctx.fillText(`Soglia=${sVal}`, 0, 0);
         ctx.restore();
       }
-      if (op._ruleWarn || (isSel && op.hasShutterBox)) {
+      if (op._ruleWarn) {
         const wPt = worldToScreen(w.x1 + v.ux * midAlong, w.y1 + v.uy * midAlong);
         ctx.save();
-        const badgeTxt = op._ruleWarn ? "⚠️ REGOLA" : "🌡️ CASSON.";
+        const badgeTxt = "⚠️ REGOLA";
         ctx.font = "800 7.5px ui-monospace, monospace";
         const btw = ctx.measureText(badgeTxt).width + 8;
-        ctx.fillStyle = op._ruleWarn ? "rgba(220,38,38,0.92)" : "rgba(217,119,6,0.90)";
+        ctx.fillStyle = "rgba(220,38,38,0.92)";
         rr(wPt.x - btw/2, wPt.y - 22, btw, 13, 3.5); ctx.fill();
         ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(badgeTxt, wPt.x, wPt.y - 15.5);
@@ -1539,10 +1624,19 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.arc(0, 0, radPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#0369a1"; ctx.font = "800 6.5px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(el.kind === "scaldaacqua_pdc" ? "PdC" : "SB", 0, 0.5);
-      } else if (el.kind === "panel" || el.kind === "caldaia" || el.kind === "caldaia_int" || el.kind === "caldaia_est") {
+      } else if (el.kind === "panel") {
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.3)" : "rgba(255,255,255,0.9)";
         ctx.fillRect(-wPx/2, -6, wPx, 12); ctx.strokeRect(-wPx/2, -6, wPx, 12);
         ctx.beginPath(); ctx.moveTo(-wPx/2,-6); ctx.lineTo(wPx/2,6); ctx.stroke();
+      } else if (el.kind === "caldaia" || el.kind === "caldaia_int" || el.kind === "caldaia_est") {
+        const bW = Math.max(18, (el.L || 0.50) * cam.scale);
+        const bD = Math.max(12, 0.32 * cam.scale);
+        ctx.fillStyle = isSel ? "rgba(56,189,248,0.28)" : "rgba(255,255,255,0.96)";
+        ctx.strokeStyle = isSel ? "#0284c7" : "#1e293b"; ctx.lineWidth = isSel ? 1.8 : 1.3;
+        ctx.fillRect(-bW/2, -bD/2, bW, bD); ctx.strokeRect(-bW/2, -bD/2, bW, bD);
+        ctx.fillStyle = "#0f172a"; ctx.font = `800 ${Math.max(9, Math.min(14, bD * 0.65)).toFixed(1)}px ui-monospace, monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("C", 0, 0.5);
       } else if (el.kind === "ceiling_light") {
         ctx.fillStyle = "rgba(250, 204, 21, 0.35)"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#eab308"; ctx.lineWidth = isSel ? 2.1 : 1.7;
         ctx.beginPath(); ctx.arc(0,0,6.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -1564,10 +1658,11 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.moveTo(7,-5); ctx.lineTo(0,0); ctx.lineTo(7,5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
       } else if (el.kind === "ext_polv" || el.kind === "ext_co2") {
-        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(0, 0, 6.8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(-2.5, -5.5, 5, 2.2);
-        ctx.font = "800 6.5px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("E", 0, 1.5);
+        const eR = Math.max(10.5, Math.min(18, 0.22 * cam.scale));
+        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#0f172a"; ctx.lineWidth = isSel ? 2.2 : 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, eR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(-eR*0.36, -eR*0.74, eR*0.72, eR*0.26);
+        ctx.font = `800 ${Math.max(9, eR * 0.88).toFixed(1)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("E", 0, eR * 0.14);
       } else if (el.kind === "idrante_45") {
         ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.3;
         ctx.fillRect(-8, -6, 16, 12); ctx.strokeRect(-8, -6, 16, 12);
@@ -1773,6 +1868,38 @@ const Plan2D = (() => {
       ctx.beginPath(); ctx.arc(s1.x, s1.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
+    if (sel && sel.type === "column") {
+      const colObj = ProjectStore.getSelectedObj();
+      if (colObj) {
+        const dists = Utils.computeObjectWallDistances(colObj, visWalls);
+        for (const ds of dists) {
+          const sa = worldToScreen(ds.x1, ds.y1), sb = worldToScreen(ds.x2, ds.y2);
+          ctx.save();
+          ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+          ctx.setLineDash([]);
+          const mx = (sa.x + sb.x) / 2, my = (sa.y + sb.y) / 2;
+          const lbl = Utils.fmtDim(ds.dist, st.unit);
+          ctx.font = "700 9.5px ui-monospace, monospace";
+          const tw = ctx.measureText(lbl).width + 8;
+          ctx.fillStyle = "rgba(224,242,254,0.95)"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.0;
+          rr(mx - tw/2, my - 7, tw, 14, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0369a1"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(lbl, mx, my + 0.5);
+          ctx.restore();
+        }
+      }
+    }
+    for (const btn of objActionButtons) {
+      ctx.save();
+      ctx.fillStyle = btn.color; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = `900 ${Math.round(btn.r * 1.35)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(btn.symbol, btn.x, btn.y + 0.5);
+      ctx.restore();
+    }
+
     // Live Left/Right Shoulder Distance Dimensions while dragging a Door/Window!
     if (dragState && dragState.mode === "drag_obj" && sel && sel.type === "opening") {
       const op = ProjectStore.getSelectedObj(), w = op && ProjectStore.getWallById(op.hostWallId);
@@ -2106,12 +2233,21 @@ const Plan2D = (() => {
     onTwoFingerRotate(d) { const r = ProjectStore.getRotatableSelected(); if (!r) return; const res = Utils.applyMagneticAngle(rotStartDeg + d, ProjectStore.angleSnapStep); r.setDeg(res.deg); Utils.showRotBadge(res.deg, res.snapped); ProjectStore.emit("rot"); },
     onWheelRotate: d => ProjectStore.rotateSelectedBy(d),
     onZoom(f,mx,my) { const b=screenToWorld(mx,my); cam.scale=Utils.clamp(cam.scale*f,4,450); const a=screenToWorld(mx,my); cam.x+=b.x-a.x; cam.y+=b.y-a.y; render(); UI.positionMiniMenu(); },
+    onWheelPan(dx,dy) { cam.x -= dx/cam.scale; cam.y += dy/cam.scale; render(); UI.positionMiniMenu(); },
     onPinch(f,dx,dy,mx,my) { const b=screenToWorld(mx,my); cam.scale=Utils.clamp(cam.scale*f,4,450); const a=screenToWorld(mx,my); cam.x+=(b.x-a.x)-dx/cam.scale; cam.y+=(b.y-a.y)+dy/cam.scale; render(); UI.positionMiniMenu(); },
     onSingleDown(pt, e) {
       UI.closeWallPopover();
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
       if (e.button === 2 && isWallDrawingTool(tool)) { stopWallDraw(); Utils.toast("✓ Tracciamento muri terminato"); return; }
       if (e.button === 2 || e.button === 1) { dragState = { mode: "pan" }; canvas.style.cursor = "grabbing"; return; }
+      for (const ab of objActionButtons) {
+        if (Math.hypot(pt.x - ab.x, pt.y - ab.y) <= ab.r + 5) {
+          dragState = null;
+          if (ab.kind === "ward_add") ProjectStore.addWardrobeDoor(ab.fuId, ab.side, 0.60);
+          else if (ab.kind === "kit_cab") ProjectStore.toggleKitchenWallCabinet(ab.fuId, ab.modIdx);
+          return;
+        }
+      }
       if (qrPreview) {
         // Clicking any wall switches the Quick Room Preview to attach to that wall!
         for (const w of st.walls) {

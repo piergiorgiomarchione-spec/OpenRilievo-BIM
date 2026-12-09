@@ -39,6 +39,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nessuna variazione nei media Playwright."
           else
-            git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.59_2026"
+            git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.60_2026"
             git push origin HEAD:main
           fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/validate-ifc.py — OpenRilievo BIM v1.58_2026 (EUPL-1.2)
+scripts/validate-ifc.py — OpenRilievo BIM v1.60_2026 (EUPL-1.2)
 Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
 - Verifica header/schema IFC4X3_ADD2
 - Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)

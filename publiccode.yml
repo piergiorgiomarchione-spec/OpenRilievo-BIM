@@ -4,7 +4,7 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://openrilievo.it/
-softwareVersion: '1.59_2026'
+softwareVersion: '1.60_2026'
 releaseDate: '2026-12-09'
 platforms:
   - web

@@ -179,18 +179,25 @@ const WallPhoto = (() => {
     }
     const med = arr => { if (!arr.length) return 0; const s = [...arr].sort((a,b) => a - b); return s[s.length >> 1]; };
 
-    // 1. Upper plaster baseline (6%..22% height, 12%..88% width)
-    const rS = [], gS = [], bS = [];
-    for (let y = Math.floor(H * 0.06); y < Math.floor(H * 0.22); y += 2) {
-      for (let x = Math.floor(W * 0.12); x < Math.floor(W * 0.88); x += 2) {
-        const p = y * W + x; rS.push(R[p]); gS.push(G[p]); bS.push(B[p]);
+    // 1. Robust plaster baseline: brightest low-chroma pixels in upper 28% (never fooled by wood kitchen cabinets!)
+    const uAll = [];
+    for (let y = Math.floor(H * 0.02); y < Math.floor(H * 0.28); y += 2) {
+      for (let x = Math.floor(W * 0.05); x < Math.floor(W * 0.95); x += 2) {
+        const p = y * W + x, r = R[p], g = G[p], b = B[p], l = L[p];
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        uAll.push({ r, g, b, l, sat });
       }
     }
-    const Rw = med(rS), Gw = med(gS), Bw = med(bS), Lw = 0.299*Rw + 0.587*Gw + 0.114*Bw;
+    uAll.sort((a, b) => a.l - b.l);
+    const p60L = uAll.length ? uAll[Math.floor(uAll.length * 0.60)].l : 180;
+    let plasterPts = uAll.filter(u => u.sat < 46 && u.l >= p60L);
+    if (plasterPts.length < 40) plasterPts = uAll.slice(Math.floor(uAll.length * 0.65));
+    const Rw = med(plasterPts.map(u => u.r)), Gw = med(plasterPts.map(u => u.g)), Bw = med(plasterPts.map(u => u.b));
+    const Lw = 0.299 * Rw + 0.587 * Gw + 0.114 * Bw;
 
     // 2. Coarse 48x32 analysis grid
     const gx = 48, gy = 32, cw = W / gx, ch = H / gy;
-    const mR = new Float32Array(gx * gy), mB = new Float32Array(gx * gy), mL = new Float32Array(gx * gy);
+    const mR = new Float32Array(gx * gy), mG = new Float32Array(gx * gy), mB = new Float32Array(gx * gy), mL = new Float32Array(gx * gy);
     const dL = new Float32Array(gx * gy), dLLoc = new Float32Array(gx * gy), cDist = new Float32Array(gx * gy);
     const warm = new Float32Array(gx * gy), redS = new Float32Array(gx * gy), greenS = new Float32Array(gx * gy);
     const edgeH = new Float32Array(gx * gy), edgeV = new Float32Array(gx * gy);
@@ -211,7 +218,7 @@ const WallPhoto = (() => {
           }
         }
         const k = j * gx + i, mr = sr / cnt, mg = sg / cnt, mb = sb / cnt, ml = sl / cnt;
-        mR[k] = mr; mB[k] = mb; mL[k] = ml;
+        mR[k] = mr; mG[k] = mg; mB[k] = mb; mL[k] = ml;
         dL[k] = ml - Lw;
         cDist[k] = Math.hypot(mr - Rw, mg - Gw, mb - Bw);
         warm[k] = mr - mb;
@@ -222,13 +229,12 @@ const WallPhoto = (() => {
       }
     }
 
-    // Row-aware neutral plaster luminance: eliminates vertical ceiling-shadow gradient so lit plaster NEVER triggers a fake window!
     const rowLw = new Float32Array(gy);
     for (let j = 0; j < gy; j++) {
       const neut = [];
       for (let i = 0; i < gx; i++) {
         const k = j * gx + i;
-        if (Math.abs(mR[k] - mB[k]) < 18 && mL[k] > Lw - 25 && mL[k] < Lw + 42) neut.push(mL[k]);
+        if (Math.abs(mR[k] - mB[k]) < 34 && mL[k] > Lw - 30 && mL[k] < Lw + 42) neut.push(mL[k]);
       }
       rowLw[j] = neut.length >= 6 ? med(neut) : (j > 0 ? rowLw[j - 1] : Lw);
       for (let i = 0; i < gx; i++) dLLoc[j * gx + i] = mL[j * gx + i] - rowLw[j];
@@ -270,53 +276,111 @@ const WallPhoto = (() => {
     items = items.filter(it => !it.isAuto);
     const foundList = [];
     const foundDoors = [];
-    let discarded = 0;
+    let hasKitchenWall = false;
 
-    // CH1: BRIGHT OPENINGS (Finestra / Porta aperta o semi-aperta — contrasto normalizzato per fascia!)
-    const brightMask = new Uint8Array(gx * gy);
-    for (let j = 2; j < gy; j++) {
-      for (let i = 0; i < gx; i++) {
-        const k = j * gx + i;
-        if (dLLoc[k] > 32 && dL[k] > 32) brightMask[k] = 1;
+    // CH0: FULL KITCHEN RUN OR LOW SOFA/FURNITURE BAND (z = 0..0.95m across >= 42% width)
+    const jC0 = Math.max(1, Math.floor((1 - 1.08 / wallH) * gy));
+    const jC1 = Math.min(gy - 3, Math.floor((1 - 0.72 / wallH) * gy));
+    let bestCounter = null;
+    for (let j = jC0; j <= jC1; j++) {
+      let i = 0;
+      while (i < gx) {
+        if (edgeH[j * gx + i] > 6.5) {
+          const sI = i;
+          while (i < gx && (edgeH[j * gx + i] > 4.5 || (i + 1 < gx && edgeH[j * gx + i + 1] > 6.5))) i++;
+          const eI = i - 1, spanFrac = (eI - sI + 1) / gx;
+          if (spanFrac >= 0.42) {
+            let lowC = 0, lowN = 0;
+            for (let y = j + 1; y < gy - 1; y++) for (let x = sI; x <= eI; x++) { lowC += cDist[y * gx + x]; lowN++; }
+            if (lowN && (lowC / lowN) > 28 && (!bestCounter || spanFrac > bestCounter.spanFrac)) {
+              bestCounter = { j, sI, eI, spanFrac };
+            }
+          }
+        } else i++;
       }
     }
-    for (const b of connectedBoxes(brightMask, gx, gy, 2)) {
-      if (b.cells < 10) continue;
+    if (bestCounter) {
+      const { j: cj, sI, eI } = bestCounter;
+      // Distinguish Kitchen (has upper wall cabinets or strong dark oven/hood contrast) vs Sofa (soft cushions, no upper wall cabinets)
+      const jU0 = Math.max(1, Math.floor((1 - 2.35 / wallH) * gy));
+      const jU1 = Math.min(cj - 2, Math.floor((1 - 1.38 / wallH) * gy));
+      let upperCabCols = 0;
+      if (jU1 > jU0) {
+        for (let i = sI; i <= eI; i++) {
+          let cs = 0, cn = 0;
+          for (let y = jU0; y <= jU1; y++) { cs += cDist[y * gx + i]; cn++; }
+          if (cn && (cs / cn) > 36) upperCabCols++;
+        }
+      }
+      const isRealKitchen = upperCabCols >= Math.floor((eI - sI + 1) * 0.45);
+      const u0 = sI / gx, u1 = (eI + 1) / gx;
+      const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 1.20, wallL));
+      const distM = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0, Math.max(0, wallL - wM)));
+      if (isRealKitchen) {
+        hasKitchenWall = true;
+        foundList.push({ kind: "kitchen", label: "Cucina Lineare (Auto)", dist: distM, z: 0, width: wM, height: 0.90, isAuto: true });
+        markOcc(cj, gy - 1, sI, eI);
+        if (jU1 > jU0) {
+          for (let i = sI; i <= eI; i++) {
+            let cs = 0, cn = 0;
+            for (let y = jU0; y <= jU1; y++) { cs += cDist[y * gx + i]; cn++; }
+            if (cn && (cs / cn) > 35) markOcc(jU0, jU1, i, i);
+          }
+        }
+      } else if (wM >= 1.40) {
+        foundList.push({ kind: "sofa", label: "Divano (Auto)", dist: distM, z: 0, width: Math.min(2.80, wM), height: 0.85, isAuto: true });
+        markOcc(cj - 1, gy - 1, sI, eI);
+      }
+    }
+
+    // CH1: GLAZED OPENINGS (Finestra & Porta-Finestra: daylight, outdoor greenery foliage OR blue sky!)
+    const outMask = new Uint8Array(gx * gy);
+    for (let j = 1; j < gy; j++) {
+      for (let i = 0; i < gx; i++) {
+        const k = j * gx + i;
+        if (occupied[k]) continue;
+        const isBright = dLLoc[k] > 28 && dL[k] > 22;
+        const isFoliage = greenS[k] > 6.5 && mL[k] > 65;
+        const isSky = (mB[k] - mR[k] > 8) && mL[k] > 115;
+        if (isBright || isFoliage || isSky) outMask[k] = 1;
+      }
+    }
+    const outClosed = new Uint8Array(outMask);
+    for (let j = 1; j < gy - 1; j++) {
+      for (let i = 1; i < gx - 1; i++) {
+        const k = j * gx + i;
+        if (!outMask[k]) {
+          if ((outMask[k-1] && outMask[k+1]) || (outMask[k-gx] && outMask[k+gx])) outClosed[k] = 1;
+          else if (i >= 2 && i < gx - 2 && outMask[k-2] && outMask[k+2] && mL[k] > Lw - 10) outClosed[k] = 1;
+        }
+      }
+    }
+    for (const b of connectedBoxes(outClosed, gx, gy, 1)) {
+      if (b.cells < 12) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
       const rawW = WalkScanner.round5cm((u1 - u0) * wallL);
       const topH = WalkScanner.round5cm((1 - v0) * wallH);
       const botZ = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
       const rawH = WalkScanner.round5cm(topH - botZ);
-
-      let subSum = 0, subCnt = 0;
-      for (let j = b.mxJ + 1; j < gy - 1; j++) for (let i = b.mnI; i <= b.mxI; i++) { subSum += cDist[j*gx+i]; subCnt++; }
-      const subMean = subCnt ? (subSum / subCnt) : 0;
-
-      const isFloorDoor = (botZ <= 0.25 && rawH >= 1.45) || (botZ <= 0.75 && topH >= 1.65 && rawH >= 0.85 && subMean > 16);
-      if (isFloorDoor && rawW >= 0.35 && rawW <= 2.20) {
-        let lintelJ = b.mnJ;
-        for (let jj = b.mnJ - 1; jj >= Math.max(1, b.mnJ - 3); jj--) {
-          let wSum = 0, wCnt = 0;
-          for (let ii = b.mnI; ii <= b.mxI; ii++) { wSum += warm[jj*gx+ii]; wCnt++; }
-          if (wCnt && (wSum / wCnt) > 16) lintelJ = jj;
-        }
-        const doorW = rawW < 0.70 ? Math.min(0.80, wallL - 0.10) : WalkScanner.round5cm(Utils.clamp(rawW, 0.70, Math.min(2.20, wallL - 0.10)));
-        const doorH = WalkScanner.round5cm(Utils.clamp(Math.max(1.95, (1 - lintelJ / gy) * wallH), 1.90, wallH - 0.05));
-        const dist = WalkScanner.round5cm(Utils.clamp(((u0 + u1) / 2) * wallL - doorW / 2, 0.05, Math.max(0.05, wallL - doorW - 0.05)));
-        const itDoor = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist, z: 0, width: doorW, height: doorH, isAuto: true };
-        foundList.push(itDoor);
-        foundDoors.push(itDoor);
-        markOcc(lintelJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
-      } else if (botZ >= 0.55 && rawH >= 0.55 && rawW >= 0.50) {
-        let peakDL = -999;
-        for (let j = b.mnJ; j <= b.mxJ; j++) for (let i = b.mnI; i <= b.mxI; i++) if (dLLoc[j*gx+i] > peakDL) peakDL = dLLoc[j*gx+i];
-        if (peakDL > 45) {
-          const wM = WalkScanner.round5cm(Utils.clamp(rawW, 0.50, Math.min(2.60, wallL - 0.10)));
-          const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
-          foundList.push({ kind: "window", label: KIND_META.window.lbl + " (Auto)", dist, z: botZ, width: wM, height: rawH, isAuto: true });
-          markOcc(b.mnJ - 1, b.mxJ + 1, b.mnI - 1, b.mxI + 1);
-        } else { discarded++; }
-      } else { discarded++; }
+      let maxG = -99, maxB = -99, maxDL = -99;
+      for (let j = b.mnJ; j <= b.mxJ; j++) for (let i = b.mnI; i <= b.mxI; i++) {
+        const k = j * gx + i;
+        if (greenS[k] > maxG) maxG = greenS[k];
+        if (mB[k] - mR[k] > maxB) maxB = mB[k] - mR[k];
+        if (dLLoc[k] > maxDL) maxDL = dLLoc[k];
+      }
+      if (!(maxG > 9 || maxB > 12 || maxDL > 42)) continue;
+      if (rawW < 0.45 || rawH < 0.55) continue;
+      const wM = WalkScanner.round5cm(Utils.clamp(rawW, 0.50, Math.min(2.60, wallL - 0.10)));
+      const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+      if (botZ <= 0.30 && rawH >= 1.65) {
+        const itPf = { kind: "french_door", label: KIND_META.french_door.lbl + " (Auto)", dist, z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+        foundList.push(itPf); foundDoors.push(itPf);
+        markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
+      } else if (botZ >= 0.45 && rawH >= 0.55) {
+        foundList.push({ kind: "window", label: KIND_META.window.lbl + " (Auto)", dist, z: botZ, width: wM, height: rawH, isAuto: true });
+        markOcc(b.mnJ - 1, b.mxJ + 1, b.mnI - 1, b.mxI + 1);
+      }
     }
 
     // CH2: FIRE SAFETY (Estintore / Idrante / Pulsante / Luce Emergenza)
@@ -335,89 +399,67 @@ const WallPhoto = (() => {
       } else if (b.cells >= 8 && wM >= 0.40 && wM <= 0.80 && hM >= 0.40 && hM <= 0.85) {
         foundList.push({ kind: "idrante_45", label: "Idrante UNI 45 (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: zM, width: wM, height: hM, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
-      } else { discarded++; }
-    }
-    const greenMask = new Uint8Array(gx * gy);
-    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && greenS[k] > 28) greenMask[k] = 1;
-    for (const b of connectedBoxes(greenMask, gx, gy, 1)) {
-      if (b.cells < 3) continue;
-      const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-      const wM = WalkScanner.round5cm((u1 - u0) * wallL), hM = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
-      if (zM >= 1.85 && wM >= 0.18 && wM <= 0.55 && hM >= 0.08 && hM <= 0.28) {
-        foundList.push({ kind: "luce_em", label: "Luce Emergenza (Auto)", dist: WalkScanner.round5cm((u0 + u1) / 2 * wallL), z: WalkScanner.round5cm(zM + hM / 2), width: 0.32, height: 0.14, isAuto: true });
-        markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
-      } else { discarded++; }
+      }
     }
 
-    // CH3: FLOOR-STANDING SOLID FURNITURE (Armadio / Cucina / Mobile TV — wM >= 0.40m evita spigoli pareti laterali!)
+    // CH3: CLOSED WOOD DOORS (0.62..1.25m x 1.75..2.45m) & SOLID FLOOR-STANDING WARDROBES (> 1.25m)
     const darkMask = new Uint8Array(gx * gy);
-    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && dL[k] < -28 && warm[k] > 18) darkMask[k] = 1;
+    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && dL[k] < -22 && warm[k] > 24 && cDist[k] > 32) darkMask[k] = 1;
     for (const b of connectedBoxes(darkMask, gx, gy, 1)) {
       if (b.cells < 14) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-      let distM = WalkScanner.round5cm(u0 * wallL);
-      let endM = WalkScanner.round5cm(u1 * wallL);
-      for (const dr of foundDoors) {
-        if (distM < dr.dist && endM > dr.dist) endM = dr.dist;
-        else if (distM >= dr.dist && distM < dr.dist + dr.width && endM > dr.dist + dr.width) distM = dr.dist + dr.width;
-      }
+      const distM = WalkScanner.round5cm(u0 * wallL), endM = WalkScanner.round5cm(u1 * wallL);
       const wM = WalkScanner.round5cm(endM - distM);
-      const rawH = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      const topH = WalkScanner.round5cm((1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
       const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
-      if (zM <= 0.25 && rawH >= 1.35 && wM >= 0.40 && fill >= 0.55) {
-        const hM = WalkScanner.round5cm(Utils.clamp(rawH + zM, 1.40, wallH - 0.05));
-        foundList.push({ kind: "wardrobe", label: "Armadio (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: hM, isAuto: true });
-        markOcc(b.mnJ, gy - 1, b.mnI, b.mxI);
-      } else if (zM <= 0.20 && rawH >= 0.45 && rawH <= 1.05 && wM >= 1.00 && fill >= 0.65) {
-        const kFu = rawH >= 0.78 ? "kitchen" : "tv_unit";
-        foundList.push({ kind: kFu, label: KIND_META[kFu].lbl + " (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: WalkScanner.round5cm(rawH + zM), isAuto: true });
-        markOcc(b.mnJ, gy - 1, b.mnI, b.mxI);
-      } else { discarded++; }
-    }
-    // Cell-exact dark clutter mask (j < gy - 1, no bounding-box swallow!) so adjacent white fancoil/radiator stays intact!
-    for (let j = 1; j < gy - 1; j++) {
-      for (let i = 0; i < gx; i++) {
-        const k = j * gx + i;
-        if (!occupied[k] && dL[k] < -26) { occupied[k] = 1; discarded++; }
+      if (zM <= 0.25 && fill >= 0.55) {
+        if (wM >= 0.62 && wM <= 1.25 && topH >= 1.75 && topH <= 2.45) {
+          const itDr = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+          foundList.push(itDr); foundDoors.push(itDr);
+          markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
+        } else if (wM > 1.25 && topH >= 1.45) {
+          foundList.push({ kind: "wardrobe", label: "Armadio (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.50, wallH - 0.05)), isAuto: true });
+          markOcc(b.mnJ - 1, gy - 1, b.mnI, b.mxI);
+        }
       }
     }
 
-    // CH4: LOW WALL-MOUNTED HVAC (Fancoil / Termosifone) via Horizontal Top-Ledge Detector
-    const jTopMin = Math.max(1, Math.floor((1 - 0.95 / wallH) * gy));
-    const jTopMax = Math.min(gy - 3, Math.floor((1 - 0.42 / wallH) * gy));
-    let bestLedge = null;
-    for (let j = jTopMin; j <= jTopMax; j++) {
-      let i = 0;
-      while (i < gx) {
-        const k = j * gx + i;
-        if (!occupied[k] && edgeH[k] > 7.5) {
-          const sI = i;
-          while (i < gx && !occupied[j*gx+i] && (edgeH[j*gx+i] > 6.0 || (i + 1 < gx && !occupied[j*gx+i+1] && edgeH[j*gx+i+1] > 7.5))) i++;
-          const eI = i - 1;
-          const runW = ((eI - sI + 1) / gx) * wallL;
-          if (runW >= 0.45 && runW <= 1.85) {
-            let bSum = 0, bCnt = 0, eSum = 0, evSum = 0;
-            for (let x = sI; x <= eI; x++) eSum += edgeH[j*gx+x];
-            for (let y = j + 1; y < gy - 1; y++) for (let x = sI; x <= eI; x++) { bSum += dL[y*gx+x]; evSum += edgeV[y*gx+x]; bCnt++; }
-            const bodyDL = bCnt ? (bSum / bCnt) : -99;
-            if (bodyDL > -15) {
-              if (!bestLedge || eSum > bestLedge.score) bestLedge = { j, sI, eI, score: eSum, bodyEV: bCnt ? (evSum / bCnt) : 0 };
+    // CH4: LOW WALL-MOUNTED HVAC (Termosifone via vertical rib edges OR Fancoil via horizontal top ledge — skipped inside full kitchen!)
+    if (!hasKitchenWall) {
+      const jL0 = Math.max(1, Math.floor((1 - 1.05 / wallH) * gy));
+      const jL1 = Math.min(gy - 2, Math.floor((1 - 0.35 / wallH) * gy));
+      let bestHvac = null;
+      for (let j = jL0; j <= jL1; j++) {
+        let i = 0;
+        while (i < gx) {
+          const k = j * gx + i;
+          if (!occupied[k] && (edgeH[k] > 6.5 || edgeV[k] > 11.0)) {
+            const sI = i;
+            while (i < gx && !occupied[j * gx + i] && (edgeH[j * gx + i] > 4.5 || edgeV[j * gx + i] > 9.0)) i++;
+            const eI = i - 1, runW = ((eI - sI + 1) / gx) * wallL;
+            if (runW >= 0.45 && runW <= 1.90) {
+              let evSum = 0, ehSum = 0, dlSum = 0, cnt = 0;
+              for (let x = sI; x <= eI; x++) ehSum += edgeH[j * gx + x];
+              for (let y = j; y < gy - 1; y++) for (let x = sI; x <= eI; x++) { evSum += edgeV[y * gx + x]; dlSum += dL[y * gx + x]; cnt++; }
+              const bev = cnt ? (evSum / cnt) : 0, beh = ehSum / Math.max(1, eI - sI + 1), bdl = cnt ? (dlSum / cnt) : -99;
+              const score = (bev * 1.2 + beh) * (eI - sI + 1);
+              if (bdl > -35 && (!bestHvac || score > bestHvac.score)) bestHvac = { score, j, sI, eI, bev };
             }
-          }
-        } else i++;
+          } else i++;
+        }
+      }
+      if (bestHvac) {
+        const u0 = bestHvac.sI / gx, u1 = (bestHvac.eI + 1) / gx;
+        const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.80, wallL - 0.10)));
+        const hM = WalkScanner.round5cm(Utils.clamp((1 - bestHvac.j / gy) * wallH, 0.45, 0.95));
+        const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+        const kHvac = bestHvac.bev > 11.5 ? "radiator" : "fancoil";
+        foundList.push({ kind: kHvac, label: KIND_META[kHvac].lbl + " (Auto)", dist, z: 0.10, width: wM, height: hM, isAuto: true });
+        markOcc(bestHvac.j - 1, gy - 1, bestHvac.sI, bestHvac.eI);
       }
     }
-    if (bestLedge) {
-      const u0 = bestLedge.sI / gx, u1 = (bestLedge.eI + 1) / gx;
-      const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.80, wallL - 0.10)));
-      const hM = WalkScanner.round5cm(Utils.clamp((1 - bestLedge.j / gy) * wallH, 0.40, 0.95));
-      const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
-      const kHvac = bestLedge.bodyEV > 12.0 ? "radiator" : "fancoil";
-      foundList.push({ kind: kHvac, label: KIND_META[kHvac].lbl + " (Auto)", dist, z: 0, width: wM, height: hM, isAuto: true });
-      markOcc(bestLedge.j, gy - 1, bestLedge.sI, bestLedge.eI);
-    }
 
-    // CH5: HIGH-RES SMALL CENSUSED WALL DEVICES (Presa 503, Interruttore, Quadro, Punto Luce Parete, Clima Split)
+    // CH5: HIGH-RES WALL DEVICES (Prese 503, Interruttori, Quadro, Clima Split & Applique con alone caldo!)
     const fx = 96, fy = 64, fcw = W / fx, fch = H / fy;
     const fDL = new Float32Array(fx * fy), fEdge = new Float32Array(fx * fy), devMask = new Uint8Array(fx * fy);
     for (let j = 0; j < fy; j++) {
@@ -428,8 +470,7 @@ const WallPhoto = (() => {
         let sl = 0, se = 0, cnt = 0, ec = 0;
         for (let py = y0; py < y1; py++) {
           for (let px = x0; px < x1; px++) {
-            const p = py * W + px;
-            sl += L[p]; cnt++;
+            const p = py * W + px; sl += L[p]; cnt++;
             if (py >= 1 && py < H - 1 && px >= 1 && px < W - 1) {
               se += Math.abs(L[(py+1)*W+px] - L[(py-1)*W+px]) + Math.abs(L[py*W+(px+1)] - L[py*W+(px-1)]);
               ec++;
@@ -440,42 +481,35 @@ const WallPhoto = (() => {
         fDL[k] = (sl / cnt) - rLw;
         fEdge[k] = ec ? (se / ec) : 0;
         const isOcc = occupied[Math.min(gy - 1, j >> 1) * gx + Math.min(gx - 1, i >> 1)];
-        if (!isOcc && j >= 2 && j < fy - 2 && i >= 2 && i < fx - 2 && (Math.abs(fDL[k]) > 24 || fEdge[k] > 24)) devMask[k] = 1;
+        if (!isOcc && j >= 2 && j < fy - 2 && i >= 2 && i < fx - 2 && (fDL[k] < -26 || (Math.abs(fDL[k]) > 24 && fEdge[k] > 20))) devMask[k] = 1;
       }
     }
     for (const b of connectedBoxes(devMask, fx, fy, 2)) {
       const bwC = b.mxI - b.mnI + 1, bhC = b.mxJ - b.mnJ + 1;
       const fill = b.cells / Math.max(1, bwC * bhC);
-      if (fill < 0.55) { discarded++; continue; }
+      if (fill < 0.48) continue;
       const u0 = b.mnI / fx, u1 = (b.mxI + 1) / fx, v0 = b.mnJ / fy, v1 = (b.mxJ + 1) / fy;
       const wM = (u1 - u0) * wallL, hM = (v1 - v0) * wallH;
       const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL);
       const czM = WalkScanner.round5cm((1 - (v0 + v1) / 2) * wallH);
-      const rj0 = Math.max(1, b.mnJ - 2), rj1 = Math.min(fy - 2, b.mxJ + 2);
-      const ri0 = Math.max(1, b.mnI - 2), ri1 = Math.min(fx - 2, b.mxI + 2);
-      const ring = [];
-      for (let ii = ri0; ii <= ri1; ii++) { ring.push(Math.abs(fDL[rj0*fx+ii]), Math.abs(fDL[rj1*fx+ii])); }
-      for (let jj = rj0; jj <= rj1; jj++) { ring.push(Math.abs(fDL[jj*fx+ri0]), Math.abs(fDL[jj*fx+ri1])); }
-      if (med(ring) > 14.0) { discarded++; continue; }
-
-      let sumDL = 0, maxDL = -999, nC = 0;
-      for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) {
-        const v = fDL[jj*fx+ii]; sumDL += v; if (v > maxDL) maxDL = v; nC++;
-      }
+      let sumDL = 0, nC = 0, haloMax = -999;
+      for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) { sumDL += fDL[jj * fx + ii]; nC++; }
       const meanDL = sumDL / Math.max(1, nC);
-
+      for (let jj = Math.max(1, b.mnJ - 3); jj <= Math.min(fy - 2, b.mxJ + 3); jj++) {
+        for (let ii = Math.max(1, b.mnI - 3); ii <= Math.min(fx - 2, b.mxI + 3); ii++) {
+          if (fDL[jj * fx + ii] > haloMax) haloMax = fDL[jj * fx + ii];
+        }
+      }
       if (wM >= 0.60 && wM <= 1.25 && hM >= 0.18 && hM <= 0.42 && czM >= 1.95 && meanDL > -15) {
         foundList.push({ kind: "ac_split", label: "Clima Split (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
-      } else if (wM >= 0.06 && wM <= 0.22 && hM >= 0.05 && hM <= 0.18 && czM >= 0.15 && czM <= 0.55) {
+      } else if (!hasKitchenWall && wM >= 0.06 && wM <= 0.36 && hM >= 0.05 && hM <= 0.34 && czM >= 1.60 && czM <= 2.32 && (haloMax > 8 || meanDL < -42)) {
+        foundList.push({ kind: "wall_sconce", label: "Punto Luce Parete (Auto)", dist: cxM, z: czM, width: 0.16, height: 0.16, isAuto: true });
+      } else if (wM >= 0.05 && wM <= 0.24 && hM >= 0.04 && hM <= 0.18 && czM >= 0.15 && czM <= 0.56) {
         foundList.push({ kind: "outlet_503", label: "Punto Presa 503 (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
-      } else if (wM >= 0.06 && wM <= 0.22 && hM >= 0.05 && hM <= 0.20 && czM >= 0.85 && czM <= 1.38) {
-        foundList.push({ kind: "switch", label: "Interruttore (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
-      } else if (wM >= 0.16 && wM <= 0.42 && hM >= 0.12 && hM <= 0.34 && czM >= 1.38 && czM <= 1.85 && Math.abs(meanDL) < 55) {
+      } else if (wM >= 0.05 && wM <= 0.24 && hM >= 0.04 && hM <= 0.18 && czM >= 0.92 && czM <= 1.38) {
+        foundList.push({ kind: hasKitchenWall ? "outlet_503" : "switch", label: hasKitchenWall ? "Punto Presa 503 (Auto)" : "Interruttore (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
+      } else if (wM >= 0.18 && wM <= 0.42 && hM >= 0.14 && hM <= 0.34 && czM >= 1.38 && czM <= 1.82 && Math.abs(meanDL) < 50) {
         foundList.push({ kind: "panel", label: "Quadro Elettrico (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
-      } else if (wM >= 0.08 && wM <= 0.35 && hM >= 0.08 && hM <= 0.35 && czM >= 1.85 && czM <= 2.48 && maxDL > 18) {
-        foundList.push({ kind: "wall_sconce", label: "Punto Luce Parete (Auto)", dist: cxM, z: czM, width: 0.14, height: 0.20, isAuto: true });
-      } else {
-        discarded++;
       }
     }
 

@@ -109,18 +109,13 @@ const UI = (() => {
     const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
     if (!pos) { mm.classList.remove("open"); return; }
     const ws = document.getElementById("workspace").getBoundingClientRect();
-    mm.style.left = Utils.clamp(pos.x, 70, ws.width - 70) + "px";
-    mm.style.top = Utils.clamp(pos.y, 54, ws.height - 20) + "px";
+    mm.style.left = Utils.clamp(pos.x, 96, ws.width - 96) + "px";
+    mm.style.top = Utils.clamp(pos.y, 50, ws.height - 16) + "px";
 
-    // Semantic button visibility:
-    // - Walls: NO rotate! Only Mirror thickness side, Properties, Delete
-    // - Doors: Rotate = flip Spingere/Tirare, Mirror = flip SX/DX
-    // - Furniture/Columns: Rotate +90°, Mirror 180°, Properties, Delete
-    // - Room / Vertex / Electrical: Properties, Delete
     const isBgSel = sel.type === "bgplan";
     const isNorthSel = sel.type === "north";
     const canRot = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || (sel.type === "opening" && obj.kind === "door")));
-    const canMir = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || sel.type === "opening"));
+    const canMir = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "stair" || (sel.type === "opening" && obj.kind !== "window")));
     const isWallSel = (sel.type === "wall" || sel.type === "wall_endpoint");
     const isParSel = isWallSel && obj && obj.wallType === "parapet";
     const objStyles = (!isBgSel && !isParSel) ? getObjectStyleOptions(sel, obj) : null;
@@ -618,7 +613,12 @@ const UI = (() => {
         if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
       }
       if (obj.kind==="window" || obj.kind==="french_door") {
-        addC("Cassonetto + Tapparella", !!obj.hasShutterBox, v => obj.hasShutterBox = v);
+        addS("Materiale Telaio", obj.frameMat || "pvc", [["pvc","PVC (Uf 1.3)"],["legno","Legno (Uf 1.8)"],["alluminio","Alluminio TT (Uf 2.2)"]], v => { obj.frameMat = v; });
+        addS("Vetro", obj.glassType || "doppio", [["singolo","Singolo (Ug 5.7)"],["doppio","Doppio (Ug 1.4)"],["triplo","Triplo (Ug 0.8)"]], v => { obj.glassType = v; });
+        addC("Cassonetto + Tapparella", !!obj.hasShutterBox, v => { obj.hasShutterBox = v; if (v && !obj.shutterBoxType) obj.shutterBoxType = "sporgente"; });
+        if (obj.hasShutterBox) {
+          addS("Posizione Cassonetto", obj.shutterBoxType || "sporgente", [["sporgente","Sporgente interno"],["filo_muro","Filo muro (incassato)"]], v => { obj.shutterBoxType = v; });
+        }
       }
       else if (obj.kind==="aperture") { addS("Forma",obj.archStyle||"rect",[["rect","Rettangolare"],["arch","Curva / Arco"]],v=>obj.archStyle=v); }
       const uwInfo = Utils.estimateOpeningUw(obj);
@@ -638,6 +638,23 @@ const UI = (() => {
         addS("Tipologia", obj.mat||"Alluminio", [["Alluminio","Alluminio"],["Ghisa","Ghisa"],["Acciaio","Acciaio"],["Termoarredo","Termoarredo Bagno"],["Altro","Altro"]], m => { obj.mat=m; obj.label=shortRad(m); });
         addN("N° Elementi (10cm/el.)", obj.elements||8, 1, n => { obj.elements=Utils.clamp(Math.round(n),2,30); if(obj.mat!=="Termoarredo") obj.L=+(obj.elements*0.10).toFixed(2); obj.label=shortRad(obj.mat||"Alluminio"); });
         addN("H elementi (m, opz.)", obj.H||0.60, 0.05, val => { obj.H = Utils.clamp(val, 0.25, 2.20); });
+      }
+      if (obj.kind === "ac_split" || obj.kind === "fancoil") {
+        const curBtu = Number(obj.btu) || 12000;
+        addS("Potenza (BTU/h)", String(curBtu), [
+          ["7000","7.000 BTU/h (~2.0 kW)"],["9000","9.000 BTU/h (~2.6 kW)"],["12000","12.000 BTU/h (~3.5 kW)"],
+          ["15000","15.000 BTU/h (~4.4 kW)"],["18000","18.000 BTU/h (~5.3 kW)"],["24000","24.000 BTU/h (~7.0 kW)"],
+          ["30000","30.000 BTU/h (~8.8 kW)"],["36000","36.000 BTU/h (~10.5 kW)"]
+        ], v => {
+          const b = parseInt(v, 10) || 12000;
+          obj.btu = b;
+          obj.kwCool = +(b / 3412).toFixed(2);
+          obj.kwHeat = +((b / 3412) * 1.08).toFixed(2);
+          obj.kw = String(obj.kwCool);
+        });
+        addS("Modalità Climatizz.", obj.hvacMode || "both", [["both","🔵🔴 Caldo + Freddo"],["cool","🔵 Solo Freddo"],["heat","🔴 Solo Caldo"]], v => { obj.hvacMode = v; });
+        addN("Pot. Raffr. (kW)", obj.kwCool !== undefined ? obj.kwCool : +(curBtu / 3412).toFixed(2), 0.1, v => { obj.kwCool = Utils.clamp(+Number(v).toFixed(2), 0, 50); obj.kw = String(obj.kwCool); });
+        addN("Pot. Risc. (kW)", obj.kwHeat !== undefined ? obj.kwHeat : +((curBtu / 3412) * 1.08).toFixed(2), 0.1, v => { obj.kwHeat = Utils.clamp(+Number(v).toFixed(2), 0, 50); });
       }
       if (obj.kind === "caldaia_int" || obj.kind === "caldaia_est" || obj.kind === "caldaia") {
         addS("Lato Parete (Auto Int/Est)", String(obj.side||1), [["1","Lato Interno muro"],["-1","Lato Esterno muro"]], v => { obj.side = parseInt(v, 10); });
@@ -672,13 +689,35 @@ const UI = (() => {
           }
         });
       }
-      if (obj.kind === "wardrobe") addS("Ante", obj.doorType||"battente", [["battente","A Battente"],["scorrevole","Scorrevoli"]], v=>obj.doorType=v);
+      if (obj.kind === "wardrobe") {
+        addS("Tipo Ante", obj.doorType||"battente", [["battente","A Battente"],["scorrevole","Scorrevoli"]], v=>obj.doorType=v);
+        const wDoors = ProjectStore.getWardrobeDoors(obj);
+        const dIdx = Utils.clamp(typeof obj.activeDoorIdx === "number" ? obj.activeDoorIdx : 0, 0, Math.max(0, wDoors.length - 1));
+        addS("Anta Selez.", String(dIdx), wDoors.map((d, i) => [String(i), `Anta ${i+1} (${Math.round(d.width*100)} cm)`]), v => { obj.activeDoorIdx = parseInt(v, 10); });
+        const curDW = wDoors[dIdx] ? wDoors[dIdx].width : 0.60;
+        const nearestStd = curDW <= 0.52 ? "0.45" : (curDW >= 0.75 ? "0.90" : "0.60");
+        addS("Largh. Anta", nearestStd, [["0.45","45 cm"],["0.60","60 cm"],["0.90","90 cm"]], v => { ProjectStore.setWardrobeDoorWidth(obj.id, dIdx, parseFloat(v)); });
+        const wActDiv = document.createElement("div"); wActDiv.className = "field"; wActDiv.style.gridColumn = "1 / -1";
+        wActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.addWardrobeDoor('${obj.id}','sx',0.60)">+ Anta SX</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.addWardrobeDoor('${obj.id}','dx',0.60)">+ Anta DX</button>
+          ${wDoors.length > 1 ? `<button class="btn sm danger" onclick="ProjectStore.removeWardrobeDoor('${obj.id}',${dIdx})">− Elimina Anta ${dIdx+1}</button>` : ""}
+        </div>`;
+        body.appendChild(wActDiv);
+      }
       if (obj.kind === "kitchen") {
         addS("Passo Centrale", String(obj.modStep||0.60), [["0.60","60 cm"],["0.45","45 cm"]], v=>{ obj.modStep = parseFloat(v); obj.modTypes = null; ProjectStore.refreshKitchenLabel(obj); });
         const kMods = ProjectStore.getKitchenModules(obj);
         const kIdx = Utils.clamp(typeof obj.activeModIdx === "number" ? obj.activeModIdx : 0, 0, Math.max(0, kMods.length - 1));
         addS("Modulo", String(kIdx), kMods.map((m, i) => [String(i), `M${i+1} (${Math.round(m.width*100)}cm)`]), v => { obj.activeModIdx = parseInt(v, 10); });
         addS("Tipo Modulo", kMods[kIdx] ? kMods[kIdx].type : "base60", [["base60","Base 60cm"],["base45","Base 45cm"],["sink","Lavello"],["hob","Cottura"],["dishwasher","Lavastoviglie 45/60"],["fridge","Colonna Frigo (60×210)"],["oven","Colonna Forno (60×210)"]], v => { ProjectStore.setKitchenModuleType(obj.id, kIdx, v); });
+        const curMW = kMods[kIdx] ? kMods[kIdx].width : 0.60;
+        const stdMW = curMW <= 0.37 ? "0.30" : (curMW <= 0.52 ? "0.45" : (curMW >= 0.75 ? "0.90" : "0.60"));
+        addS("Largh. Modulo", stdMW, [["0.30","30 cm"],["0.45","45 cm"],["0.60","60 cm"],["0.90","90 cm"]], v => { ProjectStore.setKitchenModuleWidth(obj.id, kIdx, parseFloat(v)); });
+        if (kMods[kIdx] && kMods[kIdx].type !== "fridge" && kMods[kIdx].type !== "oven") {
+          const hasCab = !!(Array.isArray(obj.wallCabinets) && obj.wallCabinets[kIdx]);
+          addC("Pensile sopra modulo", hasCab, () => { ProjectStore.toggleKitchenWallCabinet(obj.id, kIdx); });
+        }
         const kActDiv = document.createElement("div"); kActDiv.className = "field"; kActDiv.style.gridColumn = "1 / -1";
         kActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
           <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx - 1 + kMods.length) % Math.max(1, kMods.length)})">← SX</button>
@@ -791,8 +830,22 @@ const UI = (() => {
       Utils.toast(WebGL3D.showAllFloors3D ? "🏢 Tutti i piani visibili in 3D" : "🏢 Solo piano attivo in 3D");
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeToolsPopover(); closeMorePopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); return; }
-      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")) return;
+      const inInput = /INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "");
+      if (e.key === "Escape") {
+        const hadDraw = document.getElementById("wallDrawHud")?.classList.contains("open");
+        if (hadDraw) Plan2D.stopWallDraw();
+        closeModals(); closeWallPopover(); closeToolsPopover(); closeMorePopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover();
+        if (!hadDraw && ProjectStore.selected) ProjectStore.setSelected(null, false);
+        return;
+      }
+      if (inInput) return;
+      if ((e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey) {
+        if (ProjectStore.selected && ProjectStore.selected.type !== "north" && ProjectStore.selected.type !== "bgplan") {
+          e.preventDefault();
+          ProjectStore.deleteSelected();
+          return;
+        }
+      }
       if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) {
         if (document.getElementById("wallDrawHud")?.classList.contains("open")) { Plan2D.cycleDrawRefLine(); }
         else if (ProjectStore.selected && (ProjectStore.selected.type === "wall" || ProjectStore.selected.type === "wall_endpoint")) { ProjectStore.cycleSelectedWallReferenceLine(); }
@@ -1642,7 +1695,7 @@ const UI = (() => {
     }
     if (activeTab === "schedules") Schedules.render();
     if (reason !== "live_input") renderInspector(st, sel);
-    positionMiniMenu(); updateDynamicBadges();
+    positionMiniMenu(); updateDynamicBadges(); if (typeof WebGL3D !== "undefined" && WebGL3D.syncFloor2DBtn) WebGL3D.syncFloor2DBtn();
   });
 
   let appMode = "expert";
@@ -1786,6 +1839,7 @@ const UI = (() => {
     try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
     const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
+    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     if (savedMode === "basic" || savedMode === "expert") {

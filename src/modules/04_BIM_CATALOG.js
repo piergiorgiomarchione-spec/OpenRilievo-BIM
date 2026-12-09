@@ -29,9 +29,9 @@ const BIM_CATALOG = {
     {
       family: "wardrobe", icon: "🚪", name: "Armadio", ifcClass: "IfcFurnishingElement", hasSlideToggle: true,
       variants: [
-        { id: "1a", label: "1 Anta", svg: "ward_1", L: 0.55, P: 0.60, H: 2.40, doors: 1 },
-        { id: "2a", label: "2 Ante", svg: "ward_2", L: 1.10, P: 0.60, H: 2.40, doors: 2 },
-        { id: "4a", label: "Lineare", svg: "ward_lin", L: 2.20, P: 0.60, H: 2.40, doors: 4 }
+        { id: "1a", label: "1 Anta", svg: "ward_1", L: 0.60, P: 0.60, H: 2.40, doors: 1, doorWidths: [0.60] },
+        { id: "2a", label: "2 Ante", svg: "ward_2", L: 1.20, P: 0.60, H: 2.40, doors: 2, doorWidths: [0.60, 0.60] },
+        { id: "4a", label: "Lineare", svg: "ward_lin", L: 2.40, P: 0.60, H: 2.40, doors: 4, doorWidths: [0.60, 0.60, 0.60, 0.60] }
       ]
     },
     {
@@ -109,14 +109,14 @@ const BIM_CATALOG = {
     {
       family: "hvac", icon: "❄️", name: "Clima & Fancoil", sub: "(kW)", ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", layer: "IMPIANTI_IDRAULICI", defaultZ: 2.30,
       variants: [
-        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, kw: "3.5" },
-        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, kw: "2.5" }
+        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, btu: 12000, hvacMode: "both", kwCool: 3.5, kwHeat: 3.8, kw: "3.5" },
+        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, btu: 9000, hvacMode: "both", kwCool: 2.6, kwHeat: 3.0, kw: "2.6" }
       ]
     },
     {
       family: "boiler", icon: "🔥", name: "Caldaia & ACS", sub: "(kW • auto Int/Est)", ifcClass: "IfcBoiler", predefinedType: "WATER", layer: "IMPIANTI_GAS", defaultZ: 1.65, singleRow4: true,
       variants: [
-        { id: "caldaia", label: "Caldaia", svg: "boil_auto", install: "Interna", L: 0.44, H: 0.74, defaultZ: 1.65, kw: "24" },
+        { id: "caldaia", label: "Caldaia", svg: "boil_auto", install: "Interna", L: 0.50, H: 0.76, defaultZ: 1.65, kw: "24" },
         { id: "scaldabagno_el", label: "Scaldab. El.", svg: "sb_el", layer: "IMPIANTI_IDRAULICI", L: 0.45, H: 0.75, defaultZ: 1.75, liters: 80, kw: "1.5" },
         { id: "scaldaacqua_pdc", label: "Scald. PdC", svg: "sb_pdc", layer: "IMPIANTI_IDRAULICI", L: 0.54, H: 1.45, defaultZ: 1.25, liters: 150, kw: "1.8" },
         { id: "gas", label: "Gas", svg: "gas_v", L: 0.14, H: 0.14, defaultZ: 0.90 }

@@ -9,9 +9,22 @@ class PointerController {
     canvas.addEventListener("pointercancel", e => this.onUp(e));
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
-      if (e.shiftKey && this.h.onWheelRotate) return this.h.onWheelRotate(e.deltaY > 0 ? -15 : 15);
       const r = canvas.getBoundingClientRect();
-      if (this.h.onZoom) this.h.onZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (e.shiftKey && !e.ctrlKey && this.h.onWheelRotate) return this.h.onWheelRotate(e.deltaY > 0 ? -15 : 15);
+      if (e.ctrlKey) {
+        const f = Math.exp(-Utils.clamp(e.deltaY, -80, 80) * 0.012);
+        if (this.h.onZoom) this.h.onZoom(f, mx, my);
+        return;
+      }
+      if ((Math.abs(e.deltaX) > 1.5 || e.altKey) && this.h.onWheelPan) {
+        this.h.onWheelPan(-e.deltaX, -e.deltaY);
+        return;
+      }
+      if (this.h.onZoom) {
+        const step = Math.abs(e.deltaY) < 40 ? Math.exp(-e.deltaY * 0.0045) : (e.deltaY < 0 ? 1.12 : 1 / 1.12);
+        this.h.onZoom(step, mx, my);
+      }
     }, { passive: false });
     canvas.addEventListener("contextmenu", e => e.preventDefault());
   }
