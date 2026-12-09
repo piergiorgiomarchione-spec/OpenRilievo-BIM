@@ -206,10 +206,11 @@
       <a class="brand" href="./index.html" aria-label="Home OpenRilievo BIM">
         <img src="./icons/icon.svg" alt="" width="28" height="28" style="border-radius:7px;">
         <span>OpenRilievo BIM</span>
-        <span class="brand-pill">v1.58_2026</span>
+        <span class="brand-pill">v1.59_2026</span>
       </a>
       <nav class="nav-links" aria-label="Navigazione principale">
         <a href="#workflow">Come funziona</a>
+        <a href="#foto-parete">Foto Parete</a>
         <a href="#validazione">Validazione IFC</a>
         <a href="#utilizzo">Offline &amp; Mobile</a>
         <a href="./docs/manuale.html">Manuale</a>
@@ -235,7 +236,7 @@
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="./app.html" id="ctaLaunchApp">▶ Avvia App Online</a>
-        <a class="btn btn-secondary" href="./OpenRilievo_BIM_v1.58_2026.html" download="OpenRilievo_BIM_v1.58_2026.html" id="ctaDownloadOffline">⬇ Scarica File Offline (v1.58_2026)</a>
+        <a class="btn btn-secondary" href="./OpenRilievo_BIM_v1.59_2026.html" download="OpenRilievo_BIM_v1.59_2026.html" id="ctaDownloadOffline">⬇ Scarica File Offline (v1.59_2026)</a>
         <a class="btn btn-sm" href="./docs/manuale.html">📖 Manuale Operativo</a>
       </div>
       <div class="trust-row">
@@ -312,6 +313,28 @@
       </div>
     </section>
 
+    <!-- WALL PHOTO RECTIFICATION & AUTOMATIC OBJECT RECOGNITION HIGHLIGHT (v1.59_2026) -->
+    <section id="foto-parete">
+      <h2 class="sec-title">Scatta la foto di una parete → Ortogonalizzazione &amp; Riconoscimento Oggetti</h2>
+      <p class="sec-sub">
+        Una delle funzioni più apprezzate in cantiere: partendo da una semplice foto scattata con lo smartphone, OpenRilievo BIM raddrizza la prospettiva in scala reale e riconosce automaticamente gli elementi tecnici sulla parete, <strong>100% offline</strong>.
+      </p>
+      <div class="bsi-box" style="border-color:rgba(56,189,248,0.58);background:linear-gradient(135deg, rgba(14,165,233,0.16), rgba(19,27,39,0.96) 65%);">
+        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
+          <h3 style="color:#7dd3fc;">1. Scatta &amp; Ortogonalizza sui 4 Spigoli</h3>
+          <p>Seleziona qualsiasi parete in 2D o 3D, carica o scatta una foto interna e trascina i 4 spigoli sugli angoli reali: il motore omografico calcola il <strong>prospetto piano 1:1</strong> con griglia metrica esatta.</p>
+        </div>
+        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
+          <h3 style="color:#7dd3fc;">2. Riconoscimento Automatico Oggetti (Offline)</h3>
+          <p>Il rilevatore locale individua automaticamente <strong>porte, finestre, porte-finestre, interruttori, prese 503/504, quadri elettrici, termosifoni, fancoil, split clima, estintori, idranti e arredi a parete</strong>, scartando il rumore non censito.</p>
+        </div>
+        <div class="bsi-card" style="border-color:rgba(56,189,248,0.35);">
+          <h3 style="color:#7dd3fc;">3. Inserimento Diretto in 2D, 3D &amp; IFC4X3</h3>
+          <p>Con un solo clic gli elementi rilevati (con quote SX/DX e altezza da pavimento esatte) vengono inseriti sulla parete nel modello 2D/3D, negli abachi metrici e nell'esportazione <strong>IFC4X3</strong> e <strong>DXF</strong>.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- BUILDINGSMART VALIDATION -->
     <section id="validazione">
       <h2 class="sec-title">Conformità OpenBIM verificata su buildingSMART</h2>
@@ -343,22 +366,22 @@
       </div>
     </section>
 
-    <!-- WHO IT IS FOR -->
+    <!-- WHO IT IS FOR (3 TARGETS: CITTADINI · TECNICI · PA) -->
     <section>
-      <h2 class="sec-title">Pensato per chi lavora sul campo</h2>
-      <p class="sec-sub">Nessuna conoscenza informatica richiesta: scegli tra la modalità guidata Basic e quella completa Expert.</p>
+      <h2 class="sec-title">Tre percorsi su misura: Cittadini, Tecnici e PA</h2>
+      <p class="sec-sub">Un'unica app gratuita e 100% offline che si adatta al tuo livello: scegli tra <strong>Misura Casa (Basic)</strong> ed <strong>Expert</strong>.</p>
       <div class="grid-3">
         <div class="card">
+          <h3>🏠 Cittadini — "Misura Casa"</h3>
+          <p>Inserisci le stanze senza conoscere il CAD, verifica gli ingombri di divani, cucine e armadi in 3D, scatta foto alle pareti per posizionare infissi e prese, e calcola subito <strong>m² pittura, pavimento (+10% sfrido) e battiscopa</strong>.</p>
+        </div>
+        <div class="card">
           <h3>📐 Professionisti Tecnici</h3>
-          <p>Rilievo speditivo multi-piano da smartphone o tablet, fuori squadro con diagonali, importazione planimetrie catastali PDF SISTER/DOCFA e DXF, abachi RAI 1/8 e computo CME.</p>
+          <p>Motore <strong>Fili Fissi</strong> (Interno / Asse / Esterno), muri dritti, concatenati e ad arco, snap a pilastri e multipiano, PDF catastali SISTER/DOCFA, DXF, foto pareti ortogonalizzate, abachi RAI 1/8 e computo CME.</p>
         </div>
         <div class="card">
           <h3>🏛️ Pubbliche Amministrazioni</h3>
-          <p>Software open source <strong>EUPL-1.2</strong> pronto per il riuso (art. 69 CAD), zero dati su server esterni, Fascicolo SUE/Patrimonio stampabile con impronte crittografiche <strong>SHA-256</strong> coerenti.</p>
-        </div>
-        <div class="card">
-          <h3>🔄 Interoperabilità Reale</h3>
-          <p>Apri i modelli generati su <strong>Bonsai / BlenderBIM</strong>, <strong>LibreCAD</strong>, <strong>QCAD</strong>, software termotecnici <strong>gbXML</strong> e qualsiasi visualizzatore OpenBIM senza lock-in proprietario.</p>
+          <p>Software open source <strong>EUPL-1.2</strong> pronto per il riuso (art. 69 CAD), zero dati su server esterni (<code>connect-src 'none'</code>), export <strong>IFC4X3_ADD2</strong> validato buildingSMART e Fascicolo SUE/Patrimonio con impronte <strong>SHA-256</strong>.</p>
         </div>
       </div>
     </section>
@@ -376,7 +399,7 @@
         <div class="step-box">
           <span class="step-num">2</span>
           <h4>Oppure scarica il singolo file</h4>
-          <p>Su PC o Android puoi scaricare <code>OpenRilievo_BIM_v1.58_2026.html</code> (un unico file HTML autonomo) e aprirlo nel browser anche senza rete. *(Su iPhone usa sempre il link web HTTPS.)*</p>
+          <p>Su PC o Android puoi scaricare <code>OpenRilievo_BIM_v1.59_2026.html</code> (un unico file HTML autonomo) e aprirlo nel browser anche senza rete. *(Su iPhone usa sempre il link web HTTPS.)*</p>
         </div>
         <div class="step-box">
           <span class="step-num">3</span>
@@ -390,13 +413,13 @@
   <footer>
     <div class="wrap foot-grid">
       <div>
-        <strong style="color:#fff;">OpenRilievo BIM v1.58_2026</strong> — Autore: P. Marchione<br>
+        <strong style="color:#fff;">OpenRilievo BIM v1.59_2026</strong> — Autore: P. Marchione<br>
         Codice sorgente: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong><br>
         Nessun cookie di profilazione, nessun tracciamento esterno, elaborazione 100% locale.
       </div>
       <div class="foot-links">
         <a href="./app.html">Avvia App</a>
-        <a href="./OpenRilievo_BIM_v1.58_2026.html" download="OpenRilievo_BIM_v1.58_2026.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.59_2026.html" download="OpenRilievo_BIM_v1.59_2026.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">Codice su GitHub</a>

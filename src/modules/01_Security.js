@@ -113,7 +113,10 @@ const Security = (() => {
         stratigraphy: safeStr(w && w.stratigraphy, 160, ""),
         layers: rawLayers,
         uDeclared: (w && w.uDeclared !== undefined && Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) ? safeNum(w.uDeclared, 0.05, 8.0, 0) : undefined,
-        innerSide: (w && w.innerSide === -1) ? -1 : 1
+        innerSide: (w && w.innerSide === -1) ? -1 : 1,
+        referenceLine: ["inner", "center", "outer"].includes(w && w.referenceLine) ? w.referenceLine : "inner",
+        parentWallCode: (w && w.parentWallCode) ? safeStr(w.parentWallCode, 16, "") : undefined,
+        arcGroupId: (w && w.arcGroupId) ? safeId(w.arcGroupId, "arc") : undefined
       };
     });
     const wallIdSet = new Set(walls.map(w => w.id));

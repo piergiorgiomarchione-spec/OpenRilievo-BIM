@@ -76,7 +76,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.58_2026")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.59_2026")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -227,9 +227,9 @@ const Exporters = (() => {
 
       // 1. WALLS & PARAPETS + OPENINGS/VOIDS + DOORS/WINDOWS
       flWalls.forEach((w, idx) => {
-        const v = Utils.wallVec(w);
+        const v = Utils.wallVec(w), wOff = Utils.getWallOffsets(w);
         const wPl = makePlacement(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
-        const wRep = makeRectExtrusion(v.len, w.thickness, w.height, v.len / 2, -w.innerSide * (w.thickness / 2));
+        const wRep = makeRectExtrusion(v.len, w.thickness, w.height, v.len / 2, wOff.dMid);
         const wName = w.wallCode ? `Parete ${w.wallCode}` : `Parete ${idx + 1}`;
         const uInfo = Utils.estimateWallUValue(w);
         const grossArea = v.len * w.height;
@@ -267,14 +267,14 @@ const Exporters = (() => {
         const thTotal = Math.max(0.06, Number(w.thickness) || (isPart ? 0.10 : 0.30));
         const thPlast = isPart ? 0.01 : 0.015;
         const thCore = Math.max(0.04, +(thTotal - thPlast * 2).toFixed(3));
-        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}`;
+        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}_${wOff.ref}`;
         const lsName = isPart ? `Stratigrafia Convenzionale Tramezzo ${Math.round(thTotal*100)}cm` : `Stratigrafia Convenzionale Muratura ${Math.round(thTotal*100)}cm`;
         const coreMat = isPart ? "Laterizio forato tramezzo (conv.)" : "Muratura tamponamento (conv.)";
         bindLayerSetUsage(lsKey, lsName, [
           ["Intonaco interno (conv.)", thPlast, "Finish"],
           [coreMat, thCore, "Core"],
           [isPart ? "Intonaco interno (conv.)" : "Intonaco esterno (conv.)", thPlast, "Finish"]
-        ], ".AXIS2.", -w.innerSide * (thTotal / 2), wRef);
+        ], ".AXIS2.", wOff.dMid, wRef);
         bindClassification(isPart ? "3.1.1" : "2.1.1", isPart ? "Partizioni interne verticali" : "Chiusure verticali opache", wRef);
 
         attachQto(wRef, "Qto_WallBaseQuantities", [
@@ -291,7 +291,7 @@ const Exporters = (() => {
         for (const op of wallOps) {
           const opKey = `fl${flIdx}:op:${op.id}`;
           const opCenterLocalX = op.distanceFromStart + op.width / 2;
-          const opCenterLocalY = -w.innerSide * (w.thickness / 2);
+          const opCenterLocalY = wOff.dMid;
           const opPl = makePlacement(wPl, opCenterLocalX, opCenterLocalY, op.zElevation, 1, 0);
           const opRep = makeRectExtrusion(op.width, w.thickness + 0.04, op.height, 0, 0);
           const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Vano_" + op.code)},$,$,${opPl},${opRep},${ifcStr("OP_" + op.code)},.OPENING.)`);
@@ -638,7 +638,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.58_2026','OpenRilievo - OpenRilievo BIM - 1.58.2026','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.59_2026','OpenRilievo - OpenRilievo BIM - 1.59.2026','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -689,7 +689,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.58_2026")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.59_2026")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -720,8 +720,8 @@ const Exporters = (() => {
     st.walls.forEach((w, idx) => {
       if (w.wallType === "parapet") return;
       const wKey = `w:${w.id}`;
-      const v = Utils.wallVec(w), wPl = mkPl(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
-      const wRep = mkRect(v.len, w.thickness, w.height, v.len/2, -w.innerSide*(w.thickness/2));
+      const v = Utils.wallVec(w), wOffT = Utils.getWallOffsets(w), wPl = mkPl(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
+      const wRep = mkRect(v.len, w.thickness, w.height, v.len/2, wOffT.dMid);
       const wSem = Utils.getWallThermalSemantic(w);
       const uInfo = Utils.estimateWallUValue(w);
       const wRef = add(`IFCWALL('${ensureGuid(w.globalId, wKey)}',${owner},${ifcStr(w.wallCode ? "Parete "+w.wallCode : "Parete "+(idx+1))},${ifcStr(w.stratigraphy||"")},$,${wPl},${wRep},${ifcStr(w.id)},${w.wallType==="partition"?".PARTITIONING.":".SOLIDWALL."})`);
@@ -731,7 +731,7 @@ const Exporters = (() => {
       contained.push(wRef);
       for (const op of st.openings.filter(o => o.hostWallId === w.id)) {
         const opKey = `op:${op.id}`;
-        const opPl = mkPl(wPl, op.distanceFromStart + op.width/2, -w.innerSide*(w.thickness/2), op.zElevation, 1, 0);
+        const opPl = mkPl(wPl, op.distanceFromStart + op.width/2, wOffT.dMid, op.zElevation, 1, 0);
         const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Foro_"+op.code)},$,$,${opPl},${mkRect(op.width, w.thickness+0.04, op.height)},${ifcStr(op.code)},.OPENING.)`);
         add(`IFCRELVOIDSELEMENT('${dGuid("voidrel:" + opKey)}',${owner},$,$,${wRef},${opVoid})`);
         if (op.kind === "window" || op.kind === "french_door") {
@@ -762,7 +762,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.58_2026','OpenRilievo - OpenRilievo BIM - 1.58.2026','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.59_2026','OpenRilievo - OpenRilievo BIM - 1.59.2026','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -956,7 +956,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.58_2026 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.59_2026 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -1102,7 +1102,7 @@ const Exporters = (() => {
 
     // 1. WALLS (cleanly segmented at every opening!) + UNI DIMENSIONS
     for (const w of st.walls) {
-      const m = Utils.computeWallMiter(w, st.walls), v = m.v;
+      const m = Utils.computeWallMiter(w, st.walls), v = m.v, wOffD = m.off || Utils.getWallOffsets(w);
       const lyr = w.wallType === "external" ? "MURI_ESTERNI" : "MURI_INTERNI_TRAMEZZI";
       const ops = st.openings.filter(o => o.hostWallId === w.id).sort((a,b) => a.distanceFromStart - b.distanceFromStart);
       const segs = []; let cur = 0;
@@ -1110,8 +1110,8 @@ const Exporters = (() => {
       if (cur < v.len) segs.push([cur, v.len]);
       for (const [d0, d1] of segs) {
         const isF = d0 < 0.005, isL = d1 > v.len - 0.005;
-        const i1 = { x: w.x1 + v.ux * d0, y: w.y1 + v.uy * d0 };
-        const i2 = { x: w.x1 + v.ux * d1, y: w.y1 + v.uy * d1 };
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux * d0 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d0 + v.ny * wOffD.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux * d1 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d1 + v.ny * wOffD.dIn };
         const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
         const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         ln(lyr, i1.x, i1.y, i2.x, i2.y);
@@ -1120,7 +1120,7 @@ const Exporters = (() => {
         ln(lyr, i2.x, i2.y, e2.x, e2.y);
       }
       // UNI Dimensions
-      const outSign = -w.innerSide, baseOff = outSign * (w.thickness + 0.52);
+      const outSign = -wOffD.sIn, baseOff = wOffD.dOut + outSign * 0.52;
       if (ops.length) {
         let prev = 0;
         for (const op of ops) {
@@ -1129,7 +1129,7 @@ const Exporters = (() => {
           prev = op.distanceFromStart + op.width;
         }
         if (v.len - prev > 0.05) dxfDim(w.x1+v.ux*prev, w.y1+v.uy*prev, w.x2, w.y2, baseOff, Utils.fmtDim(v.len-prev, st.unit));
-        dxfDim(w.x1, w.y1, w.x2, w.y2, outSign*(w.thickness+0.82), Utils.fmtDim(v.len, st.unit));
+        dxfDim(w.x1, w.y1, w.x2, w.y2, wOffD.dOut + outSign*0.82, Utils.fmtDim(v.len, st.unit));
       } else {
         dxfDim(w.x1, w.y1, w.x2, w.y2, baseOff, Utils.fmtDim(v.len, st.unit));
       }
@@ -1158,9 +1158,9 @@ const Exporters = (() => {
     // 3. OPENINGS (Doors with swing arc / sliding leaf, Windows with glass centerline, Apertures)
     for (const op of st.openings) {
       const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
-      const v = Utils.wallVec(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
-      const p0 = { x: w.x1 + v.ux*d0, y: w.y1 + v.uy*d0 }, p1 = { x: w.x1 + v.ux*d1, y: w.y1 + v.uy*d1 };
+      const v = Utils.wallVec(w), wOffOp = Utils.getWallOffsets(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
+      const ox = -v.nx * wOffOp.sIn * wOffOp.th, oy = -v.ny * wOffOp.sIn * wOffOp.th;
+      const p0 = { x: w.x1 + v.ux*d0 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d0 + v.ny*wOffOp.dIn }, p1 = { x: w.x1 + v.ux*d1 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d1 + v.ny*wOffOp.dIn };
       const e0 = { x: p0.x + ox, y: p0.y + oy }, e1 = { x: p1.x + ox, y: p1.y + oy };
       if (op.kind === "aperture") {
         ln("INFISSI_APERTURE", p0.x, p0.y, p1.x, p1.y, "DASHED");
@@ -1288,11 +1288,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.58_2026.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.59_2026.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.58_2026.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.59_2026.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -1325,7 +1325,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.58_2026`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.59_2026`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -1363,14 +1363,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.58_2026.html`) e questo documento (`OpenRilievo_BIM_v1.58_2026_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.59_2026.html`) e questo documento (`OpenRilievo_BIM_v1.59_2026_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.58_2026_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.59_2026_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -1429,14 +1429,14 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.58_2026.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.59_2026.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.58_2026",
+      version: "v1.59_2026",
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -1472,7 +1472,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.58_2026 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.59_2026 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -1484,9 +1484,9 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.58_2026 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.59_2026 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
-    for (const w of st.walls) { const v=Utils.wallVec(w), o=-w.innerSide*w.thickness/2; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
+    for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
     save(out.join("\n"), `${st.name.replace(/\s+/g,"_")}.obj`); UI.closeModals(); Utils.toast("OBJ scaricato!");
   }
@@ -1553,8 +1553,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.58_2026.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.58_2026.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.59_2026.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.59_2026.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -1593,7 +1593,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.58_2026 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.59_2026 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1618,7 +1618,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.58_2026.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.59_2026.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1635,7 +1635,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.58_2026.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.59_2026.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -1690,7 +1690,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.58_2026";
+    const ver = "v1.59_2026";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -1771,7 +1771,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.58_2026</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.59_2026</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">

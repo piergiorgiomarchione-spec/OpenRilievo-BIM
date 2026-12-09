@@ -1,6 +1,6 @@
 const SnapEngine = (() => {
   let enabled = true, ortho = true;
-  function findSnap(pt, anchor, walls, tol, excludeWallId = null, step5cm = false) {
+  function findSnap(pt, anchor, walls, tol, excludeWallId = null, step5cm = false, columns = null, ghostWalls = null) {
     const guides = [];
     if (!enabled) {
       if (step5cm && anchor) {
@@ -13,21 +13,48 @@ const SnapEngine = (() => {
       return { x: pt.x, y: pt.y, type: null, symbol: "", guides };
     }
 
-    // 1. Direct Geometry Snaps (Origin 0,0,0 + Endpoints, Perpendicular, Midpoint)
     let best = null;
     const chk = (x,y,t,s,p) => { const d=Math.hypot(x-pt.x,y-pt.y); if(d<=tol&&(!best||p<best.p||(p===best.p&&d<best.d))) best={x:+x.toFixed(3),y:+y.toFixed(3),type:t,symbol:s,d,p,guides:[]}; };
     chk(0, 0, "Origine 0,0,0", "⊕", 0);
-    for (const w of walls) {
+    for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
-      chk(w.x1,w.y1,"Angolo","□",1);
-      chk(w.x2,w.y2,"Angolo","□",1);
+      chk(w.x1, w.y1, "Filo Angolo", "□", 1);
+      chk(w.x2, w.y2, "Filo Angolo", "□", 1);
+      const v = Utils.wallVec(w), off = Utils.getWallOffsets ? Utils.getWallOffsets(w) : { dIn: 0, dOut: -w.innerSide * w.thickness };
+      const i1x = w.x1 + v.nx * off.dIn, i1y = w.y1 + v.ny * off.dIn;
+      const i2x = w.x2 + v.nx * off.dIn, i2y = w.y2 + v.ny * off.dIn;
+      const e1x = w.x1 + v.nx * off.dOut, e1y = w.y1 + v.ny * off.dOut;
+      const e2x = w.x2 + v.nx * off.dOut, e2y = w.y2 + v.ny * off.dOut;
+      chk(i1x, i1y, "Filo Interno", "□", 1.1);
+      chk(i2x, i2y, "Filo Interno", "□", 1.1);
+      chk(e1x, e1y, "Filo Esterno", "◇", 1.2);
+      chk(e2x, e2y, "Filo Esterno", "◇", 1.2);
       const pr = Utils.projectPointOnSegment(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2);
       if (pr.t > 0.01 && pr.t < 0.99) chk(pr.x, pr.y, "Perpendicolare", "⊥", 2);
-      chk((w.x1+w.x2)/2,(w.y1+w.y2)/2,"Mediana","△",3);
+      const prE = Utils.projectPointOnSegment(pt.x, pt.y, e1x, e1y, e2x, e2y);
+      if (prE.t > 0.01 && prE.t < 0.99) chk(prE.x, prE.y, "Filo Esterno", "⊥", 2.2);
+      chk((w.x1+w.x2)/2, (w.y1+w.y2)/2, "Mediana", "△", 3);
+    }
+    const cols = columns || (typeof ProjectStore !== "undefined" && ProjectStore.state && ProjectStore.state.columns) || [];
+    for (const c of cols) {
+      const rad = (c.rotDeg || 0) * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+      const hx = (c.L || 0.30) / 2, hy = (c.P || 0.30) / 2;
+      for (const [lx, ly] of [[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy],[0,-hy],[0,hy],[-hx,0],[hx,0]]) {
+        chk(c.x + lx * cs - ly * sn, c.y + lx * sn + ly * cs, "Filo Pilastro", "▪", 1.15);
+      }
+    }
+    const gWalls = ghostWalls || (typeof ProjectStore !== "undefined" && ProjectStore.showGhostLowerFloor && ProjectStore.getLowerFloorWalls ? ProjectStore.getLowerFloorWalls() : []);
+    for (const gw of gWalls) {
+      const v = Utils.wallVec(gw), off = Utils.getWallOffsets ? Utils.getWallOffsets(gw) : { dOut: -gw.innerSide * gw.thickness };
+      const e1x = gw.x1 + v.nx * off.dOut, e1y = gw.y1 + v.ny * off.dOut;
+      const e2x = gw.x2 + v.nx * off.dOut, e2y = gw.y2 + v.ny * off.dOut;
+      chk(e1x, e1y, "Filo Piano Inf.", "⬚", 1.3);
+      chk(e2x, e2y, "Filo Piano Inf.", "⬚", 1.3);
+      const prG = Utils.projectPointOnSegment(pt.x, pt.y, e1x, e1y, e2x, e2y);
+      if (prG.t > 0.01 && prG.t < 0.99) chk(prG.x, prG.y, "Filo Piano Inf.", "⬚", 2.4);
     }
     if (best) return best;
 
-    // 2. Polar Angle Tracking + 5 cm Incremental Stepping when drawing from anchor
     let rx = pt.x, ry = pt.y, snapType = "Libero", snapSym = "+";
     let lockedH = false, lockedV = false;
     if (anchor) {
@@ -36,7 +63,6 @@ const SnapEngine = (() => {
       if (rawL > 0.01) {
         let angDeg = Math.atan2(dy, dx) * 180 / Math.PI;
         if (ortho) {
-          // Polar tracking every 45° (stronger magnetic pull on 0°/90°/180°/270°)
           const cardNear = Math.round(angDeg / 90) * 90;
           const diagNear = Math.round(angDeg / 45) * 45;
           if (Math.abs(angDeg - cardNear) <= 14) {
@@ -63,26 +89,19 @@ const SnapEngine = (() => {
       snapType = "Griglia 5cm";
     }
 
-    // 3. Opposite-Wall Polar Alignment Snaps (Object Snap Tracking X & Y!)
     const alignTol = Math.max(tol * 1.15, 0.14);
     let bestAlignX = null, bestAlignY = null;
-    for (const w of walls) {
+    for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
       for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
         if (anchor && Math.hypot(ep.x - anchor.x, ep.y - anchor.y) < 0.04) continue;
-        // Vertical alignment with opposite wall corner (same X)
         if (!lockedV) {
           const dxA = Math.abs(rx - ep.x);
-          if (dxA <= alignTol && Math.abs(ry - ep.y) > 0.08 && (!bestAlignX || dxA < bestAlignX.d)) {
-            bestAlignX = { d: dxA, ref: ep };
-          }
+          if (dxA <= alignTol && Math.abs(ry - ep.y) > 0.08 && (!bestAlignX || dxA < bestAlignX.d)) bestAlignX = { d: dxA, ref: ep };
         }
-        // Horizontal alignment with opposite wall corner (same Y)
         if (!lockedH) {
           const dyA = Math.abs(ry - ep.y);
-          if (dyA <= alignTol && Math.abs(rx - ep.x) > 0.08 && (!bestAlignY || dyA < bestAlignY.d)) {
-            bestAlignY = { d: dyA, ref: ep };
-          }
+          if (dyA <= alignTol && Math.abs(rx - ep.x) > 0.08 && (!bestAlignY || dyA < bestAlignY.d)) bestAlignY = { d: dyA, ref: ep };
         }
       }
     }
@@ -100,4 +119,3 @@ const SnapEngine = (() => {
   }
   return { get enabled(){return enabled;}, set enabled(v){enabled=v;}, get ortho(){return ortho;}, set ortho(v){ortho=v;}, findSnap };
 })();
-

@@ -1,3 +1,10 @@
+## v1.59_2026 (2026-12-09) — Motore Fili Fissi, Nuova Interfaccia & Icone SVG, Catalogo Pastello, Misura Casa
+- **Motore Fili Fissi (`referenceLine`: `"inner"` | `"center"` | `"outer"`):** contratto geometrico unico `Utils.getWallOffsets(w)` propagato a Plan 2D, WebGL 3D, IFC4X3_ADD2, IFC4 Termico, DXF e OBJ; cambio spessore (`30→40→10 cm`) invariante rispetto alla faccia ancorata; indicatore grafico filo fisso + tacca spessore in 2D; switch rapido `R` / `F`; snap su facce muri, pilastri e ghost piano inferiore; raccordi L/T misti e fix `setWallLengthTopology` ortogonale.
+- **Riunificazione automatica muri divisi:** eliminando un muro che aveva diviso una parete (es. `1.3a` + `1.3b`), la parete torna automaticamente unica (`1.3`) preservando tutti gli infissi e impianti ospitati.
+- **Nuova UI & Icone SVG inline:** sprite SVG unificato 100% offline; topbar snellita con menu `Altro ⋯` e switch Tema Scuro/Chiaro Cantiere; dock alto contrasto; popover **MURO** con 4 mini-icone (*Singolo*, *Concatenato*, *Arco*, *Disegna Vano*) + pill spessore (`30 cm` / `10 cm` / `Confine`) e filo fisso; separazione dei comandi geometrici nel menu **Strumenti** (*Fuori Squadro*, *Chiudi Vano*, *Chiudi Balcone*, *Micro-Gap*, *Copertura Vani*, *Ghost Piano Inf.*); ripristino di default degli **Abachi 2D** a destra del disegno; ispettore laterale destro su desktop; LOD e anti-sovrapposizione quote 2D.
+- **Catalogo Oggetti BIM pastello:** ogni categoria (*Arredi*, *Impianti*, *Sicur.*, *Infissi*, *Strutt.*, *Altro*) dispone di uno sfondo pastello dedicato (es. rosso chiarissimo pastello su *Sicur.*).
+- **Modalità Cittadino "Misura Casa" & Vetrina `openrilievo.it`:** calcolatore rapido *Calcola Casa* (superficie calpestabile/commerciale, pittura 2 mani, pavimento +10% sfrido, battiscopa) e nuova sezione in evidenza sulla vetrina per **Foto Parete → Ortogonalizzazione & Riconoscimento Automatico Oggetti**.
+
 # Changelog — OpenRilievo BIM
 
 ## v1.58_2026 (2026-12-09) — Pagina Vetrina `openrilievo.it`, Separazione `app.html`, Fix Test 9/12 & Playwright Showcase CI

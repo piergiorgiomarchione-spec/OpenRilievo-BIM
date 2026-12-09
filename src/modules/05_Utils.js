@@ -20,76 +20,125 @@ const Utils = (() => {
     if (Math.abs(d) < 1e-6) return null;
     return { x: ((x1*y2-y1*x2)*(x3-x4)-(x1-x2)*(x3*y4-y3*x4))/d, y: ((x1*y2-y1*x2)*(y3-y4)-(y1-y2)*(x3*y4-y3*x4))/d };
   }
+  // CANONICAL FIXED-LINE (FILO FISSO) CONTRACT (v1.59_2026)
+  function getWallOffsets(w) {
+    const th = Math.max(0.02, Number(w && w.thickness) || 0.30);
+    const sIn = (w && w.innerSide === -1) ? -1 : 1;
+    const ref = (w && (w.referenceLine === "center" || w.referenceLine === "outer")) ? w.referenceLine : "inner";
+    let dIn = 0, dOut = -sIn * th, dMid = -sIn * (th * 0.5);
+    if (ref === "center") {
+      dIn = sIn * (th * 0.5);
+      dOut = -sIn * (th * 0.5);
+      dMid = 0;
+    } else if (ref === "outer") {
+      dIn = sIn * th;
+      dOut = 0;
+      dMid = sIn * (th * 0.5);
+    }
+    return { th, sIn, ref, dIn, dOut, dMid };
+  }
   function computeWallMiter(w, allWalls) {
-    const v = wallVec(w), ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
-    const ex1B = w.x1 + ox, ey1B = w.y1 + oy, ex2B = w.x2 + ox, ey2B = w.y2 + oy;
-    let ext1 = { x: ex1B, y: ey1B }, ext2 = { x: ex2B, y: ey2B }, joinedStart = false, joinedEnd = false;
-    const eps = 0.08, maxMiter = Math.min(1.15, Math.max(w.thickness, 0.30) * 1.85);
-    const ordered = [...allWalls].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
+    const v = wallVec(w), off = getWallOffsets(w);
+    const ox = -v.nx * off.sIn * off.th, oy = -v.ny * off.sIn * off.th;
+    const in1B = { x: w.x1 + v.nx * off.dIn, y: w.y1 + v.ny * off.dIn };
+    const in2B = { x: w.x2 + v.nx * off.dIn, y: w.y2 + v.ny * off.dIn };
+    const ex1B = { x: w.x1 + v.nx * off.dOut, y: w.y1 + v.ny * off.dOut };
+    const ex2B = { x: w.x2 + v.nx * off.dOut, y: w.y2 + v.ny * off.dOut };
+    let in1 = { ...in1B }, in2 = { ...in2B }, ext1 = { ...ex1B }, ext2 = { ...ex2B };
+    let joinedStart = false, joinedEnd = false;
+    const eps = 0.08, maxMiter = Math.min(1.25, Math.max(off.th, 0.30) * 2.1);
+    const ordered = [...(allWalls || [])].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
 
-    const resolveCorner = (cornerX, cornerY, vwx, vwy, o, ov, oox, ooy, oex1, oey1, oex2, oey2) => {
-      // Unit vector along neighbor 'o' pointing AWAY from the shared corner
-      const atO1 = Math.hypot(o.x1 - cornerX, o.y1 - cornerY) < eps;
+    const resolveLCorner = (isStart, o, ov, oOff, oIn1, oIn2, oEx1, oEx2) => {
+      const refPt = isStart ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+      const vwx = isStart ? v.ux : -v.ux, vwy = isStart ? v.uy : -v.uy;
+      const baseIn = isStart ? in1B : in2B, baseEx = isStart ? ex1B : ex2B;
+      const dO1 = Math.min(Math.hypot(o.x1 - refPt.x, o.y1 - refPt.y), Math.hypot(oIn1.x - baseIn.x, oIn1.y - baseIn.y), Math.hypot(oEx1.x - baseEx.x, oEx1.y - baseEx.y));
+      const dO2 = Math.min(Math.hypot(o.x2 - refPt.x, o.y2 - refPt.y), Math.hypot(oIn2.x - baseIn.x, oIn2.y - baseIn.y), Math.hypot(oEx2.x - baseEx.x, oEx2.y - baseEx.y));
+      const atO1 = dO1 <= dO2;
       const vox = atO1 ? ov.ux : -ov.ux, voy = atO1 ? ov.uy : -ov.uy;
-      // Check whether each wall extrudes INTO the corner (toward the other wall's body) or AWAY from it
-      const wInward = (ox * vox + oy * voy) > 0.005;
-      const oInward = (oox * vwx + ooy * vwy) > 0.005;
-      if (wInward === oInward) {
-        // Matched sides (both outward OR both inward): classic clean miter between outer edges
-        const hit = lineIntersect(ex1B, ey1B, ex2B, ey2B, oex1, oey1, oex2, oey2);
-        return (hit && Math.hypot(hit.x - cornerX, hit.y - cornerY) < maxMiter) ? hit : null;
+      const oox = -ov.nx * oOff.sIn * oOff.th, ooy = -ov.ny * oOff.sIn * oOff.th;
+      const wOutIntoO = (ox * vox + oy * voy) > 0.005;
+      const oOutIntoW = (oox * vwx + ooy * vwy) > 0.005;
+      let hitIn = null, hitOut = null;
+      if (wOutIntoO === oOutIntoW) {
+        hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
+        hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
       } else {
-        // Mismatched sides (e.g. wall mirrored inward while neighbor extrudes outward):
-        // Intersect w's offset edge with neighbor's REFERENCE (inner) line so it sits 100% flush with zero spikes/bevels!
-        const hit = lineIntersect(ex1B, ey1B, ex2B, ey2B, o.x1, o.y1, o.x2, o.y2);
-        return (hit && Math.hypot(hit.x - cornerX, hit.y - cornerY) < maxMiter) ? hit : null;
+        hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
+        hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
       }
+      const okIn = hitIn && Math.hypot(hitIn.x - baseIn.x, hitIn.y - baseIn.y) < maxMiter;
+      const okOut = hitOut && Math.hypot(hitOut.x - baseEx.x, hitOut.y - baseEx.y) < maxMiter;
+      if (okIn || okOut) return { inPt: okIn ? hitIn : baseIn, outPt: okOut ? hitOut : baseEx };
+      return null;
+    };
+
+    const touchesEnd = (px, py, iPt, ePt, o, oIn1, oIn2, oEx1, oEx2) => {
+      if (Math.hypot(o.x1 - px, o.y1 - py) < eps || Math.hypot(o.x2 - px, o.y2 - py) < eps) return true;
+      if (Math.hypot(oIn1.x - iPt.x, oIn1.y - iPt.y) < eps || Math.hypot(oIn2.x - iPt.x, oIn2.y - iPt.y) < eps) return true;
+      if (Math.hypot(oEx1.x - ePt.x, oEx1.y - ePt.y) < eps || Math.hypot(oEx2.x - ePt.x, oEx2.y - ePt.y) < eps) return true;
+      return false;
+    };
+
+    const resolveTJunction = (isStart, o, oIn1, oIn2, oEx1, oEx2) => {
+      const refPt = isStart ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+      const midX = (w.x1 + w.x2) * 0.5, midY = (w.y1 + w.y2) * 0.5;
+      const prIn = projectPointOnSegment(refPt.x, refPt.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
+      const prEx = projectPointOnSegment(refPt.x, refPt.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
+      const prRef = projectPointOnSegment(refPt.x, refPt.y, o.x1, o.y1, o.x2, o.y2);
+      const minD = Math.min(prIn.dist, prEx.dist, prRef.dist);
+      const bestPr = prIn.dist <= prEx.dist ? prIn : prEx;
+      if (minD >= eps + 0.02 || bestPr.t <= 0.01 || bestPr.t >= 0.99) return null;
+      const dMidIn = projectPointOnSegment(midX, midY, oIn1.x, oIn1.y, oIn2.x, oIn2.y).dist;
+      const dMidEx = projectPointOnSegment(midX, midY, oEx1.x, oEx1.y, oEx2.x, oEx2.y).dist;
+      const tA = dMidIn <= dMidEx ? oIn1 : oEx1, tB = dMidIn <= dMidEx ? oIn2 : oEx2;
+      const hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, tA.x, tA.y, tB.x, tB.y);
+      const hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, tA.x, tA.y, tB.x, tB.y);
+      const baseIn = isStart ? in1B : in2B, baseEx = isStart ? ex1B : ex2B;
+      if (hitIn && hitOut && Math.hypot(hitIn.x - baseIn.x, hitIn.y - baseIn.y) < maxMiter && Math.hypot(hitOut.x - baseEx.x, hitOut.y - baseEx.y) < maxMiter) {
+        return { inPt: hitIn, outPt: hitOut };
+      }
+      return null;
     };
 
     for (const o of ordered) {
       if (o.id === w.id || (w.wallType !== "parapet" && o.wallType === "parapet")) continue;
-      const ov = wallVec(o), oox = -ov.nx * o.innerSide * o.thickness, ooy = -ov.ny * o.innerSide * o.thickness;
-      const oex1 = o.x1 + oox, oey1 = o.y1 + ooy, oex2 = o.x2 + oox, oey2 = o.y2 + ooy;
+      const ov = wallVec(o), oOff = getWallOffsets(o);
+      const oIn1 = { x: o.x1 + ov.nx * oOff.dIn, y: o.y1 + ov.ny * oOff.dIn };
+      const oIn2 = { x: o.x2 + ov.nx * oOff.dIn, y: o.y2 + ov.ny * oOff.dIn };
+      const oEx1 = { x: o.x1 + ov.nx * oOff.dOut, y: o.y1 + ov.ny * oOff.dOut };
+      const oEx2 = { x: o.x2 + ov.nx * oOff.dOut, y: o.y2 + ov.ny * oOff.dOut };
       const dot = Math.abs(v.ux * ov.ux + v.uy * ov.uy);
-      // L-junction at Start (w.x1, w.y1)
-      if (!joinedStart && (Math.hypot(o.x1-w.x1,o.y1-w.y1)<eps || Math.hypot(o.x2-w.x1,o.y2-w.y1)<eps)) {
-        if (dot > 0.78) { joinedStart = true; }
+      const sameThick = Math.abs(off.th - oOff.th) <= 0.015;
+
+      if (!joinedStart && touchesEnd(w.x1, w.y1, in1B, ex1B, o, oIn1, oIn2, oEx1, oEx2)) {
+        if (dot > 0.78) { if (sameThick) joinedStart = true; }
         else {
-          const hit = resolveCorner(w.x1, w.y1, v.ux, v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
-          if (hit) { ext1 = hit; joinedStart = true; }
+          const hit = resolveLCorner(true, o, ov, oOff, oIn1, oIn2, oEx1, oEx2);
+          if (hit) { in1 = hit.inPt; ext1 = hit.outPt; joinedStart = true; }
         }
       }
-      // L-junction at End (w.x2, w.y2)
-      if (!joinedEnd && (Math.hypot(o.x1-w.x2,o.y1-w.y2)<eps || Math.hypot(o.x2-w.x2,o.y2-w.y2)<eps)) {
-        if (dot > 0.78) { joinedEnd = true; }
+      if (!joinedEnd && touchesEnd(w.x2, w.y2, in2B, ex2B, o, oIn1, oIn2, oEx1, oEx2)) {
+        if (dot > 0.78) { if (sameThick) joinedEnd = true; }
         else {
-          const hit = resolveCorner(w.x2, w.y2, -v.ux, -v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
-          if (hit) { ext2 = hit; joinedEnd = true; }
+          const hit = resolveLCorner(false, o, ov, oOff, oIn1, oIn2, oEx1, oEx2);
+          if (hit) { in2 = hit.inPt; ext2 = hit.outPt; joinedEnd = true; }
         }
       }
-      // T-junction at Start
       if (!joinedStart && dot < 0.72) {
-        const pr1 = projectPointOnSegment(w.x1, w.y1, o.x1, o.y1, o.x2, o.y2);
-        if (pr1.dist < eps && pr1.t > 0.01 && pr1.t < 0.99) {
-          const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
-          if (hit && Math.hypot(hit.x-w.x1,hit.y-w.y1)<maxMiter) { ext1 = hit; joinedStart = true; }
-        }
+        const hit = resolveTJunction(true, o, oIn1, oIn2, oEx1, oEx2);
+        if (hit) { in1 = hit.inPt; ext1 = hit.outPt; joinedStart = true; }
       }
-      // T-junction at End
       if (!joinedEnd && dot < 0.72) {
-        const pr2 = projectPointOnSegment(w.x2, w.y2, o.x1, o.y1, o.x2, o.y2);
-        if (pr2.dist < eps && pr2.t > 0.01 && pr2.t < 0.99) {
-          const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
-          if (hit && Math.hypot(hit.x-w.x2,hit.y-w.y2)<maxMiter) { ext2 = hit; joinedEnd = true; }
-        }
+        const hit = resolveTJunction(false, o, oIn1, oIn2, oEx1, oEx2);
+        if (hit) { in2 = hit.inPt; ext2 = hit.outPt; joinedEnd = true; }
       }
     }
-    // Sanity guard: prevent self-intersecting / inverted wall quad on extreme acute corners
-    if ((ext2.x - ext1.x) * v.ux + (ext2.y - ext1.y) * v.uy < 0.02) {
-      ext1 = { x: ex1B, y: ey1B };
-      ext2 = { x: ex2B, y: ey2B };
+    if ((ext2.x - ext1.x) * v.ux + (ext2.y - ext1.y) * v.uy < 0.02 || (in2.x - in1.x) * v.ux + (in2.y - in1.y) * v.uy < 0.02) {
+      in1 = { ...in1B }; in2 = { ...in2B }; ext1 = { ...ex1B }; ext2 = { ...ex2B };
     }
-    return { v, ox, oy, in1: { x: w.x1, y: w.y1 }, in2: { x: w.x2, y: w.y2 }, ext1, ext2, joinedStart, joinedEnd };
+    return { v, off, ox, oy, in1, in2, ext1, ext2, ref1: { x: w.x1, y: w.y1 }, ref2: { x: w.x2, y: w.y2 }, joinedStart, joinedEnd };
   }
   function polygonMetrics(pts) {
     if (!pts || pts.length < 3) return { area: 0, perim: 0, cx: 0, cy: 0 };
@@ -323,8 +372,9 @@ const Utils = (() => {
   }
   function getWallMountedOffset(wall, side = 1, margin = 0.08) {
     if (!wall) return 0;
+    const off = getWallOffsets(wall);
     const s = (side || 1) < 0 ? -1 : 1;
-    return (s < 0 ? -(wall.thickness + margin) : margin) * wall.innerSide;
+    return s < 0 ? (off.dOut - off.sIn * margin) : (off.dIn + off.sIn * margin);
   }
   function pointInPoly(px, py, poly) {
     if (!poly || poly.length < 3) return false;
@@ -856,10 +906,16 @@ const Utils = (() => {
       if (splitDist <= 0.14 || splitDist >= v.len - 0.14) return null;
       const sx = +(w.x1 + v.ux * splitDist).toFixed(3);
       const sy = +(w.y1 + v.uy * splitDist).toFixed(3);
+      const baseCode = (w.parentWallCode || (w.wallCode || "1.1")).replace(/[a-z]+$/i, "");
+      const usedLetters = new Set(walls.filter(x => x && (x.parentWallCode === baseCode || String(x.wallCode || "").startsWith(baseCode))).map(x => String(x.wallCode || "")));
+      if (!/[a-z]$/i.test(w.wallCode || "")) w.wallCode = baseCode + "a";
+      w.parentWallCode = baseCode;
+      let suffixIdx = 1, nextCode = baseCode + "b";
+      while (usedLetters.has(nextCode) || nextCode === w.wallCode) { suffixIdx++; nextCode = baseCode + String.fromCharCode(97 + (suffixIdx % 26)); }
       const w2 = {
         ...JSON.parse(JSON.stringify(w)),
         id: uid("w"), globalId: ifcGuid(),
-        wallCode: (w.wallCode || "1.1") + "b",
+        wallCode: nextCode, parentWallCode: baseCode,
         x1: sx, y1: sy, x2: w.x2, y2: w.y2
       };
       w.x2 = sx; w.y2 = sy;
@@ -1111,7 +1167,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.58_2026 — Rilievo Speditivo e Modellazione OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.59_2026 — Rilievo Speditivo e Modellazione OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -952,40 +952,253 @@ body.mode-basic #floatingUndoRedo { display: none !important; }
 
 body.mode-basic .topbar .btn.sm { min-height: 36px; padding: 6px 10px; font-size: 11.5px; }
 body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
+
+
+/* ============================================================================
+   v1.59_2026: UNIFIED SVG ICONS, CLEAN UI, 4-ICON WALL POPOVER, PASTEL CATALOG,
+   DESKTOP RIGHT INSPECTOR & LIGHT CANTIERE THEME
+   ============================================================================ */
+.ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; flex-shrink: 0; }
+.ico-lg { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+
+/* Higher contrast, always-legible Left Dock (WCAG AA/AAA) */
+.left-dock {
+  width: 64px; opacity: 0.96; background: rgba(15, 22, 33, 0.92);
+  border-color: rgba(71, 95, 130, 0.65); padding: 6px 4px; gap: 5px;
+}
+.dock-btn {
+  padding: 6px 2px; font-size: 9.6px; font-weight: 700; color: #dbe7f5;
+  background: rgba(28, 39, 56, 0.72); border-radius: 9px; min-height: 44px;
+}
+.dock-btn .ic { display: flex; align-items: center; justify-content: center; }
+.dock-btn.dock-cat-arredi { color: #86efac; }
+.dock-btn.dock-cat-impianti { color: #fde047; }
+.dock-btn.dock-cat-sicur { color: #fca5a5; }
+.dock-btn.dock-cat-infissi { color: #7dd3fc; }
+.dock-btn.dock-cat-strutt { color: #c7d2fe; }
+
+/* Wall Popover: 4 crisp mini-icon cards + Thickness & Fixed-Line pills */
+#wallPopover {
+  top: 56px; left: 78px; min-width: 244px; padding: 10px; gap: 8px;
+  border-radius: 13px; background: rgba(15, 23, 36, 0.98);
+}
+.wp-pop-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px;
+}
+.wall-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.wm-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 9px 6px; border-radius: 10px; cursor: pointer;
+  background: var(--bg-elev); border: 1.5px solid var(--border); color: #f1f5f9;
+  font-size: 10.5px; font-weight: 700; transition: all 0.14s ease;
+}
+.wm-card svg { width: 32px; height: 32px; display: block; }
+.wm-card:hover { border-color: var(--accent); background: rgba(14, 165, 233, 0.18); transform: translateY(-1px); }
+.wm-card.active { border-color: #38bdf8; background: rgba(14, 165, 233, 0.28); color: #ffffff; box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
+.wp-sec-lbl { font-size: 9.4px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+.wp-pill-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.wp-pill {
+  background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 4px; font-size: 10.2px; font-weight: 700; cursor: pointer;
+  transition: all 0.12s;
+}
+.wp-pill:hover { border-color: var(--accent); color: #fff; }
+.wp-pill.active { background: rgba(14, 165, 233, 0.28); border-color: var(--accent); color: #ffffff; }
+
+/* Tools & More Popovers */
+#toolsPopover {
+  position: absolute; top: 280px; left: 78px; z-index: 36; display: none;
+  flex-direction: column; gap: 6px; min-width: 215px; padding: 10px;
+  background: rgba(15, 23, 36, 0.98); border: 1.5px solid var(--accent); border-radius: 13px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+}
+#toolsPopover.open { display: flex; }
+#morePopover {
+  position: fixed; top: 46px; right: 8px; z-index: 90; display: none;
+  flex-direction: column; gap: 7px; width: 284px; max-width: calc(100vw - 16px);
+  background: rgba(15, 23, 36, 0.98); border: 1.5px solid var(--accent); border-radius: 13px;
+  padding: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.68);
+}
+#morePopover.open { display: flex; }
+.mp-head { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+.mp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.mp-grid .btn.sm { justify-content: flex-start; padding: 7px 8px; font-size: 11px; }
+
+/* Bigger, Touch-Friendly Contextual Mini-Menu */
+#miniMenu { opacity: 0.95; background: rgba(15, 23, 36, 0.94); padding: 4px 6px; gap: 4px; }
+.mm-btn { width: 32px; height: 32px; font-size: 13px; }
+.mm-btn.parstyle, .mm-btn.wtype, .mm-btn.join, .mm-btn.sq90, .mm-btn.multi { height: 30px; padding: 0 9px; font-size: 10.5px; }
+@media (pointer: coarse) {
+  .mm-btn { width: 38px; height: 38px; font-size: 14px; }
+}
+
+/* PASTEL COLOR-CODED BIM CATALOG (Distinct light pastel background per category!) */
+#modalAddObj .modal { max-width: 620px; }
+.cat-tab {
+  padding: 7px 4px; font-size: 10.5px; gap: 4px; transition: all 0.14s ease;
+  color: #1e293b; border-width: 1.5px;
+}
+.cat-tab[data-cat="arredi"]      { background: #e8f8ee; border-color: #86efac; color: #14532d; }
+.cat-tab[data-cat="impianti"]    { background: #fef9e2; border-color: #fde047; color: #713f12; }
+.cat-tab[data-cat="antincendio"] { background: #feeceb; border-color: #fca5a5; color: #7f1d1d; }
+.cat-tab[data-cat="infissi"]     { background: #e6f4fe; border-color: #7dd3fc; color: #0c4a6e; }
+.cat-tab[data-cat="strutture"]   { background: #eef1fb; border-color: #a5b4fc; color: #1e1b4b; }
+.cat-tab[data-cat="altro"]       { background: #f3ecfe; border-color: #d8b4fe; color: #4c1d95; }
+.cat-tab.active { box-shadow: 0 0 0 2px currentColor; filter: brightness(0.97); transform: translateY(-1px); }
+
+#catalogGrid {
+  padding: 10px; border-radius: 12px; border: 1.5px solid var(--border);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+#catalogGrid[data-cat="arredi"]      { background: #effbf3; border-color: #86efac; }
+#catalogGrid[data-cat="impianti"]    { background: #fffbeb; border-color: #fde047; }
+#catalogGrid[data-cat="antincendio"] { background: #fef2f2; border-color: #fca5a5; }
+#catalogGrid[data-cat="infissi"]     { background: #f0f9ff; border-color: #7dd3fc; }
+#catalogGrid[data-cat="strutture"]   { background: #f1f5f9; border-color: #94a3b8; }
+#catalogGrid[data-cat="altro"]       { background: #f5f3ff; border-color: #c4b5fd; }
+
+#catalogGrid[data-cat] .cat-row {
+  background: rgba(255, 255, 255, 0.86); border-color: rgba(100, 116, 139, 0.28); color: #0f172a;
+}
+#catalogGrid[data-cat] .cat-row-title { color: #0f172a; }
+#catalogGrid[data-cat] .cat-row-sub { color: #0369a1; }
+#catalogGrid[data-cat] .cat-tile {
+  background: #0f172a; border-color: #334155; color: #f8fafc;
+}
+#catalogGrid[data-cat] .cat-tile:hover {
+  background: #1e293b; border-color: #0284c7;
+}
+#catalogGrid[data-cat] .cat-bath-group {
+  background: rgba(224, 242, 254, 0.72); border-color: rgba(14, 165, 233, 0.45);
+}
+#catalogGrid[data-cat] .cat-bath-hdr { color: #0369a1; }
+#catalogGrid[data-cat] .cat-bath-group .cat-row { background: rgba(255, 255, 255, 0.90); }
+
+/* Basic Bottom Bar: 6 clean ergonomic buttons */
+#basicBottomBar { grid-template-columns: repeat(6, 1fr); }
+.bb-btn.bb-calc { background: rgba(14, 165, 233, 0.22); border-color: #38bdf8; color: #e0f2fe; }
+
+/* Desktop Right-Side Readable Inspector (>= 1024px) */
+@media (min-width: 1024px) {
+  #inspector {
+    position: fixed; top: 82px; right: 0; bottom: 0; width: 288px; max-height: none;
+    border-top: none; border-left: 1.5px solid var(--border); padding: 10px 12px;
+    box-shadow: -8px 0 28px rgba(0,0,0,0.35); z-index: 34;
+  }
+  .insp-title { font-size: 12.5px; }
+  .insp-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .field label { font-size: 10.2px; }
+  .field input, .field select { font-size: 12px; padding: 5px 7px; }
+  #floatingUndoRedo { display: none; }
+}
+
+/* Light Cantiere Theme (High Readability Outdoors / Sunlight) */
+body.theme-light {
+  --bg: #f1f5f9;
+  --bg-panel: #ffffff;
+  --bg-elev: #f1f5f9;
+  --bg-input: #ffffff;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-dim: #475569;
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+}
+body.theme-light .topbar, body.theme-light .tabs, body.theme-light #inspector { background: #ffffff; color: #0f172a; }
+body.theme-light .btn { color: #0f172a; background: #f8fafc; border-color: #cbd5e1; }
+body.theme-light .btn.primary { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+body.theme-light .btn.active { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
+body.theme-light .left-dock { background: rgba(255, 255, 255, 0.96); border-color: #cbd5e1; box-shadow: 0 6px 20px rgba(15,23,42,0.12); }
+body.theme-light .dock-btn { background: #f8fafc; color: #1e293b; border-color: #e2e8f0; }
+body.theme-light .dock-btn.active { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
+body.theme-light .dock-btn.dock-cat-arredi { color: #15803d; }
+body.theme-light .dock-btn.dock-cat-impianti { color: #a16207; }
+body.theme-light .dock-btn.dock-cat-sicur { color: #b91c1c; }
+body.theme-light .dock-btn.dock-cat-infissi { color: #0369a1; }
+body.theme-light .dock-btn.dock-cat-strutt { color: #4338ca; }
+body.theme-light #wallPopover, body.theme-light #toolsPopover, body.theme-light #morePopover, body.theme-light .modal {
+  background: #ffffff; color: #0f172a; border-color: #0284c7;
+}
+body.theme-light .wm-card { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+body.theme-light .wm-card.active { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
+body.theme-light .wp-pill { background: #f8fafc; color: #334155; }
+body.theme-light .wp-pill.active { background: #0284c7; color: #ffffff; }
+body.theme-light .title-badge { background: rgba(255,255,255,0.94); border-color: #0284c7; }
+body.theme-light .title-badge .tb-metrics { color: #0f172a; }
+body.theme-light .sched-card h4 { color: #0f172a; }
+body.theme-light .demo-pill { background: rgba(255,255,255,0.94); color: #92400e; }
+body.theme-light .demo-pill.live { color: #166534; }
+body.theme-light .shadow-btn { background: rgba(255,255,255,0.94); color: #1e293b; border-color: #94a3b8; }
 </style>
 </head>
 <body>
+<!-- UNIFIED OFFLINE SVG ICON SPRITE (v1.59_2026 — 0 external dependencies) -->
+<svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="ico-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-wall" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="14.5" x2="21" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="4" x2="12" y2="9.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="9.5" x2="8" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="9.5" x2="16" y2="14.5" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="14.5" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="ico-wall-single" viewBox="0 0 28 28"><rect x="4" y="10.5" width="20" height="7" rx="1" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.8"/><line x1="4" y1="17.5" x2="24" y2="17.5" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="4,2"/><circle cx="4" cy="17.5" r="2.6" fill="#38bdf8"/><circle cx="24" cy="17.5" r="2.6" fill="#38bdf8"/></symbol>
+  <symbol id="ico-wall-chain" viewBox="0 0 28 28"><path d="M5 22V7h11v9h7" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square" opacity="0.28"/><path d="M5 22V7h11v9h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="5" cy="22" r="2.5" fill="#38bdf8"/><circle cx="5" cy="7" r="2.5" fill="#38bdf8"/><circle cx="16" cy="7" r="2.5" fill="#38bdf8"/><circle cx="16" cy="16" r="2.5" fill="#38bdf8"/><circle cx="23" cy="16" r="2.5" fill="#22c55e"/></symbol>
+  <symbol id="ico-wall-arc" viewBox="0 0 28 28"><path d="M5 21 A11 11 0 0 1 23 21" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" opacity="0.28"/><path d="M5 21 A11 11 0 0 1 23 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="21" r="2.4" fill="#38bdf8"/><circle cx="14" cy="10" r="2.4" fill="#f59e0b"/><circle cx="23" cy="21" r="2.4" fill="#38bdf8"/></symbol>
+  <symbol id="ico-wall-room" viewBox="0 0 28 28"><rect x="4" y="5" width="20" height="18" rx="1.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="3.2"/><rect x="7" y="8" width="14" height="12" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="3,2"/><circle cx="4" cy="5" r="2" fill="#22c55e"/><circle cx="24" cy="5" r="2" fill="#22c55e"/><circle cx="24" cy="23" r="2" fill="#22c55e"/><circle cx="4" cy="23" r="2" fill="#22c55e"/></symbol>
+  <symbol id="ico-openings" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="16" rx="1" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7"/><path d="M14 20h6A6 6 0 0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5,2"/><line x1="9" y1="4" x2="9" y2="20" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="ico-furniture" viewBox="0 0 24 24"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="11" width="18" height="6" rx="2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.7"/><line x1="6" y1="17" x2="6" y2="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="18" y1="17" x2="18" y2="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-mep" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-fire" viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="13" rx="3" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><path d="M10 8V5h4v3M14 5h4v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.5" y1="13" x2="14.5" y2="13" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="ico-struct" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="3.2" rx="0.8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="6.2" width="8" height="11.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="17.8" width="14" height="3.2" rx="0.8" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="ico-other" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16.5" r="3.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="ico-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-ortho" viewBox="0 0 24 24"><path d="M5 4v15h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13h6v6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="ico-snap" viewBox="0 0 24 24"><path d="M6 5v7a6 6 0 0 0 12 0V5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="4" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="2.4"/><line x1="16" y1="5" x2="20" y2="5" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="ico-fit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12h3.5M18 12h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="ico-layers" viewBox="0 0 24 24"><polygon points="12,3 21,8 12,13 3,8" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><polyline points="3,12.5 12,17.5 21,12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="3,16.5 12,21.5 21,16.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ico-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.7"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="currentColor" stroke-width="1.6"/><line x1="3" y1="14.5" x2="21" y2="14.5" stroke="currentColor" stroke-width="1.4"/><line x1="9.5" y1="9.5" x2="9.5" y2="20" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="ico-export" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ico-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><rect x="8" y="4" width="7" height="5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="13" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="ico-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></symbol>
+  <symbol id="ico-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7"/><rect x="7.5" y="6" width="9" height="4" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8.5" cy="13.5" r="1" fill="currentColor"/><circle cx="12" cy="13.5" r="1" fill="currentColor"/><circle cx="15.5" cy="13.5" r="1" fill="currentColor"/><circle cx="8.5" cy="17" r="1" fill="currentColor"/><circle cx="12" cy="17" r="1" fill="currentColor"/><circle cx="15.5" cy="17" r="1" fill="currentColor"/></symbol>
+</svg>
 <div id="app">
-  <!-- TOP BAR -->
+  <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.58_2026</span>
+      <span class="brand-badge">v1.59_2026</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic e Expert (o apri schermata iniziale)">⚙️ Expert</button>
-      <button class="btn sm" id="btnLockWalls" title="Blocca/Sblocca Muri (Modalità Arredo e Impianti)">🔓 Muri</button>
-      <button class="btn sm active" id="btnWallMagnet" title="Snap magnetico arredi/infissi">🧲 Snap</button>
-      <button class="btn sm" id="btnFireRadius" title="Mostra raggio copertura antincendio (15m/20m)">🎯 15m</button>
-      <button class="btn sm" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari nel Disegno 2D (inclusi in DXF)">📋 Abachi 2D</button>
-      <button class="btn sm" id="btnLayersModal" title="Gestione Layer">🗂 Layer</button>
-      <button class="btn sm" id="btnUnit" title="Unità di misura" aria-label="Unità di misura">m</button>
-      <button class="btn sm active" id="btnAngleSnap" title="Snap angolare magnetico">↻ 90°</button>
+      <button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic (Misura Casa) ed Expert">⚙️ Expert</button>
       <button class="btn sm undo-red" id="btnUndo" aria-label="Annulla ultima azione" title="Annulla (Ctrl+Z)" style="opacity: 0.45;">↶</button>
       <button class="btn sm" id="btnRedo" aria-label="Ripeti azione" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;">↷</button>
-      <button class="btn sm primary" id="btnExportModal">⬇ Esporta</button>
-      <button class="btn sm" id="btnVoiceBar" style="border-color:#38bdf8;color:#e0f2fe;" title="Comandi Vocali &amp; Barra Comandi CAD">🎤 Voce</button>
-      <button class="btn sm" id="btnScannerModal" style="border-color:#22c55e;color:#bbf7d0;" title="Simulazione Guidata Rilievo Walk-Through AR/LiDAR (Demo)">📱 Demo AR</button>
-      <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Feedback, Schermata o Idea (Pipeline AI 12h)">💬 Feedback</button>
-      <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
-      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;background:rgba(14,165,233,0.18);" title="Tour interattivo passo-passo dell'app">👋 Prima volta qui?</button>
-      <button class="btn sm" id="btnGuideModal" title="Microguida rapida &amp; Licenza">❓ Guida</button>
+      <button class="btn sm" id="btnUnit" title="Unità di misura (m / cm)" aria-label="Unità di misura">m</button>
+      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D (inclusi in DXF)"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
+      <button class="btn sm" id="btnLayersModal" title="Gestione Layer CAD / BIM"><svg class="ico"><use href="#ico-layers"/></svg><span>Layer</span></button>
+      <button class="btn sm" id="btnThemeToggle" title="Alterna Tema Scuro CAD / Chiaro Cantiere" aria-label="Cambia tema chiaro o scuro"><svg class="ico"><use href="#ico-sun"/></svg></button>
+      <button class="btn sm primary" id="btnExportModal"><svg class="ico"><use href="#ico-export"/></svg><span>Esporta</span></button>
       <button class="btn sm" id="btnProjectModal" aria-label="Progetti Locali e Salvataggio" title="Progetti Locali &amp; Cartella OpenRilievo">💾</button>
+      <button class="btn sm" id="btnMoreMenu" aria-label="Altri strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
     </div>
   </header>
+  <!-- SECONDARY TOPBAR POPOVER ("Altro") — Preserves all DOM IDs for zero regressions! -->
+  <div id="morePopover" role="menu" aria-label="Altri comandi">
+    <div class="mp-head"><span>Strumenti &amp; Opzioni</span><button class="btn sm" onclick="UI.closeMorePopover()" aria-label="Chiudi">✕</button></div>
+    <div class="mp-grid">
+      <button class="btn sm" id="btnLockWalls" title="Blocca/Sblocca Muri (Modalità Arredo e Impianti)">🔓 Muri</button>
+      <button class="btn sm active" id="btnWallMagnet" title="Snap magnetico arredi/infissi">🧲 Snap</button>
+      <button class="btn sm active" id="btnAngleSnap" title="Snap angolare magnetico">↻ 90°</button>
+      <button class="btn sm" id="btnFireRadius" title="Mostra raggio copertura antincendio (15m/20m)">🎯 15m</button>
+      <button class="btn sm" id="btnVoiceBar" style="border-color:#38bdf8;color:#e0f2fe;" title="Comandi Vocali &amp; Barra Comandi CAD">🎤 Voce</button>
+      <button class="btn sm" id="btnScannerModal" style="border-color:#22c55e;color:#bbf7d0;" title="Simulazione Guidata Rilievo Walk-Through AR/LiDAR (Demo)">📱 Demo AR</button>
+      <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Calcola pittura, pavimento e battiscopa in italiano piano">🏠 Calcola Casa</button>
+      <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
+      <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Feedback, Schermata o Idea (Pipeline AI 12h)">💬 Feedback</button>
+      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Tour interattivo passo-passo dell'app">👋 Tour</button>
+      <button class="btn sm" id="btnGuideModal" title="Microguida rapida &amp; Licenza">❓ Guida</button>
+    </div>
+  </div>
 
   <!-- 4 TABS + SWITCH 2.5D / 2D TECNICO -->
   <nav class="tabs" role="tablist" aria-label="Viste principali OpenRilievo BIM">
@@ -1035,32 +1248,62 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
     <section class="view-pane active" id="pane-plan2d">
       <canvas id="canvas2D" class="interactive"></canvas>
       <div class="left-dock">
-        <button class="dock-btn active" id="btnToolSelect"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><defs><linearGradient id="gSel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"></stop><stop offset="100%" stop-color="#0284c7"></stop></linearGradient></defs><path d="M5 3l14 8-6 2-2 6z" fill="url(#gSel)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"></path></svg></span>Selez.</button>
-        <button class="dock-btn" id="btnToolWall" data-flyout="muro"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><polygon points="3,8 12,3 21,8 12,13" fill="#e2e8f0"></polygon><polygon points="3,8 12,13 12,21 3,16" fill="#64748b"></polygon><polygon points="21,8 12,13 12,21 21,16" fill="#334155"></polygon><path d="M3,12 L12,17 L21,12 M7.5,10.5 L7.5,14.5 M16.5,10.5 L16.5,14.5" stroke="#94a3b8" stroke-width="0.9" fill="none"></path></svg></span>Muro</button>
-        <button class="dock-btn" data-flyout="infissi" onclick="UI.openCatalog('infissi')"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><polygon points="4,5 12,2 12,20 4,22" fill="#38bdf8" fill-opacity="0.7" stroke="#bae6fd" stroke-width="1"></polygon><polygon points="12,2 20,5 20,22 12,20" fill="#d97706" stroke="#fde68a" stroke-width="1"></polygon><circle cx="17.5" cy="13" r="1.2" fill="#fef3c7"></circle></svg></span>Infissi</button>
-        <button class="dock-btn" data-flyout="arredi" onclick="UI.openCatalog('arredi')"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><polygon points="3,11 12,7 21,11 12,15" fill="#4ade80"></polygon><polygon points="3,11 12,15 12,20 3,16" fill="#16a34a"></polygon><polygon points="21,11 12,15 12,20 21,16" fill="#15803d"></polygon><polygon points="5,8 12,5 19,8 12,11" fill="#86efac"></polygon></svg></span>Arredi</button>
-        <button class="dock-btn" data-flyout="impianti" onclick="UI.openCatalog('impianti')"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4" fill="none" stroke="#38bdf8" stroke-width="1.8"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"></path></svg></span>Impianti</button>
-        <button class="dock-btn" data-flyout="antincendio" onclick="UI.openCatalog('antincendio')"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="7" y="7" width="10" height="14" rx="3" fill="#dc2626" stroke="#fecaca" stroke-width="1.2"></rect><rect x="10" y="3" width="4" height="4" fill="#94a3b8"></rect><path d="M14 5h4v3" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"></path><path d="M9 12h6" stroke="#fef08a" stroke-width="1.5"></path></svg></span>Sicur.</button>
-        <button class="dock-btn" data-flyout="strutture" id="btnAddObjModal" onclick="UI.openCatalog('strutture')"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="3" width="12" height="3" rx="0.8" fill="#cbd5e1"></rect><rect x="8.5" y="6" width="7" height="12" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1"></rect><line x1="11" y1="6.5" x2="11" y2="17.5" stroke="#475569" stroke-width="0.9"></line><line x1="13" y1="6.5" x2="13" y2="17.5" stroke="#475569" stroke-width="0.9"></line><rect x="6" y="18" width="12" height="3" rx="0.8" fill="#cbd5e1"></rect></svg></span>Strutt.</button>
+        <button class="dock-btn active" id="btnToolSelect" title="Seleziona e sposta elementi"><span class="ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span>Selez.</button>
+        <button class="dock-btn" id="btnToolWall" data-flyout="muro" title="Disegna Muro (Singolo, Concatenato, Arco, Vano)"><span class="ic"><svg class="ico-lg"><use href="#ico-wall"/></svg></span>Muro</button>
+        <button class="dock-btn dock-cat-infissi" data-flyout="infissi" onclick="UI.openCatalog('infissi')" title="Porte, Finestre, Porte-Finestre"><span class="ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span>Infissi</button>
+        <button class="dock-btn dock-cat-arredi" data-flyout="arredi" onclick="UI.openCatalog('arredi')" title="Arredi, Cucina e Sanitari"><span class="ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span>Arredi</button>
+        <button class="dock-btn dock-cat-impianti" data-flyout="impianti" onclick="UI.openCatalog('impianti')" title="Impianti Elettrici, Termici, Gas"><span class="ic"><svg class="ico-lg"><use href="#ico-mep"/></svg></span>Impianti</button>
+        <button class="dock-btn dock-cat-sicur" data-flyout="antincendio" onclick="UI.openCatalog('antincendio')" title="Sicurezza Antincendio"><span class="ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span>Sicur.</button>
+        <button class="dock-btn dock-cat-strutt" data-flyout="strutture" id="btnAddObjModal" onclick="UI.openCatalog('strutture')" title="Pilastri, Colonne, Parapetti, Scale"><span class="ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span>Strutt.</button>
         <div class="dock-sep"></div>
-        <button class="dock-btn active" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4v15h15" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"></path><path d="M5 13h6v6" fill="rgba(56,189,248,0.25)" stroke="#7dd3fc" stroke-width="1.2"></path></svg></span>F10</button>
-        <button class="dock-btn active" id="btnSnap"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 4v8a6 6 0 0 0 12 0V4" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"></path><rect x="4.5" y="3" width="3" height="4" fill="#e2e8f0"></rect><rect x="16.5" y="3" width="3" height="4" fill="#e2e8f0"></rect></svg></span>Snap</button>
-        <button class="dock-btn" id="btnFit2D"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6"></circle><circle cx="12" cy="12" r="2" fill="#38bdf8"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"></path></svg></span>Centra</button>
+        <button class="dock-btn" id="btnToolsMenu" title="Comandi Geometrici (Fuori Squadro, Chiudi Vano/Balcone, Micro-Gap, Copertura Vani)"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
+        <button class="dock-btn active" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span>F10</button>
+        <button class="dock-btn active" id="btnSnap" title="Snap su fili muri, pilastri e piano inferiore"><span class="ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span>Snap</button>
+        <button class="dock-btn" id="btnFit2D" title="Centra e adatta la pianta allo schermo"><span class="ic"><svg class="ico-lg"><use href="#ico-fit"/></svg></span>Centra</button>
       </div>
-      <div id="wallPopover">
-        <div style="font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;">Disegna Muro (IfcWall)</div>
-        <button class="btn sm" id="btnPickWallChain" style="border-color:#22c55e;color:#bbf7d0;">⛓️ Muro Concatenato (Est. 30 cm)</button>
-        <button class="btn sm" id="btnPickWallChainInt" style="border-color:#38bdf8;color:#e0f2fe;">⛓️ Muro Concatenato (Int. 10 cm)</button>
-        <button class="btn sm" id="btnPickWallExt">▮ Muro Singolo Esterno (30 cm)</button>
-        <button class="btn sm" id="btnPickWallInt">▯ Muro Singolo Interno (10 cm)</button>
-        <button class="btn sm" id="btnPickWallBoundary" style="border-color:#ef4444;color:#fecaca;">🔴 Muro di Confine (Spess. Ignoto)</button>
-        <button class="btn sm" id="btnPickParapet"><svg viewBox="0 0 20 14" width="15" height="11" style="vertical-align:-1px;"><line x1="1" y1="2.5" x2="19" y2="2.5" stroke="#38bdf8" stroke-width="1.8"/><line x1="1" y1="12" x2="19" y2="12" stroke="#94a3b8" stroke-width="1.4"/><line x1="3" y1="2.5" x2="3" y2="12" stroke="#cbd5e1" stroke-width="1.4"/><line x1="7.5" y1="2.5" x2="7.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="12.5" y1="2.5" x2="12.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="17" y1="2.5" x2="17" y2="12" stroke="#cbd5e1" stroke-width="1.4"/></svg> Parapetto Balcone (H 1,00 m)</button>
-        <button class="btn sm primary" id="btnPickRectRoom">▭ Vano Rettangolare (4 Muri Est.)</button>
+      <!-- MURO POPOVER: 4 MINI-ICONE (Singolo, Concatenato, Arco, Disegna Vano) + Spessore & Filo Fisso -->
+      <div id="wallPopover" role="menu" aria-label="Strumenti Disegno Muro">
+        <div class="wp-pop-head"><span>Disegna Muro</span><button class="btn sm" onclick="UI.closeWallPopover()" aria-label="Chiudi">✕</button></div>
+        <div class="wall-mode-grid">
+          <button class="wm-card" id="btnPickWallSingle" title="Traccia un singolo segmento muro">
+            <svg><use href="#ico-wall-single"/></svg>
+            <span>Singolo</span>
+          </button>
+          <button class="wm-card" id="btnPickWallChain" title="Traccia muri concatenati / poligonale continua">
+            <svg><use href="#ico-wall-chain"/></svg>
+            <span>Concatenato</span>
+          </button>
+          <button class="wm-card" id="btnPickWallArc" title="Traccia muro curvo ad arco (3 punti)">
+            <svg><use href="#ico-wall-arc"/></svg>
+            <span>Arco</span>
+          </button>
+          <button class="wm-card" id="btnPickRectRoom" title="Disegna vano chiuso (4 muri)">
+            <svg><use href="#ico-wall-room"/></svg>
+            <span>Disegna Vano</span>
+          </button>
+        </div>
+        <div class="wp-sec-lbl">Spessore / Tipo</div>
+        <div class="wp-pill-row" id="wpTypePills">
+          <button type="button" class="wp-pill active" data-wtype="external">30 cm</button>
+          <button type="button" class="wp-pill" data-wtype="partition">10 cm</button>
+          <button type="button" class="wp-pill" data-wtype="boundary">Confine</button>
+        </div>
+        <div class="wp-sec-lbl">Filo Fisso (R)</div>
+        <div class="wp-pill-row" id="wpRefPills">
+          <button type="button" class="wp-pill active" data-wref="inner">Filo Int</button>
+          <button type="button" class="wp-pill" data-wref="center">Asse</button>
+          <button type="button" class="wp-pill" data-wref="outer">Filo Est</button>
+        </div>
+      </div>
+      <!-- COMANDI GEOMETRICI POPOVER (Separati dagli oggetti muro!) -->
+      <div id="toolsPopover" role="menu" aria-label="Comandi e Verifiche Geometriche">
+        <div class="wp-pop-head"><span>Comandi &amp; Verifiche</span><button class="btn sm" onclick="UI.closeToolsPopover()" aria-label="Chiudi">✕</button></div>
         <button class="btn sm" id="btnOpenTriangulateWall" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Squadro (Diagonali)</button>
         <button class="btn sm" id="btnCloseRoom2D" style="border-color:#22c55e;color:#bbf7d0;">🔗 Chiudi Vano (Anteprima)</button>
         <button class="btn sm" id="btnCloseBalcony2D" style="border-color:#38bdf8;color:#bae6fd;">⊞ Chiudi Balcone (1-Tap)</button>
-        <button class="btn sm" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;color:#fde68a;">🔍 Micro-Gap (&lt;25cm) / Nodi</button>
+        <button class="btn sm" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;color:#fde68a;">🔍 Micro-Gap (&lt;25 cm) / Nodi</button>
         <button class="btn sm" id="btnCheckRoomsCov2D" style="border-color:#a855f7;color:#e9d5ff;">🧩 Verifica Copertura Vani</button>
+        <button class="btn sm active" id="btnToggleGhostLower" style="border-color:#38bdf8;color:#bae6fd;">🏢 Filo Piano Inferiore (Ghost)</button>
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
@@ -1086,10 +1329,11 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
         <button class="btn sm danger" id="btnQrCancel" aria-label="Chiudi">✕</button>
       </div>
       <div id="wallDrawHud">
-        <span class="wd-lbl" id="wdTypeLbl">🧱 Muro</span>
+        <span class="wd-lbl" id="wdTypeLbl">Muro 30cm</span>
+        <button class="btn sm" id="btnWallRefCycle" style="border-color:#38bdf8;color:#bae6fd;" title="Cambia Filo Fisso (tasto R): Interno / Asse / Esterno">Filo: Int</button>
         <input type="number" id="wallLenInput" step="0.05" min="0.10" placeholder="L (m)" title="Inserisci misura esatta e premi Invio o ✓">
         <span id="wallAngBadge">0°</span>
-        <button class="btn sm" id="btnWallFlipSide" title="Inverti lato spessore muro" aria-label="Inverti lato spessore muro">⇄</button>
+        <button class="btn sm" id="btnWallFlipSide" title="Inverti lato spessore muro (tasto F)" aria-label="Inverti lato spessore muro">⇄</button>
         <div class="laser-pad" title="Direzione rapida laser (1 mano)">
           <button class="btn sm" onclick="Plan2D.commitWallByDir(0,1)" aria-label="Direzione Nord">↑</button>
           <button class="btn sm" onclick="Plan2D.commitWallByDir(0,-1)" aria-label="Direzione Sud">↓</button>
@@ -1168,6 +1412,7 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
           <div style="font-size:11px;color:var(--text-dim);">Superfici pareti, pavimento, soffitto, perimetro, m², m³ e materiali.</div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn sm" id="btnMisuraCasaSched" style="border-color:#38bdf8;color:#bae6fd;" onclick="UI.openMisuraCasa()" title="Stima rapida pittura, pavimento e battiscopa">🏠 Calcola Casa</button>
           <button class="btn sm" id="btnPrintFascicoloPA" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.printFascicoloPA()" title="Genera Fascicolo SUE / Patrimonio PA con Impronta SHA-256">🏛️ Fascicolo PA</button>
           <button class="btn sm" id="btnPrintSheet">🖨️ Tavola PDF</button>
           <button class="btn sm primary" id="btnExportCSV">⬇ CSV</button>
@@ -1193,7 +1438,8 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
       <button class="mm-btn join" id="mmJoinWalls" title="Collega 2 muri all'intersezione (tocca il 2° muro)" style="display:none;">🔗 Collega</button>
       <button class="mm-btn sq90" id="mmStraight90" title="Raddrizza parete a 90°" style="display:none;">📐90°</button>
       <button class="mm-btn parstyle" id="mmParapetStyle" title="Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" style="display:none;">⊞ Stile</button>
-      <button class="mm-btn wtype" id="mmWallType" title="Cambia Esterno (30cm) ↔ Interno/Tramezzo (10cm)" style="display:none;">30↔10</button>
+      <button class="mm-btn parstyle" id="mmWallRefLine" title="Cambia Filo Fisso (Filo Int / Asse / Filo Est) senza spostare il muro" style="display:none;">Filo</button>
+      <button class="mm-btn wtype" id="mmWallType" title="Cambia Esterno (30cm) ↔ Interno (10cm)" style="display:none;">30↔10</button>
       <button class="mm-btn" id="mmWallPhoto" title="Foto Parete raddrizzata (Prospetto 2D)" style="display:none;" aria-label="Foto Parete raddrizzata (Prospetto 2D)">📷</button>
       <button class="mm-btn" id="mmRot" title="Ruota +90° / Senso apertura" aria-label="Ruota +90° / Senso apertura">↻</button>
       <button class="mm-btn" id="mmMirror" title="Specchia" aria-label="Specchia">⇄</button>
@@ -1304,14 +1550,32 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
     <div class="insp-grid" id="inspBody"></div>
   </aside>
 
-  <!-- ERGONOMIC TOUCH BOTTOM BAR (Visible in Basic Mode) -->
-  <nav id="basicBottomBar" aria-label="Comandi rapidi modalità Basic">
-    <button class="bb-btn active" id="bbSelect" aria-label="Seleziona elemento"><span class="bb-ic">👆</span><span>Selez.</span></button>
-    <button class="bb-btn" id="bbRoom" aria-label="Aggiungi Vano Rapido"><span class="bb-ic">⚡</span><span>Vano</span></button>
-    <button class="bb-btn" id="bbOpenings" aria-label="Aggiungi Porte e Finestre"><span class="bb-ic">🚪</span><span>Infissi</span></button>
-    <button class="bb-btn" id="bbFurniture" aria-label="Aggiungi Arredi"><span class="bb-ic">🛋️</span><span>Arredi</span></button>
-    <button class="bb-btn bb-save" id="bbSave" aria-label="Salva rilievo"><span class="bb-ic">💾</span><span>Salva</span></button>
+  <!-- ERGONOMIC TOUCH BOTTOM BAR (Visible in Basic / "Misura Casa" Mode) -->
+  <nav id="basicBottomBar" aria-label="Comandi rapidi modalità Misura Casa">
+    <button class="bb-btn active" id="bbSelect" aria-label="Seleziona elemento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span><span>Selez.</span></button>
+    <button class="bb-btn" id="bbRoom" aria-label="Aggiungi Stanza"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Stanza</span></button>
+    <button class="bb-btn" id="bbOpenings" aria-label="Aggiungi Porte e Finestre"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span><span>Infissi</span></button>
+    <button class="bb-btn" id="bbFurniture" aria-label="Aggiungi Arredi"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span><span>Arredi</span></button>
+    <button class="bb-btn bb-calc" id="bbCalcCasa" aria-label="Calcola Pittura e Pavimento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-calc"/></svg></span><span>Calcola</span></button>
+    <button class="bb-btn bb-save" id="bbSave" aria-label="Salva rilievo"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-save"/></svg></span><span>Salva</span></button>
   </nav>
+</div>
+
+<!-- MODAL: CALCOLA CASA (MODALITÀ CITTADINO "MISURA CASA") -->
+<div class="modal-backdrop" id="modalMisuraCasa" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+  <div class="modal" style="max-width:520px;">
+    <h3 id="mcTitle">🏠 Misura Casa — Riepilogo Pittura, Pavimenti &amp; Superfici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div id="mcSummaryBox" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;"></div>
+    <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px;">Stima indicativa per stanza (pavimento +10% sfrido, pittura 2 mani resa 10 m²/L, battiscopa netto varchi):</div>
+    <div class="tbl-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="abaco" id="mcRoomsTbl"></table></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="btn sm" onclick="UI.closeModals();document.getElementById('btnQuickRoom')?.click();">➕ Aggiungi Stanza</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sm" onclick="Exporters.printPDFSheet()">🖨️ Stampa Riepilogo</button>
+        <button class="btn sm primary" onclick="UI.closeModals()">Chiudi</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL: HIERARCHICAL BIM CATALOG -->
@@ -1319,12 +1583,12 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
   <div class="modal">
     <h3>➕ Catalogo Oggetti BIM (IFC4X3) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="cat-tabs" id="catTabs">
-      <button class="cat-tab active" data-cat="arredi">🛋️ Arredi</button>
-      <button class="cat-tab" data-cat="impianti">⚙️ Impianti</button>
-      <button class="cat-tab" data-cat="antincendio">🧯 Sicur.</button>
-      <button class="cat-tab" data-cat="infissi">🚪 Infissi</button>
-      <button class="cat-tab" data-cat="strutture"><svg viewBox="0 0 20 20" width="12" height="12"><rect x="4" y="2" width="12" height="2.6" fill="currentColor"/><rect x="6.5" y="4.6" width="7" height="10.8" fill="currentColor" opacity="0.85"/><rect x="4" y="15.4" width="12" height="2.6" fill="currentColor"/></svg> Strutt.</button>
-      <button class="cat-tab" data-cat="altro">📦 Altro</button>
+      <button class="cat-tab active" data-cat="arredi"><svg class="ico"><use href="#ico-furniture"/></svg><span>Arredi</span></button>
+      <button class="cat-tab" data-cat="impianti"><svg class="ico"><use href="#ico-mep"/></svg><span>Impianti</span></button>
+      <button class="cat-tab" data-cat="antincendio"><svg class="ico"><use href="#ico-fire"/></svg><span>Sicur.</span></button>
+      <button class="cat-tab" data-cat="infissi"><svg class="ico"><use href="#ico-openings"/></svg><span>Infissi</span></button>
+      <button class="cat-tab" data-cat="strutture"><svg class="ico"><use href="#ico-struct"/></svg><span>Strutt.</span></button>
+      <button class="cat-tab" data-cat="altro"><svg class="ico"><use href="#ico-other"/></svg><span>Altro</span></button>
     </div>
     <div class="modal-grid" id="catalogGrid"></div>
     <div id="catalogVariants" style="display:none;"></div>
@@ -1415,7 +1679,7 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.58_2026 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.59_2026 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1866,7 +2130,7 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-header">
     <div class="ml-brand">
-      <span class="brand-badge">v1.58_2026</span>
+      <span class="brand-badge">v1.59_2026</span>
       <div>
         <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM — Scegli la modalità</div>
         <div class="ml-brand-sub">by P. Marchione · 100% Offline · EUPL-1.2</div>
@@ -1882,13 +2146,13 @@ body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
   <div class="ml-cards">
     <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic" aria-label="Avvia Modalità Basic per rilievo guidato">
       <div class="ml-card-body">
-        <span class="ml-badge">⚡ BASIC · RILIEVO GUIDATO</span>
-        <div class="ml-card-title">Modalità Basic — Sopralluogo Semplice</div>
-        <div class="ml-card-desc">Interfaccia essenziale con pulsanti grandi per smartphone e tablet: disegna stanze, porte, finestre, arredi e foto 360° senza strumenti CAD complessi.</div>
+        <span class="ml-badge">🏠 MISURA CASA · CITTADINI &amp; BASIC</span>
+        <div class="ml-card-title">Modalità Basic — Misura Casa Guidata</div>
+        <div class="ml-card-desc">Interfaccia semplice in italiano piano per smartphone, tablet e PC: inserisci le stanze, porte, finestre e arredi e calcola subito m² di pavimento, pittura e superficie commerciale.</div>
         <div class="ml-chips">
-          <span class="ml-chip">⚡ Vano Rapido &amp; Muri</span>
-          <span class="ml-chip">🚪 Porte, Finestre &amp; Arredi</span>
-          <span class="ml-chip">📷 Foto 360° &amp; Salvataggio Verificato</span>
+          <span class="ml-chip">🏠 Stanze Guidate &amp; Ingombri Arredi</span>
+          <span class="ml-chip">🎨 Calcolo Pittura, Pavimento &amp; Battiscopa</span>
+          <span class="ml-chip">📷 Foto Parete Automatica &amp; 3D Live</span>
         </div>
       </div>
       <span class="ml-card-cta">Avvia Basic →</span>
@@ -2038,7 +2302,10 @@ const Security = (() => {
         stratigraphy: safeStr(w && w.stratigraphy, 160, ""),
         layers: rawLayers,
         uDeclared: (w && w.uDeclared !== undefined && Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) ? safeNum(w.uDeclared, 0.05, 8.0, 0) : undefined,
-        innerSide: (w && w.innerSide === -1) ? -1 : 1
+        innerSide: (w && w.innerSide === -1) ? -1 : 1,
+        referenceLine: ["inner", "center", "outer"].includes(w && w.referenceLine) ? w.referenceLine : "inner",
+        parentWallCode: (w && w.parentWallCode) ? safeStr(w.parentWallCode, 16, "") : undefined,
+        arcGroupId: (w && w.arcGroupId) ? safeId(w.arcGroupId, "arc") : undefined
       };
     });
     const wallIdSet = new Set(walls.map(w => w.id));
@@ -2845,76 +3112,125 @@ const Utils = (() => {
     if (Math.abs(d) < 1e-6) return null;
     return { x: ((x1*y2-y1*x2)*(x3-x4)-(x1-x2)*(x3*y4-y3*x4))/d, y: ((x1*y2-y1*x2)*(y3-y4)-(y1-y2)*(x3*y4-y3*x4))/d };
   }
+  // CANONICAL FIXED-LINE (FILO FISSO) CONTRACT (v1.59_2026)
+  function getWallOffsets(w) {
+    const th = Math.max(0.02, Number(w && w.thickness) || 0.30);
+    const sIn = (w && w.innerSide === -1) ? -1 : 1;
+    const ref = (w && (w.referenceLine === "center" || w.referenceLine === "outer")) ? w.referenceLine : "inner";
+    let dIn = 0, dOut = -sIn * th, dMid = -sIn * (th * 0.5);
+    if (ref === "center") {
+      dIn = sIn * (th * 0.5);
+      dOut = -sIn * (th * 0.5);
+      dMid = 0;
+    } else if (ref === "outer") {
+      dIn = sIn * th;
+      dOut = 0;
+      dMid = sIn * (th * 0.5);
+    }
+    return { th, sIn, ref, dIn, dOut, dMid };
+  }
   function computeWallMiter(w, allWalls) {
-    const v = wallVec(w), ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
-    const ex1B = w.x1 + ox, ey1B = w.y1 + oy, ex2B = w.x2 + ox, ey2B = w.y2 + oy;
-    let ext1 = { x: ex1B, y: ey1B }, ext2 = { x: ex2B, y: ey2B }, joinedStart = false, joinedEnd = false;
-    const eps = 0.08, maxMiter = Math.min(1.15, Math.max(w.thickness, 0.30) * 1.85);
-    const ordered = [...allWalls].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
+    const v = wallVec(w), off = getWallOffsets(w);
+    const ox = -v.nx * off.sIn * off.th, oy = -v.ny * off.sIn * off.th;
+    const in1B = { x: w.x1 + v.nx * off.dIn, y: w.y1 + v.ny * off.dIn };
+    const in2B = { x: w.x2 + v.nx * off.dIn, y: w.y2 + v.ny * off.dIn };
+    const ex1B = { x: w.x1 + v.nx * off.dOut, y: w.y1 + v.ny * off.dOut };
+    const ex2B = { x: w.x2 + v.nx * off.dOut, y: w.y2 + v.ny * off.dOut };
+    let in1 = { ...in1B }, in2 = { ...in2B }, ext1 = { ...ex1B }, ext2 = { ...ex2B };
+    let joinedStart = false, joinedEnd = false;
+    const eps = 0.08, maxMiter = Math.min(1.25, Math.max(off.th, 0.30) * 2.1);
+    const ordered = [...(allWalls || [])].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
 
-    const resolveCorner = (cornerX, cornerY, vwx, vwy, o, ov, oox, ooy, oex1, oey1, oex2, oey2) => {
-      // Unit vector along neighbor 'o' pointing AWAY from the shared corner
-      const atO1 = Math.hypot(o.x1 - cornerX, o.y1 - cornerY) < eps;
+    const resolveLCorner = (isStart, o, ov, oOff, oIn1, oIn2, oEx1, oEx2) => {
+      const refPt = isStart ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+      const vwx = isStart ? v.ux : -v.ux, vwy = isStart ? v.uy : -v.uy;
+      const baseIn = isStart ? in1B : in2B, baseEx = isStart ? ex1B : ex2B;
+      const dO1 = Math.min(Math.hypot(o.x1 - refPt.x, o.y1 - refPt.y), Math.hypot(oIn1.x - baseIn.x, oIn1.y - baseIn.y), Math.hypot(oEx1.x - baseEx.x, oEx1.y - baseEx.y));
+      const dO2 = Math.min(Math.hypot(o.x2 - refPt.x, o.y2 - refPt.y), Math.hypot(oIn2.x - baseIn.x, oIn2.y - baseIn.y), Math.hypot(oEx2.x - baseEx.x, oEx2.y - baseEx.y));
+      const atO1 = dO1 <= dO2;
       const vox = atO1 ? ov.ux : -ov.ux, voy = atO1 ? ov.uy : -ov.uy;
-      // Check whether each wall extrudes INTO the corner (toward the other wall's body) or AWAY from it
-      const wInward = (ox * vox + oy * voy) > 0.005;
-      const oInward = (oox * vwx + ooy * vwy) > 0.005;
-      if (wInward === oInward) {
-        // Matched sides (both outward OR both inward): classic clean miter between outer edges
-        const hit = lineIntersect(ex1B, ey1B, ex2B, ey2B, oex1, oey1, oex2, oey2);
-        return (hit && Math.hypot(hit.x - cornerX, hit.y - cornerY) < maxMiter) ? hit : null;
+      const oox = -ov.nx * oOff.sIn * oOff.th, ooy = -ov.ny * oOff.sIn * oOff.th;
+      const wOutIntoO = (ox * vox + oy * voy) > 0.005;
+      const oOutIntoW = (oox * vwx + ooy * vwy) > 0.005;
+      let hitIn = null, hitOut = null;
+      if (wOutIntoO === oOutIntoW) {
+        hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
+        hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
       } else {
-        // Mismatched sides (e.g. wall mirrored inward while neighbor extrudes outward):
-        // Intersect w's offset edge with neighbor's REFERENCE (inner) line so it sits 100% flush with zero spikes/bevels!
-        const hit = lineIntersect(ex1B, ey1B, ex2B, ey2B, o.x1, o.y1, o.x2, o.y2);
-        return (hit && Math.hypot(hit.x - cornerX, hit.y - cornerY) < maxMiter) ? hit : null;
+        hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
+        hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
       }
+      const okIn = hitIn && Math.hypot(hitIn.x - baseIn.x, hitIn.y - baseIn.y) < maxMiter;
+      const okOut = hitOut && Math.hypot(hitOut.x - baseEx.x, hitOut.y - baseEx.y) < maxMiter;
+      if (okIn || okOut) return { inPt: okIn ? hitIn : baseIn, outPt: okOut ? hitOut : baseEx };
+      return null;
+    };
+
+    const touchesEnd = (px, py, iPt, ePt, o, oIn1, oIn2, oEx1, oEx2) => {
+      if (Math.hypot(o.x1 - px, o.y1 - py) < eps || Math.hypot(o.x2 - px, o.y2 - py) < eps) return true;
+      if (Math.hypot(oIn1.x - iPt.x, oIn1.y - iPt.y) < eps || Math.hypot(oIn2.x - iPt.x, oIn2.y - iPt.y) < eps) return true;
+      if (Math.hypot(oEx1.x - ePt.x, oEx1.y - ePt.y) < eps || Math.hypot(oEx2.x - ePt.x, oEx2.y - ePt.y) < eps) return true;
+      return false;
+    };
+
+    const resolveTJunction = (isStart, o, oIn1, oIn2, oEx1, oEx2) => {
+      const refPt = isStart ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+      const midX = (w.x1 + w.x2) * 0.5, midY = (w.y1 + w.y2) * 0.5;
+      const prIn = projectPointOnSegment(refPt.x, refPt.y, oIn1.x, oIn1.y, oIn2.x, oIn2.y);
+      const prEx = projectPointOnSegment(refPt.x, refPt.y, oEx1.x, oEx1.y, oEx2.x, oEx2.y);
+      const prRef = projectPointOnSegment(refPt.x, refPt.y, o.x1, o.y1, o.x2, o.y2);
+      const minD = Math.min(prIn.dist, prEx.dist, prRef.dist);
+      const bestPr = prIn.dist <= prEx.dist ? prIn : prEx;
+      if (minD >= eps + 0.02 || bestPr.t <= 0.01 || bestPr.t >= 0.99) return null;
+      const dMidIn = projectPointOnSegment(midX, midY, oIn1.x, oIn1.y, oIn2.x, oIn2.y).dist;
+      const dMidEx = projectPointOnSegment(midX, midY, oEx1.x, oEx1.y, oEx2.x, oEx2.y).dist;
+      const tA = dMidIn <= dMidEx ? oIn1 : oEx1, tB = dMidIn <= dMidEx ? oIn2 : oEx2;
+      const hitIn = lineIntersect(in1B.x, in1B.y, in2B.x, in2B.y, tA.x, tA.y, tB.x, tB.y);
+      const hitOut = lineIntersect(ex1B.x, ex1B.y, ex2B.x, ex2B.y, tA.x, tA.y, tB.x, tB.y);
+      const baseIn = isStart ? in1B : in2B, baseEx = isStart ? ex1B : ex2B;
+      if (hitIn && hitOut && Math.hypot(hitIn.x - baseIn.x, hitIn.y - baseIn.y) < maxMiter && Math.hypot(hitOut.x - baseEx.x, hitOut.y - baseEx.y) < maxMiter) {
+        return { inPt: hitIn, outPt: hitOut };
+      }
+      return null;
     };
 
     for (const o of ordered) {
       if (o.id === w.id || (w.wallType !== "parapet" && o.wallType === "parapet")) continue;
-      const ov = wallVec(o), oox = -ov.nx * o.innerSide * o.thickness, ooy = -ov.ny * o.innerSide * o.thickness;
-      const oex1 = o.x1 + oox, oey1 = o.y1 + ooy, oex2 = o.x2 + oox, oey2 = o.y2 + ooy;
+      const ov = wallVec(o), oOff = getWallOffsets(o);
+      const oIn1 = { x: o.x1 + ov.nx * oOff.dIn, y: o.y1 + ov.ny * oOff.dIn };
+      const oIn2 = { x: o.x2 + ov.nx * oOff.dIn, y: o.y2 + ov.ny * oOff.dIn };
+      const oEx1 = { x: o.x1 + ov.nx * oOff.dOut, y: o.y1 + ov.ny * oOff.dOut };
+      const oEx2 = { x: o.x2 + ov.nx * oOff.dOut, y: o.y2 + ov.ny * oOff.dOut };
       const dot = Math.abs(v.ux * ov.ux + v.uy * ov.uy);
-      // L-junction at Start (w.x1, w.y1)
-      if (!joinedStart && (Math.hypot(o.x1-w.x1,o.y1-w.y1)<eps || Math.hypot(o.x2-w.x1,o.y2-w.y1)<eps)) {
-        if (dot > 0.78) { joinedStart = true; }
+      const sameThick = Math.abs(off.th - oOff.th) <= 0.015;
+
+      if (!joinedStart && touchesEnd(w.x1, w.y1, in1B, ex1B, o, oIn1, oIn2, oEx1, oEx2)) {
+        if (dot > 0.78) { if (sameThick) joinedStart = true; }
         else {
-          const hit = resolveCorner(w.x1, w.y1, v.ux, v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
-          if (hit) { ext1 = hit; joinedStart = true; }
+          const hit = resolveLCorner(true, o, ov, oOff, oIn1, oIn2, oEx1, oEx2);
+          if (hit) { in1 = hit.inPt; ext1 = hit.outPt; joinedStart = true; }
         }
       }
-      // L-junction at End (w.x2, w.y2)
-      if (!joinedEnd && (Math.hypot(o.x1-w.x2,o.y1-w.y2)<eps || Math.hypot(o.x2-w.x2,o.y2-w.y2)<eps)) {
-        if (dot > 0.78) { joinedEnd = true; }
+      if (!joinedEnd && touchesEnd(w.x2, w.y2, in2B, ex2B, o, oIn1, oIn2, oEx1, oEx2)) {
+        if (dot > 0.78) { if (sameThick) joinedEnd = true; }
         else {
-          const hit = resolveCorner(w.x2, w.y2, -v.ux, -v.uy, o, ov, oox, ooy, oex1, oey1, oex2, oey2);
-          if (hit) { ext2 = hit; joinedEnd = true; }
+          const hit = resolveLCorner(false, o, ov, oOff, oIn1, oIn2, oEx1, oEx2);
+          if (hit) { in2 = hit.inPt; ext2 = hit.outPt; joinedEnd = true; }
         }
       }
-      // T-junction at Start
       if (!joinedStart && dot < 0.72) {
-        const pr1 = projectPointOnSegment(w.x1, w.y1, o.x1, o.y1, o.x2, o.y2);
-        if (pr1.dist < eps && pr1.t > 0.01 && pr1.t < 0.99) {
-          const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
-          if (hit && Math.hypot(hit.x-w.x1,hit.y-w.y1)<maxMiter) { ext1 = hit; joinedStart = true; }
-        }
+        const hit = resolveTJunction(true, o, oIn1, oIn2, oEx1, oEx2);
+        if (hit) { in1 = hit.inPt; ext1 = hit.outPt; joinedStart = true; }
       }
-      // T-junction at End
       if (!joinedEnd && dot < 0.72) {
-        const pr2 = projectPointOnSegment(w.x2, w.y2, o.x1, o.y1, o.x2, o.y2);
-        if (pr2.dist < eps && pr2.t > 0.01 && pr2.t < 0.99) {
-          const hit = lineIntersect(ex1B,ey1B,ex2B,ey2B, o.x1,o.y1,o.x2,o.y2);
-          if (hit && Math.hypot(hit.x-w.x2,hit.y-w.y2)<maxMiter) { ext2 = hit; joinedEnd = true; }
-        }
+        const hit = resolveTJunction(false, o, oIn1, oIn2, oEx1, oEx2);
+        if (hit) { in2 = hit.inPt; ext2 = hit.outPt; joinedEnd = true; }
       }
     }
-    // Sanity guard: prevent self-intersecting / inverted wall quad on extreme acute corners
-    if ((ext2.x - ext1.x) * v.ux + (ext2.y - ext1.y) * v.uy < 0.02) {
-      ext1 = { x: ex1B, y: ey1B };
-      ext2 = { x: ex2B, y: ey2B };
+    if ((ext2.x - ext1.x) * v.ux + (ext2.y - ext1.y) * v.uy < 0.02 || (in2.x - in1.x) * v.ux + (in2.y - in1.y) * v.uy < 0.02) {
+      in1 = { ...in1B }; in2 = { ...in2B }; ext1 = { ...ex1B }; ext2 = { ...ex2B };
     }
-    return { v, ox, oy, in1: { x: w.x1, y: w.y1 }, in2: { x: w.x2, y: w.y2 }, ext1, ext2, joinedStart, joinedEnd };
+    return { v, off, ox, oy, in1, in2, ext1, ext2, ref1: { x: w.x1, y: w.y1 }, ref2: { x: w.x2, y: w.y2 }, joinedStart, joinedEnd };
   }
   function polygonMetrics(pts) {
     if (!pts || pts.length < 3) return { area: 0, perim: 0, cx: 0, cy: 0 };
@@ -3148,8 +3464,9 @@ const Utils = (() => {
   }
   function getWallMountedOffset(wall, side = 1, margin = 0.08) {
     if (!wall) return 0;
+    const off = getWallOffsets(wall);
     const s = (side || 1) < 0 ? -1 : 1;
-    return (s < 0 ? -(wall.thickness + margin) : margin) * wall.innerSide;
+    return s < 0 ? (off.dOut - off.sIn * margin) : (off.dIn + off.sIn * margin);
   }
   function pointInPoly(px, py, poly) {
     if (!poly || poly.length < 3) return false;
@@ -3681,10 +3998,16 @@ const Utils = (() => {
       if (splitDist <= 0.14 || splitDist >= v.len - 0.14) return null;
       const sx = +(w.x1 + v.ux * splitDist).toFixed(3);
       const sy = +(w.y1 + v.uy * splitDist).toFixed(3);
+      const baseCode = (w.parentWallCode || (w.wallCode || "1.1")).replace(/[a-z]+$/i, "");
+      const usedLetters = new Set(walls.filter(x => x && (x.parentWallCode === baseCode || String(x.wallCode || "").startsWith(baseCode))).map(x => String(x.wallCode || "")));
+      if (!/[a-z]$/i.test(w.wallCode || "")) w.wallCode = baseCode + "a";
+      w.parentWallCode = baseCode;
+      let suffixIdx = 1, nextCode = baseCode + "b";
+      while (usedLetters.has(nextCode) || nextCode === w.wallCode) { suffixIdx++; nextCode = baseCode + String.fromCharCode(97 + (suffixIdx % 26)); }
       const w2 = {
         ...JSON.parse(JSON.stringify(w)),
         id: uid("w"), globalId: ifcGuid(),
-        wallCode: (w.wallCode || "1.1") + "b",
+        wallCode: nextCode, parentWallCode: baseCode,
         x1: sx, y1: sy, x2: w.x2, y2: w.y2
       };
       w.x2 = sx; w.y2 = sy;
@@ -3936,7 +4259,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================
@@ -3982,7 +4305,7 @@ const ProjectStore = (() => {
   function createDemoState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -4090,7 +4413,7 @@ const ProjectStore = (() => {
   function createEmptyState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -4107,7 +4430,7 @@ const ProjectStore = (() => {
   }
 
   let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
-  let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set();
+  let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set(), showGhostLowerFloor = true;
   const listeners = new Set(), historyByProject = new Map();
   let undoStack = [], redoStack = [];
   function switchHistoryBucket(projId) {
@@ -4830,6 +5153,111 @@ const ProjectStore = (() => {
     return { room: newRm, sharedCount };
   }
 
+  function setWallReferenceLine(wallId, newRef, keepPosition = true) {
+    const w = getWallById(wallId);
+    if (!w || !["inner", "center", "outer"].includes(newRef)) return false;
+    const oldRef = w.referenceLine || "inner";
+    if (oldRef === newRef) return true;
+    const v = Utils.wallVec(w);
+    const oldOff = Utils.getWallOffsets(w);
+    w.referenceLine = newRef;
+    const newOff = Utils.getWallOffsets(w);
+    if (keepPosition) {
+      const shift = oldOff.dMid - newOff.dMid;
+      w.x1 = +(w.x1 + v.nx * shift).toFixed(3);
+      w.y1 = +(w.y1 + v.ny * shift).toFixed(3);
+      w.x2 = +(w.x2 + v.nx * shift).toFixed(3);
+      w.y2 = +(w.y2 + v.ny * shift).toFixed(3);
+    }
+    syncRoomsFromWalls();
+    return true;
+  }
+
+  function cycleSelectedWallReferenceLine() {
+    const obj = getSelectedObj();
+    if (!selected || (selected.type !== "wall" && selected.type !== "wall_endpoint") || !obj) return;
+    const order = ["inner", "center", "outer"];
+    const cur = obj.referenceLine || "inner";
+    const nxt = order[(order.indexOf(cur) + 1) % order.length];
+    snapshot();
+    setWallReferenceLine(obj.id, nxt, true);
+    emit("wall_refline");
+    const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
+    Utils.toast(`📏 Filo Fisso parete ${obj.wallCode || ""}: ${lbls[nxt]}`);
+  }
+
+  function addArcWall(p1, p2, pMid, opts = {}) {
+    if (!p1 || !p2 || !pMid) return [];
+    const chord = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (chord < 0.25) return [];
+    const ax = p1.x, ay = p1.y, bx = pMid.x, by = pMid.y, cx = p2.x, cy = p2.y;
+    const D = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const pts = [];
+    if (Math.abs(D) < 1e-4) {
+      pts.push({ x: +ax.toFixed(3), y: +ay.toFixed(3) }, { x: +cx.toFixed(3), y: +cy.toFixed(3) });
+    } else {
+      const ux = ((ax*ax + ay*ay)*(by - cy) + (bx*bx + by*by)*(cy - ay) + (cx*cx + cy*cy)*(ay - by)) / D;
+      const uy = ((ax*ax + ay*ay)*(cx - bx) + (bx*bx + by*by)*(ax - cx) + (cx*cx + cy*cy)*(bx - ax)) / D;
+      const R = Math.hypot(ax - ux, ay - uy);
+      if (!Number.isFinite(R) || R > 80 || R < 0.15) {
+        pts.push({ x: +ax.toFixed(3), y: +ay.toFixed(3) }, { x: +cx.toFixed(3), y: +cy.toFixed(3) });
+      } else {
+        let a1 = Math.atan2(ay - uy, ax - ux);
+        let aM = Math.atan2(by - uy, bx - ux);
+        let a2 = Math.atan2(cy - uy, cx - ux);
+        const norm = (a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const d12ccw = norm(a2 - a1), d1Mccw = norm(aM - a1);
+        const ccw = d1Mccw <= d12ccw;
+        const sweep = ccw ? d12ccw : -(Math.PI * 2 - d12ccw);
+        const arcLen = Math.abs(sweep) * R;
+        const nSegs = Utils.clamp(Math.round(Math.max(4, Math.min(12, Math.abs(sweep) / (Math.PI / 10), arcLen / 0.30))), 2, 12);
+        for (let i = 0; i <= nSegs; i++) {
+          const ang = a1 + sweep * (i / nSegs);
+          pts.push({ x: +(ux + Math.cos(ang) * R).toFixed(3), y: +(uy + Math.sin(ang) * R).toFixed(3) });
+        }
+      }
+    }
+    const wallType = opts.wallType || "external";
+    const thickness = opts.thickness || (wallType === "partition" ? 0.10 : (wallType === "boundary" ? 0.15 : 0.30));
+    const refLine = ["inner", "center", "outer"].includes(opts.referenceLine) ? opts.referenceLine : "inner";
+    const innerSide = opts.innerSide === -1 ? -1 : 1;
+    const height = opts.height || state.roomHeight;
+    const arcGroupId = Utils.uid("arc");
+    const pref = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
+    let idx = 1;
+    while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+    const baseCode = `${pref}.${idx}`;
+    const created = [];
+    snapshot();
+    state.isDemo = false;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 0.08) continue;
+      const nw = {
+        id: Utils.uid("w"),
+        wallCode: pts.length > 2 ? `${baseCode}${String.fromCharCode(97 + (i % 26))}` : baseCode,
+        parentWallCode: baseCode,
+        arcGroupId,
+        globalId: Utils.ifcGuid(),
+        ifcClass: "IfcWall",
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        thickness, height, wallType,
+        thermalBoundary: wallType === "boundary" ? "unknown" : (wallType === "partition" ? "heated_adjacent" : "exterior"),
+        thicknessKnown: wallType !== "boundary",
+        thicknessSource: wallType === "boundary" ? "assumed" : "observed",
+        dimSource: "observed",
+        stratigraphy: wallType === "partition" ? "Tramezzo curvo 10 cm" : (wallType === "boundary" ? "Muro confine curvo" : `Muratura curva ${Math.round(thickness*100)} cm`),
+        innerSide, referenceLine: refLine
+      };
+      state.walls.push(nw);
+      created.push(nw);
+    }
+    bindRoomVerticesToWalls(false);
+    syncRoomsFromWalls();
+    emit("wall_arc_add");
+    return created;
+  }
+
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
     if (!w || newLen < 0.25) return;
@@ -4838,12 +5266,43 @@ const ProjectStore = (() => {
     const oldX2 = w.x2, oldY2 = w.y2;
     const newX2 = +(w.x1 + v.ux * newLen).toFixed(3);
     const newY2 = +(w.y1 + v.uy * newLen).toFixed(3);
+    const dx = +(newX2 - oldX2).toFixed(4), dy = +(newY2 - oldY2).toFixed(4);
     const eps = 0.08;
 
+    const movedParallelEnds = new Set();
     for (const o of state.walls) {
       if (o.id === w.id) continue;
-      if (Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps) { o.x1 = newX2; o.y1 = newY2; }
-      else if (Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps) { o.x2 = newX2; o.y2 = newY2; }
+      const ov = Utils.wallVec(o);
+      const isPerp = Math.abs(v.ux * ov.ux + v.uy * ov.uy) < 0.15;
+      const hit1 = Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps;
+      const hit2 = Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps;
+      if (hit1 || hit2) {
+        if (isPerp) {
+          const farX = hit1 ? o.x2 : o.x1, farY = hit1 ? o.y2 : o.y1;
+          const hasParallelAtFar = state.walls.some(p => {
+            if (p.id === w.id || p.id === o.id) return false;
+            const pv = Utils.wallVec(p);
+            if (Math.abs(v.ux * pv.ux + v.uy * pv.uy) < 0.95) return false;
+            return Math.hypot(p.x1 - farX, p.y1 - farY) < eps || Math.hypot(p.x2 - farX, p.y2 - farY) < eps;
+          });
+          if (hasParallelAtFar) {
+            o.x1 = +(o.x1 + dx).toFixed(3); o.y1 = +(o.y1 + dy).toFixed(3);
+            o.x2 = +(o.x2 + dx).toFixed(3); o.y2 = +(o.y2 + dy).toFixed(3);
+            const newFarX = +(farX + dx).toFixed(3), newFarY = +(farY + dy).toFixed(3);
+            for (const p of state.walls) {
+              if (p.id === w.id || p.id === o.id) continue;
+              if (Math.hypot(p.x1 - farX, p.y1 - farY) < eps && !movedParallelEnds.has(p.id + ":1")) {
+                p.x1 = newFarX; p.y1 = newFarY; movedParallelEnds.add(p.id + ":1");
+              } else if (Math.hypot(p.x2 - farX, p.y2 - farY) < eps && !movedParallelEnds.has(p.id + ":2")) {
+                p.x2 = newFarX; p.y2 = newFarY; movedParallelEnds.add(p.id + ":2");
+              }
+            }
+            continue;
+          }
+        }
+        if (hit1) { o.x1 = newX2; o.y1 = newY2; }
+        else { o.x2 = newX2; o.y2 = newY2; }
+      }
     }
     w.x2 = newX2; w.y2 = newY2;
     syncRoomsFromWalls();
@@ -5172,6 +5631,7 @@ const ProjectStore = (() => {
       obj.stratigraphy = "Muratura esterna 30 cm";
       Utils.toast("▮ Convertito in Muro Esterno (30 cm)");
     }
+    syncRoomsFromWalls();
     emit("wall_type");
   }
 
@@ -5416,6 +5876,12 @@ const ProjectStore = (() => {
       state.openings = state.openings.filter(o => !delIds.has(o.hostWallId));
       state.electrical = state.electrical.filter(e => !delIds.has(e.hostWallId));
       selectedWallIds.clear(); multiWallMode = false;
+      const healed = mergeCollinearWallsAfterDelete();
+      if (healed.length) {
+        bindRoomVerticesToWalls(true);
+        syncRoomsFromWalls();
+        Utils.toast(`🔗 Parete riunificata: ${healed.join(", ")}`, 2600);
+      }
     }
     else if (type === "opening") state.openings = state.openings.filter(o=>o.id!==id);
     else if (type === "electrical") state.electrical = state.electrical.filter(e=>e.id!==id);
@@ -5425,6 +5891,95 @@ const ProjectStore = (() => {
     else if (type === "room" || type === "room_vertex") state.rooms = state.rooms.filter(r=>r.id!==id);
     selected = null; inspectorOpen = false; emit("delete");
   }
+  // AUTO-MERGE COLLINEAR SPLIT WALLS ON DELETE (e.g. 1.3a + 1.3b -> 1.3!)
+  function mergeCollinearWallsAfterDelete() {
+    const mergedLabels = [];
+    const epsNode = 0.05, epsTouch = 0.09;
+    const flipWallDir = (w) => {
+      const len = Utils.wallVec(w).len;
+      const tx = w.x1, ty = w.y1;
+      w.x1 = w.x2; w.y1 = w.y2; w.x2 = tx; w.y2 = ty;
+      w.innerSide = -(w.innerSide || 1);
+      for (const op of (state.openings || [])) {
+        if (op.hostWallId === w.id) {
+          op.distanceFromStart = Utils.clamp(+(len - op.distanceFromStart - op.width).toFixed(3), 0.05, Math.max(0.05, len - op.width - 0.05));
+          op.swingDir = op.swingDir === "SX" ? "DX" : "SX";
+        }
+      }
+      for (const el of (state.electrical || [])) {
+        if (el.hostWallId === w.id) {
+          el.distanceFromStart = Utils.clamp(+(len - (el.distanceFromStart || 0)).toFixed(3), 0.05, Math.max(0.05, len - 0.05));
+        }
+      }
+    };
+    const isDegree2Junction = (px, py, idA, idB) => {
+      for (const o of state.walls) {
+        if (o.id === idA || o.id === idB) continue;
+        if (Utils.projectPointOnSegment(px, py, o.x1, o.y1, o.x2, o.y2).dist < epsTouch) return false;
+      }
+      return true;
+    };
+    let changed = true, guard = 0;
+    while (changed && guard++ < 24) {
+      changed = false;
+      for (let i = 0; i < state.walls.length; i++) {
+        const wA = state.walls[i];
+        if (!wA || wA.arcGroupId) continue;
+        for (let j = i + 1; j < state.walls.length; j++) {
+          const wB = state.walls[j];
+          if (!wB || wB.arcGroupId) continue;
+          if (wA.wallType !== wB.wallType) continue;
+          if (Math.abs((wA.thickness || 0.3) - (wB.thickness || 0.3)) > 0.005) continue;
+          if (Math.abs((wA.height || 2.7) - (wB.height || 2.7)) > 0.01) continue;
+          if ((wA.referenceLine || "inner") !== (wB.referenceLine || "inner")) continue;
+          const vA = Utils.wallVec(wA), vB = Utils.wallVec(wB);
+          const dot = vA.ux * vB.ux + vA.uy * vB.uy;
+          if (Math.abs(dot) < 0.996) continue;
+          const sameSide = dot > 0 ? ((wA.innerSide || 1) === (wB.innerSide || 1)) : ((wA.innerSide || 1) === -(wB.innerSide || 1));
+          if (!sameSide) continue;
+          let join = null;
+          if (Math.hypot(wA.x2 - wB.x1, wA.y2 - wB.y1) < epsNode) join = { aEnd: 2, bEnd: 1, px: wA.x2, py: wA.y2 };
+          else if (Math.hypot(wA.x2 - wB.x2, wA.y2 - wB.y2) < epsNode) join = { aEnd: 2, bEnd: 2, px: wA.x2, py: wA.y2 };
+          else if (Math.hypot(wA.x1 - wB.x1, wA.y1 - wB.y1) < epsNode) join = { aEnd: 1, bEnd: 1, px: wA.x1, py: wA.y1 };
+          else if (Math.hypot(wA.x1 - wB.x2, wA.y1 - wB.y2) < epsNode) join = { aEnd: 1, bEnd: 2, px: wA.x1, py: wA.y1 };
+          if (!join) continue;
+          if (!isDegree2Junction(join.px, join.py, wA.id, wB.id)) continue;
+          const baseA = (wA.parentWallCode || String(wA.wallCode || "")).replace(/[a-z]+$/i, "");
+          const baseB = (wB.parentWallCode || String(wB.wallCode || "")).replace(/[a-z]+$/i, "");
+          const wasSplit = (baseA && baseA === baseB) && (/[a-z]$/i.test(wA.wallCode || "") || /[a-z]$/i.test(wB.wallCode || "") || wA.parentWallCode || wB.parentWallCode);
+          if (!wasSplit) continue;
+          if (join.aEnd === 1) flipWallDir(wA);
+          if (join.bEnd === 2) flipWallDir(wB);
+          const lenA = Utils.wallVec(wA).len;
+          wA.x2 = wB.x2; wA.y2 = wB.y2;
+          for (const op of (state.openings || [])) {
+            if (op.hostWallId === wB.id) {
+              op.hostWallId = wA.id;
+              op.distanceFromStart = +(lenA + op.distanceFromStart).toFixed(3);
+            }
+          }
+          for (const el of (state.electrical || [])) {
+            if (el.hostWallId === wB.id) {
+              el.hostWallId = wA.id;
+              el.distanceFromStart = +(lenA + (el.distanceFromStart || 0)).toFixed(3);
+            }
+          }
+          state.walls.splice(j, 1);
+          const stillHasSiblings = state.walls.some(x => x.id !== wA.id && ((x.parentWallCode === baseA) || String(x.wallCode || "").replace(/[a-z]+$/i, "") === baseA));
+          if (!stillHasSiblings) {
+            wA.wallCode = baseA;
+            delete wA.parentWallCode;
+          }
+          if (!mergedLabels.includes(wA.wallCode)) mergedLabels.push(wA.wallCode);
+          changed = true;
+          break;
+        }
+        if (changed) break;
+      }
+    }
+    return mergedLabels;
+  }
+
   let activeProjId = "proj_default", projectList = [];
   function ensureProjId() {
     if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
@@ -6194,6 +6749,14 @@ const ProjectStore = (() => {
     return state.floors;
   }
 
+  function getLowerFloorWalls() {
+    ensureFloors();
+    const idx = state.floors.findIndex(f => f.id === state.activeFloorId);
+    if (idx <= 0) return [];
+    const lower = state.floors[idx - 1];
+    return (lower && Array.isArray(lower.walls)) ? lower.walls.filter(w => w.wallType === "external" || w.wallType === "boundary") : [];
+  }
+
   function switchFloor(floorId) {
     ensureFloors();
     if (floorId === state.activeFloorId) return true;
@@ -6229,10 +6792,19 @@ const ProjectStore = (() => {
     const newId = Utils.uid("fl");
     let clonedWalls = [], clonedCols = [], clonedStairs = [], clonedRooms = [];
     if (copyPerimeter) {
-      clonedWalls = (prevFl.walls || []).filter(w => w.wallType === "external").map(w => ({
-        ...JSON.parse(JSON.stringify(w)),
-        id: Utils.uid("w"), globalId: Utils.ifcGuid(), height: newH
-      }));
+      clonedWalls = (prevFl.walls || []).filter(w => w.wallType === "external").map(w => {
+        const cw = { ...JSON.parse(JSON.stringify(w)), id: Utils.uid("w"), globalId: Utils.ifcGuid(), height: newH };
+        const oldOff = Utils.getWallOffsets(cw);
+        if (oldOff.ref !== "outer") {
+          const cv = Utils.wallVec(cw);
+          cw.referenceLine = "outer";
+          const newOff = Utils.getWallOffsets(cw);
+          const sh = oldOff.dMid - newOff.dMid;
+          cw.x1 = +(cw.x1 + cv.nx * sh).toFixed(3); cw.y1 = +(cw.y1 + cv.ny * sh).toFixed(3);
+          cw.x2 = +(cw.x2 + cv.nx * sh).toFixed(3); cw.y2 = +(cw.y2 + cv.ny * sh).toFixed(3);
+        }
+        return cw;
+      });
       clonedCols = (prevFl.columns || []).map(c => ({
         ...JSON.parse(JSON.stringify(c)), id: Utils.uid("col"), globalId: Utils.ifcGuid(), H: newH
       }));
@@ -6622,7 +7194,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
@@ -6926,7 +7498,7 @@ const CV360 = (() => {
 })();
 const SnapEngine = (() => {
   let enabled = true, ortho = true;
-  function findSnap(pt, anchor, walls, tol, excludeWallId = null, step5cm = false) {
+  function findSnap(pt, anchor, walls, tol, excludeWallId = null, step5cm = false, columns = null, ghostWalls = null) {
     const guides = [];
     if (!enabled) {
       if (step5cm && anchor) {
@@ -6939,21 +7511,48 @@ const SnapEngine = (() => {
       return { x: pt.x, y: pt.y, type: null, symbol: "", guides };
     }
 
-    // 1. Direct Geometry Snaps (Origin 0,0,0 + Endpoints, Perpendicular, Midpoint)
     let best = null;
     const chk = (x,y,t,s,p) => { const d=Math.hypot(x-pt.x,y-pt.y); if(d<=tol&&(!best||p<best.p||(p===best.p&&d<best.d))) best={x:+x.toFixed(3),y:+y.toFixed(3),type:t,symbol:s,d,p,guides:[]}; };
     chk(0, 0, "Origine 0,0,0", "⊕", 0);
-    for (const w of walls) {
+    for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
-      chk(w.x1,w.y1,"Angolo","□",1);
-      chk(w.x2,w.y2,"Angolo","□",1);
+      chk(w.x1, w.y1, "Filo Angolo", "□", 1);
+      chk(w.x2, w.y2, "Filo Angolo", "□", 1);
+      const v = Utils.wallVec(w), off = Utils.getWallOffsets ? Utils.getWallOffsets(w) : { dIn: 0, dOut: -w.innerSide * w.thickness };
+      const i1x = w.x1 + v.nx * off.dIn, i1y = w.y1 + v.ny * off.dIn;
+      const i2x = w.x2 + v.nx * off.dIn, i2y = w.y2 + v.ny * off.dIn;
+      const e1x = w.x1 + v.nx * off.dOut, e1y = w.y1 + v.ny * off.dOut;
+      const e2x = w.x2 + v.nx * off.dOut, e2y = w.y2 + v.ny * off.dOut;
+      chk(i1x, i1y, "Filo Interno", "□", 1.1);
+      chk(i2x, i2y, "Filo Interno", "□", 1.1);
+      chk(e1x, e1y, "Filo Esterno", "◇", 1.2);
+      chk(e2x, e2y, "Filo Esterno", "◇", 1.2);
       const pr = Utils.projectPointOnSegment(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2);
       if (pr.t > 0.01 && pr.t < 0.99) chk(pr.x, pr.y, "Perpendicolare", "⊥", 2);
-      chk((w.x1+w.x2)/2,(w.y1+w.y2)/2,"Mediana","△",3);
+      const prE = Utils.projectPointOnSegment(pt.x, pt.y, e1x, e1y, e2x, e2y);
+      if (prE.t > 0.01 && prE.t < 0.99) chk(prE.x, prE.y, "Filo Esterno", "⊥", 2.2);
+      chk((w.x1+w.x2)/2, (w.y1+w.y2)/2, "Mediana", "△", 3);
+    }
+    const cols = columns || (typeof ProjectStore !== "undefined" && ProjectStore.state && ProjectStore.state.columns) || [];
+    for (const c of cols) {
+      const rad = (c.rotDeg || 0) * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+      const hx = (c.L || 0.30) / 2, hy = (c.P || 0.30) / 2;
+      for (const [lx, ly] of [[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy],[0,-hy],[0,hy],[-hx,0],[hx,0]]) {
+        chk(c.x + lx * cs - ly * sn, c.y + lx * sn + ly * cs, "Filo Pilastro", "▪", 1.15);
+      }
+    }
+    const gWalls = ghostWalls || (typeof ProjectStore !== "undefined" && ProjectStore.showGhostLowerFloor && ProjectStore.getLowerFloorWalls ? ProjectStore.getLowerFloorWalls() : []);
+    for (const gw of gWalls) {
+      const v = Utils.wallVec(gw), off = Utils.getWallOffsets ? Utils.getWallOffsets(gw) : { dOut: -gw.innerSide * gw.thickness };
+      const e1x = gw.x1 + v.nx * off.dOut, e1y = gw.y1 + v.ny * off.dOut;
+      const e2x = gw.x2 + v.nx * off.dOut, e2y = gw.y2 + v.ny * off.dOut;
+      chk(e1x, e1y, "Filo Piano Inf.", "⬚", 1.3);
+      chk(e2x, e2y, "Filo Piano Inf.", "⬚", 1.3);
+      const prG = Utils.projectPointOnSegment(pt.x, pt.y, e1x, e1y, e2x, e2y);
+      if (prG.t > 0.01 && prG.t < 0.99) chk(prG.x, prG.y, "Filo Piano Inf.", "⬚", 2.4);
     }
     if (best) return best;
 
-    // 2. Polar Angle Tracking + 5 cm Incremental Stepping when drawing from anchor
     let rx = pt.x, ry = pt.y, snapType = "Libero", snapSym = "+";
     let lockedH = false, lockedV = false;
     if (anchor) {
@@ -6962,7 +7561,6 @@ const SnapEngine = (() => {
       if (rawL > 0.01) {
         let angDeg = Math.atan2(dy, dx) * 180 / Math.PI;
         if (ortho) {
-          // Polar tracking every 45° (stronger magnetic pull on 0°/90°/180°/270°)
           const cardNear = Math.round(angDeg / 90) * 90;
           const diagNear = Math.round(angDeg / 45) * 45;
           if (Math.abs(angDeg - cardNear) <= 14) {
@@ -6989,26 +7587,19 @@ const SnapEngine = (() => {
       snapType = "Griglia 5cm";
     }
 
-    // 3. Opposite-Wall Polar Alignment Snaps (Object Snap Tracking X & Y!)
     const alignTol = Math.max(tol * 1.15, 0.14);
     let bestAlignX = null, bestAlignY = null;
-    for (const w of walls) {
+    for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
       for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
         if (anchor && Math.hypot(ep.x - anchor.x, ep.y - anchor.y) < 0.04) continue;
-        // Vertical alignment with opposite wall corner (same X)
         if (!lockedV) {
           const dxA = Math.abs(rx - ep.x);
-          if (dxA <= alignTol && Math.abs(ry - ep.y) > 0.08 && (!bestAlignX || dxA < bestAlignX.d)) {
-            bestAlignX = { d: dxA, ref: ep };
-          }
+          if (dxA <= alignTol && Math.abs(ry - ep.y) > 0.08 && (!bestAlignX || dxA < bestAlignX.d)) bestAlignX = { d: dxA, ref: ep };
         }
-        // Horizontal alignment with opposite wall corner (same Y)
         if (!lockedH) {
           const dyA = Math.abs(ry - ep.y);
-          if (dyA <= alignTol && Math.abs(rx - ep.x) > 0.08 && (!bestAlignY || dyA < bestAlignY.d)) {
-            bestAlignY = { d: dyA, ref: ep };
-          }
+          if (dyA <= alignTol && Math.abs(rx - ep.x) > 0.08 && (!bestAlignY || dyA < bestAlignY.d)) bestAlignY = { d: dyA, ref: ep };
         }
       }
     }
@@ -7026,7 +7617,6 @@ const SnapEngine = (() => {
   }
   return { get enabled(){return enabled;}, set enabled(v){enabled=v;}, get ortho(){return ortho;}, set ortho(v){ortho=v;}, findSnap };
 })();
-
 class PointerController {
   constructor(canvas, h) {
     this.canvas = canvas; this.h = h; this.pointers = new Map();
@@ -7095,9 +7685,30 @@ class PointerController {
 const Plan2D = (() => {
   const canvas = document.getElementById("canvas2D"), ctx = canvas.getContext("2d");
   let cam = { x: 2.6, y: 2.05, scale: 92 }, tool = "select";
-  let drawStart = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, chainPts = [];
+  let drawStart = null, arcEndPt = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, drawWallType = "external", drawRefLine = "inner", chainPts = [];
   let qrPreview = null, northHoldTimer = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
-  let dimHitBoxes = [];
+  let dimHitBoxes = [], placedLabelRects = [];
+  const isWallDrawingTool = (t) => (t === "wall-single" || t === "wall-chain" || t === "wall-arc" || t === "wall-int" || t === "wall-ext" || t === "wall-chain-ext" || t === "wall-chain-int" || t === "wall-parapet" || t === "wall-boundary" || t === "rect-room");
+  const getDrawSpec = () => {
+    if (tool === "wall-parapet") {
+      const ps = Utils.getParapetSpec(Plan2D._parRailingType || "ringhiera");
+      return { wallType: "parapet", thickness: ps.thickness, refLine: drawRefLine, height: 1.00, parSpec: ps };
+    }
+    let wt = drawWallType;
+    if (tool === "wall-int" || tool === "wall-chain-int") wt = "partition";
+    else if (tool === "wall-ext" || tool === "wall-chain-ext") wt = "external";
+    else if (tool === "wall-boundary") wt = "boundary";
+    const th = wt === "partition" ? 0.10 : (wt === "boundary" ? 0.15 : 0.30);
+    return { wallType: wt, thickness: th, refLine: drawRefLine, height: ProjectStore.state.roomHeight, parSpec: null };
+  };
+  const collidesLabel = (x, y, w, h) => {
+    const r = { x0: x - w/2 - 2, y0: y - h/2 - 2, x1: x + w/2 + 2, y1: y + h/2 + 2 };
+    for (const p of placedLabelRects) {
+      if (r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0) return true;
+    }
+    placedLabelRects.push(r);
+    return false;
+  };
   const patterns = {};
   // BACKGROUND CATASTRAL FLOORPLAN STATE (Ricalco 2D con calibrazione metrica 2 punti)
   const bgPlan = { img: null, dataUrl: null, x: 0, y: 0, mPerPx: 0.01, opacity: 0.48, rotDeg: 0, visible: true, fileName: "", isPdf: false, roi: null, pdfTexts: [], pageW_m: 0.210, pageH_m: 0.297, scaleDenom: null, userCalibrated: false, heightM: null };
@@ -7228,12 +7839,16 @@ const Plan2D = (() => {
     let ta=ang; if(ta>Math.PI/2)ta-=Math.PI; if(ta<=-Math.PI/2)ta+=Math.PI;
     const mx = (sa.x+sb.x)/2, my = (sa.y+sb.y)/2;
     const isPartDim = !!(meta && meta.isPartial);
-    ctx.translate(mx, my); ctx.rotate(ta);
+    if (isPartDim && !isAct && cam.scale < 34) { ctx.restore(); return; }
     ctx.font = isPartDim
-      ? (isAct ? "italic 700 8.8px ui-monospace, monospace" : "italic 600 8.2px ui-monospace, monospace")
-      : (isAct ? "800 10.2px ui-monospace, monospace" : "700 9.8px ui-monospace, monospace");
-    ctx.textAlign = "center";
+      ? (isAct ? "italic 700 9.4px ui-monospace, monospace" : "italic 600 8.8px ui-monospace, monospace")
+      : (isAct ? "800 11px ui-monospace, monospace" : "700 10.4px ui-monospace, monospace");
     const tw = ctx.measureText(label).width;
+    const bw = Math.abs(Math.cos(ta)) * (tw + 8) + Math.abs(Math.sin(ta)) * 13;
+    const bh = Math.abs(Math.sin(ta)) * (tw + 8) + Math.abs(Math.cos(ta)) * 13;
+    if (!isAct && collidesLabel(mx, my, bw, bh)) { ctx.restore(); return; }
+    ctx.translate(mx, my); ctx.rotate(ta);
+    ctx.textAlign = "center";
     if (isPartDim) {
       ctx.textBaseline = "middle";
       if (isAct) {
@@ -7285,7 +7900,7 @@ const Plan2D = (() => {
 
   function render() {
     const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-    dimHitBoxes = [];
+    dimHitBoxes = []; placedLabelRects = [];
     const st = ProjectStore.state, sel = ProjectStore.selected, isR = ProjectStore.renderStyle === "render";
 
     ctx.clearRect(0, 0, r.width, r.height);
@@ -7788,38 +8403,58 @@ const Plan2D = (() => {
       }
     }
 
-    // WALLS & PARAPETS (2-Pass Clean Intersections)
+    // GHOST LOWER-FLOOR FACADE REFERENCE (Coerenza filo esterno tra IfcBuildingStorey)
+    if (ProjectStore.showGhostLowerFloor && ProjectStore.getLowerFloorWalls) {
+      const gWalls = ProjectStore.getLowerFloorWalls();
+      if (gWalls.length) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(14, 165, 233, 0.42)";
+        ctx.lineWidth = 1.6; ctx.setLineDash([8, 4, 2, 4]);
+        for (const gw of gWalls) {
+          const gm = Utils.computeWallMiter(gw, gWalls);
+          const sa = worldToScreen(gm.ext1.x, gm.ext1.y), sb = worldToScreen(gm.ext2.x, gm.ext2.y);
+          ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // WALLS & PARAPETS (2-Pass Clean Intersections with Fixed-Line / Fili Fissi Engine!)
     const visWalls = st.walls.filter(w => ProjectStore.isLayerOn(w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI"));
     const miters = visWalls.map(w => {
-      const m = Utils.computeWallMiter(w, visWalls), v = m.v;
+      const m = Utils.computeWallMiter(w, visWalls), v = m.v, off = m.off || Utils.getWallOffsets(w);
       const ops = st.openings.filter(o => o.hostWallId === w.id).sort((a,b) => a.distanceFromStart - b.distanceFromStart);
       const segs = []; let cur = 0;
       for (const op of ops) { if (op.distanceFromStart > cur) segs.push([cur, op.distanceFromStart]); cur = op.distanceFromStart + op.width; }
       if (cur < v.len) segs.push([cur, v.len]);
-      return { w, m, v, ops, segs };
+      return { w, m, v, off, ops, segs };
     });
-    for (const { w, m, v, segs } of miters) {
+    for (const { w, m, v, off, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
       const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
       ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isBnd ? (isR ? "rgba(148,163,184,0.34)" : "rgba(226,232,240,0.42)") : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#e2e8f0")));
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
-        const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
-        const e1=isF?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy}, e2=isL?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy};
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux*d0 + v.nx*off.dIn, y: w.y1 + v.uy*d0 + v.ny*off.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux*d1 + v.nx*off.dIn, y: w.y1 + v.uy*d1 + v.ny*off.dIn };
+        const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
+        const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
         ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();
       }
     }
-    for (const { w, m, v, ops, segs } of miters) {
+    for (const { w, m, v, off, ops, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
       const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
       const wLyrId = isBnd ? "MURI_SPESSORE_IGNOTO" : (w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI");
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
-        const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
-        const e1=isF?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy}, e2=isL?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy};
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux*d0 + v.nx*off.dIn, y: w.y1 + v.uy*d0 + v.ny*off.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux*d1 + v.nx*off.dIn, y: w.y1 + v.uy*d1 + v.ny*off.dIn };
+        const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
+        const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
         ctx.save();
         ctx.strokeStyle = isSel ? "#0ea5e9" : (isPar ? (w.railingType==="vetro"?"#0284c7":"#475569") : (isR ? "#0f172a" : "#000000"));
@@ -7846,16 +8481,44 @@ const Plan2D = (() => {
         if (!isL || !m.joinedEnd) { ctx.beginPath(); ctx.moveTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.stroke(); }
         ctx.restore();
       }
+      if (isSel && !isPar) {
+        const sr1 = worldToScreen(w.x1, w.y1), sr2 = worldToScreen(w.x2, w.y2);
+        ctx.save();
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.2; ctx.setLineDash([10, 4, 2, 4]);
+        ctx.beginPath(); ctx.moveTo(sr1.x, sr1.y); ctx.lineTo(sr2.x, sr2.y); ctx.stroke();
+        ctx.setLineDash([]);
+        const rmx = (w.x1 + w.x2) * 0.5, rmy = (w.y1 + w.y2) * 0.5;
+        const smA = worldToScreen(rmx, rmy);
+        const growthSign = off.ref === "outer" ? off.sIn : -off.sIn;
+        const tickW = off.ref === "center" ? 0 : Math.max(0.16, off.th * 0.85);
+        if (tickW > 0) {
+          const smB = worldToScreen(rmx + v.nx * growthSign * tickW, rmy + v.ny * growthSign * tickW);
+          ctx.strokeStyle = "#f59e0b"; ctx.fillStyle = "#f59e0b"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(smA.x, smA.y); ctx.lineTo(smB.x, smB.y); ctx.stroke();
+          const angT = Math.atan2(smB.y - smA.y, smB.x - smA.x), ah = 5.5;
+          ctx.beginPath(); ctx.moveTo(smB.x, smB.y);
+          ctx.lineTo(smB.x - Math.cos(angT - 0.5) * ah, smB.y - Math.sin(angT - 0.5) * ah);
+          ctx.lineTo(smB.x - Math.cos(angT + 0.5) * ah, smB.y - Math.sin(angT + 0.5) * ah);
+          ctx.closePath(); ctx.fill();
+        }
+        const refTag = off.ref === "outer" ? "FILO EST" : (off.ref === "center" ? "ASSE" : "FILO INT");
+        ctx.font = "800 7.5px ui-monospace, monospace";
+        const tw = ctx.measureText(refTag).width + 8;
+        ctx.fillStyle = "#0284c7"; rr(smA.x - tw/2, smA.y - 18, tw, 12, 3.5); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(refTag, smA.x, smA.y - 11.5);
+        ctx.restore();
+      }
       const hasSelOp = sel && sel.type === "opening" && ops.some(o => o.id === sel.id);
       if (ProjectStore.isLayerOn("QUOTE_UNI") || hasSelOp) {
-        const outSign = -w.innerSide;
+        const outSign = -off.sIn;
         const isPart = w.wallType === "partition";
         const cs = Utils.getWallClearSpan(w, visWalls);
         const s0 = cs.startTrim, sEnd = v.len - cs.endTrim;
         const hasExtWin = ops.some(o => o.kind === "window" || o.kind === "french_door");
         const extClear = hasExtWin ? Math.max(0.58, 52 / cam.scale) : 0.52;
-        const baseOff = outSign * (w.thickness + (isPart ? 0.28 : extClear));
-        const totOff  = outSign * (w.thickness + (isPart ? 0.52 : (extClear + 0.30)));
+        const baseOff = off.dOut + outSign * (isPart ? 0.28 : extClear);
+        const totOff  = off.dOut + outSign * (isPart ? 0.52 : (extClear + 0.30));
         if (ops.length) {
           let prev = s0;
           for (let oi = 0; oi < ops.length; oi++) {
@@ -7880,21 +8543,23 @@ const Plan2D = (() => {
           drawUNIDim(cs.x1, cs.y1, cs.x2, cs.y2, totOff, Utils.fmtDim(cs.clearLen, st.unit), isR, { kind: "wall_total", wallId: w.id, active: isSel });
         }
       }
-      if (w.wallCode) {
+      if (w.wallCode && (isSel || cam.scale >= 28)) {
         let bestSeg = [0, v.len];
         if (segs.length) bestSeg = segs.reduce((a, b) => (b[1]-b[0] > a[1]-a[0] ? b : a), segs[0]);
         const midS = (bestSeg[0] + bestSeg[1]) / 2;
-        const mx = w.x1 + v.ux * midS - v.nx * w.innerSide * (w.thickness * 0.5);
-        const my = w.y1 + v.uy * midS - v.ny * w.innerSide * (w.thickness * 0.5);
+        const mx = w.x1 + v.ux * midS + v.nx * off.dMid;
+        const my = w.y1 + v.uy * midS + v.ny * off.dMid;
         const sm = worldToScreen(mx, my);
-        ctx.save();
-        ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "rgba(15, 23, 42, 0.84)");
-        ctx.strokeStyle = isSel ? "#ffffff" : "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 0.85;
-        rr(sm.x - 11.5, sm.y - 6, 23, 12, 3.5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffffff"; ctx.font = "700 7.4px ui-monospace, monospace";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
-        ctx.restore();
+        if (isSel || !collidesLabel(sm.x, sm.y, 24, 12)) {
+          ctx.save();
+          ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "rgba(15, 23, 42, 0.84)");
+          ctx.strokeStyle = isSel ? "#ffffff" : "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 0.85;
+          rr(sm.x - 11.5, sm.y - 6, 23, 12, 3.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 7.4px ui-monospace, monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
+          ctx.restore();
+        }
       }
     }
 
@@ -8063,11 +8728,12 @@ const Plan2D = (() => {
       const lyr = op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE");
       if (!ProjectStore.isLayerOn(lyr)) continue;
       const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
-      const isSel = sel && sel.type === "opening" && sel.id === op.id, v = Utils.wallVec(w);
+      const isSel = sel && sel.type === "opening" && sel.id === op.id, v = Utils.wallVec(w), wOff = Utils.getWallOffsets(w);
+      const inOffX = v.nx * wOff.dIn, inOffY = v.ny * wOff.dIn;
       const d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const p0 = worldToScreen(w.x1+v.ux*d0,w.y1+v.uy*d0), p1 = worldToScreen(w.x1+v.ux*d1,w.y1+v.uy*d1);
-      const ox = -v.nx*w.innerSide*w.thickness, oy = -v.ny*w.innerSide*w.thickness;
-      const e0 = worldToScreen(w.x1+v.ux*d0+ox,w.y1+v.uy*d0+oy), e1 = worldToScreen(w.x1+v.ux*d1+ox,w.y1+v.uy*d1+oy);
+      const p0 = worldToScreen(w.x1+v.ux*d0+inOffX,w.y1+v.uy*d0+inOffY), p1 = worldToScreen(w.x1+v.ux*d1+inOffX,w.y1+v.uy*d1+inOffY);
+      const ox = -v.nx*wOff.sIn*wOff.th, oy = -v.ny*wOff.sIn*wOff.th;
+      const e0 = worldToScreen(w.x1+v.ux*d0+inOffX+ox,w.y1+v.uy*d0+inOffY+oy), e1 = worldToScreen(w.x1+v.ux*d1+inOffX+ox,w.y1+v.uy*d1+inOffY+oy);
       ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : (op.kind==="door"?(isR?"#7c4a21":"#475569"):(isR?"#0284c7":"#475569")); ctx.lineWidth = isSel ? 2.2 : 1.5;
       if (op.kind === "aperture") {
         ctx.setLineDash(op.archStyle === "arch" ? [3,3] : [6,4]);
@@ -8639,7 +9305,8 @@ const Plan2D = (() => {
     }
 
     if (drawStart && hoverSnap) {
-      const th = tool === "draw-kitchen" ? 0.60 : (tool === "wall-parapet" ? 0.12 : ((tool === "wall-int" || tool === "wall-chain-int") ? 0.10 : 0.30));
+      const dSpec = getDrawSpec();
+      const th = tool === "draw-kitchen" ? 0.60 : dSpec.thickness;
       const dx = hoverSnap.x - drawStart.x, dy = hoverSnap.y - drawStart.y;
       const len = Math.hypot(dx, dy);
       const s0 = worldToScreen(drawStart.x, drawStart.y), s1 = worldToScreen(hoverSnap.x, hoverSnap.y);
@@ -8709,25 +9376,58 @@ const Plan2D = (() => {
         ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(lbl, cx, cy);
         ctx.restore();
+      } else if (tool === "wall-arc" && arcEndPt) {
+        const ax = drawStart.x, ay = drawStart.y, cx = arcEndPt.x, cy = arcEndPt.y, bx = hoverSnap.x, by = hoverSnap.y;
+        const D = 2 * (ax*(by-cy) + bx*(cy-ay) + cx*(ay-by));
+        const arcPts = [];
+        let radLbl = "Retto";
+        if (Math.abs(D) > 1e-4) {
+          const ux = ((ax*ax+ay*ay)*(by-cy) + (bx*bx+by*by)*(cy-ay) + (cx*cx+cy*cy)*(ay-by)) / D;
+          const uy = ((ax*ax+ay*ay)*(cx-bx) + (bx*bx+by*by)*(ax-cx) + (cx*cx+cy*cy)*(bx-ax)) / D;
+          const R = Math.hypot(ax-ux, ay-uy);
+          if (Number.isFinite(R) && R > 0.15 && R < 80) {
+            const normA = a => ((a % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+            const a1 = Math.atan2(ay-uy, ax-ux), aM = Math.atan2(by-uy, bx-ux), a2 = Math.atan2(cy-uy, cx-ux);
+            const d12 = normA(a2-a1), d1M = normA(aM-a1), sweep = d1M <= d12 ? d12 : -(Math.PI*2 - d12);
+            radLbl = `R=${R.toFixed(2)}m • Svil=${(Math.abs(sweep)*R).toFixed(2)}m`;
+            for (let k = 0; k <= 16; k++) {
+              const ang = a1 + sweep * (k / 16);
+              arcPts.push({ x: ux + Math.cos(ang)*R, y: uy + Math.sin(ang)*R });
+            }
+          }
+        }
+        if (arcPts.length < 2) arcPts.push(drawStart, arcEndPt);
+        ctx.save();
+        ctx.strokeStyle = "rgba(14, 165, 233, 0.35)"; ctx.lineWidth = Math.max(4, th * cam.scale); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        arcPts.forEach((p, idx) => { const sp = worldToScreen(p.x, p.y); idx === 0 ? ctx.moveTo(sp.x, sp.y) : ctx.lineTo(sp.x, sp.y); });
+        ctx.stroke();
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6; ctx.setLineDash([8, 4, 2, 4]); ctx.stroke(); ctx.setLineDash([]);
+        const sMid = worldToScreen(bx, by);
+        const lbl = `ARCO • ${radLbl}`;
+        ctx.font = "700 10.5px ui-monospace, monospace"; const tw = ctx.measureText(lbl).width + 14;
+        ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.2;
+        rr(sMid.x - tw/2, sMid.y - 26, tw, 20, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lbl, sMid.x, sMid.y - 16);
+        ctx.restore();
       } else if (len > 0.02) {
-        // 3. Semi-Transparent Ghost Wall with REAL Thickness (30cm / 10cm) + THICK Dashed Construction Line!
         const nx = -dy / len, ny = dx / len;
-        const ox = -nx * drawInnerSide * th, oy = -ny * drawInnerSide * th;
-        const e0 = worldToScreen(drawStart.x + ox, drawStart.y + oy);
-        const e1 = worldToScreen(hoverSnap.x + ox, hoverSnap.y + oy);
+        const gOff = Utils.getWallOffsets({ thickness: th, innerSide: drawInnerSide, referenceLine: tool === "draw-kitchen" ? "inner" : dSpec.refLine });
+        const gi0 = worldToScreen(drawStart.x + nx * gOff.dIn, drawStart.y + ny * gOff.dIn);
+        const gi1 = worldToScreen(hoverSnap.x + nx * gOff.dIn, hoverSnap.y + ny * gOff.dIn);
+        const e0 = worldToScreen(drawStart.x + nx * gOff.dOut, drawStart.y + ny * gOff.dOut);
+        const e1 = worldToScreen(hoverSnap.x + nx * gOff.dOut, hoverSnap.y + ny * gOff.dOut);
         ctx.save();
         ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
         ctx.strokeStyle = "rgba(2, 132, 199, 0.92)";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
+        ctx.moveTo(gi0.x, gi0.y); ctx.lineTo(gi1.x, gi1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        // THICK dashed construction line along the reference face
-        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.setLineDash([9, 5]);
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.setLineDash([10, 4, 2, 4]);
         ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
         ctx.setLineDash([]);
-        // Dynamic Arrowed Dimension Line offset cleanly from the ghost wall!
-        const dimOff = (th + 0.28) * (-drawInnerSide);
+        const dimOff = gOff.dOut + 0.28 * (-drawInnerSide);
         const da0 = worldToScreen(drawStart.x + nx * dimOff, drawStart.y + ny * dimOff);
         const da1 = worldToScreen(hoverSnap.x + nx * dimOff, hoverSnap.y + ny * dimOff);
         const dAng = Math.atan2(da1.y - da0.y, da1.x - da0.x), ah = 7;
@@ -9094,7 +9794,7 @@ const Plan2D = (() => {
     onSingleDown(pt, e) {
       UI.closeWallPopover();
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (e.button === 2 && (tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-int" || tool === "wall-ext" || tool === "wall-parapet")) { stopWallDraw(); Utils.toast("✓ Tracciamento muri terminato"); return; }
+      if (e.button === 2 && isWallDrawingTool(tool)) { stopWallDraw(); Utils.toast("✓ Tracciamento muri terminato"); return; }
       if (e.button === 2 || e.button === 1) { dragState = { mode: "pan" }; canvas.style.cursor = "grabbing"; return; }
       if (qrPreview) {
         // Clicking any wall switches the Quick Room Preview to attach to that wall!
@@ -9210,8 +9910,28 @@ const Plan2D = (() => {
         }
         render(); return;
       }
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") {
+      if (isWallDrawingTool(tool)) {
         const snap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
+        if (tool === "wall-arc") {
+          if (!drawStart) {
+            drawStart = { x: snap.x, y: snap.y }; arcEndPt = null;
+            hoverSnap = { ...snap };
+            Utils.toast("↪ Punto 1 fissato: tocca il punto finale dell\x27arco (P2)");
+          } else if (!arcEndPt) {
+            if (Utils.dist2D(drawStart, snap) < 0.25) return Utils.toast("Sposta il punto finale almeno a 25 cm");
+            arcEndPt = { x: snap.x, y: snap.y };
+            hoverSnap = { x: (drawStart.x + arcEndPt.x)/2, y: (drawStart.y + arcEndPt.y)/2 + 0.5, guides: [] };
+            Utils.toast("↪ Punto 2 fissato: muovi il cursore per definire la curva e clicca per creare!");
+          } else {
+            hoverSnap = snap;
+            const dSpec = getDrawSpec();
+            const segs = ProjectStore.addArcWall(drawStart, arcEndPt, hoverSnap, { wallType: dSpec.wallType, thickness: dSpec.thickness, referenceLine: dSpec.refLine, innerSide: drawInnerSide });
+            stopWallDraw();
+            Utils.toast(`✅ Muro ad arco creato (${segs.length} tratti IFC4X3)`);
+            return;
+          }
+          syncWallHud(); render(); return;
+        }
         if (!drawStart) {
           drawStart = { x: snap.x, y: snap.y };
           chainPts = [{ x: snap.x, y: snap.y }];
@@ -9219,7 +9939,6 @@ const Plan2D = (() => {
           dragState = { mode: "draw_wall_drag" };
           syncWallHud();
         } else {
-          // If user already started a wall, either drag to refine or tap to commit!
           hoverSnap = snap;
           dragState = { mode: "draw_wall_refine", moved: false };
           syncWallHud();
@@ -9300,7 +10019,7 @@ const Plan2D = (() => {
     },
     onSingleMove(pt, dx, dy) {
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen") {
+      if (isWallDrawingTool(tool) || tool === "draw-kitchen") {
         hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (dragState && dragState.mode === "draw_wall_refine") dragState.moved = true;
         syncWallHud();
@@ -9376,7 +10095,7 @@ const Plan2D = (() => {
       }
     },
     onSingleUp(pt, moved) {
-      if ((tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") && drawStart && hoverSnap) {
+      if (isWallDrawingTool(tool) && tool !== "wall-arc" && drawStart && hoverSnap) {
         // Tap on second point (not a drag refinement) commits the ghost wall immediately!
         if (tool === "rect-room") {
           const okRect = Math.abs(hoverSnap.x - drawStart.x) >= 0.30 && Math.abs(hoverSnap.y - drawStart.y) >= 0.30;
@@ -9439,17 +10158,25 @@ const Plan2D = (() => {
     if (!hud) return;
     const kHud = document.getElementById("kitchenDrawHud");
     if (kHud) kHud.classList.toggle("open", tool === "draw-kitchen");
-    const isWallTool = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room");
-    if (!isWallTool || !drawStart) { hud.classList.remove("open"); return; }
+    const isWallTool = isWallDrawingTool(tool);
+    if (!isWallTool) { hud.classList.remove("open"); return; }
     hud.classList.add("open");
-    document.getElementById("wdTypeLbl").textContent = tool === "rect-room" ? "▭ Vano 4M" : (tool === "wall-parapet" ? "⊞ Parap. 1m" : (tool === "wall-chain-ext" ? "⛓️ Est. 30" : (tool === "wall-chain-int" ? "⛓️ Int. 10" : (tool === "wall-int" ? "▯ 10cm" : "▮ 30cm"))));
+    const dSpec = getDrawSpec();
+    const refShort = { inner: "Int", center: "Asse", outer: "Est" }[dSpec.refLine] || "Int";
+    const modeLbl = tool === "rect-room" ? "Vano 4M" : (tool === "wall-arc" ? "Arco" : (tool === "wall-parapet" ? "Parap." : ((tool === "wall-chain" || tool === "wall-chain-ext" || tool === "wall-chain-int") ? "Concat." : "Muro")));
+    const thCm = Math.round(dSpec.thickness * 100);
+    document.getElementById("wdTypeLbl").textContent = `${modeLbl} ${thCm}cm`;
+    const refBtn = document.getElementById("btnWallRefCycle");
+    if (refBtn) refBtn.textContent = `Filo: ${refShort}`;
     const inp = document.getElementById("wallLenInput"), angB = document.getElementById("wallAngBadge");
-    if (hoverSnap) {
+    if (drawStart && hoverSnap) {
       const dx = hoverSnap.x - drawStart.x, dy = hoverSnap.y - drawStart.y, len = Math.hypot(dx, dy);
       const deg = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI) % 360 + 360) % 360);
       if (document.activeElement !== inp) inp.value = len > 0.01 ? Utils.fmtDim(len, ProjectStore.state.unit) : "";
       inp.placeholder = `L (${ProjectStore.state.unit})`;
       angB.textContent = `${deg}°${hoverSnap.symbol ? " " + hoverSnap.symbol : ""}`;
+    } else if (angB) {
+      angB.textContent = tool === "wall-arc" ? "3 Punti" : "Pronto";
     }
   }
   function commitGhostWall() {
@@ -9473,11 +10200,11 @@ const Plan2D = (() => {
     }
     const len = Utils.dist2D(drawStart, hoverSnap);
     if (len < 0.05) return Utils.toast("Sposta il dito o inserisci una misura!");
-    const isChain = (tool === "wall-chain-ext" || tool === "wall-chain-int");
-    const isInt = (tool === "wall-int" || tool === "wall-chain-int"), isPar = tool === "wall-parapet", isBnd = tool === "wall-boundary";
-    const parSpec = isPar ? Utils.getParapetSpec(Plan2D._parRailingType || "ringhiera") : null;
+    const dSpec = getDrawSpec();
+    const isChain = (tool === "wall-chain" || tool === "wall-chain-ext" || tool === "wall-chain-int");
+    const isInt = dSpec.wallType === "partition", isPar = dSpec.wallType === "parapet", isBnd = dSpec.wallType === "boundary";
+    const parSpec = dSpec.parSpec;
     const parRType = parSpec ? parSpec.railingType : undefined;
-    const parTh = parSpec ? parSpec.thickness : 0.12;
     const endX = +hoverSnap.x.toFixed(3), endY = +hoverSnap.y.toFixed(3);
     const closedExisting = st.walls.some(o => Math.hypot(o.x1 - endX, o.y1 - endY) < 0.08 || Math.hypot(o.x2 - endX, o.y2 - endY) < 0.08);
     ProjectStore.snapshot();
@@ -9486,16 +10213,17 @@ const Plan2D = (() => {
       id: Utils.uid("w"), globalId: Utils.ifcGuid(), ifcClass: isPar ? "IfcRailing" : "IfcWall",
       x1: +drawStart.x.toFixed(3), y1: +drawStart.y.toFixed(3),
       x2: endX, y2: endY,
-      thickness: isPar ? parTh : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
-      height: isPar ? 1.00 : st.roomHeight,
-      wallType: isPar ? "parapet" : (isBnd ? "boundary" : (isInt ? "partition" : "external")),
+      thickness: dSpec.thickness,
+      height: dSpec.height,
+      wallType: dSpec.wallType,
       railingType: parRType,
       thermalBoundary: isBnd ? "unknown" : (isInt ? "heated_adjacent" : "exterior"),
-      thicknessKnown: isPar ? true : false,
-      thicknessSource: isPar ? "observed" : "assumed",
+      thicknessKnown: isPar ? true : !isBnd,
+      thicknessSource: isPar ? "observed" : (isBnd ? "assumed" : "observed"),
       dimSource: "observed",
-      stratigraphy: isPar ? parSpec.stratigraphy : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
-      innerSide: drawInnerSide
+      stratigraphy: isPar ? parSpec.stratigraphy : (isBnd ? "Muro di confine (altra proprietà)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
+      innerSide: drawInnerSide,
+      referenceLine: dSpec.refLine
     };
     st.walls.push(nw);
     ProjectStore.autoConnectWall(nw.id, false);
@@ -9568,8 +10296,17 @@ const Plan2D = (() => {
     commitGhostWall();
   }
   function flipDrawSide() { drawInnerSide = -drawInnerSide; render(); }
+  function setDrawWallType(wt) { if (["external","partition","boundary"].includes(wt)) { drawWallType = wt; syncWallHud(); render(); } }
+  function setDrawRefLine(rl) { if (["inner","center","outer"].includes(rl)) { drawRefLine = rl; syncWallHud(); render(); } }
+  function cycleDrawRefLine() {
+    const ord = ["inner","center","outer"];
+    drawRefLine = ord[(ord.indexOf(drawRefLine) + 1) % ord.length];
+    syncWallHud(); render();
+    const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
+    Utils.toast(`📏 Filo Fisso disegno: ${lbls[drawRefLine]}`);
+  }
   function stopWallDraw() {
-    drawStart = null; hoverSnap = null; chainPts = []; tool = "select";
+    drawStart = null; arcEndPt = null; hoverSnap = null; chainPts = []; tool = "select";
     document.getElementById("btnToolSelect").classList.add("active");
     document.getElementById("btnToolWall").classList.remove("active");
     updateCursor2D(); syncWallHud(); render();
@@ -9910,7 +10647,7 @@ const Plan2D = (() => {
   }
   function toggleNorthPinMove() { northPinMove = !northPinMove; northMoveActive = northPinMove; render(); if (northPinMove) Utils.toast("✥ Trascina o tocca il punto in cui spostare il Nord", 2600); return northPinMove; }
   function updateCursor2D(pt = null) {
-    const isDraw = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
+    const isDraw = (isWallDrawingTool(tool) || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
     if (isDraw) { canvas.style.cursor = "crosshair"; return; }
     if (tool === "bg-move") { canvas.style.cursor = (dragState && dragState.mode === "bg_move") ? "grabbing" : "grab"; return; }
     if (dragState && dragState.mode === "pan") { canvas.style.cursor = "grabbing"; return; }
@@ -9928,7 +10665,7 @@ const Plan2D = (() => {
     if (e.buttons !== 0) return;
     const rect = canvas.getBoundingClientRect();
     const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    const isWallHover = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen");
+    const isWallHover = (isWallDrawingTool(tool) || tool === "draw-kitchen");
     if (isWallHover) {
       const wpt = screenToWorld(pt.x, pt.y);
       hoverSnap = SnapEngine.findSnap(wpt, drawStart, ProjectStore.state.walls, 16 / cam.scale, null, true);
@@ -9937,7 +10674,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================
@@ -10691,9 +11428,10 @@ const WebGL3D = (() => {
         : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):((w.wallType==="boundary"||!w.thicknessKnown)?[0.88,0.52,0.48,0.88]:wallCol)));
       const wallTarget = thermalMode3D ? transTris : tris;
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
-      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0},i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
+      const wOff = m.off || Utils.getWallOffsets(w);
+      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
       let cur=0; for(const op of ops){addSeg(cur,op.distanceFromStart,0,w.height);if(op.zElevation>0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,0,op.zElevation);if(op.zElevation+op.height<w.height-0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,op.zElevation+op.height,w.height);cur=op.distanceFromStart+op.width;} addSeg(cur,v.len,0,w.height);
-      const offN=-w.innerSide*w.thickness/2;
+      const offN = wOff.dMid;
       pickables.push({type:"wall",id:w.id,priority:3,cx:(w.x1+w.x2)/2+v.nx*offN,cy:w.height/2,cz:-((w.y1+w.y2)/2+v.ny*offN),hx:v.len/2,hy:w.height/2,hz:w.thickness/2,yaw:v.angle});
       const bCol=isSel?[0.1,0.8,1,1]:(thermalMode3D?[0.34,0.40,0.48,0.68]:[0.22,0.74,0.97,0.8]), zB=0.016, ln=(a,b,z,c)=>lines.push(a.x,z,-a.y,0,1,0,...c,b.x,z,-b.y,0,1,0,...c);
       ln(m.in1,m.in2,zB,bCol); ln(m.ext1,m.ext2,zB,bCol);
@@ -10805,7 +11543,7 @@ const WebGL3D = (() => {
     for (const op of st.openings) {
       const lyr=op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE"); if(!ProjectStore.isLayerOn(lyr))continue;
       const w=ProjectStore.getWallById(op.hostWallId); if(!w)continue;
-      const isSel=sel&&sel.type==="opening"&&sel.id===op.id, v=Utils.wallVec(w), offN=-w.innerSide*w.thickness/2;
+      const isSel=sel&&sel.type==="opening"&&sel.id===op.id, v=Utils.wallVec(w), wOffO=Utils.getWallOffsets(w), offN=wOffO.dMid;
       const effW = Math.min(op.width, Math.max(0.25, v.len - 0.04));
       const d0 = Utils.clamp(op.distanceFromStart, 0.02, Math.max(0.02, v.len - effW - 0.02)), d1 = d0 + effW;
       const cx=w.x1+v.ux*(d0+effW/2)+v.nx*offN, cy=w.y1+v.uy*(d0+effW/2)+v.ny*offN, cz=op.zElevation+op.height/2;
@@ -12165,7 +12903,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.58_2026")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.59_2026")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -12316,9 +13054,9 @@ const Exporters = (() => {
 
       // 1. WALLS & PARAPETS + OPENINGS/VOIDS + DOORS/WINDOWS
       flWalls.forEach((w, idx) => {
-        const v = Utils.wallVec(w);
+        const v = Utils.wallVec(w), wOff = Utils.getWallOffsets(w);
         const wPl = makePlacement(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
-        const wRep = makeRectExtrusion(v.len, w.thickness, w.height, v.len / 2, -w.innerSide * (w.thickness / 2));
+        const wRep = makeRectExtrusion(v.len, w.thickness, w.height, v.len / 2, wOff.dMid);
         const wName = w.wallCode ? `Parete ${w.wallCode}` : `Parete ${idx + 1}`;
         const uInfo = Utils.estimateWallUValue(w);
         const grossArea = v.len * w.height;
@@ -12356,14 +13094,14 @@ const Exporters = (() => {
         const thTotal = Math.max(0.06, Number(w.thickness) || (isPart ? 0.10 : 0.30));
         const thPlast = isPart ? 0.01 : 0.015;
         const thCore = Math.max(0.04, +(thTotal - thPlast * 2).toFixed(3));
-        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}`;
+        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}_${wOff.ref}`;
         const lsName = isPart ? `Stratigrafia Convenzionale Tramezzo ${Math.round(thTotal*100)}cm` : `Stratigrafia Convenzionale Muratura ${Math.round(thTotal*100)}cm`;
         const coreMat = isPart ? "Laterizio forato tramezzo (conv.)" : "Muratura tamponamento (conv.)";
         bindLayerSetUsage(lsKey, lsName, [
           ["Intonaco interno (conv.)", thPlast, "Finish"],
           [coreMat, thCore, "Core"],
           [isPart ? "Intonaco interno (conv.)" : "Intonaco esterno (conv.)", thPlast, "Finish"]
-        ], ".AXIS2.", -w.innerSide * (thTotal / 2), wRef);
+        ], ".AXIS2.", wOff.dMid, wRef);
         bindClassification(isPart ? "3.1.1" : "2.1.1", isPart ? "Partizioni interne verticali" : "Chiusure verticali opache", wRef);
 
         attachQto(wRef, "Qto_WallBaseQuantities", [
@@ -12380,7 +13118,7 @@ const Exporters = (() => {
         for (const op of wallOps) {
           const opKey = `fl${flIdx}:op:${op.id}`;
           const opCenterLocalX = op.distanceFromStart + op.width / 2;
-          const opCenterLocalY = -w.innerSide * (w.thickness / 2);
+          const opCenterLocalY = wOff.dMid;
           const opPl = makePlacement(wPl, opCenterLocalX, opCenterLocalY, op.zElevation, 1, 0);
           const opRep = makeRectExtrusion(op.width, w.thickness + 0.04, op.height, 0, 0);
           const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Vano_" + op.code)},$,$,${opPl},${opRep},${ifcStr("OP_" + op.code)},.OPENING.)`);
@@ -12727,7 +13465,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.58_2026','OpenRilievo - OpenRilievo BIM - 1.58.2026','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.59_2026','OpenRilievo - OpenRilievo BIM - 1.59.2026','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -12778,7 +13516,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.58_2026")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.59_2026")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -12809,8 +13547,8 @@ const Exporters = (() => {
     st.walls.forEach((w, idx) => {
       if (w.wallType === "parapet") return;
       const wKey = `w:${w.id}`;
-      const v = Utils.wallVec(w), wPl = mkPl(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
-      const wRep = mkRect(v.len, w.thickness, w.height, v.len/2, -w.innerSide*(w.thickness/2));
+      const v = Utils.wallVec(w), wOffT = Utils.getWallOffsets(w), wPl = mkPl(storeyPl, w.x1, w.y1, 0, v.ux, v.uy);
+      const wRep = mkRect(v.len, w.thickness, w.height, v.len/2, wOffT.dMid);
       const wSem = Utils.getWallThermalSemantic(w);
       const uInfo = Utils.estimateWallUValue(w);
       const wRef = add(`IFCWALL('${ensureGuid(w.globalId, wKey)}',${owner},${ifcStr(w.wallCode ? "Parete "+w.wallCode : "Parete "+(idx+1))},${ifcStr(w.stratigraphy||"")},$,${wPl},${wRep},${ifcStr(w.id)},${w.wallType==="partition"?".PARTITIONING.":".SOLIDWALL."})`);
@@ -12820,7 +13558,7 @@ const Exporters = (() => {
       contained.push(wRef);
       for (const op of st.openings.filter(o => o.hostWallId === w.id)) {
         const opKey = `op:${op.id}`;
-        const opPl = mkPl(wPl, op.distanceFromStart + op.width/2, -w.innerSide*(w.thickness/2), op.zElevation, 1, 0);
+        const opPl = mkPl(wPl, op.distanceFromStart + op.width/2, wOffT.dMid, op.zElevation, 1, 0);
         const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Foro_"+op.code)},$,$,${opPl},${mkRect(op.width, w.thickness+0.04, op.height)},${ifcStr(op.code)},.OPENING.)`);
         add(`IFCRELVOIDSELEMENT('${dGuid("voidrel:" + opKey)}',${owner},$,$,${wRef},${opVoid})`);
         if (op.kind === "window" || op.kind === "french_door") {
@@ -12851,7 +13589,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.58_2026','OpenRilievo - OpenRilievo BIM - 1.58.2026','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.59_2026','OpenRilievo - OpenRilievo BIM - 1.59.2026','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -13045,7 +13783,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.58_2026 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.59_2026 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -13191,7 +13929,7 @@ const Exporters = (() => {
 
     // 1. WALLS (cleanly segmented at every opening!) + UNI DIMENSIONS
     for (const w of st.walls) {
-      const m = Utils.computeWallMiter(w, st.walls), v = m.v;
+      const m = Utils.computeWallMiter(w, st.walls), v = m.v, wOffD = m.off || Utils.getWallOffsets(w);
       const lyr = w.wallType === "external" ? "MURI_ESTERNI" : "MURI_INTERNI_TRAMEZZI";
       const ops = st.openings.filter(o => o.hostWallId === w.id).sort((a,b) => a.distanceFromStart - b.distanceFromStart);
       const segs = []; let cur = 0;
@@ -13199,8 +13937,8 @@ const Exporters = (() => {
       if (cur < v.len) segs.push([cur, v.len]);
       for (const [d0, d1] of segs) {
         const isF = d0 < 0.005, isL = d1 > v.len - 0.005;
-        const i1 = { x: w.x1 + v.ux * d0, y: w.y1 + v.uy * d0 };
-        const i2 = { x: w.x1 + v.ux * d1, y: w.y1 + v.uy * d1 };
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux * d0 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d0 + v.ny * wOffD.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux * d1 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d1 + v.ny * wOffD.dIn };
         const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
         const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         ln(lyr, i1.x, i1.y, i2.x, i2.y);
@@ -13209,7 +13947,7 @@ const Exporters = (() => {
         ln(lyr, i2.x, i2.y, e2.x, e2.y);
       }
       // UNI Dimensions
-      const outSign = -w.innerSide, baseOff = outSign * (w.thickness + 0.52);
+      const outSign = -wOffD.sIn, baseOff = wOffD.dOut + outSign * 0.52;
       if (ops.length) {
         let prev = 0;
         for (const op of ops) {
@@ -13218,7 +13956,7 @@ const Exporters = (() => {
           prev = op.distanceFromStart + op.width;
         }
         if (v.len - prev > 0.05) dxfDim(w.x1+v.ux*prev, w.y1+v.uy*prev, w.x2, w.y2, baseOff, Utils.fmtDim(v.len-prev, st.unit));
-        dxfDim(w.x1, w.y1, w.x2, w.y2, outSign*(w.thickness+0.82), Utils.fmtDim(v.len, st.unit));
+        dxfDim(w.x1, w.y1, w.x2, w.y2, wOffD.dOut + outSign*0.82, Utils.fmtDim(v.len, st.unit));
       } else {
         dxfDim(w.x1, w.y1, w.x2, w.y2, baseOff, Utils.fmtDim(v.len, st.unit));
       }
@@ -13247,9 +13985,9 @@ const Exporters = (() => {
     // 3. OPENINGS (Doors with swing arc / sliding leaf, Windows with glass centerline, Apertures)
     for (const op of st.openings) {
       const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
-      const v = Utils.wallVec(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
-      const p0 = { x: w.x1 + v.ux*d0, y: w.y1 + v.uy*d0 }, p1 = { x: w.x1 + v.ux*d1, y: w.y1 + v.uy*d1 };
+      const v = Utils.wallVec(w), wOffOp = Utils.getWallOffsets(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
+      const ox = -v.nx * wOffOp.sIn * wOffOp.th, oy = -v.ny * wOffOp.sIn * wOffOp.th;
+      const p0 = { x: w.x1 + v.ux*d0 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d0 + v.ny*wOffOp.dIn }, p1 = { x: w.x1 + v.ux*d1 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d1 + v.ny*wOffOp.dIn };
       const e0 = { x: p0.x + ox, y: p0.y + oy }, e1 = { x: p1.x + ox, y: p1.y + oy };
       if (op.kind === "aperture") {
         ln("INFISSI_APERTURE", p0.x, p0.y, p1.x, p1.y, "DASHED");
@@ -13377,11 +14115,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.58_2026.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.59_2026.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.58_2026.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.59_2026.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -13414,7 +14152,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.58_2026`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.59_2026`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -13452,14 +14190,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.58_2026.html`) e questo documento (`OpenRilievo_BIM_v1.58_2026_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.59_2026.html`) e questo documento (`OpenRilievo_BIM_v1.59_2026_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.58_2026_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.59_2026_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -13518,14 +14256,14 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.58_2026.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.59_2026.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.58_2026",
+      version: "v1.59_2026",
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -13561,7 +14299,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.58_2026 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.59_2026 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -13573,9 +14311,9 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.58_2026 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.59_2026 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
-    for (const w of st.walls) { const v=Utils.wallVec(w), o=-w.innerSide*w.thickness/2; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
+    for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
     save(out.join("\n"), `${st.name.replace(/\s+/g,"_")}.obj`); UI.closeModals(); Utils.toast("OBJ scaricato!");
   }
@@ -13642,8 +14380,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.58_2026.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.58_2026.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.59_2026.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.59_2026.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -13682,7 +14420,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.58_2026 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.59_2026 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -13707,7 +14445,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.58_2026.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.59_2026.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -13724,7 +14462,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.58_2026.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.59_2026.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -13779,7 +14517,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.58_2026";
+    const ver = "v1.59_2026";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -13860,7 +14598,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.58_2026</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.59_2026</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -13982,7 +14720,9 @@ const UI = (() => {
   function askConfirm(title, message, okLabel = "✓ Conferma", danger = false) {
     return _openCompactDialog({ title, message, fields: [], okLabel, danger });
   }
-  const closeWallPopover = () => document.getElementById("wallPopover").classList.remove("open");
+  const closeWallPopover = () => { const el = document.getElementById("wallPopover"); if (el) el.classList.remove("open"); };
+  const closeToolsPopover = () => { const el = document.getElementById("toolsPopover"); if (el) el.classList.remove("open"); };
+  const closeMorePopover = () => { const el = document.getElementById("morePopover"); if (el) el.classList.remove("open"); };
 
   // SEMANTIC MINI-MENU: Only shows context-compatible buttons for the selected object!
   function syncWallJoinHud() {
@@ -14048,6 +14788,14 @@ const UI = (() => {
       const hasSt = !isBgSel && (isParSel || !!(objStyles && objStyles.items.length > 1));
       psBtn.style.display = hasSt ? "inline-flex" : "none";
       psBtn.title = isParSel ? "Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" : "Scegli Stile / Modello rapido a figure";
+    }
+    const rfBtn = document.getElementById("mmWallRefLine");
+    if (rfBtn) {
+      rfBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
+      if (isWallSel && !isParSel) {
+        const rMap = { inner: "Filo:Int", center: "Filo:Asse", outer: "Filo:Est" };
+        rfBtn.textContent = rMap[obj.referenceLine || "inner"] || "Filo:Int";
+      }
     }
     const wtBtn = document.getElementById("mmWallType");
     if (wtBtn) {
@@ -14184,6 +14932,7 @@ const UI = (() => {
     activeCat = cat;
     document.querySelectorAll(".cat-tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
     const grid = document.getElementById("catalogGrid"), vBox = document.getElementById("catalogVariants");
+    if (grid) grid.dataset.cat = cat;
     vBox.style.display = "none"; vBox.innerHTML = "";
     const list = BIM_CATALOG[cat] || [];
     const buildRow = (fam, idx) => {
@@ -14345,11 +15094,11 @@ const UI = (() => {
     fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
     let itemsHtml = "";
     if (key === "muro") {
-      itemsHtml = `<div class="fly-title"><span>⚡ Traccia Rapido</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><span>⛓️ Concat.</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallExt').click();UI.closeFlyout()"><span>▮ Est. 30</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallInt').click();UI.closeFlyout()"><span>▯ Int. 10</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><span>▭ Vano 4M</span></button>`;
+      itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallSingle').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-single"/></svg><span>Singolo</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-chain"/></svg><span>Concat.</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallArc').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-arc"/></svg><span>Arco</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-room"/></svg><span>Vano</span></button>`;
     } else {
       const fams = BIM_CATALOG[key] || [];
       const tiles = [];
@@ -14435,7 +15184,10 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",v.len,0.05,nl=>{ ProjectStore.setWallLengthTopology(obj.id, nl); });
-      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";});
+      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";ProjectStore.syncRoomsFromWalls();});
+      if (obj.wallType !== "parapet") {
+        addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
+      }
       if (obj.wallType === "boundary" || obj.wallType === "external") {
         addS("Confine Termico", obj.thermalBoundary || (obj.wallType==="boundary"?"unknown":"exterior"), [
           ["exterior","Esterno (aria)"],
@@ -14451,7 +15203,7 @@ const UI = (() => {
         ["assumed","Ipotizzata / Convenz."]
       ], val => { obj.thicknessSource = val; obj.thicknessKnown = (val === "observed"); });
       addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
-      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","🔴 Muro di Confine (Altra Prop.)"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà — spessore ignoto)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}});
+      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","Muro di Confine"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType === "parapet") {
         const pWrap = document.createElement("div"); pWrap.className = "field"; pWrap.style.gridColumn = "1 / -1";
         const lb = document.createElement("label"); lb.textContent = "Stile Parapetto (figure)";
@@ -14681,22 +15433,56 @@ const UI = (() => {
       Utils.toast(WebGL3D.showAllFloors3D ? "🏢 Tutti i piani visibili in 3D" : "🏢 Solo piano attivo in 3D");
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); }
+      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeToolsPopover(); closeMorePopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); return; }
+      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")) return;
+      if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) {
+        if (document.getElementById("wallDrawHud")?.classList.contains("open")) { Plan2D.cycleDrawRefLine(); }
+        else if (ProjectStore.selected && (ProjectStore.selected.type === "wall" || ProjectStore.selected.type === "wall_endpoint")) { ProjectStore.cycleSelectedWallReferenceLine(); }
+      } else if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey && document.getElementById("wallDrawHud")?.classList.contains("open")) {
+        Plan2D.flipDrawSide();
+      }
     });
     document.querySelectorAll(".cat-tab").forEach(b => b.addEventListener("click", () => renderCatalog(b.dataset.cat)));
 
-    document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
-    document.getElementById("btnToolWall").addEventListener("click", () => document.getElementById("wallPopover").classList.toggle("open"));
-    document.getElementById("btnPickWallChain").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Esterno (30 cm): tocca il punto iniziale e punta la direzione!", 2800); });
-    document.getElementById("btnPickWallChainInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Interno (10 cm): tocca il punto iniziale e punta la direzione!", 2800); });
-    document.getElementById("btnPickWallExt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Muro Singolo Esterno (30 cm)"); });
-    document.getElementById("btnPickWallInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Tramezzo (10 cm)"); });
-    document.getElementById("btnPickWallBoundary")?.addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-boundary"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("🔴 Disegna Muro di Confine (spessore ignoto / altra proprietà)"); });
-    document.getElementById("btnPickParapet").addEventListener("click", () => { closeWallPopover(); Plan2D._parRailingType = "ringhiera"; Plan2D.setTool("wall-parapet"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⊞ Disegna Parapetto Balcone (Ringhiera 5 cm, H=1,00 m)"); });
-    document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.previewCloseRoom(); });
-    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.closeBalconyParapets(); });
+    document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); closeToolsPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
+    document.getElementById("btnToolWall").addEventListener("click", () => { closeToolsPopover(); document.getElementById("wallPopover").classList.toggle("open"); });
+    document.getElementById("btnToolsMenu")?.addEventListener("click", () => { closeWallPopover(); document.getElementById("toolsPopover").classList.toggle("open"); });
+    document.getElementById("btnMoreMenu")?.addEventListener("click", e => { e.stopPropagation(); closeRecentPopover(); document.getElementById("morePopover").classList.toggle("open"); });
+    document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("theme-light");
+      try { localStorage.setItem("openrilievo_theme_v1_59", isLight ? "light" : "dark"); } catch (_) {}
+      Utils.toast(isLight ? "☀️ Tema Chiaro Cantiere attivo" : "🌙 Tema Scuro CAD attivo");
+    });
+    const activateWallMode = (modeTool, msg) => {
+      closeWallPopover(); closeToolsPopover();
+      Plan2D.setTool(modeTool);
+      document.getElementById("btnToolWall").classList.add("active");
+      document.getElementById("btnToolSelect").classList.remove("active");
+      Utils.toast(msg, 2600);
+    };
+    document.getElementById("btnPickWallSingle")?.addEventListener("click", () => activateWallMode("wall-single", "Disegna Muro Singolo (tasto R = Filo Fisso, F = Inverti lato)"));
+    document.getElementById("btnPickWallChain")?.addEventListener("click", () => activateWallMode("wall-chain", "Disegna Muro Concatenato / Poligonale (Esc/✕ per chiudere)"));
+    document.getElementById("btnPickWallArc")?.addEventListener("click", () => activateWallMode("wall-arc", "Disegna Muro ad Arco: tocca P1 (inizio), P2 (fine) e P3 (curva)"));
+    document.querySelectorAll("#wpTypePills [data-wtype]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wpTypePills .wp-pill").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        Plan2D.setDrawWallType(btn.dataset.wtype);
+      });
+    });
+    document.querySelectorAll("#wpRefPills [data-wref]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wpRefPills .wp-pill").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        Plan2D.setDrawRefLine(btn.dataset.wref);
+      });
+    });
+    document.getElementById("btnWallRefCycle")?.addEventListener("click", () => Plan2D.cycleDrawRefLine());
+    document.getElementById("mmWallRefLine")?.addEventListener("click", () => ProjectStore.cycleSelectedWallReferenceLine());
+    document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.previewCloseRoom(); });
+    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.closeBalconyParapets(); });
     document.getElementById("btnCheckMicroGaps2D").addEventListener("click", () => {
-      closeWallPopover();
+      closeToolsPopover();
       const diag = ProjectStore.detectWallMicroGaps(0.25, true);
       if (diag && diag.gaps.length) {
         UI.askConfirm("🔧 Chiudi Micro-Gap (<25 cm)", `Trovati ${diag.gaps.length} micro-gap e ${diag.openNodes.length} nodi aperti. Vuoi chiudere automaticamente i micro-gap?`, "Chiudi Gap", false).then(ok => {
@@ -14704,7 +15490,12 @@ const UI = (() => {
         });
       }
     });
-    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
+    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
+    document.getElementById("btnToggleGhostLower")?.addEventListener("click", e => {
+      ProjectStore.showGhostLowerFloor = !ProjectStore.showGhostLowerFloor;
+      e.currentTarget.classList.toggle("active", ProjectStore.showGhostLowerFloor);
+      Utils.toast(ProjectStore.showGhostLowerFloor ? "🏢 Filo esterno piano inferiore VISIBILE" : "🏢 Ghost piano inferiore nascosto");
+    });
     document.getElementById("btnCloseRoom3D").addEventListener("click", () => { ProjectStore.previewCloseRoom(); });
     document.getElementById("btnDrawWall3D").addEventListener("click", () => { WebGL3D.toggleDrawWall3D(); });
     document.getElementById("cwTypeSel").addEventListener("change", e => {
@@ -14856,7 +15647,7 @@ const UI = (() => {
     document.getElementById("mmWallPhoto").addEventListener("click", () => { const sel = ProjectStore.selected; if (sel) WallPhoto.open(sel.id); });
     document.getElementById("btnWallMagnet").addEventListener("click", e => { ProjectStore.wallMagnet = !ProjectStore.wallMagnet; e.target.classList.toggle("active", ProjectStore.wallMagnet); Utils.toast(ProjectStore.wallMagnet?"Snap magnetico ATTIVO":"Snap magnetico disattivato"); });
     document.getElementById("btnFireRadius").addEventListener("click", e => { ProjectStore.showFireRadius = !ProjectStore.showFireRadius; e.target.classList.toggle("active", ProjectStore.showFireRadius); Utils.toast(ProjectStore.showFireRadius?"Raggio copertura Antincendio VISIBILE":"Raggio copertura nascosto"); });
-    document.getElementById("btnAbaco2D").addEventListener("click", e => { const on = !ProjectStore.isLayerOn("ABACHI_2D"); ProjectStore.state.layers.ABACHI_2D = on; e.target.classList.toggle("active", on); ProjectStore.emit("layer"); Utils.toast(on ? "Abachi Tabellari nel Disegno VISIBILI" : "Abachi Tabellari nascosti"); });
+    document.getElementById("btnAbaco2D").addEventListener("click", e => { const on = !ProjectStore.isLayerOn("ABACHI_2D"); ProjectStore.state.layers.ABACHI_2D = on; e.currentTarget.classList.toggle("active", on); ProjectStore.emit("layer"); Plan2D.fitView(); Utils.toast(on ? "Abachi Tabellari a destra del Disegno VISIBILI" : "Abachi Tabellari nascosti"); });
     document.getElementById("btnLayersModal").addEventListener("click", () => { renderLayersModal(); openModal("modalLayers"); });
     document.getElementById("btnUnit").addEventListener("click", e => { ProjectStore.state.unit = ProjectStore.state.unit==="m"?"cm":"m"; e.target.textContent = ProjectStore.state.unit; ProjectStore.emit("u"); });
     document.getElementById("btnAngleSnap").addEventListener("click", e => { ProjectStore.angleSnapStep = SNAP_MODES[(SNAP_MODES.indexOf(ProjectStore.angleSnapStep)+1)%SNAP_MODES.length]; e.target.textContent = ProjectStore.angleSnapStep ? `↻ ${ProjectStore.angleSnapStep}°` : "🔓 Libero"; e.target.classList.toggle("active", ProjectStore.angleSnapStep>0); });
@@ -14992,7 +15783,7 @@ const UI = (() => {
     document.getElementById("chkBgVisible").addEventListener("change", e => Plan2D.setBgParam("visible", e.target.checked));
     // Off-Square Triangulation Controls
     document.getElementById("btnTriangulateBar").addEventListener("click", () => Triangulate.open());
-    document.getElementById("btnOpenTriangulateWall").addEventListener("click", () => { closeWallPopover(); Triangulate.open(); });
+    document.getElementById("btnOpenTriangulateWall").addEventListener("click", () => { closeToolsPopover(); Triangulate.open(); });
     document.getElementById("btnWallBases3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.toggleWallBases()));
     document.getElementById("btnPhotoMesh3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.togglePhotoMesh()));
     let pendingNorthAction = null;
@@ -15047,6 +15838,10 @@ const UI = (() => {
       if (pfm && pfm.classList.contains("open") && !pfm.contains(e.target) && e.target.id !== "mmParapetStyle") closeParapetMenu();
       const osm = document.getElementById("objStyleMenu");
       if (osm && osm.classList.contains("open") && !osm.contains(e.target) && e.target.id !== "mmParapetStyle") closeObjectStyleMenu();
+      const mp = document.getElementById("morePopover");
+      if (mp && mp.classList.contains("open") && !mp.contains(e.target) && !e.target.closest("#btnMoreMenu")) closeMorePopover();
+      const tp = document.getElementById("toolsPopover");
+      if (tp && tp.classList.contains("open") && !tp.contains(e.target) && !e.target.closest("#btnToolsMenu")) closeToolsPopover();
     });
     document.getElementById("btnGoSetNorth2D").addEventListener("click", () => {
       closeModals(); switchTab("plan2d");
@@ -15594,12 +16389,45 @@ const UI = (() => {
     if (bbRoom) bbRoom.addEventListener("click", () => { document.getElementById("btnQuickRoom")?.click(); });
     if (bbOp) bbOp.addEventListener("click", () => openCatalog("infissi"));
     if (bbFu) bbFu.addEventListener("click", () => openCatalog("arredi"));
+    const bbCalc = document.getElementById("bbCalcCasa");
+    if (bbCalc) bbCalc.addEventListener("click", () => openMisuraCasa());
     if (bbSave) bbSave.addEventListener("click", () => ProjectStore.saveNow(true));
+  }
+
+  function openMisuraCasa() {
+    const d = Schedules.computeData(), st = ProjectStore.state, E = Security.escHtml;
+    const netFloor = d.totF;
+    const extFloor = d.totExt;
+    const wallFootprint = (st.walls || []).filter(w => w.wallType !== "parapet").reduce((s, w) => s + Utils.wallVec(w).len * (w.thickness || 0.2), 0);
+    const commercialArea = +(netFloor + wallFootprint * 0.85 + extFloor * 0.30).toFixed(2);
+    const paintWallArea = +d.totNCME.toFixed(2);
+    const paintLiters2Coats = Math.max(1, Math.ceil((paintWallArea * 2) / 10));
+    const tileOrderArea = +(netFloor * 1.10).toFixed(2);
+    const doorOpenW = (st.openings || []).filter(o => o.kind === "door" || o.kind === "french_door" || o.kind === "aperture").reduce((s, o) => s + (o.width || 0.8), 0);
+    const totPerim = d.rooms.filter(r => !r.isExt).reduce((s, r) => s + r.perim, 0);
+    const skirtingM = Math.max(0, +(totPerim - doorOpenW).toFixed(1));
+    const sumBox = document.getElementById("mcSummaryBox");
+    if (sumBox) {
+      sumBox.innerHTML = `
+        <div class="kpi-card"><div class="k-lbl">Superficie Calpestabile</div><div class="k-val">${netFloor.toFixed(2)} m²</div></div>
+        <div class="kpi-card"><div class="k-lbl">Superficie Commerciale (stima)</div><div class="k-val" style="color:#a855f7;">${commercialArea.toFixed(2)} m²</div></div>
+        <div class="kpi-card"><div class="k-lbl">Pittura Pareti (2 mani)</div><div class="k-val" style="color:#22c55e;">${paintWallArea.toFixed(1)} m² (~${paintLiters2Coats} L)</div></div>
+        <div class="kpi-card"><div class="k-lbl">Pavimento (+10% sfrido) • Battiscopa</div><div class="k-val" style="color:#f59e0b;font-size:12px;">${tileOrderArea.toFixed(1)} m² • ${skirtingM.toFixed(1)} ml</div></div>`;
+    }
+    const tbl = document.getElementById("mcRoomsTbl");
+    if (tbl) {
+      tbl.innerHTML = `<thead><tr><th>Stanza</th><th>m² Netti</th><th>Pavim. (+10%)</th><th>Perimetro</th><th>Altezza</th></tr></thead><tbody>` +
+        d.rooms.map(r => `<tr><td><b>${E(r.use || r.code)}</b>${r.isExt ? " (Est.)" : ""}</td><td>${r.floor.toFixed(2)} m²</td><td>${(r.floor * 1.10).toFixed(2)} m²</td><td>${r.perim.toFixed(2)} m</td><td>${r.isExt ? "—" : r.h.toFixed(2) + " m"}</td></tr>`).join("") +
+        `</tbody>`;
+    }
+    openModal("modalMisuraCasa");
   }
 
   async function boot() {
     initEvents(); initDualModeControls(); CV360.generateSynthetic360(); WebGL3D.initGL();
+    try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
+    const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     if (savedMode === "basic" || savedMode === "expert") {
@@ -15966,7 +16794,7 @@ const UI = (() => {
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 
@@ -22244,7 +23072,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.46_26",
+      appVersion: "v1.59_2026",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -22299,7 +23127,7 @@ const FeedbackHub = (() => {
     saveLocalHistory(payload);
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Richiesta Utente (OpenRilievo BIM v1.46_26)",
+      "### Richiesta Utente (OpenRilievo BIM v1.59_2026)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Pre-verifica locale:** ${audit.status.toUpperCase()}`,

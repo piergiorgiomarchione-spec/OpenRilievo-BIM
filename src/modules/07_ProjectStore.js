@@ -12,7 +12,7 @@ const ProjectStore = (() => {
   function createDemoState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -120,7 +120,7 @@ const ProjectStore = (() => {
   function createEmptyState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = !["QUOTE_OGGETTI", "ABACHI_2D"].includes(l.id);
+      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -137,7 +137,7 @@ const ProjectStore = (() => {
   }
 
   let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
-  let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set();
+  let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set(), showGhostLowerFloor = true;
   const listeners = new Set(), historyByProject = new Map();
   let undoStack = [], redoStack = [];
   function switchHistoryBucket(projId) {
@@ -860,6 +860,111 @@ const ProjectStore = (() => {
     return { room: newRm, sharedCount };
   }
 
+  function setWallReferenceLine(wallId, newRef, keepPosition = true) {
+    const w = getWallById(wallId);
+    if (!w || !["inner", "center", "outer"].includes(newRef)) return false;
+    const oldRef = w.referenceLine || "inner";
+    if (oldRef === newRef) return true;
+    const v = Utils.wallVec(w);
+    const oldOff = Utils.getWallOffsets(w);
+    w.referenceLine = newRef;
+    const newOff = Utils.getWallOffsets(w);
+    if (keepPosition) {
+      const shift = oldOff.dMid - newOff.dMid;
+      w.x1 = +(w.x1 + v.nx * shift).toFixed(3);
+      w.y1 = +(w.y1 + v.ny * shift).toFixed(3);
+      w.x2 = +(w.x2 + v.nx * shift).toFixed(3);
+      w.y2 = +(w.y2 + v.ny * shift).toFixed(3);
+    }
+    syncRoomsFromWalls();
+    return true;
+  }
+
+  function cycleSelectedWallReferenceLine() {
+    const obj = getSelectedObj();
+    if (!selected || (selected.type !== "wall" && selected.type !== "wall_endpoint") || !obj) return;
+    const order = ["inner", "center", "outer"];
+    const cur = obj.referenceLine || "inner";
+    const nxt = order[(order.indexOf(cur) + 1) % order.length];
+    snapshot();
+    setWallReferenceLine(obj.id, nxt, true);
+    emit("wall_refline");
+    const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
+    Utils.toast(`📏 Filo Fisso parete ${obj.wallCode || ""}: ${lbls[nxt]}`);
+  }
+
+  function addArcWall(p1, p2, pMid, opts = {}) {
+    if (!p1 || !p2 || !pMid) return [];
+    const chord = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (chord < 0.25) return [];
+    const ax = p1.x, ay = p1.y, bx = pMid.x, by = pMid.y, cx = p2.x, cy = p2.y;
+    const D = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const pts = [];
+    if (Math.abs(D) < 1e-4) {
+      pts.push({ x: +ax.toFixed(3), y: +ay.toFixed(3) }, { x: +cx.toFixed(3), y: +cy.toFixed(3) });
+    } else {
+      const ux = ((ax*ax + ay*ay)*(by - cy) + (bx*bx + by*by)*(cy - ay) + (cx*cx + cy*cy)*(ay - by)) / D;
+      const uy = ((ax*ax + ay*ay)*(cx - bx) + (bx*bx + by*by)*(ax - cx) + (cx*cx + cy*cy)*(bx - ax)) / D;
+      const R = Math.hypot(ax - ux, ay - uy);
+      if (!Number.isFinite(R) || R > 80 || R < 0.15) {
+        pts.push({ x: +ax.toFixed(3), y: +ay.toFixed(3) }, { x: +cx.toFixed(3), y: +cy.toFixed(3) });
+      } else {
+        let a1 = Math.atan2(ay - uy, ax - ux);
+        let aM = Math.atan2(by - uy, bx - ux);
+        let a2 = Math.atan2(cy - uy, cx - ux);
+        const norm = (a) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const d12ccw = norm(a2 - a1), d1Mccw = norm(aM - a1);
+        const ccw = d1Mccw <= d12ccw;
+        const sweep = ccw ? d12ccw : -(Math.PI * 2 - d12ccw);
+        const arcLen = Math.abs(sweep) * R;
+        const nSegs = Utils.clamp(Math.round(Math.max(4, Math.min(12, Math.abs(sweep) / (Math.PI / 10), arcLen / 0.30))), 2, 12);
+        for (let i = 0; i <= nSegs; i++) {
+          const ang = a1 + sweep * (i / nSegs);
+          pts.push({ x: +(ux + Math.cos(ang) * R).toFixed(3), y: +(uy + Math.sin(ang) * R).toFixed(3) });
+        }
+      }
+    }
+    const wallType = opts.wallType || "external";
+    const thickness = opts.thickness || (wallType === "partition" ? 0.10 : (wallType === "boundary" ? 0.15 : 0.30));
+    const refLine = ["inner", "center", "outer"].includes(opts.referenceLine) ? opts.referenceLine : "inner";
+    const innerSide = opts.innerSide === -1 ? -1 : 1;
+    const height = opts.height || state.roomHeight;
+    const arcGroupId = Utils.uid("arc");
+    const pref = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
+    let idx = 1;
+    while (state.walls.some(o => o.wallCode === `${pref}.${idx}`)) idx++;
+    const baseCode = `${pref}.${idx}`;
+    const created = [];
+    snapshot();
+    state.isDemo = false;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 0.08) continue;
+      const nw = {
+        id: Utils.uid("w"),
+        wallCode: pts.length > 2 ? `${baseCode}${String.fromCharCode(97 + (i % 26))}` : baseCode,
+        parentWallCode: baseCode,
+        arcGroupId,
+        globalId: Utils.ifcGuid(),
+        ifcClass: "IfcWall",
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        thickness, height, wallType,
+        thermalBoundary: wallType === "boundary" ? "unknown" : (wallType === "partition" ? "heated_adjacent" : "exterior"),
+        thicknessKnown: wallType !== "boundary",
+        thicknessSource: wallType === "boundary" ? "assumed" : "observed",
+        dimSource: "observed",
+        stratigraphy: wallType === "partition" ? "Tramezzo curvo 10 cm" : (wallType === "boundary" ? "Muro confine curvo" : `Muratura curva ${Math.round(thickness*100)} cm`),
+        innerSide, referenceLine: refLine
+      };
+      state.walls.push(nw);
+      created.push(nw);
+    }
+    bindRoomVerticesToWalls(false);
+    syncRoomsFromWalls();
+    emit("wall_arc_add");
+    return created;
+  }
+
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
     if (!w || newLen < 0.25) return;
@@ -868,12 +973,43 @@ const ProjectStore = (() => {
     const oldX2 = w.x2, oldY2 = w.y2;
     const newX2 = +(w.x1 + v.ux * newLen).toFixed(3);
     const newY2 = +(w.y1 + v.uy * newLen).toFixed(3);
+    const dx = +(newX2 - oldX2).toFixed(4), dy = +(newY2 - oldY2).toFixed(4);
     const eps = 0.08;
 
+    const movedParallelEnds = new Set();
     for (const o of state.walls) {
       if (o.id === w.id) continue;
-      if (Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps) { o.x1 = newX2; o.y1 = newY2; }
-      else if (Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps) { o.x2 = newX2; o.y2 = newY2; }
+      const ov = Utils.wallVec(o);
+      const isPerp = Math.abs(v.ux * ov.ux + v.uy * ov.uy) < 0.15;
+      const hit1 = Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps;
+      const hit2 = Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps;
+      if (hit1 || hit2) {
+        if (isPerp) {
+          const farX = hit1 ? o.x2 : o.x1, farY = hit1 ? o.y2 : o.y1;
+          const hasParallelAtFar = state.walls.some(p => {
+            if (p.id === w.id || p.id === o.id) return false;
+            const pv = Utils.wallVec(p);
+            if (Math.abs(v.ux * pv.ux + v.uy * pv.uy) < 0.95) return false;
+            return Math.hypot(p.x1 - farX, p.y1 - farY) < eps || Math.hypot(p.x2 - farX, p.y2 - farY) < eps;
+          });
+          if (hasParallelAtFar) {
+            o.x1 = +(o.x1 + dx).toFixed(3); o.y1 = +(o.y1 + dy).toFixed(3);
+            o.x2 = +(o.x2 + dx).toFixed(3); o.y2 = +(o.y2 + dy).toFixed(3);
+            const newFarX = +(farX + dx).toFixed(3), newFarY = +(farY + dy).toFixed(3);
+            for (const p of state.walls) {
+              if (p.id === w.id || p.id === o.id) continue;
+              if (Math.hypot(p.x1 - farX, p.y1 - farY) < eps && !movedParallelEnds.has(p.id + ":1")) {
+                p.x1 = newFarX; p.y1 = newFarY; movedParallelEnds.add(p.id + ":1");
+              } else if (Math.hypot(p.x2 - farX, p.y2 - farY) < eps && !movedParallelEnds.has(p.id + ":2")) {
+                p.x2 = newFarX; p.y2 = newFarY; movedParallelEnds.add(p.id + ":2");
+              }
+            }
+            continue;
+          }
+        }
+        if (hit1) { o.x1 = newX2; o.y1 = newY2; }
+        else { o.x2 = newX2; o.y2 = newY2; }
+      }
     }
     w.x2 = newX2; w.y2 = newY2;
     syncRoomsFromWalls();
@@ -1202,6 +1338,7 @@ const ProjectStore = (() => {
       obj.stratigraphy = "Muratura esterna 30 cm";
       Utils.toast("▮ Convertito in Muro Esterno (30 cm)");
     }
+    syncRoomsFromWalls();
     emit("wall_type");
   }
 
@@ -1446,6 +1583,12 @@ const ProjectStore = (() => {
       state.openings = state.openings.filter(o => !delIds.has(o.hostWallId));
       state.electrical = state.electrical.filter(e => !delIds.has(e.hostWallId));
       selectedWallIds.clear(); multiWallMode = false;
+      const healed = mergeCollinearWallsAfterDelete();
+      if (healed.length) {
+        bindRoomVerticesToWalls(true);
+        syncRoomsFromWalls();
+        Utils.toast(`🔗 Parete riunificata: ${healed.join(", ")}`, 2600);
+      }
     }
     else if (type === "opening") state.openings = state.openings.filter(o=>o.id!==id);
     else if (type === "electrical") state.electrical = state.electrical.filter(e=>e.id!==id);
@@ -1455,6 +1598,95 @@ const ProjectStore = (() => {
     else if (type === "room" || type === "room_vertex") state.rooms = state.rooms.filter(r=>r.id!==id);
     selected = null; inspectorOpen = false; emit("delete");
   }
+  // AUTO-MERGE COLLINEAR SPLIT WALLS ON DELETE (e.g. 1.3a + 1.3b -> 1.3!)
+  function mergeCollinearWallsAfterDelete() {
+    const mergedLabels = [];
+    const epsNode = 0.05, epsTouch = 0.09;
+    const flipWallDir = (w) => {
+      const len = Utils.wallVec(w).len;
+      const tx = w.x1, ty = w.y1;
+      w.x1 = w.x2; w.y1 = w.y2; w.x2 = tx; w.y2 = ty;
+      w.innerSide = -(w.innerSide || 1);
+      for (const op of (state.openings || [])) {
+        if (op.hostWallId === w.id) {
+          op.distanceFromStart = Utils.clamp(+(len - op.distanceFromStart - op.width).toFixed(3), 0.05, Math.max(0.05, len - op.width - 0.05));
+          op.swingDir = op.swingDir === "SX" ? "DX" : "SX";
+        }
+      }
+      for (const el of (state.electrical || [])) {
+        if (el.hostWallId === w.id) {
+          el.distanceFromStart = Utils.clamp(+(len - (el.distanceFromStart || 0)).toFixed(3), 0.05, Math.max(0.05, len - 0.05));
+        }
+      }
+    };
+    const isDegree2Junction = (px, py, idA, idB) => {
+      for (const o of state.walls) {
+        if (o.id === idA || o.id === idB) continue;
+        if (Utils.projectPointOnSegment(px, py, o.x1, o.y1, o.x2, o.y2).dist < epsTouch) return false;
+      }
+      return true;
+    };
+    let changed = true, guard = 0;
+    while (changed && guard++ < 24) {
+      changed = false;
+      for (let i = 0; i < state.walls.length; i++) {
+        const wA = state.walls[i];
+        if (!wA || wA.arcGroupId) continue;
+        for (let j = i + 1; j < state.walls.length; j++) {
+          const wB = state.walls[j];
+          if (!wB || wB.arcGroupId) continue;
+          if (wA.wallType !== wB.wallType) continue;
+          if (Math.abs((wA.thickness || 0.3) - (wB.thickness || 0.3)) > 0.005) continue;
+          if (Math.abs((wA.height || 2.7) - (wB.height || 2.7)) > 0.01) continue;
+          if ((wA.referenceLine || "inner") !== (wB.referenceLine || "inner")) continue;
+          const vA = Utils.wallVec(wA), vB = Utils.wallVec(wB);
+          const dot = vA.ux * vB.ux + vA.uy * vB.uy;
+          if (Math.abs(dot) < 0.996) continue;
+          const sameSide = dot > 0 ? ((wA.innerSide || 1) === (wB.innerSide || 1)) : ((wA.innerSide || 1) === -(wB.innerSide || 1));
+          if (!sameSide) continue;
+          let join = null;
+          if (Math.hypot(wA.x2 - wB.x1, wA.y2 - wB.y1) < epsNode) join = { aEnd: 2, bEnd: 1, px: wA.x2, py: wA.y2 };
+          else if (Math.hypot(wA.x2 - wB.x2, wA.y2 - wB.y2) < epsNode) join = { aEnd: 2, bEnd: 2, px: wA.x2, py: wA.y2 };
+          else if (Math.hypot(wA.x1 - wB.x1, wA.y1 - wB.y1) < epsNode) join = { aEnd: 1, bEnd: 1, px: wA.x1, py: wA.y1 };
+          else if (Math.hypot(wA.x1 - wB.x2, wA.y1 - wB.y2) < epsNode) join = { aEnd: 1, bEnd: 2, px: wA.x1, py: wA.y1 };
+          if (!join) continue;
+          if (!isDegree2Junction(join.px, join.py, wA.id, wB.id)) continue;
+          const baseA = (wA.parentWallCode || String(wA.wallCode || "")).replace(/[a-z]+$/i, "");
+          const baseB = (wB.parentWallCode || String(wB.wallCode || "")).replace(/[a-z]+$/i, "");
+          const wasSplit = (baseA && baseA === baseB) && (/[a-z]$/i.test(wA.wallCode || "") || /[a-z]$/i.test(wB.wallCode || "") || wA.parentWallCode || wB.parentWallCode);
+          if (!wasSplit) continue;
+          if (join.aEnd === 1) flipWallDir(wA);
+          if (join.bEnd === 2) flipWallDir(wB);
+          const lenA = Utils.wallVec(wA).len;
+          wA.x2 = wB.x2; wA.y2 = wB.y2;
+          for (const op of (state.openings || [])) {
+            if (op.hostWallId === wB.id) {
+              op.hostWallId = wA.id;
+              op.distanceFromStart = +(lenA + op.distanceFromStart).toFixed(3);
+            }
+          }
+          for (const el of (state.electrical || [])) {
+            if (el.hostWallId === wB.id) {
+              el.hostWallId = wA.id;
+              el.distanceFromStart = +(lenA + (el.distanceFromStart || 0)).toFixed(3);
+            }
+          }
+          state.walls.splice(j, 1);
+          const stillHasSiblings = state.walls.some(x => x.id !== wA.id && ((x.parentWallCode === baseA) || String(x.wallCode || "").replace(/[a-z]+$/i, "") === baseA));
+          if (!stillHasSiblings) {
+            wA.wallCode = baseA;
+            delete wA.parentWallCode;
+          }
+          if (!mergedLabels.includes(wA.wallCode)) mergedLabels.push(wA.wallCode);
+          changed = true;
+          break;
+        }
+        if (changed) break;
+      }
+    }
+    return mergedLabels;
+  }
+
   let activeProjId = "proj_default", projectList = [];
   function ensureProjId() {
     if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
@@ -2224,6 +2456,14 @@ const ProjectStore = (() => {
     return state.floors;
   }
 
+  function getLowerFloorWalls() {
+    ensureFloors();
+    const idx = state.floors.findIndex(f => f.id === state.activeFloorId);
+    if (idx <= 0) return [];
+    const lower = state.floors[idx - 1];
+    return (lower && Array.isArray(lower.walls)) ? lower.walls.filter(w => w.wallType === "external" || w.wallType === "boundary") : [];
+  }
+
   function switchFloor(floorId) {
     ensureFloors();
     if (floorId === state.activeFloorId) return true;
@@ -2259,10 +2499,19 @@ const ProjectStore = (() => {
     const newId = Utils.uid("fl");
     let clonedWalls = [], clonedCols = [], clonedStairs = [], clonedRooms = [];
     if (copyPerimeter) {
-      clonedWalls = (prevFl.walls || []).filter(w => w.wallType === "external").map(w => ({
-        ...JSON.parse(JSON.stringify(w)),
-        id: Utils.uid("w"), globalId: Utils.ifcGuid(), height: newH
-      }));
+      clonedWalls = (prevFl.walls || []).filter(w => w.wallType === "external").map(w => {
+        const cw = { ...JSON.parse(JSON.stringify(w)), id: Utils.uid("w"), globalId: Utils.ifcGuid(), height: newH };
+        const oldOff = Utils.getWallOffsets(cw);
+        if (oldOff.ref !== "outer") {
+          const cv = Utils.wallVec(cw);
+          cw.referenceLine = "outer";
+          const newOff = Utils.getWallOffsets(cw);
+          const sh = oldOff.dMid - newOff.dMid;
+          cw.x1 = +(cw.x1 + cv.nx * sh).toFixed(3); cw.y1 = +(cw.y1 + cv.ny * sh).toFixed(3);
+          cw.x2 = +(cw.x2 + cv.nx * sh).toFixed(3); cw.y2 = +(cw.y2 + cv.ny * sh).toFixed(3);
+        }
+        return cw;
+      });
       clonedCols = (prevFl.columns || []).map(c => ({
         ...JSON.parse(JSON.stringify(c)), id: Utils.uid("col"), globalId: Utils.ifcGuid(), H: newH
       }));
@@ -2652,7 +2901,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

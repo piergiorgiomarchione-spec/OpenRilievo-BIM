@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.58_2026)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.59_2026)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.58_2026 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.59_2026 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -49,7 +49,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.58_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.58_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.59_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.59_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/12] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -223,4 +223,51 @@ assert.ok(gbXml.includes("<ZipcodeOrPostalCode>20121</ZipcodeOrPostalCode>") && 
 assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundary: "unknown" }).gbSurfaceType, "InteriorWall");
 assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
 console.log("✔ [11/12] gbXML 6.01 completeness, horizontal surfaces, boundary alignment & OCR vocab OK");
-console.log("✔ [12/12] All 12 test groups PASSED 100%");
+console.log("✔ [12/12] Core 12 test groups PASSED 100%");
+// [13/13] v1.59_2026: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
+ProjectStore.resetDemo();
+assert.equal(ProjectStore.isLayerOn("ABACHI_2D"), true, "ABACHI_2D must be ON by default so 2D right-side schedules appear");
+const wRefTest = { id: "wf_1", wallCode: "9.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 4.0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1, referenceLine: "inner" };
+const offIn30 = Utils.getWallOffsets(wRefTest);
+assert.equal(offIn30.dIn, 0); assert.equal(offIn30.dOut, -0.30);
+wRefTest.thickness = 0.40;
+assert.equal(Utils.getWallOffsets(wRefTest).dIn, 0, "Changing thickness 30->40cm on inner referenceLine must keep inner face fixed");
+wRefTest.thickness = 0.10;
+assert.equal(Utils.getWallOffsets(wRefTest).dIn, 0, "Changing thickness 40->10cm on inner referenceLine must keep inner face fixed");
+wRefTest.referenceLine = "outer"; wRefTest.thickness = 0.30;
+assert.equal(Utils.getWallOffsets(wRefTest).dOut, 0, "Outer referenceLine must keep outer facade fixed");
+wRefTest.thickness = 0.40;
+assert.equal(Utils.getWallOffsets(wRefTest).dOut, 0, "Outer referenceLine 30->40cm must keep outer facade fixed");
+wRefTest.referenceLine = "center";
+assert.ok(Math.abs(Utils.getWallOffsets(wRefTest).dMid) < 1e-9, "Center referenceLine must keep centerline fixed");
+
+// Test split (1.3 -> 1.3a + 1.3b) and auto-remerge back to 1.3 on intersecting wall deletion!
+ProjectStore.resetDemo();
+ProjectStore.state.walls = [
+  { id: "wm_base", wallCode: "1.3", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 6.0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1, referenceLine: "inner" },
+  { id: "wm_cross", wallCode: "1.9", globalId: Utils.ifcGuid(), x1: 3.0, y1: 0, x2: 3.0, y2: 3.0, thickness: 0.10, height: 2.70, wallType: "partition", innerSide: 1, referenceLine: "inner" }
+];
+ProjectStore.state.openings = [
+  { id: "op_m1", globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "F1", hostWallId: "wm_base", distanceFromStart: 4.0, width: 1.0, height: 1.4, zElevation: 1.0, side: 1 }
+];
+ProjectStore.state.electrical = []; ProjectStore.state.rooms = [];
+const splits = Utils.splitIntersectingWalls(ProjectStore.state.walls, ProjectStore.state.openings, ProjectStore.state.electrical, 0.14);
+assert.ok(splits >= 1, "Intersecting wall must split 1.3 into 1.3a and 1.3b");
+assert.ok(ProjectStore.state.walls.some(w => w.wallCode === "1.3a") && ProjectStore.state.walls.some(w => w.wallCode === "1.3b"), "Split codes must be 1.3a and 1.3b");
+ProjectStore.setSelected({ type: "wall", id: "wm_cross" }, false);
+ProjectStore.deleteSelected();
+assert.equal(ProjectStore.state.walls.length, 1, "Deleting cross wall must auto-remerge 1.3a + 1.3b into 1 wall");
+assert.equal(ProjectStore.state.walls[0].wallCode, "1.3", "Merged wall code must return to 1.3");
+assert.ok(Math.abs(Utils.wallVec(ProjectStore.state.walls[0]).len - 6.0) < 0.01, "Merged wall length must return to 6.00 m");
+assert.equal(ProjectStore.state.openings[0].hostWallId, ProjectStore.state.walls[0].id, "Hosted opening must re-attach to merged wall");
+assert.ok(Math.abs(ProjectStore.state.openings[0].distanceFromStart - 4.0) < 0.02, "Hosted opening distance must be preserved at 4.00 m");
+
+// Test Arc Wall creation & IFC4X3 validation
+const arcSegs = ProjectStore.addArcWall({ x: 0, y: 4 }, { x: 4, y: 4 }, { x: 2, y: 5.2 }, { wallType: "external", thickness: 0.30, referenceLine: "outer" });
+assert.ok(arcSegs.length >= 4, "Arc wall must create smooth faceted segments");
+const ifcV159 = Exporters.buildIFC4X3String();
+fs.writeFileSync("/tmp/v159_fili_fissi.ifc", ifcV159, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v159_fili_fissi.ifc"], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
+assert.ok(html.includes('id="btnPickWallArc"') && html.includes('id="toolsPopover"') && html.includes('id="modalMisuraCasa"') && landingHtml.includes('id="foto-parete"'), "v1.59 UI & landing markers must exist");
+console.log("✔ [13/13] v1.59_2026 Fili Fissi, Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D & IFC4X3 PASSED");
+

@@ -78,7 +78,9 @@ const UI = (() => {
   function askConfirm(title, message, okLabel = "✓ Conferma", danger = false) {
     return _openCompactDialog({ title, message, fields: [], okLabel, danger });
   }
-  const closeWallPopover = () => document.getElementById("wallPopover").classList.remove("open");
+  const closeWallPopover = () => { const el = document.getElementById("wallPopover"); if (el) el.classList.remove("open"); };
+  const closeToolsPopover = () => { const el = document.getElementById("toolsPopover"); if (el) el.classList.remove("open"); };
+  const closeMorePopover = () => { const el = document.getElementById("morePopover"); if (el) el.classList.remove("open"); };
 
   // SEMANTIC MINI-MENU: Only shows context-compatible buttons for the selected object!
   function syncWallJoinHud() {
@@ -144,6 +146,14 @@ const UI = (() => {
       const hasSt = !isBgSel && (isParSel || !!(objStyles && objStyles.items.length > 1));
       psBtn.style.display = hasSt ? "inline-flex" : "none";
       psBtn.title = isParSel ? "Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" : "Scegli Stile / Modello rapido a figure";
+    }
+    const rfBtn = document.getElementById("mmWallRefLine");
+    if (rfBtn) {
+      rfBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
+      if (isWallSel && !isParSel) {
+        const rMap = { inner: "Filo:Int", center: "Filo:Asse", outer: "Filo:Est" };
+        rfBtn.textContent = rMap[obj.referenceLine || "inner"] || "Filo:Int";
+      }
     }
     const wtBtn = document.getElementById("mmWallType");
     if (wtBtn) {
@@ -280,6 +290,7 @@ const UI = (() => {
     activeCat = cat;
     document.querySelectorAll(".cat-tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
     const grid = document.getElementById("catalogGrid"), vBox = document.getElementById("catalogVariants");
+    if (grid) grid.dataset.cat = cat;
     vBox.style.display = "none"; vBox.innerHTML = "";
     const list = BIM_CATALOG[cat] || [];
     const buildRow = (fam, idx) => {
@@ -441,11 +452,11 @@ const UI = (() => {
     fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
     let itemsHtml = "";
     if (key === "muro") {
-      itemsHtml = `<div class="fly-title"><span>⚡ Traccia Rapido</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><span>⛓️ Concat.</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallExt').click();UI.closeFlyout()"><span>▮ Est. 30</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallInt').click();UI.closeFlyout()"><span>▯ Int. 10</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><span>▭ Vano 4M</span></button>`;
+      itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallSingle').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-single"/></svg><span>Singolo</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-chain"/></svg><span>Concat.</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickWallArc').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-arc"/></svg><span>Arco</span></button>
+        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-room"/></svg><span>Vano</span></button>`;
     } else {
       const fams = BIM_CATALOG[key] || [];
       const tiles = [];
@@ -531,7 +542,10 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",v.len,0.05,nl=>{ ProjectStore.setWallLengthTopology(obj.id, nl); });
-      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";});
+      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";ProjectStore.syncRoomsFromWalls();});
+      if (obj.wallType !== "parapet") {
+        addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
+      }
       if (obj.wallType === "boundary" || obj.wallType === "external") {
         addS("Confine Termico", obj.thermalBoundary || (obj.wallType==="boundary"?"unknown":"exterior"), [
           ["exterior","Esterno (aria)"],
@@ -547,7 +561,7 @@ const UI = (() => {
         ["assumed","Ipotizzata / Convenz."]
       ], val => { obj.thicknessSource = val; obj.thicknessKnown = (val === "observed"); });
       addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
-      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","🔴 Muro di Confine (Altra Prop.)"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà — spessore ignoto)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}});
+      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","Muro di Confine"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType === "parapet") {
         const pWrap = document.createElement("div"); pWrap.className = "field"; pWrap.style.gridColumn = "1 / -1";
         const lb = document.createElement("label"); lb.textContent = "Stile Parapetto (figure)";
@@ -777,22 +791,56 @@ const UI = (() => {
       Utils.toast(WebGL3D.showAllFloors3D ? "🏢 Tutti i piani visibili in 3D" : "🏢 Solo piano attivo in 3D");
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); }
+      if (e.key === "Escape") { closeModals(); closeWallPopover(); closeToolsPopover(); closeMorePopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover(); return; }
+      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "")) return;
+      if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) {
+        if (document.getElementById("wallDrawHud")?.classList.contains("open")) { Plan2D.cycleDrawRefLine(); }
+        else if (ProjectStore.selected && (ProjectStore.selected.type === "wall" || ProjectStore.selected.type === "wall_endpoint")) { ProjectStore.cycleSelectedWallReferenceLine(); }
+      } else if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey && document.getElementById("wallDrawHud")?.classList.contains("open")) {
+        Plan2D.flipDrawSide();
+      }
     });
     document.querySelectorAll(".cat-tab").forEach(b => b.addEventListener("click", () => renderCatalog(b.dataset.cat)));
 
-    document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
-    document.getElementById("btnToolWall").addEventListener("click", () => document.getElementById("wallPopover").classList.toggle("open"));
-    document.getElementById("btnPickWallChain").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Esterno (30 cm): tocca il punto iniziale e punta la direzione!", 2800); });
-    document.getElementById("btnPickWallChainInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-chain-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⛓️ Muro Concatenato Interno (10 cm): tocca il punto iniziale e punta la direzione!", 2800); });
-    document.getElementById("btnPickWallExt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-ext"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Muro Singolo Esterno (30 cm)"); });
-    document.getElementById("btnPickWallInt").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-int"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Disegna Tramezzo (10 cm)"); });
-    document.getElementById("btnPickWallBoundary")?.addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("wall-boundary"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("🔴 Disegna Muro di Confine (spessore ignoto / altra proprietà)"); });
-    document.getElementById("btnPickParapet").addEventListener("click", () => { closeWallPopover(); Plan2D._parRailingType = "ringhiera"; Plan2D.setTool("wall-parapet"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("⊞ Disegna Parapetto Balcone (Ringhiera 5 cm, H=1,00 m)"); });
-    document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.previewCloseRoom(); });
-    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.closeBalconyParapets(); });
+    document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); closeToolsPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
+    document.getElementById("btnToolWall").addEventListener("click", () => { closeToolsPopover(); document.getElementById("wallPopover").classList.toggle("open"); });
+    document.getElementById("btnToolsMenu")?.addEventListener("click", () => { closeWallPopover(); document.getElementById("toolsPopover").classList.toggle("open"); });
+    document.getElementById("btnMoreMenu")?.addEventListener("click", e => { e.stopPropagation(); closeRecentPopover(); document.getElementById("morePopover").classList.toggle("open"); });
+    document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("theme-light");
+      try { localStorage.setItem("openrilievo_theme_v1_59", isLight ? "light" : "dark"); } catch (_) {}
+      Utils.toast(isLight ? "☀️ Tema Chiaro Cantiere attivo" : "🌙 Tema Scuro CAD attivo");
+    });
+    const activateWallMode = (modeTool, msg) => {
+      closeWallPopover(); closeToolsPopover();
+      Plan2D.setTool(modeTool);
+      document.getElementById("btnToolWall").classList.add("active");
+      document.getElementById("btnToolSelect").classList.remove("active");
+      Utils.toast(msg, 2600);
+    };
+    document.getElementById("btnPickWallSingle")?.addEventListener("click", () => activateWallMode("wall-single", "Disegna Muro Singolo (tasto R = Filo Fisso, F = Inverti lato)"));
+    document.getElementById("btnPickWallChain")?.addEventListener("click", () => activateWallMode("wall-chain", "Disegna Muro Concatenato / Poligonale (Esc/✕ per chiudere)"));
+    document.getElementById("btnPickWallArc")?.addEventListener("click", () => activateWallMode("wall-arc", "Disegna Muro ad Arco: tocca P1 (inizio), P2 (fine) e P3 (curva)"));
+    document.querySelectorAll("#wpTypePills [data-wtype]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wpTypePills .wp-pill").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        Plan2D.setDrawWallType(btn.dataset.wtype);
+      });
+    });
+    document.querySelectorAll("#wpRefPills [data-wref]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#wpRefPills .wp-pill").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        Plan2D.setDrawRefLine(btn.dataset.wref);
+      });
+    });
+    document.getElementById("btnWallRefCycle")?.addEventListener("click", () => Plan2D.cycleDrawRefLine());
+    document.getElementById("mmWallRefLine")?.addEventListener("click", () => ProjectStore.cycleSelectedWallReferenceLine());
+    document.getElementById("btnCloseRoom2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.previewCloseRoom(); });
+    document.getElementById("btnCloseBalcony2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.closeBalconyParapets(); });
     document.getElementById("btnCheckMicroGaps2D").addEventListener("click", () => {
-      closeWallPopover();
+      closeToolsPopover();
       const diag = ProjectStore.detectWallMicroGaps(0.25, true);
       if (diag && diag.gaps.length) {
         UI.askConfirm("🔧 Chiudi Micro-Gap (<25 cm)", `Trovati ${diag.gaps.length} micro-gap e ${diag.openNodes.length} nodi aperti. Vuoi chiudere automaticamente i micro-gap?`, "Chiudi Gap", false).then(ok => {
@@ -800,7 +848,12 @@ const UI = (() => {
         });
       }
     });
-    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeWallPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
+    document.getElementById("btnCheckRoomsCov2D").addEventListener("click", () => { closeToolsPopover(); ProjectStore.scanUncoveredRoomRegions(true); });
+    document.getElementById("btnToggleGhostLower")?.addEventListener("click", e => {
+      ProjectStore.showGhostLowerFloor = !ProjectStore.showGhostLowerFloor;
+      e.currentTarget.classList.toggle("active", ProjectStore.showGhostLowerFloor);
+      Utils.toast(ProjectStore.showGhostLowerFloor ? "🏢 Filo esterno piano inferiore VISIBILE" : "🏢 Ghost piano inferiore nascosto");
+    });
     document.getElementById("btnCloseRoom3D").addEventListener("click", () => { ProjectStore.previewCloseRoom(); });
     document.getElementById("btnDrawWall3D").addEventListener("click", () => { WebGL3D.toggleDrawWall3D(); });
     document.getElementById("cwTypeSel").addEventListener("change", e => {
@@ -952,7 +1005,7 @@ const UI = (() => {
     document.getElementById("mmWallPhoto").addEventListener("click", () => { const sel = ProjectStore.selected; if (sel) WallPhoto.open(sel.id); });
     document.getElementById("btnWallMagnet").addEventListener("click", e => { ProjectStore.wallMagnet = !ProjectStore.wallMagnet; e.target.classList.toggle("active", ProjectStore.wallMagnet); Utils.toast(ProjectStore.wallMagnet?"Snap magnetico ATTIVO":"Snap magnetico disattivato"); });
     document.getElementById("btnFireRadius").addEventListener("click", e => { ProjectStore.showFireRadius = !ProjectStore.showFireRadius; e.target.classList.toggle("active", ProjectStore.showFireRadius); Utils.toast(ProjectStore.showFireRadius?"Raggio copertura Antincendio VISIBILE":"Raggio copertura nascosto"); });
-    document.getElementById("btnAbaco2D").addEventListener("click", e => { const on = !ProjectStore.isLayerOn("ABACHI_2D"); ProjectStore.state.layers.ABACHI_2D = on; e.target.classList.toggle("active", on); ProjectStore.emit("layer"); Utils.toast(on ? "Abachi Tabellari nel Disegno VISIBILI" : "Abachi Tabellari nascosti"); });
+    document.getElementById("btnAbaco2D").addEventListener("click", e => { const on = !ProjectStore.isLayerOn("ABACHI_2D"); ProjectStore.state.layers.ABACHI_2D = on; e.currentTarget.classList.toggle("active", on); ProjectStore.emit("layer"); Plan2D.fitView(); Utils.toast(on ? "Abachi Tabellari a destra del Disegno VISIBILI" : "Abachi Tabellari nascosti"); });
     document.getElementById("btnLayersModal").addEventListener("click", () => { renderLayersModal(); openModal("modalLayers"); });
     document.getElementById("btnUnit").addEventListener("click", e => { ProjectStore.state.unit = ProjectStore.state.unit==="m"?"cm":"m"; e.target.textContent = ProjectStore.state.unit; ProjectStore.emit("u"); });
     document.getElementById("btnAngleSnap").addEventListener("click", e => { ProjectStore.angleSnapStep = SNAP_MODES[(SNAP_MODES.indexOf(ProjectStore.angleSnapStep)+1)%SNAP_MODES.length]; e.target.textContent = ProjectStore.angleSnapStep ? `↻ ${ProjectStore.angleSnapStep}°` : "🔓 Libero"; e.target.classList.toggle("active", ProjectStore.angleSnapStep>0); });
@@ -1088,7 +1141,7 @@ const UI = (() => {
     document.getElementById("chkBgVisible").addEventListener("change", e => Plan2D.setBgParam("visible", e.target.checked));
     // Off-Square Triangulation Controls
     document.getElementById("btnTriangulateBar").addEventListener("click", () => Triangulate.open());
-    document.getElementById("btnOpenTriangulateWall").addEventListener("click", () => { closeWallPopover(); Triangulate.open(); });
+    document.getElementById("btnOpenTriangulateWall").addEventListener("click", () => { closeToolsPopover(); Triangulate.open(); });
     document.getElementById("btnWallBases3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.toggleWallBases()));
     document.getElementById("btnPhotoMesh3D").addEventListener("click", e => e.target.classList.toggle("active", WebGL3D.togglePhotoMesh()));
     let pendingNorthAction = null;
@@ -1143,6 +1196,10 @@ const UI = (() => {
       if (pfm && pfm.classList.contains("open") && !pfm.contains(e.target) && e.target.id !== "mmParapetStyle") closeParapetMenu();
       const osm = document.getElementById("objStyleMenu");
       if (osm && osm.classList.contains("open") && !osm.contains(e.target) && e.target.id !== "mmParapetStyle") closeObjectStyleMenu();
+      const mp = document.getElementById("morePopover");
+      if (mp && mp.classList.contains("open") && !mp.contains(e.target) && !e.target.closest("#btnMoreMenu")) closeMorePopover();
+      const tp = document.getElementById("toolsPopover");
+      if (tp && tp.classList.contains("open") && !tp.contains(e.target) && !e.target.closest("#btnToolsMenu")) closeToolsPopover();
     });
     document.getElementById("btnGoSetNorth2D").addEventListener("click", () => {
       closeModals(); switchTab("plan2d");
@@ -1690,12 +1747,45 @@ const UI = (() => {
     if (bbRoom) bbRoom.addEventListener("click", () => { document.getElementById("btnQuickRoom")?.click(); });
     if (bbOp) bbOp.addEventListener("click", () => openCatalog("infissi"));
     if (bbFu) bbFu.addEventListener("click", () => openCatalog("arredi"));
+    const bbCalc = document.getElementById("bbCalcCasa");
+    if (bbCalc) bbCalc.addEventListener("click", () => openMisuraCasa());
     if (bbSave) bbSave.addEventListener("click", () => ProjectStore.saveNow(true));
+  }
+
+  function openMisuraCasa() {
+    const d = Schedules.computeData(), st = ProjectStore.state, E = Security.escHtml;
+    const netFloor = d.totF;
+    const extFloor = d.totExt;
+    const wallFootprint = (st.walls || []).filter(w => w.wallType !== "parapet").reduce((s, w) => s + Utils.wallVec(w).len * (w.thickness || 0.2), 0);
+    const commercialArea = +(netFloor + wallFootprint * 0.85 + extFloor * 0.30).toFixed(2);
+    const paintWallArea = +d.totNCME.toFixed(2);
+    const paintLiters2Coats = Math.max(1, Math.ceil((paintWallArea * 2) / 10));
+    const tileOrderArea = +(netFloor * 1.10).toFixed(2);
+    const doorOpenW = (st.openings || []).filter(o => o.kind === "door" || o.kind === "french_door" || o.kind === "aperture").reduce((s, o) => s + (o.width || 0.8), 0);
+    const totPerim = d.rooms.filter(r => !r.isExt).reduce((s, r) => s + r.perim, 0);
+    const skirtingM = Math.max(0, +(totPerim - doorOpenW).toFixed(1));
+    const sumBox = document.getElementById("mcSummaryBox");
+    if (sumBox) {
+      sumBox.innerHTML = `
+        <div class="kpi-card"><div class="k-lbl">Superficie Calpestabile</div><div class="k-val">${netFloor.toFixed(2)} m²</div></div>
+        <div class="kpi-card"><div class="k-lbl">Superficie Commerciale (stima)</div><div class="k-val" style="color:#a855f7;">${commercialArea.toFixed(2)} m²</div></div>
+        <div class="kpi-card"><div class="k-lbl">Pittura Pareti (2 mani)</div><div class="k-val" style="color:#22c55e;">${paintWallArea.toFixed(1)} m² (~${paintLiters2Coats} L)</div></div>
+        <div class="kpi-card"><div class="k-lbl">Pavimento (+10% sfrido) • Battiscopa</div><div class="k-val" style="color:#f59e0b;font-size:12px;">${tileOrderArea.toFixed(1)} m² • ${skirtingM.toFixed(1)} ml</div></div>`;
+    }
+    const tbl = document.getElementById("mcRoomsTbl");
+    if (tbl) {
+      tbl.innerHTML = `<thead><tr><th>Stanza</th><th>m² Netti</th><th>Pavim. (+10%)</th><th>Perimetro</th><th>Altezza</th></tr></thead><tbody>` +
+        d.rooms.map(r => `<tr><td><b>${E(r.use || r.code)}</b>${r.isExt ? " (Est.)" : ""}</td><td>${r.floor.toFixed(2)} m²</td><td>${(r.floor * 1.10).toFixed(2)} m²</td><td>${r.perim.toFixed(2)} m</td><td>${r.isExt ? "—" : r.h.toFixed(2) + " m"}</td></tr>`).join("") +
+        `</tbody>`;
+    }
+    openModal("modalMisuraCasa");
   }
 
   async function boot() {
     initEvents(); initDualModeControls(); CV360.generateSynthetic360(); WebGL3D.initGL();
+    try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
+    const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     if (savedMode === "basic" || savedMode === "expert") {
@@ -2062,7 +2152,7 @@ const UI = (() => {
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

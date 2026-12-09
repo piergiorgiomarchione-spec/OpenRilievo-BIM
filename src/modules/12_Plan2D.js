@@ -1,9 +1,30 @@
 const Plan2D = (() => {
   const canvas = document.getElementById("canvas2D"), ctx = canvas.getContext("2d");
   let cam = { x: 2.6, y: 2.05, scale: 92 }, tool = "select";
-  let drawStart = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, chainPts = [];
+  let drawStart = null, arcEndPt = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, drawWallType = "external", drawRefLine = "inner", chainPts = [];
   let qrPreview = null, northHoldTimer = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
-  let dimHitBoxes = [];
+  let dimHitBoxes = [], placedLabelRects = [];
+  const isWallDrawingTool = (t) => (t === "wall-single" || t === "wall-chain" || t === "wall-arc" || t === "wall-int" || t === "wall-ext" || t === "wall-chain-ext" || t === "wall-chain-int" || t === "wall-parapet" || t === "wall-boundary" || t === "rect-room");
+  const getDrawSpec = () => {
+    if (tool === "wall-parapet") {
+      const ps = Utils.getParapetSpec(Plan2D._parRailingType || "ringhiera");
+      return { wallType: "parapet", thickness: ps.thickness, refLine: drawRefLine, height: 1.00, parSpec: ps };
+    }
+    let wt = drawWallType;
+    if (tool === "wall-int" || tool === "wall-chain-int") wt = "partition";
+    else if (tool === "wall-ext" || tool === "wall-chain-ext") wt = "external";
+    else if (tool === "wall-boundary") wt = "boundary";
+    const th = wt === "partition" ? 0.10 : (wt === "boundary" ? 0.15 : 0.30);
+    return { wallType: wt, thickness: th, refLine: drawRefLine, height: ProjectStore.state.roomHeight, parSpec: null };
+  };
+  const collidesLabel = (x, y, w, h) => {
+    const r = { x0: x - w/2 - 2, y0: y - h/2 - 2, x1: x + w/2 + 2, y1: y + h/2 + 2 };
+    for (const p of placedLabelRects) {
+      if (r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0) return true;
+    }
+    placedLabelRects.push(r);
+    return false;
+  };
   const patterns = {};
   // BACKGROUND CATASTRAL FLOORPLAN STATE (Ricalco 2D con calibrazione metrica 2 punti)
   const bgPlan = { img: null, dataUrl: null, x: 0, y: 0, mPerPx: 0.01, opacity: 0.48, rotDeg: 0, visible: true, fileName: "", isPdf: false, roi: null, pdfTexts: [], pageW_m: 0.210, pageH_m: 0.297, scaleDenom: null, userCalibrated: false, heightM: null };
@@ -134,12 +155,16 @@ const Plan2D = (() => {
     let ta=ang; if(ta>Math.PI/2)ta-=Math.PI; if(ta<=-Math.PI/2)ta+=Math.PI;
     const mx = (sa.x+sb.x)/2, my = (sa.y+sb.y)/2;
     const isPartDim = !!(meta && meta.isPartial);
-    ctx.translate(mx, my); ctx.rotate(ta);
+    if (isPartDim && !isAct && cam.scale < 34) { ctx.restore(); return; }
     ctx.font = isPartDim
-      ? (isAct ? "italic 700 8.8px ui-monospace, monospace" : "italic 600 8.2px ui-monospace, monospace")
-      : (isAct ? "800 10.2px ui-monospace, monospace" : "700 9.8px ui-monospace, monospace");
-    ctx.textAlign = "center";
+      ? (isAct ? "italic 700 9.4px ui-monospace, monospace" : "italic 600 8.8px ui-monospace, monospace")
+      : (isAct ? "800 11px ui-monospace, monospace" : "700 10.4px ui-monospace, monospace");
     const tw = ctx.measureText(label).width;
+    const bw = Math.abs(Math.cos(ta)) * (tw + 8) + Math.abs(Math.sin(ta)) * 13;
+    const bh = Math.abs(Math.sin(ta)) * (tw + 8) + Math.abs(Math.cos(ta)) * 13;
+    if (!isAct && collidesLabel(mx, my, bw, bh)) { ctx.restore(); return; }
+    ctx.translate(mx, my); ctx.rotate(ta);
+    ctx.textAlign = "center";
     if (isPartDim) {
       ctx.textBaseline = "middle";
       if (isAct) {
@@ -191,7 +216,7 @@ const Plan2D = (() => {
 
   function render() {
     const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
-    dimHitBoxes = [];
+    dimHitBoxes = []; placedLabelRects = [];
     const st = ProjectStore.state, sel = ProjectStore.selected, isR = ProjectStore.renderStyle === "render";
 
     ctx.clearRect(0, 0, r.width, r.height);
@@ -694,38 +719,58 @@ const Plan2D = (() => {
       }
     }
 
-    // WALLS & PARAPETS (2-Pass Clean Intersections)
+    // GHOST LOWER-FLOOR FACADE REFERENCE (Coerenza filo esterno tra IfcBuildingStorey)
+    if (ProjectStore.showGhostLowerFloor && ProjectStore.getLowerFloorWalls) {
+      const gWalls = ProjectStore.getLowerFloorWalls();
+      if (gWalls.length) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(14, 165, 233, 0.42)";
+        ctx.lineWidth = 1.6; ctx.setLineDash([8, 4, 2, 4]);
+        for (const gw of gWalls) {
+          const gm = Utils.computeWallMiter(gw, gWalls);
+          const sa = worldToScreen(gm.ext1.x, gm.ext1.y), sb = worldToScreen(gm.ext2.x, gm.ext2.y);
+          ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // WALLS & PARAPETS (2-Pass Clean Intersections with Fixed-Line / Fili Fissi Engine!)
     const visWalls = st.walls.filter(w => ProjectStore.isLayerOn(w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI"));
     const miters = visWalls.map(w => {
-      const m = Utils.computeWallMiter(w, visWalls), v = m.v;
+      const m = Utils.computeWallMiter(w, visWalls), v = m.v, off = m.off || Utils.getWallOffsets(w);
       const ops = st.openings.filter(o => o.hostWallId === w.id).sort((a,b) => a.distanceFromStart - b.distanceFromStart);
       const segs = []; let cur = 0;
       for (const op of ops) { if (op.distanceFromStart > cur) segs.push([cur, op.distanceFromStart]); cur = op.distanceFromStart + op.width; }
       if (cur < v.len) segs.push([cur, v.len]);
-      return { w, m, v, ops, segs };
+      return { w, m, v, off, ops, segs };
     });
-    for (const { w, m, v, segs } of miters) {
+    for (const { w, m, v, off, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
       const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
       ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isBnd ? (isR ? "rgba(148,163,184,0.34)" : "rgba(226,232,240,0.42)") : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#e2e8f0")));
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
-        const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
-        const e1=isF?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy}, e2=isL?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy};
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux*d0 + v.nx*off.dIn, y: w.y1 + v.uy*d0 + v.ny*off.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux*d1 + v.nx*off.dIn, y: w.y1 + v.uy*d1 + v.ny*off.dIn };
+        const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
+        const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
         ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();
       }
     }
-    for (const { w, m, v, ops, segs } of miters) {
+    for (const { w, m, v, off, ops, segs } of miters) {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
       const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
       const wLyrId = isBnd ? "MURI_SPESSORE_IGNOTO" : (w.wallType === "partition" ? "MURI_INTERNI_TRAMEZZI" : "MURI_ESTERNI");
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
-        const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0}, i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1};
-        const e1=isF?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy}, e2=isL?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy};
+        const i1 = isF ? m.in1 : { x: w.x1 + v.ux*d0 + v.nx*off.dIn, y: w.y1 + v.uy*d0 + v.ny*off.dIn };
+        const i2 = isL ? m.in2 : { x: w.x1 + v.ux*d1 + v.nx*off.dIn, y: w.y1 + v.uy*d1 + v.ny*off.dIn };
+        const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
+        const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
         ctx.save();
         ctx.strokeStyle = isSel ? "#0ea5e9" : (isPar ? (w.railingType==="vetro"?"#0284c7":"#475569") : (isR ? "#0f172a" : "#000000"));
@@ -752,16 +797,44 @@ const Plan2D = (() => {
         if (!isL || !m.joinedEnd) { ctx.beginPath(); ctx.moveTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.stroke(); }
         ctx.restore();
       }
+      if (isSel && !isPar) {
+        const sr1 = worldToScreen(w.x1, w.y1), sr2 = worldToScreen(w.x2, w.y2);
+        ctx.save();
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.2; ctx.setLineDash([10, 4, 2, 4]);
+        ctx.beginPath(); ctx.moveTo(sr1.x, sr1.y); ctx.lineTo(sr2.x, sr2.y); ctx.stroke();
+        ctx.setLineDash([]);
+        const rmx = (w.x1 + w.x2) * 0.5, rmy = (w.y1 + w.y2) * 0.5;
+        const smA = worldToScreen(rmx, rmy);
+        const growthSign = off.ref === "outer" ? off.sIn : -off.sIn;
+        const tickW = off.ref === "center" ? 0 : Math.max(0.16, off.th * 0.85);
+        if (tickW > 0) {
+          const smB = worldToScreen(rmx + v.nx * growthSign * tickW, rmy + v.ny * growthSign * tickW);
+          ctx.strokeStyle = "#f59e0b"; ctx.fillStyle = "#f59e0b"; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(smA.x, smA.y); ctx.lineTo(smB.x, smB.y); ctx.stroke();
+          const angT = Math.atan2(smB.y - smA.y, smB.x - smA.x), ah = 5.5;
+          ctx.beginPath(); ctx.moveTo(smB.x, smB.y);
+          ctx.lineTo(smB.x - Math.cos(angT - 0.5) * ah, smB.y - Math.sin(angT - 0.5) * ah);
+          ctx.lineTo(smB.x - Math.cos(angT + 0.5) * ah, smB.y - Math.sin(angT + 0.5) * ah);
+          ctx.closePath(); ctx.fill();
+        }
+        const refTag = off.ref === "outer" ? "FILO EST" : (off.ref === "center" ? "ASSE" : "FILO INT");
+        ctx.font = "800 7.5px ui-monospace, monospace";
+        const tw = ctx.measureText(refTag).width + 8;
+        ctx.fillStyle = "#0284c7"; rr(smA.x - tw/2, smA.y - 18, tw, 12, 3.5); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(refTag, smA.x, smA.y - 11.5);
+        ctx.restore();
+      }
       const hasSelOp = sel && sel.type === "opening" && ops.some(o => o.id === sel.id);
       if (ProjectStore.isLayerOn("QUOTE_UNI") || hasSelOp) {
-        const outSign = -w.innerSide;
+        const outSign = -off.sIn;
         const isPart = w.wallType === "partition";
         const cs = Utils.getWallClearSpan(w, visWalls);
         const s0 = cs.startTrim, sEnd = v.len - cs.endTrim;
         const hasExtWin = ops.some(o => o.kind === "window" || o.kind === "french_door");
         const extClear = hasExtWin ? Math.max(0.58, 52 / cam.scale) : 0.52;
-        const baseOff = outSign * (w.thickness + (isPart ? 0.28 : extClear));
-        const totOff  = outSign * (w.thickness + (isPart ? 0.52 : (extClear + 0.30)));
+        const baseOff = off.dOut + outSign * (isPart ? 0.28 : extClear);
+        const totOff  = off.dOut + outSign * (isPart ? 0.52 : (extClear + 0.30));
         if (ops.length) {
           let prev = s0;
           for (let oi = 0; oi < ops.length; oi++) {
@@ -786,21 +859,23 @@ const Plan2D = (() => {
           drawUNIDim(cs.x1, cs.y1, cs.x2, cs.y2, totOff, Utils.fmtDim(cs.clearLen, st.unit), isR, { kind: "wall_total", wallId: w.id, active: isSel });
         }
       }
-      if (w.wallCode) {
+      if (w.wallCode && (isSel || cam.scale >= 28)) {
         let bestSeg = [0, v.len];
         if (segs.length) bestSeg = segs.reduce((a, b) => (b[1]-b[0] > a[1]-a[0] ? b : a), segs[0]);
         const midS = (bestSeg[0] + bestSeg[1]) / 2;
-        const mx = w.x1 + v.ux * midS - v.nx * w.innerSide * (w.thickness * 0.5);
-        const my = w.y1 + v.uy * midS - v.ny * w.innerSide * (w.thickness * 0.5);
+        const mx = w.x1 + v.ux * midS + v.nx * off.dMid;
+        const my = w.y1 + v.uy * midS + v.ny * off.dMid;
         const sm = worldToScreen(mx, my);
-        ctx.save();
-        ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "rgba(15, 23, 42, 0.84)");
-        ctx.strokeStyle = isSel ? "#ffffff" : "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 0.85;
-        rr(sm.x - 11.5, sm.y - 6, 23, 12, 3.5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ffffff"; ctx.font = "700 7.4px ui-monospace, monospace";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
-        ctx.restore();
+        if (isSel || !collidesLabel(sm.x, sm.y, 24, 12)) {
+          ctx.save();
+          ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "rgba(15, 23, 42, 0.84)");
+          ctx.strokeStyle = isSel ? "#ffffff" : "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 0.85;
+          rr(sm.x - 11.5, sm.y - 6, 23, 12, 3.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 7.4px ui-monospace, monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
+          ctx.restore();
+        }
       }
     }
 
@@ -969,11 +1044,12 @@ const Plan2D = (() => {
       const lyr = op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE");
       if (!ProjectStore.isLayerOn(lyr)) continue;
       const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
-      const isSel = sel && sel.type === "opening" && sel.id === op.id, v = Utils.wallVec(w);
+      const isSel = sel && sel.type === "opening" && sel.id === op.id, v = Utils.wallVec(w), wOff = Utils.getWallOffsets(w);
+      const inOffX = v.nx * wOff.dIn, inOffY = v.ny * wOff.dIn;
       const d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const p0 = worldToScreen(w.x1+v.ux*d0,w.y1+v.uy*d0), p1 = worldToScreen(w.x1+v.ux*d1,w.y1+v.uy*d1);
-      const ox = -v.nx*w.innerSide*w.thickness, oy = -v.ny*w.innerSide*w.thickness;
-      const e0 = worldToScreen(w.x1+v.ux*d0+ox,w.y1+v.uy*d0+oy), e1 = worldToScreen(w.x1+v.ux*d1+ox,w.y1+v.uy*d1+oy);
+      const p0 = worldToScreen(w.x1+v.ux*d0+inOffX,w.y1+v.uy*d0+inOffY), p1 = worldToScreen(w.x1+v.ux*d1+inOffX,w.y1+v.uy*d1+inOffY);
+      const ox = -v.nx*wOff.sIn*wOff.th, oy = -v.ny*wOff.sIn*wOff.th;
+      const e0 = worldToScreen(w.x1+v.ux*d0+inOffX+ox,w.y1+v.uy*d0+inOffY+oy), e1 = worldToScreen(w.x1+v.ux*d1+inOffX+ox,w.y1+v.uy*d1+inOffY+oy);
       ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : (op.kind==="door"?(isR?"#7c4a21":"#475569"):(isR?"#0284c7":"#475569")); ctx.lineWidth = isSel ? 2.2 : 1.5;
       if (op.kind === "aperture") {
         ctx.setLineDash(op.archStyle === "arch" ? [3,3] : [6,4]);
@@ -1545,7 +1621,8 @@ const Plan2D = (() => {
     }
 
     if (drawStart && hoverSnap) {
-      const th = tool === "draw-kitchen" ? 0.60 : (tool === "wall-parapet" ? 0.12 : ((tool === "wall-int" || tool === "wall-chain-int") ? 0.10 : 0.30));
+      const dSpec = getDrawSpec();
+      const th = tool === "draw-kitchen" ? 0.60 : dSpec.thickness;
       const dx = hoverSnap.x - drawStart.x, dy = hoverSnap.y - drawStart.y;
       const len = Math.hypot(dx, dy);
       const s0 = worldToScreen(drawStart.x, drawStart.y), s1 = worldToScreen(hoverSnap.x, hoverSnap.y);
@@ -1615,25 +1692,58 @@ const Plan2D = (() => {
         ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(lbl, cx, cy);
         ctx.restore();
+      } else if (tool === "wall-arc" && arcEndPt) {
+        const ax = drawStart.x, ay = drawStart.y, cx = arcEndPt.x, cy = arcEndPt.y, bx = hoverSnap.x, by = hoverSnap.y;
+        const D = 2 * (ax*(by-cy) + bx*(cy-ay) + cx*(ay-by));
+        const arcPts = [];
+        let radLbl = "Retto";
+        if (Math.abs(D) > 1e-4) {
+          const ux = ((ax*ax+ay*ay)*(by-cy) + (bx*bx+by*by)*(cy-ay) + (cx*cx+cy*cy)*(ay-by)) / D;
+          const uy = ((ax*ax+ay*ay)*(cx-bx) + (bx*bx+by*by)*(ax-cx) + (cx*cx+cy*cy)*(bx-ax)) / D;
+          const R = Math.hypot(ax-ux, ay-uy);
+          if (Number.isFinite(R) && R > 0.15 && R < 80) {
+            const normA = a => ((a % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+            const a1 = Math.atan2(ay-uy, ax-ux), aM = Math.atan2(by-uy, bx-ux), a2 = Math.atan2(cy-uy, cx-ux);
+            const d12 = normA(a2-a1), d1M = normA(aM-a1), sweep = d1M <= d12 ? d12 : -(Math.PI*2 - d12);
+            radLbl = `R=${R.toFixed(2)}m • Svil=${(Math.abs(sweep)*R).toFixed(2)}m`;
+            for (let k = 0; k <= 16; k++) {
+              const ang = a1 + sweep * (k / 16);
+              arcPts.push({ x: ux + Math.cos(ang)*R, y: uy + Math.sin(ang)*R });
+            }
+          }
+        }
+        if (arcPts.length < 2) arcPts.push(drawStart, arcEndPt);
+        ctx.save();
+        ctx.strokeStyle = "rgba(14, 165, 233, 0.35)"; ctx.lineWidth = Math.max(4, th * cam.scale); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        arcPts.forEach((p, idx) => { const sp = worldToScreen(p.x, p.y); idx === 0 ? ctx.moveTo(sp.x, sp.y) : ctx.lineTo(sp.x, sp.y); });
+        ctx.stroke();
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.6; ctx.setLineDash([8, 4, 2, 4]); ctx.stroke(); ctx.setLineDash([]);
+        const sMid = worldToScreen(bx, by);
+        const lbl = `ARCO • ${radLbl}`;
+        ctx.font = "700 10.5px ui-monospace, monospace"; const tw = ctx.measureText(lbl).width + 14;
+        ctx.fillStyle = "rgba(15,23,42,0.92)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.2;
+        rr(sMid.x - tw/2, sMid.y - 26, tw, 20, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lbl, sMid.x, sMid.y - 16);
+        ctx.restore();
       } else if (len > 0.02) {
-        // 3. Semi-Transparent Ghost Wall with REAL Thickness (30cm / 10cm) + THICK Dashed Construction Line!
         const nx = -dy / len, ny = dx / len;
-        const ox = -nx * drawInnerSide * th, oy = -ny * drawInnerSide * th;
-        const e0 = worldToScreen(drawStart.x + ox, drawStart.y + oy);
-        const e1 = worldToScreen(hoverSnap.x + ox, hoverSnap.y + oy);
+        const gOff = Utils.getWallOffsets({ thickness: th, innerSide: drawInnerSide, referenceLine: tool === "draw-kitchen" ? "inner" : dSpec.refLine });
+        const gi0 = worldToScreen(drawStart.x + nx * gOff.dIn, drawStart.y + ny * gOff.dIn);
+        const gi1 = worldToScreen(hoverSnap.x + nx * gOff.dIn, hoverSnap.y + ny * gOff.dIn);
+        const e0 = worldToScreen(drawStart.x + nx * gOff.dOut, drawStart.y + ny * gOff.dOut);
+        const e1 = worldToScreen(hoverSnap.x + nx * gOff.dOut, hoverSnap.y + ny * gOff.dOut);
         ctx.save();
         ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
         ctx.strokeStyle = "rgba(2, 132, 199, 0.92)";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
+        ctx.moveTo(gi0.x, gi0.y); ctx.lineTo(gi1.x, gi1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        // THICK dashed construction line along the reference face
-        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.setLineDash([9, 5]);
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.2; ctx.setLineDash([10, 4, 2, 4]);
         ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
         ctx.setLineDash([]);
-        // Dynamic Arrowed Dimension Line offset cleanly from the ghost wall!
-        const dimOff = (th + 0.28) * (-drawInnerSide);
+        const dimOff = gOff.dOut + 0.28 * (-drawInnerSide);
         const da0 = worldToScreen(drawStart.x + nx * dimOff, drawStart.y + ny * dimOff);
         const da1 = worldToScreen(hoverSnap.x + nx * dimOff, hoverSnap.y + ny * dimOff);
         const dAng = Math.atan2(da1.y - da0.y, da1.x - da0.x), ah = 7;
@@ -2000,7 +2110,7 @@ const Plan2D = (() => {
     onSingleDown(pt, e) {
       UI.closeWallPopover();
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (e.button === 2 && (tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-int" || tool === "wall-ext" || tool === "wall-parapet")) { stopWallDraw(); Utils.toast("✓ Tracciamento muri terminato"); return; }
+      if (e.button === 2 && isWallDrawingTool(tool)) { stopWallDraw(); Utils.toast("✓ Tracciamento muri terminato"); return; }
       if (e.button === 2 || e.button === 1) { dragState = { mode: "pan" }; canvas.style.cursor = "grabbing"; return; }
       if (qrPreview) {
         // Clicking any wall switches the Quick Room Preview to attach to that wall!
@@ -2116,8 +2226,28 @@ const Plan2D = (() => {
         }
         render(); return;
       }
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") {
+      if (isWallDrawingTool(tool)) {
         const snap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
+        if (tool === "wall-arc") {
+          if (!drawStart) {
+            drawStart = { x: snap.x, y: snap.y }; arcEndPt = null;
+            hoverSnap = { ...snap };
+            Utils.toast("↪ Punto 1 fissato: tocca il punto finale dell\x27arco (P2)");
+          } else if (!arcEndPt) {
+            if (Utils.dist2D(drawStart, snap) < 0.25) return Utils.toast("Sposta il punto finale almeno a 25 cm");
+            arcEndPt = { x: snap.x, y: snap.y };
+            hoverSnap = { x: (drawStart.x + arcEndPt.x)/2, y: (drawStart.y + arcEndPt.y)/2 + 0.5, guides: [] };
+            Utils.toast("↪ Punto 2 fissato: muovi il cursore per definire la curva e clicca per creare!");
+          } else {
+            hoverSnap = snap;
+            const dSpec = getDrawSpec();
+            const segs = ProjectStore.addArcWall(drawStart, arcEndPt, hoverSnap, { wallType: dSpec.wallType, thickness: dSpec.thickness, referenceLine: dSpec.refLine, innerSide: drawInnerSide });
+            stopWallDraw();
+            Utils.toast(`✅ Muro ad arco creato (${segs.length} tratti IFC4X3)`);
+            return;
+          }
+          syncWallHud(); render(); return;
+        }
         if (!drawStart) {
           drawStart = { x: snap.x, y: snap.y };
           chainPts = [{ x: snap.x, y: snap.y }];
@@ -2125,7 +2255,6 @@ const Plan2D = (() => {
           dragState = { mode: "draw_wall_drag" };
           syncWallHud();
         } else {
-          // If user already started a wall, either drag to refine or tap to commit!
           hoverSnap = snap;
           dragState = { mode: "draw_wall_refine", moved: false };
           syncWallHud();
@@ -2206,7 +2335,7 @@ const Plan2D = (() => {
     },
     onSingleMove(pt, dx, dy) {
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen") {
+      if (isWallDrawingTool(tool) || tool === "draw-kitchen") {
         hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (dragState && dragState.mode === "draw_wall_refine") dragState.moved = true;
         syncWallHud();
@@ -2282,7 +2411,7 @@ const Plan2D = (() => {
       }
     },
     onSingleUp(pt, moved) {
-      if ((tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room") && drawStart && hoverSnap) {
+      if (isWallDrawingTool(tool) && tool !== "wall-arc" && drawStart && hoverSnap) {
         // Tap on second point (not a drag refinement) commits the ghost wall immediately!
         if (tool === "rect-room") {
           const okRect = Math.abs(hoverSnap.x - drawStart.x) >= 0.30 && Math.abs(hoverSnap.y - drawStart.y) >= 0.30;
@@ -2345,17 +2474,25 @@ const Plan2D = (() => {
     if (!hud) return;
     const kHud = document.getElementById("kitchenDrawHud");
     if (kHud) kHud.classList.toggle("open", tool === "draw-kitchen");
-    const isWallTool = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room");
-    if (!isWallTool || !drawStart) { hud.classList.remove("open"); return; }
+    const isWallTool = isWallDrawingTool(tool);
+    if (!isWallTool) { hud.classList.remove("open"); return; }
     hud.classList.add("open");
-    document.getElementById("wdTypeLbl").textContent = tool === "rect-room" ? "▭ Vano 4M" : (tool === "wall-parapet" ? "⊞ Parap. 1m" : (tool === "wall-chain-ext" ? "⛓️ Est. 30" : (tool === "wall-chain-int" ? "⛓️ Int. 10" : (tool === "wall-int" ? "▯ 10cm" : "▮ 30cm"))));
+    const dSpec = getDrawSpec();
+    const refShort = { inner: "Int", center: "Asse", outer: "Est" }[dSpec.refLine] || "Int";
+    const modeLbl = tool === "rect-room" ? "Vano 4M" : (tool === "wall-arc" ? "Arco" : (tool === "wall-parapet" ? "Parap." : ((tool === "wall-chain" || tool === "wall-chain-ext" || tool === "wall-chain-int") ? "Concat." : "Muro")));
+    const thCm = Math.round(dSpec.thickness * 100);
+    document.getElementById("wdTypeLbl").textContent = `${modeLbl} ${thCm}cm`;
+    const refBtn = document.getElementById("btnWallRefCycle");
+    if (refBtn) refBtn.textContent = `Filo: ${refShort}`;
     const inp = document.getElementById("wallLenInput"), angB = document.getElementById("wallAngBadge");
-    if (hoverSnap) {
+    if (drawStart && hoverSnap) {
       const dx = hoverSnap.x - drawStart.x, dy = hoverSnap.y - drawStart.y, len = Math.hypot(dx, dy);
       const deg = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI) % 360 + 360) % 360);
       if (document.activeElement !== inp) inp.value = len > 0.01 ? Utils.fmtDim(len, ProjectStore.state.unit) : "";
       inp.placeholder = `L (${ProjectStore.state.unit})`;
       angB.textContent = `${deg}°${hoverSnap.symbol ? " " + hoverSnap.symbol : ""}`;
+    } else if (angB) {
+      angB.textContent = tool === "wall-arc" ? "3 Punti" : "Pronto";
     }
   }
   function commitGhostWall() {
@@ -2379,11 +2516,11 @@ const Plan2D = (() => {
     }
     const len = Utils.dist2D(drawStart, hoverSnap);
     if (len < 0.05) return Utils.toast("Sposta il dito o inserisci una misura!");
-    const isChain = (tool === "wall-chain-ext" || tool === "wall-chain-int");
-    const isInt = (tool === "wall-int" || tool === "wall-chain-int"), isPar = tool === "wall-parapet", isBnd = tool === "wall-boundary";
-    const parSpec = isPar ? Utils.getParapetSpec(Plan2D._parRailingType || "ringhiera") : null;
+    const dSpec = getDrawSpec();
+    const isChain = (tool === "wall-chain" || tool === "wall-chain-ext" || tool === "wall-chain-int");
+    const isInt = dSpec.wallType === "partition", isPar = dSpec.wallType === "parapet", isBnd = dSpec.wallType === "boundary";
+    const parSpec = dSpec.parSpec;
     const parRType = parSpec ? parSpec.railingType : undefined;
-    const parTh = parSpec ? parSpec.thickness : 0.12;
     const endX = +hoverSnap.x.toFixed(3), endY = +hoverSnap.y.toFixed(3);
     const closedExisting = st.walls.some(o => Math.hypot(o.x1 - endX, o.y1 - endY) < 0.08 || Math.hypot(o.x2 - endX, o.y2 - endY) < 0.08);
     ProjectStore.snapshot();
@@ -2392,16 +2529,17 @@ const Plan2D = (() => {
       id: Utils.uid("w"), globalId: Utils.ifcGuid(), ifcClass: isPar ? "IfcRailing" : "IfcWall",
       x1: +drawStart.x.toFixed(3), y1: +drawStart.y.toFixed(3),
       x2: endX, y2: endY,
-      thickness: isPar ? parTh : (isBnd ? 0.15 : (isInt ? 0.10 : 0.30)),
-      height: isPar ? 1.00 : st.roomHeight,
-      wallType: isPar ? "parapet" : (isBnd ? "boundary" : (isInt ? "partition" : "external")),
+      thickness: dSpec.thickness,
+      height: dSpec.height,
+      wallType: dSpec.wallType,
       railingType: parRType,
       thermalBoundary: isBnd ? "unknown" : (isInt ? "heated_adjacent" : "exterior"),
-      thicknessKnown: isPar ? true : false,
-      thicknessSource: isPar ? "observed" : "assumed",
+      thicknessKnown: isPar ? true : !isBnd,
+      thicknessSource: isPar ? "observed" : (isBnd ? "assumed" : "observed"),
       dimSource: "observed",
-      stratigraphy: isPar ? parSpec.stratigraphy : (isBnd ? "Muro di confine (altra proprietà — spessore ignoto)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
-      innerSide: drawInnerSide
+      stratigraphy: isPar ? parSpec.stratigraphy : (isBnd ? "Muro di confine (altra proprietà)" : (isInt ? "Tramezzo 10 cm (convenzionale)" : "Muratura esterna 30 cm (convenzionale)")),
+      innerSide: drawInnerSide,
+      referenceLine: dSpec.refLine
     };
     st.walls.push(nw);
     ProjectStore.autoConnectWall(nw.id, false);
@@ -2474,8 +2612,17 @@ const Plan2D = (() => {
     commitGhostWall();
   }
   function flipDrawSide() { drawInnerSide = -drawInnerSide; render(); }
+  function setDrawWallType(wt) { if (["external","partition","boundary"].includes(wt)) { drawWallType = wt; syncWallHud(); render(); } }
+  function setDrawRefLine(rl) { if (["inner","center","outer"].includes(rl)) { drawRefLine = rl; syncWallHud(); render(); } }
+  function cycleDrawRefLine() {
+    const ord = ["inner","center","outer"];
+    drawRefLine = ord[(ord.indexOf(drawRefLine) + 1) % ord.length];
+    syncWallHud(); render();
+    const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
+    Utils.toast(`📏 Filo Fisso disegno: ${lbls[drawRefLine]}`);
+  }
   function stopWallDraw() {
-    drawStart = null; hoverSnap = null; chainPts = []; tool = "select";
+    drawStart = null; arcEndPt = null; hoverSnap = null; chainPts = []; tool = "select";
     document.getElementById("btnToolSelect").classList.add("active");
     document.getElementById("btnToolWall").classList.remove("active");
     updateCursor2D(); syncWallHud(); render();
@@ -2816,7 +2963,7 @@ const Plan2D = (() => {
   }
   function toggleNorthPinMove() { northPinMove = !northPinMove; northMoveActive = northPinMove; render(); if (northPinMove) Utils.toast("✥ Trascina o tocca il punto in cui spostare il Nord", 2600); return northPinMove; }
   function updateCursor2D(pt = null) {
-    const isDraw = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
+    const isDraw = (isWallDrawingTool(tool) || tool === "draw-kitchen" || tool === "bg-calibrate" || tool === "bg-roi" || tool === "place-room");
     if (isDraw) { canvas.style.cursor = "crosshair"; return; }
     if (tool === "bg-move") { canvas.style.cursor = (dragState && dragState.mode === "bg_move") ? "grabbing" : "grab"; return; }
     if (dragState && dragState.mode === "pan") { canvas.style.cursor = "grabbing"; return; }
@@ -2834,7 +2981,7 @@ const Plan2D = (() => {
     if (e.buttons !== 0) return;
     const rect = canvas.getBoundingClientRect();
     const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    const isWallHover = (tool === "wall-int" || tool === "wall-ext" || tool === "wall-chain-ext" || tool === "wall-chain-int" || tool === "wall-parapet" || tool === "wall-boundary" || tool === "rect-room" || tool === "draw-kitchen");
+    const isWallHover = (isWallDrawingTool(tool) || tool === "draw-kitchen");
     if (isWallHover) {
       const wpt = screenToWorld(pt.x, pt.y);
       hoverSnap = SnapEngine.findSnap(wpt, drawStart, ProjectStore.state.walls, 16 / cam.scale, null, true);
@@ -2843,7 +2990,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================

@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.58_2026 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.59_2026 (EUPL-1.2)
 // Apre l'applicazione reale (app.html) e la vetrina (index.html) in Chromium via Playwright,
 // verifica 0 errori JS e genera automaticamente screenshot PNG e clip video WebM MUTE (zero audio)
 // in docs/assets/shots/ e docs/assets/videos/.
@@ -135,11 +135,11 @@ async function main() {
   });
 
   await recordGesture(browser, "gesto_diagnostica_muri_vani", async (p) => {
-    await p.click("#btnToolWall");
+    await p.click("#btnToolsMenu");
     await p.waitForTimeout(500);
     await p.click("#btnCheckMicroGaps2D");
     await p.waitForTimeout(750);
-    await p.click("#btnToolWall");
+    await p.click("#btnToolsMenu");
     await p.waitForTimeout(400);
     await p.click("#btnCheckRoomsCov2D");
     await p.waitForTimeout(750);

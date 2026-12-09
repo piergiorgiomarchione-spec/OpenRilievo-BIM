@@ -320,9 +320,10 @@ const WebGL3D = (() => {
         : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):((w.wallType==="boundary"||!w.thicknessKnown)?[0.88,0.52,0.48,0.88]:wallCol)));
       const wallTarget = thermalMode3D ? transTris : tris;
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
-      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1={x:w.x1+v.ux*d0,y:w.y1+v.uy*d0},i2={x:w.x1+v.ux*d1,y:w.y1+v.uy*d1},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
+      const wOff = m.off || Utils.getWallOffsets(w);
+      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
       let cur=0; for(const op of ops){addSeg(cur,op.distanceFromStart,0,w.height);if(op.zElevation>0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,0,op.zElevation);if(op.zElevation+op.height<w.height-0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,op.zElevation+op.height,w.height);cur=op.distanceFromStart+op.width;} addSeg(cur,v.len,0,w.height);
-      const offN=-w.innerSide*w.thickness/2;
+      const offN = wOff.dMid;
       pickables.push({type:"wall",id:w.id,priority:3,cx:(w.x1+w.x2)/2+v.nx*offN,cy:w.height/2,cz:-((w.y1+w.y2)/2+v.ny*offN),hx:v.len/2,hy:w.height/2,hz:w.thickness/2,yaw:v.angle});
       const bCol=isSel?[0.1,0.8,1,1]:(thermalMode3D?[0.34,0.40,0.48,0.68]:[0.22,0.74,0.97,0.8]), zB=0.016, ln=(a,b,z,c)=>lines.push(a.x,z,-a.y,0,1,0,...c,b.x,z,-b.y,0,1,0,...c);
       ln(m.in1,m.in2,zB,bCol); ln(m.ext1,m.ext2,zB,bCol);
@@ -434,7 +435,7 @@ const WebGL3D = (() => {
     for (const op of st.openings) {
       const lyr=op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE"); if(!ProjectStore.isLayerOn(lyr))continue;
       const w=ProjectStore.getWallById(op.hostWallId); if(!w)continue;
-      const isSel=sel&&sel.type==="opening"&&sel.id===op.id, v=Utils.wallVec(w), offN=-w.innerSide*w.thickness/2;
+      const isSel=sel&&sel.type==="opening"&&sel.id===op.id, v=Utils.wallVec(w), wOffO=Utils.getWallOffsets(w), offN=wOffO.dMid;
       const effW = Math.min(op.width, Math.max(0.25, v.len - 0.04));
       const d0 = Utils.clamp(op.distanceFromStart, 0.02, Math.max(0.02, v.len - effW - 0.02)), d1 = d0 + effW;
       const cx=w.x1+v.ux*(d0+effW/2)+v.nx*offN, cy=w.y1+v.uy*(d0+effW/2)+v.ny*offN, cz=op.zElevation+op.height/2;
