@@ -12,8 +12,10 @@ const landingSrc = fs.readFileSync("src/landing.html", "utf8");
 const html = fs.readFileSync("app.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
 const verHtml = fs.readFileSync(`OpenRilievo_BIM_${manifest.version}.html`, "utf8");
+const inlineApp = manifest.modules.map(p=>fs.readFileSync(p,"utf8")).join("") + fs.readFileSync("src/boot.js","utf8");
+const expectedHash = "sha256-" + crypto.createHash("sha256").update(inlineApp).digest("base64");
 const rebuilt =
-  fs.readFileSync("src/head.html", "utf8") +
+  fs.readFileSync("src/head.html", "utf8").replaceAll("__APP_SCRIPT_SHA256__",expectedHash) +
   "<style>" + fs.readFileSync("src/styles.css", "utf8") + "</style>" +
   fs.readFileSync("src/body.html", "utf8") +
   "<script>" + manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("") + fs.readFileSync("src/boot.js", "utf8") + "</script>" +
@@ -99,12 +101,12 @@ const coreFiles = [
   "src/modules/01_Security.js", "src/modules/02_SiteClimate.js", "src/modules/03_Textures.js",
   "src/modules/04_BIM_CATALOG.js", "src/modules/05_Utils.js", "src/modules/06_LAYERS_DEF.js",
   "src/modules/07_ProjectStore.js", "src/modules/08_MediaStore.js", "src/modules/15_Schedules.js",
-  "src/modules/16_Exporters.js", "src/modules/22_CadastralAI.js"
+  "src/modules/16_Exporters.js", "src/modules/22_CadastralAI.js", "src/modules/19_VoiceCmd.js"
 ];
-const bundleSrc = coreFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n") + "\n;globalThis.__EXPORT = { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI };";
-const vctx = vm.createContext(sandbox);
+const bundleSrc = coreFiles.map((p) => fs.readFileSync(p, "utf8")).join("\n") + "\n;globalThis.__EXPORT = { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI, VoiceCmd };";
+const vctx = vm.createContext(Object.assign(sandbox,{btoa,atob,TextDecoder}));
 vm.runInContext(bundleSrc, vctx);
-const { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI } = vctx.__EXPORT;
+const { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI, VoiceCmd } = vctx.__EXPORT;
 
 const q = Security.validateAndSanitizeProjectJSON(JSON.stringify({
   walls: [{ id: "w1", globalId: "0$12345678901234567890", thickness: -8, x1: 0, y1: 0, x2: 4, y2: 0 }],

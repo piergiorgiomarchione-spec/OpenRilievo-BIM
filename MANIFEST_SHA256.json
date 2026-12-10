@@ -4,10 +4,10 @@
   "license": "EUPL-1.2",
   "landingURL": "https://openrilievo.it/",
   "appURL": "https://openrilievo.it/app.html",
-  "cspLandingScriptHash": "sha256-wCQD0gZ5PfwhamVuvjOMZOI20CGKR/xkCz6L4so6EzU=",
+  "cspLandingScriptHash": "sha256-fRz4XQewQRr6eRTQzbbG1vV+tMIMkSRr3YX2VYVlogc=",
   "cspAppScriptHash": "sha256-No6pV7NooyLdBgRVNno2qH3cJYBZO1F9uee85sKTWZo=",
-  "generatedAt": "2026-12-10T10:15:00Z",
-  "fileCount": 73,
+  "generatedAt": "2026-12-10T11:29:11Z",
+  "fileCount": 79,
   "files": [
     {
       "file": "CHANGELOG.md",
@@ -51,8 +51,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 91217,
-      "sha256": "29080f52ee3466059adfe18ffce45f830ee369d0c8477dd423f262a88e594a7a"
+      "bytes": 96107,
+      "sha256": "b885653222868ed2e85613ec75423d749afd6f836e574e5e451ee9c4df621295"
     },
     {
       "file": "manifest.webmanifest",
@@ -66,8 +66,8 @@
     },
     {
       "file": "sw.js",
-      "bytes": 1975,
-      "sha256": "4900e9c5124d4389cbc7651e549c71c5e09732466132faad90cae1ca0f96a717"
+      "bytes": 1981,
+      "sha256": "a22e7d81a6cf8acd59e1a2a07eba316ab9e916c53131de6729e122b2281cf93a"
     },
     {
       "file": ".github/workflows/build-app.yml",
@@ -211,8 +211,8 @@
     },
     {
       "file": "src/landing.html",
-      "bytes": 91217,
-      "sha256": "29080f52ee3466059adfe18ffce45f830ee369d0c8477dd423f262a88e594a7a"
+      "bytes": 96107,
+      "sha256": "b885653222868ed2e85613ec75423d749afd6f836e574e5e451ee9c4df621295"
     },
     {
       "file": "src/manifest.json",
@@ -371,8 +371,38 @@
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 33741,
-      "sha256": "dfb8b96d4e5f551ab7f07f7b7ac78a88102783067f3ae1d462ed6ecec65ea0b4"
+      "bytes": 34095,
+      "sha256": "5af1e2e048d662d44d22ef128322f1d54ac791576b27ea5846bece023b4c7b93"
+    },
+    {
+      "file": "docs/home/demo0.jpg",
+      "bytes": 119560,
+      "sha256": "d5b2dd521bbc0dd2e872b91b391c5970e4f3d1648751dbf1a544dd6b2603b376"
+    },
+    {
+      "file": "docs/home/demo1.jpg",
+      "bytes": 119557,
+      "sha256": "14b4479f89db396458c90aabe331178a7203ce9cb7829f69d1b3def2bb8967b1"
+    },
+    {
+      "file": "docs/home/demo2.jpg",
+      "bytes": 127435,
+      "sha256": "754320e54a3a62324096ffceb05113ec450765fdeadda5509fc5c7ced67d5204"
+    },
+    {
+      "file": "docs/home/demo3.jpg",
+      "bytes": 128902,
+      "sha256": "656bbcf30cbe1bc6f88d5c5d7433e1b77629767f0ee13ea7c83162f75f116c2c"
+    },
+    {
+      "file": "docs/home/demo4.jpg",
+      "bytes": 129133,
+      "sha256": "6c391d5939dac889a91234612c92b2fba538f5d74b155a25c63c3bf6d2db346b"
+    },
+    {
+      "file": "docs/home/demo5.jpg",
+      "bytes": 116142,
+      "sha256": "5cbce1988844a78d46def5a9b4affc197c66191af1d959d0e475691eaa0bfaa6"
     }
   ]
 }

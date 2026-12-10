@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.1 — Tu detti. La stanza e poi l’appartamento prendono forma.">
-<meta property="og:description" content="Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, 360° e OpenBIM IFC4X3.">
-<meta property="og:image" content="https://openrilievo.it/examples/DemoCucina360.jpg">
+<meta property="og:title" content="OpenRilievo BIM v1.0.1 — Dalle misure al 3D, anche con la voce.">
+<meta property="og:description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
+<meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="OpenRilievo BIM v1.0.1 — Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, Comandi Vocali/Testo e OpenBIM IFC4X3 (EUPL-1.2).">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-wCQD0gZ5PfwhamVuvjOMZOI20CGKR/xkCz6L4so6EzU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-fRz4XQewQRr6eRTQzbbG1vV+tMIMkSRr3YX2VYVlogc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v1.0.1 — Semplice da usare, professionale, elaborazione locale</title>
@@ -373,6 +373,19 @@
     .hero { padding: 18px 0 28px; }
     .top-nav .hide-mob { display: none; }
   }
+
+#picture{position:relative}#scenePhoto,#realShot{display:block;width:100%;border-radius:14px}
+#points button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:34px;height:34px;min-height:0;padding:0;background:#143754;color:white;border:2px solid white;box-shadow:0 0 0 4px #ffffff55}
+#pointNote{margin:8px 0;padding:11px;background:#edf5ff;border-radius:10px;font-size:15px}
+#choose{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px 0}
+#choose button{padding:3px;font-size:12px;line-height:1.35;display:block;white-space:normal}
+#choose img{width:100%;height:44px;object-fit:cover;display:block;border-radius:6px;margin-bottom:4px}
+#sixBtns{display:flex;flex-wrap:wrap;gap:6px}#sixBtns button{width:44px;min-height:44px;padding:4px}
+#choose button[aria-pressed=true],#points button[aria-pressed=true],#sixBtns button[aria-pressed=true]{background:#124fe2;color:white}
+.orShow{display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center}
+#say{font-size:23px;margin-top:18px}#realShot{border:1px solid #c8d6dd}
+.fp-box>*,.fp-slider-row input,.grid-2>*,.white-card{min-width:0}.pill-btn{white-space:normal;max-width:100%}.grid-2>*,.white-card{min-width:0;overflow-wrap:anywhere}.white-card{overflow-x:auto}.cmd-table code{white-space:normal;overflow-wrap:anywhere}#points button{display:grid;place-items:center}section[id]{scroll-margin-top:156px}
+@media(max-width:880px){.orShow{grid-template-columns:1fr}#choose{grid-template-columns:repeat(3,minmax(0,1fr))}#points button{width:29px;height:29px}.hero .demo-card{padding:9px}}
 </style>
 </head>
 <body>
@@ -401,29 +414,20 @@
   </header>
 
   <main class="wrap">
-    <!-- 1. HERO: LUMINOUS, CLEAR, IMMEDIATE -->
-    <div class="hero">
-      <div>
-        <div class="local-badge">🔒 Elaborazione locale: nessun dato lascia il dispositivo · nessun abbonamento · nessuna AI · EUPL-1.2</div>
-        <div class="tag">NATA PER SEMPLIFICARE · SEMPLICE DA USARE E PROFESSIONALE</div>
-        <h1>Tu detti.<br><em>La stanza e poi l’appartamento prendono forma.</em></h1>
-        <p class="lead">
-          Detta o scrivi le misure. Aggiungi porte, finestre e impianti. <strong>Nata per semplificare:</strong> semplice da usare e professionale. Raddrizza le foto delle pareti, arreda dal catalogo, guarda in 3D ed esporta in <strong>IFC4X3</strong> — con <strong>elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong>.
-        </p>
-        <div class="cta-row">
-          <a class="cta" href="./app.html">Prova OpenRilievo →</a>
-          <a class="btn-out" href="#workflow">Guarda come si fa</a>
-          <button type="button" id="play" class="btn-sm">Pausa demo</button>
-        </div>
-        <div class="trust-line">
-          <span>✓ Gratis e senza registrazione</span>
-          <span>✓ Elaborazione 100% locale (<code>connect-src 'none'</code>)</span>
-          <span>✓ Funziona anche offline dal browser</span>
-        </div>
-      </div>
-
-      <!-- Interactive 5-Step Illustrated Speech Demo -->
-      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
+<div class="hero">
+<div><span class="tag">Rilievo 2D e 3D · Open source</span>
+<h1>Parti da ciò che vedi.<br><em>Detta le misure.</em></h1>
+<p class="lead">Disegna una stanza, aggiungi finestre e arredi, poi esplora il modello in 3D. Puoi scrivere i comandi o dettarli in italiano.</p>
+<div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
+<div class="cta-row"><a class="cta" href="./app.html">Prova gratis →</a><a class="btn-out" href="#sei">Guarda i 6 comandi</a></div>
+<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.1.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
+<article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
+<div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
+<div id="pointNote" aria-live="polite"></div><div id="choose"></div>
+<small class="small-note">Scene dimostrative generate con AI. I punti illustrano cosa rilevare. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.1</span><h2>Una stanza in sei comandi</h2>
+<div class="orShow"><div><p>Prova su un progetto dimostrativo. In Expert apri Voce dal menu dei comandi e inserisci una frase alla volta.</p><div id="sixBtns"></div><h3 id="say"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/demo0.jpg"><img id="realShot" loading="lazy" src="./docs/home/demo0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Esempio autonomo creato con comandi digitati. La vista 3D è stata regolata per mostrare l’interno dall’alto.</small></div></div>
+<details class="faq"><summary>Come aggiungo una stanza adiacente? Guarda lo schema animato</summary><button type="button" id="play">Avvia demo</button>      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
         <div class="demo-row">
           <span class="tag" id="step">COMANDO 1 / 5</span>
           <small class="small-note">Dimostrazione illustrata</small>
@@ -518,14 +522,12 @@
           <button type="button">5. +Vano 1.4</button>
         </nav>
         <small class="small-note">Seleziona un passaggio (1–5). Questa pagina non usa il microfono: nell'app i comandi scritti funzionano 100% offline, mentre la dettatura vocale usa il servizio del dispositivo/browser.</small>
-      </article>
-    </div>
-
+      </article></details></section>
     <!-- 2. PARTI DA QUELLO CHE HAI (CON LE NOSTRE FOTO DEMO REALI) -->
     <section class="block" id="percorsi">
       <span class="tag">PARTI DA QUELLO CHE HAI</span>
       <h2>Una misura, una foto o una pianta?</h2>
-      <p class="sub">Tre punti di ingresso reali usando i nostri ambienti dimostrativi: ogni operazione gira direttamente nel tuo browser, in locale e senza AI.</p>
+      <p class="sub">Tre punti di ingresso reali usando i nostri ambienti dimostrativi: il disegno e i calcoli avvengono nel browser.</p>
       <div class="paths">
         <div class="path-card mint">
           <img class="path-thumb" src="./examples/DemoSoggiornoFronte.jpg" alt="Ambiente soggiorno demo per arredo e calcolo materiali">
@@ -626,9 +628,9 @@
 
     <!-- 3. ELABORAZIONE LOCALE (BANNER DEDICATO) -->
     <section class="block" id="locale">
-      <span class="tag">ARCHITETTURA TRASPARENTE · ZERO CLOUD</span>
-      <h2>Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI.</h2>
-      <p class="sub">Nessun server remoto, nessuna API di intelligenza artificiale, nessun abbonamento e nessuna foto o planimetria caricata online. I tuoi rilievi e i dati catastali dei clienti non escono mai dal tuo computer o smartphone.</p>
+      <span class="tag">COME FUNZIONA IL RILIEVO LOCALE</span>
+<h2>Il rilievo si elabora sul tuo dispositivo.</h2>
+<p class="sub">Foto, disegno, calcoli e comandi digitati funzionano in locale. Per lavorare senza rete scarica la copia offline e usa la tastiera. La dettatura è facoltativa e può inviare audio a servizi esterni del browser o del dispositivo. Conserva una copia dei progetti su un supporto sicuro.</p>
       <div class="local-strip">
         <div class="local-item">
           <strong>🔒 Elaborazione Locale &amp; Cifratura AES-256</strong>
@@ -644,7 +646,7 @@
         </div>
         <div class="local-item">
           <strong>🏛️ Pronto per Studi &amp; PA (EUPL-1.2)</strong>
-          <span>Nessun rischio GDPR per planimetrie sensibili. Codice aperto europeo <code>EUPL-1.2</code> conforme alle Linee Guida AgID (art. 69 CAD).</span>
+<span>Codice aperto con licenza EUPL-1.2. Per i rilievi di servizio verifica le regole del tuo ente su dispositivi, dettatura, esportazione e conservazione.</span>
         </div>
       </div>
     </section>
@@ -652,8 +654,8 @@
     <!-- 4. INTERACTIVE SHOWCASE CON LE NOSTRE FOTO DEMO REALI (CONFRONTO SCORREVOLE + STRETCH 4PT) -->
     <section class="block" id="foto-parete">
       <span class="tag">PROVA VISIVA SULLE NOSTRE FOTO DEMO</span>
-      <h2>Dalla foto reale al prospetto BIM: stretch 4 spigoli e rilevamento locale</h2>
-      <p class="sub">Scegli uno degli ambienti demo reali, muovi il cursore <strong>Prima / Dopo</strong> per confrontare la foto originale con gli elementi riconosciuti <strong>in locale senza AI</strong>, oppure visualizza la griglia di <strong>Stretch a 4 Spigoli</strong>.</p>
+<h2>Dalla foto al prospetto della parete</h2>
+<p class="sub">Scegli un esempio e trascina il cursore. Le evidenziazioni sono illustrative. Per un rilievo importa la foto nell’app, indica gli spigoli e una misura nota, poi controlla gli elementi proposti. La camera è uno scatto reale. Le altre sei immagini sono scene dimostrative generate con AI.</p>
 
       <div class="fp-box">
         <div>
@@ -723,9 +725,9 @@
     <!-- 4b. DALLA FOTO 360° AL 3D (CONFRONTO SCORREVOLE CON CUCINA E SOGGIORNO) -->
     <section class="block" id="foto-360-3d">
       <span class="tag">DALLA FOTO 360° AL MODELLO 3D BIM · CONFRONTO SCORREVOLE</span>
-      <h2>Dalla foto 360° al 3D: scorri tra lo scatto reale e la cucina ricostruita</h2>
+<h2>Esplora la cucina e il soggiorno in panorama</h2>
       <p class="sub">
-        Posiziona la camera 360° al centro della stanza (<code>~4 minuti</code> compreso il montaggio del cavalletto): scegli <strong>Cucina 360°</strong>, <strong>Soggiorno 360°</strong> o <strong>Parete Cucina Frontale</strong> e muovi il cursore per vedere il passaggio diretto dalla foto reale al modello <strong>3D parametrico quotato</strong> con mobili cucina, pensili, tavolo e infissi.
+Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrativo. Nell’app verifica sempre scala, misure e posizione degli elementi.
       </p>
 
       <div class="wipe-box">
@@ -746,7 +748,7 @@
         </div>
 
         <div class="fp-slider-row">
-          <span>📷 Foto reale</span>
+          <span>Scena dimostrativa</span>
           <input type="range" id="w360Range" min="0" max="100" value="52" aria-label="Scorri tra foto 360 reale e modello 3D BIM">
           <span>🧊 Modello 3D BIM</span>
         </div>
@@ -804,7 +806,7 @@
             <tbody>
               <tr><td><code>Disegna stanza 1 4x3</code></td><td>Crea VANO 01 (12 m²) con pareti <code>1.1–1.4</code></td></tr>
               <tr><td><code>Aggiungi vano adiacente su parete 1.4</code></td><td>Aggancia VANO 02 alla parete <code>1.4</code> con muro condiviso da 10 cm</td></tr>
-              <tr><td><code>Disegna muro 4,50 est</code></td><td>Traccia parete da 4,50 m verso Est/Nord/Sud/Ovest</td></tr>
+              <tr><td><code>Disegna muro 4,50 est</code></td><td>Traccia parete da 4,50 m verso est</td></tr>
               <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce porta <code>P1</code> centrata su parete <code>1.1</code></td></tr>
               <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100</code></td><td>Inserisce finestra <code>F1</code> con parapetto standard</td></tr>
               <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.3</code></td><td>Posiziona termosifone 10 el. su parete <code>1.3</code></td></tr>
@@ -944,7 +946,7 @@
       <!-- FAQ -->
       <details class="faq">
         <summary>OpenRilievo usa intelligenza artificiale o invia le mie foto a qualche server?</summary>
-        <p><strong>No.</strong> Tutto gira <strong>100% in locale nel tuo browser senza AI e senza cloud</strong> (CSP <code>connect-src 'none'</code>). Le foto delle pareti, i PDF catastali e i rilievi restano esclusivamente sul tuo dispositivo.</p>
+<p>Le immagini del rilievo e i calcoli sono elaborati nel browser. Per i comandi scritti non servono servizi AI. La dettatura può usare servizi esterni. Per il lavoro interamente locale usa la copia offline e digita i comandi senza microfono.</p>
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
@@ -961,7 +963,7 @@
     <div class="wrap foot-row">
       <div>
         <strong style="color:var(--ink);">OpenRilievo BIM v1.0.1</strong> — Autore: P. Marchione<br>
-        Codice: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong> · <strong>Nata per semplificare: elaborazione locale, nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong><br>
+Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del rilievo.<br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
@@ -977,13 +979,34 @@
   <!-- MOBILE FIXED BOTTOM CTA BAR -->
   <div class="mob-cta-bar" id="mobCtaBar" aria-label="Avvio rapido OpenRilievo BIM">
     <div class="mob-cta-txt">
-      <strong>100% Locale · Gratis</strong>
+      <strong>Gratis · Open source</strong>
       <span>Senza registrazione · No AI</span>
     </div>
     <a class="cta" href="./app.html">Prova OpenRilievo →</a>
   </div>
 
   <script>
+(function(){
+const el=id=>document.getElementById(id);
+const scenes=[
+['Soggiorno','SoggiornoFronte','soggiorno',[[54,63,'Divano con penisola. Controlla lato e ingombro.'],[89,47,'Porta. Verifica larghezza e verso di apertura.'],[33,33,'Applique. Rileva la quota dal pavimento.']]],
+['Parete','FinestraFronte','finestra',[[17,49,'Porta. Usa una misura nota per impostare la scala.'],[81,37,'Finestra. Controlla larghezza e davanzale.'],[80,72,'Radiatore. Conta gli elementi.'],[47,77,'Presa. Verifica la posizione.'],[47,29,'Luce. Rileva la quota.']]],
+['Terrazzo','TerrazzoFronte','terrazzo',[[79,49,'Portafinestra. Verifica le ante e la soglia.'],[57,72,'Ventilconvettore. Controlla i dati di targa.'],[20,48,'Porta interna. Misura la distanza dallo spigolo.']]],
+['Cucina','CucinaFronte','cucina',[[51,71,'Cucina lineare. Misura la parete e scegli i moduli.'],[61,31,'Cappa. Controlla la posizione.'],[23,49,'Presa. Registra la quota.']]],
+['Cucina 360°','Cucina360','cucina360',[[81,63,'Tavolo. Verifica lo spazio per le sedie.'],[16,57,'Portafinestra. Individua il passaggio.'],[46,59,'Cucina. Confronta la vista frontale.']]],
+['Sala 360°','Soggiorno360','soggiorno360',[[53,66,'Penisola. Verifica il passaggio.'],[91,55,'Parete TV. Posiziona gli arredi.'],[15,61,'Accesso esterno. Verifica l’apertura.']]]];
+function btn(id,text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;el(id).append(b);return b}
+function mark(id,n){[...el(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n))}
+const src=k=>'./examples/Demo'+k+'.jpg';
+function show(i){const [name,k,fp,pins]=scenes[i];el('roomTitle').textContent=name;el('scenePhoto').src=src(k);el('scenePhoto').alt=name;mark('choose',i);el('openScene').onclick=()=>document.querySelector('[data-fp="'+fp+'"]')?.click();el('points').replaceChildren();pins.forEach(([x,y,a],j)=>{const b=btn('points',j+1,()=>{mark('points',j);el('pointNote').textContent=a});b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',(j+1)+' '+a)});el('points').firstChild.click()}
+scenes.forEach(([name,k],i)=>{const b=btn('choose',name,()=>show(i)),img=new Image();img.src=src(k);img.alt='';b.prepend(img)});show(0);
+const seq=[['Disegna una stanza quattro per tre','Si forma il perimetro di 12 m².'],['Altezza dell’appartamento 3 metri','L’altezza passa da 2,70 a 3,00 m.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
+let i=0,t;function step(n){i=n;mark('sixBtns',n);el('say').textContent='«'+seq[n][0]+'»';el('effect').textContent=seq[n][1];el('realShot').alt=seq[n][1];el('realShot').src=el('zoomOR').href='./docs/home/demo'+n+'.jpg'}
+function stop(){clearInterval(t);t=null;el('sequence').textContent='Avvia sequenza'}
+seq.forEach(([txt],j)=>btn('sixBtns',j+1,()=>{stop();step(j)}).setAttribute('aria-label',(j+1)+' '+txt));step(0);
+el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').textContent='Pausa';t=setInterval(()=>{step(i+1);if(i===5)stop()},3400)};
+})();
+
   (function () {
     const $ = id => document.getElementById(id);
 
@@ -1014,7 +1037,7 @@
     heroBtns.forEach((b, j) => b.addEventListener("click", () => { runHero(false); showHero(j); }));
     $("play").addEventListener("click", () => runHero(!ht));
     showHero(0);
-    runHero(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    runHero(false);
 
     // 2. Interactive ROI / License Savings Calculator (Studios & PA)
     const roiInp = $("roiSeats"), roiLbl = $("roiSeatsLbl"), roiOut = $("roiOutput");

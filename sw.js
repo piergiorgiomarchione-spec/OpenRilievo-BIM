@@ -3,7 +3,7 @@
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.1`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.1-home2`;
 const ASSETS = ["./", "./index.html", "./app.html", "./manifest.webmanifest", "./icons/icon.svg"];
 const ALLOWED_PATHS = new Set(ASSETS.map((a) => new URL(a, self.location.href).pathname));
 
