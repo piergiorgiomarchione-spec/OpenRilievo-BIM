@@ -1,7 +1,8 @@
 {
-  "name": "OpenRilievo BIM — Rilievo Speditivo OpenBIM IFC4X3",
+  "id": "./app.html",
+  "name": "OpenRilievo BIM v1.0.0 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3",
   "short_name": "OpenRilievo BIM",
-  "description": "Web App OpenBIM 100% offline per rilievo speditivo multi-piano, IFC4X3_ADD2, gbXML, DXF e Fascicolo SUE/PA.",
+  "description": "Web App OpenBIM v1.0.0 con elaborazione 100% locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, IFC4X3_ADD2, gbXML e DXF.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
