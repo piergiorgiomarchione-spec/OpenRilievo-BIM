@@ -6,7 +6,7 @@
   "appURL": "https://openrilievo.it/app.html",
   "cspLandingScriptHash": "sha256-fRz4XQewQRr6eRTQzbbG1vV+tMIMkSRr3YX2VYVlogc=",
   "cspAppScriptHash": "sha256-No6pV7NooyLdBgRVNno2qH3cJYBZO1F9uee85sKTWZo=",
-  "generatedAt": "2026-12-10T11:29:11Z",
+  "generatedAt": "2026-12-10T12:25:00Z",
   "fileCount": 79,
   "files": [
     {
@@ -71,8 +71,8 @@
     },
     {
       "file": ".github/workflows/build-app.yml",
-      "bytes": 3263,
-      "sha256": "8bb822bf41d63d6956596c8abbeddc802e4f9834ed5c02aca530047a8f4c49cf"
+      "bytes": 3275,
+      "sha256": "0fce007a491d371af4f9f1d07b3d479fa9bdd202cec12e478deae906efc234ec"
     },
     {
       "file": ".github/workflows/build-manual.yml",
@@ -103,6 +103,36 @@
       "file": "docs/manuale.html",
       "bytes": 32784,
       "sha256": "29e013bcb6b7ae7e25af217a169ef43bd24501847f6ba4776a7aafd47f1b9572"
+    },
+    {
+      "file": "docs/home/demo0.jpg",
+      "bytes": 119560,
+      "sha256": "d5b2dd521bbc0dd2e872b91b391c5970e4f3d1648751dbf1a544dd6b2603b376"
+    },
+    {
+      "file": "docs/home/demo1.jpg",
+      "bytes": 119557,
+      "sha256": "14b4479f89db396458c90aabe331178a7203ce9cb7829f69d1b3def2bb8967b1"
+    },
+    {
+      "file": "docs/home/demo2.jpg",
+      "bytes": 127435,
+      "sha256": "754320e54a3a62324096ffceb05113ec450765fdeadda5509fc5c7ced67d5204"
+    },
+    {
+      "file": "docs/home/demo3.jpg",
+      "bytes": 128902,
+      "sha256": "656bbcf30cbe1bc6f88d5c5d7433e1b77629767f0ee13ea7c83162f75f116c2c"
+    },
+    {
+      "file": "docs/home/demo4.jpg",
+      "bytes": 129133,
+      "sha256": "6c391d5939dac889a91234612c92b2fba538f5d74b155a25c63c3bf6d2db346b"
+    },
+    {
+      "file": "docs/home/demo5.jpg",
+      "bytes": 116142,
+      "sha256": "5cbce1988844a78d46def5a9b4affc197c66191af1d959d0e475691eaa0bfaa6"
     },
     {
       "file": "examples/DemoCameraReale.jpg",
@@ -146,8 +176,8 @@
     },
     {
       "file": "examples/Demo_01_Appartamento_Completo_IFC4X3.ifc",
-      "bytes": 67070,
-      "sha256": "969facc6064d36ad8051ec15cc9df9fa8b9b2e75b26d338c755c1dc3812f3a83"
+      "bytes": 67054,
+      "sha256": "a0d6c9571ee420ae439d3b86af61b21e1eb95b9937af9093fae201209f33fb7d"
     },
     {
       "file": "examples/Demo_01_Appartamento_gbXML_601.xml",
@@ -176,8 +206,8 @@
     },
     {
       "file": "scripts/capture-manual.mjs",
-      "bytes": 16167,
-      "sha256": "84bccff3d250a7db1ed3792e7dc083cd0b96b3f1aae5aa08920160980bf0bb26"
+      "bytes": 16982,
+      "sha256": "3cbb91d4bfbe190b49ac8178062a482fd1bc74d22c180aee2ad7df9c4c87fb7d"
     },
     {
       "file": "scripts/validate-gbxml-xsd.py",
@@ -373,36 +403,6 @@
       "file": "tests/run-tests.mjs",
       "bytes": 34095,
       "sha256": "5af1e2e048d662d44d22ef128322f1d54ac791576b27ea5846bece023b4c7b93"
-    },
-    {
-      "file": "docs/home/demo0.jpg",
-      "bytes": 119560,
-      "sha256": "d5b2dd521bbc0dd2e872b91b391c5970e4f3d1648751dbf1a544dd6b2603b376"
-    },
-    {
-      "file": "docs/home/demo1.jpg",
-      "bytes": 119557,
-      "sha256": "14b4479f89db396458c90aabe331178a7203ce9cb7829f69d1b3def2bb8967b1"
-    },
-    {
-      "file": "docs/home/demo2.jpg",
-      "bytes": 127435,
-      "sha256": "754320e54a3a62324096ffceb05113ec450765fdeadda5509fc5c7ced67d5204"
-    },
-    {
-      "file": "docs/home/demo3.jpg",
-      "bytes": 128902,
-      "sha256": "656bbcf30cbe1bc6f88d5c5d7433e1b77629767f0ee13ea7c83162f75f116c2c"
-    },
-    {
-      "file": "docs/home/demo4.jpg",
-      "bytes": 129133,
-      "sha256": "6c391d5939dac889a91234612c92b2fba538f5d74b155a25c63c3bf6d2db346b"
-    },
-    {
-      "file": "docs/home/demo5.jpg",
-      "bytes": 116142,
-      "sha256": "5cbce1988844a78d46def5a9b4affc197c66191af1d959d0e475691eaa0bfaa6"
     }
   ]
 }

@@ -27,6 +27,21 @@ async function enterExpertMode(page) {
   }
 }
 
+async function startCleanSurvey(p) {
+  await p.evaluate(() => { ProjectStore.clearAllForNewSurvey(); });
+  await p.waitForTimeout(250);
+  const okBtn = p.locator("#modalCompactDialog.open #btnCdOk");
+  if (await okBtn.count()) {
+    await okBtn.click();
+    await p.waitForTimeout(400);
+  }
+  await p.evaluate(() => {
+    if (typeof UI !== "undefined" && UI.closeModals) UI.closeModals();
+    if (typeof Plan2D !== "undefined" && Plan2D.clearBgPlan) Plan2D.clearBgPlan(true);
+  });
+  await p.waitForTimeout(250);
+}
+
 async function confirmNorthIfOpen(page) {
   const modal = page.locator("#modalNorthAlert.open");
   if (await modal.count()) {
@@ -111,7 +126,8 @@ async function main() {
     await page.evaluate(() => { const w = ProjectStore.state.walls[0]; if (w) WallPhoto.open(w.id); });
     await page.waitForTimeout(550);
     await page.setInputFiles("#inputWallPhotoFile", DEMO_FINESTRA);
-    await page.waitForTimeout(800);
+    await page.waitForFunction(() => { const b = document.getElementById("btnWpRectify"); return b && !b.disabled; }, { timeout: 10000 });
+    await page.waitForTimeout(500);
     await page.click("#btnWpRectify");
     await page.waitForTimeout(800);
     await page.click("#btnWpAutoDetect");
@@ -155,13 +171,14 @@ async function main() {
 
     // 3) Nuovo File pulito + Importazione Catasto Anonimo
     await setBanner(p, "3/9 · Nuovo Rilievo da Zero + Catasto Anonimo", "Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento");
-    await p.evaluate(() => { ProjectStore.clearAllForNewSurvey(); Plan2D.clearBgPlan(); });
+    await startCleanSurvey(p);
     await p.waitForTimeout(2200);
     if (fs.existsSync(DEMO_CATASTO)) {
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(1800);
       await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
-      await p.waitForTimeout(2200);
+      await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
+      await p.waitForTimeout(1200);
       await p.click("#btnBgAutoVectorize");
       await p.waitForTimeout(3200);
     }
@@ -185,7 +202,7 @@ async function main() {
 
     // 5) Costruzione Vano 4x3 m + Modifica Quota Muro 1.3 in 2D
     await setBanner(p, "5/9 · Disegna Vano 4,00 × 3,00 m + Modifica Quota 2D", "Un solo gesto parametrico genera 4 pareti con Fili Fissi e vano netto");
-    await p.evaluate(() => { ProjectStore.clearAllForNewSurvey(); Plan2D.clearBgPlan(); });
+    await startCleanSurvey(p);
     await p.waitForTimeout(1200);
     await p.click("#btnToolWall");
     await p.waitForTimeout(2200);
@@ -227,7 +244,8 @@ async function main() {
       await p.evaluate(() => { const w = ProjectStore.state.walls[0]; if (w) WallPhoto.open(w.id); });
       await p.waitForTimeout(2000);
       await p.setInputFiles("#inputWallPhotoFile", DEMO_FINESTRA);
-      await p.waitForTimeout(2800);
+      await p.waitForFunction(() => { const b = document.getElementById("btnWpRectify"); return b && !b.disabled; }, { timeout: 10000 });
+      await p.waitForTimeout(1500);
       await p.click("#btnWpRectify");
       await p.waitForTimeout(2800);
       await p.click("#btnWpAutoDetect");

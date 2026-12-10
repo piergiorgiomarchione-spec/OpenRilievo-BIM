@@ -39,7 +39,7 @@ jobs:
       - name: Run full 17/17 QA, Numerical Accuracy, WCAG & Crypto test suite
         run: node tests/run-tests.mjs
       - name: Install strict Python OpenBIM & YAML validators (pyyaml, lxml, ezdxf, ifcopenshell)
-        run: python3 -m pip install --quiet pyyaml lxml ezdxf ifcopenshell
+        run: python3 -m pip install --quiet pyyaml lxml ezdxf ifcopenshell pytest lark
       - name: Validate publiccode.yml coherence (v1.0.1, stable, EUPL-1.2, gdpr=true)
         run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.1'; assert d['developmentStatus']=='stable'; assert d['it']['conforme']['gdpr'] is True; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'])"
       - name: Blocking gbXML 6.01 validation (runtime + examples)
