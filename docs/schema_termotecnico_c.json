@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "OpenRilievo BIM Block C \u2014 Expert Thermal Plant Data Model (Draft pending thermotechnician review)",
-  "version": "1.0.4-draft",
+  "version": "1.0.5-draft",
   "enabledInUI": false,
   "entities": {
     "radiator": {

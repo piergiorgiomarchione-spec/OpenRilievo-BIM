@@ -1,7 +1,7 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
 - **Data aggiornamento:** 10 dicembre 2026
-- **Versione corrente:** `v1.0.4`
+- **Versione corrente:** `v1.0.5`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)
@@ -40,7 +40,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 10/12/2026 | `v1.0.2` | Audit Chromium su `VoiceCmd.run` (senza microfono) | 9 frasi testuali con articoli (`una parete`, `un divano`), negazioni (`Non modificare...`), decimali parlati (`tre metri e mezzo`, `due metri e settanta`), `sud` vs `su`, `nord` nel disegno muro, `vano 99` inesistente e `4,32` arrotondato a `4,30`. | **Corretto in `v1.0.3`** + regressioni in `tests/run-tests.mjs` `[20/20]`. |
 | 10/12/2026 | `v1.0.1` | Smartphone reali (Android + iPhone) | Contesto WebGL perso dopo Galleria Android; falsa rilevazione idrante vicino a fancoil; altezza fancoil ereditata `2,10 m`; freccia 3D troncata; cache SW `cache-first`. | **Corretti in `v1.0.1`–`v1.0.2`** (SW passato a `network-first`). |
-| In raccolta | `v1.0.4` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
+| In raccolta | `v1.0.5` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
 
 ---
 
@@ -59,5 +59,5 @@
 ---
 
 ## Blocco 3 — Scenari modificabili (separati dai risultati documentati)
-- [**Quanto lavoro si può risparmiare?**](../index.html#quanto-lavoro) (form vuoto di default; esempio simulato solo su clic esplicito)
-- [**Ipotesi di estensione**](../index.html#ipotesi-estensione) (con esportazione PDF stampabile che riporta ipotesi e data)
+- [**Quanto lavoro si può risparmiare?**](../sperimenta-ente.html#quanto-lavoro) (form vuoto di default; esempio simulato solo su clic esplicito)
+- [**Ipotesi di estensione**](../sperimenta-ente.html#ipotesi-estensione) (con esportazione PDF stampabile che riporta ipotesi e data)

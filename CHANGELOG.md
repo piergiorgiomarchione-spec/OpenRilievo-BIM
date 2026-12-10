@@ -1,3 +1,13 @@
+## v1.0.5 (2026-12-11) — Riorganizzazione Sito Web (`index.html` & `sperimenta-ente.html`) + Fix CI buildingSMART
+
+- **Fix CI `build-and-strict-verify`:** allineati su `index.html` i report buildingSMART ufficiali del 10/12/2026 (`r372554954` IFC4X3_ADD2 e `r918678735` IFC4 Termico), ripristinando il 100% di superamento della suite `tests/run-tests.mjs` (`20/20`).
+- **Hero & Foto interattiva (`index.html`):** esplicitato il messaggio *«Tu le fotografi, l'app le riconosce, te le propone e posiziona»* e aggiornata la didascalia in *«I punti illustrano cosa rileva l'app su ogni parete»*.
+- **4 Percorsi d'ingresso (`#percorsi`) & 3 Riquadri affiancati (`#destinatari`):** aggiunti i 4 percorsi (*Prendo le misure · Disegno per…*, *Ho una foto di una parete o una foto 360°*, *Ho un disegno · PDF Catastale o DXF* con scala automatica + export IFC4X3/IFC4 Termico/gbXML/DXF e 17 layer/spessori UNI/CEI preconfigurati, e *Esporta in PDF Abachi & Verifiche*); allineati su 3 colonne affiancate `CITTADINI E IMPRESE`, `UFFICI TECNICI E PA` e `OPENBIM LOCALE`.
+- **Confronto costi e tempi (`#confronto-cad`) & Simulatore spostato in `sperimenta-ente.html`:** in Home due tabelle affiancate (*Costi licenze 2026* a sinistra, *Tempi medi rilievo tradizionale vs OpenRilievo* a destra); spostato il calcolatore interattivo `#quanto-lavoro` + `#ipotesi-estensione` dentro `sperimenta-ente.html` con CSP `SHA-256` rigenerata.
+- **Editing intuitivo, Posizione/Clima & nuovo ordine sezioni:** aggiunta sezione dedicata `#editing-clima` (*Misure delle pareti sempre visibili e modificabili* + anteprima *Posizione e dati climatici sito* GPS offline su 107 province); spostato `#foto-parete` subito dopo `#modalita`, `#esempi` come penultimo blocco e `#locale` (*Il rilievo si elabora sul tuo dispositivo*) come blocco finale.
+
+---
+
 ## v1.0.4 (2026-12-10) — Hardening Audit Indipendente, Feedback Semiautomatico, Chi sono & Prima Sperimentazione PA
 
 - **Integrità dati aperture & HVAC (`01_Security.js`, `04_BIM_CATALOG.js`, `05_Utils.js`, `17_UI.js`):** conservati in `validateAndSanitizeProjectJSON` (piano attivo e piani secondari `floors[]`) `isFixed`, `openMode` (`battente`/`vasistas`/`scorrevole`/`parziale`/`fisso`/`non_specificato`), `openableRatio`, `glassFactor`, `hasObstacle`, `deepLoggia`, `origin`, `verifiedState`, `powerSource`, `powerUncertaintyPct` e `kwCool`/`kwHeat` `undefined` se mancanti; esposti i controlli espliciti nell'Inspector; i default di catalogo HVAC non sono mai trattati come misure reali.

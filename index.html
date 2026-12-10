@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.4 — Dalle misure al 3D, anche con la voce.">
+<meta property="og:title" content="OpenRilievo BIM v1.0.5 — Dalle misure al 3D, anche con la voce.">
 <meta property="og:description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-Ei242UAMVgVAiIYUEIxEKAeEfjWYRH7Fpu1nrm0XKz4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-I/Uesf9Pt62Y7HvIyS/L+W/DUsYrL2kJIngk9QpSgsw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM v1.0.4 — Semplice da usare, professionale, elaborazione locale</title>
+<title>OpenRilievo BIM v1.0.5 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -151,6 +151,21 @@
   .sub { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin: 0 0 22px; }
 
   /* 3 PATHS WITH REAL VISUAL PREVIEWS */
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .paths-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .climate-mock {
+    background: #0f172a; color: #e2e8f0; border: 1.5px solid #38bdf8; border-radius: 16px;
+    padding: 16px; font-size: 13px; box-shadow: 0 12px 28px rgba(15,23,42,0.16);
+  }
+  .climate-mock-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #283548; margin-bottom: 10px; font-weight: 800; color: #38bdf8; }
+  .climate-mock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .cm-field { background: #1c2635; border: 1px solid #334155; border-radius: 8px; padding: 6px 8px; }
+  .cm-field small { display: block; font-size: 10px; text-transform: uppercase; color: #94a3b8; }
+  .cm-field strong { font-size: 13.5px; color: #f8fafc; font-family: ui-monospace, monospace; }
+  .cm-pill-ok { margin-top: 10px; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; border-radius: 8px; padding: 7px 9px; font-size: 12px; }
+  @media (max-width: 900px) { .grid-3, .paths-4 { grid-template-columns: 1fr; } }
   .paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .path-card {
     border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
@@ -397,20 +412,20 @@
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.0.4</span>
+        <span class="ver-pill">v1.0.5</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
         <a href="#foto-parete">Foto Parete</a>
         <a href="#foto-360-3d">360° → 3D</a>
         <a href="#workflow">Come si fa</a>
         <a href="#esempi" class="hide-mob">File Esempio</a>
-        <a href="#quanto-lavoro" class="hide-mob">Quanto lavoro?</a>
+        <a href="#confronto-cad" class="hide-mob">Costi e tempi</a>
         <a href="./evidenze.html">Risultati e sperimentazioni</a>
         <a href="./sperimenta-ente.html" class="hide-mob">Sperimenta nel tuo ente</a>
         <a href="#aggiornamenti" class="hide-mob">Aggiornamenti</a>
         <a href="#chi-sono" class="hide-mob">Chi sono</a>
         <a href="./docs/manuale.html">Manuale</a>
-        <a href="./OpenRilievo_BIM_v1.0.4.html" download="OpenRilievo_BIM_v1.0.4.html" class="hide-mob">Scarica offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.5.html" download="OpenRilievo_BIM_v1.0.5.html" class="hide-mob">Scarica offline</a>
         <a class="cta btn-sm" href="./app.html">Utilizzala, è gratuita ↗</a>
       </nav>
     </div>
@@ -420,15 +435,15 @@
 <div class="hero">
 <div><span class="tag">Rilievo 2D e 3D · Open source</span>
 <h1>Parti da ciò che vedi.<br><em>Detta le misure.</em></h1>
-<p class="lead">Disegna una stanza, aggiungi finestre e arredi, poi esplora il modello in 3D. Puoi scrivere i comandi o dettarli in italiano.</p>
+<p class="lead">Disegna la pianta 2D/3D con comandi scritti o dettati in italiano, oppure parti dalle foto delle pareti: <strong>tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> porte, finestre, termosifoni e impianti.</p>
 <div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
 <div class="cta-row"><a class="cta" href="./app.html">Utilizzala, è gratuita →</a><a class="btn-out" href="./app.html?guided=1">✨ Stanza 4×3 guidata</a><a class="btn-out" href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a><a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni</a></div>
-<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.4.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
+<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.5.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
 <article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
 <div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
 <div id="pointNote" aria-live="polite"></div><div id="choose"></div>
-<small class="small-note">Scene dimostrative generate con AI. I punti illustrano cosa rilevare. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
-<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.4</span><h2>Una stanza in sei comandi</h2>
+<small class="small-note"><strong>Tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> (porte, finestre, prese, termosifoni e impianti). I punti illustrano cosa rileva l'app su ogni parete (scene dimostrative). <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.5</span><h2>Una stanza in sei comandi</h2>
 <div class="orShow"><div><p>Esempio su un progetto dimostrativo. In Expert apri Voce dal menu dei comandi e inserisci una frase alla volta.</p><div id="sixBtns"></div><h3 id="say"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/demo0.jpg"><img id="realShot" loading="lazy" src="./docs/home/demo0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Esempio autonomo creato con comandi digitati. La vista 3D è stata regolata per mostrare l’interno dall’alto.</small></div></div>
 <details class="faq"><summary>Come aggiungo una stanza adiacente? Guarda lo schema animato</summary><button type="button" id="play">Avvia demo</button>      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
         <div class="demo-row">
@@ -526,35 +541,61 @@
         </nav>
         <small class="small-note">Seleziona un passaggio (1–5). Questa pagina non usa il microfono: nell'app i comandi scritti funzionano 100% offline, mentre la dettatura vocale usa il servizio del dispositivo/browser.</small>
       </article></details></section>
-    <!-- 2. PARTI DA QUELLO CHE HAI (CON LE NOSTRE FOTO DEMO REALI) -->
+
     <section class="block" id="percorsi">
-      <span class="tag">PARTI DA QUELLO CHE HAI</span>
-      <h2>Una misura, una foto o una pianta?</h2>
-      <p class="sub">Tre punti di ingresso reali usando i nostri ambienti dimostrativi: il disegno e i calcoli avvengono nel browser.</p>
-      <div class="paths">
+      <span class="tag">PARTI DA QUELLO CHE HAI · LAYER E SPESSORI UNI/CEI GIÀ PRECONFIGURATI</span>
+      <h2>Una misura, una foto, una pianta o gli abachi?</h2>
+      <p class="sub">Quattro flussi di lavoro reali nel browser, con <strong>17 layer CAD/BIM e spessori linea UNI/CEI già preconfigurati</strong> (muri esterni, tramezzi, infissi, impianti, antincendio, arredi, quote e abachi). <strong>Poi esporta per il tuo software di riferimento nei formati IFC4X3, IFC4 Termico, gbXML o DXF.</strong></p>
+      <div class="paths-4">
         <div class="path-card mint">
-          <img class="path-thumb" src="./examples/DemoSoggiornoFronte.jpg" alt="Ambiente soggiorno demo per arredo e calcolo materiali">
-          <h3>Ho le misure · Voglio arredare</h3>
-          <p>Crea le stanze in 2D (o dettando le misure), inserisci divano, cucina e armadi modulari dal catalogo e calcola subito <strong>superficie netta, pittura e pavimento (+10% sfrido)</strong>.</p>
-          <div class="path-cmd">Nell'app: <code>⚡ Vano Rapido</code> · <code>🎤 Voce</code> · <code>🏠 Calcola Casa</code></div>
+          <img class="path-thumb" src="./examples/DemoSoggiornoFronte.jpg" alt="Ambiente soggiorno demo per rilievo 2D/3D, computi e verifiche">
+          <h3>Prendo le misure · Disegno per…</h3>
+          <p>Disegna e visualizza contestualmente in 2D e 3D (con tastiera o dettatura) per <strong>computi superfici, verifica RAI 1/8, verifiche preliminari di climatizzazione, richieste preventivi e controllo lavori</strong>, con 17 layer e spessori già preconfigurati.</p>
+          <div class="path-cmd">Nell'app: <code>⚡ Vano Rapido</code> · <code>🎤 Comandi</code> · <code>🏠 Controllo Casa</code></div>
         </div>
         <div class="path-card sky">
           <img class="path-thumb" src="./examples/DemoFinestraFronte.jpg" alt="Foto parete demo con porta, applique, presa, finestra e termosifone">
-          <h3>Ho una foto · Parete o 360°</h3>
-          <p>Trascina i 4 spigoli sulla foto per raddrizzarla in scala 1:1 (omografia proiettiva) e lascia che il rilevamento geometrico <strong>locale senza AI</strong> individui porte, finestre, termosifoni e prese.</p>
-          <div class="path-cmd">Nell'app: <code>Seleziona muro → 📷 Foto Parete → 🔍 Rileva</code></div>
+          <h3>Ho una foto di una parete o una foto 360°</h3>
+          <p>Trascina i 4 spigoli sulla foto per raddrizzarla in scala 1:1 (omografia proiettiva) oppure ricostruisci l'ambiente da Foto 360°: <strong>tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> porte, finestre, termosifoni, prese e impianti in locale senza AI.</p>
+          <div class="path-cmd">Nell'app: <code>Seleziona muro → 📷 Foto Parete → 🔍 Rileva</code> · <code>Foto 360</code></div>
         </div>
         <div class="path-card amber">
           <img class="path-thumb" src="./examples/DemoCatastoAnonimo.png" alt="Planimetria catastale dimostrativa anonima 1:100">
-          <h3>Ho un disegno · Catasto o DXF</h3>
-          <p>Carica un PDF catastale SISTER/DOCFA (o un file DXF), imposta la scala e genera muri, aperture e vani in locale. Poi esporta in <strong>IFC4X3</strong>, <strong>IFC4 Termico</strong>, <strong>gbXML</strong> o <strong>DXF</strong>.</p>
-          <div class="path-cmd">Nell'app: <code>🗺️ PDF/Sfondo</code> oppure <code>📐 +DXF</code> → <code>⬇ Esporta</code></div>
+          <h3>Ho un disegno · PDF Catastale o DXF</h3>
+          <p>Carica un PDF catastale SISTER/DOCFA (<strong>scala automatica</strong> dal formato foglio <code>/MediaBox</code> e dalle scritte 1:100/1:200 con controllo geometrico, sempre affinabile a 2 punti) o un file DXF; genera muri, aperture e vani con <strong>layer e spessori preconfigurati</strong>. <strong>Poi esporta per il tuo software di riferimento nei formati IFC4X3, IFC4 Termico, gbXML o DXF.</strong></p>
+          <div class="path-cmd">Nell'app: <code>🗺️ PDF/Sfondo</code> · <code>📐 +DXF</code> → <code>⬇ Esporta (IFC4X3 / IFC Termico / gbXML / DXF)</code></div>
+        </div>
+        <div class="path-card mint">
+          <img class="path-thumb" src="./docs/home/demo4.jpg" alt="Abachi metrici, verifiche RAI e schede PDF pronte stampa">
+          <h3>Esporta in PDF Abachi &amp; Verifiche</h3>
+          <p>Ottieni subito <strong>tavole PDF pronte stampa, abachi di superfici, pareti, infissi e impianti</strong> e le <strong>verifiche</strong> (RAI 1/8 luce/aria, climatizzazione preliminare, controllo superfici e <strong>3 schede identiche PDF/CSV</strong> per confrontare preventivi, oltre al Fascicolo PA con impronta <code>SHA-256</code>).</p>
+          <div class="path-cmd">Nell'app: <code>📊 Abachi</code> · <code>🖨️ Tavola PDF</code> · <code>📋 Controllo e Gestione</code></div>
         </div>
       </div>
     </section>
 
+    <section class="block" id="destinatari">
+      <span class="tag">A CHI È UTILE · PERCORSI DEDICATI</span>
+      <h2>Cittadini e imprese, Uffici Tecnici PA e OpenBIM locale</h2>
+      <div class="grid-3">
+        <a class="white-card" href="./controllo-gestione-lavori.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">CITTADINI E IMPRESE</span>
+          <h3 style="margin:8px 0 6px;">Quanto devo tinteggiare? Controllo e gestione</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Per persone comuni con dimestichezza digitale e imprese: calcola gratis superfici nette, sfrido e 3 schede identiche PDF/CSV per confrontare preventivi.</p>
+        </a>
+        <a class="white-card" href="./rilievo-patrimoniale-comuni.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">UFFICI TECNICI E PA</span>
+          <h3 style="margin:8px 0 6px;">Rilievo patrimoniale per Comuni</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Riuso art. 69 CAD (EUPL-1.2), lettura locale SISTER/DOCFA con scala automatica, checklist sopralluogo e Fascicolo PA con impronta SHA-256.</p>
+        </a>
+        <a class="white-card" href="./rilievo-ifc-offline.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">OPENBIM LOCALE</span>
+          <h3 style="margin:8px 0 6px;">Rilievo IFC4X3 offline senza cloud</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Esportazione IFC4X3_ADD2, IFC4 Termico, gbXML e DXF con layer e spessori preconfigurati, cifratura locale AES-256-GCM e file campione validati.</p>
+        </a>
+      </div>
+    </section>
 
-    <!-- 2b. LE 3 MODALITÀ: BASIC, EXPERT E EMERGENZA (COMING SOON) -->
     <section class="block" id="modalita">
       <span class="tag">TRE MODALITÀ PER OGNI ESIGENZA · NATA PER SEMPLIFICARE</span>
       <h2>Semplice da usare per chi parte. Completa per il professionista.</h2>
@@ -581,127 +622,6 @@
       </div>
     </section>
 
-    <!-- 2c. CONFRONTO TEMPI & COSTI VS CAD 2D TRADIZIONALE (FONTI UFFICIALI 2026) -->
-    <section class="block" id="quanto-lavoro">
-      <span class="tag">CONFRONTO TRASPARENTE · STESSO ELABORATO · ZERO SOVRASTIME</span>
-      <h2>Quanto lavoro si può risparmiare?</h2>
-      <p class="sub">
-        Inserisci i dati reali del tuo studio, ente o impresa confrontando <strong>stesso elaborato, qualità equivalente e stesso perimetro</strong>. Il modulo parte <strong>vuoto</strong>: nessun dato dimostrativo entra nelle statistiche. Mantieni anche eventuali tempi peggiorativi, abbandoni o esclusioni motivate.
-      </p>
-      <div class="grid-2">
-        <div class="white-card">
-          <h3>⏱️ Caso reale comparabile (ore-persona)</h3>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
-            <label>Metodo abituale — Campo (h)<input type="number" id="wlHabCampo" step="0.25" min="0" placeholder="es. 2.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>OpenRilievo — Campo (h)<input type="number" id="wlAppCampo" step="0.25" min="0" placeholder="es. 1.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Abituale — Viaggio+Ufficio (h)<input type="number" id="wlHabUff" step="0.25" min="0" placeholder="es. 2.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>OpenRilievo — Viaggio+Ufficio (h)<input type="number" id="wlAppUff" step="0.25" min="0" placeholder="es. 1.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Abituale — Correzioni/Controlli (h)<input type="number" id="wlHabCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>OpenRilievo — Controlli+Formaz. ripart. (h)<input type="number" id="wlAppCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Costo orario documentato (€/h)<input type="number" id="wlRate" step="1" min="0" placeholder="facoltativo" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Fonte tempi<select id="wlSrc" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"><option value="">Seleziona fonte...</option><option value="cronometro">Cronometro</option><option value="stima">Stima dichiarata</option><option value="documenti">Ricostruzione da documenti</option><option value="Simulazione">Simulazione (esempio non documentato)</option></select></label>
-            <label>Esborsi evitati documentati (€)<input type="number" id="wlAvoided" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Nuovi costi / formazione (€)<input type="number" id="wlAdded" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-            <button type="button" class="cta btn-sm" id="btnWlCalc">Calcola</button>
-            <button type="button" class="btn-out btn-sm" id="btnWlSample">Carica esempio simulato</button>
-            <button type="button" class="btn-out btn-sm" id="btnWlPrint">🖨️ Stampa scheda</button>
-            <button type="button" class="btn-out btn-sm" id="btnWlReset">Svuota</button>
-          </div>
-          <div id="wlResult" style="margin-top:10px;padding:10px;border-radius:10px;background:#f3f7f9;font-size:13.5px;">
-            Inserisci i valori sopra per calcolare <strong>ore liberate</strong>, <strong>riduzione %</strong> (ND se base nulla), <strong>valore capacità (€)</strong> e <strong>saldo spese (€)</strong> separatamente (senza doppio conteggio). Costo licenza OpenRilievo: <strong>€ 0</strong> (formazione e gestione possono comportare costi).
-          </div>
-        </div>
-
-        <div class="white-card" id="ipotesi-estensione">
-          <h3>📈 Ipotesi di estensione (simulatore separato)</h3>
-          <p style="font-size:13px;color:var(--muted);margin-top:0;">Simula scenari ipotetici (<strong>non</strong> dati documentati): <code>Enti × rilievi/ente × ore liberate − avviamento</code>.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
-            <label>Numero enti / studi<input type="number" id="simEnti" min="0" step="1" placeholder="es. 10" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Rilievi / anno per ente<input type="number" id="simRil" min="0" step="1" placeholder="es. 12" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Ore liberate per rilievo (h)<input type="number" id="simOre" min="-100" step="0.25" placeholder="es. 2.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Avviamento non già imputato (h)<input type="number" id="simAvv" min="0" step="1" placeholder="es. 40" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-            <button type="button" class="cta btn-sm" id="btnSimCalc">Calcola ipotesi</button>
-            <button type="button" class="btn-out btn-sm" id="btnSimPdf">🖨️ Esporta PDF ipotesi</button>
-          </div>
-          <div id="simResult" style="margin-top:10px;padding:10px;border-radius:10px;background:#f3f7f9;font-size:13.5px;">
-            Compila i campi per simulare uno scenario. I dati dimostrativi restano sempre esclusi da <a href="./evidenze.html">Risultati e sperimentazioni</a>.
-          </div>
-        </div>
-      </div>
-
-      <details id="confronto-cad" class="white-card" style="margin-top:16px;cursor:pointer;">
-        <summary style="font-weight:800;font-size:16px;color:var(--ink);padding:4px 0;">
-          💰 Costo indicativo delle licenze considerate (AutoCAD LT® / AutoCAD® / ZWCAD® — listini 2026) — clicca per aprire/chiudere
-        </summary>
-        <div style="margin-top:12px;cursor:auto;">
-          <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
-            Confronto informativo sui listini pubblici 2026. <strong>Nota trasparente:</strong> le licenze si considerano evitate solo in caso di acquisto effettivamente evitato o dismissione documentata; OpenRilievo BIM non sostituisce attività CAD specialistiche (es. esecutivi strutturali, tavole impiantistiche complesse o modellazione parametrica avanzata su altri software) che restano a carico dei programmi dedicati.
-          </p>
-          <table class="cmd-table">
-            <thead><tr><th>Software</th><th>Cosa include</th><th>Prezzo ufficiale</th></tr></thead>
-            <tbody>
-              <tr><td><strong>AutoCAD LT®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>Solo disegno CAD 2D (niente 3D parametrico né IFC nativo)</td><td><strong>€ 592 / anno</strong><br><small>(€ 1.769 / 3 anni, solo abbonamento)</small></td></tr>
-              <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
-              <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
-              <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.4</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
-            </tbody>
-          </table>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
-            Fonti listini pubblici Italia consultate nel 2026: Autodesk® Italia (AutoCAD LT® e AutoCAD®), ZWSOFT® / ZWCAD® Italia. Marchi citati esclusivamente a scopo descrittivo e comparativo. OpenRilievo BIM ha costo licenza <strong>€ 0</strong> (EUPL-1.2); eventuale formazione interna e gestione restano da valutare localmente.
-          </p>
-        </div>
-      </details>
-
-      <div class="grid-3" style="margin-top:16px;">
-        <a class="white-card" href="./controllo-gestione-lavori.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">CITTADINI &amp; IMPRESE</span>
-          <h3 style="margin:8px 0 6px;">Quanto devo tinteggiare? Controllo e gestione</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Per persone comuni con dimestichezza digitale e imprese: calcola gratis superfici nette, sfrido e 3 schede identiche PDF/CSV.</p>
-        </a>
-        <a class="white-card" href="./rilievo-patrimoniale-comuni.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">UFFICI TECNICI &amp; PA</span>
-          <h3 style="margin:8px 0 6px;">Rilievo patrimoniale per Comuni</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Riuso art. 69 CAD (EUPL-1.2), lettura locale SISTER/DOCFA, checklist sopralluogo e Fascicolo PA con SHA-256.</p>
-        </a>
-        <a class="white-card" href="./rilievo-ifc-offline.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">OPENBIM LOCALE</span>
-          <h3 style="margin:8px 0 6px;">Rilievo IFC4X3 offline senza cloud</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Esportazione IFC4X3_ADD2, IFC4 Termico, gbXML e DXF 100% locale con cifratura AES-256-GCM e validazione su file campione.</p>
-        </a>
-      </div>
-    </section>
-
-    <!-- 3. ELABORAZIONE LOCALE (BANNER DEDICATO) -->
-    <section class="block" id="locale">
-      <span class="tag">COME FUNZIONA IL RILIEVO LOCALE</span>
-<h2>Il rilievo si elabora sul tuo dispositivo.</h2>
-<p class="sub">Foto, disegno, calcoli e comandi digitati funzionano in locale. Per lavorare senza rete scarica la copia offline e usa la tastiera. La dettatura è facoltativa e può inviare audio a servizi esterni del browser o del dispositivo. Conserva una copia dei progetti su un supporto sicuro.</p>
-      <div class="local-strip">
-        <div class="local-item">
-          <strong>🔒 Elaborazione Locale &amp; Cifratura AES-256</strong>
-          <span>Policy <code>connect-src 'none'</code>, script protetti da hash SHA-256 e <strong>cifratura locale AES-256-GCM</strong> opzionale per esportare rilievi protetti da passphrase.</span>
-        </div>
-        <div class="local-item">
-          <strong>📐 Algoritmi Deterministici · Nessuna AI</strong>
-          <span>Omografia 4 punti, vettorizzazione catastale, riconoscimento elementi da foto parete, calcoli RAI 1/8, CME e BTU/Volume sono pura matematica locale replicabile.</span>
-        </div>
-        <div class="local-item">
-          <strong>🛠️ Verifica Manuale Sempre Attiva</strong>
-          <span>Ogni misura o elemento rilevato dalla foto o dal PDF resta sempre visibile, verificabile e modificabile al millimetro prima di inserirlo in 2D/3D e in IFC.</span>
-        </div>
-        <div class="local-item">
-          <strong>🏛️ Pronto per Studi &amp; PA (EUPL-1.2)</strong>
-<span>Codice aperto con licenza EUPL-1.2. Per i rilievi di servizio verifica le regole del tuo ente su dispositivi, dettatura, esportazione e conservazione.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. INTERACTIVE SHOWCASE CON LE NOSTRE FOTO DEMO REALI (CONFRONTO SCORREVOLE + STRETCH 4PT) -->
     <section class="block" id="foto-parete">
       <span class="tag">PROVA VISIVA SULLE NOSTRE FOTO DEMO</span>
 <h2>Dalla foto al prospetto della parete</h2>
@@ -771,8 +691,6 @@
       </div>
     </section>
 
-    
-    <!-- 4b. DALLA FOTO 360° AL 3D (CONFRONTO SCORREVOLE CON CUCINA E SOGGIORNO) -->
     <section class="block" id="foto-360-3d">
       <span class="tag">DALLA FOTO 360° AL MODELLO 3D BIM · CONFRONTO SCORREVOLE</span>
 <h2>Esplora la cucina e il soggiorno in panorama</h2>
@@ -810,7 +728,44 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </div>
     </section>
 
-    <!-- 5. WORKFLOW REALE REGISTRATO CON PLAYWRIGHT -->
+    <section class="block" id="editing-clima">
+      <span class="tag">CONTROLLO PARAMETRICO IMMEDIATO · DATI CLIMATICI OFFLINE</span>
+      <h2>Misure sempre visibili, editing intuitivo e dati climatici automatici</h2>
+      <p class="sub">Nessun comando nascosto: ogni quota resta visibile sul disegno in 2D e 3D, i 17 layer e spessori UNI/CEI sono già impostati e i dati climatici del sito si compilano automaticamente anche offline.</p>
+      <div class="grid-2">
+        <div class="white-card">
+          <span class="tag">2D &amp; 3D LIVE · LAYER PRECONFIGURATI</span>
+          <h3 style="margin-top:8px;">📏 Misure delle pareti sempre visibili e modificabili</h3>
+          <p style="font-size:14px;color:var(--ink-soft);">Scegli tu come editare ogni elemento con <strong>strumenti semplici e intuitivi</strong>: tocca direttamente una quota in 2D o in 3D per digitarne la lunghezza esatta al millimetro, trascina i vertici con snap ortogonale <code>F10</code>, oppure usa il menu rapido contestuale (ruota, specchia, filo fisso Interno/Asse/Esterno, spessore 30↔10 cm, stile parapetti/arredi).</p>
+          <ul style="font-size:13.5px;color:var(--ink-soft);padding-left:18px;margin:8px 0 12px;">
+            <li><strong>Quote sempre attive:</strong> lunghezze muri, distanze da spigolo SX/DX e altezze parapetti leggibili in 2D e 3D.</li>
+            <li><strong>17 Layer e spessori UNI/CEI già preconfigurati:</strong> muri esterni (0,35 mm), tramezzi (0,25 mm), porte/finestre, impianti Luce/FM/Gas/Idraulici, antincendio, arredi, vani e quote pronti anche nell'export DXF.</li>
+            <li><strong>Aggiornamento istantaneo:</strong> modifichi una parete o un infisso e 3D, superfici nette, RAI e abachi si ricalcolano nello stesso istante.</li>
+          </ul>
+          <a class="btn-out btn-sm" href="./app.html">Prova l'editing su 2D e 3D →</a>
+        </div>
+
+        <div class="white-card">
+          <span class="tag">GPS LOCALE · DATABASE 107 PROVINCE OFFLINE</span>
+          <h3 style="margin-top:8px;">📍 Posizione e dati climatici sito (schermata dedicata)</h3>
+          <p style="font-size:13.8px;color:var(--ink-soft);margin-bottom:10px;">Un clic su <strong>🛰️ Rileva GPS (Offline DB)</strong> usa il ricevitore GNSS dello smartphone (latitudine/longitudine senza inviare nulla in rete) per individuare in locale il capoluogo tra le <strong>107 province italiane</strong> precaricate e compilare automaticamente Zona Climatica, Gradi Giorno e temperatura di progetto — tutti sempre modificabili.</p>
+          <div class="climate-mock" aria-label="Anteprima schermata Posizione e Dati Climatici Sito">
+            <div class="climate-mock-hdr">
+              <span>📍 Posizione &amp; Dati Climatici Sito</span>
+              <span style="background:#0284c7;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;">🛰️ Rileva GPS (Offline DB)</span>
+            </div>
+            <div class="climate-mock-grid">
+              <div class="cm-field"><small>Comune / Provincia</small><strong>Milano (MI)</strong></div>
+              <div class="cm-field"><small>Zona Climatica (DPR 412/93)</small><strong>Zona E · 2404 GG</strong></div>
+              <div class="cm-field"><small>Latitudine / Longitudine</small><strong>45.464° N · 9.190° E</strong></div>
+              <div class="cm-field"><small>T est. prog. / Altitudine</small><strong>-5 °C · 122 m s.l.m.</strong></div>
+            </div>
+            <div class="cm-pill-ok">🔥 Periodo riscaldamento (D.P.R. 74/2013): 15 Ott – 15 Apr (max 14 h/giorno) · Esportato in IFC e gbXML</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="block" id="workflow">
       <span class="tag">WORKFLOW REALE DELL'INTERFACCIA</span>
       <h2>Guarda come si fa, passaggio per passaggio</h2>
@@ -843,7 +798,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </div>
     </section>
 
-    <!-- 6. COMANDI VOCALI & BARRA TESTUALE -->
     <section class="block" id="voce">
       <span class="tag">DISEGNO PARLATO O DIGITATO · BARRA 🎤 VOCE</span>
       <h2>Scrivi o detta i comandi in italiano</h2>
@@ -884,7 +838,138 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </div>
     </section>
 
-    <!-- 7. GALLERIA FILE ESEMPIO SCARICABILI -->
+    <section class="block" id="confronto-cad">
+      <span class="tag">CONFRONTO TRASPARENTE · LISTINI 2026 &amp; TEMPI DI RILIEVO</span>
+      <h2>Confronto costi e tempi</h2>
+      <p class="sub">
+        A sinistra il <strong>costo indicativo delle licenze considerate</strong> e cosa includono (listini pubblici 2026); a destra il confronto dei <strong>tempi medi</strong> tra rilievo tradizionale su carta/CAD 2D piatto e rilievo parametrico in OpenRilievo BIM. Vuoi calcolare il tuo caso reale? Usa il simulatore dedicato in <a href="./sperimenta-ente.html#quanto-lavoro" style="color:var(--blue);font-weight:700;">Sperimenta nel tuo ente → Quanto lavoro si può risparmiare?</a>
+      </p>
+      <div class="grid-2">
+        <div class="white-card">
+          <h3>💰 Costo indicativo delle licenze considerate (listini 2026)</h3>
+          <div class="tbl-wrap"><table class="cmd-table">
+            <thead><tr><th>Software</th><th>Cosa include</th><th>Prezzo ufficiale</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AutoCAD LT®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>Solo disegno CAD 2D (niente 3D parametrico né IFC nativo)</td><td><strong>€ 592 / anno</strong><br><small>(€ 1.769 / 3 anni, solo abbonamento)</small></td></tr>
+              <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
+              <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
+              <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.5</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + 17 Layer UNI/CEI + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / IFC Termico / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+            </tbody>
+          </table></div>
+          <p class="tm-note">
+            <strong>Nota trasparente:</strong> le licenze si considerano evitate solo in caso di acquisto effettivamente evitato o dismissione documentata; OpenRilievo BIM non sostituisce attività CAD specialistiche (esecutivi strutturali, tavole impiantistiche complesse o modellazione avanzata) che restano sui software dedicati.
+          </p>
+        </div>
+
+        <div class="white-card">
+          <h3>⏱️ Tempi medi: Rilievo Tradizionale vs OpenRilievo BIM</h3>
+          <div class="tbl-wrap"><table class="cmd-table">
+            <thead><tr><th>Attività / Metodo</th><th>Tempo tipico</th><th>Output ottenuto</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Rilievo manuale su carta + CAD 2D</strong><br><small style="color:var(--ink-muted);">Appartamento ~100 m² · rif. Topscan / letteratura tecnica</small></td><td><strong>1–2 h</strong> campo + <strong>2–3 h</strong> ridisegno 2D<br><small>(+ 6–8 h se modellato anche in 3D)</small></td><td>Solo linee 2D (3D e computi manuali a parte)</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Comandi Vocali / Testo</strong><br><small style="color:var(--ink-muted);">Misure, infissi, termosifoni e verifica quote</small></td><td><strong>~3 minuti</strong><br><small>(rilievo speditivo completo di controllo)</small></td><td>2D quotato + 3D + m²/m³ + RAI + IFC4X3</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Foto 360° (centro stanza)</strong><br><small style="color:var(--ink-muted);">Compreso montaggio del cavalletto, scatto, spigoli e arredi</small></td><td><strong>~4 minuti</strong><br><small>(precisione speditiva centimetrica; rif. Prevu3D®)</small></td><td>Vano 2D/3D + infissi + arredi + prospetto</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>Foto Parete raddrizzata (4 spigoli)</strong><br><small style="color:var(--ink-muted);">Scatto, omografia 4 punti e verifica elementi</small></td><td><strong>~1–2 minuti / parete</strong><br><small>(verifica manuale sempre attiva)</small></td><td>Porte, finestre, termosifoni e prese in 2D/3D</td></tr>
+            </tbody>
+          </table></div>
+          <p class="tm-note">
+            <strong>Fonti verificate (2026):</strong> listini Autodesk® Italia, ZWSOFT® / ZWCAD® Italia; tempi medi restituzione CAD/3D Topscan Italia e Prevu3D® (2026). I tempi in OpenRilievo sono stime realistiche di rilievo speditivo (non sostituiscono il laser scanner TLS). <a href="./sperimenta-ente.html#quanto-lavoro" style="color:var(--blue);font-weight:700;">Calcola il tuo caso reale (ore e costi) →</a><br>
+            <em>Marchi citati (Autodesk®, AutoCAD®, AutoCAD LT®, ZWCAD®, ZWSOFT®, Prevu3D®) esclusivamente a scopo descrittivo e comparativo.</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="tecnici-pa">
+      <span class="tag">PER TECNICI, STUDI E PUBBLICHE AMMINISTRAZIONI</span>
+      <h2>2D → 3D → IFC4X3 verificato su buildingSMART</h2>
+      <p class="sub">Fili Fissi (Interno / Asse / Esterno), muri curvi ad arco, abachi RAI 1/8, CME e verifica climatizzazione BTU/Volume, Fascicolo SUE/Patrimonio con impronta <code>SHA-256</code> ed export OpenBIM testati su <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">buildingSMART Validation Service</a>.</p>
+
+      <div class="bsi-grid">
+        <div class="bsi-card">
+          <h3>✅ IFC4X3_ADD2 — Modello Completo</h3>
+          <p>Verifica del <strong>10/12/2026</strong> (report <code>r372554954</code> su file campione appartamento 121,8 kB): <strong>0 errori</strong> — Header <code>ReferenceView</code> Valid, STEP Syntax, IFC Schema EXPRESS, <strong>25/25 Normative IFC Rules</strong> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM; multi-piano, solai condivisi, <code>IfcRelSpaceBoundary</code>, <code>IfcProjectedCRS</code>).</p>
+        </div>
+        <div class="bsi-card">
+          <h3>✅ IFC4 Termico — Involucro Energetico</h3>
+          <p>Verifica del <strong>10/12/2026</strong> (report <code>r918678735</code> su file campione appartamento 39,4 kB): <strong>No issues recorded</strong> — <strong>0 errori e 0 warning</strong> su Header Policy, STEP, Schema, <strong>21/21 Normative Rules</strong> e <strong>6/6 Industry Practices</strong>.</p>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 18px;">
+        Nota trasparente: la verifica riguarda la conformità sintattica, di schema e normativa dei file esportati sul buildingSMART Validation Service (non costituisce certificazione commerciale). <a href="./docs/IFC4X3_VALIDATION_REPORT.md" style="color:var(--blue);font-weight:700;">Apri il report tecnico →</a>
+      </p>
+
+      <!-- FAQ -->
+      <details class="faq">
+        <summary>OpenRilievo usa intelligenza artificiale o invia le mie foto a qualche server?</summary>
+<p>Le immagini del rilievo e i calcoli sono elaborati nel browser. Per i comandi scritti non servono servizi AI. La dettatura può usare servizi esterni. Per il lavoro interamente locale usa la copia offline e digita i comandi senza microfono.</p>
+      </details>
+      <details class="faq">
+        <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.5.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.5.html</a>.</p>
+      </details>
+      <details class="faq">
+        <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
+        <p>No: all'avvio l'app mostra la DEMO pulita per non sovrascrivere nulla; i tuoi lavori salvati in IndexedDB restano accessibili con 1 clic da <strong>▶ Riprendi</strong> o <strong>🕒 Recenti</strong>. Consigliamo comunque di esportare periodicamente un backup <code>.json</code> o <code>.zip</code>.</p>
+      </details>
+    </section>
+
+    <section class="block" id="parere-pa">
+      <span class="tag">SPERIMENTAZIONE SUL CAMPO · UFFICIO TECNICO COMUNALE · 10/12/2026</span>
+      <h2>Primo parere tecnico di sperimentazione (PA)</h2>
+      <div class="card">
+        <p style="margin-top:0;"><strong>Comune di Roseto degli Abruzzi (TE) — Ufficio Tecnico (Servizi Tecnici)</strong> · Prova pratica su <strong>3 immobili</strong> con differenti configurazioni planimetriche confrontata con le modalità tradizionali:</p>
+        <ul style="margin:8px 0 12px;padding-left:20px;color:var(--ink-soft);">
+          <li><strong>Restituzione digitale in sopralluogo:</strong> riduzione sensibile del lavoro successivo di trascrizione/restituzione grafica e verifica immediata sul posto di incongruenze o dati mancanti (meno sopralluoghi integrativi).</li>
+          <li><strong>Operatività su dispositivi mobili e offline:</strong> modello 3D immediato, calcolo automatico di superfici e volumi e integrazione tra elementi edilizi e impiantistici senza costi di licenza.</li>
+          <li><strong>Utilità per i Comuni di minori dimensioni:</strong> supporto concreto al censimento e alla digitalizzazione del patrimonio immobiliare pubblico, con prospettive su manutenzioni e ricognizione impianti.</li>
+          <li><strong>Esito:</strong> valutazione complessivamente molto positiva e avvio della prosecuzione su ulteriori immobili più complessi per quantificare puntualmente tempi e costi.</li>
+        </ul>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <small style="color:var(--ink-soft);">Sintesi senza nominativi · Valutazione qualitativa di sperimentazione (non adozione formale).</small>
+          <a class="btn-out btn-sm" href="./evidenze.html#parere-roseto">Leggi il riepilogo completo in Evidenze →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="aggiornamenti">
+      <span class="tag">FEEDBACK DIRETTO · VERIFICA SEMIAUTOMATIZZATA</span>
+      <h2>Segnalazioni dirette e aggiornamenti continui</h2>
+      <p class="sub">Con i software tradizionali spesso bisogna attendere la release annuale (o il rinnovo della manutenzione) per correggere un difetto o ottenere uno strumento richiesto dal cantiere. In OpenRilievo BIM il ciclo è diretto, trasparente e controllato.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Un clic dall'app (💬 Segnala)</h3>
+          <p>Senza uscire dal rilievo puoi acquisire lo <strong>screenshot della vista attiva</strong> (2D, 3D o 360°) e <strong>scrivere o dettare una nota trascritta</strong> descrivendo un problema o una funzione utile. Nessun invio silenzioso: controlli sempre il testo e la foto prima di spedirli via <strong>Email</strong>, <strong>GitHub</strong> o salvarli offline in <code>.json</code>/<code>.png</code>.</p>
+        </div>
+        <div class="card">
+          <h3>2. Triage e verifica congiunta</h3>
+          <p>Un pre-controllo locale filtra duplicati e codice sospetto; su GitHub le segnalazioni vengono classificate automaticamente per categoria (<code>bug</code>, <code>miglioria</code>, <code>catalogo</code>, <code>ui</code>) e poi <strong>esaminate personalmente dall'autore</strong> con supporto tecnico assistito. Nessuna modifica viene mai pubblicata in automatico senza revisione umana.</p>
+        </div>
+        <div class="card">
+          <h3>3. Test automatici e rilascio rapido</h3>
+          <p>Ogni correzione accolta viene accompagnata da un test di regressione e verificata dalla pipeline CI (build single-file, hash CSP, suite automatica, validatori IFC/gbXML e <code>publiccode.yml</code>). Quando i test sono verdi, la nuova versione è subito disponibile sul web senza attese annuali.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="chi-sono">
+      <span class="tag">AUTORE · PROGETTO INDIPENDENTE OPEN SOURCE</span>
+      <h2>Chi sono</h2>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;">
+        <div style="flex:1 1 360px;">
+          <h3 style="margin-top:0;font-size:19px;">Piergiorgio Marchione</h3>
+          <p style="margin:6px 0 10px;color:var(--ink-soft);">Ingegnere, ideatore e sviluppatore di <strong>OpenRilievo BIM</strong>. Il progetto nasce a titolo personale e autofinanziato con l'obiettivo di rendere il rilievo edilizio 2D/3D, il controllo trasparente dei lavori e l'esportazione in formati aperti (<strong>IFC4X3 / OpenBIM</strong>) accessibili gratuitamente a cittadini, professionisti e uffici tecnici pubblici, senza abbonamenti né piattaforme cloud proprietarie.</p>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-soft);"><strong>Contatto diretto:</strong> <a href="mailto:piergiorgiomarchione@gmail.com" style="color:var(--blue);font-weight:700;">piergiorgiomarchione@gmail.com</a></p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <a class="cta btn-sm" href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">Profilo LinkedIn ↗</a>
+          <a class="btn-out btn-sm" href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn-out btn-sm" href="mailto:piergiorgiomarchione@gmail.com">Scrivimi via Email</a>
+        </div>
+      </div>
+    </section>
+
     <section class="block" id="esempi">
       <span class="tag">MATERIALI PRONTI DA PROVARE · EXAMPLES/</span>
       <h2>Scarica le foto demo e i file di test</h2>
@@ -973,96 +1058,26 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </div>
     </section>
 
-    <!-- 8. PER TECNICI E PA (CONFORMITÀ BUILDINGSMART + STANDARD APERTI) -->
-    <section class="block" id="tecnici-pa">
-      <span class="tag">PER TECNICI, STUDI E PUBBLICHE AMMINISTRAZIONI</span>
-      <h2>2D → 3D → IFC4X3 verificato su buildingSMART</h2>
-      <p class="sub">Fili Fissi (Interno / Asse / Esterno), muri curvi ad arco, abachi RAI 1/8, CME e verifica climatizzazione BTU/Volume, Fascicolo SUE/Patrimonio con impronta <code>SHA-256</code> ed export OpenBIM testati su <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">buildingSMART Validation Service</a>.</p>
-
-      <div class="bsi-grid">
-        <div class="bsi-card">
-          <h3>✅ IFC4X3_ADD2 — Modello Completo</h3>
-          <p>Verifica del <strong>09/12/2026</strong> (report <code>r331838529</code> su appartamento completo 121,8 kB): <strong>0 errori</strong> su STEP Syntax, IFC Schema EXPRESS, <strong>25/25 Normative IFC Rules</strong> e <strong>7/7 Industry Practices</strong> (multi-piano, solai condivisi, <code>IfcRelSpaceBoundary</code>, <code>IfcProjectedCRS</code>).</p>
+    <section class="block" id="locale">
+      <span class="tag">COME FUNZIONA IL RILIEVO LOCALE</span>
+<h2>Il rilievo si elabora sul tuo dispositivo.</h2>
+<p class="sub">Foto, disegno, calcoli e comandi digitati funzionano in locale. Per lavorare senza rete scarica la copia offline e usa la tastiera. La dettatura è facoltativa e può inviare audio a servizi esterni del browser o del dispositivo. Conserva una copia dei progetti su un supporto sicuro.</p>
+      <div class="local-strip">
+        <div class="local-item">
+          <strong>🔒 Elaborazione Locale &amp; Cifratura AES-256</strong>
+          <span>Policy <code>connect-src 'none'</code>, script protetti da hash SHA-256 e <strong>cifratura locale AES-256-GCM</strong> opzionale per esportare rilievi protetti da passphrase.</span>
         </div>
-        <div class="bsi-card">
-          <h3>✅ IFC4 Termico — Involucro Energetico</h3>
-          <p>Verifica del <strong>09/12/2026</strong> (report <code>r877962310</code> su appartamento completo 39,4 kB): <strong>No issues recorded</strong> — <strong>0 errori e 0 warning</strong> su Header Policy, STEP, Schema, <strong>21/21 Normative Rules</strong> e <strong>6/6 Industry Practices</strong>.</p>
+        <div class="local-item">
+          <strong>📐 Algoritmi Deterministici · Nessuna AI</strong>
+          <span>Omografia 4 punti, vettorizzazione catastale, riconoscimento elementi da foto parete, calcoli RAI 1/8, CME e BTU/Volume sono pura matematica locale replicabile.</span>
         </div>
-      </div>
-      <p style="font-size:13px;color:var(--ink-muted);margin:0 0 18px;">
-        Nota trasparente: la verifica riguarda la conformità sintattica, di schema e normativa dei file esportati sul buildingSMART Validation Service (non costituisce certificazione commerciale). <a href="./docs/IFC4X3_VALIDATION_REPORT.md" style="color:var(--blue);font-weight:700;">Apri il report tecnico →</a>
-      </p>
-
-      <!-- FAQ -->
-      <details class="faq">
-        <summary>OpenRilievo usa intelligenza artificiale o invia le mie foto a qualche server?</summary>
-<p>Le immagini del rilievo e i calcoli sono elaborati nel browser. Per i comandi scritti non servono servizi AI. La dettatura può usare servizi esterni. Per il lavoro interamente locale usa la copia offline e digita i comandi senza microfono.</p>
-      </details>
-      <details class="faq">
-        <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.4.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.4.html</a>.</p>
-      </details>
-      <details class="faq">
-        <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
-        <p>No: all'avvio l'app mostra la DEMO pulita per non sovrascrivere nulla; i tuoi lavori salvati in IndexedDB restano accessibili con 1 clic da <strong>▶ Riprendi</strong> o <strong>🕒 Recenti</strong>. Consigliamo comunque di esportare periodicamente un backup <code>.json</code> o <code>.zip</code>.</p>
-      </details>
-    </section>
-
-
-    <!-- PRIMO PARERE DI SPERIMENTAZIONE PA (NOTE PRINCIPALI ANONIMIZZATE) -->
-    <section class="block" id="parere-pa">
-      <span class="tag">SPERIMENTAZIONE SUL CAMPO · UFFICIO TECNICO COMUNALE · 10/12/2026</span>
-      <h2>Primo parere tecnico di sperimentazione (PA)</h2>
-      <div class="card">
-        <p style="margin-top:0;"><strong>Comune di Roseto degli Abruzzi (TE) — Ufficio Tecnico (Servizi Tecnici)</strong> · Prova pratica su <strong>3 immobili</strong> con differenti configurazioni planimetriche confrontata con le modalità tradizionali:</p>
-        <ul style="margin:8px 0 12px;padding-left:20px;color:var(--ink-soft);">
-          <li><strong>Restituzione digitale in sopralluogo:</strong> riduzione sensibile del lavoro successivo di trascrizione/restituzione grafica e verifica immediata sul posto di incongruenze o dati mancanti (meno sopralluoghi integrativi).</li>
-          <li><strong>Operatività su dispositivi mobili e offline:</strong> modello 3D immediato, calcolo automatico di superfici e volumi e integrazione tra elementi edilizi e impiantistici senza costi di licenza.</li>
-          <li><strong>Utilità per i Comuni di minori dimensioni:</strong> supporto concreto al censimento e alla digitalizzazione del patrimonio immobiliare pubblico, con prospettive su manutenzioni e ricognizione impianti.</li>
-          <li><strong>Esito:</strong> valutazione complessivamente molto positiva e avvio della prosecuzione su ulteriori immobili più complessi per quantificare puntualmente tempi e costi.</li>
-        </ul>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-          <small style="color:var(--ink-soft);">Sintesi senza nominativi · Valutazione qualitativa di sperimentazione (non adozione formale).</small>
-          <a class="btn-out btn-sm" href="./evidenze.html#parere-roseto">Leggi il riepilogo completo in Evidenze →</a>
+        <div class="local-item">
+          <strong>🛠️ Verifica Manuale Sempre Attiva</strong>
+          <span>Ogni misura o elemento rilevato dalla foto o dal PDF resta sempre visibile, verificabile e modificabile al millimetro prima di inserirlo in 2D/3D e in IFC.</span>
         </div>
-      </div>
-    </section>
-
-    <!-- SEGNALAZIONI DIRETTE E AGGIORNAMENTI CONTINUI -->
-    <section class="block" id="aggiornamenti">
-      <span class="tag">FEEDBACK DIRETTO · VERIFICA SEMIAUTOMATIZZATA</span>
-      <h2>Segnalazioni dirette e aggiornamenti continui</h2>
-      <p class="sub">Con i software tradizionali spesso bisogna attendere la release annuale (o il rinnovo della manutenzione) per correggere un difetto o ottenere uno strumento richiesto dal cantiere. In OpenRilievo BIM il ciclo è diretto, trasparente e controllato.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. Un clic dall'app (💬 Segnala)</h3>
-          <p>Senza uscire dal rilievo puoi acquisire lo <strong>screenshot della vista attiva</strong> (2D, 3D o 360°) e <strong>scrivere o dettare una nota trascritta</strong> descrivendo un problema o una funzione utile. Nessun invio silenzioso: controlli sempre il testo e la foto prima di spedirli via <strong>Email</strong>, <strong>GitHub</strong> o salvarli offline in <code>.json</code>/<code>.png</code>.</p>
-        </div>
-        <div class="card">
-          <h3>2. Triage e verifica congiunta</h3>
-          <p>Un pre-controllo locale filtra duplicati e codice sospetto; su GitHub le segnalazioni vengono classificate automaticamente per categoria (<code>bug</code>, <code>miglioria</code>, <code>catalogo</code>, <code>ui</code>) e poi <strong>esaminate personalmente dall'autore</strong> con supporto tecnico assistito. Nessuna modifica viene mai pubblicata in automatico senza revisione umana.</p>
-        </div>
-        <div class="card">
-          <h3>3. Test automatici e rilascio rapido</h3>
-          <p>Ogni correzione accolta viene accompagnata da un test di regressione e verificata dalla pipeline CI (build single-file, hash CSP, suite automatica, validatori IFC/gbXML e <code>publiccode.yml</code>). Quando i test sono verdi, la nuova versione è subito disponibile sul web senza attese annuali.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHI SONO -->
-    <section class="block" id="chi-sono">
-      <span class="tag">AUTORE · PROGETTO INDIPENDENTE OPEN SOURCE</span>
-      <h2>Chi sono</h2>
-      <div class="card" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;">
-        <div style="flex:1 1 360px;">
-          <h3 style="margin-top:0;font-size:19px;">Piergiorgio Marchione</h3>
-          <p style="margin:6px 0 10px;color:var(--ink-soft);">Ingegnere, ideatore e sviluppatore di <strong>OpenRilievo BIM</strong>. Il progetto nasce a titolo personale e autofinanziato con l'obiettivo di rendere il rilievo edilizio 2D/3D, il controllo trasparente dei lavori e l'esportazione in formati aperti (<strong>IFC4X3 / OpenBIM</strong>) accessibili gratuitamente a cittadini, professionisti e uffici tecnici pubblici, senza abbonamenti né piattaforme cloud proprietarie.</p>
-          <p style="margin:0;font-size:13.5px;color:var(--ink-soft);"><strong>Contatto diretto:</strong> <a href="mailto:piergiorgiomarchione@gmail.com" style="color:var(--blue);font-weight:700;">piergiorgiomarchione@gmail.com</a></p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <a class="cta btn-sm" href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">Profilo LinkedIn ↗</a>
-          <a class="btn-out btn-sm" href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub ↗</a>
-          <a class="btn-out btn-sm" href="mailto:piergiorgiomarchione@gmail.com">Scrivimi via Email</a>
+        <div class="local-item">
+          <strong>🏛️ Pronto per Studi &amp; PA (EUPL-1.2)</strong>
+<span>Codice aperto con licenza EUPL-1.2. Per i rilievi di servizio verifica le regole del tuo ente su dispositivi, dettatura, esportazione e conservazione.</span>
         </div>
       </div>
     </section>
@@ -1071,13 +1086,13 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.4</strong> — Autore: P. Marchione<br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.5</strong> — Autore: P. Marchione<br>
 Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del rilievo.<br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.0.4.html" download="OpenRilievo_BIM_v1.0.4.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.5.html" download="OpenRilievo_BIM_v1.0.5.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="#chi-sono">Chi sono</a>
@@ -1496,141 +1511,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
     }
   })();
   
-  (function () {
-    const g = (id) => document.getElementById(id);
-    const numOrNull = (id) => {
-      const el = g(id);
-      if (!el || el.value.trim() === "") return null;
-      const v = parseFloat(el.value);
-      return Number.isFinite(v) ? v : NaN;
-    };
-    const WL_FIELDS = ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl","wlRate","wlAvoided","wlAdded"];
-    let isSimulatedSample = false;
-    let lastWlSummary = null;
-
-    function invalidateWork(reason) {
-      lastWlSummary = null;
-      const out = g("wlResult");
-      if (!out) return;
-      const simTag = isSimulatedSample ? '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:2px 7px;font-weight:750;margin-bottom:6px;">⚠️ FONTE: SIMULAZIONE (esempio non documentato)</div><br>' : "";
-      out.innerHTML = simTag + (reason || "Valori modificati: premi <strong>Calcola</strong> per aggiornare. (I risultati precedenti sono stati invalidati.)");
-    }
-
-    WL_FIELDS.forEach((id) => {
-      const el = g(id);
-      if (el) el.addEventListener("input", () => invalidateWork());
-    });
-    if (g("wlSrc")) g("wlSrc").addEventListener("change", () => {
-      if (isSimulatedSample && g("wlSrc").value !== "Simulazione") {
-        // Keep simulated tag visible even if user tries to change dropdown after loading sample!
-        g("wlSrc").value = "Simulazione";
-      }
-      invalidateWork();
-    });
-
-    function calcWork() {
-      const out = g("wlResult");
-      if (!out) return null;
-      const habVals = [numOrNull("wlHabCampo"), numOrNull("wlHabUff"), numOrNull("wlHabCtrl")];
-      const appVals = [numOrNull("wlAppCampo"), numOrNull("wlAppUff"), numOrNull("wlAppCtrl")];
-      const rate = numOrNull("wlRate"), av = numOrNull("wlAvoided"), ad = numOrNull("wlAdded");
-      const allNums = [...habVals, ...appVals, rate, av, ad].filter(v => v !== null);
-      if (allNums.some(v => !Number.isFinite(v) || v < 0)) {
-        lastWlSummary = null;
-        out.innerHTML = '<strong style="color:#b91c1c;">⚠️ Valori non validi:</strong> ore e costi non possono essere negativi (sono invece ammessi peggioramenti reali con OpenRilievo &gt; abituale).';
-        return null;
-      }
-      const habAny = habVals.some(v => v !== null);
-      const appAny = appVals.some(v => v !== null);
-      const hasBothMethods = habAny && appAny;
-      const sumHab = habAny ? +(habVals.reduce((s, v) => s + (v ?? 0), 0)).toFixed(2) : null;
-      const sumApp = appAny ? +(appVals.reduce((s, v) => s + (v ?? 0), 0)).toFixed(2) : null;
-      const missingPhases = [];
-      if (habAny && habVals.some(v => v === null)) missingPhases.push("fasi abituale parziali (indicare 0 se non applicabile)");
-      if (appAny && appVals.some(v => v === null)) missingPhases.push("fasi app parziali (indicare 0 se non applicabile)");
-
-      const freed = hasBothMethods ? +(sumHab - sumApp).toFixed(2) : null;
-      const redTxt = (hasBothMethods && sumHab > 0) ? ((freed / sumHab) * 100).toFixed(1) + "%" : "ND";
-      const capTxt = (hasBothMethods && rate !== null && rate > 0) ? ("€ " + (freed * rate).toFixed(2)) : "ND";
-      const hasBothCosts = (av !== null && ad !== null);
-      const bal = hasBothCosts ? +(av - ad).toFixed(2) : null;
-      const balTxt = hasBothCosts ? ("€ " + bal.toFixed(2)) : "ND";
-      const srcVal = isSimulatedSample ? "Simulazione" : ((g("wlSrc") && g("wlSrc").value) ? g("wlSrc").value : "non dichiarata");
-
-      const simBanner = isSimulatedSample
-        ? '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:2px 8px;font-weight:800;margin-bottom:6px;">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div><br>'
-        : "";
-      const warnMissing = !hasBothMethods
-        ? '<div style="color:#92400e;margin-top:4px;">ℹ️ Inserisci almeno un tempo esplicito per <b>entrambi</b> i metodi (abituale e OpenRilievo) per calcolare ore liberate e riduzione %.</div>'
-        : (missingPhases.length ? `<div style="color:#92400e;margin-top:4px;">ℹ️ Nota denominatori: ${missingPhases.join("; ")}.</div>` : "");
-      const worseNote = (hasBothMethods && freed < 0) ? '<br><strong style="color:#b91c1c;">⚠️ Tempo peggiorativo reale conservato integralmente.</strong>' : "";
-
-      out.innerHTML = `${simBanner}<strong>Confronto singolo (N = 1) · Fonte: ${srcVal}</strong><br>` +
-        `Abituale: <b>${sumHab !== null ? sumHab + " h" : "ND"}</b> vs App: <b>${sumApp !== null ? sumApp + " h" : "ND"}</b> → Ore liberate: <b>${freed !== null ? ((freed >= 0 ? "+" : "") + freed + " h") : "ND"}</b> (Riduzione: <b>${redTxt}</b>)<br>` +
-        `Valore capacità: <b>${capTxt}</b> · Saldo spese (evitati − nuovi): <b>${balTxt}</b>${worseNote}${warnMissing}<br>` +
-        `<small>Non sommare doppiamente capacità e saldo spese. Per aggregati su più casi documentare N comparabile, mediana, intervallo, esclusioni e riduzione ponderata. Nessuna raccolta remota.</small>`;
-
-      lastWlSummary = { isSimulatedSample, srcVal, sumHab, sumApp, freed, redTxt, capTxt, balTxt };
-      return lastWlSummary;
-    }
-
-    if (g("btnWlCalc")) g("btnWlCalc").addEventListener("click", calcWork);
-    if (g("btnWlSample")) g("btnWlSample").addEventListener("click", () => {
-      isSimulatedSample = true;
-      if (g("wlSrc")) g("wlSrc").value = "Simulazione";
-      g("wlHabCampo").value = "2"; g("wlHabUff").value = "2.5"; g("wlHabCtrl").value = "0.5";
-      g("wlAppCampo").value = "1.5"; g("wlAppUff").value = "1"; g("wlAppCtrl").value = "0.5";
-      g("wlRate").value = "35"; g("wlAvoided").value = "12"; g("wlAdded").value = "4";
-      calcWork();
-    });
-    if (g("btnWlReset")) g("btnWlReset").addEventListener("click", () => {
-      isSimulatedSample = false;
-      lastWlSummary = null;
-      WL_FIELDS.forEach(id => { if (g(id)) g(id).value = ""; });
-      if (g("wlSrc")) g("wlSrc").value = "";
-      const out = g("wlResult");
-      if (out) out.innerHTML = 'Modulo azzerato. Inserisci valori espliciti per entrambi i metodi e premi <strong>Calcola</strong> (costi vuoti e base zero restituiscono <strong>ND</strong>).';
-    });
-    if (g("btnWlPrint")) g("btnWlPrint").addEventListener("click", () => {
-      const res = lastWlSummary || calcWork();
-      if (!res) return;
-      const today = new Date().toISOString().slice(0, 10);
-      const w = window.open("", "_blank");
-      if (!w) return;
-      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Scheda Confronto Lavoro — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}.sim{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-weight:700;color:#92400e}</style></head><body><h1>Scheda Confronto Lavoro (N = 1) — OpenRilievo BIM v1.0.4</h1><p><strong>Data:</strong> ${today} · <strong>Fonte dichiarata:</strong> ${res.srcVal}</p>${res.isSimulatedSample ? '<div class="sim">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div>' : ""}<table><tr><th>Somma ore abituali</th><td>${res.sumHab !== null ? res.sumHab + " h" : "ND"}</td></tr><tr><th>Somma ore OpenRilievo</th><td>${res.sumApp !== null ? res.sumApp + " h" : "ND"}</td></tr><tr><th>Ore liberate</th><td>${res.freed !== null ? res.freed + " h" : "ND"}</td></tr><tr><th>Riduzione %</th><td>${res.redTxt}</td></tr><tr><th>Valore capacità</th><td>${res.capTxt}</td></tr><tr><th>Saldo spese (evitati − nuovi)</th><td>${res.balTxt}</td></tr></table><p><small>Non sommare doppiamente capacità e saldo spese. Per dati aggregati riportare N comparabile, mediana, intervallo, esclusioni e riduzione ponderata.</small></p></body></html>`);
-      w.document.close(); setTimeout(() => w.print(), 250);
-    });
-
-    function calcSim() {
-      const e = numOrNull("simEnti"), r = numOrNull("simRil"), o = numOrNull("simOre"), a = numOrNull("simAvv");
-      const out = g("simResult");
-      if (!out) return null;
-      if (e === null || r === null || o === null) { out.innerHTML = "Compila Enti, Rilievi/anno e Ore liberate/rilievo per calcolare lo scenario ipotetico (avviamento opzionale, 0 se non applicabile)."; return null; }
-      if (!Number.isFinite(e) || e < 0 || !Number.isFinite(r) || r < 0 || !Number.isFinite(o) || (a !== null && (!Number.isFinite(a) || a < 0))) {
-        out.innerHTML = '<strong style="color:#b91c1c;">⚠️ Inserisci numeri non negativi per Enti, Rilievi e Avviamento.</strong>';
-        return null;
-      }
-      const avv = a ?? 0;
-      const lordo = +(e * r * o).toFixed(1), netto = +(lordo - avv).toFixed(1);
-      out.innerHTML = `<strong>Scenario ipotetico (Simulazione — non documentato):</strong> ${e} enti × ${r} rilievi × ${o} h − ${avv} h avviamento = <strong>${netto} ore/anno nette</strong> (lordo ${lordo} h).`;
-      return { e, r, o, a: avv, lordo, netto };
-    }
-    ["simEnti","simRil","simOre","simAvv"].forEach(id => {
-      const el = g(id);
-      if (el) el.addEventListener("input", () => { if (g("simResult")) g("simResult").innerHTML = "Ipotesi modificate: premi <strong>Calcola ipotesi</strong> per aggiornare."; });
-    });
-    if (g("btnSimCalc")) g("btnSimCalc").addEventListener("click", calcSim);
-    if (g("btnSimPdf")) g("btnSimPdf").addEventListener("click", () => {
-      const res = calcSim();
-      if (!res) return;
-      const today = new Date().toISOString().slice(0, 10);
-      const w = window.open("", "_blank");
-      if (!w) return;
-      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.4</h1><p><strong>Data stampa:</strong> ${today} · <strong>Fonte:</strong> Simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></body></html>`);
-      w.document.close(); setTimeout(() => w.print(), 250);
-    });
-  })();
-
 </script>
 </body>
 </html>

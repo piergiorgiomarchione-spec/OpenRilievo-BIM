@@ -24,7 +24,7 @@ body:
     id: versione
     attributes:
       label: Versione e dispositivo
-      placeholder: "Es. v1.0.4 · Chrome Desktop / Safari iPhone / Android"
+      placeholder: "Es. v1.0.5 · Chrome Desktop / Safari iPhone / Android"
     validations:
       required: true
   - type: textarea
