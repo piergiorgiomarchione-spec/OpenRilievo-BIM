@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fcfdfc">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openrilievo.it/">
+<meta property="og:title" content="OpenRilievo BIM v1.0.0 — Tu detti. La stanza e poi l’appartamento prendono forma.">
+<meta property="og:description" content="Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, 360° e OpenBIM IFC4X3.">
+<meta property="og:image" content="https://openrilievo.it/examples/DemoCucina360.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="OpenRilievo BIM v1.0.0 — Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, Comandi Vocali/Testo e OpenBIM IFC4X3 (EUPL-1.2).">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-B+pbmFhcYWytTqGZ+bkVt2vWG5PMYn7mPtLwg23bQZk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-griJ917Lo7NTiK9O35yjZhaagqbMiQd113di/MceO0g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v1.0.0 — Semplice da usare, professionale, elaborazione locale</title>
@@ -106,7 +112,7 @@
     margin-bottom: 14px;
   }
   h1 {
-    font-size: clamp(38px, 5.2vw, 70px); letter-spacing: -0.055em;
+    font-size: clamp(32px, 4.3vw, 58px); letter-spacing: -0.055em;
     line-height: 1.04; margin: 10px 0 18px; color: var(--ink);
   }
   h1 em { font-style: normal; color: var(--blue); }
@@ -134,8 +140,8 @@
     border-radius: 16px; overflow: hidden; border: 1px solid #d5e6ef;
   }
   .stage svg { width: 100%; display: block; }
-  .step-nav { display: flex; gap: 6px; margin: 11px 0 6px; }
-  .step-nav button { flex: 1; padding: 9px 4px; font-size: 13px; min-height: 44px; }
+  .step-nav { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 6px; }
+  .step-nav button { flex: 1 1 78px; padding: 8px 4px; font-size: 12.2px; min-height: 44px; }
   .step-nav button.on { background: var(--ink); color: #ffffff; border-color: var(--ink); }
   .small-note { font-size: 12.5px; color: var(--ink-muted); display: block; }
 
@@ -295,7 +301,47 @@
   .foot-links { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 600; color: var(--ink-soft); }
   .foot-links a:hover { color: var(--blue); }
 
-  #win, #heat, #iso, #flat { animation: appear 0.36s ease-out; }
+    /* 360 -> 3D BEFORE/AFTER WIPE */
+  .wipe-box {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 20px; box-shadow: 0 14px 36px rgba(18, 41, 67, 0.06);
+  }
+  .wipe-stage {
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 1.5px solid var(--border-strong); background: #eef5fa;
+    user-select: none; touch-action: pan-y;
+  }
+  .wipe-stage img.wipe-before { width: 100%; height: auto; display: block; }
+  .wipe-after {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    background: #ffffff; pointer-events: none;
+  }
+  .wipe-after svg { width: 100%; height: 100%; display: block; }
+  .wipe-tag {
+    position: absolute; top: 12px; z-index: 4; padding: 5px 11px; border-radius: 999px;
+    font-size: 11.8px; font-weight: 800; letter-spacing: 0.03em; pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  }
+  .wipe-tag.left { left: 12px; background: rgba(18, 41, 67, 0.90); color: #ffffff; }
+  .wipe-tag.right { right: 12px; background: rgba(18, 78, 242, 0.92); color: #ffffff; }
+  .wipe-line {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; z-index: 5;
+    background: #ffffff; box-shadow: 0 0 14px rgba(0,0,0,0.55); pointer-events: none;
+  }
+  .wipe-line::after {
+    content: "⇄"; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue); color: #fff; border: 2.5px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .roi-bar {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: #eef9f4; border: 1px solid #9ae3c8; font-size: 13px; color: #0b4f47;
+  }
+  .roi-bar input[type="range"] { width: 100%; accent-color: var(--aqua); margin: 6px 0 4px; }
+  .tm-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 10px; line-height: 1.45; }
+  #win, #heat, #iso, #iso2, #flat { animation: appear 0.36s ease-out; }
   @keyframes appear { from { opacity: 0.2; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
   @media (max-width: 900px) {
@@ -318,7 +364,8 @@
         <span class="ver-pill">v1.0.0</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
-        <a href="#foto-reali">Foto Demo</a>
+        <a href="#foto-parete">Foto Parete</a>
+        <a href="#foto-360-3d">360° → 3D</a>
         <a href="#workflow">Come si fa</a>
         <a href="#esempi" class="hide-mob">File Esempio</a>
         <a href="#confronto-cad" class="hide-mob">vs CAD 2D</a>
@@ -336,7 +383,7 @@
       <div>
         <div class="local-badge">🔒 Elaborazione locale: nessun dato lascia il dispositivo · nessun abbonamento · nessuna AI · EUPL-1.2</div>
         <div class="tag">NATA PER SEMPLIFICARE · SEMPLICE DA USARE E PROFESSIONALE</div>
-        <h1>Tu detti.<br><em>La stanza prende forma.</em></h1>
+        <h1>Tu detti.<br><em>La stanza e poi l’appartamento prendono forma.</em></h1>
         <p class="lead">
           Detta o scrivi le misure. Aggiungi porte, finestre e impianti. <strong>Nata per semplificare:</strong> semplice da usare e professionale. Raddrizza le foto delle pareti, arreda dal catalogo, guarda in 3D ed esporta in <strong>IFC4X3</strong> — con <strong>elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong>.
         </p>
@@ -352,10 +399,10 @@
         </div>
       </div>
 
-      <!-- Interactive 4-Step Illustrated Speech Demo -->
+      <!-- Interactive 5-Step Illustrated Speech Demo -->
       <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
         <div class="demo-row">
-          <span class="tag" id="step">COMANDO 1 / 4</span>
+          <span class="tag" id="step">COMANDO 1 / 5</span>
           <small class="small-note">Dimostrazione illustrata</small>
         </div>
         <div class="speech">
@@ -366,11 +413,15 @@
           <span id="words">«Disegna una stanza quattro per tre»</span>
         </div>
         <div class="stage">
-          <svg viewBox="0 0 460 310" role="img" aria-label="Stanza 4x3 metri con finestra, termosifone e vista 3D">
+          <svg viewBox="0 0 460 310" role="img" aria-label="Stanza 4x3 metri con finestra, termosifone, vista 3D e vano adiacente su parete 1.4">
             <defs>
               <pattern id="wood" width="56" height="24" patternUnits="userSpaceOnUse">
                 <rect width="56" height="24" fill="#fbe4bd"/>
                 <path d="M0 0h56M0 12h56M20 0v12m26 0v12" stroke="#e4c59b"/>
+              </pattern>
+              <pattern id="tile2" width="28" height="28" patternUnits="userSpaceOnUse">
+                <rect width="28" height="28" fill="#e6f2f5"/>
+                <path d="M0 0h28M0 0v28" stroke="#c3dce3" stroke-width="1"/>
               </pattern>
             </defs>
             <g id="flat">
@@ -382,6 +433,7 @@
               <rect x="100" y="58" width="260" height="195" fill="url(#wood)" stroke="#17334d" stroke-width="12"/>
               <rect x="172" y="134" width="116" height="44" rx="12" fill="#ffffff"/>
               <text x="230" y="163" text-anchor="middle" font-size="21" font-weight="750" fill="#12385a">12 m²</text>
+              <text x="115" y="160" fill="#006e63" font-size="12" font-weight="750">1.4</text>
               <g id="win">
                 <path d="M360 115v80" stroke="#ffffff" stroke-width="13"/>
                 <path d="M356 115v80m8-80v80" stroke="#1484ff" stroke-width="3"/>
@@ -402,16 +454,47 @@
               <path d="M83 146l74-37v22l-74 37z" fill="#ffb777"/>
               <path d="M34 90 208 6 425 98" fill="none" stroke-width="7"/>
               <path d="M34 195 254 290 425 201" fill="none" stroke-width="6"/>
+              <rect x="195" y="180" width="92" height="30" rx="8" fill="rgba(255,255,255,0.92)" stroke="#124ef2" stroke-width="1.5"/>
+              <text x="241" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#122943" stroke="none">Vano 1 · 12 m²</text>
+            </g>
+            <!-- STEP 5: ADJACENT ROOM ON WALL 1.4 -> APARTMENT IN 3D! -->
+            <g id="iso2" stroke="#16354e" stroke-linejoin="round" stroke-width="1.8" style="display:none;">
+              <!-- Vano 2 (Nuovo vano adiacente su parete 1.4 - lato sinistra) -->
+              <path d="M22 184 136 126 244 176 130 234Z" fill="url(#tile2)"/>
+              <path d="M22 184V102L136 44v82Z" fill="#f7fbfe"/>
+              <path d="M136 44 244 94v82L136 126Z" fill="#d9eaf3"/>
+              <!-- Vano 1 (Soggiorno 4x3) con parete 1.4 condivisa -->
+              <path d="M130 234 244 176 436 226 322 288Z" fill="url(#wood)"/>
+              <path d="M244 94 436 144v82L244 176Z" fill="#c6dce8"/>
+              <!-- Finestra su parete 1.2 (Vano 1) -->
+              <path d="M302 124 388 147v46l-86-23z" fill="#84d6ff" stroke="#ffffff" stroke-width="5"/>
+              <path d="M345 135v46" stroke="#ffffff" stroke-width="3"/>
+              <!-- Termosifone su parete 1.3 -->
+              <path d="M174 150l54-27v18l-54 27z" fill="#ffb777"/>
+              <!-- Parete condivisa 1.4 evidenziata (tramezzo 10 cm + porta collegamento) -->
+              <path d="M130 234V152L244 94v82Z" fill="rgba(255,255,255,0.78)" stroke="#006e63" stroke-width="3.2"/>
+              <path d="M168 214v-54l32-16v54z" fill="#d79b5c" stroke="#16354e" stroke-width="2"/>
+              <!-- Bordi superiori 3D -->
+              <path d="M22 102 136 44 244 94 436 144" fill="none" stroke="#16354e" stroke-width="5.5"/>
+              <path d="M22 184 130 234 322 288 436 226" fill="none" stroke="#16354e" stroke-width="4.5"/>
+              <!-- Badges chiari -->
+              <rect x="44" y="168" width="90" height="24" rx="7" fill="rgba(0,110,99,0.92)" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="89" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" stroke="none">+ Vano 2 · 10 m²</text>
+              <rect x="242" y="218" width="90" height="24" rx="7" fill="rgba(255,255,255,0.94)" stroke="#124ef2" stroke-width="1.5"/>
+              <text x="287" y="234" text-anchor="middle" font-size="11" font-weight="800" fill="#122943" stroke="none">Vano 1 · 12 m²</text>
+              <rect x="138" y="14" width="184" height="26" rx="9" fill="#122943" stroke="#a1f2d5" stroke-width="1.5"/>
+              <text x="230" y="31" text-anchor="middle" font-size="11.5" font-weight="800" fill="#a1f2d5" stroke="none">Parete 1.4 condivisa → 22 m²</text>
             </g>
           </svg>
         </div>
         <nav class="step-nav" aria-label="Passaggi della dimostrazione">
-          <button type="button">Stanza</button>
-          <button type="button">Finestra</button>
-          <button type="button">Termosifone</button>
-          <button type="button">Vista 3D</button>
+          <button type="button">1. Stanza</button>
+          <button type="button">2. Finestra</button>
+          <button type="button">3. Termo</button>
+          <button type="button">4. Vista 3D</button>
+          <button type="button">5. +Vano 1.4</button>
         </nav>
-        <small class="small-note">Seleziona un passaggio. Questa pagina non usa il microfono: nell'app i comandi scritti funzionano 100% offline, mentre la dettatura vocale usa il servizio del dispositivo/browser.</small>
+        <small class="small-note">Seleziona un passaggio (1–5). Questa pagina non usa il microfono: nell'app i comandi scritti funzionano 100% offline, mentre la dettatura vocale usa il servizio del dispositivo/browser.</small>
       </article>
     </div>
 
@@ -483,13 +566,21 @@
           <table class="cmd-table">
             <thead><tr><th>Software</th><th>Cosa include</th><th>Prezzo ufficiale</th></tr></thead>
             <tbody>
-              <tr><td><strong>AutoCAD LT</strong><br><small style="color:var(--ink-muted);">Autodesk (listino IT)</small></td><td>Solo disegno CAD 2D (niente 3D parametrico né IFC nativo)</td><td><strong>€ 592 / anno</strong><br><small>(€ 1.769 / 3 anni, solo abbonamento)</small></td></tr>
-              <tr><td><strong>AutoCAD</strong><br><small style="color:var(--ink-muted);">Autodesk (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
-              <tr><td><strong>ZWCAD Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT / ZWCAD Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
-              <tr><td><strong>ZWCAD Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT / ZWCAD Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
+              <tr><td><strong>AutoCAD LT®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>Solo disegno CAD 2D (niente 3D parametrico né IFC nativo)</td><td><strong>€ 592 / anno</strong><br><small>(€ 1.769 / 3 anni, solo abbonamento)</small></td></tr>
+              <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
+              <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
+              <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
               <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.0</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table>
+          <div class="roi-bar">
+            <label for="roiSeats" style="display:flex;justify-content:space-between;font-weight:750;">
+              <span>📊 Stima risparmio annuo per studio / ufficio PA:</span>
+              <span id="roiSeatsLbl">3 postazioni</span>
+            </label>
+            <input type="range" id="roiSeats" min="1" max="20" value="3" aria-label="Numero postazioni per calcolare il risparmio annuo">
+            <div id="roiOutput" style="font-weight:700;">Risparmio stimato: <strong>€ 1.776 / anno</strong> vs AutoCAD LT® · <strong>€ 6.792 / anno</strong> vs AutoCAD®</div>
+          </div>
         </div>
         <div class="white-card">
           <h3>⏱️ Tempi medi: Rilievo Tradizionale vs OpenRilievo BIM</h3>
@@ -497,13 +588,14 @@
             <thead><tr><th>Attività / Metodo</th><th>Tempo tipico</th><th>Output ottenuto</th></tr></thead>
             <tbody>
               <tr><td><strong>Tradizionale (Metro + CAD 2D)</strong><br><small style="color:var(--ink-muted);">Appartamento ~100 m² · rif. Topscan / letteratura tecnica</small></td><td><strong>1–2 h</strong> campo + <strong>2–3 h</strong> ridisegno 2D<br><small>(+ 6–8 h se modellato anche in 3D)</small></td><td>Solo linee 2D (3D e computi manuali a parte)</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>1 stanza con Comandi Vocali / Testo</strong><br><small style="color:var(--ink-muted);">Stanza + finestra + porta + termosifone (4 comandi)</small></td><td><strong>~25–45 secondi</strong><br><small>(stima su rilievo speditivo + verifica quote)</small></td><td>2D quotato + 3D + m²/m³ + RAI + IFC4X3</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>1 stanza con Foto 360° (centro stanza)</strong><br><small style="color:var(--ink-muted);">Scatto + 4 spigoli + soffitto + auto-arredi</small></td><td><strong>~60–90 secondi</strong><br><small>(precisione speditiva centimetrica; rif. Prevu3D)</small></td><td>Vano 2D/3D + infissi + arredi + prospetto</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>Foto Parete raddrizzata (4 spigoli)</strong><br><small style="color:var(--ink-muted);">Omografia locale + rilevamento elementi</small></td><td><strong>~30–60 secondi / parete</strong><br><small>(verifica manuale sempre attiva)</small></td><td>Porte, finestre, termosifoni e prese in 2D/3D</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Comandi Vocali / Testo</strong><br><small style="color:var(--ink-muted);">Misure, infissi, termosifoni e verifica quote</small></td><td><strong>~3 minuti</strong><br><small>(rilievo speditivo completo di controllo)</small></td><td>2D quotato + 3D + m²/m³ + RAI + IFC4X3</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Foto 360° (centro stanza)</strong><br><small style="color:var(--ink-muted);">Compreso montaggio del cavalletto, scatto, spigoli e arredi</small></td><td><strong>~4 minuti</strong><br><small>(precisione speditiva centimetrica; rif. Prevu3D®)</small></td><td>Vano 2D/3D + infissi + arredi + prospetto</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>Foto Parete raddrizzata (4 spigoli)</strong><br><small style="color:var(--ink-muted);">Scatto, omografia 4 punti e verifica elementi</small></td><td><strong>~1–2 minuti / parete</strong><br><small>(verifica manuale sempre attiva)</small></td><td>Porte, finestre, termosifoni e prese in 2D/3D</td></tr>
             </tbody>
           </table>
-          <p style="font-size:12px;color:var(--ink-muted);margin:10px 0 0;line-height:1.45;">
-            <strong>Fonti verificate (2026):</strong> prezzi listino ufficiale <a href="https://www.autodesk.com/it/products" target="_blank" rel="noopener" style="color:var(--blue);">Autodesk Italia</a> (AutoCAD € 2.264/anno, AutoCAD LT € 592/anno), <a href="https://www.zwsoft.com/it/product/zwcad/pricing" target="_blank" rel="noopener" style="color:var(--blue);">ZWSOFT</a> / <a href="https://zwcaditalia.it/prodotto/zwcad-standard-licenza-12mesi/" target="_blank" rel="noopener" style="color:var(--blue);">ZWCAD Italia</a> (€ 799 / € 1.299 perpetua); tempi medi restituzione CAD/3D <a href="https://topscan.it/servizi/" target="_blank" rel="noopener" style="color:var(--blue);">Topscan Italia</a> (2–3 h/100 m² 2D; 6–8 h/100 m² 3D), <a href="https://www.prevu3d.com/articles/360-camera-vs-laser-scanner-decision-framework/" target="_blank" rel="noopener" style="color:var(--blue);">Prevu3D (2026)</a> e studi QTO BIM vs 2D manuale (<a href="https://www.researchgate.net/publication/397092895_Development_of_an_Automated_Workflow_for_Reinforced_Concrete_Structural_Quantity_Takeoff_and_Cost_Estimation_Using_Visual_Programming_in_a_BIM_Environment" target="_blank" rel="noopener" style="color:var(--blue);">ResearchGate 2025</a>). I tempi per singola stanza in OpenRilievo sono stime indicative di rilievo speditivo (non sostituiscono il laser scanner TLS per certificazioni millimetriche).
+          <p class="tm-note">
+            <strong>Fonti verificate (2026):</strong> listini ufficiali <a href="https://www.autodesk.com/it/products" target="_blank" rel="noopener" style="color:var(--blue);">Autodesk® Italia</a> (AutoCAD® € 2.264/anno, AutoCAD LT® € 592/anno), <a href="https://www.zwsoft.com/it/product/zwcad/pricing" target="_blank" rel="noopener" style="color:var(--blue);">ZWSOFT®</a> / <a href="https://zwcaditalia.it/prodotto/zwcad-standard-licenza-12mesi/" target="_blank" rel="noopener" style="color:var(--blue);">ZWCAD® Italia</a> (€ 799 / € 1.299 perpetua); tempi medi restituzione CAD/3D <a href="https://topscan.it/servizi/" target="_blank" rel="noopener" style="color:var(--blue);">Topscan Italia</a> (2–3 h/100 m² 2D; 6–8 h/100 m² 3D), <a href="https://www.prevu3d.com/articles/360-camera-vs-laser-scanner-decision-framework/" target="_blank" rel="noopener" style="color:var(--blue);">Prevu3D® (2026)</a> e studi QTO BIM vs 2D manuale (<a href="https://www.researchgate.net/publication/397092895_Development_of_an_Automated_Workflow_for_Reinforced_Concrete_Structural_Quantity_Takeoff_and_Cost_Estimation_Using_Visual_Programming_in_a_BIM_Environment" target="_blank" rel="noopener" style="color:var(--blue);">ResearchGate 2025</a>). I tempi in OpenRilievo sono stime realistiche di rilievo speditivo (non sostituiscono il laser scanner TLS per certificazioni millimetriche).<br>
+            <em>Nota marchi: Autodesk®, AutoCAD®, AutoCAD LT®, ZWCAD®, ZWSOFT®, Blender®, Insta360®, Ricoh Theta®, Prevu3D® ed Edilclima® sono marchi registrati dei rispettivi proprietari, citati esclusivamente a scopo descrittivo e comparativo.</em>
           </p>
         </div>
       </div>
@@ -535,7 +627,7 @@
     </section>
 
     <!-- 4. INTERACTIVE SHOWCASE CON LE NOSTRE FOTO DEMO REALI (CONFRONTO SCORREVOLE + STRETCH 4PT) -->
-    <section class="block" id="foto-reali">
+    <section class="block" id="foto-parete">
       <span class="tag">PROVA VISIVA SULLE NOSTRE FOTO DEMO</span>
       <h2>Dalla foto reale al prospetto BIM: stretch 4 spigoli e rilevamento locale</h2>
       <p class="sub">Scegli uno degli ambienti demo reali, muovi il cursore <strong>Prima / Dopo</strong> per confrontare la foto originale con gli elementi riconosciuti <strong>in locale senza AI</strong>, oppure visualizza la griglia di <strong>Stretch a 4 Spigoli</strong>.</p>
@@ -597,8 +689,47 @@
           </div>
           <div class="info-tile">
             <h3>3. Fotocamera 360° (posizionamento a centro stanza)</h3>
-            <p>Con una camera 360° (es. Insta360 o Ricoh Theta), piazzala <strong>al centro della stanza su treppiede in bolla</strong> (<code>Hcam = 1,40–1,60 m</code>). Nella scheda <code>Foto 360</code> puoi ricostruire i muri dagli spigoli, usare <code>🤖 Auto-Arredi 360°</code> oppure estrarre una parete piana con <code>🖼️ Parete→Foto</code>.</p>
+            <p>Con una camera 360° (es. Insta360® o Ricoh Theta®), piazzala <strong>al centro della stanza su treppiede in bolla</strong> (<code>Hcam = 1,40–1,60 m</code>). Nella scheda <code>Foto 360</code> puoi ricostruire i muri dagli spigoli, usare <code>🤖 Auto-Arredi 360°</code> oppure estrarre una parete piana con <code>🖼️ Parete→Foto</code>.</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- 4b. DALLA FOTO 360° AL 3D (CONFRONTO SCORREVOLE CON CUCINA E SOGGIORNO) -->
+    <section class="block" id="foto-360-3d">
+      <span class="tag">DALLA FOTO 360° AL MODELLO 3D BIM · CONFRONTO SCORREVOLE</span>
+      <h2>Dalla foto 360° al 3D: scorri tra lo scatto reale e la cucina ricostruita</h2>
+      <p class="sub">
+        Posiziona la camera 360° al centro della stanza (<code>~4 minuti</code> compreso il montaggio del cavalletto): scegli <strong>Cucina 360°</strong>, <strong>Soggiorno 360°</strong> o <strong>Parete Cucina Frontale</strong> e muovi il cursore per vedere il passaggio diretto dalla foto reale al modello <strong>3D parametrico quotato</strong> con mobili cucina, pensili, tavolo e infissi.
+      </p>
+
+      <div class="wipe-box">
+        <div class="pill-bar" role="tablist" aria-label="Scegli confronto Foto 360 verso 3D">
+          <button type="button" class="pill-btn on" data-w360="cucina360">🍳 Cucina 360° → Modello 3D</button>
+          <button type="button" class="pill-btn" data-w360="soggiorno360">🛋️ Soggiorno 360° → Modello 3D</button>
+          <button type="button" class="pill-btn" data-w360="cucinaFronte">📐 Cucina Frontale → Moduli 3D</button>
+        </div>
+
+        <div class="wipe-stage" id="wipe360Stage">
+          <span class="wipe-tag left" id="w360TagL">📷 Foto 360° Reale (Cucina)</span>
+          <span class="wipe-tag right" id="w360TagR">🧊 Modello 3D BIM + Quote</span>
+          <img class="wipe-before" id="w360Img" src="./examples/DemoCucina360.jpg" alt="Foto 360 reale della cucina a confronto con la ricostruzione 3D BIM">
+          <div class="wipe-after" id="w360After">
+            <svg id="w360Svg" viewBox="0 0 1000 500" preserveAspectRatio="none" role="img" aria-label="Ricostruzione 3D parametrica della cucina"></svg>
+          </div>
+          <div class="wipe-line" id="w360Line"></div>
+        </div>
+
+        <div class="fp-slider-row">
+          <span>📷 Foto reale</span>
+          <input type="range" id="w360Range" min="0" max="100" value="52" aria-label="Scorri tra foto 360 reale e modello 3D BIM">
+          <span>🧊 Modello 3D BIM</span>
+        </div>
+
+        <div class="demo-row" style="margin-top:10px;flex-wrap:wrap;">
+          <span id="w360Caption" style="font-size:13.4px;color:var(--ink-soft);"></span>
+          <a class="btn-out btn-sm" href="./app.html">Prova su Foto 360 nell'app ↗</a>
         </div>
       </div>
     </section>
@@ -648,6 +779,7 @@
             <thead><tr><th>Comando</th><th>Risultato</th></tr></thead>
             <tbody>
               <tr><td><code>Disegna stanza 1 4x3</code></td><td>Crea VANO 01 (12 m²) con pareti <code>1.1–1.4</code></td></tr>
+              <tr><td><code>Aggiungi vano adiacente su parete 1.4</code></td><td>Aggancia VANO 02 alla parete <code>1.4</code> con muro condiviso da 10 cm</td></tr>
               <tr><td><code>Disegna muro 4,50 est</code></td><td>Traccia parete da 4,50 m verso Est/Nord/Sud/Ovest</td></tr>
               <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce porta <code>P1</code> centrata su parete <code>1.1</code></td></tr>
               <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100</code></td><td>Inserisce finestra <code>F1</code> con parapetto standard</td></tr>
@@ -745,7 +877,7 @@
           </div>
           <div class="ex-body">
             <strong>3 Modelli IFC4X3 Completi + gbXML</strong>
-            <span>Appartamento completo (8 vani), Villetta bifamiliare (2 piani) e Palazzina 4 piani con garage e ascensore, pronti per Bonsai/BlenderBIM.</span>
+            <span>Appartamento completo (8 vani), Villetta bifamiliare (2 piani) e Palazzina 4 piani con garage e ascensore, pronti per Bonsai / Blender®.</span>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <a class="btn-out btn-sm" href="./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc" download>⬇ Appart.</a>
               <a class="btn-out btn-sm" href="./examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc" download>⬇ Villetta</a>
@@ -812,28 +944,30 @@
 
   <script>
   (function () {
-    // 1. Hero 4-step illustrated demo (no mic on home page!)
     const $ = id => document.getElementById(id);
+
+    // 1. Hero 5-step illustrated demo (no mic on home page!)
     const heroSteps = [
       "Disegna una stanza quattro per tre",
       "Aggiungi una finestra sulla parete 1.2",
       "Aggiungi un termosifone sulla parete 1.3",
-      "Passa al 3D"
+      "Passa al 3D",
+      "Aggiungi vano adiacente su parete 1.4"
     ];
     const heroBtns = [...document.querySelectorAll(".step-nav button")];
     let hi = 0, ht = null;
     function showHero(n) {
       hi = n;
-      $("step").textContent = "COMANDO " + (n + 1) + " / 4";
+      $("step").textContent = "COMANDO " + (n + 1) + " / 5";
       $("words").textContent = "«" + heroSteps[n] + "»";
-      for (const [id, on] of [["flat", n < 3], ["iso", n === 3], ["win", n >= 1], ["heat", n >= 2]]) {
+      for (const [id, on] of [["flat", n < 3], ["iso", n === 3], ["iso2", n === 4], ["win", n >= 1], ["heat", n >= 2]]) {
         $(id).style.display = on ? "" : "none";
       }
       heroBtns.forEach((b, j) => { b.classList.toggle("on", j === n); b.setAttribute("aria-pressed", String(j === n)); });
     }
     function runHero(on) {
       clearInterval(ht);
-      ht = on ? setInterval(() => showHero((hi + 1) % 4), 3200) : null;
+      ht = on ? setInterval(() => showHero((hi + 1) % 5), 3400) : null;
       $("play").textContent = on ? "Pausa demo" : "Avvia demo";
     }
     heroBtns.forEach((b, j) => b.addEventListener("click", () => { runHero(false); showHero(j); }));
@@ -841,11 +975,24 @@
     showHero(0);
     runHero(!matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    // 2. Real Demo Photos: Interactive Before/After Slider + Stretch 4 Corners + Local No-AI Detection
+    // 2. Interactive ROI / License Savings Calculator (Studios & PA)
+    const roiInp = $("roiSeats"), roiLbl = $("roiSeatsLbl"), roiOut = $("roiOutput");
+    if (roiInp && roiLbl && roiOut) {
+      const fmtEur = v => "€ " + Math.round(v).toLocaleString("it-IT");
+      const updRoi = () => {
+        const n = Number(roiInp.value) || 1;
+        roiLbl.textContent = n + (n === 1 ? " postazione" : " postazioni");
+        roiOut.innerHTML = `Risparmio stimato: <strong>${fmtEur(n * 592)} / anno</strong> vs AutoCAD LT® · <strong>${fmtEur(n * 2264)} / anno</strong> vs AutoCAD®`;
+      };
+      roiInp.addEventListener("input", updRoi);
+      updRoi();
+    }
+
+    // 3. Real Demo Photos: Interactive Before/After Slider + Stretch 4 Corners + Local Detection
     const FP_DATA = {
       finestra: {
         src: "./examples/DemoFinestraFronte.jpg", vb: "0 0 1000 666",
-        caption: "DemoFinestraFronte.jpg — 5/5 elementi rilevati in locale senza AI: Porta (x=0,00), Applique (z=1,90), Presa 503 (z=0,35), Finestra 2A e Termosifone.",
+        caption: "DemoFinestraFronte.jpg — 5/5 elementi rilevati in locale: Porta (x=0,00), Applique (z=1,90), Presa 503 (z=0,35), Finestra 2A e Termosifone.",
         corners: [[40,30],[960,30],[960,590],[40,590]],
         boxes: [
           { x:70, y:118, w:212, h:468, col:"#d97706", lbl:"Porta (Auto)" },
@@ -857,7 +1004,7 @@
       },
       terrazzo: {
         src: "./examples/DemoTerrazzoFronte.jpg", vb: "0 0 1000 666",
-        caption: "DemoTerrazzoFronte.jpg — Rilevati in locale senza AI: Porta legno, Punto Luce Parete, Presa 503, Fancoil e Porta-Finestra 2 ante su terrazzo.",
+        caption: "DemoTerrazzoFronte.jpg — Rilevati in locale: Porta legno, Punto Luce Parete, Presa 503, Fancoil e Porta-Finestra 2 ante su terrazzo.",
         corners: [[85,95],[940,95],[940,536],[85,536]],
         boxes: [
           { x:122, y:166, w:166, h:370, col:"#d97706", lbl:"Porta (Auto)" },
@@ -869,7 +1016,7 @@
       },
       cucina: {
         src: "./examples/DemoCucinaFronte.jpg", vb: "0 0 1000 666",
-        caption: "DemoCucinaFronte.jpg — Rilevati in locale senza AI: Colonna Frigo, Cucina lineare (basi, lavello, forno), Pensili rovere e 3 prese paraschizzi.",
+        caption: "DemoCucinaFronte.jpg — Rilevati in locale: Colonna Frigo, Cucina lineare (basi, lavello, forno), Pensili rovere e 3 prese paraschizzi.",
         corners: [[36,88],[964,88],[964,568],[36,568]],
         boxes: [
           { x:42, y:120, w:140, h:448, col:"#124ef2", lbl:"Colonna Frigo" },
@@ -980,12 +1127,160 @@
     fpRange.addEventListener("input", updateClip);
     renderFp();
 
-    // 3. Playwright Real Workflow Switcher
+    // 4. DALLA FOTO 360° AL 3D: True Opaque Wipe (Real Photo <-> 3D Parametric BIM Reconstruction)
+    const W360_DATA = {
+      cucina360: {
+        src: "./examples/DemoCucina360.jpg", vb: "0 0 1000 500",
+        tagL: "📷 Foto 360° Reale (Cucina)", tagR: "🧊 Modello 3D BIM + Quote (Cucina)",
+        caption: "Cucina 360° → 3D (~4 min incluso montaggio cavalletto): portafinestra sul terrazzo, cucina lineare modulare con colonna frigo/lavello/forno/pensili, tavolo con sedie, porta e quote 3D pronte per IFC4X3.",
+        svg: `<defs>
+          <linearGradient id="bg3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7fbff"/><stop offset="100%" stop-color="#e5eff8"/></linearGradient>
+          <pattern id="flTile" width="32" height="18" patternUnits="userSpaceOnUse"><rect width="32" height="18" fill="#efe6d5"/><path d="M0 0h32M0 0v18" stroke="#d8cbb4" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="1000" height="500" fill="url(#bg3d)"/>
+        <!-- Floor isometric room -->
+        <polygon points="85,330 430,210 915,320 570,468" fill="url(#flTile)" stroke="#16354e" stroke-width="3"/>
+        <!-- Left Wall (PF Terrazzo) -->
+        <polygon points="85,330 85,125 430,38 430,210" fill="#eef5fa" stroke="#16354e" stroke-width="2.5"/>
+        <polygon points="155,305 155,148 278,112 278,262" fill="#8ad8ff" stroke="#ffffff" stroke-width="7"/>
+        <line x1="216" y1="130" x2="216" y2="283" stroke="#ffffff" stroke-width="4"/>
+        <!-- Back-Right Wall (Parete Cucina 4,20 m) -->
+        <polygon points="430,210 430,38 915,135 915,320" fill="#dbe8f2" stroke="#16354e" stroke-width="2.5"/>
+        <!-- Colonna Frigo 3D (60x210) -->
+        <polygon points="448,224 448,88 518,104 518,242" fill="#e2e8f0" stroke="#16354e" stroke-width="2"/>
+        <polygon points="448,88 482,78 552,94 518,104" fill="#f8fafc" stroke="#16354e" stroke-width="1.8"/>
+        <polygon points="518,104 552,94 552,230 518,242" fill="#cbd5e1" stroke="#16354e" stroke-width="1.8"/>
+        <line x1="454" y1="172" x2="512" y2="186" stroke="#64748b" stroke-width="2"/>
+        <!-- Basi Cucina Lineare 3D (Lavello + Forno/Fuochi + Basi 60) -->
+        <polygon points="520,242 520,174 820,246 820,318" fill="#ffffff" stroke="#16354e" stroke-width="2"/>
+        <polygon points="520,174 562,162 862,232 820,246" fill="#d9c4a5" stroke="#16354e" stroke-width="2"/>
+        <polygon points="820,246 862,232 862,302 820,318" fill="#cbd5e1" stroke="#16354e" stroke-width="2"/>
+        <!-- Lavello + Fuochi sul top -->
+        <polygon points="602,188 648,176 694,187 648,200" fill="#94a3b8" stroke="#16354e" stroke-width="1.6"/>
+        <polygon points="712,213 754,202 802,213 760,225" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="745" cy="212" r="5" fill="#f97316"/><circle cx="770" cy="217" r="5" fill="#f97316"/>
+        <!-- Pensili Rovere 3D -->
+        <polygon points="535,134 535,76 802,138 802,196" fill="#c99b6d" stroke="#16354e" stroke-width="2"/>
+        <polygon points="535,76 564,68 830,128 802,138" fill="#ddb58a" stroke="#16354e" stroke-width="1.6"/>
+        <line x1="624" y1="97" x2="624" y2="155" stroke="#7c4a21" stroke-width="1.8"/>
+        <line x1="712" y1="118" x2="712" y2="176" stroke="#7c4a21" stroke-width="1.8"/>
+        <!-- Porta interna DX -->
+        <polygon points="852,302 852,162 904,175 904,316" fill="#c48a54" stroke="#16354e" stroke-width="2.2"/>
+        <!-- Tavolo Pranzo 3D con sedie -->
+        <polygon points="335,342 475,294 615,332 475,384" fill="#d4a373" stroke="#16354e" stroke-width="2.2"/>
+        <line x1="352" y1="352" x2="352" y2="412" stroke="#16354e" stroke-width="4"/>
+        <line x1="475" y1="384" x2="475" y2="444" stroke="#16354e" stroke-width="4"/>
+        <line x1="598" y1="340" x2="598" y2="400" stroke="#16354e" stroke-width="4"/>
+        <!-- Wall top thick edges -->
+        <polyline points="85,125 430,38 915,135" fill="none" stroke="#16354e" stroke-width="6"/>
+        <!-- 3D Red Dimension Pills (Always ON!) -->
+        <rect x="200" y="56" width="84" height="24" rx="6" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="242" y="73" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">3.80 m</text>
+        <rect x="645" y="52" width="84" height="24" rx="6" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="687" y="69" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">4.40 m</text>
+        <rect x="580" y="264" width="146" height="26" rx="7" fill="#006e63" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="653" y="281" fill="#ffffff" font-size="12" font-weight="800" text-anchor="middle" font-family="sans-serif">Cucina 3,60 m (6 mod.)</text>
+        <rect x="386" y="424" width="186" height="28" rx="8" fill="#122943" stroke="#a1f2d5" stroke-width="1.5"/>
+        <text x="479" y="443" fill="#a1f2d5" font-size="12.5" font-weight="800" text-anchor="middle" font-family="sans-serif">VANO 02 · Cucina · 16,7 m²</text>`
+      },
+      soggiorno360: {
+        src: "./examples/DemoSoggiorno360.jpg", vb: "0 0 1000 500",
+        tagL: "📷 Foto 360° Reale (Soggiorno)", tagR: "🧊 Modello 3D BIM + Quote (Soggiorno)",
+        caption: "Soggiorno 360° → 3D (~4 min incluso montaggio cavalletto): fancoil, portafinestra terrazzo, divano angolare, porta interna e parete TV con quote 3D.",
+        svg: `<defs>
+          <linearGradient id="bg3dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7fbff"/><stop offset="100%" stop-color="#e5eff8"/></linearGradient>
+          <pattern id="flWood" width="44" height="18" patternUnits="userSpaceOnUse"><rect width="44" height="18" fill="#f3d8ae"/><path d="M0 0h44M0 9h44M20 0v9m18 9v9" stroke="#d8b98a" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="1000" height="500" fill="url(#bg3dS)"/>
+        <polygon points="85,330 430,210 915,320 570,468" fill="url(#flWood)" stroke="#16354e" stroke-width="3"/>
+        <polygon points="85,330 85,125 430,38 430,210" fill="#eef5fa" stroke="#16354e" stroke-width="2.5"/>
+        <polygon points="430,210 430,38 915,135 915,320" fill="#dbe8f2" stroke="#16354e" stroke-width="2.5"/>
+        <!-- PF Terrazzo + Fancoil -->
+        <polygon points="150,305 150,145 270,112 270,264" fill="#8ad8ff" stroke="#ffffff" stroke-width="7"/>
+        <polygon points="292,258 292,202 365,180 365,234" fill="#ffffff" stroke="#006e63" stroke-width="2.2"/>
+        <!-- Divano Angolare con Penisola 3D -->
+        <polygon points="402,284 560,232 690,266 530,322" fill="#4f6d7a" stroke="#16354e" stroke-width="2"/>
+        <polygon points="402,284 402,238 560,188 560,232" fill="#628395" stroke="#16354e" stroke-width="2"/>
+        <polygon points="530,322 690,266 690,302 530,358" fill="#3a525e" stroke="#16354e" stroke-width="2"/>
+        <!-- Porta & Parete TV -->
+        <polygon points="650,248 650,115 712,130 712,264" fill="#c48a54" stroke="#16354e" stroke-width="2.2"/>
+        <polygon points="750,275 750,218 890,252 890,310" fill="#e2e8f0" stroke="#16354e" stroke-width="2"/>
+        <polygon points="770,214 770,146 874,172 874,240" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <polyline points="85,125 430,38 915,135" fill="none" stroke="#16354e" stroke-width="6"/>
+        <rect x="200" y="56" width="84" height="24" rx="6" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="242" y="73" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">4.10 m</text>
+        <rect x="645" y="52" width="84" height="24" rx="6" fill="#991b1b" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="687" y="69" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" font-family="monospace">5.20 m</text>
+        <rect x="372" y="424" width="212" height="28" rx="8" fill="#122943" stroke="#a1f2d5" stroke-width="1.5"/>
+        <text x="478" y="443" fill="#a1f2d5" font-size="12.5" font-weight="800" text-anchor="middle" font-family="sans-serif">VANO 01 · Soggiorno · 21,3 m²</text>`
+      },
+      cucinaFronte: {
+        src: "./examples/DemoCucinaFronte.jpg", vb: "0 0 1000 666",
+        tagL: "📷 Foto Parete Reale (Cucina)", tagR: "🧊 Prospetto 3D Moduli Cucina + Prese",
+        caption: "Parete Cucina → Moduli 3D (~1–2 min): colonna frigo 60×210, basi modulari 60 cm con lavello e forno, pensili rovere e 3 prese 503 paraschizzi.",
+        svg: `<rect width="1000" height="666" fill="#f5f9fc"/>
+        <rect x="36" y="70" width="928" height="510" fill="#ffffff" stroke="#16354e" stroke-width="4"/>
+        <!-- Colonna Frigo -->
+        <rect x="48" y="116" width="142" height="462" fill="#e2e8f0" stroke="#16354e" stroke-width="2.5"/>
+        <line x1="48" y1="390" x2="190" y2="390" stroke="#64748b" stroke-width="2.5"/>
+        <text x="119" y="260" text-anchor="middle" font-size="18" font-weight="800" fill="#122943" font-family="sans-serif">FRIGO</text>
+        <text x="119" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#124ef2" font-family="monospace">60×210</text>
+        <!-- Pensili -->
+        <rect x="196" y="116" width="356" height="156" fill="#d4a373" stroke="#16354e" stroke-width="2.5"/>
+        <line x1="315" y1="116" x2="315" y2="272" stroke="#7c4a21" stroke-width="2"/>
+        <line x1="434" y1="116" x2="434" y2="272" stroke="#7c4a21" stroke-width="2"/>
+        <rect x="692" y="122" width="266" height="150" fill="#d4a373" stroke="#16354e" stroke-width="2.5"/>
+        <line x1="825" y1="122" x2="825" y2="272" stroke="#7c4a21" stroke-width="2"/>
+        <!-- Basi modulari + Top + Lavello + Forno -->
+        <rect x="196" y="382" width="762" height="18" fill="#c9b08e" stroke="#16354e" stroke-width="2"/>
+        <rect x="196" y="400" width="762" height="178" fill="#ffffff" stroke="#16354e" stroke-width="2.5"/>
+        <line x1="348" y1="400" x2="348" y2="578" stroke="#64748b" stroke-width="2"/>
+        <line x1="500" y1="400" x2="500" y2="578" stroke="#64748b" stroke-width="2"/>
+        <line x1="652" y1="400" x2="652" y2="578" stroke="#64748b" stroke-width="2"/>
+        <line x1="804" y1="400" x2="804" y2="578" stroke="#64748b" stroke-width="2"/>
+        <rect x="526" y="424" width="100" height="96" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <text x="576" y="478" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" font-family="sans-serif">FORNO</text>
+        <text x="424" y="488" text-anchor="middle" font-size="15" font-weight="800" fill="#006e63" font-family="sans-serif">LAVELLO</text>
+        <!-- Prese 503 -->
+        <rect x="220" y="320" width="38" height="24" rx="4" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+        <rect x="516" y="320" width="38" height="24" rx="4" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+        <rect x="868" y="320" width="38" height="24" rx="4" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+        <!-- Quote -->
+        <rect x="422" y="24" width="156" height="32" rx="8" fill="#991b1b" stroke="#fca5a5" stroke-width="1.8"/>
+        <text x="500" y="45" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="monospace">L = 3,60 m · H = 2,70 m</text>`
+      }
+    };
+    let curW360 = "cucina360";
+    const w360Img = $("w360Img"), w360After = $("w360After"), w360Svg = $("w360Svg"), w360Line = $("w360Line");
+    const w360Range = $("w360Range"), w360Cap = $("w360Caption"), w360TL = $("w360TagL"), w360TR = $("w360TagR");
+    function updateW360Clip() {
+      const pct = Number(w360Range.value);
+      w360After.style.clipPath = `inset(0 0 0 ${100 - pct}%)`;
+      w360Line.style.left = (100 - pct) + "%";
+    }
+    function renderW360() {
+      const cfg = W360_DATA[curW360] || W360_DATA.cucina360;
+      w360Img.src = cfg.src;
+      w360Svg.setAttribute("viewBox", cfg.vb);
+      w360Svg.innerHTML = cfg.svg;
+      w360Cap.textContent = cfg.caption;
+      w360TL.textContent = cfg.tagL;
+      w360TR.textContent = cfg.tagR;
+      updateW360Clip();
+    }
+    document.querySelectorAll("[data-w360]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-w360]").forEach(x => x.classList.remove("on"));
+      b.classList.add("on"); curW360 = b.dataset.w360; renderW360();
+    }));
+    w360Range.addEventListener("input", updateW360Clip);
+    renderW360();
+
+    // 5. Playwright Real Workflow Switcher
     const WF_STEPS = {
-      video: { type: "video", src: "./docs/assets/videos/workflow_showcase.webm", caption: "Flusso completo con didascalie: Catasto PDF, Roma, Vano 3×4, Quote 2D/3D, Foto Parete reale, Comandi Vocali, 360° e Abachi chiari.", badge: "Cattura reale · Playwright CI" },
+      video: { type: "video", src: "./docs/assets/videos/workflow_showcase.webm", caption: "Flusso completo con didascalie: 3 Modalità (BASIC/EXPERT/EMERGENZA), Demo Appartamento & Villetta, Quote 2D/3D, Foto Parete reale, Comandi Vocali, 360° e Abachi chiari.", badge: "Cattura reale · Playwright CI" },
       step1: { type: "img", src: "./docs/assets/shots/01_plan2d_materiali.png", caption: "Planimetria 2D con materiali, Motore Fili Fissi, quote cliccabili e Abachi 2D a destra.", badge: "1 · Planimetria 2D" },
       step3: { type: "img", src: "./docs/assets/shots/03_view3d_dollhouse.png", caption: "Vista 3D su sfondo bianco con quote muri subito visibili e cliccabili.", badge: "2 · Vista 3D + Quote" },
-      stepFoto: { type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png", caption: "Foto Parete raddrizzata con omografia a 4 spigoli e rilevamento locale senza AI.", badge: "3 · Foto Parete Locale" },
+      stepFoto: { type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png", caption: "Foto Parete raddrizzata con omografia a 4 spigoli e rilevamento locale.", badge: "3 · Foto Parete Locale" },
       stepVoce: { type: "img", src: "./docs/assets/shots/08_comandi_vocali.png", caption: "Barra Comandi Vocali & CAD: disegna pareti, stanze, infissi e impianti.", badge: "4 · Comandi Vocali / CAD" },
       step4: { type: "img", src: "./docs/assets/shots/05_abachi_rai_cme.png", caption: "Abachi chiari con verifica RAI 1/8, computo CME, verifica BTU/Volume ed export IFC4X3.", badge: "5 · Abachi & Export" }
     };
