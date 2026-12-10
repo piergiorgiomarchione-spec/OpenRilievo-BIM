@@ -4,7 +4,7 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://openrilievo.it/
-softwareVersion: '1.0.3'
+softwareVersion: '1.0.4'
 releaseDate: '2026-12-10'
 platforms:
   - web
@@ -25,9 +25,9 @@ intendedAudience:
 description:
   it:
     localisedName: OpenRilievo BIM
-    shortDescription: Web App OpenBIM locale (v1.0.3) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
+    shortDescription: Web App OpenBIM locale (v1.0.4) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
     longDescription: >
-      OpenRilievo BIM v1.0.3 e' una Web App open source (file singolo HTML + PWA) nata per
+      OpenRilievo BIM v1.0.4 e' una Web App open source (file singolo HTML + PWA) nata per
       semplificare il rilievo edilizio per cittadini, imprese, professionisti e Uffici Tecnici PA.
       Elaborazione 100% locale sul dispositivo (CSP connect-src 'none', hash SHA-256, cifratura
       locale AES-256-GCM opzionale): nessun dato lascia il dispositivo, nessun abbonamento e
@@ -44,9 +44,9 @@ description:
       - Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0
   en:
     localisedName: OpenRilievo BIM
-    shortDescription: Local-first OpenBIM web app (v1.0.3) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
+    shortDescription: Local-first OpenBIM web app (v1.0.4) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
     longDescription: >
-      OpenRilievo BIM v1.0.3 is a zero-backend, local-first single-file HTML OpenBIM web
+      OpenRilievo BIM v1.0.4 is a zero-backend, local-first single-file HTML OpenBIM web
       application with CSP connect-src 'none', SHA-256 script hashes and optional local
       AES-256-GCM encryption. No project data leaves the device, no subscriptions and no AI.
       Typed commands run 100% offline; optional speech dictation relies on the browser/device service.

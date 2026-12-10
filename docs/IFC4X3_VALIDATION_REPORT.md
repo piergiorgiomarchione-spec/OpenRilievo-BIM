@@ -1,4 +1,4 @@
-# Report Validazione buildingSMART — OpenRilievo BIM `v1.0.3`
+# Report Validazione buildingSMART — OpenRilievo BIM `v1.0.4`
 
 - **Data validazione ufficiale:** 10/12/2026 17:19 UTC *(precedente run v1.62 del 09/12/2026: `r331838529` e `r877962310`)*
 - **Servizio utilizzato:** [buildingSMART International Validation Service](https://validate.buildingsmart.org/)
@@ -18,7 +18,7 @@
 
 > **Nota tecnica sul warning `IFC430` (`r372554954`):** dichiarando l'MVD ufficiale `ReferenceView` in `IFC4X3_ADD2`, il validatore risolve il warning sull'header (`Header validation: Valid`) e attiva la regola informativa `IFC430`, che segnala 4 entità parametriche/termiche (`IfcExtrudedAreaSolid`, `IfcRectangleProfileDef`, `IfcMaterialLayerSetUsage`, `IfcRelSpaceBoundary`) come esterne al solo sottoinsieme tessellato di ReferenceView. Tali entità sono mantenute intenzionalmente per preservare geometria solida editabile e confini termici nei software BIM/energetici (Bonsai/BlenderBIM, Revit, Archicad, Edilclima).
 
-## Tab. 2 — 3 Modelli Completi `IFC4X3_ADD2` inclusi in `examples/` (`v1.0.3`)
+## Tab. 2 — 3 Modelli Completi `IFC4X3_ADD2` inclusi in `examples/` (`v1.0.4`)
 
 | File in `examples/` | Piani (`IfcBuildingStorey`) | Muri / Porte / Finestre | Locali (`IfcSpace`) | Stato `validate-ifc.py` |
 | :--- | :--- | :--- | :--- | :--- |

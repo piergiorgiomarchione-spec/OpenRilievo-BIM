@@ -9,14 +9,14 @@
 ```json
 {
   "ok": true,
-  "validator": "scripts/validate-publiccode.py v1.0.3",
+  "validator": "scripts/validate-publiccode.py v1.0.4",
   "file": "/tmp/fix_v103_2/publiccode.yml",
   "checks": [
     "OK publiccodeYmlVersion: 0.4",
     "OK categories (3): ['cad', 'building-management', 'facility-management']",
     "OK intendedAudience.scope (4): ['local-authorities', 'infrastructures', 'environment', 'government']",
     "OK url=https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM landingURL=https://openrilievo.it/",
-    "OK softwareVersion: 1.0.3",
+    "OK softwareVersion: 1.0.4",
     "OK legal.license: EUPL-1.2",
     "OK reachable contact email: piergiorgiomarchione@gmail.com",
     "OK it.riuso.codiceIPA: '' (titolarità privata)",

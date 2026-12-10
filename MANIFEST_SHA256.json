@@ -1,5 +1,5 @@
 {
-  "package": "OpenRilievo_BIM_v1.0.3",
+  "package": "OpenRilievo_BIM_v1.0.4",
   "status": "stable",
   "license": "EUPL-1.2",
   "author": {
@@ -7,27 +7,23 @@
     "email": "piergiorgiomarchione@gmail.com",
     "linkedin": "https://www.linkedin.com/in/piergiorgiomarchione"
   },
-  "candidacyReference": {
-    "reportedInForm": "v1.29_26",
-    "reportedUrl": "https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/",
-    "immutableCommitOrTag": "DA_CONFERMARE_DALL_AUTORE"
-  },
+  "agendaDigitale2026": "URL per Agenda Digitale 2026 https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> OpenRilievo.it",
   "landingURL": "https://openrilievo.it/",
   "appURL": "https://openrilievo.it/app.html",
-  "cspLandingScriptHash": "sha256-5ezHW6ERnIn0sTAhY7jI/0aK3nukuBj48CPOYnQfKWc=",
-  "cspAppScriptHash": "sha256-f8XkL7+qUaIrpCkA9JyAp/obI4UniGPLfXUDxCVe51U=",
-  "generatedAt": "2026-12-10T18:58:00Z",
+  "cspLandingScriptHash": "sha256-Ei242UAMVgVAiIYUEIxEKAeEfjWYRH7Fpu1nrm0XKz4=",
+  "cspAppScriptHash": "sha256-0WUIFYCU3gLZOn606iBeNOxbX3/IOXpUyK/WlhM34rQ=",
+  "generatedAt": "2026-12-10T22:26:00Z",
   "fileCount": 96,
   "files": [
     {
       "file": "CHANGELOG.md",
-      "bytes": 43263,
-      "sha256": "ca4f54950232fce0d46246429ecda95094f2d602c91aa18b35dea4e0278394a2"
+      "bytes": 46301,
+      "sha256": "80e86cbebdf3d785cdff0f97a09e3302e3c3b8da995ab88dd5d2977acc001654"
     },
     {
       "file": "CONTRIBUTING.md",
       "bytes": 914,
-      "sha256": "6a685cfb1e31b7dff89a17efe034a97becfbedc04e83b3ebb7475948de961658"
+      "sha256": "e30cae97b5af539fe818b8d9ea6e49bee6bca846ef426f0db1d6fca4023a4feb"
     },
     {
       "file": "LICENSE",
@@ -35,14 +31,14 @@
       "sha256": "ca7511be59f0bcf85e55bf74dc2c5360733fbfd892524e17c8d7cdcfe80928bc"
     },
     {
-      "file": "OpenRilievo_BIM_v1.0.3.html",
+      "file": "OpenRilievo_BIM_v1.0.4.html",
       "bytes": 1636804,
-      "sha256": "809af80dc794d3420e519a269d9a1edf1fcab478f48df7e44a7fa570a1a85c30"
+      "sha256": "847961ada716a52a34b05af66060584b6f26bf59edad65f609cb2b2b724dc26c"
     },
     {
       "file": "README.md",
-      "bytes": 4069,
-      "sha256": "e5e2fb6ba8db3e0c53e145408ab977491f47037ab5ffe6de8e198d1c0759f68f"
+      "bytes": 4483,
+      "sha256": "b4deabdf0e9e58ca23591c640f7fc082d10899e23c4be3e83e2775975e285baf"
     },
     {
       "file": "ROADMAP.md",
@@ -52,47 +48,47 @@
     {
       "file": "SECURITY.md",
       "bytes": 2086,
-      "sha256": "3db43ea83c4677e2418e3db0c3ba2b1f72631766c5e8b1ac4522442caf562d69"
+      "sha256": "e34c63bb193d0e00082f9cfb525673803abf2d2d79a7f51824abfbc627916c51"
     },
     {
       "file": "app.html",
       "bytes": 1636804,
-      "sha256": "809af80dc794d3420e519a269d9a1edf1fcab478f48df7e44a7fa570a1a85c30"
+      "sha256": "847961ada716a52a34b05af66060584b6f26bf59edad65f609cb2b2b724dc26c"
     },
     {
       "file": "controllo-gestione-lavori.html",
       "bytes": 9464,
-      "sha256": "e6b43b6832b676f0b388f613d17a47cf7bc00522b99ba3196a713fc39c6d8849"
+      "sha256": "a09c35480f867f5834c5c9f7850988ec035a9a8d08aca4cdfa3e5806b4aeae62"
     },
     {
       "file": "evidenze.html",
-      "bytes": 12677,
-      "sha256": "91c46ef5c784f5ec82a90e68dfa23b115a1d6475450b28ef91f929f5862b4d81"
+      "bytes": 15013,
+      "sha256": "c15d738f16f5129eb5cfc50880f443b810ba3471e2a5e80054720f6c00e95891"
     },
     {
       "file": "index.html",
-      "bytes": 115114,
-      "sha256": "5cced275380fc434c1943611452ddd6c9dde41e5e3382b9f5a04db16297ef094"
+      "bytes": 117098,
+      "sha256": "b6c62d6a2122f99635800fbad1813ae3ba51de6ca9317a3f0668e5d9309dbe69"
     },
     {
       "file": "manifest.webmanifest",
       "bytes": 735,
-      "sha256": "139021906f7837e3c193d5aa69c477e9c51af1ef028e9017eae27690cce0cfd6"
+      "sha256": "b53780d27bb3985bb73efb6fa551f08487de07ca041dea56f03e4bdc7e58eefa"
     },
     {
       "file": "publiccode.yml",
       "bytes": 3944,
-      "sha256": "019533263694f5a2463ce627e8c2d62a03d5437a65aff28610875d6873526d0b"
+      "sha256": "61b906e19ad950203e5409a47a151b46dc0eff6eae3271dce8e283d6dd476731"
     },
     {
       "file": "rilievo-ifc-offline.html",
       "bytes": 8910,
-      "sha256": "2db888eec8353888ca6c12d7446a1a4a0b155695feed838f0478a1536c8d0809"
+      "sha256": "eea76e3b3dd8789115725e885192bfd068dfb808876ca987b624a794fdcfc192"
     },
     {
       "file": "rilievo-patrimoniale-comuni.html",
       "bytes": 8841,
-      "sha256": "a6eb9ff1bc4656d1d7f9b8066e432a6e8128512c24069228273f762235830c94"
+      "sha256": "fdc0fd9958718e2a01b1e807e59f34c0f7cb659cede0b4cf552213f5ebfeb478"
     },
     {
       "file": "sitemap.xml",
@@ -101,28 +97,28 @@
     },
     {
       "file": "sperimenta-ente.html",
-      "bytes": 9450,
-      "sha256": "bc9cb6947e034daf08ed211af02ed1f1c2df992bdcbf478bef9257cea448a367"
+      "bytes": 10004,
+      "sha256": "4d87bb35abfbc3bb4fb731a9a060b2d2c60aba653f186bc2932d830aa2479561"
     },
     {
       "file": "sw.js",
       "bytes": 2275,
-      "sha256": "1caafccec0ffd1530dba3df6fb5b7b52eba7d3c6f073f0eb5fe3aee544f733bc"
+      "sha256": "d8f54f1b2c6be236245fb02ab2ed194aef073fab3c2fcd63e282cc365c928300"
     },
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
       "bytes": 1647,
-      "sha256": "a80a0249d799a9d81756422d9cb034d16a6524f7cf0782f7e66a67085797f44a"
+      "sha256": "60ebd22d54eca372b38edc9965bdbdad8cace19dc123ed9f577560439f2ef7a0"
     },
     {
       "file": ".github/workflows/build-app.yml",
       "bytes": 3426,
-      "sha256": "e47a52d0df669685e9e6df4e6094d0d11036c6aa24827ceb0b75497fdf185174"
+      "sha256": "537f6acd1cee645cd6f999f5987d3bc936860df459e11f712dfcbb86cc101f54"
     },
     {
       "file": ".github/workflows/build-manual.yml",
       "bytes": 1554,
-      "sha256": "58a0079fb6fe4e2aa31518997e8811e682164bc6e5a40f24e31a01b03b5208a5"
+      "sha256": "e362ef25278694259bab8ce88c12619d7942186b8b438ea4d8d4412fa4d510b5"
     },
     {
       "file": ".github/workflows/feedback-triage.yml",
@@ -132,42 +128,42 @@
     {
       "file": "docs/ACCESSIBILITA_WCAG.md",
       "bytes": 1779,
-      "sha256": "e24ba4f790350a638db4e2ed31e556863f48c30ba76eab4ddc9d8b8962fdda1f"
+      "sha256": "e627f2a1a836fa92b00cb40d21cee89e2c1610a13bf4be7ab96c5d4da167677d"
     },
     {
       "file": "docs/IFC4X3_VALIDATION_REPORT.md",
       "bytes": 3172,
-      "sha256": "26f98f85b529d030a7300b996bff44b06691d3cd4e5a13d026d5706bb4ff3313"
+      "sha256": "40dfdd46280a1d7eea7788f9d456fb6346e2c5e7f4a4068a28ac69134d24974d"
     },
     {
       "file": "docs/ISSUE_CATALOGO_DEVELOPERS_ITALIA.md",
       "bytes": 1227,
-      "sha256": "8bd9351ee14586e4924a92d1a11a37f469339dc596182fb0945e194b37b01d85"
+      "sha256": "90cc1be2a8bd4b5c31483e7fc715b93dbcd33359faa60e5566f1c5b08db663c3"
     },
     {
       "file": "docs/MIGRAZIONE_E_ROLLBACK.md",
       "bytes": 1193,
-      "sha256": "d91abf54d781d1ee038de333067ed9e15ea47dae8388c11f8e0747f612369ef9"
+      "sha256": "d1ee09bc57fc5484db6ad3db7b6413d95477adc2e68daa5df3398c67c62820e2"
     },
     {
       "file": "docs/PILOTA_PA_KIT.md",
       "bytes": 2388,
-      "sha256": "84055dfb4ed7902029acad259bf250c9f5b87b91f73601cad780800efeaa0853"
+      "sha256": "d9f7f0a351e3a840fd0cb296c90815ec246ede612a14eced47d85c863e281600"
     },
     {
       "file": "docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md",
       "bytes": 1767,
-      "sha256": "a8d4478130a12b5cfcae7f857f00e8ea62032cd41b91328e9580b6e28e1da6ec"
+      "sha256": "e20ea91f8cc4255a5b7a7f95f22d1da51fb2a671f0a10b91dec66159d48ce32d"
     },
     {
       "file": "docs/PUBLICCODE_AUDIT.md",
       "bytes": 1573,
-      "sha256": "f0f2dbd22eb095726ec38843b5c891b7365952f222dc15f55bfbd85c4fd4557b"
+      "sha256": "09a8d7ecfa46754caef1da282c23d71a7e293e5a17bba36e1b79ffc30688a892"
     },
     {
       "file": "docs/SCHEDA_RESTITUZIONE_PA.csv",
-      "bytes": 664,
-      "sha256": "6c1795cb786158746aa00e3fc23ddfe82b80be49de64aae503cd319e58afaa41"
+      "bytes": 662,
+      "sha256": "5c2cd33484e216712d5327e0b09f61e5529e17a7e73b5752a060a9c508587423"
     },
     {
       "file": "docs/SPEC_TERMOTECNICA_C.md",
@@ -176,18 +172,18 @@
     },
     {
       "file": "docs/evidenze.md",
-      "bytes": 6034,
-      "sha256": "a2a8e8574edc902ce5a28cf4a7f869c97c9e2c2aab4a85454b182ef5f4deaf44"
+      "bytes": 7310,
+      "sha256": "7914fdb5d516f7e96053dc586ea9f8c5326ca3cf6b92fb426b267d3259de6b84"
     },
     {
       "file": "docs/manuale.html",
       "bytes": 32784,
-      "sha256": "607c7e401a280f6599afab832a3c4ff66c52120cf7874b5229c98f79d13617f3"
+      "sha256": "435b3acaaedee4fe8f434d7830a0da0c68db4161f28a2320ea0acff1d60e1143"
     },
     {
       "file": "docs/schema_termotecnico_c.json",
       "bytes": 2092,
-      "sha256": "579aa6864e27eaac737ee493aee3a7af7ac1742148529f224a8bbc19be5232d0"
+      "sha256": "50609acadc7665055be68e9d1acf81d3325ca4f7d698eaa46c8267df0b7a8332"
     },
     {
       "file": "docs/home/demo0.jpg",
@@ -287,12 +283,12 @@
     {
       "file": "scripts/build-singlefile.mjs",
       "bytes": 1982,
-      "sha256": "817f8c92fdda5d42b7266f283ed567d2a6b964620e8390cb2b3aab8425b3dc89"
+      "sha256": "2cd699220575fc0141ced65404fd41ae49782035302c69f9fab3b6005c8f81e9"
     },
     {
       "file": "scripts/capture-manual.mjs",
       "bytes": 16982,
-      "sha256": "ee1a3fbf39764a180f5d4d9980eaee7c9535067dae59f6179966bad0885a4e42"
+      "sha256": "747c746074e721bc108fa6e93df139fbebce71ed08a24c181e600e9db6839a88"
     },
     {
       "file": "scripts/validate-gbxml-xsd.py",
@@ -302,7 +298,7 @@
     {
       "file": "scripts/validate-ifc.py",
       "bytes": 13330,
-      "sha256": "d702b4056d3c4f92150dfa8e4b3d61c613200b63037db09dfb31f9381df6b4be"
+      "sha256": "02dcde603926c9ddbf37d4d11a5ba550062f58e12cbdc1d8ca773ec37ae46a52"
     },
     {
       "file": "scripts/validate-ifcopenshell-ezdxf.py",
@@ -312,12 +308,12 @@
     {
       "file": "scripts/validate-publiccode.py",
       "bytes": 6067,
-      "sha256": "8463f84b4dd9517da8a10ebba3aaf0a661d8e5154aa7230db0159308951801de"
+      "sha256": "5ac8b2978ef3d85a80a0db5b120c012eb294259115be9c151c311104d61a86f9"
     },
     {
       "file": "src/body.html",
       "bytes": 117463,
-      "sha256": "93d4210fd3551849ab1d37433d5217cccb620f6794a350b50b8f56ecf9fd041d"
+      "sha256": "bec495f5aff264d417cac3683eeda2b2195f08ab8a1a8217020152680cac93fc"
     },
     {
       "file": "src/boot.js",
@@ -327,17 +323,17 @@
     {
       "file": "src/head.html",
       "bytes": 800,
-      "sha256": "ad2a1d21f4c1cfa94c2f2aed55609ae57e20dbb90b15456bd1e7a96dee56bfeb"
+      "sha256": "3c92903c80cdf7ea952bdc86b635dbfbd10adce33d8e3cb63ec07b8696b7318f"
     },
     {
       "file": "src/landing.html",
-      "bytes": 115114,
-      "sha256": "5cced275380fc434c1943611452ddd6c9dde41e5e3382b9f5a04db16297ef094"
+      "bytes": 117098,
+      "sha256": "b6c62d6a2122f99635800fbad1813ae3ba51de6ca9317a3f0668e5d9309dbe69"
     },
     {
       "file": "src/manifest.json",
       "bytes": 1036,
-      "sha256": "2b9ca3871b68a9700e156b8041143175f4a430ec0bc0fb8e2fffc197cecb9c5e"
+      "sha256": "dc3a1ddd6bedd07b6999303864583238a5e3930c5591b6a49d97b0a43b4889e9"
     },
     {
       "file": "src/styles.css",
@@ -432,7 +428,7 @@
     {
       "file": "src/modules/16_Exporters.js",
       "bytes": 138415,
-      "sha256": "21e6bcd84eb2be74af654023e2e148092f95b5ec149500710308d6e7f1d04a5b"
+      "sha256": "344c22b0dfbd12d2f831509a95482745aa840043b14042f415c7a1d01da04028"
     },
     {
       "file": "src/modules/17_UI.js",
@@ -477,7 +473,7 @@
     {
       "file": "src/modules/25_FeedbackHub.js",
       "bytes": 13023,
-      "sha256": "a7b62dc3144c1b73593baef89b9c4c39c6135cd3f7cfbee8a76d61004f7ad95c"
+      "sha256": "b51dd414a13f9e9f804099765bcfb6fc9bada8e5387424600993a80fdd1b63be"
     },
     {
       "file": "src/modules/26_GuidedTour.js",
@@ -487,17 +483,17 @@
     {
       "file": "src/modules/27_ControlManage.js",
       "bytes": 25052,
-      "sha256": "e130dbf148c9c23e352a2903fd6f2b21148b96583bb5724de2e17af1535c8d52"
+      "sha256": "737e3054618c7f28d79cfd5d6a8ee57314b7f28395770d7f0152c8af9c9adea8"
     },
     {
       "file": "tests/playwright-e2e.mjs",
       "bytes": 3506,
-      "sha256": "49791052f1a07510a2c8a61b809a2a756f6a9897be43776e4a412f5996a14c75"
+      "sha256": "9789d0883cfda00da150b73309e6014341fe7f9ec9a578bf864c05ee8e4eb840"
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 48329,
-      "sha256": "77003229abdcdd9cb7d6acef5ad70b1dcf804566a51ad3cbc99cd2bb840c5183"
+      "bytes": 48935,
+      "sha256": "8336051f7ef1c38077865219fafd876408e771d17ea1766ad9acf26bcb8fa196"
     }
   ]
 }

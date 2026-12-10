@@ -1,10 +1,10 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
 - **Data aggiornamento:** 10 dicembre 2026
-- **Versione corrente:** `v1.0.3`
+- **Versione corrente:** `v1.0.4`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
-- **Confronto con la versione candidata (`v1.29_26`):** nel modulo di candidatura (10/12/2026) è citata `v1.29_26` e l'URL `https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/` (commit/tag immutabile da confermare e collegare a cura dell'autore su GitHub; la home può aggiornarsi nel tempo). Le versioni `v1.0.0 → v1.0.3` hanno introdotto hardening CSP SHA-256, cifratura locale AES-256-GCM, validazione buildingSMART sui campioni IFC4X3/IFC4, rifiniture mobile, correzione strutturale del parser comandi `VoiceCmd` (P0), RAI separato luce/aria, HVAC senza fallback impliciti e percorso *Controllo e gestione lavori* (senza retrodatare alcuna evidenza).
+- **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)
 
 ---
 
@@ -16,20 +16,31 @@
 | Indicatore | Pubblica Amministrazione (PA) | Professionisti | Cittadini / Imprese non tecniche | Note di misura |
 | :--- | :---: | :---: | :---: | :--- |
 | Persone coinvolte (deduplicate) | — *(in raccolta)* | — *(in raccolta)* | — *(in raccolta)* | Esclusi test interni dell'autore |
-| Enti / Studi / Imprese distinti | — | — | — | Conteggio distinto dalle persone |
-| Immobili reali rilevati | — | — | — | Codice anonimo per immobile |
+| Enti / Studi / Imprese distinti | **1** | — | — | Comune di Roseto degli Abruzzi (TE) — Ufficio Tecnico (sperimentazione in corso) |
+| Immobili reali provati | **3** | — | — | 3 immobili con differenti configurazioni planimetriche (sperimentazione qualitativa PA) |
 | Rilievi completati | — | — | — | Distinti dalle sessioni demo |
 | Sessioni demo / prova | — | — | — | Tenute separate dalle prove reali |
 | Prove reali comparate (stesso elaborato) | — | — | — | Richiede metodo abituale vs OpenRilievo |
 | Secondo impiego spontaneo (riuso) | — | — | — | Verifica adozione oltre il primo test |
 | Adozioni formali (atti/delibere) | 0 | 0 | 0 | Dichiarate solo con atto documentato |
 
+
+### Parere tecnico di sperimentazione — Comune di Roseto degli Abruzzi (TE), Ufficio Tecnico (10 dicembre 2026)
+> Sintesi delle note principali del parere tecnico ricevuto dall'Ufficio Tecnico (Servizi Tecnici), senza nominativi o recapiti personali. Valutazione qualitativa: non costituisce atto di adozione formale né misura cronometrata.
+
+- **Prova effettuata:** sperimentazione su **3 immobili** con differenti configurazioni planimetriche rispetto alle modalità operative tradizionali.
+- **Restituzione diretta in sopralluogo:** riduzione sensibile del lavoro successivo di trascrizione e restituzione grafica; individuazione sul posto di incongruenze o dati mancanti, riducendo ulteriori sopralluoghi integrativi.
+- **Funzionalità apprezzate:** uso su dispositivi mobili comuni, funzionamento offline, modello 3D immediato, calcolo automatico di superfici e volumi e integrazione tra elementi edilizi e impiantistici.
+- **Valore economico e organizzativo per la PA:** strumento gratuito e open source senza costi di licenza su dispositivi già in dotazione, utile in particolare per i Comuni di minori dimensioni per gestire internamente rilievi professionali senza ricorrere a soluzioni improvvisate o a professionisti esterni per attività esperibili in sede.
+- **Ambiti applicativi:** censimento e digitalizzazione del patrimonio immobiliare pubblico e, con pratica e formazione, gestione manutenzioni, ricognizione impianti e basi informative per progettazione e gestione.
+- **Esito:** valutazione complessivamente molto positiva, con intenzione di proseguire la sperimentazione su ulteriori immobili più complessi per quantificare puntualmente tempi, costi e qualità.
+
 ### Tab. 2 — Esiti negativi, abbandoni e limiti osservati
 | Data | Versione | Contesto / Dispositivo | Esito / Limite riscontrato | Stato correttivo |
 | :--- | :--- | :--- | :--- | :--- |
 | 10/12/2026 | `v1.0.2` | Audit Chromium su `VoiceCmd.run` (senza microfono) | 9 frasi testuali con articoli (`una parete`, `un divano`), negazioni (`Non modificare...`), decimali parlati (`tre metri e mezzo`, `due metri e settanta`), `sud` vs `su`, `nord` nel disegno muro, `vano 99` inesistente e `4,32` arrotondato a `4,30`. | **Corretto in `v1.0.3`** + regressioni in `tests/run-tests.mjs` `[20/20]`. |
 | 10/12/2026 | `v1.0.1` | Smartphone reali (Android + iPhone) | Contesto WebGL perso dopo Galleria Android; falsa rilevazione idrante vicino a fancoil; altezza fancoil ereditata `2,10 m`; freccia 3D troncata; cache SW `cache-first`. | **Corretti in `v1.0.1`–`v1.0.2`** (SW passato a `network-first`). |
-| In raccolta | `v1.0.3` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
+| In raccolta | `v1.0.4` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
 
 ---
 

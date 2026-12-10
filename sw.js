@@ -1,9 +1,9 @@
-// sw.js — OpenRilievo BIM v1.0.3 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.0.4 (EUPL-1.2)
 // Service Worker network-first con fallback 100% offline e isolamento per installazione/scope
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.3`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.4`;
 const ASSETS = ["./", "./index.html", "./app.html", "./manifest.webmanifest", "./icons/icon.svg"];
 const ALLOWED_PATHS = new Set(ASSETS.map((a) => new URL(a, self.location.href).pathname));
 
