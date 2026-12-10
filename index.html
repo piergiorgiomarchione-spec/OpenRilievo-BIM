@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.1 — Dalle misure al 3D, anche con la voce.">
+<meta property="og:title" content="OpenRilievo BIM v1.0.2 — Dalle misure al 3D, anche con la voce.">
 <meta property="og:description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-fRz4XQewQRr6eRTQzbbG1vV+tMIMkSRr3YX2VYVlogc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-EaB1PpJW6cvW5Kc49hPyCw/SsHdZI0tpGg5OMiNNuSQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM v1.0.1 — Semplice da usare, professionale, elaborazione locale</title>
+<title>OpenRilievo BIM v1.0.2 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -397,7 +397,7 @@
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.0.1</span>
+        <span class="ver-pill">v1.0.2</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
         <a href="#foto-parete">Foto Parete</a>
@@ -407,7 +407,7 @@
         <a href="#confronto-cad" class="hide-mob">vs CAD 2D</a>
         <a href="#tecnici-pa" class="hide-mob">Tecnici &amp; PA</a>
         <a href="./docs/manuale.html">Manuale</a>
-        <a href="./OpenRilievo_BIM_v1.0.1.html" download="OpenRilievo_BIM_v1.0.1.html" class="hide-mob">Scarica offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.2.html" download="OpenRilievo_BIM_v1.0.2.html" class="hide-mob">Scarica offline</a>
         <a class="cta btn-sm" href="./app.html">Apri l'app ↗</a>
       </nav>
     </div>
@@ -420,12 +420,12 @@
 <p class="lead">Disegna una stanza, aggiungi finestre e arredi, poi esplora il modello in 3D. Puoi scrivere i comandi o dettarli in italiano.</p>
 <div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
 <div class="cta-row"><a class="cta" href="./app.html">Prova gratis →</a><a class="btn-out" href="#sei">Guarda i 6 comandi</a></div>
-<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.1.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
+<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.2.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
 <article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
 <div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
 <div id="pointNote" aria-live="polite"></div><div id="choose"></div>
 <small class="small-note">Scene dimostrative generate con AI. I punti illustrano cosa rilevare. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
-<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.1</span><h2>Una stanza in sei comandi</h2>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.2</span><h2>Una stanza in sei comandi</h2>
 <div class="orShow"><div><p>Prova su un progetto dimostrativo. In Expert apri Voce dal menu dei comandi e inserisci una frase alla volta.</p><div id="sixBtns"></div><h3 id="say"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/demo0.jpg"><img id="realShot" loading="lazy" src="./docs/home/demo0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Esempio autonomo creato con comandi digitati. La vista 3D è stata regolata per mostrare l’interno dall’alto.</small></div></div>
 <details class="faq"><summary>Come aggiungo una stanza adiacente? Guarda lo schema animato</summary><button type="button" id="play">Avvia demo</button>      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
         <div class="demo-row">
@@ -583,7 +583,7 @@
       <span class="tag">PERCHÉ ABBANDONARE IL CAD 2D PIATTO · DATI E FONTI VERIFICABILI</span>
       <h2>Due linee per fare un muro? Blocchi statici per una finestra? No grazie.</h2>
       <p class="sub">
-        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.1 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
+        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.2 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
       </p>
       <div class="grid-2">
         <div class="white-card">
@@ -595,7 +595,7 @@
               <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
               <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
               <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.1</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.2</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table>
           <div class="roi-bar">
@@ -950,7 +950,7 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.1.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.1.html</a>.</p>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.2.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.2.html</a>.</p>
       </details>
       <details class="faq">
         <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
@@ -962,13 +962,13 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.1</strong> — Autore: P. Marchione<br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.2</strong> — Autore: P. Marchione<br>
 Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del rilievo.<br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.0.1.html" download="OpenRilievo_BIM_v1.0.1.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.2.html" download="OpenRilievo_BIM_v1.0.2.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub</a>
@@ -1346,6 +1346,21 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       b.classList.add("on"); curW360 = b.dataset.w360; renderW360();
     }));
     w360Range.addEventListener("input", updateW360Clip);
+    const w360Stage = $("wipe360Stage");
+    if (w360Stage) {
+      let w360Drag = false;
+      const setFromClientX = (cx) => {
+        const r = w360Stage.getBoundingClientRect();
+        if (!r.width) return;
+        const pct = Math.max(0, Math.min(100, Math.round((1 - (cx - r.left) / r.width) * 100)));
+        w360Range.value = String(pct);
+        updateW360Clip();
+      };
+      w360Stage.addEventListener("pointerdown", (e) => { w360Drag = true; try { w360Stage.setPointerCapture(e.pointerId); } catch (_) {} setFromClientX(e.clientX); });
+      w360Stage.addEventListener("pointermove", (e) => { if (w360Drag) setFromClientX(e.clientX); });
+      w360Stage.addEventListener("pointerup", () => { w360Drag = false; });
+      w360Stage.addEventListener("pointercancel", () => { w360Drag = false; });
+    }
     renderW360();
 
     // 5. Playwright Real Workflow Switcher

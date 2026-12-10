@@ -1,8 +1,8 @@
 {
   "id": "./app.html",
-  "name": "OpenRilievo BIM v1.0.1 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3",
+  "name": "OpenRilievo BIM v1.0.2 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3",
   "short_name": "OpenRilievo BIM",
-  "description": "Web App OpenBIM v1.0.1 con elaborazione 100% locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, IFC4X3_ADD2, gbXML e DXF.",
+  "description": "Web App OpenBIM v1.0.2 con elaborazione 100% locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, IFC4X3_ADD2, gbXML e DXF.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",

@@ -1,7 +1,7 @@
 
 </head>
 <body>
-<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.1 — 19 Kit Neon + CAD Symbols) -->
+<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.2 — 19 Kit Neon + CAD Symbols) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><g stroke="#65cdfc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#65cdfc" fill-opacity=".29" d="M5 2l16 10-7 2-3 7z"/><path fill="none" d="M14 14l6 7"/></g></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><g stroke="#ffab84" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffab84" fill-opacity=".29" d="M2 4h20v16H2z"/><path fill="none" d="M2 9h20M2 15h20M8 4v5m8 0v6m-8 0v5"/></g></symbol>
@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.1</span>
+      <span class="brand-badge">v1.0.2</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -223,12 +223,13 @@
         <button class="btn sm danger" id="btnBgCalibCancel" aria-label="Chiudi">✕</button>
       </div>
       <div id="kitchenDrawHud">
-        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina su Parete</span>
+        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina</span>
         <select id="kdModSel" aria-label="Passo modulo cucina" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:3px 5px;font-size:10px;font-weight:700;">
-          <option value="0.60" selected="">Mod. 60 cm</option>
-          <option value="0.45">Mod. 45 cm</option>
-          <option value="0.30">Mod. 30 cm</option>
+          <option value="0.60" selected="">Mod. 60</option>
+          <option value="0.45">Mod. 45</option>
+          <option value="0.30">Mod. 30</option>
         </select>
+        <button class="btn sm primary" id="btnKdQuick" style="background:#0284c7;border-color:#38bdf8;" title="Inserisce subito una cucina allineata alla parete selezionata">⚡ Rapida</button>
         <button class="btn sm" id="btnKdFlip" title="Inverti lato sporgenza 60 cm">⇄ Lato</button>
         <button class="btn sm primary" id="btnKdFinish" style="background:#16a34a;border-color:#22c55e;">✓ Fine</button>
         <button class="btn sm danger" id="btnKdCancel" aria-label="Chiudi">✕</button>
@@ -486,7 +487,7 @@
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
       <b>🏆 Validazione buildingSMART International (09/12/2026):</b><br>
-      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.1).<br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.2).<br>
       ✅ <b>IFC4 Termico</b> (<code>r877962310</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
     </div>
     <div class="modal-grid">
@@ -562,7 +563,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.1 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.2 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1010,63 +1011,50 @@
     <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
   </div>
 </div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (BASIC / EXPERT — 2 HORIZONTAL CARDS) -->
+<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.2: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
-  <div class="ml-header">
-    <div class="ml-brand">
-      <span class="brand-badge">v1.0.1</span>
-      <div>
-        <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM — Scegli la modalità</div>
-        <div class="ml-brand-sub">by P. Marchione · 100% Offline · EUPL-1.2</div>
-      </div>
-    </div>
-    <div class="ml-status-row">
-      <span class="ml-status-pill" id="mlStatusText">Stato archivio: pronto</span>
-      <button class="btn sm primary" id="btnLauncherResume" style="display:none;background:#16a34a;border-color:#22c55e;">▶ Riprendi</button>
-      <button class="btn sm" id="btnLauncherNew">🆕 Nuovo</button>
-      <button class="btn sm" id="btnLauncherImport">📂 Importa JSON</button>
-    </div>
-  </div>
-  <div class="ml-cards">
-    <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic" aria-label="Avvia Modalità Basic per rilievo guidato">
-      <div class="ml-card-body">
-        <span class="ml-badge">🏠 MISURA CASA · CITTADINI &amp; BASIC</span>
-        <div class="ml-card-title">Modalità Basic — Misura Casa Guidata</div>
-        <div class="ml-card-desc">Interfaccia semplice in italiano piano per smartphone, tablet e PC: inserisci le stanze, porte, finestre e arredi e calcola subito m² di pavimento, pittura e superficie commerciale.</div>
-        <div class="ml-chips">
-          <span class="ml-chip">🏠 Stanze Guidate &amp; Ingombri Arredi</span>
-          <span class="ml-chip">🎨 Calcolo Pittura, Pavimento &amp; Battiscopa</span>
-          <span class="ml-chip">📷 Foto Parete Automatica &amp; 3D Live</span>
+  <div class="ml-shell">
+    <div class="ml-header">
+      <div class="ml-brand">
+        <span class="brand-badge">v1.0.2</span>
+        <div>
+          <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM</div>
+          <div class="ml-brand-sub">by P. Marchione · 100% Locale · EUPL-1.2</div>
         </div>
       </div>
-      <span class="ml-card-cta">Avvia Basic →</span>
-    </button>
-    <button type="button" class="ml-card ml-card-expert" id="btnLaunchExpert" aria-label="Avvia Modalità Expert per tecnici CAD e OpenBIM">
-      <div class="ml-card-body">
-        <span class="ml-badge">⚙️ EXPERT · TECNICO CAD / OPENBIM</span>
-        <div class="ml-card-title">Modalità Expert — Controllo Completo</div>
-        <div class="ml-card-desc">Tutti gli strumenti per ingegneri, architetti e geometri: layer CAD, fuori squadro, PDF catastale, import DXF, stratigrafie U/Uw, RAI, multi-piano ed export IFC4X3/gbXML/Fascicolo PA.</div>
-        <div class="ml-chips">
-          <span class="ml-chip">📐 CAD 2D, Layer &amp; DXF/Catasto</span>
-          <span class="ml-chip">🌡️ Stratigrafie, U/Uw, RAI &amp; Solai</span>
-          <span class="ml-chip" style="border-color:rgba(74,222,128,0.65);color:#bbf7d0;">✅ IFC4X3 &amp; IFC4 Validati buildingSMART · gbXML · SHA-256</span>
-        </div>
+      <div class="ml-status-row">
+        <span class="ml-status-pill" id="mlStatusText">Stato archivio: pronto</span>
+        <button class="btn sm primary" id="btnLauncherResume" style="display:none;background:#16a34a;border-color:#22c55e;">▶ Riprendi</button>
+        <button class="btn sm" id="btnLauncherNew">🆕 Nuovo</button>
+        <button class="btn sm" id="btnLauncherImport">📂 Importa</button>
       </div>
-      <span class="ml-card-cta">Avvia Expert →</span>
-    </button>
-    <div class="ml-card ml-card-emergency" aria-disabled="true" title="Modulo schede AeDES / agibilità post-sisma pianificato in v1.1">
-      <div class="ml-card-body">
-        <span class="ml-badge" style="background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(251,191,36,0.55);">🚧 COMING SOON · ROADMAP v1.1</span>
-        <div class="ml-card-title" style="opacity:0.78;"><s style="text-decoration-thickness:2.5px;text-decoration-color:#f59e0b;">Modalità EMERGENZA — Schede AeDES</s></div>
-        <div class="ml-card-desc">Rilievo rapido danni strutturali, agibilità post-sisma e compilazione guidata schede AeDES offline per Protezione Civile ed Enti Locali.</div>
-      </div>
-      <span class="ml-card-cta" style="background:#334155;border:1px solid #64748b;color:#cbd5e1;cursor:not-allowed;">Coming Soon</span>
     </div>
-  </div>
-  <div class="ml-footer">
-    <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda la mia scelta al prossimo avvio (sempre modificabile in alto)</label>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <span class="ml-status-pill" style="border-color:rgba(34,197,94,0.55);color:#bbf7d0;background:rgba(22,163,74,0.16);" title="IFC4X3_ADD2 (r331838529) e IFC4 Termico (r877962310) validati su validate.buildingsmart.org il 09/12/2026">🏆 Validato buildingSMART IFC4X3 / IFC4</span>
+
+    <div class="ml-cards">
+      <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic" aria-label="Avvia Modalità Basic per rilievo guidato">
+        <span class="ml-tile-ico" aria-hidden="true">🏠</span>
+        <span class="ml-badge">BASIC</span>
+        <div class="ml-card-title">Misura Casa</div>
+        <div class="ml-card-desc">Stanze, arredi, pittura, foto parete e 3D.</div>
+        <span class="ml-card-cta">Avvia Basic →</span>
+      </button>
+
+      <button type="button" class="ml-card ml-card-expert" id="btnLaunchExpert" aria-label="Avvia Modalità Expert per tecnici CAD e OpenBIM">
+        <span class="ml-tile-ico" aria-hidden="true">⚙️</span>
+        <span class="ml-badge">EXPERT</span>
+        <div class="ml-card-title">CAD &amp; OpenBIM</div>
+        <div class="ml-card-desc">Layer, Catasto/DXF, RAI, U/Uw e IFC4X3.</div>
+        <span class="ml-card-cta">Avvia Expert →</span>
+      </button>
+    </div>
+
+    <div class="ml-aedes-pill" aria-disabled="true" title="Modulo schede AeDES post-sisma in corso di sviluppo">
+      <span>🚧 <strong>AeDES</strong> (in corso)</span>
+      <span class="ml-aedes-tag">Roadmap v1.1</span>
+    </div>
+
+    <div class="ml-footer">
+      <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
       <button class="btn sm" id="btnLauncherDemo">👁️ Prova la DEMO</button>
     </div>
   </div>

@@ -1262,10 +1262,24 @@ const CadastralAI = (() => {
     }
     thresh = Utils.clamp(thresh, 120, 212);
     // Faint gray thin-line threshold (for pale gray CAD/fire plans like Castello Sforzesco where walls are gray ~175..205 on 255 paper)
+    // Detect neutral gray solid wall fill typical of DWG-exported JPG/PNG plans (e.g. RGB ~170..208, >2.0% area)
+    const neutHist = new Uint32Array(256);
+    for (let i = 0; i < total; i++) {
+      if (!isColoredInk[i] && chromaW[i] < 24) neutHist[normGray[i]]++;
+    }
+    let grayPeakUpper = 0, grayPeakFrac = 0;
+    for (let lo = 148; lo <= 204; lo += 4) {
+      let accP = 0;
+      for (let v = lo; v < lo + 16; v++) accP += neutHist[v];
+      const frac = accP / Math.max(1, total);
+      if (frac > grayPeakFrac) { grayPeakFrac = frac; grayPeakUpper = lo + 15; }
+    }
+    const hasGrayCadFill = (!bg.isPdf && grayPeakFrac >= 0.020);
     let darkRatio = 0;
     for (let t = 0; t < Math.min(255, Math.round(thresh * 0.92)); t++) darkRatio += hist[t];
     darkRatio /= Math.max(1, total);
-    const effThresh = (darkRatio < 0.035) ? Math.max(thresh * 0.96, 206) : Math.max(thresh * 0.92, 165);
+    let effThresh = (darkRatio < 0.035) ? Math.max(thresh * 0.96, 206) : Math.max(thresh * 0.92, 165);
+    if (hasGrayCadFill) effThresh = Math.max(effThresh, Math.min(218, grayPeakUpper + 14));
 
     const darkRaw = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) {
@@ -1663,7 +1677,7 @@ const CadastralAI = (() => {
       const minWallThickPx = Math.max(2, Math.round(0.07 / mPerPx));
       const maxDoubleThickPx = Math.max(6, Math.round(0.65 / mPerPx));
       const maxSolidThickPx = Math.max(maxDoubleThickPx, Math.round(1.50 / mPerPx), Math.round(Math.min(W, H) * 0.085));
-      const minSolidPx = Math.max(3, Math.round(0.09 / mPerPx));
+      const minSolidPx = hasGrayCadFill ? Math.max(2, Math.round(0.075 / mPerPx)) : Math.max(3, Math.round(0.09 / mPerPx));
       const hWall = new Uint8Array(W * H), vWall = new Uint8Array(W * H);
 
       const bridgeMask = (srcMask, dstMask, isHoriz) => {
@@ -1765,16 +1779,27 @@ const CadastralAI = (() => {
         return { error: "Pochi muri rilevati! Usa ✂️ Area Pianta sulla sola pianta o calibra 1:100 / 1:200 / 2Pt." };
       }
 
-      // Secondary auto-scale check (only for uncalibrated PDFs)
-      if (allowAutoRescale && bg.isPdf && !bg.userCalibrated && !bg.scaleDenom && allFlights.length === 0) {
-        const thicksM = [...hSegs, ...vSegs].map(s => s.thickPx * mPerPx).filter(v => v >= 0.45).sort((a, b) => a - b);
-        const p85 = thicksM[Math.floor(thicksM.length * 0.85)] || 0;
-        const allSpanM = Math.max(
-          (Math.max(...hSegs.map(s=>s.p2), 1) - Math.min(...hSegs.map(s=>s.p1), 0)) * mPerPx,
-          (Math.max(...vSegs.map(s=>s.p2), 1) - Math.min(...vSegs.map(s=>s.p1), 0)) * mPerPx
-        );
-        if (allSpanM > 22 && p85 > 0.72) {
-          return { needHalfScale: true, reason: `spessore muri esterni ${(p85*100).toFixed(0)} cm e ingombro ${allSpanM.toFixed(0)} m → auto-scala 1:100` };
+      // Secondary auto-scale check (uncalibrated PDFs AND DWG-exported JPG/PNG plans!)
+      if (allowAutoRescale && !bg.userCalibrated) {
+        const allThicksPx = [...hSegs, ...vSegs].filter(s => (s.p2 - s.p1) >= 24).map(s => s.thickPx).sort((a, b) => a - b);
+        const p85Px = allThicksPx[Math.floor(allThicksPx.length * 0.85)] || 0;
+        const p85M = p85Px * mPerPx;
+        if (bg.isPdf && !bg.scaleDenom && allFlights.length === 0) {
+          const allSpanM = Math.max(
+            (Math.max(...hSegs.map(s=>s.p2), 1) - Math.min(...hSegs.map(s=>s.p1), 0)) * mPerPx,
+            (Math.max(...vSegs.map(s=>s.p2), 1) - Math.min(...vSegs.map(s=>s.p1), 0)) * mPerPx
+          );
+          if (allSpanM > 22 && p85M > 0.72) {
+            return { needHalfScale: true, reason: `spessore muri esterni ${(p85M*100).toFixed(0)} cm e ingombro ${allSpanM.toFixed(0)} m → auto-scala 1:100` };
+          }
+        } else if (!bg.isPdf && !bg.scaleDenom && hasGrayCadFill && p85Px >= 6) {
+          if (p85M < 0.24 || p85M > 0.56) {
+            const targetMPerPx = +(0.34 / p85Px).toFixed(5);
+            const ratio = targetMPerPx / Math.max(1e-5, mPerPx);
+            if (ratio >= 0.40 && ratio <= 3.50) {
+              return { needScaleFactor: ratio, reason: `auto-scala JPG/DWG da muri esterni (${p85Px}px ≈ 34 cm) — verifica con 📏 Calibra 2Pt` };
+            }
+          }
         }
       }
 
@@ -1920,6 +1945,12 @@ const CadastralAI = (() => {
     if (resPipe.needHalfScale) {
       bg.mPerPx = +(bg.mPerPx * 0.5).toFixed(5);
       bg.scaleDenom = 100;
+      wWorld = iw * bg.mPerPx; hWorld = ih * bg.mPerPx;
+      curMPerPx = bg.mPerPx / scaleDown;
+      autoRescaledMsg = ` (${resPipe.reason})`;
+      resPipe = runPipelineAtScale(curMPerPx, false);
+    } else if (resPipe.needScaleFactor) {
+      bg.mPerPx = +Utils.clamp(bg.mPerPx * resPipe.needScaleFactor, 0.002, 0.08).toFixed(5);
       wWorld = iw * bg.mPerPx; hWorld = ih * bg.mPerPx;
       curMPerPx = bg.mPerPx / scaleDown;
       autoRescaledMsg = ` (${resPipe.reason})`;
@@ -2575,7 +2606,7 @@ const CadastralAI = (() => {
 
     const wallsOnly = !!opts.wallsOnly;
     const finalOpenings = wallsOnly ? [] : openObjs;
-    const finalRooms = wallsOnly ? [] : roomsOut;
+    const finalRooms = roomsOut;
 
     const st = ProjectStore.state;
     ProjectStore.snapshot();

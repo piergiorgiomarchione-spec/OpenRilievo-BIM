@@ -31,7 +31,7 @@ const WallPhoto = (() => {
       { id: "panel",          lbl: "Quadro Elettrico",     mode: "box", col: "#ea580c", fill: "rgba(234,88,12,0.28)",  defW: 0.28, defH: 0.18, defZ: 1.50, cat: "mep" }
     ]},
     { group: "♨️ Termico, Clima, Idraulico & Gas", items: [
-      { id: "fancoil",        lbl: "Fancoil",              mode: "box", col: "#3b82f6", fill: "rgba(59,130,246,0.28)", defW: 0.90, defH: 0.55, defZ: 0.00, cat: "mep" },
+      { id: "fancoil",        lbl: "Fancoil",              mode: "box", col: "#3b82f6", fill: "rgba(59,130,246,0.28)", defW: 0.90, defH: 0.55, defZ: 0.10, cat: "mep" },
       { id: "ac_split",       lbl: "Clima Split",          mode: "box", col: "#38bdf8", fill: "rgba(56,189,248,0.28)", defW: 0.85, defH: 0.28, defZ: 2.20, cat: "mep" },
       { id: "radiator",       lbl: "Termosifone Allum.",   mode: "box", col: "#60a5fa", fill: "rgba(96,165,250,0.28)", defW: 0.80, defH: 0.60, defZ: 0.15, cat: "mep" },
       { id: "rad_ghisa",      lbl: "Termosifone Ghisa",    mode: "box", col: "#93c5fd", fill: "rgba(147,197,253,0.28)",defW: 0.80, defH: 0.68, defZ: 0.15, cat: "mep" },
@@ -383,20 +383,26 @@ const WallPhoto = (() => {
       }
     }
 
-    // CH2: FIRE SAFETY (Estintore / Idrante / Pulsante / Luce Emergenza)
+    // CH2: FIRE SAFETY (STRICT v1.0.2 — richiede rosso antincendio RAL 3000 saturo, ignora legno/scrivanie/oggetti caldi!)
     const redMask = new Uint8Array(gx * gy);
-    for (let k = gx; k < gx * gy; k++) if (!occupied[k] && redS[k] > 42) redMask[k] = 1;
+    for (let k = gx; k < gx * gy; k++) {
+      if (!occupied[k] && mR[k] > 142 && redS[k] > 64 && mG[k] < 95 && mB[k] < 95 && (mR[k] / Math.max(1, mG[k])) > 1.75) {
+        redMask[k] = 1;
+      }
+    }
     for (const b of connectedBoxes(redMask, gx, gy, 1)) {
+      const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
+      if (fill < 0.48) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
       const wM = WalkScanner.round5cm((u1 - u0) * wallL), hM = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
       const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL), czM = WalkScanner.round5cm(zM + hM / 2);
-      if (b.cells >= 2 && wM >= 0.08 && wM <= 0.26 && hM >= 0.08 && hM <= 0.26 && zM >= 0.95 && zM <= 1.55) {
+      if (b.cells >= 2 && wM >= 0.08 && wM <= 0.24 && hM >= 0.08 && hM <= 0.24 && zM >= 0.95 && zM <= 1.55) {
         foundList.push({ kind: "pulsante_em", label: "Pulsante Emergenza (Auto)", dist: cxM, z: czM, width: 0.14, height: 0.14, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
-      } else if (b.cells >= 4 && wM >= 0.14 && wM <= 0.42 && hM >= 0.35 && hM <= 0.80 && zM <= 1.30) {
+      } else if (b.cells >= 5 && wM >= 0.14 && wM <= 0.38 && hM >= 0.38 && hM <= 0.78 && zM >= 0.05 && zM <= 1.25) {
         foundList.push({ kind: "ext_polv", label: "Estintore (Auto)", dist: cxM, z: czM, width: 0.22, height: 0.58, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
-      } else if (b.cells >= 8 && wM >= 0.40 && wM <= 0.80 && hM >= 0.40 && hM <= 0.85) {
+      } else if (b.cells >= 10 && wM >= 0.42 && wM <= 0.78 && hM >= 0.42 && hM <= 0.80 && zM >= 0.55 && zM <= 1.50) {
         foundList.push({ kind: "idrante_45", label: "Idrante UNI 45 (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: zM, width: wM, height: hM, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
       }
@@ -567,15 +573,57 @@ const WallPhoto = (() => {
       : `Nessun elemento censito netto rilevato: scegli una tipologia e tocca/trascina sulla foto!`, 3600);
   }
 
+  const MAX_REAL_H = {
+    fancoil: 0.85, radiator: 0.95, rad_ghisa: 0.95, ac_split: 0.45, panel: 0.65,
+    caldaia: 1.05, scaldabagno_el: 1.15, idrante_45: 0.85, naspo: 0.85,
+    rad_termoarredo: 1.95, scaldaacqua_pdc: 1.85, kitchen: 1.10, sofa: 1.15, bed: 1.10, table: 0.95,
+    wc: 0.85, bidet: 0.55, sink: 1.00
+  };
+  function clampPhysicalBox(kind, wM, hM, zM) {
+    const meta = KIND_META[kind] || KIND_META.door;
+    const maxH = MAX_REAL_H[kind] || wallH;
+    let outW = Number(wM) || meta.defW;
+    let outH = Number(hM) || meta.defH;
+    let outZ = Number(zM);
+    if (!Number.isFinite(outZ)) outZ = meta.defZ;
+    if (outH > maxH) {
+      outH = meta.defH;
+      outW = Math.min(outW, Math.max(meta.defW * 1.4, 1.35));
+      outZ = meta.defZ;
+    }
+    if (kind === "fancoil") {
+      outW = Utils.clamp(outW, 0.55, 1.50);
+      outH = Utils.clamp(outH, 0.38, 0.80);
+      outZ = Utils.clamp(outZ, 0.00, 0.45);
+    } else if (kind === "ac_split") {
+      outW = Utils.clamp(outW, 0.65, 1.30);
+      outH = Utils.clamp(outH, 0.22, 0.42);
+      outZ = Utils.clamp(outZ, 1.80, Math.max(1.80, wallH - outH - 0.05));
+    }
+    return {
+      width: WalkScanner.round5cm(outW),
+      height: WalkScanner.round5cm(outH),
+      z: WalkScanner.round5cm(Utils.clamp(outZ, 0, Math.max(0, wallH - outH)))
+    };
+  }
   function changeItemKind(idx, newKind) {
     const it = items[idx], meta = KIND_META[newKind];
     if (!it || !meta) return;
+    const oldMeta = KIND_META[it.kind] || KIND_META.door;
     it.kind = newKind;
     it.label = meta.lbl;
     if (meta.mode === "pt") {
       it.width = meta.defW; it.height = meta.defH;
-    } else if (meta.defZ === 0 && it.z < 0.35) {
-      it.z = 0;
+      if (it.z < 0.15) it.z = meta.defZ;
+    } else if (oldMeta.cat !== meta.cat || (MAX_REAL_H[newKind] && it.height > MAX_REAL_H[newKind])) {
+      // Switching category (e.g. Door 0.80x2.10 -> Fancoil) resets to realistic physical default dimensions!
+      it.width = meta.defW;
+      it.height = meta.defH;
+      it.z = meta.defZ;
+    } else {
+      const clamped = clampPhysicalBox(newKind, it.width, it.height, it.z);
+      it.width = clamped.width; it.height = clamped.height; it.z = clamped.z;
+      if (meta.defZ === 0 && it.z < 0.35) it.z = 0;
     }
     syncControls(); render();
   }
@@ -794,8 +842,9 @@ const WallPhoto = (() => {
         cCol++;
       } else if (meta.cat === "mep") {
         const isBox = meta.mode === "box";
-        const boxW = +(it.width || meta.defW).toFixed(2);
-        const boxH = +(it.height || meta.defH).toFixed(2);
+        const physM = isBox ? clampPhysicalBox(it.kind, it.width || meta.defW, it.height || meta.defH, it.z) : { width: meta.defW, height: meta.defH, z: it.z };
+        const boxW = +physM.width.toFixed(2);
+        const boxH = +physM.height.toFixed(2);
         const centerDist = isBox
           ? +(mapBoxStart(it.dist, boxW) + boxW / 2).toFixed(3)
           : +mapPointS(it.dist).toFixed(3);
@@ -956,7 +1005,8 @@ const WallPhoto = (() => {
           const zRaw = WalkScanner.round5cm(Utils.clamp((1 - y1) * wallH, 0, Math.max(0, wallH - hM)));
           const floorPinned = (meta.cat === "furniture" || meta.cat === "column" || kind === "door" || kind === "door_entrance" || kind === "door_slide" || kind === "french_door" || kind === "aperture" || kind === "aperture_arch");
           const zM = floorPinned ? 0 : (dragPx > 14 ? zRaw : meta.defZ);
-          items.push({ kind, label: meta.lbl, dist: dM, z: zM, width: wM, height: hM, isAuto: false });
+          const physB = clampPhysicalBox(kind, wM, hM, zM);
+          items.push({ kind, label: meta.lbl, dist: dM, z: physB.z, width: physB.width, height: physB.height, isAuto: false });
         } else {
           const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
           const dM = WalkScanner.round5cm(Utils.clamp(cx * wallL, 0.06, wallL - 0.06));

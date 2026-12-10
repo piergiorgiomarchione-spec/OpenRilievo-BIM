@@ -1664,7 +1664,7 @@ const ProjectStore = (() => {
     if (selected.type === "furniture") {
       if (obj.kind === "kitchen" && typeof obj.activeModIdx === "number") {
         const yaw = (obj.rotDeg || 0) * Math.PI / 180;
-        const ux = Math.cos(yaw), uy = -Math.sin(yaw);
+        const ux = Math.cos(yaw), uy = Math.sin(yaw);
         obj._kSwapAcc = (obj._kSwapAcc || 0) + (dwx * ux + dwy * uy);
         const mods = getKitchenModules(obj);
         const curM = mods[obj.activeModIdx];
@@ -1818,7 +1818,21 @@ const ProjectStore = (() => {
     else if (type === "furniture") state.furniture = state.furniture.filter(f=>f.id!==id);
     else if (type === "column") state.columns = state.columns.filter(c=>c.id!==id);
     else if (type === "stair") state.stairs = (state.stairs || []).filter(s=>s.id!==id);
-    else if (type === "room" || type === "room_vertex") state.rooms = state.rooms.filter(r=>r.id!==id);
+    else if (type === "room" || type === "room_vertex") {
+      if (typeof UI !== "undefined" && UI.askConfirm) {
+        const rmObj = (state.rooms || []).find(r => r.id === id);
+        const rmName = rmObj ? `${rmObj.code} (${rmObj.use || "Locale"})` : "questo vano";
+        UI.askConfirm("🗑 Elimina Vano", `Vuoi rimuovere il pavimento e l'etichetta di ${rmName}? (I muri restano intatti)`, "Elimina Vano", true).then(ok => {
+          if (!ok) return;
+          snapshot();
+          state.rooms = state.rooms.filter(r => r.id !== id);
+          selected = null; inspectorOpen = false; emit("delete");
+          Utils.toast("🗑 Vano rimosso (tocca dentro i muri chiusi per ripristinarlo)");
+        });
+        return;
+      }
+      state.rooms = state.rooms.filter(r => r.id !== id);
+    }
     selected = null; inspectorOpen = false; emit("delete");
   }
   // AUTO-MERGE COLLINEAR SPLIT WALLS ON DELETE (e.g. 1.3a + 1.3b -> 1.3!)

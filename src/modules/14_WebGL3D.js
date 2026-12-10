@@ -540,11 +540,29 @@ const WebGL3D = (() => {
       }
       if (op.kind === "door" && op.isEntrance) {
         const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
-        const ax = w.x1 + v.ux * (d0 + effW / 2) - inX * (w.thickness + 0.30);
-        const ay = w.y1 + v.uy * (d0 + effW / 2) - inY * (w.thickness + 0.30);
+        const wOff = Utils.getWallOffsets(w);
+        const outFace = Math.abs(wOff.dOut);
+        const midX = w.x1 + v.ux * (d0 + effW / 2), midY = w.y1 + v.uy * (d0 + effW / 2);
+        // True 3D arrow (rectangular shaft + crisp triangular arrowhead pointing into the entrance door!)
+        const tipX = midX - inX * (outFace + 0.06), tipY = midY - inY * (outFace + 0.06);
+        const headL = 0.28, headHW = 0.20, shaftL = 0.28, shaftHW = 0.075, z0 = 0.008, z1 = 0.036;
+        const arrCol = [0.72, 0.06, 0.06, 1];
+        const baseX = tipX - inX * headL, baseY = tipY - inY * headL;
+        const shCenterX = baseX - inX * (shaftL * 0.5), shCenterY = baseY - inY * (shaftL * 0.5);
         const arrowYaw = Math.atan2(inY, inX);
-        pushBox(tris, ax, ay, 0.02, 0.24, 0.18, 0.028, arrowYaw, [0.55, 0.0, 0.0, 1]);
-        pushBox(tris, ax + inX * 0.17, ay + inY * 0.17, 0.02, 0.16, 0.32, 0.030, arrowYaw, [0.55, 0.0, 0.0, 1]);
+        pushBox(tris, shCenterX, shCenterY, (z0 + z1) * 0.5, shaftL, shaftHW * 2, z1 - z0, arrowYaw, arrCol);
+        const pTip = { x: tipX, y: tipY };
+        const pL = { x: baseX + v.ux * headHW, y: baseY + v.uy * headHW };
+        const pR = { x: baseX - v.ux * headHW, y: baseY - v.uy * headHW };
+        // Top & bottom triangle faces of arrowhead
+        tris.push(pTip.x, z1, -pTip.y, 0,1,0,...arrCol, pL.x, z1, -pL.y, 0,1,0,...arrCol, pR.x, z1, -pR.y, 0,1,0,...arrCol);
+        tris.push(pTip.x, z0, -pTip.y, 0,-1,0,...arrCol, pR.x, z0, -pR.y, 0,-1,0,...arrCol, pL.x, z0, -pL.y, 0,-1,0,...arrCol);
+        // 3 extruded vertical side quads of triangular arrowhead
+        for (const [a, b] of [[pTip, pL], [pL, pR], [pR, pTip]]) {
+          const ex = b.x - a.x, ey = b.y - a.y, el = Math.hypot(ex, ey) || 1, enx = ey / el, eny = -ex / el;
+          const q1 = [a.x, z0, -a.y], q2 = [b.x, z0, -b.y], q3 = [b.x, z1, -b.y], q4 = [a.x, z1, -a.y];
+          for (const pt of [q1, q2, q3, q1, q3, q4]) tris.push(pt[0], pt[1], pt[2], enx, 0, -eny, ...arrCol);
+        }
       }
       pickables.push({type:"opening",id:op.id,priority:1,cx,cy:cz,cz:-cy,hx:op.width/2,hy:op.height/2,hz:Math.max(0.14,w.thickness/2),yaw:v.angle});
     }
