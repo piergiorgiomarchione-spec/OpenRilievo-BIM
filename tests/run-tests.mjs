@@ -71,7 +71,7 @@ const makeEl = (id = "") => ({
   id, style: {},
   classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
   getContext: () => mockCtx, setAttribute: noop, removeAttribute: noop, getAttribute: () => "", hasAttribute: () => false,
-  addEventListener: noop, querySelector: () => null, querySelectorAll: () => [],
+  addEventListener: noop, focus: noop, blur: noop, click: noop, select: noop, querySelector: () => null, querySelectorAll: () => [],
   cloneNode: () => makeEl(id), outerHTML: "<html><body>CLEAN_TEMPLATE</body></html>",
   value: "50",
   get textContent() { return id === "toast" ? lastToast : ""; },

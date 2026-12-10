@@ -717,7 +717,7 @@ const VoiceCmd = (() => {
     if (chips) chips.classList.toggle("open", open);
     if (topBtn) topBtn.classList.toggle("active", open);
     if (typeof Plan2D !== "undefined" && Plan2D.render) Plan2D.render();
-    if (open) { const ci = document.getElementById("cmdInput"); if (ci) ci.focus(); }
+    if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 
   return { run, normalizeSpokenItalian, isNegatedCommand, toggleMic, toggleBar, enableCloudVoice() { cloudVoiceAllowed = true; if (typeof UI !== "undefined") UI.closeModals(); toggleMic(); } };

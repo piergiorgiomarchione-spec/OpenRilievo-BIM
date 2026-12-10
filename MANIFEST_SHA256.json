@@ -12,8 +12,8 @@
   "appURL": "https://openrilievo.it/app.html",
   "cspLandingScriptHash": "sha256-I/Uesf9Pt62Y7HvIyS/L+W/DUsYrL2kJIngk9QpSgsw=",
   "cspSperimentaScriptHash": "sha256-cVb72QTgdUyKY9ZeoyCDdYu7WpmZUaEKjyrTs/6ZXMU=",
-  "cspAppScriptHash": "sha256-nOilmUQnLiU9LGjz8iBAsjKBKLb4+nB5SdvyN0cbKAs=",
-  "generatedAt": "2026-12-11T00:40:00Z",
+  "cspAppScriptHash": "sha256-LZrjcBusYuPpWIGLwNbxr8kyuBpp6XT4sk9u7UcaGpg=",
+  "generatedAt": "2026-12-11T00:52:00Z",
   "fileCount": 96,
   "files": [
     {
@@ -33,8 +33,8 @@
     },
     {
       "file": "OpenRilievo_BIM_v1.0.5.html",
-      "bytes": 1636804,
-      "sha256": "b7041a3f1a849b3b1c842db1859bb08e79047d5930b15de05a0be9fb4b4c3393"
+      "bytes": 1636838,
+      "sha256": "ab4409abe319b6198522d3f8896f574eef0a1a1696c9f3dd1ba7cfe2ab73a857"
     },
     {
       "file": "README.md",
@@ -53,8 +53,8 @@
     },
     {
       "file": "app.html",
-      "bytes": 1636804,
-      "sha256": "b7041a3f1a849b3b1c842db1859bb08e79047d5930b15de05a0be9fb4b4c3393"
+      "bytes": 1636838,
+      "sha256": "ab4409abe319b6198522d3f8896f574eef0a1a1696c9f3dd1ba7cfe2ab73a857"
     },
     {
       "file": "controllo-gestione-lavori.html",
@@ -443,8 +443,8 @@
     },
     {
       "file": "src/modules/19_VoiceCmd.js",
-      "bytes": 48245,
-      "sha256": "7db4b8df9606f6f0929ee3daefe11d789f978a9c175577cf0b04d2fc4126e282"
+      "bytes": 48279,
+      "sha256": "72ce34111ffc9a3ecfa217b5fcfeea2393caf33164351bf68374004999735676"
     },
     {
       "file": "src/modules/20_WallPhoto.js",
@@ -493,8 +493,8 @@
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 49794,
-      "sha256": "aaf8aa6540f5cf29134e453baedfe4af4411230e68f047dbb767c3a597ddec14"
+      "bytes": 49846,
+      "sha256": "4e17038dbcb7a2d3abe7ddea44da3b3bf99e96d2397f994884138ca6832518c2"
     }
   ]
 }
