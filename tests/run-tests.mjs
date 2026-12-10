@@ -567,4 +567,7 @@ for (const sp of ["evidenze.html", "rilievo-ifc-offline.html", "sperimenta-ente.
   assert.ok(sTxt.includes("overflow-wrap: anywhere") && (!sTxt.includes("<table") || sTxt.includes('class="tbl-wrap"')), `${sp} must enforce 390px anti-overflow rules`);
 }
 assert.ok(landingHtml.includes("Utilizzala, è gratuita") && landingHtml.includes("FONTE: SIMULAZIONE") && landingHtml.includes("Quanto lavoro si può risparmiare?") && landingHtml.includes("Costo indicativo delle licenze considerate"));
+assert.ok(landingHtml.includes("https://www.linkedin.com/in/piergiorgiomarchione") && landingHtml.includes('id="chi-sono"') && landingHtml.includes('id="aggiornamenti"') && landingHtml.includes("r372554954") && landingHtml.includes("r918678735"), "Landing must include Chi sono + LinkedIn + Aggiornamenti + v1.0.3 buildingSMART reports");
+assert.ok(html.includes('id="btnFeedbackQuick"') && html.includes('id="btnFbDictate"') && html.includes('id="btnFbEmail"'), "App must expose 1-tap Feedback button, voice dictation & email export");
+assert.ok(fs.existsSync(".github/ISSUE_TEMPLATE/feedback_utente.yml") && fs.existsSync(".github/workflows/feedback-triage.yml"), "Semiautomatic GitHub feedback template & triage workflow must exist");
 console.log("✔ [20/20] v1.0.3 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

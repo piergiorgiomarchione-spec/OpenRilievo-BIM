@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-0f45SJDs/rK2SxbhX/EGM5WL43m0ha7WLgq/M4vUXPU=' 'unsafe-inline'; script-src-elem 'self' 'sha256-0f45SJDs/rK2SxbhX/EGM5WL43m0ha7WLgq/M4vUXPU='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-f8XkL7+qUaIrpCkA9JyAp/obI4UniGPLfXUDxCVe51U=' 'unsafe-inline'; script-src-elem 'self' 'sha256-f8XkL7+qUaIrpCkA9JyAp/obI4UniGPLfXUDxCVe51U='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <title>OpenRilievo BIM v1.0.3 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
@@ -1337,6 +1337,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
       <button class="btn sm" id="btnThemeToggle" title="Alterna Tema Scuro CAD / Chiaro Cantiere" aria-label="Cambia tema chiaro o scuro"><svg class="ico"><use href="#ico-sun"/></svg></button>
       <button class="btn sm" id="btnVoiceBar" style="border-color:#38bdf8;color:#e0f2fe;" title="Barra Comandi CAD (digitazione 100% locale; la dettatura vocale usa il servizio del browser/dispositivo)">🎤 Comandi</button>
       <button class="btn sm primary" id="btnExportModal"><svg class="ico"><use href="#ico-export"/></svg><span>Esporta</span></button>
+      <button class="btn sm" id="btnFeedbackQuick" style="border-color:#a855f7;color:#e9d5ff;" aria-label="Segnala un problema o proponi una funzione" title="Invia screenshot e nota vocale trascritta per problemi o nuove funzioni">💬 Segnala</button>
       <button class="btn sm" id="btnProjectModal" aria-label="Progetti Locali e Salvataggio" title="Progetti Locali &amp; Cartella OpenRilievo">💾</button>
       <button class="btn sm" id="btnMoreMenu" aria-label="Altri strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
     </div>
@@ -1829,9 +1830,9 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   <div class="modal">
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <b>🏆 Validazione buildingSMART International (09/12/2026):</b><br>
-      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.3).<br>
-      ✅ <b>IFC4 Termico</b> (<code>r877962310</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
+      <b>🏆 Validazione file campione — buildingSMART International (10/12/2026):</b><br>
+      ✅ <b>IFC4 Termico</b> (<code>r918678735</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).<br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP, Schema, <b>25/25 Normative</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).
     </div>
     <div class="modal-grid">
       <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>🏗️ IFC4X3_ADD2 (Completo)</strong><span>Tutti gli elementi BIM + Pset_* + IfcSite per Bonsai/Blender</span></button>
@@ -1913,9 +1914,9 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>🤖 Auto-Arredi 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <b>🏆 Validazione OpenBIM — buildingSMART International (09/12/2026):</b><br>
-      • <b>IFC4X3_ADD2</b> (report <code>r331838529</code>): <b>Valid</b> su tutti i 4 layer principali — <b>0 errori</b> su STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> e <b>7/7 Industry Practices</b>.<br>
-      • <b>IFC4 Termico</b> (report <code>r877962310</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
+      <b>🏆 Validazione file campione — buildingSMART International (10/12/2026):</b><br>
+      • <b>IFC4 Termico</b> (report <code>r918678735</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
+      • <b>IFC4X3_ADD2</b> (report <code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).<br>
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
     </div>
     <div class="guide-step" style="border-left-color:#38bdf8;background:rgba(14,165,233,0.10);">
@@ -1927,6 +1928,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
         <a class="btn sm" href="https://github.com/LibreCAD/LibreCAD" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧭 OpenCADStudio / OSS CAD</a>
         <a class="btn sm" href="https://www.blender.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧊 Blender 3D (.OBJ)</a>
         <a class="btn sm" href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener" style="text-decoration:none;border-color:#a855f7;">💻 Repository GitHub</a>
+        <a class="btn sm" href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener" style="text-decoration:none;border-color:#0a66c2;">👤 LinkedIn Autore</a>
         <a class="btn sm" href="https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12" target="_blank" rel="noopener" style="text-decoration:none;border-color:#22c55e;">📜 Licenza EUPL-1.2 (UE)</a>
         <a class="btn sm" href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener" style="text-decoration:none;border-color:#94a3b8;">📘 Documentazione CC BY-SA 4.0</a>
       </div>
@@ -2306,34 +2308,36 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   </div>
 </div>
 
-<!-- MODAL: FEEDBACK, ACQUISIZIONE SCHERMATA & PIPELINE EVOLUZIONE AI 12H -->
+<!-- MODAL: SEGNALAZIONI UTENTE, SCREENSHOT, NOTA VOCALE TRASCRITTA & AGGIORNAMENTI CONTINUI -->
 <div class="modal-backdrop" id="modalFeedback" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
-  <div class="modal" style="max-width:480px;">
-    <h3 id="fbModalTitle">💬 Segnalazioni &amp; Proposte (GitHub Open Source) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+  <div class="modal" style="max-width:500px;">
+    <h3 id="fbModalTitle">💬 Segnala un problema o proponi una funzione <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:10.4px;color:#cbd5e1;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.42);border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.38;">
-      <b>🛡️ Elaborazione Locale &amp; Controllo Umano:</b> Nessun dato lascia il dispositivo senza tua azione esplicita (CSP <code>connect-src 'none'</code>). Il testo viene verificato localmente prima del salvataggio JSON o dell'apertura manuale di una issue su GitHub.
+      <b>🛡️ Controllo locale, nessun invio automatico:</b> la app non invia nulla in autonomia (CSP <code>connect-src 'none'</code>). Acquisisci la schermata, scrivi o detta la nota (la dettatura usa il servizio del browser/dispositivo solo se clicchi il microfono), poi scegli se inviare via <b>Email</b>, <b>GitHub</b> o salvare il file locale. Le richieste vengono verificate dall'autore e collaudate da test automatici prima dell'aggiornamento.
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
-      <button class="btn sm primary" id="btnFbCapture" style="background:#0284c7;">📸 Acquisisci Schermata Live</button>
+      <button class="btn sm primary" id="btnFbCapture" style="background:#0284c7;">📸 Schermata</button>
+      <button class="btn sm" id="btnFbDictate" style="border-color:#38bdf8;color:#e0f2fe;" title="Trascrivi una nota vocale in italiano nel campo testo">🎤 Detta nota</button>
       <button class="btn sm danger" id="btnFbClearShot" style="display:none;">🗑 Rimuovi Foto</button>
-      <select id="fbCategory" aria-label="Categoria segnalazione feedback" style="flex:1;min-width:140px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:10.5px;">
-        <option value="feature">✨ Nuova Funzione / Idea</option>
-        <option value="ui">🎨 Miglioria Interfaccia / Comandi</option>
-        <option value="catalog">🛋️ Nuovo Oggetto Catalogo BIM</option>
-        <option value="bug">🐛 Segnalazione Bug / Errore</option>
+      <select id="fbCategory" aria-label="Categoria segnalazione feedback" style="flex:1;min-width:130px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:10.5px;">
+        <option value="bug">🐛 Problema / Difetto</option>
+        <option value="feature" selected>✨ Nuova Funzione / Idea</option>
+        <option value="ui">🎨 Miglioria Interfaccia</option>
+        <option value="catalog">🛋️ Nuovo Oggetto Catalogo</option>
       </select>
     </div>
     <img id="fbShotPreview" alt="Anteprima schermata acquisita">
     <div class="field" style="margin-bottom:8px;">
-      <label for="fbText">Dimmi quello che vorresti fare o migliorare (max 1.200 caratteri)</label>
-      <textarea id="fbText" rows="4" maxlength="1200" placeholder="Es: Vorrei poter duplicare rapidamente una finestra sulla stessa parete, oppure aggiungere una libreria nel catalogo arredi..." style="background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:11.5px;width:100%;resize:vertical;"></textarea>
+      <label for="fbText">Scrivi o detta il problema o la funzione che vorresti (max 1.200 caratteri)</label>
+      <textarea id="fbText" rows="4" maxlength="1200" placeholder="Es: Nel 3D vorrei poter... oppure: Su questa parete la quota..." style="background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:11.5px;width:100%;resize:vertical;"></textarea>
     </div>
     <div id="fbAuditBox" class="fb-audit"></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;">
-      <button class="btn sm" id="btnFbVerify" style="border-color:#38bdf8;color:#e0f2fe;">🔍 Verifica Sicurezza &amp; Duplicati</button>
+      <button class="btn sm" id="btnFbVerify" style="border-color:#38bdf8;color:#e0f2fe;">🔍 Controlla</button>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button class="btn sm primary" id="btnFbDownload" style="background:#0f766e;border-color:#14b8a6;">💾 Salva Feedback (.JSON)</button>
-        <button class="btn sm primary" id="btnFbGitHub" style="background:#7e22ce;border-color:#c084fc;">🚀 Apri Issue su GitHub</button>
+        <button class="btn sm primary" id="btnFbEmail" style="background:#0284c7;border-color:#38bdf8;">✉️ Invia Email</button>
+        <button class="btn sm primary" id="btnFbGitHub" style="background:#7e22ce;border-color:#c084fc;">🚀 GitHub</button>
+        <button class="btn sm primary" id="btnFbDownload" style="background:#0f766e;border-color:#14b8a6;">💾 .JSON/.PNG</button>
       </div>
     </div>
     <div id="fbHistoryBox" style="margin-top:8px;font-size:9.8px;color:var(--text-dim);"></div>
@@ -24915,7 +24919,10 @@ const OpeningReview = (() => {
    ============================================================================ */
 const FeedbackHub = (() => {
   const STORE_KEY = "openrilievo_feedback_log_v1_29";
+  const CONTACT_EMAIL = "piergiorgiomarchione@gmail.com";
   let shotDataUrl = null;
+  let fbRec = null;
+  let fbListening = false;
 
   const MALICIOUS_PATTERNS = [
     { re: /<\s*script|javascript:|onerror\s*=|onload\s*=|document\.cookie|eval\s*\(|new\s+Function/i, msg: "Contenuto HTML/JS potenzialmente malevolo (XSS/Script)" },
@@ -24934,15 +24941,15 @@ const FeedbackHub = (() => {
 
   function analyzeFeedback(rawText) {
     const text = Security.safeStr(rawText, 1200, "");
-    if (text.length < 10) return { status: "warn", title: "Descrizione troppo breve", msg: "Scrivi almeno 10 caratteri descrivendo cosa vorresti fare o migliorare." };
+    if (text.length < 10) return { status: "warn", title: "Descrizione troppo breve", msg: "Scrivi o detta almeno 10 caratteri descrivendo il problema o il miglioramento." };
     for (const m of MALICIOUS_PATTERNS) {
       if (m.re.test(text)) return { status: "block", title: "⛔ Bloccato dal filtro sicurezza", msg: m.msg + ". Modifica il testo rimuovendo codice o istruzioni sospette." };
     }
     const dups = EXISTING_FEATURES.filter(f => f.re.test(text)).map(f => f.label);
     if (dups.length) {
-      return { status: "warn", title: "ℹ️ Funzione già presente o simile", msg: "Potrebbe essere già implementata: " + dups.join(" • ") + ". Se vuoi comunque estenderla, puoi inviare il feedback specificando la modifica." };
+      return { status: "warn", title: "ℹ️ Funzione già presente o simile", msg: "Potrebbe essere già implementata: " + dups.join(" • ") + ". Se vuoi comunque estenderla o segnalare un difetto, invia pure la segnalazione." };
     }
-    return { status: "ok", title: "✅ Verifica sicurezza e unicità superata", msg: "Nessun contenuto malevolo o duplicato ovvio rilevato. Pronto per il pacchetto feedback o per la pipeline AI 12h (validata dall'autore)." };
+    return { status: "ok", title: "✅ Controllo locale superato", msg: "Pronto per l'invio via Email, GitHub o pacchetto locale (.JSON/.PNG). Ogni segnalazione viene verificata dall'autore con test automatici prima del rilascio." };
   }
 
   function renderAudit(res) {
@@ -24950,6 +24957,56 @@ const FeedbackHub = (() => {
     if (!box) return;
     box.className = "fb-audit " + res.status;
     box.textContent = `${res.title}: ${res.msg}`;
+  }
+
+  function stopDictation() {
+    fbListening = false;
+    if (fbRec) { try { fbRec.stop(); } catch (_) {} }
+    const btn = document.getElementById("btnFbDictate");
+    if (btn) { btn.classList.remove("listening"); btn.textContent = "🎤 Detta nota"; }
+  }
+
+  function toggleDictation() {
+    if (fbListening) { stopDictation(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      Utils.toast("ℹ️ Dettatura browser non disponibile: usa il microfono della tastiera del telefono o scrivi nel riquadro.", 3400);
+      const ta = document.getElementById("fbText"); if (ta) ta.focus();
+      return;
+    }
+    try {
+      fbRec = new SR();
+      fbRec.lang = "it-IT";
+      fbRec.continuous = false;
+      fbRec.interimResults = false;
+      fbRec.onstart = () => {
+        fbListening = true;
+        const btn = document.getElementById("btnFbDictate");
+        if (btn) { btn.classList.add("listening"); btn.textContent = "⏹ Ferma dettatura"; }
+        Utils.toast("🎤 In ascolto (IT): detta il problema o la proposta...", 2400);
+      };
+      fbRec.onresult = (ev) => {
+        const chunk = Array.from(ev.results || []).map(r => (r[0] && r[0].transcript) || "").join(" ").trim();
+        if (chunk) {
+          const ta = document.getElementById("fbText");
+          if (ta) {
+            const cur = ta.value.trim();
+            ta.value = (cur ? cur + " " + chunk : chunk).slice(0, 1200);
+            renderAudit(analyzeFeedback(ta.value));
+          }
+          Utils.toast("✅ Nota vocale trascritta nel testo (controlla prima di inviare).");
+        }
+      };
+      fbRec.onerror = () => {
+        stopDictation();
+        Utils.toast("⚠️ Microfono non autorizzato o offline: puoi sempre scrivere o usare la tastiera vocale.", 3000);
+      };
+      fbRec.onend = () => stopDictation();
+      fbRec.start();
+    } catch (_) {
+      stopDictation();
+      Utils.toast("⚠️ Impossibile avviare il microfono su questo browser.");
+    }
   }
 
   function captureActiveScreen() {
@@ -24967,7 +25024,7 @@ const FeedbackHub = (() => {
       const img = document.getElementById("fbShotPreview");
       img.src = shotDataUrl; img.style.display = "block";
       document.getElementById("btnFbClearShot").style.display = "inline-flex";
-      Utils.toast("📸 Schermata acquisita localmente (controlla che non contenga dati sensibili di terzi)!");
+      Utils.toast("📸 Schermata acquisita localmente (controlla che non contenga dati personali di terzi)!");
     } catch (_) {
       Utils.toast("⚠️ Impossibile acquisire la schermata in questa vista.");
     }
@@ -25009,8 +25066,14 @@ const FeedbackHub = (() => {
     const box = document.getElementById("fbHistoryBox"); if (!box) return;
     try {
       const arr = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
-      box.textContent = arr.length ? `Feedback registrati localmente: ${arr.length} (ultimo: ${arr[0].category} • #${arr[0].sha256})` : "Nessun feedback inviato ancora.";
+      box.textContent = arr.length ? `Segnalazioni preparate localmente: ${arr.length} (ultima: ${arr[0].category} • #${arr[0].sha256})` : "Nessuna segnalazione preparata ancora.";
     } catch (_) { box.textContent = ""; }
+  }
+
+  function downloadScreenshotOnly() {
+    if (!shotDataUrl) return;
+    const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    const b = document.createElement("a"); b.href = shotDataUrl; b.download = `OpenRilievo_Feedback_${ts}_screen.png`; b.click();
   }
 
   function downloadFeedbackPack() {
@@ -25022,10 +25085,32 @@ const FeedbackHub = (() => {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `OpenRilievo_Feedback_${ts}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1200);
-    if (shotDataUrl) {
-      const b = document.createElement("a"); b.href = shotDataUrl; b.download = `OpenRilievo_Feedback_${ts}_screen.png`; b.click();
-    }
-    Utils.toast("💾 Pacchetto Feedback firmato SHA-256 salvato in Download!");
+    if (shotDataUrl) downloadScreenshotOnly();
+    Utils.toast("💾 Pacchetto segnalazione firmato SHA-256 salvato in Download!");
+  }
+
+  function sendFeedbackEmail() {
+    const { payload, audit } = buildPayload();
+    renderAudit(audit);
+    if (audit.status === "block" || payload.message.length < 10) return;
+    saveLocalHistory(payload);
+    if (shotDataUrl) downloadScreenshotOnly();
+    const subject = `[OpenRilievo v1.0.3 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const body = [
+      "Segnalazione utente — OpenRilievo BIM v1.0.3",
+      `Categoria: ${payload.category}`,
+      `Vista attiva: ${payload.activeTab}`,
+      `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
+      `Impronta SHA-256: ${payload.sha256}`,
+      "",
+      "Descrizione / proposta:",
+      payload.message,
+      "",
+      shotDataUrl ? "NOTA: ho salvato lo screenshot PNG in Download — lo allego a questa email." : "(Nessuna schermata allegata)"
+    ].join("\n");
+    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+    Utils.toast(shotDataUrl ? "✉️ Email pronta! Allega il PNG appena salvato in Download." : "✉️ Email precompilata pronta nel tuo client di posta.");
   }
 
   function openGitHubPipelineIssue() {
@@ -25033,32 +25118,40 @@ const FeedbackHub = (() => {
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
+    if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Richiesta Utente (OpenRilievo BIM v1.0.3)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.3)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
+      `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
       `- **Pre-verifica locale:** ${audit.status.toUpperCase()}`,
       `- **SHA-256:** \`${payload.sha256}\``,
       "",
-      "### Cosa vorrei fare / migliorare",
+      "### Problema riscontrato o funzione richiesta",
       payload.message,
       "",
-      shotDataUrl ? "_(Schermata acquisita: scarica il .PNG con 'Salva Feedback' e trascinalo qui nella Issue)_" : "_(Nessuna schermata allegata)_"
+      shotDataUrl ? "_(Schermata PNG salvata in Download: trascinala qui dentro prima di inviare la Issue)_" : "_(Nessuna schermata allegata)_"
     ].join("\n");
-    const url = "https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/issues/new?labels=feedback-utente&title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+    const labels = encodeURIComponent(`feedback-utente,${payload.category}`);
+    const url = `https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/issues/new?labels=${labels}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    Utils.toast("🚀 Scheda Feedback preparata per la Pipeline AI 12h!");
+    Utils.toast("🚀 Scheda pronta su GitHub (verifica dell'autore + test automatici)!");
   }
 
   function open() {
+    stopDictation();
     document.getElementById("fbAuditBox").className = "fb-audit";
     renderHistory();
     document.getElementById("modalFeedback").classList.add("open");
   }
 
   function init() {
+    const qBtn = document.getElementById("btnFeedbackQuick");
+    if (qBtn) qBtn.addEventListener("click", open);
     document.getElementById("btnFbCapture").addEventListener("click", captureActiveScreen);
+    const dBtn = document.getElementById("btnFbDictate");
+    if (dBtn) dBtn.addEventListener("click", toggleDictation);
     document.getElementById("btnFbClearShot").addEventListener("click", () => {
       shotDataUrl = null;
       const img = document.getElementById("fbShotPreview");
@@ -25069,15 +25162,13 @@ const FeedbackHub = (() => {
       renderAudit(analyzeFeedback(document.getElementById("fbText").value));
     });
     document.getElementById("btnFbDownload").addEventListener("click", downloadFeedbackPack);
+    const eBtn = document.getElementById("btnFbEmail");
+    if (eBtn) eBtn.addEventListener("click", sendFeedbackEmail);
     document.getElementById("btnFbGitHub").addEventListener("click", openGitHubPipelineIssue);
   }
 
-  return { open, init, analyzeFeedback };
+  return { open, init, analyzeFeedback, toggleDictation, sendFeedbackEmail };
 })();
-
-/* ============================================================================
-   MODULE 17: INTERACTIVE FIRST-TIME GUIDED TOUR ("Prima volta qui?")
-   ============================================================================ */
 const GuidedTour = (() => {
   const STEPS = [
     {

@@ -1,6 +1,9 @@
 const FeedbackHub = (() => {
   const STORE_KEY = "openrilievo_feedback_log_v1_29";
+  const CONTACT_EMAIL = "piergiorgiomarchione@gmail.com";
   let shotDataUrl = null;
+  let fbRec = null;
+  let fbListening = false;
 
   const MALICIOUS_PATTERNS = [
     { re: /<\s*script|javascript:|onerror\s*=|onload\s*=|document\.cookie|eval\s*\(|new\s+Function/i, msg: "Contenuto HTML/JS potenzialmente malevolo (XSS/Script)" },
@@ -19,15 +22,15 @@ const FeedbackHub = (() => {
 
   function analyzeFeedback(rawText) {
     const text = Security.safeStr(rawText, 1200, "");
-    if (text.length < 10) return { status: "warn", title: "Descrizione troppo breve", msg: "Scrivi almeno 10 caratteri descrivendo cosa vorresti fare o migliorare." };
+    if (text.length < 10) return { status: "warn", title: "Descrizione troppo breve", msg: "Scrivi o detta almeno 10 caratteri descrivendo il problema o il miglioramento." };
     for (const m of MALICIOUS_PATTERNS) {
       if (m.re.test(text)) return { status: "block", title: "⛔ Bloccato dal filtro sicurezza", msg: m.msg + ". Modifica il testo rimuovendo codice o istruzioni sospette." };
     }
     const dups = EXISTING_FEATURES.filter(f => f.re.test(text)).map(f => f.label);
     if (dups.length) {
-      return { status: "warn", title: "ℹ️ Funzione già presente o simile", msg: "Potrebbe essere già implementata: " + dups.join(" • ") + ". Se vuoi comunque estenderla, puoi inviare il feedback specificando la modifica." };
+      return { status: "warn", title: "ℹ️ Funzione già presente o simile", msg: "Potrebbe essere già implementata: " + dups.join(" • ") + ". Se vuoi comunque estenderla o segnalare un difetto, invia pure la segnalazione." };
     }
-    return { status: "ok", title: "✅ Verifica sicurezza e unicità superata", msg: "Nessun contenuto malevolo o duplicato ovvio rilevato. Pronto per il pacchetto feedback o per la pipeline AI 12h (validata dall'autore)." };
+    return { status: "ok", title: "✅ Controllo locale superato", msg: "Pronto per l'invio via Email, GitHub o pacchetto locale (.JSON/.PNG). Ogni segnalazione viene verificata dall'autore con test automatici prima del rilascio." };
   }
 
   function renderAudit(res) {
@@ -35,6 +38,56 @@ const FeedbackHub = (() => {
     if (!box) return;
     box.className = "fb-audit " + res.status;
     box.textContent = `${res.title}: ${res.msg}`;
+  }
+
+  function stopDictation() {
+    fbListening = false;
+    if (fbRec) { try { fbRec.stop(); } catch (_) {} }
+    const btn = document.getElementById("btnFbDictate");
+    if (btn) { btn.classList.remove("listening"); btn.textContent = "🎤 Detta nota"; }
+  }
+
+  function toggleDictation() {
+    if (fbListening) { stopDictation(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      Utils.toast("ℹ️ Dettatura browser non disponibile: usa il microfono della tastiera del telefono o scrivi nel riquadro.", 3400);
+      const ta = document.getElementById("fbText"); if (ta) ta.focus();
+      return;
+    }
+    try {
+      fbRec = new SR();
+      fbRec.lang = "it-IT";
+      fbRec.continuous = false;
+      fbRec.interimResults = false;
+      fbRec.onstart = () => {
+        fbListening = true;
+        const btn = document.getElementById("btnFbDictate");
+        if (btn) { btn.classList.add("listening"); btn.textContent = "⏹ Ferma dettatura"; }
+        Utils.toast("🎤 In ascolto (IT): detta il problema o la proposta...", 2400);
+      };
+      fbRec.onresult = (ev) => {
+        const chunk = Array.from(ev.results || []).map(r => (r[0] && r[0].transcript) || "").join(" ").trim();
+        if (chunk) {
+          const ta = document.getElementById("fbText");
+          if (ta) {
+            const cur = ta.value.trim();
+            ta.value = (cur ? cur + " " + chunk : chunk).slice(0, 1200);
+            renderAudit(analyzeFeedback(ta.value));
+          }
+          Utils.toast("✅ Nota vocale trascritta nel testo (controlla prima di inviare).");
+        }
+      };
+      fbRec.onerror = () => {
+        stopDictation();
+        Utils.toast("⚠️ Microfono non autorizzato o offline: puoi sempre scrivere o usare la tastiera vocale.", 3000);
+      };
+      fbRec.onend = () => stopDictation();
+      fbRec.start();
+    } catch (_) {
+      stopDictation();
+      Utils.toast("⚠️ Impossibile avviare il microfono su questo browser.");
+    }
   }
 
   function captureActiveScreen() {
@@ -52,7 +105,7 @@ const FeedbackHub = (() => {
       const img = document.getElementById("fbShotPreview");
       img.src = shotDataUrl; img.style.display = "block";
       document.getElementById("btnFbClearShot").style.display = "inline-flex";
-      Utils.toast("📸 Schermata acquisita localmente (controlla che non contenga dati sensibili di terzi)!");
+      Utils.toast("📸 Schermata acquisita localmente (controlla che non contenga dati personali di terzi)!");
     } catch (_) {
       Utils.toast("⚠️ Impossibile acquisire la schermata in questa vista.");
     }
@@ -94,8 +147,14 @@ const FeedbackHub = (() => {
     const box = document.getElementById("fbHistoryBox"); if (!box) return;
     try {
       const arr = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
-      box.textContent = arr.length ? `Feedback registrati localmente: ${arr.length} (ultimo: ${arr[0].category} • #${arr[0].sha256})` : "Nessun feedback inviato ancora.";
+      box.textContent = arr.length ? `Segnalazioni preparate localmente: ${arr.length} (ultima: ${arr[0].category} • #${arr[0].sha256})` : "Nessuna segnalazione preparata ancora.";
     } catch (_) { box.textContent = ""; }
+  }
+
+  function downloadScreenshotOnly() {
+    if (!shotDataUrl) return;
+    const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    const b = document.createElement("a"); b.href = shotDataUrl; b.download = `OpenRilievo_Feedback_${ts}_screen.png`; b.click();
   }
 
   function downloadFeedbackPack() {
@@ -107,10 +166,32 @@ const FeedbackHub = (() => {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `OpenRilievo_Feedback_${ts}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1200);
-    if (shotDataUrl) {
-      const b = document.createElement("a"); b.href = shotDataUrl; b.download = `OpenRilievo_Feedback_${ts}_screen.png`; b.click();
-    }
-    Utils.toast("💾 Pacchetto Feedback firmato SHA-256 salvato in Download!");
+    if (shotDataUrl) downloadScreenshotOnly();
+    Utils.toast("💾 Pacchetto segnalazione firmato SHA-256 salvato in Download!");
+  }
+
+  function sendFeedbackEmail() {
+    const { payload, audit } = buildPayload();
+    renderAudit(audit);
+    if (audit.status === "block" || payload.message.length < 10) return;
+    saveLocalHistory(payload);
+    if (shotDataUrl) downloadScreenshotOnly();
+    const subject = `[OpenRilievo v1.0.3 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const body = [
+      "Segnalazione utente — OpenRilievo BIM v1.0.3",
+      `Categoria: ${payload.category}`,
+      `Vista attiva: ${payload.activeTab}`,
+      `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
+      `Impronta SHA-256: ${payload.sha256}`,
+      "",
+      "Descrizione / proposta:",
+      payload.message,
+      "",
+      shotDataUrl ? "NOTA: ho salvato lo screenshot PNG in Download — lo allego a questa email." : "(Nessuna schermata allegata)"
+    ].join("\n");
+    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+    Utils.toast(shotDataUrl ? "✉️ Email pronta! Allega il PNG appena salvato in Download." : "✉️ Email precompilata pronta nel tuo client di posta.");
   }
 
   function openGitHubPipelineIssue() {
@@ -118,32 +199,40 @@ const FeedbackHub = (() => {
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
+    if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Richiesta Utente (OpenRilievo BIM v1.0.3)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.3)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
+      `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
       `- **Pre-verifica locale:** ${audit.status.toUpperCase()}`,
       `- **SHA-256:** \`${payload.sha256}\``,
       "",
-      "### Cosa vorrei fare / migliorare",
+      "### Problema riscontrato o funzione richiesta",
       payload.message,
       "",
-      shotDataUrl ? "_(Schermata acquisita: scarica il .PNG con 'Salva Feedback' e trascinalo qui nella Issue)_" : "_(Nessuna schermata allegata)_"
+      shotDataUrl ? "_(Schermata PNG salvata in Download: trascinala qui dentro prima di inviare la Issue)_" : "_(Nessuna schermata allegata)_"
     ].join("\n");
-    const url = "https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/issues/new?labels=feedback-utente&title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+    const labels = encodeURIComponent(`feedback-utente,${payload.category}`);
+    const url = `https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM/issues/new?labels=${labels}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    Utils.toast("🚀 Scheda Feedback preparata per la Pipeline AI 12h!");
+    Utils.toast("🚀 Scheda pronta su GitHub (verifica dell'autore + test automatici)!");
   }
 
   function open() {
+    stopDictation();
     document.getElementById("fbAuditBox").className = "fb-audit";
     renderHistory();
     document.getElementById("modalFeedback").classList.add("open");
   }
 
   function init() {
+    const qBtn = document.getElementById("btnFeedbackQuick");
+    if (qBtn) qBtn.addEventListener("click", open);
     document.getElementById("btnFbCapture").addEventListener("click", captureActiveScreen);
+    const dBtn = document.getElementById("btnFbDictate");
+    if (dBtn) dBtn.addEventListener("click", toggleDictation);
     document.getElementById("btnFbClearShot").addEventListener("click", () => {
       shotDataUrl = null;
       const img = document.getElementById("fbShotPreview");
@@ -154,12 +243,10 @@ const FeedbackHub = (() => {
       renderAudit(analyzeFeedback(document.getElementById("fbText").value));
     });
     document.getElementById("btnFbDownload").addEventListener("click", downloadFeedbackPack);
+    const eBtn = document.getElementById("btnFbEmail");
+    if (eBtn) eBtn.addEventListener("click", sendFeedbackEmail);
     document.getElementById("btnFbGitHub").addEventListener("click", openGitHubPipelineIssue);
   }
 
-  return { open, init, analyzeFeedback };
+  return { open, init, analyzeFeedback, toggleDictation, sendFeedbackEmail };
 })();
-
-/* ============================================================================
-   MODULE 17: INTERACTIVE FIRST-TIME GUIDED TOUR ("Prima volta qui?")
-   ============================================================================ */

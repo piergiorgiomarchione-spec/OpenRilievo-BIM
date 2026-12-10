@@ -1,0 +1,42 @@
+name: Segnalazione o Proposta Utente (OpenRilievo BIM)
+description: Invia un problema riscontrato o una funzione che vorresti vedere nell'app (anche con screenshot).
+title: "[FEEDBACK] "
+labels: ["feedback-utente"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per contribuire a **OpenRilievo BIM**.
+        Le segnalazioni vengono esaminate dall'autore e, quando accolte, integrate tramite **verifica guidata e test automatici CI** (senza dover attendere una nuova edizione annuale).
+        *Ricorda di non includere dati personali, indirizzi privati o elaborati riservati di terzi negli screenshot.*
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Tipo di segnalazione
+      options:
+        - Problema / Difetto (bug)
+        - Nuova Funzione / Idea (feature)
+        - Miglioria Interfaccia (ui)
+        - Nuovo Oggetto Catalogo BIM (catalog)
+    validations:
+      required: true
+  - type: input
+    id: versione
+    attributes:
+      label: Versione e dispositivo
+      placeholder: "Es. v1.0.3 · Chrome Desktop / Safari iPhone / Android"
+    validations:
+      required: true
+  - type: textarea
+    id: descrizione
+    attributes:
+      label: Cosa è successo o cosa vorresti poter fare?
+      description: Puoi anche incollare qui il testo dettato/trascritto dall'app.
+      placeholder: "Descrivi i passi per riprodurre il problema o la modifica desiderata..."
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot o allegati (facoltativo)
+      description: Trascina qui il PNG salvato con il pulsante «💬 Segnala» dell'app.

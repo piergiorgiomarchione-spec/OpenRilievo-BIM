@@ -36,8 +36,8 @@ python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xm
 ```
 
 ### Validazione OpenBIM buildingSMART (riferita a singoli file campione)
-- **`IFC4X3_ADD2`** (report `r331838529`, 09/12/2026 su `DEMO_Appartamento_Completo_IFC4X3`): 0 errori (STEP, Schema EXPRESS, 25/25 Normative Rules, 7/7 Industry Practices).
-- **`IFC4 Termico`** (report `r877962310`, 09/12/2026 su `DEMO_Appartamento_Completo_IFC4_Termico`): 0 errori, 0 warning (Header, STEP, Schema, 21/21 Normative Rules, 6/6 Industry Practices).
+- **`IFC4X3_ADD2`** (report `r372554954`, 09/12/2026 su `DEMO_Appartamento_Completo_IFC4X3`): 0 errori (STEP, Schema EXPRESS, 25/25 Normative Rules, 7/7 Industry Practices).
+- **`IFC4 Termico`** (report `r918678735`, 09/12/2026 su `DEMO_Appartamento_Completo_IFC4_Termico`): 0 errori, 0 warning (Header, STEP, Schema, 21/21 Normative Rules, 6/6 Industry Practices).
 - Vedi [`docs/IFC4X3_VALIDATION_REPORT.md`](./docs/IFC4X3_VALIDATION_REPORT.md) *(verifica di conformità su singoli file esportati; non costituisce certificazione commerciale)*.
 
 ## Autore, Contatto e Licenza

@@ -39,7 +39,7 @@ description:
     features:
       - Elaborazione 100% locale (CSP connect-src 'none', hash SHA-256, cifratura AES-256-GCM)
       - Modalita' BASIC (Misura Casa e Controllo/Gestione lavori) e modalita' EXPERT (CAD/OpenBIM)
-      - File campione validati sul buildingSMART Validation Service (09/12/2026): r331838529 (IFC4X3_ADD2, 0 errori) e r877962310 (IFC4 Termico, 0 errori/0 warning)
+      - File campione v1.0.3 validati sul buildingSMART Validation Service (10/12/2026): r918678735 (IFC4 Termico, 0 errori/0 warning) e r372554954 (IFC4X3_ADD2, 0 errori, Header Valid)
       - 3 modelli IFC4X3 di esempio inclusi (Appartamento, Villetta 2 piani, Palazzina 4 piani con garage)
       - Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0
   en:
@@ -55,7 +55,7 @@ description:
     features:
       - Local-first execution with CSP connect-src 'none' and AES-256-GCM encrypted backups
       - Guided BASIC mode and full CAD/OpenBIM EXPERT mode
-      - Individual sample files validated on buildingSMART Validation Service (r331838529 IFC4X3, r877962310 IFC4 Thermal)
+      - Individual v1.0.3 sample files validated on buildingSMART Validation Service (r918678735 IFC4 Thermal 0 errors/0 warnings, r372554954 IFC4X3 0 errors)
       - Three complete multi-storey IFC4X3 reference models included
 legal:
   license: EUPL-1.2

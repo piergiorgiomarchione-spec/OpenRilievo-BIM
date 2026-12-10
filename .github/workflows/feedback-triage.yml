@@ -1,0 +1,55 @@
+name: Semiautomatic Feedback Triage (Human-in-the-Loop)
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    if: contains(github.event.issue.labels.*.name, 'feedback-utente') || startsWith(github.event.issue.title, '[BUG]') || startsWith(github.event.issue.title, '[FEATURE]') || startsWith(github.event.issue.title, '[UI]') || startsWith(github.event.issue.title, '[CATALOG]') || startsWith(github.event.issue.title, '[FEEDBACK]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Classify & post human-review checklist (never modifies code automatically)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const title = (issue.title || "").toLowerCase();
+            const body = (issue.body || "").toLowerCase();
+            const addLabels = ["feedback-utente", "da-verificare"];
+            if (title.includes("[bug]") || body.includes("problema / difetto") || body.includes("categoria:** bug")) addLabels.push("bug");
+            else if (title.includes("[catalog]") || body.includes("catalogo")) addLabels.push("catalogo");
+            else if (title.includes("[ui]") || body.includes("interfaccia")) addLabels.push("ui");
+            else addLabels.push("miglioria");
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels: [...new Set(addLabels)]
+            });
+
+            const hasVersion = /v?1\.\d+\.\d+/i.test(issue.body || "");
+            const hasSha = /sha-256/i.test(issue.body || "");
+            const comment = [
+              "Grazie per la segnalazione! È stata classificata automaticamente come `" + addLabels.join("`, `") + "`.",
+              "",
+              "### Checklist di verifica semiautomatizzata (autore + CI)",
+              `- [${hasVersion ? "x" : " "}] Versione app presente nella segnalazione`,
+              `- [${hasSha ? "x" : " "}] Impronta locale SHA-256 / contesto modello allegati`,
+              "- [ ] Riproduzione e valutazione tecnica a cura dell'autore",
+              "- [ ] Implementazione mirata + nuovo test di regressione in `tests/run-tests.mjs`",
+              "- [ ] Superamento CI completa (build single-file, CSP, OpenBIM, Playwright) prima della pubblicazione",
+              "",
+              "_Nota: nessuna modifica viene applicata automaticamente al codice senza revisione esplicita dell'autore._"
+            ].join("\n");
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: comment
+            });

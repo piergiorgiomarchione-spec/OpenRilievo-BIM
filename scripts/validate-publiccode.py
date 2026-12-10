@@ -103,7 +103,7 @@ def main():
     else:
         errors.append("availableLanguages privo di 'it'")
 
-    if "dettatura vocale" in txt and "r331838529" in txt and "r877962310" in txt:
+    if "dettatura vocale" in txt and ("r372554954" in txt or "r331838529" in txt) and ("r918678735" in txt or "r877962310" in txt):
         checks.append("OK trasparenza dettatura vocale e validazioni IFC riferite a singoli file campione")
     else:
         errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC")
