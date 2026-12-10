@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-XxJrnEOBNJY6NLkcsRK8xN9x5gAwxcQHoZZQmg9whAM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-5ezHW6ERnIn0sTAhY7jI/0aK3nukuBj48CPOYnQfKWc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v1.0.3 — Semplice da usare, professionale, elaborazione locale</title>
@@ -597,13 +597,14 @@
             <label>Abituale — Correzioni/Controlli (h)<input type="number" id="wlHabCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
             <label>OpenRilievo — Controlli+Formaz. ripart. (h)<input type="number" id="wlAppCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
             <label>Costo orario documentato (€/h)<input type="number" id="wlRate" step="1" min="0" placeholder="facoltativo" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
-            <label>Fonte tempi<select id="wlSrc" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"><option value="cronometro">Cronometro</option><option value="stima">Stima dichiarata</option><option value="documenti">Ricostruzione da documenti</option></select></label>
+            <label>Fonte tempi<select id="wlSrc" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"><option value="">Seleziona fonte...</option><option value="cronometro">Cronometro</option><option value="stima">Stima dichiarata</option><option value="documenti">Ricostruzione da documenti</option><option value="Simulazione">Simulazione (esempio non documentato)</option></select></label>
             <label>Esborsi evitati documentati (€)<input type="number" id="wlAvoided" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
             <label>Nuovi costi / formazione (€)<input type="number" id="wlAdded" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
             <button type="button" class="cta btn-sm" id="btnWlCalc">Calcola</button>
             <button type="button" class="btn-out btn-sm" id="btnWlSample">Carica esempio simulato</button>
+            <button type="button" class="btn-out btn-sm" id="btnWlPrint">🖨️ Stampa scheda</button>
             <button type="button" class="btn-out btn-sm" id="btnWlReset">Svuota</button>
           </div>
           <div id="wlResult" style="margin-top:10px;padding:10px;border-radius:10px;background:#f3f7f9;font-size:13.5px;">
@@ -823,14 +824,14 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
           <button type="button" class="pill-btn" data-step="step4">5. Abachi &amp; Export</button>
         </div>
         <div class="wf-stage">
-          <video id="wfVideo" class="wf-media" controls muted playsinline preload="metadata" poster="./docs/assets/shots/01_plan2d_materiali.png" aria-label="Video reale del workflow OpenRilievo BIM">
+          <video id="wfVideo" class="wf-media" controls muted playsinline preload="metadata" poster="./docs/home/demo0.jpg" aria-label="Video reale del workflow OpenRilievo BIM">
             <source src="./docs/assets/videos/workflow_showcase.webm" type="video/webm">
           </video>
           <img id="wfImage" class="wf-media" alt="Schermata reale dell'interfaccia OpenRilievo BIM" style="display:none;">
           <div id="wfFallback" class="wf-fallback">
             <strong>Anteprima video in rigenerazione su GitHub Actions</strong>
-            <span style="font-size:13px;max-width:480px;">Nel frattempo puoi provare l'app completa con i file demo scaricabili qui sotto.</span>
-            <a class="cta btn-sm" href="./app.html">Apri OpenRilievo ↗</a>
+            <span style="font-size:13px;max-width:480px;">Nel frattempo puoi utilizzare l'app completa con i file demo scaricabili qui sotto.</span>
+            <a class="cta btn-sm" href="./app.html">Utilizzala, è gratuita ↗</a>
           </div>
         </div>
         <div class="demo-row" style="margin-top:11px;flex-wrap:wrap;">
@@ -1398,11 +1399,11 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
     // 5. Playwright Real Workflow Switcher
     const WF_STEPS = {
       video: { type: "video", src: "./docs/assets/videos/workflow_showcase.webm", caption: "Flusso completo con didascalie: 3 Modalità (BASIC/EXPERT/EMERGENZA), Demo Appartamento & Villetta, Quote 2D/3D, Foto Parete reale, Comandi Vocali, 360° e Abachi chiari.", badge: "Cattura reale · Playwright CI" },
-      step1: { type: "img", src: "./docs/assets/shots/01_plan2d_materiali.png", caption: "Planimetria 2D con materiali, Motore Fili Fissi, quote cliccabili e Abachi 2D a destra.", badge: "1 · Planimetria 2D" },
-      step3: { type: "img", src: "./docs/assets/shots/03_view3d_dollhouse.png", caption: "Vista 3D su sfondo bianco con quote muri subito visibili e cliccabili.", badge: "2 · Vista 3D + Quote" },
-      stepFoto: { type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png", caption: "Foto Parete raddrizzata con omografia a 4 spigoli e rilevamento locale.", badge: "3 · Foto Parete Locale" },
-      stepVoce: { type: "img", src: "./docs/assets/shots/08_comandi_vocali.png", caption: "Barra Comandi Vocali & CAD: disegna pareti, stanze, infissi e impianti.", badge: "4 · Comandi Vocali / CAD" },
-      step4: { type: "img", src: "./docs/assets/shots/05_abachi_rai_cme.png", caption: "Abachi chiari con verifica RAI 1/8, computo CME, verifica BTU/Volume ed export IFC4X3.", badge: "5 · Abachi & Export" }
+      step1: { type: "img", src: "./docs/assets/shots/01_plan2d_materiali.png", fallback: "./docs/home/demo0.jpg", caption: "Planimetria 2D con materiali, Motore Fili Fissi, quote cliccabili e Abachi 2D a destra.", badge: "1 · Planimetria 2D" },
+      step3: { type: "img", src: "./docs/assets/shots/03_view3d_dollhouse.png", fallback: "./docs/home/demo5.jpg", caption: "Vista 3D su sfondo bianco con quote muri subito visibili e cliccabili.", badge: "2 · Vista 3D + Quote" },
+      stepFoto: { type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png", fallback: "./examples/DemoCameraReale.jpg", caption: "Foto Parete raddrizzata con omografia a 4 spigoli e rilevamento locale.", badge: "3 · Foto Parete Locale" },
+      stepVoce: { type: "img", src: "./docs/assets/shots/08_comandi_vocali.png", fallback: "./docs/home/demo2.jpg", caption: "Barra Comandi Vocali & CAD: disegna pareti, stanze, infissi e impianti.", badge: "4 · Comandi Vocali / CAD" },
+      step4: { type: "img", src: "./docs/assets/shots/05_abachi_rai_cme.png", fallback: "./docs/home/demo4.jpg", caption: "Abachi chiari con verifica RAI 1/8, computo CME, verifica BTU/Volume ed export IFC4X3.", badge: "5 · Abachi & Export" }
     };
     const wfV = $("wfVideo"), wfI = $("wfImage"), wfFb = $("wfFallback"), wfC = $("wfCaptionText"), wfB = $("wfBadge");
     let wfCur = "video";
@@ -1433,44 +1434,127 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
   
   (function () {
     const g = (id) => document.getElementById(id);
-    const numOrNull = (id) => { const el = g(id); if (!el || el.value.trim() === "") return null; const v = parseFloat(el.value); return Number.isFinite(v) ? v : null; };
-    function calcWork() {
-      const hc = numOrNull("wlHabCampo") ?? 0, hu = numOrNull("wlHabUff") ?? 0, hx = numOrNull("wlHabCtrl") ?? 0;
-      const ac = numOrNull("wlAppCampo") ?? 0, au = numOrNull("wlAppUff") ?? 0, ax = numOrNull("wlAppCtrl") ?? 0;
-      const anyIn = ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl"].some(id => numOrNull(id) !== null);
+    const numOrNull = (id) => {
+      const el = g(id);
+      if (!el || el.value.trim() === "") return null;
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : NaN;
+    };
+    const WL_FIELDS = ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl","wlRate","wlAvoided","wlAdded"];
+    let isSimulatedSample = false;
+    let lastWlSummary = null;
+
+    function invalidateWork(reason) {
+      lastWlSummary = null;
       const out = g("wlResult");
       if (!out) return;
-      if (!anyIn) { out.innerHTML = "Inserisci almeno un tempo in ore-persona per eseguire il calcolo (denominatori e campi mancanti evidenziati)."; return; }
-      const sumHab = +(hc + hu + hx).toFixed(2), sumApp = +(ac + au + ax).toFixed(2);
-      const freed = +(sumHab - sumApp).toFixed(2);
-      const redTxt = sumHab > 0 ? ((freed / sumHab) * 100).toFixed(1) + "%" : "ND (base abituale nulla)";
-      const rate = numOrNull("wlRate");
-      const capTxt = (rate !== null && rate > 0) ? ("€ " + (freed * rate).toFixed(2)) : "ND (costo orario non indicato)";
-      const av = numOrNull("wlAvoided") ?? 0, ad = numOrNull("wlAdded") ?? 0;
-      const bal = +(av - ad).toFixed(2);
-      const src = g("wlSrc") ? g("wlSrc").value : "stima";
-      out.innerHTML = `<strong>Esito caso (${src}):</strong> Abituale <b>${sumHab} h</b> vs App <b>${sumApp} h</b> → Ore liberate: <b>${freed >= 0 ? "+" : ""}${freed} h</b> (${redTxt}) · Valore capacità: <b>${capTxt}</b> · Saldo spese (evitati − nuovi): <b>€ ${bal.toFixed(2)}</b>.<br><small>Nota: valore capacità e saldo spese non vanno sommati doppiamente. ${freed < 0 ? "⚠️ Tempo peggiorativo conservato integralmente." : ""}</small>`;
+      const simTag = isSimulatedSample ? '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:2px 7px;font-weight:750;margin-bottom:6px;">⚠️ FONTE: SIMULAZIONE (esempio non documentato)</div><br>' : "";
+      out.innerHTML = simTag + (reason || "Valori modificati: premi <strong>Calcola</strong> per aggiornare. (I risultati precedenti sono stati invalidati.)");
     }
+
+    WL_FIELDS.forEach((id) => {
+      const el = g(id);
+      if (el) el.addEventListener("input", () => invalidateWork());
+    });
+    if (g("wlSrc")) g("wlSrc").addEventListener("change", () => {
+      if (isSimulatedSample && g("wlSrc").value !== "Simulazione") {
+        // Keep simulated tag visible even if user tries to change dropdown after loading sample!
+        g("wlSrc").value = "Simulazione";
+      }
+      invalidateWork();
+    });
+
+    function calcWork() {
+      const out = g("wlResult");
+      if (!out) return null;
+      const habVals = [numOrNull("wlHabCampo"), numOrNull("wlHabUff"), numOrNull("wlHabCtrl")];
+      const appVals = [numOrNull("wlAppCampo"), numOrNull("wlAppUff"), numOrNull("wlAppCtrl")];
+      const rate = numOrNull("wlRate"), av = numOrNull("wlAvoided"), ad = numOrNull("wlAdded");
+      const allNums = [...habVals, ...appVals, rate, av, ad].filter(v => v !== null);
+      if (allNums.some(v => !Number.isFinite(v) || v < 0)) {
+        lastWlSummary = null;
+        out.innerHTML = '<strong style="color:#b91c1c;">⚠️ Valori non validi:</strong> ore e costi non possono essere negativi (sono invece ammessi peggioramenti reali con OpenRilievo &gt; abituale).';
+        return null;
+      }
+      const habAny = habVals.some(v => v !== null);
+      const appAny = appVals.some(v => v !== null);
+      const hasBothMethods = habAny && appAny;
+      const sumHab = habAny ? +(habVals.reduce((s, v) => s + (v ?? 0), 0)).toFixed(2) : null;
+      const sumApp = appAny ? +(appVals.reduce((s, v) => s + (v ?? 0), 0)).toFixed(2) : null;
+      const missingPhases = [];
+      if (habAny && habVals.some(v => v === null)) missingPhases.push("fasi abituale parziali (indicare 0 se non applicabile)");
+      if (appAny && appVals.some(v => v === null)) missingPhases.push("fasi app parziali (indicare 0 se non applicabile)");
+
+      const freed = hasBothMethods ? +(sumHab - sumApp).toFixed(2) : null;
+      const redTxt = (hasBothMethods && sumHab > 0) ? ((freed / sumHab) * 100).toFixed(1) + "%" : "ND";
+      const capTxt = (hasBothMethods && rate !== null && rate > 0) ? ("€ " + (freed * rate).toFixed(2)) : "ND";
+      const hasBothCosts = (av !== null && ad !== null);
+      const bal = hasBothCosts ? +(av - ad).toFixed(2) : null;
+      const balTxt = hasBothCosts ? ("€ " + bal.toFixed(2)) : "ND";
+      const srcVal = isSimulatedSample ? "Simulazione" : ((g("wlSrc") && g("wlSrc").value) ? g("wlSrc").value : "non dichiarata");
+
+      const simBanner = isSimulatedSample
+        ? '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:2px 8px;font-weight:800;margin-bottom:6px;">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div><br>'
+        : "";
+      const warnMissing = !hasBothMethods
+        ? '<div style="color:#92400e;margin-top:4px;">ℹ️ Inserisci almeno un tempo esplicito per <b>entrambi</b> i metodi (abituale e OpenRilievo) per calcolare ore liberate e riduzione %.</div>'
+        : (missingPhases.length ? `<div style="color:#92400e;margin-top:4px;">ℹ️ Nota denominatori: ${missingPhases.join("; ")}.</div>` : "");
+      const worseNote = (hasBothMethods && freed < 0) ? '<br><strong style="color:#b91c1c;">⚠️ Tempo peggiorativo reale conservato integralmente.</strong>' : "";
+
+      out.innerHTML = `${simBanner}<strong>Confronto singolo (N = 1) · Fonte: ${srcVal}</strong><br>` +
+        `Abituale: <b>${sumHab !== null ? sumHab + " h" : "ND"}</b> vs App: <b>${sumApp !== null ? sumApp + " h" : "ND"}</b> → Ore liberate: <b>${freed !== null ? ((freed >= 0 ? "+" : "") + freed + " h") : "ND"}</b> (Riduzione: <b>${redTxt}</b>)<br>` +
+        `Valore capacità: <b>${capTxt}</b> · Saldo spese (evitati − nuovi): <b>${balTxt}</b>${worseNote}${warnMissing}<br>` +
+        `<small>Non sommare doppiamente capacità e saldo spese. Per aggregati su più casi documentare N comparabile, mediana, intervallo, esclusioni e riduzione ponderata. Nessuna raccolta remota.</small>`;
+
+      lastWlSummary = { isSimulatedSample, srcVal, sumHab, sumApp, freed, redTxt, capTxt, balTxt };
+      return lastWlSummary;
+    }
+
     if (g("btnWlCalc")) g("btnWlCalc").addEventListener("click", calcWork);
     if (g("btnWlSample")) g("btnWlSample").addEventListener("click", () => {
+      isSimulatedSample = true;
+      if (g("wlSrc")) g("wlSrc").value = "Simulazione";
       g("wlHabCampo").value = "2"; g("wlHabUff").value = "2.5"; g("wlHabCtrl").value = "0.5";
       g("wlAppCampo").value = "1.5"; g("wlAppUff").value = "1"; g("wlAppCtrl").value = "0.5";
       g("wlRate").value = "35"; g("wlAvoided").value = "12"; g("wlAdded").value = "4";
       calcWork();
     });
     if (g("btnWlReset")) g("btnWlReset").addEventListener("click", () => {
-      ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl","wlRate","wlAvoided","wlAdded"].forEach(id => { if (g(id)) g(id).value = ""; });
-      calcWork();
+      isSimulatedSample = false;
+      lastWlSummary = null;
+      WL_FIELDS.forEach(id => { if (g(id)) g(id).value = ""; });
+      if (g("wlSrc")) g("wlSrc").value = "";
+      const out = g("wlResult");
+      if (out) out.innerHTML = 'Modulo azzerato. Inserisci valori espliciti per entrambi i metodi e premi <strong>Calcola</strong> (costi vuoti e base zero restituiscono <strong>ND</strong>).';
     });
+    if (g("btnWlPrint")) g("btnWlPrint").addEventListener("click", () => {
+      const res = lastWlSummary || calcWork();
+      if (!res) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Scheda Confronto Lavoro — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}.sim{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-weight:700;color:#92400e}</style></head><body><h1>Scheda Confronto Lavoro (N = 1) — OpenRilievo BIM v1.0.3</h1><p><strong>Data:</strong> ${today} · <strong>Fonte dichiarata:</strong> ${res.srcVal}</p>${res.isSimulatedSample ? '<div class="sim">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div>' : ""}<table><tr><th>Somma ore abituali</th><td>${res.sumHab !== null ? res.sumHab + " h" : "ND"}</td></tr><tr><th>Somma ore OpenRilievo</th><td>${res.sumApp !== null ? res.sumApp + " h" : "ND"}</td></tr><tr><th>Ore liberate</th><td>${res.freed !== null ? res.freed + " h" : "ND"}</td></tr><tr><th>Riduzione %</th><td>${res.redTxt}</td></tr><tr><th>Valore capacità</th><td>${res.capTxt}</td></tr><tr><th>Saldo spese (evitati − nuovi)</th><td>${res.balTxt}</td></tr></table><p><small>Non sommare doppiamente capacità e saldo spese. Per dati aggregati riportare N comparabile, mediana, intervallo, esclusioni e riduzione ponderata.</small></p></body></html>`);
+      w.document.close(); setTimeout(() => w.print(), 250);
+    });
+
     function calcSim() {
-      const e = numOrNull("simEnti"), r = numOrNull("simRil"), o = numOrNull("simOre"), a = numOrNull("simAvv") ?? 0;
+      const e = numOrNull("simEnti"), r = numOrNull("simRil"), o = numOrNull("simOre"), a = numOrNull("simAvv");
       const out = g("simResult");
       if (!out) return null;
-      if (e === null || r === null || o === null) { out.innerHTML = "Compila Enti, Rilievi/anno e Ore liberate/rilievo per calcolare lo scenario ipotetico."; return null; }
-      const lordo = +(e * r * o).toFixed(1), netto = +(lordo - a).toFixed(1);
-      out.innerHTML = `<strong>Scenario ipotetico (non documentato):</strong> ${e} enti × ${r} rilievi × ${o} h − ${a} h avviamento = <strong>${netto} ore/anno nette</strong> (lordo ${lordo} h).`;
-      return { e, r, o, a, lordo, netto };
+      if (e === null || r === null || o === null) { out.innerHTML = "Compila Enti, Rilievi/anno e Ore liberate/rilievo per calcolare lo scenario ipotetico (avviamento opzionale, 0 se non applicabile)."; return null; }
+      if (!Number.isFinite(e) || e < 0 || !Number.isFinite(r) || r < 0 || !Number.isFinite(o) || (a !== null && (!Number.isFinite(a) || a < 0))) {
+        out.innerHTML = '<strong style="color:#b91c1c;">⚠️ Inserisci numeri non negativi per Enti, Rilievi e Avviamento.</strong>';
+        return null;
+      }
+      const avv = a ?? 0;
+      const lordo = +(e * r * o).toFixed(1), netto = +(lordo - avv).toFixed(1);
+      out.innerHTML = `<strong>Scenario ipotetico (Simulazione — non documentato):</strong> ${e} enti × ${r} rilievi × ${o} h − ${avv} h avviamento = <strong>${netto} ore/anno nette</strong> (lordo ${lordo} h).`;
+      return { e, r, o, a: avv, lordo, netto };
     }
+    ["simEnti","simRil","simOre","simAvv"].forEach(id => {
+      const el = g(id);
+      if (el) el.addEventListener("input", () => { if (g("simResult")) g("simResult").innerHTML = "Ipotesi modificate: premi <strong>Calcola ipotesi</strong> per aggiornare."; });
+    });
     if (g("btnSimCalc")) g("btnSimCalc").addEventListener("click", calcSim);
     if (g("btnSimPdf")) g("btnSimPdf").addEventListener("click", () => {
       const res = calcSim();
@@ -1478,7 +1562,7 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       const today = new Date().toISOString().slice(0, 10);
       const w = window.open("", "_blank");
       if (!w) return;
-      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.3</h1><p><strong>Data stampa:</strong> ${today} · <strong>Avvertenza:</strong> simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></body></html>`);
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.3</h1><p><strong>Data stampa:</strong> ${today} · <strong>Fonte:</strong> Simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></body></html>`);
       w.document.close(); setTimeout(() => w.print(), 250);
     });
   })();

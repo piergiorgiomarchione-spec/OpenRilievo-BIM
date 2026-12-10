@@ -4,7 +4,7 @@
 - **Versione corrente:** `v1.0.3`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
-- **Confronto con la versione candidata (`v1.29_26`):** alla data della candidatura il modulo rinviava a `v1.29_26` su GitHub (`https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/`). Le versioni `v1.0.0 → v1.0.3` hanno introdotto hardening CSP SHA-256, cifratura locale AES-256-GCM, validazione buildingSMART sui campioni IFC4X3/IFC4, rifiniture mobile, correzione strutturale del parser comandi `VoiceCmd` (P0), RAI separato luce/aria, HVAC senza fallback impliciti e percorso *Controllo e gestione lavori* (senza retrodatare alcuna evidenza).
+- **Confronto con la versione candidata (`v1.29_26`):** nel modulo di candidatura (10/12/2026) è citata `v1.29_26` e l'URL `https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/` (commit/tag immutabile da confermare e collegare a cura dell'autore su GitHub; la home può aggiornarsi nel tempo). Le versioni `v1.0.0 → v1.0.3` hanno introdotto hardening CSP SHA-256, cifratura locale AES-256-GCM, validazione buildingSMART sui campioni IFC4X3/IFC4, rifiniture mobile, correzione strutturale del parser comandi `VoiceCmd` (P0), RAI separato luce/aria, HVAC senza fallback impliciti e percorso *Controllo e gestione lavori* (senza retrodatare alcuna evidenza).
 
 ---
 

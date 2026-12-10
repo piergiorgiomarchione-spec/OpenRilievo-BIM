@@ -15,7 +15,7 @@
 | **Test automatici riproducibili (`20/20`)** | [`tests/run-tests.mjs`](./tests/run-tests.mjs) · [`tests/playwright-e2e.mjs`](./tests/playwright-e2e.mjs) |
 | **Progetto campione IFC4X3_ADD2** | [`examples/Demo_01_Appartamento_Completo_IFC4X3.ifc`](./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc) |
 | **Specifica tecnica Block C (bozza Expert)** | [`docs/SPEC_TERMOTECNICA_C.md`](./docs/SPEC_TERMOTECNICA_C.md) · [`docs/schema_termotecnico_c.json`](./docs/schema_termotecnico_c.json) |
-| **Riferimento candidatura Agenda Digitale 2026** | Versione alla candidatura: **`v1.29_26`** (10/12/2026) · URL indicato nel modulo: https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ · Repo: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM *(cronologia preservata, nessuna evidenza retrodatata)* |
+| **Riferimento candidatura Agenda Digitale 2026** | Nel modulo (10/12/2026) è citata **`v1.29_26`** e l'URL https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ *(commit/tag immutabile su GitHub da confermare a cura dell'autore; aggiornamenti `v1.0.0 → v1.0.3` distinti e datati; nessuna evidenza retrodatata)* |
 
 ---
 

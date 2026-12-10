@@ -601,7 +601,27 @@ const UI = (() => {
       if (obj.kind==="door" && obj.doorType!=="scorrevole") { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
       else if (obj.kind==="window") {
         addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
-        addS("Apertura Finestra", obj.openMode||"battente", [["battente","Battente"],["vasistas","Vasistas (Ribalta)"]], v=>{obj.openMode=v;if(v==="vasistas")obj.leaves=1;});
+        const curOm = obj.isFixed ? "fisso" : (obj.openMode || "battente");
+        addS("Apertura / Apribilità", curOm, [
+          ["battente","Battente (100% aprib.)"],
+          ["vasistas","Vasistas (Ribalta)"],
+          ["scorrevole","Scorrevole (50% aprib.)"],
+          ["parziale","Parziale (indica %)"],
+          ["fisso","Vetro Fisso (0% aria)"],
+          ["non_specificato","Non specificato (ND)"]
+        ], v => {
+          obj.openMode = v;
+          obj.isFixed = (v === "fisso");
+          if (v === "fisso") obj.openableRatio = 0;
+          else if (v === "scorrevole") obj.openableRatio = 0.5;
+          else if (v === "parziale") { if (obj.openableRatio === undefined || obj.openableRatio === 0 || obj.openableRatio === 1) obj.openableRatio = 0.5; }
+          else if (v === "non_specificato") obj.openableRatio = undefined;
+          else { obj.openableRatio = 1; if (v === "vasistas") obj.leaves = 1; }
+        });
+        if (obj.openMode === "parziale") {
+          addN("Quota apribile (0–1)", obj.openableRatio !== undefined ? obj.openableRatio : 0.5, 0.05, v => { obj.openableRatio = Utils.clamp(+Number(v).toFixed(2), 0, 1); });
+        }
+        addS("Stato misure", obj.verifiedState || "default", [["measured","Misurato / Verificato"],["default","Predefinito (da verificare)"],["to_verify","Da verificare"]], v => { obj.verifiedState = v; });
         if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
       }
       if (obj.kind==="window" || obj.kind==="french_door") {
@@ -632,21 +652,40 @@ const UI = (() => {
         addN("H elementi (m, opz.)", obj.H||0.60, 0.05, val => { obj.H = Utils.clamp(val, 0.25, 2.20); });
       }
       if (obj.kind === "ac_split" || obj.kind === "fancoil") {
-        const curBtu = Number(obj.btu) || 12000;
-        addS("Potenza (BTU/h)", String(curBtu), [
-          ["7000","7.000 BTU/h (~2.0 kW)"],["9000","9.000 BTU/h (~2.6 kW)"],["12000","12.000 BTU/h (~3.5 kW)"],
-          ["15000","15.000 BTU/h (~4.4 kW)"],["18000","18.000 BTU/h (~5.3 kW)"],["24000","24.000 BTU/h (~7.0 kW)"],
-          ["30000","30.000 BTU/h (~8.8 kW)"],["36000","36.000 BTU/h (~10.5 kW)"]
+        const curBtu = (obj.btu !== undefined && Number(obj.btu) > 0) ? String(obj.btu) : "";
+        addS("Potenza Targa (BTU/h)", curBtu, [
+          ["","ND (non rilevata)"],
+          ["7000","7.000 BTU/h (~2.05 kW_f)"],["9000","9.000 BTU/h (~2.64 kW_f)"],["12000","12.000 BTU/h (~3.52 kW_f)"],
+          ["15000","15.000 BTU/h (~4.40 kW_f)"],["18000","18.000 BTU/h (~5.28 kW_f)"],["24000","24.000 BTU/h (~7.03 kW_f)"],
+          ["30000","30.000 BTU/h (~8.79 kW_f)"],["36000","36.000 BTU/h (~10.55 kW_f)"]
         ], v => {
-          const b = parseInt(v, 10) || 12000;
+          if (!v) { obj.btu = undefined; obj.kwCool = undefined; obj.kw = ""; obj.powerSource = "missing"; return; }
+          const b = parseInt(v, 10);
           obj.btu = b;
           obj.kwCool = +(b / 3412).toFixed(2);
-          obj.kwHeat = +((b / 3412) * 1.08).toFixed(2);
           obj.kw = String(obj.kwCool);
+          if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "datasheet";
         });
         addS("Modalità Climatizz.", obj.hvacMode || "both", [["both","🔵🔴 Caldo + Freddo"],["cool","🔵 Solo Freddo"],["heat","🔴 Solo Caldo"]], v => { obj.hvacMode = v; });
-        addN("Pot. Raffr. (kW)", obj.kwCool !== undefined ? obj.kwCool : +(curBtu / 3412).toFixed(2), 0.1, v => { obj.kwCool = Utils.clamp(+Number(v).toFixed(2), 0, 50); obj.kw = String(obj.kwCool); });
-        addN("Pot. Risc. (kW)", obj.kwHeat !== undefined ? obj.kwHeat : +((curBtu / 3412) * 1.08).toFixed(2), 0.1, v => { obj.kwHeat = Utils.clamp(+Number(v).toFixed(2), 0, 50); });
+        addT("Pot. Raffr. (kW_f / vuoto=ND)", obj.kwCool !== undefined ? String(obj.kwCool) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          if (!t) { obj.kwCool = undefined; obj.kw = ""; return; }
+          const n = parseFloat(t);
+          if (Number.isFinite(n) && n >= 0) { obj.kwCool = Utils.clamp(+n.toFixed(2), 0, 50); obj.kw = String(obj.kwCool); if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "measured"; }
+        });
+        addT("Pot. Risc. (kW_t / vuoto=ND)", obj.kwHeat !== undefined ? String(obj.kwHeat) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          if (!t) { obj.kwHeat = undefined; return; }
+          const n = parseFloat(t);
+          if (Number.isFinite(n) && n >= 0) { obj.kwHeat = Utils.clamp(+n.toFixed(2), 0, 50); if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "measured"; }
+        });
+        addS("Fonte Potenza", obj.powerSource || ((obj.kwCool !== undefined || obj.kwHeat !== undefined) ? "datasheet" : "missing"), [
+          ["missing","ND (mancante)"],["catalog_default","Default catalogo (non misurato)"],["estimated","Stimata"],["datasheet","Scheda / Targa"],["measured","Verificata in campo"]
+        ], v => { obj.powerSource = v; });
+        addT("Incertezza (±%, opz.)", obj.powerUncertaintyPct !== undefined ? String(obj.powerUncertaintyPct) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          obj.powerUncertaintyPct = t && Number.isFinite(parseFloat(t)) ? Utils.clamp(parseFloat(t), 0, 100) : undefined;
+        });
       }
       if (obj.kind === "caldaia_int" || obj.kind === "caldaia_est" || obj.kind === "caldaia") {
         addS("Lato Parete (Auto Int/Est)", String(obj.side||1), [["1","Lato Interno muro"],["-1","Lato Esterno muro"]], v => { obj.side = parseInt(v, 10); });
@@ -1834,7 +1873,11 @@ const UI = (() => {
     if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(true); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
-    if (savedMode === "basic" || savedMode === "expert") {
+    let isGuidedParam = false;
+    try { isGuidedParam = new URLSearchParams(window.location.search).get("guided") === "1"; } catch (_) {}
+    if (isGuidedParam && typeof ControlManage !== "undefined" && ControlManage.startGuidedRoom4x3) {
+      ControlManage.startGuidedRoom4x3();
+    } else if (savedMode === "basic" || savedMode === "expert") {
       const chk = document.getElementById("chkRememberMode");
       if (chk) chk.checked = true;
       setAppMode(savedMode, { closeLauncher: true, notify: false });

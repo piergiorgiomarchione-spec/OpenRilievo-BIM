@@ -258,13 +258,8 @@ const ControlManage = (() => {
   }
 
   function startGuidedRoom4x3() {
-    if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false });
-    ProjectStore.snapshot();
-    const st = ProjectStore.state;
-    st.isDemo = false;
-    st.name = "Stanza Guidata 4x3 (Isolata)";
-    st.roomHeight = 2.70;
-    st.walls = []; st.columns = []; st.stairs = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+    if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false, closeLauncher: true });
+    ProjectStore.enterEphemeralSandbox("Stanza Guidata 4x3 (Temporanea)");
     ProjectStore.addRoomWithSharedWalls(
       [{ x: 0, y: 0 }, { x: 4.0, y: 0 }, { x: 4.0, y: 3.0 }, { x: 0, y: 3.0 }],
       { rNum: 1, code: "VANO 01", use: "Stanza 1", mat: "parquet", H: 2.70 }
@@ -349,15 +344,42 @@ const ControlManage = (() => {
   }
 
   function computeWorkSavingsCase(c = {}) {
-    const hHabitual = Number(c.habitualHours), hApp = Number(c.appHours);
-    const rate = Number(c.hourlyRate || 0);
-    const avoided = Number(c.avoidedExpenses || 0), added = Number(c.addedExpenses || 0);
-    if (!Number.isFinite(hHabitual) || !Number.isFinite(hApp)) return { ok: false, reductionPct: "ND", hoursFreed: null, capacityEur: null, expenseBalanceEur: null };
-    const hoursFreed = +(hHabitual - hApp).toFixed(3);
-    const reductionPct = hHabitual > 0 ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
-    const capacityEur = Number.isFinite(rate) && rate > 0 ? +(hoursFreed * rate).toFixed(2) : null;
-    const expenseBalanceEur = +(avoided - added).toFixed(2);
-    return { ok: true, hoursFreed, reductionPct, capacityEur, expenseBalanceEur, isWorse: hoursFreed < 0 };
+    const parseOptNum = (v) => {
+      if (v === undefined || v === null || String(v).trim() === "") return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const hHabitual = parseOptNum(c.habitualHours);
+    const hApp = parseOptNum(c.appHours);
+    const rate = parseOptNum(c.hourlyRate);
+    const avoided = parseOptNum(c.avoidedExpenses);
+    const added = parseOptNum(c.addedExpenses);
+    const isSimulated = !!c.isSimulated;
+    const source = isSimulated ? "Simulazione" : (c.source || "non_specificata");
+
+    // Forbid negative hours or invalid NaN numbers
+    if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
+        (hApp !== null && (!Number.isFinite(hApp) || hApp < 0)) ||
+        (rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
+        (avoided !== null && (!Number.isFinite(avoided) || avoided < 0)) ||
+        (added !== null && (!Number.isFinite(added) || added < 0))) {
+      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false };
+    }
+
+    // Both methods must have explicit time values; missing either method yields ND!
+    const hasBothTimes = (hHabitual !== null && hApp !== null);
+    const hoursFreed = hasBothTimes ? +(hHabitual - hApp).toFixed(3) : null;
+    const reductionPct = (hasBothTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
+    const capacityEur = (hasBothTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
+    // Both avoided and added expense fields must be present (or explicitly 0) to compute expense balance; empty -> ND!
+    const expenseBalanceEur = (avoided !== null && added !== null) ? +(avoided - added).toFixed(2) : null;
+    return {
+      ok: hasBothTimes || expenseBalanceEur !== null,
+      comparisonScope: "single_case",
+      source, isSimulated,
+      hoursFreed, reductionPct, capacityEur, expenseBalanceEur,
+      isWorse: hasBothTimes && hoursFreed < 0
+    };
   }
 
   function openControlManageModal() {
@@ -393,7 +415,7 @@ const ControlManage = (() => {
     const rmBox = document.getElementById("cmRoomsList");
     if (rmBox && (!rmBox.dataset.builtFor || rmBox.dataset.builtFor !== String((st.rooms || []).length + "_" + (st.projectId || "")))) {
       const intRms = (st.rooms || []).filter(r => !Utils.isRoomExternal(r));
-      rmBox.innerHTML = intRms.length ? intRms.map(r => `<label class="dxf-layer-chip"><input type="checkbox" class="cm-room-chk" data-rmid="${E(r.id)}" checked onchange="ControlManage.renderControlManageModal()"> ${E(r.code)} (${E(r.use)})</label>`).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
+      rmBox.innerHTML = intRms.length ? intRms.map((r, ri) => { const cid = `cmRmChk_${ri}`; return `<span class="dxf-layer-chip"><input type="checkbox" id="${cid}" class="cm-room-chk" data-rmid="${E(r.id)}" aria-label="Includi ${E(r.code)} ${E(r.use)}" checked onchange="ControlManage.renderControlManageModal()"><label for="${cid}">${E(r.code)} (${E(r.use)})</label></span>`; }).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
       rmBox.dataset.builtFor = String((st.rooms || []).length + "_" + (st.projectId || ""));
     }
     const sheet = computeQuantitySheet(getModalOpts());

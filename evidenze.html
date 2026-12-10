@@ -42,6 +42,12 @@
   figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
   figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
   footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+
+  html, body { max-width: 100%; overflow-x: hidden; }
+  code, pre, a, p, li, h1, h2, td, th, figcaption { overflow-wrap: anywhere; word-break: break-word; }
+  img { max-width: 100%; height: auto; }
+  .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .card { overflow-wrap: anywhere; max-width: 100%; }
   .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
 </style>
 </head>
@@ -63,11 +69,11 @@
   <main class="wrap">
     <span class="badge">Versione v1.0.3 · 10 dicembre 2026 · Accessibile anche senza JavaScript</span>
     <h1>Risultati e sperimentazioni (Evidenze)</h1>
-    <p><strong>Stato raccolta:</strong> In fase di raccolta (coerente con la candidatura ai Premi Agenda Digitale 2026). <strong>Versione alla candidatura:</strong> <code>v1.29_26</code> (<a href="https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/">link preservato</a>). Questa pagina separa in modo netto risultati reali documentati, contesto nazionale e scenari simulati.</p>
+    <p><strong>Stato raccolta:</strong> In fase di raccolta (coerente con la candidatura ai Premi Agenda Digitale 2026). <strong>Riferimento nel modulo di candidatura (10/12/2026):</strong> <code>v1.29_26</code> e URL <a href="https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/">piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/</a> <em>(riferimento immutabile a commit/tag esatto su GitHub da confermare a cura dell’autore; gli aggiornamenti successivi <code>v1.0.0 → v1.0.3</code> sono distinti e datati)</em>. Questa pagina separa in modo netto risultati reali documentati, contesto nazionale e scenari simulati.</p>
     <div class="note"><strong>Trasparenza:</strong> nessuna cifra dimostrativa o simulata entra nei risultati documentati. I dati non ancora raccolti restano esplicitamente vuoti con indicazione di cosa si sta misurando. Vedi anche la versione Markdown in <a href="./docs/evidenze.md">docs/evidenze.md</a>.</div>
     <h2>1. Risultati documentati (prove reali verificate, zero demo)</h2>
     <div class="card">
-      <table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>Indicatore (deduplicato)</th><th>PA</th><th>Professionisti</th><th>Cittadini / Imprese</th><th>Cosa si sta misurando</th></tr></thead>
         <tbody>
           <tr><td>Persone coinvolte</td><td>—</td><td>—</td><td>—</td><td>Utenti esterni reali (esclusi test interni dell'autore)</td></tr>
@@ -77,7 +83,7 @@
           <tr><td>Secondo impiego spontaneo</td><td>—</td><td>—</td><td>—</td><td>Riuso autonomo oltre la prima sessione</td></tr>
           <tr><td>Adozioni formali</td><td>0</td><td>0</td><td>0</td><td>Conteggiate solo con atto/delibera documentata</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p style="font-size:13.5px;color:var(--muted);">Lettere personali sono classificate come <em>testimonianze</em> e pubblicate solo in estratti autorizzati non identificabili.</p>
     </div>
     <h2>Limiti noti ed esiti negativi registrati</h2>
@@ -91,7 +97,7 @@
     <h2>2. Pubblico potenziale (dati di contesto nazionali — NON attribuiti al prodotto)</h2>
     <div class="card">
       <p style="font-size:13.5px;color:var(--muted);"><strong>Avvertenza:</strong> non sommare questi numeri tra loro (gruppi parzialmente sovrapposti) e non attribuirli a OpenRilievo BIM. Nessuna percentuale nazionale nota sulla capacità autonoma di preparare un preventivo.</p>
-      <table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>Fonte ufficiale</th><th>Dato di contesto</th><th>Nota</th></tr></thead>
         <tbody>
           <tr><td><a href="https://www.cni.it/media-ing/news/294-2026/5270-cni-al-lavoro-per-la-formazione-degli-ingegneri-della-pa" target="_blank" rel="noopener">CNI (2026)</a></td><td>~<strong>35.000</strong> ingegneri nella PA</td><td>Tutte le discipline, non solo edilizia</td></tr>
@@ -100,7 +106,7 @@
           <tr><td><a href="https://www.inarcassa.it/sites/default/files/legacy/documents/2026-04/BC%202025_definitivo.pdf#page=24" target="_blank" rel="noopener">Inarcassa (BC 2025, p. 24)</a></td><td><strong>253.017</strong> ingegneri · <strong>159.769</strong> architetti</td><td>Iscritti agli albi professionali</td></tr>
           <tr><td><a href="https://www.cassageometri.it/documents/20142/75659/Bilancio%2Bconsuntivo%2B2025.pdf/ab5c5b85-81fa-f956-2c5a-dac995eef11e#page=31" target="_blank" rel="noopener">Cassa Geometri (BC 2025, p. 31)</a></td><td><strong>71.395</strong> iscritti alla Cassa</td><td>Iscritti Cassa Geometri 2025</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
     <h2>3. Scenari modificabili</h2>
     <p>Per simulare il tempo liberato su casi comparabili o ipotesi di estensione su più enti, usa i moduli interattivi dedicati nella home: <a href="./index.html#quanto-lavoro">Quanto lavoro si può risparmiare?</a> e <a href="./index.html#ipotesi-estensione">Ipotesi di estensione</a>.</p>

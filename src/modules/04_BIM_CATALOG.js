@@ -109,8 +109,8 @@ const BIM_CATALOG = {
     {
       family: "hvac", icon: "❄️", name: "Clima & Fancoil", sub: "(kW)", ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", layer: "IMPIANTI_IDRAULICI", defaultZ: 2.30,
       variants: [
-        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, btu: 12000, hvacMode: "both", kwCool: 3.5, kwHeat: 3.8, kw: "3.5" },
-        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, btu: 9000, hvacMode: "both", kwCool: 2.6, kwHeat: 3.0, kw: "2.6" }
+        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" },
+        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" }
       ]
     },
     {

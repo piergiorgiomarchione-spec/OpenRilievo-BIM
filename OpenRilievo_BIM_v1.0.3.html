@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-BmDLaCxa306fvSR2sDJkEoq8Sr8xlA9I1xjWYuwhAjY=' 'unsafe-inline'; script-src-elem 'self' 'sha256-BmDLaCxa306fvSR2sDJkEoq8Sr8xlA9I1xjWYuwhAjY='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-0f45SJDs/rK2SxbhX/EGM5WL43m0ha7WLgq/M4vUXPU=' 'unsafe-inline'; script-src-elem 'self' 'sha256-0f45SJDs/rK2SxbhX/EGM5WL43m0ha7WLgq/M4vUXPU='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <title>OpenRilievo BIM v1.0.3 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
@@ -1735,11 +1735,11 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
       Pensato per cittadini con dimestichezza digitale e imprese che vogliono gestire quantità trasparenti gratis. Ogni faccia fisica è contata una sola volta. <b>Verificare sempre sul posto prima dell'ordine.</b> Nessun invio automatico.
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
-      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPav" checked onchange="ControlManage.renderControlManageModal()"> Pavimenti</label>
-      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPit" checked onchange="ControlManage.renderControlManageModal()"> Pittura (pareti+soffitti)</label>
-      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatBat" checked onchange="ControlManage.renderControlManageModal()"> Battiscopa</label>
-      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatRiv" onchange="ControlManage.renderControlManageModal()"> Rivestimenti</label>
-      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatInf" onchange="ControlManage.renderControlManageModal()"> Infissi</label>
+      <span class="dxf-layer-chip"><input type="checkbox" id="cmCatPav" checked onchange="ControlManage.renderControlManageModal()"><label for="cmCatPav">Pavimenti</label></span>
+      <span class="dxf-layer-chip"><input type="checkbox" id="cmCatPit" checked onchange="ControlManage.renderControlManageModal()"><label for="cmCatPit">Pittura (pareti+soffitti)</label></span>
+      <span class="dxf-layer-chip"><input type="checkbox" id="cmCatBat" checked onchange="ControlManage.renderControlManageModal()"><label for="cmCatBat">Battiscopa</label></span>
+      <span class="dxf-layer-chip"><input type="checkbox" id="cmCatRiv" onchange="ControlManage.renderControlManageModal()"><label for="cmCatRiv">Rivestimenti</label></span>
+      <span class="dxf-layer-chip"><input type="checkbox" id="cmCatInf" onchange="ControlManage.renderControlManageModal()"><label for="cmCatInf">Infissi</label></span>
     </div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="cmDedThr">Soglia detrazione aperture (m²)</label>
@@ -2531,7 +2531,10 @@ const Security = (() => {
         innerSide: (w && w.innerSide === -1) ? -1 : 1,
         referenceLine: ["inner", "center", "outer"].includes(w && w.referenceLine) ? w.referenceLine : "inner",
         parentWallCode: (w && w.parentWallCode) ? safeStr(w.parentWallCode, 16, "") : undefined,
-        arcGroupId: (w && w.arcGroupId) ? safeId(w.arcGroupId, "arc") : undefined
+        arcGroupId: (w && w.arcGroupId) ? safeId(w.arcGroupId, "arc") : undefined,
+        origin: ["manual", "voice_text", "catalog_default", "dxf", "cadastral", "photo", "demo"].includes(w && w.origin) ? w.origin : undefined,
+        verifiedState: ["measured", "default", "to_verify", "demo"].includes(w && w.verifiedState) ? w.verifiedState : undefined,
+        omissionNote: (w && w.omissionNote) ? safeStr(w.omissionNote, 160) : undefined
       };
     });
     const wallIdSet = new Set(walls.map(w => w.id));
@@ -2558,7 +2561,16 @@ const Security = (() => {
         hMin: (rm && rm.hMin !== undefined) ? safeNum(rm.hMin, 0.5, 6.0, 1.80) : undefined,
         hMax: (rm && rm.hMax !== undefined) ? safeNum(rm.hMax, 1.5, 8.0, 3.20) : undefined,
         zones: rawZones && rawZones.length ? rawZones : undefined,
-        raiRatio: [0, 8, 10, 12].includes(Number(rm && rm.raiRatio)) ? Number(rm.raiRatio) : 0,
+        raiRatio: [0, 8, 10, 12, 16].includes(Number(rm && rm.raiRatio)) ? Number(rm.raiRatio) : 0,
+        raiNormRef: (rm && rm.raiNormRef) ? safeStr(rm.raiNormRef, 120) : undefined,
+        derogaNote: (rm && rm.derogaNote) ? safeStr(rm.derogaNote, 160) : undefined,
+        heightOverride: typeof (rm && rm.heightOverride) === "boolean" ? rm.heightOverride : undefined,
+        heightOrigin: ["manual", "voice_text", "catalog_default", "dxf", "cadastral", "photo", "demo"].includes(rm && rm.heightOrigin) ? rm.heightOrigin : undefined,
+        heightVerified: ["measured", "default", "to_verify", "demo"].includes(rm && rm.heightVerified) ? rm.heightVerified : undefined,
+        origin: ["manual", "voice_text", "catalog_default", "dxf", "cadastral", "photo", "demo"].includes(rm && rm.origin) ? rm.origin : undefined,
+        verifiedState: ["measured", "default", "to_verify", "demo"].includes(rm && rm.verifiedState) ? rm.verifiedState : undefined,
+        omissionNote: (rm && rm.omissionNote) ? safeStr(rm.omissionNote, 160) : undefined,
+        photoOmissionNote: (rm && rm.photoOmissionNote) ? safeStr(rm.photoOmissionNote, 160) : undefined,
         hasPhoto360: !!(rm && rm.hasPhoto360),
         isTrueInner: typeof (rm && rm.isTrueInner) === "boolean" ? rm.isTrueInner : undefined,
         poly: (Array.isArray(rm && rm.poly) ? rm.poly : []).slice(0, 64).map(pt => ({
@@ -2582,7 +2594,15 @@ const Security = (() => {
         width: safeNum(o.width, 0.25, 10, 0.90), height: safeNum(o.height, 0.30, 5, 2.10),
         zElevation: safeNum(o.zElevation, 0, 5, 0), side: o.side === -1 ? -1 : 1,
         doorType: o.doorType === "scorrevole" ? "scorrevole" : "battente",
-        openMode: o.openMode === "vasistas" ? "vasistas" : "battente",
+        openMode: ["battente", "vasistas", "fisso", "scorrevole", "parziale", "non_specificato"].includes(o.openMode) ? o.openMode : (o.isFixed === true ? "fisso" : "battente"),
+        isFixed: typeof o.isFixed === "boolean" ? o.isFixed : (o.openMode === "fisso" ? true : undefined),
+        openableRatio: (o.openableRatio !== undefined && o.openableRatio !== null && o.openableRatio !== "" && Number.isFinite(Number(o.openableRatio))) ? safeNum(o.openableRatio, 0, 1, 0) : undefined,
+        glassFactor: (o.glassFactor !== undefined && o.glassFactor !== null && Number(o.glassFactor) > 0) ? safeNum(o.glassFactor, 0.2, 1.0, 1.0) : undefined,
+        hasObstacle: typeof o.hasObstacle === "boolean" ? o.hasObstacle : undefined,
+        deepLoggia: typeof o.deepLoggia === "boolean" ? o.deepLoggia : undefined,
+        origin: ["manual", "voice_text", "catalog_default", "dxf", "cadastral", "photo", "demo"].includes(o.origin) ? o.origin : undefined,
+        verifiedState: ["measured", "default", "to_verify", "demo"].includes(o.verifiedState) ? o.verifiedState : undefined,
+        omissionNote: o.omissionNote ? safeStr(o.omissionNote, 160) : undefined,
         hasShutterBox: !!o.hasShutterBox,
         shutterBoxType: ["filo_muro", "sporgente"].includes(o.shutterBoxType) ? o.shutterBoxType : "sporgente",
         frameMat: ["pvc", "legno", "alluminio"].includes(o.frameMat) ? o.frameMat : undefined,
@@ -2620,8 +2640,15 @@ const Security = (() => {
         kw: (e && e.kw !== undefined) ? safeStr(e.kw, 16) : undefined,
         btu: (e && e.btu !== undefined && Number(e.btu) > 0) ? safeNum(e.btu, 3000, 120000, 12000) : undefined,
         hvacMode: ["cool", "heat", "both"].includes(e && e.hvacMode) ? e.hvacMode : undefined,
-        kwCool: (e && e.kwCool !== undefined && Number(e.kwCool) >= 0) ? safeNum(e.kwCool, 0, 50, 3.5) : undefined,
-        kwHeat: (e && e.kwHeat !== undefined && Number(e.kwHeat) >= 0) ? safeNum(e.kwHeat, 0, 50, 3.8) : undefined,
+        kwCool: (e && e.kwCool !== undefined && e.kwCool !== null && e.kwCool !== "" && Number.isFinite(Number(e.kwCool)) && Number(e.kwCool) >= 0) ? safeNum(e.kwCool, 0, 50, 0) : undefined,
+        kwHeat: (e && e.kwHeat !== undefined && e.kwHeat !== null && e.kwHeat !== "" && Number.isFinite(Number(e.kwHeat)) && Number(e.kwHeat) >= 0) ? safeNum(e.kwHeat, 0, 50, 0) : undefined,
+        availableKwCool: (e && e.availableKwCool !== undefined && e.availableKwCool !== null && e.availableKwCool !== "" && Number.isFinite(Number(e.availableKwCool)) && Number(e.availableKwCool) >= 0) ? safeNum(e.availableKwCool, 0, 50, 0) : undefined,
+        availableKwHeat: (e && e.availableKwHeat !== undefined && e.availableKwHeat !== null && e.availableKwHeat !== "" && Number.isFinite(Number(e.availableKwHeat)) && Number(e.availableKwHeat) >= 0) ? safeNum(e.availableKwHeat, 0, 50, 0) : undefined,
+        powerSource: ["measured", "datasheet", "catalog_default", "estimated", "missing"].includes(e && e.powerSource) ? e.powerSource : undefined,
+        powerUncertaintyPct: (e && e.powerUncertaintyPct !== undefined && e.powerUncertaintyPct !== null && e.powerUncertaintyPct !== "" && Number.isFinite(Number(e.powerUncertaintyPct))) ? safeNum(e.powerUncertaintyPct, 0, 100, 0) : undefined,
+        origin: ["manual", "voice_text", "catalog_default", "dxf", "cadastral", "photo", "demo"].includes(e && e.origin) ? e.origin : undefined,
+        verifiedState: ["measured", "default", "to_verify", "demo"].includes(e && e.verifiedState) ? e.verifiedState : undefined,
+        omissionNote: (e && e.omissionNote) ? safeStr(e.omissionNote, 160) : undefined,
         radius: (e && e.radius) ? safeNum(e.radius, 1, 50, 15) : undefined,
         extType: (e && e.extType) ? safeStr(e.extType, 24) : undefined,
         kg: (e && e.kg) ? safeNum(e.kg, 1, 50, 6) : undefined,
@@ -3243,8 +3270,8 @@ const BIM_CATALOG = {
     {
       family: "hvac", icon: "❄️", name: "Clima & Fancoil", sub: "(kW)", ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", layer: "IMPIANTI_IDRAULICI", defaultZ: 2.30,
       variants: [
-        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, btu: 12000, hvacMode: "both", kwCool: 3.5, kwHeat: 3.8, kw: "3.5" },
-        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, btu: 9000, hvacMode: "both", kwCool: 2.6, kwHeat: 3.0, kw: "2.6" }
+        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" },
+        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" }
       ]
     },
     {
@@ -3848,15 +3875,20 @@ const Utils = (() => {
       const illumA = grossOpArea * opGlassFactor;
       const isFixed = !!(op.isFixed || op.openMode === "fisso");
       const isSliding = (op.openMode === "scorrevole" || op.doorType === "scorrevole");
+      const isPartial = (op.openMode === "parziale");
+      const isOpenUnspecified = (op.openMode === "non_specificato");
       let openRatio = 1.0;
-      if (Number.isFinite(Number(op.openableRatio)) && Number(op.openableRatio) >= 0) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
-      else if (isFixed) openRatio = 0.0;
-      else if (isSliding) openRatio = 0.5;
+      if (isFixed) openRatio = 0.0;
+      else if (op.openableRatio !== undefined && op.openableRatio !== null && op.openableRatio !== "" && Number.isFinite(Number(op.openableRatio))) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
+      else if (isOpenUnspecified) { openRatio = 0.0; hasMissingOpenData = true; }
+      else if (isSliding || isPartial) openRatio = 0.5;
       const openA = grossOpArea * opGlassFactor * openRatio;
 
-      if (op.verifiedState === "to_verify" || op.verifiedState === "default") hasMissingOpenData = true;
+      if (op.verifiedState === "to_verify" || op.verifiedState === "default" || isOpenUnspecified) hasMissingOpenData = true;
       if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
       if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
+      if (isPartial) extraChecks.push(`${op.code}: apertura parziale (${Math.round(openRatio * 100)}%)`);
+      if (isOpenUnspecified) extraChecks.push(`${op.code}: apribilità non specificata (non assunta al 100%)`);
       if (op.hasObstacle || op.deepLoggia) extraChecks.push(`${op.code}: ostacolo/affaccio profondo da verificare`);
 
       illuminatingArea += illumA;
@@ -4060,10 +4092,11 @@ const Utils = (() => {
       }
       if (!rm.poly || !pointInPoly(ux, uy, rm.poly)) continue;
       const mode = el.hvacMode || "both";
-      const rawBtu = Number(el.btu) > 0 ? Number(el.btu) : null;
-      const rawKw = (el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
-      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
-      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : null;
+      const isCatalogDef = (el.powerSource === "catalog_default" || el.powerSource === "missing");
+      const rawBtu = (!isCatalogDef && Number(el.btu) > 0) ? Number(el.btu) : null;
+      const rawKw = (!isCatalogDef && el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
+      const kwC = (!isCatalogDef && Number(el.kwCool) > 0) ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
+      const kwH = (!isCatalogDef && Number(el.kwHeat) > 0) ? Number(el.kwHeat) : null;
       const availC = Number(el.availableKwCool) > 0 ? Number(el.availableKwCool) : kwC;
       const availH = Number(el.availableKwHeat) > 0 ? Number(el.availableKwHeat) : kwH;
 
@@ -4991,6 +5024,7 @@ const ProjectStore = (() => {
     };
   }
   function loadDemoVilletta() {
+    ephemeralMode = false;
     state = createDemoVillettaState();
     activeProjId = "proj_demo_villetta";
     selected = null; inspectorOpen = false;
@@ -6719,7 +6753,7 @@ const ProjectStore = (() => {
     return mergedLabels;
   }
 
-  let activeProjId = "proj_default", projectList = [];
+  let activeProjId = "proj_default", projectList = [], ephemeralMode = false;
   function ensureProjId() {
     if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
     activeProjId = state.projectId;
@@ -6915,6 +6949,7 @@ const ProjectStore = (() => {
   let saveT = null;
   function scheduleAutoSave() {
     clearTimeout(saveT);
+    if (ephemeralMode) return;
     if (activeProjId === "proj_demo" && state.isDemo) return;
     const scheduledProjId = activeProjId;
     saveT = setTimeout(() => {
@@ -6997,6 +7032,12 @@ const ProjectStore = (() => {
   }
 
   function saveNow(notify = false) {
+    if (ephemeralMode) {
+      if (notify) {
+        Utils.toast("ℹ️ Stanza guidata temporanea: usa «➕ Salva come Nuovo» in 💾 Progetti per salvarla in archivio.", 3800);
+      }
+      return Promise.resolve({ skipped: true, reason: "ephemeral" });
+    }
     ensureProjId();
     ensureIdentityGuids(state);
     syncActiveFloor();
@@ -7122,6 +7163,7 @@ const ProjectStore = (() => {
   }
 
   function loadProjectById(id) {
+    ephemeralMode = false;
     const rec = projectList.find(p => p.id === id);
     if (!rec || !rec.data) return { ok: false, error: "Progetto non trovato" };
     let validated;
@@ -7165,6 +7207,7 @@ const ProjectStore = (() => {
   }
 
   async function importProjectJSON(rawText, opts = {}) {
+    ephemeralMode = false;
     const mode = opts.mode === "replace" ? "replace" : "copy";
     let plainText = String(rawText || "");
     try {
@@ -7213,16 +7256,18 @@ const ProjectStore = (() => {
   }
 
   async function saveAsNewProject() {
+    const wasEphemeral = ephemeralMode;
     const prevId = activeProjId;
     const newId = Utils.uid("proj");
     clearTimeout(saveT);
+    ephemeralMode = false;
     activeProjId = newId; state.projectId = newId; state.isDemo = false;
     state.projectGuid = Utils.ifcGuid();
     switchHistoryBucket(newId);
     clearHistoryBucket(newId);
     committedRev = 0; dirtyRev = 0;
     if (!state.name || state.name === "DEMO Appartamento Completo" || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
-    if (prevId && prevId !== newId && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
+    if (!wasEphemeral && prevId && prevId !== newId && prevId !== "proj_guided_ephemeral" && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
       await MediaStore.duplicateProjectMedia(prevId, newId);
     }
     return saveNow(true);
@@ -7278,6 +7323,7 @@ const ProjectStore = (() => {
 
   function resetDemo() {
     clearTimeout(saveT);
+    ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
     state = createDemoState();
@@ -7446,6 +7492,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     if (activeProjId !== "proj_demo" || !state.isDemo) await saveNow(false);
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    ephemeralMode = false;
     const newId = Utils.uid("proj");
     state = createEmptyState(); dxfUnderlay = null;
     state.projectId = newId; activeProjId = newId;
@@ -7929,6 +7976,43 @@ const ProjectStore = (() => {
     return rm;
   }
 
+
+  function enterEphemeralSandbox(sandboxName = "Stanza Guidata 4x3 (Temporanea)") {
+    clearTimeout(saveT);
+    ephemeralMode = true;
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    dxfUnderlay = null;
+    state = createEmptyState();
+    state.isDemo = false;
+    state.name = sandboxName;
+    activeProjId = "proj_guided_ephemeral";
+    state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = 0; dirtyRev = 0;
+    selected = null; inspectorOpen = false; setWallPreview(null);
+    saveStatus = { state: "idle", rev: 0, lastSavedAt: null, lastError: null, storageMode: "ephemeral" };
+    updateSaveIndicator();
+    return state;
+  }
+
+  function resetEmptyImmediate(opts = {}) {
+    clearTimeout(saveT);
+    ephemeralMode = !!opts.ephemeral;
+    dxfUnderlay = null;
+    state = createEmptyState();
+    if (opts.roomHeight !== undefined) state.roomHeight = Number(opts.roomHeight);
+    if (opts.northDeg !== undefined) state.northDeg = Number(opts.northDeg);
+    activeProjId = opts.projectId || (ephemeralMode ? "proj_guided_ephemeral" : Utils.uid("proj"));
+    state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = 0; dirtyRev = 0;
+    selected = null; inspectorOpen = false; setWallPreview(null);
+    emit("reset");
+    return state;
+  }
+
   return {
     get state() { return state; }, set state(s) { state = s; }, get selected() { return selected; },
     get angleSnapStep() { return angleSnapStep; }, set angleSnapStep(v) { angleSnapStep = v; },
@@ -7945,7 +8029,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 
@@ -16420,7 +16504,27 @@ const UI = (() => {
       if (obj.kind==="door" && obj.doorType!=="scorrevole") { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
       else if (obj.kind==="window") {
         addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
-        addS("Apertura Finestra", obj.openMode||"battente", [["battente","Battente"],["vasistas","Vasistas (Ribalta)"]], v=>{obj.openMode=v;if(v==="vasistas")obj.leaves=1;});
+        const curOm = obj.isFixed ? "fisso" : (obj.openMode || "battente");
+        addS("Apertura / Apribilità", curOm, [
+          ["battente","Battente (100% aprib.)"],
+          ["vasistas","Vasistas (Ribalta)"],
+          ["scorrevole","Scorrevole (50% aprib.)"],
+          ["parziale","Parziale (indica %)"],
+          ["fisso","Vetro Fisso (0% aria)"],
+          ["non_specificato","Non specificato (ND)"]
+        ], v => {
+          obj.openMode = v;
+          obj.isFixed = (v === "fisso");
+          if (v === "fisso") obj.openableRatio = 0;
+          else if (v === "scorrevole") obj.openableRatio = 0.5;
+          else if (v === "parziale") { if (obj.openableRatio === undefined || obj.openableRatio === 0 || obj.openableRatio === 1) obj.openableRatio = 0.5; }
+          else if (v === "non_specificato") obj.openableRatio = undefined;
+          else { obj.openableRatio = 1; if (v === "vasistas") obj.leaves = 1; }
+        });
+        if (obj.openMode === "parziale") {
+          addN("Quota apribile (0–1)", obj.openableRatio !== undefined ? obj.openableRatio : 0.5, 0.05, v => { obj.openableRatio = Utils.clamp(+Number(v).toFixed(2), 0, 1); });
+        }
+        addS("Stato misure", obj.verifiedState || "default", [["measured","Misurato / Verificato"],["default","Predefinito (da verificare)"],["to_verify","Da verificare"]], v => { obj.verifiedState = v; });
         if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
       }
       if (obj.kind==="window" || obj.kind==="french_door") {
@@ -16451,21 +16555,40 @@ const UI = (() => {
         addN("H elementi (m, opz.)", obj.H||0.60, 0.05, val => { obj.H = Utils.clamp(val, 0.25, 2.20); });
       }
       if (obj.kind === "ac_split" || obj.kind === "fancoil") {
-        const curBtu = Number(obj.btu) || 12000;
-        addS("Potenza (BTU/h)", String(curBtu), [
-          ["7000","7.000 BTU/h (~2.0 kW)"],["9000","9.000 BTU/h (~2.6 kW)"],["12000","12.000 BTU/h (~3.5 kW)"],
-          ["15000","15.000 BTU/h (~4.4 kW)"],["18000","18.000 BTU/h (~5.3 kW)"],["24000","24.000 BTU/h (~7.0 kW)"],
-          ["30000","30.000 BTU/h (~8.8 kW)"],["36000","36.000 BTU/h (~10.5 kW)"]
+        const curBtu = (obj.btu !== undefined && Number(obj.btu) > 0) ? String(obj.btu) : "";
+        addS("Potenza Targa (BTU/h)", curBtu, [
+          ["","ND (non rilevata)"],
+          ["7000","7.000 BTU/h (~2.05 kW_f)"],["9000","9.000 BTU/h (~2.64 kW_f)"],["12000","12.000 BTU/h (~3.52 kW_f)"],
+          ["15000","15.000 BTU/h (~4.40 kW_f)"],["18000","18.000 BTU/h (~5.28 kW_f)"],["24000","24.000 BTU/h (~7.03 kW_f)"],
+          ["30000","30.000 BTU/h (~8.79 kW_f)"],["36000","36.000 BTU/h (~10.55 kW_f)"]
         ], v => {
-          const b = parseInt(v, 10) || 12000;
+          if (!v) { obj.btu = undefined; obj.kwCool = undefined; obj.kw = ""; obj.powerSource = "missing"; return; }
+          const b = parseInt(v, 10);
           obj.btu = b;
           obj.kwCool = +(b / 3412).toFixed(2);
-          obj.kwHeat = +((b / 3412) * 1.08).toFixed(2);
           obj.kw = String(obj.kwCool);
+          if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "datasheet";
         });
         addS("Modalità Climatizz.", obj.hvacMode || "both", [["both","🔵🔴 Caldo + Freddo"],["cool","🔵 Solo Freddo"],["heat","🔴 Solo Caldo"]], v => { obj.hvacMode = v; });
-        addN("Pot. Raffr. (kW)", obj.kwCool !== undefined ? obj.kwCool : +(curBtu / 3412).toFixed(2), 0.1, v => { obj.kwCool = Utils.clamp(+Number(v).toFixed(2), 0, 50); obj.kw = String(obj.kwCool); });
-        addN("Pot. Risc. (kW)", obj.kwHeat !== undefined ? obj.kwHeat : +((curBtu / 3412) * 1.08).toFixed(2), 0.1, v => { obj.kwHeat = Utils.clamp(+Number(v).toFixed(2), 0, 50); });
+        addT("Pot. Raffr. (kW_f / vuoto=ND)", obj.kwCool !== undefined ? String(obj.kwCool) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          if (!t) { obj.kwCool = undefined; obj.kw = ""; return; }
+          const n = parseFloat(t);
+          if (Number.isFinite(n) && n >= 0) { obj.kwCool = Utils.clamp(+n.toFixed(2), 0, 50); obj.kw = String(obj.kwCool); if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "measured"; }
+        });
+        addT("Pot. Risc. (kW_t / vuoto=ND)", obj.kwHeat !== undefined ? String(obj.kwHeat) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          if (!t) { obj.kwHeat = undefined; return; }
+          const n = parseFloat(t);
+          if (Number.isFinite(n) && n >= 0) { obj.kwHeat = Utils.clamp(+n.toFixed(2), 0, 50); if (!obj.powerSource || obj.powerSource === "missing" || obj.powerSource === "catalog_default") obj.powerSource = "measured"; }
+        });
+        addS("Fonte Potenza", obj.powerSource || ((obj.kwCool !== undefined || obj.kwHeat !== undefined) ? "datasheet" : "missing"), [
+          ["missing","ND (mancante)"],["catalog_default","Default catalogo (non misurato)"],["estimated","Stimata"],["datasheet","Scheda / Targa"],["measured","Verificata in campo"]
+        ], v => { obj.powerSource = v; });
+        addT("Incertezza (±%, opz.)", obj.powerUncertaintyPct !== undefined ? String(obj.powerUncertaintyPct) : "", v => {
+          const t = String(v || "").trim().replace(",", ".");
+          obj.powerUncertaintyPct = t && Number.isFinite(parseFloat(t)) ? Utils.clamp(parseFloat(t), 0, 100) : undefined;
+        });
       }
       if (obj.kind === "caldaia_int" || obj.kind === "caldaia_est" || obj.kind === "caldaia") {
         addS("Lato Parete (Auto Int/Est)", String(obj.side||1), [["1","Lato Interno muro"],["-1","Lato Esterno muro"]], v => { obj.side = parseInt(v, 10); });
@@ -17653,7 +17776,11 @@ const UI = (() => {
     if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(true); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
-    if (savedMode === "basic" || savedMode === "expert") {
+    let isGuidedParam = false;
+    try { isGuidedParam = new URLSearchParams(window.location.search).get("guided") === "1"; } catch (_) {}
+    if (isGuidedParam && typeof ControlManage !== "undefined" && ControlManage.startGuidedRoom4x3) {
+      ControlManage.startGuidedRoom4x3();
+    } else if (savedMode === "basic" || savedMode === "expert") {
       const chk = document.getElementById("chkRememberMode");
       if (chk) chk.checked = true;
       setAppMode(savedMode, { closeLauncher: true, notify: false });
@@ -25299,13 +25426,8 @@ const ControlManage = (() => {
   }
 
   function startGuidedRoom4x3() {
-    if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false });
-    ProjectStore.snapshot();
-    const st = ProjectStore.state;
-    st.isDemo = false;
-    st.name = "Stanza Guidata 4x3 (Isolata)";
-    st.roomHeight = 2.70;
-    st.walls = []; st.columns = []; st.stairs = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+    if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false, closeLauncher: true });
+    ProjectStore.enterEphemeralSandbox("Stanza Guidata 4x3 (Temporanea)");
     ProjectStore.addRoomWithSharedWalls(
       [{ x: 0, y: 0 }, { x: 4.0, y: 0 }, { x: 4.0, y: 3.0 }, { x: 0, y: 3.0 }],
       { rNum: 1, code: "VANO 01", use: "Stanza 1", mat: "parquet", H: 2.70 }
@@ -25390,15 +25512,42 @@ const ControlManage = (() => {
   }
 
   function computeWorkSavingsCase(c = {}) {
-    const hHabitual = Number(c.habitualHours), hApp = Number(c.appHours);
-    const rate = Number(c.hourlyRate || 0);
-    const avoided = Number(c.avoidedExpenses || 0), added = Number(c.addedExpenses || 0);
-    if (!Number.isFinite(hHabitual) || !Number.isFinite(hApp)) return { ok: false, reductionPct: "ND", hoursFreed: null, capacityEur: null, expenseBalanceEur: null };
-    const hoursFreed = +(hHabitual - hApp).toFixed(3);
-    const reductionPct = hHabitual > 0 ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
-    const capacityEur = Number.isFinite(rate) && rate > 0 ? +(hoursFreed * rate).toFixed(2) : null;
-    const expenseBalanceEur = +(avoided - added).toFixed(2);
-    return { ok: true, hoursFreed, reductionPct, capacityEur, expenseBalanceEur, isWorse: hoursFreed < 0 };
+    const parseOptNum = (v) => {
+      if (v === undefined || v === null || String(v).trim() === "") return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const hHabitual = parseOptNum(c.habitualHours);
+    const hApp = parseOptNum(c.appHours);
+    const rate = parseOptNum(c.hourlyRate);
+    const avoided = parseOptNum(c.avoidedExpenses);
+    const added = parseOptNum(c.addedExpenses);
+    const isSimulated = !!c.isSimulated;
+    const source = isSimulated ? "Simulazione" : (c.source || "non_specificata");
+
+    // Forbid negative hours or invalid NaN numbers
+    if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
+        (hApp !== null && (!Number.isFinite(hApp) || hApp < 0)) ||
+        (rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
+        (avoided !== null && (!Number.isFinite(avoided) || avoided < 0)) ||
+        (added !== null && (!Number.isFinite(added) || added < 0))) {
+      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false };
+    }
+
+    // Both methods must have explicit time values; missing either method yields ND!
+    const hasBothTimes = (hHabitual !== null && hApp !== null);
+    const hoursFreed = hasBothTimes ? +(hHabitual - hApp).toFixed(3) : null;
+    const reductionPct = (hasBothTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
+    const capacityEur = (hasBothTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
+    // Both avoided and added expense fields must be present (or explicitly 0) to compute expense balance; empty -> ND!
+    const expenseBalanceEur = (avoided !== null && added !== null) ? +(avoided - added).toFixed(2) : null;
+    return {
+      ok: hasBothTimes || expenseBalanceEur !== null,
+      comparisonScope: "single_case",
+      source, isSimulated,
+      hoursFreed, reductionPct, capacityEur, expenseBalanceEur,
+      isWorse: hasBothTimes && hoursFreed < 0
+    };
   }
 
   function openControlManageModal() {
@@ -25434,7 +25583,7 @@ const ControlManage = (() => {
     const rmBox = document.getElementById("cmRoomsList");
     if (rmBox && (!rmBox.dataset.builtFor || rmBox.dataset.builtFor !== String((st.rooms || []).length + "_" + (st.projectId || "")))) {
       const intRms = (st.rooms || []).filter(r => !Utils.isRoomExternal(r));
-      rmBox.innerHTML = intRms.length ? intRms.map(r => `<label class="dxf-layer-chip"><input type="checkbox" class="cm-room-chk" data-rmid="${E(r.id)}" checked onchange="ControlManage.renderControlManageModal()"> ${E(r.code)} (${E(r.use)})</label>`).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
+      rmBox.innerHTML = intRms.length ? intRms.map((r, ri) => { const cid = `cmRmChk_${ri}`; return `<span class="dxf-layer-chip"><input type="checkbox" id="${cid}" class="cm-room-chk" data-rmid="${E(r.id)}" aria-label="Includi ${E(r.code)} ${E(r.use)}" checked onchange="ControlManage.renderControlManageModal()"><label for="${cid}">${E(r.code)} (${E(r.use)})</label></span>`; }).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
       rmBox.dataset.builtFor = String((st.rooms || []).length + "_" + (st.projectId || ""));
     }
     const sheet = computeQuantitySheet(getModalOpts());
@@ -25476,14 +25625,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-if (typeof window !== "undefined" && typeof URLSearchParams !== "undefined") {
-  try {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.get("guided") === "1" && typeof ControlManage !== "undefined") {
-      setTimeout(() => ControlManage.startGuidedRoom4x3(), 180);
-    }
-  } catch (_) {}
-}
 </script>
 
 

@@ -456,15 +456,20 @@ const Utils = (() => {
       const illumA = grossOpArea * opGlassFactor;
       const isFixed = !!(op.isFixed || op.openMode === "fisso");
       const isSliding = (op.openMode === "scorrevole" || op.doorType === "scorrevole");
+      const isPartial = (op.openMode === "parziale");
+      const isOpenUnspecified = (op.openMode === "non_specificato");
       let openRatio = 1.0;
-      if (Number.isFinite(Number(op.openableRatio)) && Number(op.openableRatio) >= 0) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
-      else if (isFixed) openRatio = 0.0;
-      else if (isSliding) openRatio = 0.5;
+      if (isFixed) openRatio = 0.0;
+      else if (op.openableRatio !== undefined && op.openableRatio !== null && op.openableRatio !== "" && Number.isFinite(Number(op.openableRatio))) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
+      else if (isOpenUnspecified) { openRatio = 0.0; hasMissingOpenData = true; }
+      else if (isSliding || isPartial) openRatio = 0.5;
       const openA = grossOpArea * opGlassFactor * openRatio;
 
-      if (op.verifiedState === "to_verify" || op.verifiedState === "default") hasMissingOpenData = true;
+      if (op.verifiedState === "to_verify" || op.verifiedState === "default" || isOpenUnspecified) hasMissingOpenData = true;
       if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
       if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
+      if (isPartial) extraChecks.push(`${op.code}: apertura parziale (${Math.round(openRatio * 100)}%)`);
+      if (isOpenUnspecified) extraChecks.push(`${op.code}: apribilità non specificata (non assunta al 100%)`);
       if (op.hasObstacle || op.deepLoggia) extraChecks.push(`${op.code}: ostacolo/affaccio profondo da verificare`);
 
       illuminatingArea += illumA;
@@ -668,10 +673,11 @@ const Utils = (() => {
       }
       if (!rm.poly || !pointInPoly(ux, uy, rm.poly)) continue;
       const mode = el.hvacMode || "both";
-      const rawBtu = Number(el.btu) > 0 ? Number(el.btu) : null;
-      const rawKw = (el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
-      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
-      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : null;
+      const isCatalogDef = (el.powerSource === "catalog_default" || el.powerSource === "missing");
+      const rawBtu = (!isCatalogDef && Number(el.btu) > 0) ? Number(el.btu) : null;
+      const rawKw = (!isCatalogDef && el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
+      const kwC = (!isCatalogDef && Number(el.kwCool) > 0) ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
+      const kwH = (!isCatalogDef && Number(el.kwHeat) > 0) ? Number(el.kwHeat) : null;
       const availC = Number(el.availableKwCool) > 0 ? Number(el.availableKwCool) : kwC;
       const availH = Number(el.availableKwHeat) > 0 ? Number(el.availableKwHeat) : kwH;
 

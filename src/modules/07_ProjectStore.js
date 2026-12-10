@@ -196,6 +196,7 @@ const ProjectStore = (() => {
     };
   }
   function loadDemoVilletta() {
+    ephemeralMode = false;
     state = createDemoVillettaState();
     activeProjId = "proj_demo_villetta";
     selected = null; inspectorOpen = false;
@@ -1924,7 +1925,7 @@ const ProjectStore = (() => {
     return mergedLabels;
   }
 
-  let activeProjId = "proj_default", projectList = [];
+  let activeProjId = "proj_default", projectList = [], ephemeralMode = false;
   function ensureProjId() {
     if (!state.projectId) state.projectId = activeProjId || Utils.uid("proj");
     activeProjId = state.projectId;
@@ -2120,6 +2121,7 @@ const ProjectStore = (() => {
   let saveT = null;
   function scheduleAutoSave() {
     clearTimeout(saveT);
+    if (ephemeralMode) return;
     if (activeProjId === "proj_demo" && state.isDemo) return;
     const scheduledProjId = activeProjId;
     saveT = setTimeout(() => {
@@ -2202,6 +2204,12 @@ const ProjectStore = (() => {
   }
 
   function saveNow(notify = false) {
+    if (ephemeralMode) {
+      if (notify) {
+        Utils.toast("ℹ️ Stanza guidata temporanea: usa «➕ Salva come Nuovo» in 💾 Progetti per salvarla in archivio.", 3800);
+      }
+      return Promise.resolve({ skipped: true, reason: "ephemeral" });
+    }
     ensureProjId();
     ensureIdentityGuids(state);
     syncActiveFloor();
@@ -2327,6 +2335,7 @@ const ProjectStore = (() => {
   }
 
   function loadProjectById(id) {
+    ephemeralMode = false;
     const rec = projectList.find(p => p.id === id);
     if (!rec || !rec.data) return { ok: false, error: "Progetto non trovato" };
     let validated;
@@ -2370,6 +2379,7 @@ const ProjectStore = (() => {
   }
 
   async function importProjectJSON(rawText, opts = {}) {
+    ephemeralMode = false;
     const mode = opts.mode === "replace" ? "replace" : "copy";
     let plainText = String(rawText || "");
     try {
@@ -2418,16 +2428,18 @@ const ProjectStore = (() => {
   }
 
   async function saveAsNewProject() {
+    const wasEphemeral = ephemeralMode;
     const prevId = activeProjId;
     const newId = Utils.uid("proj");
     clearTimeout(saveT);
+    ephemeralMode = false;
     activeProjId = newId; state.projectId = newId; state.isDemo = false;
     state.projectGuid = Utils.ifcGuid();
     switchHistoryBucket(newId);
     clearHistoryBucket(newId);
     committedRev = 0; dirtyRev = 0;
     if (!state.name || state.name === "DEMO Appartamento Completo" || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
-    if (prevId && prevId !== newId && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
+    if (!wasEphemeral && prevId && prevId !== newId && prevId !== "proj_guided_ephemeral" && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
       await MediaStore.duplicateProjectMedia(prevId, newId);
     }
     return saveNow(true);
@@ -2483,6 +2495,7 @@ const ProjectStore = (() => {
 
   function resetDemo() {
     clearTimeout(saveT);
+    ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
     state = createDemoState();
@@ -2651,6 +2664,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     if (activeProjId !== "proj_demo" || !state.isDemo) await saveNow(false);
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    ephemeralMode = false;
     const newId = Utils.uid("proj");
     state = createEmptyState(); dxfUnderlay = null;
     state.projectId = newId; activeProjId = newId;
@@ -3134,6 +3148,43 @@ const ProjectStore = (() => {
     return rm;
   }
 
+
+  function enterEphemeralSandbox(sandboxName = "Stanza Guidata 4x3 (Temporanea)") {
+    clearTimeout(saveT);
+    ephemeralMode = true;
+    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+    dxfUnderlay = null;
+    state = createEmptyState();
+    state.isDemo = false;
+    state.name = sandboxName;
+    activeProjId = "proj_guided_ephemeral";
+    state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = 0; dirtyRev = 0;
+    selected = null; inspectorOpen = false; setWallPreview(null);
+    saveStatus = { state: "idle", rev: 0, lastSavedAt: null, lastError: null, storageMode: "ephemeral" };
+    updateSaveIndicator();
+    return state;
+  }
+
+  function resetEmptyImmediate(opts = {}) {
+    clearTimeout(saveT);
+    ephemeralMode = !!opts.ephemeral;
+    dxfUnderlay = null;
+    state = createEmptyState();
+    if (opts.roomHeight !== undefined) state.roomHeight = Number(opts.roomHeight);
+    if (opts.northDeg !== undefined) state.northDeg = Number(opts.northDeg);
+    activeProjId = opts.projectId || (ephemeralMode ? "proj_guided_ephemeral" : Utils.uid("proj"));
+    state.projectId = activeProjId;
+    switchHistoryBucket(activeProjId);
+    clearHistoryBucket(activeProjId);
+    committedRev = 0; dirtyRev = 0;
+    selected = null; inspectorOpen = false; setWallPreview(null);
+    emit("reset");
+    return state;
+  }
+
   return {
     get state() { return state; }, set state(s) { state = s; }, get selected() { return selected; },
     get angleSnapStep() { return angleSnapStep; }, set angleSnapStep(v) { angleSnapStep = v; },
@@ -3150,7 +3201,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 

@@ -42,6 +42,12 @@
   figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
   figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
   footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+
+  html, body { max-width: 100%; overflow-x: hidden; }
+  code, pre, a, p, li, h1, h2, td, th, figcaption { overflow-wrap: anywhere; word-break: break-word; }
+  img { max-width: 100%; height: auto; }
+  .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .card { overflow-wrap: anywhere; max-width: 100%; }
   .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
 </style>
 </head>
@@ -71,7 +77,7 @@
     <div class="card">
       <h2 style="margin-top:0;border-top:none;padding-top:0;">Esempio verificabile: stanza netta 4,00 × 3,00 m (h = 2,70 m)</h2>
       <p>Con porta <code>0,80 × 2,10 m</code> (1,68 m²) e finestra <code>1,20 × 1,50 m</code> (1,80 m²), detraendo tutte le aperture (soglia 0 m², esclusi imbotti):</p>
-      <table>
+      <div class="tbl-wrap"><table>
         <thead><tr><th>Elemento</th><th>Formula trasparente</th><th>Quantità netta</th><th>Con sfrido</th></tr></thead>
         <tbody>
           <tr><td>Pavimento</td><td><code>4,00 × 3,00</code></td><td><strong>12,00 m²</strong></td><td><strong>13,20 m²</strong> (+10% sfrido)</td></tr>
@@ -80,7 +86,7 @@
           <tr><td>Battiscopa</td><td><code>14,00 − 0,80</code> (esclusa solo porta)</td><td><strong>13,20 m</strong></td><td>13,86 m (+5% sfrido)</td></tr>
           <tr><td>Volume netto</td><td><code>12,00 × 2,70</code></td><td><strong>32,40 m³</strong></td><td>—</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p>Nell'app puoi aprire <strong>🏠 Controllo Casa → 📋 Controllo e Gestione</strong>, includere o escludere stanze, scegliere la soglia di detrazione e scaricare <strong>3 schede identiche (PDF e CSV)</strong> per confrontare offerte di tre imprese a parità di misure. <em>Verifica sempre le misure sul posto prima di confermare l'ordine.</em></p>
       <a class="cta" href="./app.html?guided=1">Utilizzala, è gratuita (inizia da stanza 4×3) →</a>
     </div>
