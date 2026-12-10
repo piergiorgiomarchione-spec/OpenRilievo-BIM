@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-EaB1PpJW6cvW5Kc49hPyCw/SsHdZI0tpGg5OMiNNuSQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-eJpNWgcSYlsBmWYuGydR8fKVYjaQhpIj6+pAACuK4S0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v1.0.2 — Semplice da usare, professionale, elaborazione locale</title>
@@ -1000,7 +1000,7 @@ function mark(id,n){[...el(id).children].forEach((b,j)=>b.setAttribute('aria-pre
 const src=k=>'./examples/Demo'+k+'.jpg';
 function show(i){const [name,k,fp,pins]=scenes[i];el('roomTitle').textContent=name;el('scenePhoto').src=src(k);el('scenePhoto').alt=name;mark('choose',i);el('openScene').onclick=()=>document.querySelector('[data-fp="'+fp+'"]')?.click();el('points').replaceChildren();pins.forEach(([x,y,a],j)=>{const b=btn('points',j+1,()=>{mark('points',j);el('pointNote').textContent=a});b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',(j+1)+' '+a)});el('points').firstChild.click()}
 scenes.forEach(([name,k],i)=>{const b=btn('choose',name,()=>show(i)),img=new Image();img.src=src(k);img.alt='';b.prepend(img)});show(0);
-const seq=[['Disegna una stanza quattro per tre','Si forma il perimetro di 12 m².'],['Altezza dell’appartamento 3 metri','L’altezza passa da 2,70 a 3,00 m.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
+const seq=[['Disegna una stanza quattro per tre','Si forma un vano 4×3 m con sup. 12 m².'],['Altezza dell’appartamento 3 metri','L’altezza passa da 2,70 a 3,00 m.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
 let i=0,t;function step(n){i=n;mark('sixBtns',n);el('say').textContent='«'+seq[n][0]+'»';el('effect').textContent=seq[n][1];el('realShot').alt=seq[n][1];el('realShot').src=el('zoomOR').href='./docs/home/demo'+n+'.jpg'}
 function stop(){clearInterval(t);t=null;el('sequence').textContent='Avvia sequenza'}
 seq.forEach(([txt],j)=>btn('sixBtns',j+1,()=>{stop();step(j)}).setAttribute('aria-label',(j+1)+' '+txt));step(0);
@@ -1346,21 +1346,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       b.classList.add("on"); curW360 = b.dataset.w360; renderW360();
     }));
     w360Range.addEventListener("input", updateW360Clip);
-    const w360Stage = $("wipe360Stage");
-    if (w360Stage) {
-      let w360Drag = false;
-      const setFromClientX = (cx) => {
-        const r = w360Stage.getBoundingClientRect();
-        if (!r.width) return;
-        const pct = Math.max(0, Math.min(100, Math.round((1 - (cx - r.left) / r.width) * 100)));
-        w360Range.value = String(pct);
-        updateW360Clip();
-      };
-      w360Stage.addEventListener("pointerdown", (e) => { w360Drag = true; try { w360Stage.setPointerCapture(e.pointerId); } catch (_) {} setFromClientX(e.clientX); });
-      w360Stage.addEventListener("pointermove", (e) => { if (w360Drag) setFromClientX(e.clientX); });
-      w360Stage.addEventListener("pointerup", () => { w360Drag = false; });
-      w360Stage.addEventListener("pointercancel", () => { w360Drag = false; });
-    }
     renderW360();
 
     // 5. Playwright Real Workflow Switcher
