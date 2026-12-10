@@ -18,3 +18,12 @@ window.addEventListener("DOMContentLoaded", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 });
+
+if (typeof window !== "undefined" && typeof URLSearchParams !== "undefined") {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("guided") === "1" && typeof ControlManage !== "undefined") {
+      setTimeout(() => ControlManage.startGuidedRoom4x3(), 180);
+    }
+  } catch (_) {}
+}

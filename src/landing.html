@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.2 — Dalle misure al 3D, anche con la voce.">
+<meta property="og:title" content="OpenRilievo BIM v1.0.3 — Dalle misure al 3D, anche con la voce.">
 <meta property="og:description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-eJpNWgcSYlsBmWYuGydR8fKVYjaQhpIj6+pAACuK4S0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-XxJrnEOBNJY6NLkcsRK8xN9x5gAwxcQHoZZQmg9whAM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM v1.0.2 — Semplice da usare, professionale, elaborazione locale</title>
+<title>OpenRilievo BIM v1.0.3 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -397,18 +397,19 @@
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.0.2</span>
+        <span class="ver-pill">v1.0.3</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
         <a href="#foto-parete">Foto Parete</a>
         <a href="#foto-360-3d">360° → 3D</a>
         <a href="#workflow">Come si fa</a>
         <a href="#esempi" class="hide-mob">File Esempio</a>
-        <a href="#confronto-cad" class="hide-mob">vs CAD 2D</a>
-        <a href="#tecnici-pa" class="hide-mob">Tecnici &amp; PA</a>
+        <a href="#quanto-lavoro" class="hide-mob">Quanto lavoro?</a>
+        <a href="./evidenze.html">Risultati e sperimentazioni</a>
+        <a href="./sperimenta-ente.html" class="hide-mob">Sperimenta nel tuo ente</a>
         <a href="./docs/manuale.html">Manuale</a>
-        <a href="./OpenRilievo_BIM_v1.0.2.html" download="OpenRilievo_BIM_v1.0.2.html" class="hide-mob">Scarica offline</a>
-        <a class="cta btn-sm" href="./app.html">Apri l'app ↗</a>
+        <a href="./OpenRilievo_BIM_v1.0.3.html" download="OpenRilievo_BIM_v1.0.3.html" class="hide-mob">Scarica offline</a>
+        <a class="cta btn-sm" href="./app.html">Utilizzala, è gratuita ↗</a>
       </nav>
     </div>
   </header>
@@ -419,13 +420,13 @@
 <h1>Parti da ciò che vedi.<br><em>Detta le misure.</em></h1>
 <p class="lead">Disegna una stanza, aggiungi finestre e arredi, poi esplora il modello in 3D. Puoi scrivere i comandi o dettarli in italiano.</p>
 <div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
-<div class="cta-row"><a class="cta" href="./app.html">Utilizzala gratis, è free →</a><a class="btn-out" href="#sei">Guarda i 6 comandi</a></div>
-<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.2.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
+<div class="cta-row"><a class="cta" href="./app.html">Utilizzala, è gratuita →</a><a class="btn-out" href="./app.html?guided=1">✨ Stanza 4×3 guidata</a><a class="btn-out" href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a><a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni</a></div>
+<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.3.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
 <article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
 <div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
 <div id="pointNote" aria-live="polite"></div><div id="choose"></div>
 <small class="small-note">Scene dimostrative generate con AI. I punti illustrano cosa rilevare. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
-<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.2</span><h2>Una stanza in sei comandi</h2>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.3</span><h2>Una stanza in sei comandi</h2>
 <div class="orShow"><div><p>Esempio su un progetto dimostrativo. In Expert apri Voce dal menu dei comandi e inserisci una frase alla volta.</p><div id="sixBtns"></div><h3 id="say"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/demo0.jpg"><img id="realShot" loading="lazy" src="./docs/home/demo0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Esempio autonomo creato con comandi digitati. La vista 3D è stata regolata per mostrare l’interno dall’alto.</small></div></div>
 <details class="faq"><summary>Come aggiungo una stanza adiacente? Guarda lo schema animato</summary><button type="button" id="play">Avvia demo</button>      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
         <div class="demo-row">
@@ -579,15 +580,64 @@
     </section>
 
     <!-- 2c. CONFRONTO TEMPI & COSTI VS CAD 2D TRADIZIONALE (FONTI UFFICIALI 2026) -->
-    <section class="block" id="confronto-cad">
-      <span class="tag">PERCHÉ ABBANDONARE IL CAD 2D PIATTO · DATI E FONTI VERIFICABILI</span>
-      <h2>Due linee per fare un muro? Blocchi statici per una finestra? No grazie.</h2>
+    <section class="block" id="quanto-lavoro">
+      <span class="tag">CONFRONTO TRASPARENTE · STESSO ELABORATO · ZERO SOVRASTIME</span>
+      <h2>Quanto lavoro si può risparmiare?</h2>
       <p class="sub">
-        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.2 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
+        Inserisci i dati reali del tuo studio, ente o impresa confrontando <strong>stesso elaborato, qualità equivalente e stesso perimetro</strong>. Il modulo parte <strong>vuoto</strong>: nessun dato dimostrativo entra nelle statistiche. Mantieni anche eventuali tempi peggiorativi, abbandoni o esclusioni motivate.
       </p>
       <div class="grid-2">
         <div class="white-card">
-          <h3>💰 Costo licenze per postazione (listini 2026)</h3>
+          <h3>⏱️ Caso reale comparabile (ore-persona)</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+            <label>Metodo abituale — Campo (h)<input type="number" id="wlHabCampo" step="0.25" min="0" placeholder="es. 2.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>OpenRilievo — Campo (h)<input type="number" id="wlAppCampo" step="0.25" min="0" placeholder="es. 1.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Abituale — Viaggio+Ufficio (h)<input type="number" id="wlHabUff" step="0.25" min="0" placeholder="es. 2.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>OpenRilievo — Viaggio+Ufficio (h)<input type="number" id="wlAppUff" step="0.25" min="0" placeholder="es. 1.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Abituale — Correzioni/Controlli (h)<input type="number" id="wlHabCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>OpenRilievo — Controlli+Formaz. ripart. (h)<input type="number" id="wlAppCtrl" step="0.25" min="0" placeholder="es. 0.5" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Costo orario documentato (€/h)<input type="number" id="wlRate" step="1" min="0" placeholder="facoltativo" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Fonte tempi<select id="wlSrc" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"><option value="cronometro">Cronometro</option><option value="stima">Stima dichiarata</option><option value="documenti">Ricostruzione da documenti</option></select></label>
+            <label>Esborsi evitati documentati (€)<input type="number" id="wlAvoided" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Nuovi costi / formazione (€)<input type="number" id="wlAdded" step="1" min="0" placeholder="es. 0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button type="button" class="cta btn-sm" id="btnWlCalc">Calcola</button>
+            <button type="button" class="btn-out btn-sm" id="btnWlSample">Carica esempio simulato</button>
+            <button type="button" class="btn-out btn-sm" id="btnWlReset">Svuota</button>
+          </div>
+          <div id="wlResult" style="margin-top:10px;padding:10px;border-radius:10px;background:#f3f7f9;font-size:13.5px;">
+            Inserisci i valori sopra per calcolare <strong>ore liberate</strong>, <strong>riduzione %</strong> (ND se base nulla), <strong>valore capacità (€)</strong> e <strong>saldo spese (€)</strong> separatamente (senza doppio conteggio). Costo licenza OpenRilievo: <strong>€ 0</strong> (formazione e gestione possono comportare costi).
+          </div>
+        </div>
+
+        <div class="white-card" id="ipotesi-estensione">
+          <h3>📈 Ipotesi di estensione (simulatore separato)</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">Simula scenari ipotetici (<strong>non</strong> dati documentati): <code>Enti × rilievi/ente × ore liberate − avviamento</code>.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+            <label>Numero enti / studi<input type="number" id="simEnti" min="0" step="1" placeholder="es. 10" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Rilievi / anno per ente<input type="number" id="simRil" min="0" step="1" placeholder="es. 12" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Ore liberate per rilievo (h)<input type="number" id="simOre" min="-100" step="0.25" placeholder="es. 2.0" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+            <label>Avviamento non già imputato (h)<input type="number" id="simAvv" min="0" step="1" placeholder="es. 40" style="width:100%;padding:6px;border:1px solid #b9d0de;border-radius:8px;"></label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button type="button" class="cta btn-sm" id="btnSimCalc">Calcola ipotesi</button>
+            <button type="button" class="btn-out btn-sm" id="btnSimPdf">🖨️ Esporta PDF ipotesi</button>
+          </div>
+          <div id="simResult" style="margin-top:10px;padding:10px;border-radius:10px;background:#f3f7f9;font-size:13.5px;">
+            Compila i campi per simulare uno scenario. I dati dimostrativi restano sempre esclusi da <a href="./evidenze.html">Risultati e sperimentazioni</a>.
+          </div>
+        </div>
+      </div>
+
+      <details id="confronto-cad" class="white-card" style="margin-top:16px;cursor:pointer;">
+        <summary style="font-weight:800;font-size:16px;color:var(--ink);padding:4px 0;">
+          💰 Costo indicativo delle licenze considerate (AutoCAD LT® / AutoCAD® / ZWCAD® — listini 2026) — clicca per aprire/chiudere
+        </summary>
+        <div style="margin-top:12px;cursor:auto;">
+          <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
+            Confronto informativo sui listini pubblici 2026. <strong>Nota trasparente:</strong> le licenze si considerano evitate solo in caso di acquisto effettivamente evitato o dismissione documentata; OpenRilievo BIM non sostituisce attività CAD specialistiche (es. esecutivi strutturali, tavole impiantistiche complesse o modellazione parametrica avanzata su altri software) che restano a carico dei programmi dedicati.
+          </p>
           <table class="cmd-table">
             <thead><tr><th>Software</th><th>Cosa include</th><th>Prezzo ufficiale</th></tr></thead>
             <tbody>
@@ -595,34 +645,31 @@
               <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
               <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
               <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.2</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.3</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table>
-          <div class="roi-bar">
-            <label for="roiSeats" style="display:flex;justify-content:space-between;font-weight:750;">
-              <span>📊 Stima risparmio annuo per studio / ufficio PA:</span>
-              <span id="roiSeatsLbl">3 postazioni</span>
-            </label>
-            <input type="range" id="roiSeats" min="1" max="20" value="3" aria-label="Numero postazioni per calcolare il risparmio annuo">
-            <div id="roiOutput" style="font-weight:700;">Risparmio stimato: <strong>€ 1.776 / anno</strong> vs AutoCAD LT® · <strong>€ 6.792 / anno</strong> vs AutoCAD®</div>
-          </div>
-        </div>
-        <div class="white-card">
-          <h3>⏱️ Tempi medi: Rilievo Tradizionale vs OpenRilievo BIM</h3>
-          <table class="cmd-table">
-            <thead><tr><th>Attività / Metodo</th><th>Tempo tipico</th><th>Output ottenuto</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Tradizionale (Metro + CAD 2D)</strong><br><small style="color:var(--ink-muted);">Appartamento ~100 m² · rif. Topscan / letteratura tecnica</small></td><td><strong>1–2 h</strong> campo + <strong>2–3 h</strong> ridisegno 2D<br><small>(+ 6–8 h se modellato anche in 3D)</small></td><td>Solo linee 2D (3D e computi manuali a parte)</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>1 stanza con Comandi Vocali / Testo</strong><br><small style="color:var(--ink-muted);">Misure, infissi, termosifoni e verifica quote</small></td><td><strong>~3 minuti</strong><br><small>(rilievo speditivo completo di controllo)</small></td><td>2D quotato + 3D + m²/m³ + RAI + IFC4X3</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>1 stanza con Foto 360° (centro stanza)</strong><br><small style="color:var(--ink-muted);">Compreso montaggio del cavalletto, scatto, spigoli e arredi</small></td><td><strong>~4 minuti</strong><br><small>(precisione speditiva centimetrica; rif. Prevu3D®)</small></td><td>Vano 2D/3D + infissi + arredi + prospetto</td></tr>
-              <tr style="background:#f3faf7;"><td><strong>Foto Parete raddrizzata (4 spigoli)</strong><br><small style="color:var(--ink-muted);">Scatto, omografia 4 punti e verifica elementi</small></td><td><strong>~1–2 minuti / parete</strong><br><small>(verifica manuale sempre attiva)</small></td><td>Porte, finestre, termosifoni e prese in 2D/3D</td></tr>
-            </tbody>
-          </table>
-          <p class="tm-note">
-            <strong>Fonti verificate (2026):</strong> listini ufficiali <a href="https://www.autodesk.com/it/products" target="_blank" rel="noopener" style="color:var(--blue);">Autodesk® Italia</a> (AutoCAD® € 2.264/anno, AutoCAD LT® € 592/anno), <a href="https://www.zwsoft.com/it/product/zwcad/pricing" target="_blank" rel="noopener" style="color:var(--blue);">ZWSOFT®</a> / <a href="https://zwcaditalia.it/prodotto/zwcad-standard-licenza-12mesi/" target="_blank" rel="noopener" style="color:var(--blue);">ZWCAD® Italia</a> (€ 799 / € 1.299 perpetua); tempi medi restituzione CAD/3D <a href="https://topscan.it/servizi/" target="_blank" rel="noopener" style="color:var(--blue);">Topscan Italia</a> (2–3 h/100 m² 2D; 6–8 h/100 m² 3D), <a href="https://www.prevu3d.com/articles/360-camera-vs-laser-scanner-decision-framework/" target="_blank" rel="noopener" style="color:var(--blue);">Prevu3D® (2026)</a> e studi QTO BIM vs 2D manuale (<a href="https://www.researchgate.net/publication/397092895_Development_of_an_Automated_Workflow_for_Reinforced_Concrete_Structural_Quantity_Takeoff_and_Cost_Estimation_Using_Visual_Programming_in_a_BIM_Environment" target="_blank" rel="noopener" style="color:var(--blue);">ResearchGate 2025</a>). I tempi in OpenRilievo sono stime realistiche di rilievo speditivo (non sostituiscono il laser scanner TLS per certificazioni millimetriche).<br>
-            <em>Nota marchi: Autodesk®, AutoCAD®, AutoCAD LT®, ZWCAD®, ZWSOFT®, Blender®, Insta360®, Ricoh Theta®, Prevu3D® ed Edilclima® sono marchi registrati dei rispettivi proprietari, citati esclusivamente a scopo descrittivo e comparativo.</em>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+            Fonti listini pubblici Italia consultate nel 2026: Autodesk® Italia (AutoCAD LT® e AutoCAD®), ZWSOFT® / ZWCAD® Italia. Marchi citati esclusivamente a scopo descrittivo e comparativo. OpenRilievo BIM ha costo licenza <strong>€ 0</strong> (EUPL-1.2); eventuale formazione interna e gestione restano da valutare localmente.
           </p>
         </div>
+      </details>
+
+      <div class="grid-3" style="margin-top:16px;">
+        <a class="white-card" href="./controllo-gestione-lavori.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">CITTADINI &amp; IMPRESE</span>
+          <h3 style="margin:8px 0 6px;">Quanto devo tinteggiare? Controllo e gestione</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Per persone comuni con dimestichezza digitale e imprese: calcola gratis superfici nette, sfrido e 3 schede identiche PDF/CSV.</p>
+        </a>
+        <a class="white-card" href="./rilievo-patrimoniale-comuni.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">UFFICI TECNICI &amp; PA</span>
+          <h3 style="margin:8px 0 6px;">Rilievo patrimoniale per Comuni</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Riuso art. 69 CAD (EUPL-1.2), lettura locale SISTER/DOCFA, checklist sopralluogo e Fascicolo PA con SHA-256.</p>
+        </a>
+        <a class="white-card" href="./rilievo-ifc-offline.html" style="text-decoration:none;color:inherit;display:block;">
+          <span class="tag">OPENBIM LOCALE</span>
+          <h3 style="margin:8px 0 6px;">Rilievo IFC4X3 offline senza cloud</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0;">Esportazione IFC4X3_ADD2, IFC4 Termico, gbXML e DXF 100% locale con cifratura AES-256-GCM e validazione su file campione.</p>
+        </a>
       </div>
     </section>
 
@@ -950,7 +997,7 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.2.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.2.html</a>.</p>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.3.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.3.html</a>.</p>
       </details>
       <details class="faq">
         <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
@@ -962,13 +1009,13 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.2</strong> — Autore: P. Marchione<br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.3</strong> — Autore: P. Marchione<br>
 Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del rilievo.<br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.0.2.html" download="OpenRilievo_BIM_v1.0.2.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.3.html" download="OpenRilievo_BIM_v1.0.3.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub</a>
@@ -982,7 +1029,7 @@ Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del riliev
       <strong>Gratis · Open source</strong>
       <span>Senza registrazione · No AI</span>
     </div>
-    <a class="cta" href="./app.html">Utilizzala gratis, è free →</a>
+    <a class="cta" href="./app.html">Utilizzala, è gratuita →</a>
   </div>
 
   <script>
@@ -1383,6 +1430,59 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   })();
-  </script>
+  
+  (function () {
+    const g = (id) => document.getElementById(id);
+    const numOrNull = (id) => { const el = g(id); if (!el || el.value.trim() === "") return null; const v = parseFloat(el.value); return Number.isFinite(v) ? v : null; };
+    function calcWork() {
+      const hc = numOrNull("wlHabCampo") ?? 0, hu = numOrNull("wlHabUff") ?? 0, hx = numOrNull("wlHabCtrl") ?? 0;
+      const ac = numOrNull("wlAppCampo") ?? 0, au = numOrNull("wlAppUff") ?? 0, ax = numOrNull("wlAppCtrl") ?? 0;
+      const anyIn = ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl"].some(id => numOrNull(id) !== null);
+      const out = g("wlResult");
+      if (!out) return;
+      if (!anyIn) { out.innerHTML = "Inserisci almeno un tempo in ore-persona per eseguire il calcolo (denominatori e campi mancanti evidenziati)."; return; }
+      const sumHab = +(hc + hu + hx).toFixed(2), sumApp = +(ac + au + ax).toFixed(2);
+      const freed = +(sumHab - sumApp).toFixed(2);
+      const redTxt = sumHab > 0 ? ((freed / sumHab) * 100).toFixed(1) + "%" : "ND (base abituale nulla)";
+      const rate = numOrNull("wlRate");
+      const capTxt = (rate !== null && rate > 0) ? ("€ " + (freed * rate).toFixed(2)) : "ND (costo orario non indicato)";
+      const av = numOrNull("wlAvoided") ?? 0, ad = numOrNull("wlAdded") ?? 0;
+      const bal = +(av - ad).toFixed(2);
+      const src = g("wlSrc") ? g("wlSrc").value : "stima";
+      out.innerHTML = `<strong>Esito caso (${src}):</strong> Abituale <b>${sumHab} h</b> vs App <b>${sumApp} h</b> → Ore liberate: <b>${freed >= 0 ? "+" : ""}${freed} h</b> (${redTxt}) · Valore capacità: <b>${capTxt}</b> · Saldo spese (evitati − nuovi): <b>€ ${bal.toFixed(2)}</b>.<br><small>Nota: valore capacità e saldo spese non vanno sommati doppiamente. ${freed < 0 ? "⚠️ Tempo peggiorativo conservato integralmente." : ""}</small>`;
+    }
+    if (g("btnWlCalc")) g("btnWlCalc").addEventListener("click", calcWork);
+    if (g("btnWlSample")) g("btnWlSample").addEventListener("click", () => {
+      g("wlHabCampo").value = "2"; g("wlHabUff").value = "2.5"; g("wlHabCtrl").value = "0.5";
+      g("wlAppCampo").value = "1.5"; g("wlAppUff").value = "1"; g("wlAppCtrl").value = "0.5";
+      g("wlRate").value = "35"; g("wlAvoided").value = "12"; g("wlAdded").value = "4";
+      calcWork();
+    });
+    if (g("btnWlReset")) g("btnWlReset").addEventListener("click", () => {
+      ["wlHabCampo","wlHabUff","wlHabCtrl","wlAppCampo","wlAppUff","wlAppCtrl","wlRate","wlAvoided","wlAdded"].forEach(id => { if (g(id)) g(id).value = ""; });
+      calcWork();
+    });
+    function calcSim() {
+      const e = numOrNull("simEnti"), r = numOrNull("simRil"), o = numOrNull("simOre"), a = numOrNull("simAvv") ?? 0;
+      const out = g("simResult");
+      if (!out) return null;
+      if (e === null || r === null || o === null) { out.innerHTML = "Compila Enti, Rilievi/anno e Ore liberate/rilievo per calcolare lo scenario ipotetico."; return null; }
+      const lordo = +(e * r * o).toFixed(1), netto = +(lordo - a).toFixed(1);
+      out.innerHTML = `<strong>Scenario ipotetico (non documentato):</strong> ${e} enti × ${r} rilievi × ${o} h − ${a} h avviamento = <strong>${netto} ore/anno nette</strong> (lordo ${lordo} h).`;
+      return { e, r, o, a, lordo, netto };
+    }
+    if (g("btnSimCalc")) g("btnSimCalc").addEventListener("click", calcSim);
+    if (g("btnSimPdf")) g("btnSimPdf").addEventListener("click", () => {
+      const res = calcSim();
+      if (!res) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.3</h1><p><strong>Data stampa:</strong> ${today} · <strong>Avvertenza:</strong> simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></body></html>`);
+      w.document.close(); setTimeout(() => w.print(), 250);
+    });
+  })();
+
+</script>
 </body>
 </html>

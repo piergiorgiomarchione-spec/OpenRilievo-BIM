@@ -14,7 +14,7 @@ const Schedules = (() => {
       const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
       const h = hInfo.hm;
       const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, raiRatioGlobal, glassFactor);
-      const hvac = Utils.computeRoomHVAC(rm, st.walls, st.electrical, st.site || {});
+      const hvac = Utils.computeRoomHVAC(rm, st.walls, st.electrical, st.site || {}, st.columns || []);
       return {
         id: rm.id, code: rm.code, use: rm.use, isExt,
         mat: (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label,
@@ -112,13 +112,13 @@ const Schedules = (() => {
         </select>
       </div>`;
     document.getElementById("tblRooms").innerHTML = `
-      <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S<sub>fin</sub> (m²)</th><th>RAI (D.M. 5/7/75)</th></tr></thead><tbody>` +
+      <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>Luce / Aria (m²)</th><th>Confronto Geom. RAI (no agibilità)</th></tr></thead><tbody>` +
       d.rooms.map(r => {
         const cls = r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
         const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
         const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";
         const hCell = r.isExt ? "—" : (r.isAttic ? `<b>Hm ${r.h.toFixed(2)}</b>` : r.h.toFixed(2));
-        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.glazedArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
+        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.illuminatingArea.toFixed(2)} / ${r.rai.openableArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
       }).join("") +
       `<tr class="tot-row"><td colspan="3">TOTALE INTERNO NETTO (Esterni: ${d.totExt.toFixed(2)} m²)</td><td>${d.totF.toFixed(2)} m²</td><td>—</td><td>${d.totV.toFixed(2)} m³</td><td colspan="2">Nord: ${Math.round(st.northDeg||0)}° • ${E(site.comune||"")} (${E(site.prov||"")})</td></tr></tbody>`;
 
@@ -152,16 +152,21 @@ const Schedules = (() => {
     const tblH = document.getElementById("tblHVAC");
     if (tblH) {
       const intRooms = d.rooms.filter(r => !r.isExt);
+      const fmtKw = (kw, btu, suffix) => (kw === null || kw === undefined) ? "ND" : `${kw.toFixed(2)} ${suffix} (${btu} BTU/h)`;
       const rowsH = intRooms.map(r => {
         const hv = r.hvac;
-        const cls = hv.status === "ok" ? "rai-ok" : (hv.status === "ko" ? "rai-ko" : "rai-na");
-        const instTxt = hv.units.length ? `${hv.instBtuCool ? hv.instBtuCool + " BTU (" + hv.instKwCool + " kW)" : "—"} / ${hv.instKwHeat ? hv.instKwHeat + " kW" : "—"}` : "—";
-        return `<tr><td><b>${E(r.code)}</b> (${E(r.use)})</td><td>${hv.vol.toFixed(2)} m³</td><td>${hv.reqBtuCool} BTU (${hv.reqKwCool} kW)</td><td>${hv.reqKwHeat} kW (${hv.reqBtuHeat} BTU)</td><td>${E(instTxt)}</td><td><span class="rai-badge ${cls}">${E(hv.label)}</span></td></tr>`;
+        const cls = hv.status === "ko" ? "rai-ko" : "rai-na";
+        const instCool = fmtKw(hv.instKwCool, hv.instBtuCool, "kW_f");
+        const instHeat = fmtKw(hv.instKwHeat, hv.instBtuHeat, "kW_t");
+        return `<tr><td><b>${E(r.code)}</b> (${E(r.use)})</td><td>${hv.vol.toFixed(2)} m³</td><td>${hv.reqKwCool.toFixed(2)} kW_f (${hv.reqBtuCool} BTU/h)</td><td>${hv.reqKwHeat.toFixed(2)} kW_t</td><td>Raffr: ${E(instCool)}<br>Risc: ${E(instHeat)}</td><td><span class="rai-badge ${cls}">${E(hv.label)}</span></td></tr>`;
       }).join("");
       const totReqBtu = intRooms.reduce((s, r) => s + r.hvac.reqBtuCool, 0);
       const totReqKwH = intRooms.reduce((s, r) => s + r.hvac.reqKwHeat, 0);
-      const totInstBtu = intRooms.reduce((s, r) => s + r.hvac.instBtuCool, 0);
-      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Fabb. Raffr. (stima)</th><th>Fabb. Risc. (Zona ${E(site.zona||"E")})</th><th>Installato (Raffr. / Risc.)</th><th>Verifica BTU/Volume</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${totReqBtu} BTU (${(totReqBtu/3412).toFixed(2)} kW)</td><td>${totReqKwH.toFixed(2)} kW</td><td>${totInstBtu} BTU</td><td>Stima preliminare (no L.10)</td></tr></tbody>`;
+      const knownCool = intRooms.filter(r => r.hvac.instKwCool !== null).reduce((s, r) => s + r.hvac.instKwCool, 0);
+      const knownHeat = intRooms.filter(r => r.hvac.instKwHeat !== null).reduce((s, r) => s + r.hvac.instKwHeat, 0);
+      const anyCool = intRooms.some(r => r.hvac.instKwCool !== null);
+      const anyHeat = intRooms.some(r => r.hvac.instKwHeat !== null);
+      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Ipotesi Vol. Raffr.</th><th>Ipotesi Vol. Risc. (Z.${E(site.zona||"E")})</th><th>Potenza Dichiarata (kW_f / kW_t)</th><th>Esito Orientativo (no L.10)</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${(totReqBtu/3412).toFixed(2)} kW_f (${totReqBtu} BTU/h)</td><td>${totReqKwH.toFixed(2)} kW_t</td><td>Raffr: ${anyCool ? knownCool.toFixed(2) + " kW_f" : "ND"} · Risc: ${anyHeat ? knownHeat.toFixed(2) + " kW_t" : "ND"}</td><td>Ipotesi orientativa (verifica termotecnica richiesta)</td></tr></tbody>`;
     }
   }
   function buildCSVString() {

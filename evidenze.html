@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fcfdfc">
+<meta name="description" content="Dati documentati in raccolta, dati di contesto nazionali (CNI, IFEL, ISTAT, Inarcassa, Cassa Geometri), limiti noti ed esiti negativi di OpenRilievo BIM.">
+<link rel="canonical" href="https://openrilievo.it/evidenze.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://openrilievo.it/evidenze.html">
+<meta property="og:title" content="Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.3">
+<meta property="og:description" content="Dati documentati in raccolta, dati di contesto nazionali (CNI, IFEL, ISTAT, Inarcassa, Cassa Geometri), limiti noti ed esiti negativi di OpenRilievo BIM.">
+<meta property="og:image" content="https://openrilievo.it/examples/DemoFinestraFronte.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<title>Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.3</title>
+<style>
+  :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  a { color:var(--blue); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 5%; }
+  header { background:#fff; border-bottom:1px solid var(--border); padding:14px 0; }
+  .hdr { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .brand { font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; }
+  nav { display:flex; flex-wrap:wrap; gap:12px; font-size:14px; font-weight:600; }
+  nav a { text-decoration:none; color:var(--muted); }
+  nav a:hover { color:var(--blue); }
+  .cta { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff !important; padding:9px 15px; border-radius:11px; text-decoration:none; font-weight:700; font-size:14px; }
+  .btn-out { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ink) !important; border:1.5px solid #b9d0de; padding:8px 14px; border-radius:11px; text-decoration:none; font-weight:650; font-size:14px; }
+  main { padding:30px 0 48px; }
+  .badge { display:inline-block; background:var(--aqua-bg); color:#0b4f47; border:1px solid #9ae3c8; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:750; }
+  h1 { font-size:clamp(26px,4vw,42px); line-height:1.12; margin:12px 0 14px; letter-spacing:-0.03em; }
+  h2 { font-size:23px; margin:28px 0 10px; border-top:1px solid var(--border); padding-top:18px; }
+  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:18px; margin:14px 0; }
+  .note { background:#fff8e6; border:1px solid #f59e0b; border-radius:12px; padding:12px 14px; font-size:14px; color:#5b3b06; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:var(--aqua); font-size:12px; text-transform:uppercase; }
+  figure { margin:14px 0; background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px; }
+  figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
+  footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+  .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr">
+      <a class="brand" href="./index.html">OpenRilievo BIM <small style="color:var(--blue);font-weight:700;">v1.0.3</small></a>
+      <nav aria-label="Navigazione">
+        <a href="./index.html">Home</a>
+        <a href="./evidenze.html">Risultati e sperimentazioni</a>
+        <a href="./sperimenta-ente.html">Sperimenta nel tuo ente</a>
+        <a href="./controllo-gestione-lavori.html">Controllo e gestione</a>
+        <a href="./rilievo-patrimoniale-comuni.html">Comuni &amp; PA</a>
+        <a href="./rilievo-ifc-offline.html">IFC4X3 offline</a>
+        <a class="cta" href="./app.html">Utilizzala, è gratuita →</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <span class="badge">Versione v1.0.3 · 10 dicembre 2026 · Accessibile anche senza JavaScript</span>
+    <h1>Risultati e sperimentazioni (Evidenze)</h1>
+    <p><strong>Stato raccolta:</strong> In fase di raccolta (coerente con la candidatura ai Premi Agenda Digitale 2026). <strong>Versione alla candidatura:</strong> <code>v1.29_26</code> (<a href="https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/">link preservato</a>). Questa pagina separa in modo netto risultati reali documentati, contesto nazionale e scenari simulati.</p>
+    <div class="note"><strong>Trasparenza:</strong> nessuna cifra dimostrativa o simulata entra nei risultati documentati. I dati non ancora raccolti restano esplicitamente vuoti con indicazione di cosa si sta misurando. Vedi anche la versione Markdown in <a href="./docs/evidenze.md">docs/evidenze.md</a>.</div>
+    <h2>1. Risultati documentati (prove reali verificate, zero demo)</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Indicatore (deduplicato)</th><th>PA</th><th>Professionisti</th><th>Cittadini / Imprese</th><th>Cosa si sta misurando</th></tr></thead>
+        <tbody>
+          <tr><td>Persone coinvolte</td><td>—</td><td>—</td><td>—</td><td>Utenti esterni reali (esclusi test interni dell'autore)</td></tr>
+          <tr><td>Enti / Studi / Imprese</td><td>—</td><td>—</td><td>—</td><td>Organizzazioni distinte dalle singole persone</td></tr>
+          <tr><td>Immobili reali rilevati</td><td>—</td><td>—</td><td>—</td><td>Identificati con codice anonimo (nessun indirizzo pubblico)</td></tr>
+          <tr><td>Prove reali comparate</td><td>—</td><td>—</td><td>—</td><td>Stesso elaborato, stessa qualità, stesso perimetro (abituale vs OpenRilievo)</td></tr>
+          <tr><td>Secondo impiego spontaneo</td><td>—</td><td>—</td><td>—</td><td>Riuso autonomo oltre la prima sessione</td></tr>
+          <tr><td>Adozioni formali</td><td>0</td><td>0</td><td>0</td><td>Conteggiate solo con atto/delibera documentata</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13.5px;color:var(--muted);">Lettere personali sono classificate come <em>testimonianze</em> e pubblicate solo in estratti autorizzati non identificabili.</p>
+    </div>
+    <h2>Limiti noti ed esiti negativi registrati</h2>
+    <div class="card">
+      <ul>
+        <li><strong>10/12/2026 (`v1.0.2` audit Chromium su <code>VoiceCmd</code>):</strong> rilevati 9 errori su frasi con articoli (<em>una parete</em>, <em>un divano</em>), negazioni (<em>Non modificare...</em>), decimali parlati (<em>tre metri e mezzo</em>, <em>due metri e settanta</em>), <em>sud</em> vs <em>su</em>, <em>nord</em> nel disegno muri, <em>vano 99</em> inesistente e arrotondamento `4,32 → 4,30`. Tutti corretti strutturalmente in <code>v1.0.3</code> con test di regressione automatici.</li>
+        <li><strong>Test con 5 utenti esterni nuovi:</strong> non ancora completati; verranno pubblicati con data reale includendo errori, tempi, aiuti e rinunce.</li>
+        <li><strong>Ambito tecnico:</strong> rilievo speditivo (non sostituisce laser scanner TLS); RAI geometrico (non agibilità né FLDm); HVAC volumetrico orientativo (non Legge 10 / UNI EN 12831-1).</li>
+      </ul>
+    </div>
+    <h2>2. Pubblico potenziale (dati di contesto nazionali — NON attribuiti al prodotto)</h2>
+    <div class="card">
+      <p style="font-size:13.5px;color:var(--muted);"><strong>Avvertenza:</strong> non sommare questi numeri tra loro (gruppi parzialmente sovrapposti) e non attribuirli a OpenRilievo BIM. Nessuna percentuale nazionale nota sulla capacità autonoma di preparare un preventivo.</p>
+      <table>
+        <thead><tr><th>Fonte ufficiale</th><th>Dato di contesto</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://www.cni.it/media-ing/news/294-2026/5270-cni-al-lavoro-per-la-formazione-degli-ingegneri-della-pa" target="_blank" rel="noopener">CNI (2026)</a></td><td>~<strong>35.000</strong> ingegneri nella PA</td><td>Tutte le discipline, non solo edilizia</td></tr>
+          <tr><td><a href="https://www.fondazioneifel.it/documenti-e-pubblicazioni/item/12091-il-personale-dei-comuni-italiani-edizione-2026" target="_blank" rel="noopener">Fondazione IFEL (ed. 2026, §1.5)</a></td><td><strong>15,4%</strong> impegno personale comunale (2024)</td><td>Area pianificazione urbanistica ed edilizia (stima da ore)</td></tr>
+          <tr><td><a href="https://www.istat.it/wp-content/uploads/2026/02/Novita-2026-2017-26febbraio2026.pdf" target="_blank" rel="noopener">ISTAT (al 21/02/2026)</a></td><td><strong>7.894</strong> Comuni italiani</td><td>Totale Comuni al 21/02/2026</td></tr>
+          <tr><td><a href="https://www.inarcassa.it/sites/default/files/legacy/documents/2026-04/BC%202025_definitivo.pdf#page=24" target="_blank" rel="noopener">Inarcassa (BC 2025, p. 24)</a></td><td><strong>253.017</strong> ingegneri · <strong>159.769</strong> architetti</td><td>Iscritti agli albi professionali</td></tr>
+          <tr><td><a href="https://www.cassageometri.it/documents/20142/75659/Bilancio%2Bconsuntivo%2B2025.pdf/ab5c5b85-81fa-f956-2c5a-dac995eef11e#page=31" target="_blank" rel="noopener">Cassa Geometri (BC 2025, p. 31)</a></td><td><strong>71.395</strong> iscritti alla Cassa</td><td>Iscritti Cassa Geometri 2025</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>3. Scenari modificabili</h2>
+    <p>Per simulare il tempo liberato su casi comparabili o ipotesi di estensione su più enti, usa i moduli interattivi dedicati nella home: <a href="./index.html#quanto-lavoro">Quanto lavoro si può risparmiare?</a> e <a href="./index.html#ipotesi-estensione">Ipotesi di estensione</a>.</p>
+    <h2>Esplora le altre guide e risorse</h2>
+    <div class="grid-links">
+      <a class="btn-out" href="./controllo-gestione-lavori.html">🎨 Quanto devo tinteggiare? Controllo e gestione</a>
+      <a class="btn-out" href="./rilievo-patrimoniale-comuni.html">🏛️ Rilievo patrimoniale per Comuni</a>
+      <a class="btn-out" href="./rilievo-ifc-offline.html">🏗️ Rilievo IFC4X3 offline senza cloud</a>
+      <a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni (Evidenze)</a>
+      <a class="btn-out" href="./sperimenta-ente.html">🤝 Sperimenta nel tuo ente</a>
+      <a class="btn-out" href="./docs/manuale.html">📖 Manuale operativo completo</a>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <strong>OpenRilievo BIM v1.0.3</strong> (10 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Elaborazione locale (`connect-src 'none'`), nessuna AI. La digitazione è 100% offline; la dettatura vocale usa il servizio del dispositivo/browser. Contatto: <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>.
+    </div>
+  </footer>
+</body>
+</html>

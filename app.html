@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-8lUeDb1XjCOujPbGDzPLOsBu7uYQuTyqzKXhBsujOtI=' 'unsafe-inline'; script-src-elem 'self' 'sha256-8lUeDb1XjCOujPbGDzPLOsBu7uYQuTyqzKXhBsujOtI='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-BmDLaCxa306fvSR2sDJkEoq8Sr8xlA9I1xjWYuwhAjY=' 'unsafe-inline'; script-src-elem 'self' 'sha256-BmDLaCxa306fvSR2sDJkEoq8Sr8xlA9I1xjWYuwhAjY='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.2 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.3 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -936,7 +936,6 @@ body.mode-basic #btnFireRadius,
 body.mode-basic #btnAbaco2D,
 body.mode-basic #btnLayersModal,
 body.mode-basic #btnAngleSnap,
-body.mode-basic #btnVoiceBar,
 body.mode-basic #btnScannerModal,
 body.mode-basic #btnFeedbackModal,
 body.mode-basic #btnBgPlanModal,
@@ -1283,20 +1282,10 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   .ml-tile-ico { font-size: 22px; }
   #modeLauncher .ml-card-desc { display: none; }
 }
-
-#kitchenDrawHud {
-  flex-wrap: wrap !important;
-  justify-content: center;
-  max-width: calc(100vw - 16px) !important;
-  bottom: 58px !important;
-  padding: 6px 8px !important;
-  gap: 5px !important;
-}
-#kitchenDrawHud .btn.sm { min-height: 36px; min-width: auto; padding: 5px 9px; font-size: 11px; }
 </style>
 </head>
 <body>
-<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.2 — 19 Kit Neon + CAD Symbols) -->
+<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.3 — 19 Kit Neon + CAD Symbols) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><g stroke="#65cdfc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#65cdfc" fill-opacity=".29" d="M5 2l16 10-7 2-3 7z"/><path fill="none" d="M14 14l6 7"/></g></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><g stroke="#ffab84" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffab84" fill-opacity=".29" d="M2 4h20v16H2z"/><path fill="none" d="M2 9h20M2 15h20M8 4v5m8 0v6m-8 0v5"/></g></symbol>
@@ -1332,7 +1321,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.2</span>
+      <span class="brand-badge">v1.0.3</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -1361,7 +1350,8 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
       <button class="btn sm active" id="btnAngleSnap" title="Snap angolare magnetico">↻ 90°</button>
       <button class="btn sm" id="btnFireRadius" title="Mostra raggio copertura antincendio (15m/20m)">🎯 15m</button>
       <button class="btn sm" id="btnScannerModal" style="border-color:#22c55e;color:#bbf7d0;" title="Simulazione Guidata Rilievo Walk-Through AR/LiDAR (Demo)">📱 Demo AR</button>
-      <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Calcola pittura, pavimento e battiscopa in italiano piano">🏠 Calcola Casa</button>
+      <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Controllo e gestione lavori: pittura, pavimento, battiscopa e schede per imprese">🏠 Controllo Casa</button>
+      <button class="btn sm" id="btnSiteCheckTop" style="border-color:#f59e0b;color:#fde68a;" onclick="UI.closeMorePopover();ControlManage.openSiteChecklist();" title="Prima di lasciare l'immobile: controlla dati mancanti e misure da verificare">✅ Sopralluogo</button>
       <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
       <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Segnalazione, Schermata o Proposta su GitHub">💬 Feedback</button>
       <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Tour interattivo passo-passo dell'app">👋 Tour</button>
@@ -1473,6 +1463,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
         <button class="tool-cmd-btn" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;"><strong>🔍 Controllo Giunzioni Muri</strong><span>Trova e salda piccole fessure (&lt; 25 cm) tra pareti</span></button>
         <button class="tool-cmd-btn" id="btnCheckRoomsCov2D" style="border-color:#a855f7;"><strong>🧩 Rileva Vani Mancanti</strong><span>Cerca stanze chiuse senza etichetta/superficie</span></button>
         <button class="tool-cmd-btn active" id="btnToggleGhostLower" style="border-color:#38bdf8;"><strong>🏢 Traccia Piano Inferiore</strong><span>Mostra in trasparenza il perimetro del piano sotto</span></button>
+        <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
@@ -1518,13 +1509,12 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
         <button class="btn sm danger" id="btnBgCalibCancel" aria-label="Chiudi">✕</button>
       </div>
       <div id="kitchenDrawHud">
-        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina</span>
+        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina su Parete</span>
         <select id="kdModSel" aria-label="Passo modulo cucina" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:3px 5px;font-size:10px;font-weight:700;">
-          <option value="0.60" selected="">Mod. 60</option>
-          <option value="0.45">Mod. 45</option>
-          <option value="0.30">Mod. 30</option>
+          <option value="0.60" selected="">Mod. 60 cm</option>
+          <option value="0.45">Mod. 45 cm</option>
+          <option value="0.30">Mod. 30 cm</option>
         </select>
-        <button class="btn sm primary" id="btnKdQuick" style="background:#0284c7;border-color:#38bdf8;" title="Inserisce subito una cucina allineata alla parete selezionata">⚡ Rapida</button>
         <button class="btn sm" id="btnKdFlip" title="Inverti lato sporgenza 60 cm">⇄ Lato</button>
         <button class="btn sm primary" id="btnKdFinish" style="background:#16a34a;border-color:#22c55e;">✓ Fine</button>
         <button class="btn sm danger" id="btnKdCancel" aria-label="Chiudi">✕</button>
@@ -1737,6 +1727,63 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   </nav>
 </div>
 
+<!-- MODAL: CONTROLLO E GESTIONE LAVORI -->
+<div class="modal-backdrop" id="modalControlManage" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="modal" style="max-width:600px;">
+    <h3 id="cmTitle">📋 Controllo e Gestione Lavori (Cittadini &amp; Imprese) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div style="font-size:10.5px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
+      Pensato per cittadini con dimestichezza digitale e imprese che vogliono gestire quantità trasparenti gratis. Ogni faccia fisica è contata una sola volta. <b>Verificare sempre sul posto prima dell'ordine.</b> Nessun invio automatico.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPav" checked onchange="ControlManage.renderControlManageModal()"> Pavimenti</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPit" checked onchange="ControlManage.renderControlManageModal()"> Pittura (pareti+soffitti)</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatBat" checked onchange="ControlManage.renderControlManageModal()"> Battiscopa</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatRiv" onchange="ControlManage.renderControlManageModal()"> Rivestimenti</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatInf" onchange="ControlManage.renderControlManageModal()"> Infissi</label>
+    </div>
+    <div class="insp-grid" style="margin-bottom:8px;">
+      <div class="field"><label for="cmDedThr">Soglia detrazione aperture (m²)</label>
+        <select id="cmDedThr" onchange="ControlManage.renderControlManageModal()">
+          <option value="0" selected>0,00 m² (detrai tutte le aperture)</option>
+          <option value="1">1,00 m² (vuoto per pieno &lt; 1 m²)</option>
+          <option value="1.5">1,50 m²</option>
+          <option value="2">2,00 m²</option>
+        </select>
+      </div>
+      <div class="field"><label for="cmWasteFloor">Sfrido Pavim./Rivest. (%)</label><input type="number" id="cmWasteFloor" value="10" min="0" max="30" step="1" onchange="ControlManage.renderControlManageModal()"></div>
+      <div class="field"><label for="cmWastePaint">Sfrido Pittura (%)</label><input type="number" id="cmWastePaint" value="0" min="0" max="20" step="1" onchange="ControlManage.renderControlManageModal()"></div>
+      <div class="field"><label for="cmVatPct">IVA facoltativa (%)</label>
+        <select id="cmVatPct" onchange="ControlManage.renderControlManageModal()">
+          <option value="0">0% (solo imponibile)</option>
+          <option value="4">4% (prima casa)</option>
+          <option value="10" selected>10% (manutenzione ord./straord.)</option>
+          <option value="22">22% (ordinaria)</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:9.8px;color:var(--text-dim);margin-bottom:4px;">Vani inclusi (deseleziona per escludere dal calcolo):</div>
+    <div id="cmRoomsList" class="dxf-layer-box" style="margin-bottom:8px;"></div>
+    <div class="tbl-wrap" style="max-height:210px;overflow-y:auto;margin-bottom:8px;"><table class="abaco" id="cmQtyTbl"></table></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.printThreeOffersPDF(ControlManage.computeQuantitySheet(ControlManage.getModalOpts()))">🖨️ Stampa 3 Schede PDF</button>
+        <button class="btn sm primary" onclick="ControlManage.downloadThreeOffersCSV(ControlManage.getModalOpts())">⬇ CSV 3 Imprese</button>
+      </div>
+      <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modalSiteCheck" role="dialog" aria-modal="true" aria-labelledby="scCheckTitle">
+  <div class="modal" style="max-width:500px;">
+    <h3 id="scCheckTitle">✅ Controlla Sopralluogo (Prima di lasciare l'immobile) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div id="scCheckSummary" style="font-size:11px;color:#bae6fd;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:6px 9px;margin-bottom:8px;"></div>
+    <div id="scCheckList" style="max-height:260px;overflow-y:auto;margin-bottom:10px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.exportSiteChecklistJSON()">⬇ Esporta Riepilogo (.JSON)</button>
+      <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
+    </div>
+  </div>
+</div>
 <!-- MODAL: CALCOLA CASA (MODALITÀ CITTADINO "MISURA CASA") -->
 <div class="modal-backdrop" id="modalMisuraCasa" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
   <div class="modal" style="max-width:520px;">
@@ -1745,10 +1792,11 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
     <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px;">Stima indicativa per stanza (pavimento +10% sfrido, pittura 2 mani resa 10 m²/L, battiscopa netto varchi):</div>
     <div class="tbl-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="abaco" id="mcRoomsTbl"></table></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-      <button class="btn sm" onclick="UI.closeModals();document.getElementById('btnQuickRoom')?.click();">➕ Aggiungi Stanza</button>
-      <div style="display:flex;gap:6px;">
-        <button class="btn sm" onclick="Exporters.printPDFSheet()">🖨️ Stampa Riepilogo</button>
-        <button class="btn sm primary" onclick="UI.closeModals()">Chiudi</button>
+      <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="UI.closeModals();ControlManage.openControlManageModal();">📋 Controllo e Gestione (3 Imprese)</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn sm" onclick="UI.closeModals();document.getElementById('btnQuickRoom')?.click();">➕ Stanza</button>
+        <button class="btn sm" onclick="Exporters.printPDFSheet()">🖨️ Stampa</button>
+        <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
       </div>
     </div>
   </div>
@@ -1782,7 +1830,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
       <b>🏆 Validazione buildingSMART International (09/12/2026):</b><br>
-      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.2).<br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.3).<br>
       ✅ <b>IFC4 Termico</b> (<code>r877962310</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
     </div>
     <div class="modal-grid">
@@ -1858,7 +1906,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.2 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.3 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -2306,12 +2354,12 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
     <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
   </div>
 </div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.2: Compact Centered Square Tiles + Slim AeDES) -->
+<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.3: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <div class="ml-header">
       <div class="ml-brand">
-        <span class="brand-badge">v1.0.2</span>
+        <span class="brand-badge">v1.0.3</span>
         <div>
           <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM</div>
           <div class="ml-brand-sub">by P. Marchione · 100% Locale · EUPL-1.2</div>
@@ -2350,7 +2398,10 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
 
     <div class="ml-footer">
       <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
-      <button class="btn sm" id="btnLauncherDemo">👁️ Prova la DEMO</button>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn sm primary" id="btnLauncherGuided4x3" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.startGuidedRoom4x3()">✨ Stanza 4×3 Guidata</button>
+        <button class="btn sm" id="btnLauncherDemo">👁️ Apri DEMO</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3754,15 +3805,23 @@ const Utils = (() => {
     const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
     return { code: dirs[Math.round(az / 45) % 8], azimutDeg: Math.round(az) };
   }
-  function computeRoomRAI(rm, walls, openings, rooms, globalRatio = 8, glassFactor = 1.0) {
+  function computeRoomRAI(rm, walls, openings, rooms, globalRatio = 8, glassFactor = 1.0, opts = {}) {
     const m = computeRoomNetArea(rm, walls, []);
     const isExt = isRoomExternal(rm);
     const isAcc = !isExt && isRoomAccessory(rm);
-    const ratio = (rm && rm.raiRatio && [8, 10, 12].includes(rm.raiRatio)) ? rm.raiRatio : (globalRatio || 8);
-    if (isExt) return { status: "ext", label: "Esterno", glazedArea: 0, reqArea: 0, delta: 0, ratio, effDenom: 0, winCodes: [], minAreaNote: "" };
-    // Associate windows & french doors on walls bordering this room (excluding openings separating 2 internal rooms)
-    const winCodes = [];
-    let glazedArea = 0;
+    const ratio = (rm && rm.raiRatio && [8, 10, 12, 16].includes(rm.raiRatio)) ? rm.raiRatio : (globalRatio || 8);
+    const normRef = (opts && opts.normRef) || (rm && rm.raiNormRef) || "D.M. 5/7/1975 (rif. residenziale — verificare regolamento edilizio locale)";
+    const disclaimer = "Confronto geometrico speditivo: non deduce il fattore medio di luce diurna (FLDm) e non costituisce attestazione di agibilità.";
+    if (isExt) {
+      return {
+        status: "ext", criteriaStatus: "not_applicable", label: "Esterno (N/A)",
+        glazedArea: 0, illuminatingArea: 0, openableArea: 0, reqArea: 0, delta: 0,
+        illuminatingDeficit: 0, openableDeficit: 0, illuminatingOk: true, openableOk: true,
+        ratio, effDenom: 0, winCodes: [], minAreaNote: "", normRef, disclaimer, extraChecks: []
+      };
+    }
+    const winCodes = [], extraChecks = [];
+    let illuminatingArea = 0, openableArea = 0, hasMissingOpenData = false;
     const pts = (rm && rm.poly) || [];
     for (const op of (openings || [])) {
       if (op.kind !== "window" && op.kind !== "french_door") continue;
@@ -3770,14 +3829,12 @@ const Utils = (() => {
       if (!w) continue;
       const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
       const ox = w.x1 + v.ux * midA, oy = w.y1 + v.uy * midA;
-      // Check if opening midpoint sits on any edge of this room polygon
       let touchesRm = false;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
         if (projectPointOnSegment(ox, oy, a.x, a.y, b.x, b.y).dist < 0.14) { touchesRm = true; break; }
       }
       if (!touchesRm) continue;
-      // Ensure the opposite side of the wall is NOT another internal room (must face exterior/balcony!)
       const pPlus = { x: ox + v.nx * 0.45, y: oy + v.ny * 0.45 };
       const pMinus = { x: ox - v.nx * 0.45, y: oy - v.ny * 0.45 };
       const inOtherIntPlus = (rooms || []).some(r => r.id !== rm.id && !isRoomExternal(r) && r.poly && pointInPoly(pPlus.x, pPlus.y, r.poly));
@@ -3785,21 +3842,64 @@ const Utils = (() => {
       const inThisPlus = pointInPoly(pPlus.x, pPlus.y, pts);
       const inThisMinus = pointInPoly(pMinus.x, pMinus.y, pts);
       if ((inThisPlus && inOtherIntMinus) || (inThisMinus && inOtherIntPlus) || (inOtherIntPlus && inOtherIntMinus)) continue;
-      glazedArea += op.width * op.height * (glassFactor || 1.0);
+
+      const grossOpArea = (Number(op.width) || 0) * (Number(op.height) || 0);
+      const opGlassFactor = (Number.isFinite(Number(op.glassFactor)) && Number(op.glassFactor) > 0) ? Number(op.glassFactor) : (glassFactor || 1.0);
+      const illumA = grossOpArea * opGlassFactor;
+      const isFixed = !!(op.isFixed || op.openMode === "fisso");
+      const isSliding = (op.openMode === "scorrevole" || op.doorType === "scorrevole");
+      let openRatio = 1.0;
+      if (Number.isFinite(Number(op.openableRatio)) && Number(op.openableRatio) >= 0) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
+      else if (isFixed) openRatio = 0.0;
+      else if (isSliding) openRatio = 0.5;
+      const openA = grossOpArea * opGlassFactor * openRatio;
+
+      if (op.verifiedState === "to_verify" || op.verifiedState === "default") hasMissingOpenData = true;
+      if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
+      if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
+      if (op.hasObstacle || op.deepLoggia) extraChecks.push(`${op.code}: ostacolo/affaccio profondo da verificare`);
+
+      illuminatingArea += illumA;
+      openableArea += openA;
       winCodes.push(op.code);
     }
+
     const reqArea = m.netArea / ratio;
-    const delta = +(glazedArea - reqArea).toFixed(2);
-    const effDenom = glazedArea > 0.001 ? +(m.netArea / glazedArea).toFixed(1) : 0;
-    const ok = glazedArea >= reqArea - 0.005;
+    const illuminatingDeficit = Math.max(0, +(reqArea - illuminatingArea).toFixed(4));
+    const openableDeficit = Math.max(0, +(reqArea - openableArea).toFixed(4));
+    const illuminatingOk = illuminatingArea >= reqArea;
+    const openableOk = openableArea >= reqArea;
+    const bothOk = illuminatingOk && openableOk;
+    const delta = +(Math.min(illuminatingArea, openableArea) - reqArea).toFixed(3);
+    const effDenom = illuminatingArea > 0.001 ? +(m.netArea / illuminatingArea).toFixed(1) : 0;
+
     let minAreaNote = "";
     const uLow = (rm.use || "").toLowerCase();
-    if (/camer|letto/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Doppia OK (≥14 m²)" : (m.netArea >= 9 ? "Singola OK (≥9 m²)" : "Sotto soglia 9 m²");
-    else if (/soggiorn|pranzo/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Soggiorno OK (≥14 m²)" : "Sotto soglia 14 m²";
+    if (/camer|letto/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Doppia ≥14 m²" : (m.netArea >= 9 ? "Singola ≥9 m²" : "Sotto soglia 9 m²");
+    else if (/soggiorn|pranzo/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Soggiorno ≥14 m²" : "Sotto soglia 14 m²";
+    if (rm && rm.derogaNote) extraChecks.push(`Deroga/nota: ${rm.derogaNote}`);
+
+    const status = isAcc ? "acc" : (bothOk ? "ok" : "ko");
+    const criteriaStatus = isAcc ? "not_applicable" : (bothOk ? (hasMissingOpenData ? "needs_verification" : "ok") : "ko");
+    let label;
+    if (isAcc) label = "Accessorio (criterio 1/8 N/A)";
+    else if (bothOk) label = `Geom. ≥ 1/${ratio} (1/${effDenom})`;
+    else if (illuminatingOk && !openableOk) label = `NO Aria (−${openableDeficit.toFixed(2)} m²)`;
+    else if (!illuminatingOk && openableOk) label = `NO Luce (−${illuminatingDeficit.toFixed(2)} m²)`;
+    else label = `NO Luce/Aria (−${Math.max(illuminatingDeficit, openableDeficit).toFixed(2)} m²)`;
+
     return {
-      status: isAcc ? "acc" : (ok ? "ok" : "ko"),
-      label: isAcc ? "Accessorio (Art.7)" : (ok ? `OK (1/${effDenom})` : `NO (mancano ${Math.abs(delta).toFixed(2)} m²)`),
-      glazedArea: +glazedArea.toFixed(2), reqArea: +reqArea.toFixed(2), delta, ratio, effDenom, winCodes, minAreaNote
+      status, criteriaStatus, label,
+      glazedArea: +illuminatingArea.toFixed(3),
+      illuminatingArea: +illuminatingArea.toFixed(3),
+      openableArea: +openableArea.toFixed(3),
+      reqArea: +reqArea.toFixed(3),
+      delta,
+      illuminatingDeficit: +illuminatingDeficit.toFixed(3),
+      openableDeficit: +openableDeficit.toFixed(3),
+      illuminatingOk, openableOk,
+      ratio, effDenom, winCodes, minAreaNote, normRef, disclaimer, extraChecks,
+      hasMissingOpenData
     };
   }
 
@@ -3921,13 +4021,19 @@ const Utils = (() => {
     };
   }
 
-  function computeRoomHVAC(rm, walls, electrical, site = {}) {
+  function computeRoomHVAC(rm, walls, electrical, site = {}, columns = []) {
     const isExt = isRoomExternal(rm);
-    const m = computeRoomNetArea(rm, walls, []);
+    const m = computeRoomNetArea(rm, walls, columns || []);
     const hInfo = getRoomEffectiveHeight(rm, 2.70);
     const vol = isExt ? 0 : +(m.netArea * hInfo.hm).toFixed(2);
     if (isExt || vol < 0.5) {
-      return { status: "ext", vol: 0, reqBtuCool: 0, reqKwCool: 0, reqBtuHeat: 0, reqKwHeat: 0, instBtuCool: 0, instKwCool: 0, instBtuHeat: 0, instKwHeat: 0, units: [], label: "Esterno" };
+      return {
+        status: "ext", vol: 0, reqBtuCool: 0, reqKwCool: 0, reqBtuHeat: 0, reqKwHeat: 0,
+        instBtuCool: null, instKwCool: null, instBtuHeat: null, instKwHeat: null,
+        ratedKwCool: null, ratedKwHeat: null, availableKwCool: null, availableKwHeat: null,
+        hasMissingPowerData: false, units: [], label: "Esterno (N/A)",
+        basisNote: "Locale esterno non climatizzato"
+      };
     }
     const zona = String((site && site.zona) || "E").toUpperCase();
     const kCoolBtu = (hInfo.isAttic || ["A", "B", "C"].includes(zona)) ? 132 : 120;
@@ -3937,7 +4043,8 @@ const Utils = (() => {
     const reqKwHeat = +((vol * kHeatW) / 1000).toFixed(2);
     const reqBtuHeat = Math.round(reqKwHeat * 3412);
 
-    let instBtuCool = 0, instKwCool = 0, instBtuHeat = 0, instKwHeat = 0;
+    let sumCoolKw = 0, hasCoolData = false, sumHeatKw = 0, hasHeatData = false;
+    let hasMissingPowerData = false;
     const units = [];
     for (const el of (electrical || [])) {
       if (el.kind !== "ac_split" && el.kind !== "fancoil") continue;
@@ -3953,31 +4060,63 @@ const Utils = (() => {
       }
       if (!rm.poly || !pointInPoly(ux, uy, rm.poly)) continue;
       const mode = el.hvacMode || "both";
-      const btuBase = Number(el.btu) || Math.round((parseFloat(el.kw) || 3.5) * 3412);
-      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : +(btuBase / 3412).toFixed(2);
-      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : +(kwC * 1.08).toFixed(2);
-      if (mode === "cool" || mode === "both") { instBtuCool += btuBase; instKwCool += kwC; }
-      if (mode === "heat" || mode === "both") { instBtuHeat += Math.round(kwH * 3412); instKwHeat += kwH; }
-      units.push({ label: el.label, kind: el.kind, mode, btu: btuBase, kwCool: kwC, kwHeat: kwH });
+      const rawBtu = Number(el.btu) > 0 ? Number(el.btu) : null;
+      const rawKw = (el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
+      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
+      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : null;
+      const availC = Number(el.availableKwCool) > 0 ? Number(el.availableKwCool) : kwC;
+      const availH = Number(el.availableKwHeat) > 0 ? Number(el.availableKwHeat) : kwH;
+
+      if ((mode === "cool" || mode === "both") && kwC !== null) { sumCoolKw += availC; hasCoolData = true; }
+      else if (mode === "cool" || mode === "both") { hasMissingPowerData = true; }
+      if ((mode === "heat" || mode === "both") && kwH !== null) { sumHeatKw += availH; hasHeatData = true; }
+      else if (mode === "heat" || mode === "both") { hasMissingPowerData = true; }
+
+      units.push({
+        label: el.label, kind: el.kind, mode,
+        btu: rawBtu, ratedKwCool: kwC, ratedKwHeat: kwH,
+        availableKwCool: availC, availableKwHeat: availH,
+        dataState: (kwC !== null || kwH !== null) ? "declared" : "ND"
+      });
     }
-    instKwCool = +instKwCool.toFixed(2);
-    instKwHeat = +instKwHeat.toFixed(2);
-    let status = "none", label = "Non climatizzato";
+
+    const instKwCool = hasCoolData ? +sumCoolKw.toFixed(2) : null;
+    const instBtuCool = hasCoolData ? Math.round(sumCoolKw * 3412) : null;
+    const instKwHeat = hasHeatData ? +sumHeatKw.toFixed(2) : null;
+    const instBtuHeat = hasHeatData ? Math.round(sumHeatKw * 3412) : null;
+
+    let status = "none", label = "Nessun terminale";
     if (units.length) {
-      const hasCool = instBtuCool > 0, hasHeat = instBtuHeat > 0;
-      const okCool = !hasCool || instBtuCool >= reqBtuCool * 0.95;
-      const okHeat = !hasHeat || instKwHeat >= reqKwHeat * 0.95;
-      if (okCool && okHeat) {
-        status = "ok";
-        label = `✅ OK (${Math.round(instBtuCool || instBtuHeat)} BTU/h)`;
+      if (!hasCoolData && !hasHeatData) {
+        status = "missing_data";
+        label = "ND (dati targa mancanti)";
       } else {
-        status = "ko";
-        const missC = hasCool && !okCool ? `Raffr. -${Math.max(0, reqBtuCool - instBtuCool)} BTU` : "";
-        const missH = hasHeat && !okHeat ? `Risc. -${Math.max(0, reqKwHeat - instKwHeat).toFixed(1)} kW` : "";
-        label = `⚠️ Sottodim. (${[missC, missH].filter(Boolean).join(" / ")})`;
+        const belowCool = hasCoolData && instKwCool < reqKwCool;
+        const belowHeat = hasHeatData && instKwHeat < reqKwHeat;
+        if (belowCool || belowHeat) {
+          status = "ko";
+          const parts = [];
+          if (belowCool) parts.push(`Raffr. −${(reqKwCool - instKwCool).toFixed(2)} kW_f`);
+          if (belowHeat) parts.push(`Risc. −${(reqKwHeat - instKwHeat).toFixed(2)} kW_t`);
+          label = `⚠️ Sotto ipotesi vol. (${parts.join(" / ")})`;
+        } else if (hasMissingPowerData) {
+          status = "needs_verification";
+          label = "Parziale (alcuni dati targa ND — da verificare)";
+        } else {
+          status = "preliminary";
+          label = "Ipotesi vol. coperta (verifica L.10 / EN 12831 richiesta)";
+        }
       }
     }
-    return { status, vol, zona, kCoolBtu, kHeatW, reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat, instBtuCool, instKwCool, instBtuHeat, instKwHeat, units, label };
+    return {
+      status, vol, zona, kCoolBtu, kHeatW,
+      reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat,
+      instBtuCool, instKwCool, instBtuHeat, instKwHeat,
+      ratedKwCool: instKwCool, ratedKwHeat: instKwHeat,
+      availableKwCool: instKwCool, availableKwHeat: instKwHeat,
+      hasMissingPowerData, units, label,
+      basisNote: "Coefficienti volumetrici orientativi (kW frigoriferi/termici ≠ kW elettrici). Non sostituisce calcolo UNI EN 12831 / Legge 10."
+    };
   }
 
   function computeObjectWallDistances(obj, walls) {
@@ -6320,7 +6459,7 @@ const ProjectStore = (() => {
     if (selected.type === "furniture") {
       if (obj.kind === "kitchen" && typeof obj.activeModIdx === "number") {
         const yaw = (obj.rotDeg || 0) * Math.PI / 180;
-        const ux = Math.cos(yaw), uy = Math.sin(yaw);
+        const ux = Math.cos(yaw), uy = -Math.sin(yaw);
         obj._kSwapAcc = (obj._kSwapAcc || 0) + (dwx * ux + dwy * uy);
         const mods = getKitchenModules(obj);
         const curM = mods[obj.activeModIdx];
@@ -10137,8 +10276,8 @@ const Plan2D = (() => {
         const e0 = worldToScreen(drawStart.x + nx * gOff.dOut, drawStart.y + ny * gOff.dOut);
         const e1 = worldToScreen(hoverSnap.x + nx * gOff.dOut, hoverSnap.y + ny * gOff.dOut);
         ctx.save();
-        ctx.fillStyle = tool === "draw-kitchen" ? "rgba(34, 197, 94, 0.30)" : "rgba(14, 165, 233, 0.28)";
-        ctx.strokeStyle = tool === "draw-kitchen" ? "rgba(22, 163, 74, 0.95)" : "rgba(2, 132, 199, 0.92)";
+        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.92)";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(gi0.x, gi0.y); ctx.lineTo(gi1.x, gi1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
@@ -10170,13 +10309,9 @@ const Plan2D = (() => {
         ctx.fillText(lbl, midX, midY - 17);
         ctx.restore();
       }
-      // Start point anchor dot (immediately visible on mobile after tapping P1!)
-      ctx.save();
-      ctx.fillStyle = tool === "draw-kitchen" ? "#22c55e" : "#38bdf8";
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(s0.x, s0.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       // Endpoint target crosshair
-      ctx.fillStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+      ctx.save();
+      ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(s1.x, s1.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
@@ -10640,32 +10775,37 @@ const Plan2D = (() => {
         return;
       }
       if (tool === "draw-kitchen") {
-        const snapKitchenPt = (ptW, refStart = null) => {
-          let kp = { x: Math.round(ptW.x * 20) / 20, y: Math.round(ptW.y * 20) / 20, w: null };
-          const wallTol = Math.max(0.45, 22 / cam.scale);
-          let bestP = null;
-          for (const w of st.walls) {
-            if (w.wallType === "parapet") continue;
-            const pr = Utils.projectPointOnSegment(ptW.x, ptW.y, w.x1, w.y1, w.x2, w.y2);
-            if (pr.dist < wallTol && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist, w };
-          }
-          if (bestP) {
-            kp = { x: bestP.x, y: bestP.y, w: bestP.w };
-          } else if (refStart && SnapEngine.ortho) {
-            if (Math.abs(kp.x - refStart.x) >= Math.abs(kp.y - refStart.y)) kp.y = refStart.y;
-            else kp.x = refStart.x;
-          }
-          return kp;
-        };
-        const kpt = snapKitchenPt(wpt, drawStart);
+        let kpt = { x: Math.round(wpt.x * 20) / 20, y: Math.round(wpt.y * 20) / 20 };
+        let bestP = null;
+        for (const w of st.walls) {
+          const pr = Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2);
+          if (pr.dist < 0.35 && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist, w };
+        }
+        if (bestP) kpt = { x: bestP.x, y: bestP.y };
         if (!drawStart) {
-          drawStart = { x: kpt.x, y: kpt.y, w: kpt.w || null };
-          hoverSnap = { x: kpt.x, y: kpt.y, guides: [] };
-          dragState = { mode: "draw_kitchen_drag", moved: false };
-          Utils.toast("🍳 Punto 1 fissato! Trascina o tocca il Punto 2 lungo la parete.", 2400);
+          drawStart = kpt;
+          hoverSnap = { ...kpt, guides: [] };
         } else {
-          hoverSnap = { x: kpt.x, y: kpt.y, guides: [] };
-          dragState = { mode: "draw_kitchen_tap2", moved: false };
+          const len = Utils.dist2D(drawStart, kpt);
+          if (len >= 0.30) {
+            const dx = kpt.x - drawStart.x, dy = kpt.y - drawStart.y, l = Math.hypot(dx, dy);
+            const ux = dx / l, uy = dy / l, nx = -uy, ny = ux;
+            const depth = 0.60, modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
+            const cx = (drawStart.x + kpt.x) / 2 - nx * drawInnerSide * (depth / 2);
+            const cy = (drawStart.y + kpt.y) / 2 - ny * drawInnerSide * (depth / 2);
+            const deg = Math.round(((Math.atan2(uy, ux) * 180 / Math.PI) % 360 + 360) % 360);
+            ProjectStore.snapshot();
+            st.furniture.push({
+              id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
+              family: "other_fu", variant: "kitchen_poly", kind: "kitchen",
+              label: `Cucina ${len.toFixed(2)}m (Mod.${Math.round(modStep*100)})`,
+              modStep, x: +cx.toFixed(3), y: +cy.toFixed(3), z: 0,
+              L: +len.toFixed(2), P: depth, H: 0.90, rotDeg: deg
+            });
+            drawStart = kpt; hoverSnap = { ...kpt, guides: [] };
+            ProjectStore.emit("kitchen_seg");
+            Utils.toast(`🍳 Tratto cucina ${len.toFixed(2)}m aggiunto (moduli ${Math.round(modStep*100)}cm)! Continua o premi ✓ Fine.`);
+          }
         }
         render(); return;
       }
@@ -10778,24 +10918,7 @@ const Plan2D = (() => {
     },
     onSingleMove(pt, dx, dy) {
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (tool === "draw-kitchen") {
-        const wallTol = Math.max(0.45, 22 / cam.scale);
-        let bestP = null;
-        for (const w of st.walls) {
-          if (w.wallType === "parapet") continue;
-          const pr = Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2);
-          if (pr.dist < wallTol && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist };
-        }
-        if (bestP) {
-          hoverSnap = { x: bestP.x, y: bestP.y, guides: [], symbol: "Muro" };
-        } else {
-          hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
-        }
-        if (dragState && (dragState.mode === "draw_kitchen_drag" || dragState.mode === "draw_kitchen_tap2")) dragState.moved = true;
-        syncWallHud();
-        render(); return;
-      }
-      if (isWallDrawingTool(tool)) {
+      if (isWallDrawingTool(tool) || tool === "draw-kitchen") {
         hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (dragState && dragState.mode === "draw_wall_refine") dragState.moved = true;
         syncWallHud();
@@ -10871,19 +10994,6 @@ const Plan2D = (() => {
       }
     },
     onSingleUp(pt, moved) {
-      if (tool === "draw-kitchen" && drawStart && hoverSnap && dragState) {
-        const dLen = Utils.dist2D(drawStart, hoverSnap);
-        const shouldCommit = (dragState.mode === "draw_kitchen_tap2" && dLen >= 0.30) || (dragState.mode === "draw_kitchen_drag" && moved && dLen >= 0.30);
-        if (shouldCommit) {
-          commitKitchenSegment(drawStart, hoverSnap);
-          dragState = null;
-          render(); return;
-        }
-        if (dragState.mode === "draw_kitchen_tap2" && dLen < 0.30) {
-          Utils.toast("⚠️ Tocca o trascina almeno 30 cm dal Punto 1 (oppure premi ⚡ Rapida)", 2400);
-        }
-        dragState = null; render(); return;
-      }
       if (isWallDrawingTool(tool) && tool !== "wall-arc" && drawStart && hoverSnap) {
         // Tap on second point (not a drag refinement) commits the ghost wall immediately!
         if (tool === "rect-room") {
@@ -11113,83 +11223,6 @@ const Plan2D = (() => {
     const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
     Utils.toast(`📏 Filo Fisso disegno: ${lbls[drawRefLine]}`);
   }
-  function commitKitchenSegment(pA, pB) {
-    if (!pA || !pB) return false;
-    const st = ProjectStore.state;
-    const dx = pB.x - pA.x, dy = pB.y - pA.y, len = Math.hypot(dx, dy);
-    if (len < 0.30) return false;
-    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
-    const depth = 0.60, modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
-    const midX = (pA.x + pB.x) * 0.5, midY = (pA.y + pB.y) * 0.5;
-    // Automatically choose room-interior side so the 60 cm kitchen ALWAYS faces INSIDE the room!
-    let sideSign = drawInnerSide;
-    const pPlus  = { x: midX + nx * 0.35, y: midY + ny * 0.35 };
-    const pMinus = { x: midX - nx * 0.35, y: midY - ny * 0.35 };
-    const inPlus  = (st.rooms || []).some(rm => rm.poly && Utils.pointInPoly(pPlus.x, pPlus.y, rm.poly));
-    const inMinus = (st.rooms || []).some(rm => rm.poly && Utils.pointInPoly(pMinus.x, pMinus.y, rm.poly));
-    if (inPlus && !inMinus) sideSign = 1;
-    else if (inMinus && !inPlus) sideSign = -1;
-    else if (pA.w) {
-      const wv = Utils.wallVec(pA.w);
-      const inDot = (wv.nx * pA.w.innerSide) * nx + (wv.ny * pA.w.innerSide) * ny;
-      sideSign = inDot >= 0 ? 1 : -1;
-    }
-    const cx = midX + nx * sideSign * (depth / 2 + 0.01);
-    const cy = midY + ny * sideSign * (depth / 2 + 0.01);
-    const deg = Math.round((((Math.atan2(-ny * sideSign, -nx * sideSign) * 180 / Math.PI) - 90) % 360 + 360) % 360);
-    ProjectStore.snapshot();
-    const newK = {
-      id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
-      family: "kitchen_fam", variant: modStep === 0.45 ? "kitchen_poly_45" : (modStep === 0.30 ? "kitchen_poly_30" : "kitchen_poly_60"),
-      kind: "kitchen", label: `Cucina ${len.toFixed(2)}m`,
-      modStep, x: +cx.toFixed(3), y: +cy.toFixed(3), z: 0,
-      L: +len.toFixed(2), P: depth, H: 0.90, rotDeg: deg
-    };
-    ProjectStore.refreshKitchenLabel(newK);
-    st.furniture.push(newK);
-    drawStart = { x: pB.x, y: pB.y, w: pA.w || null };
-    hoverSnap = { x: pB.x, y: pB.y, guides: [] };
-    ProjectStore.setSelected({ type: "furniture", id: newK.id }, false);
-    ProjectStore.emit("kitchen_seg");
-    Utils.toast(`🍳 Cucina ${len.toFixed(2)} m creata! Continua per angolo a L oppure premi ✓ Fine.`, 3000);
-    return true;
-  }
-
-  function placeQuickKitchen() {
-    const st = ProjectStore.state;
-    const modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
-    const depth = 0.60;
-    const sel = ProjectStore.selected;
-    let hostW = (sel && sel.type === "wall") ? ProjectStore.getWallById(sel.id) : null;
-    if (!hostW || hostW.wallType === "parapet") {
-      hostW = (st.walls || []).find(w => w.wallType !== "parapet" && Utils.wallVec(w).len >= 1.20) || (st.walls || [])[0];
-    }
-    if (hostW) {
-      const cs = Utils.getWallClearSpan(hostW, st.walls);
-      const wv = Utils.wallVec(hostW);
-      const kLen = +Utils.clamp(cs.clearLen - 0.10, 1.20, 3.00).toFixed(2);
-      const midX = (cs.x1 + cs.x2) * 0.5, midY = (cs.y1 + cs.y2) * 0.5;
-      const pA = { x: +(midX - wv.ux * kLen * 0.5).toFixed(3), y: +(midY - wv.uy * kLen * 0.5).toFixed(3), w: hostW };
-      const pB = { x: +(midX + wv.ux * kLen * 0.5).toFixed(3), y: +(midY + wv.uy * kLen * 0.5).toFixed(3), w: hostW };
-      commitKitchenSegment(pA, pB);
-      stopWallDraw();
-      return;
-    }
-    // No walls yet: place a standalone 2.40m kitchen at origin/center
-    ProjectStore.snapshot();
-    const newK = {
-      id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
-      family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen",
-      label: "Cucina 2.40m", modStep, x: 1.80, y: 1.80, z: 0, L: 2.40, P: depth, H: 0.90, rotDeg: 0
-    };
-    ProjectStore.refreshKitchenLabel(newK);
-    st.furniture.push(newK);
-    ProjectStore.setSelected({ type: "furniture", id: newK.id }, false);
-    ProjectStore.emit("kitchen_seg");
-    stopWallDraw();
-    Utils.toast("🍳 Cucina 2,40 m inserita! Trascinala su una parete e tocca ⚙ per personalizzare i moduli.", 3000);
-  }
-
   function stopWallDraw() {
     drawStart = null; arcEndPt = null; hoverSnap = null; chainPts = []; tool = "select";
     document.getElementById("btnToolSelect").classList.add("active");
@@ -11559,7 +11592,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, placeQuickKitchen, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================
@@ -13715,7 +13748,7 @@ const Schedules = (() => {
       const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
       const h = hInfo.hm;
       const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, raiRatioGlobal, glassFactor);
-      const hvac = Utils.computeRoomHVAC(rm, st.walls, st.electrical, st.site || {});
+      const hvac = Utils.computeRoomHVAC(rm, st.walls, st.electrical, st.site || {}, st.columns || []);
       return {
         id: rm.id, code: rm.code, use: rm.use, isExt,
         mat: (rm.floorMat === "altro" && rm.floorMatCustom) ? rm.floorMatCustom : Textures.getMaterial(rm.floorMat).label,
@@ -13813,13 +13846,13 @@ const Schedules = (() => {
         </select>
       </div>`;
     document.getElementById("tblRooms").innerHTML = `
-      <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S<sub>fin</sub> (m²)</th><th>RAI (D.M. 5/7/75)</th></tr></thead><tbody>` +
+      <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>Luce / Aria (m²)</th><th>Confronto Geom. RAI (no agibilità)</th></tr></thead><tbody>` +
       d.rooms.map(r => {
         const cls = r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
         const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
         const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";
         const hCell = r.isExt ? "—" : (r.isAttic ? `<b>Hm ${r.h.toFixed(2)}</b>` : r.h.toFixed(2));
-        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.glazedArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
+        return `<tr><td><b>${E(r.code)}</b></td><td>${E(r.use)}${note}</td><td>${E(r.mat)}</td><td><b>${r.floor.toFixed(2)}</b></td><td>${hCell}</td><td>${r.isExt?'0.00':'<b>'+r.vol.toFixed(2)+'</b>'}</td><td>${r.rai.illuminatingArea.toFixed(2)} / ${r.rai.openableArea.toFixed(2)}</td><td><span class="rai-badge ${cls}">${E(r.rai.label)}</span></td></tr>`;
       }).join("") +
       `<tr class="tot-row"><td colspan="3">TOTALE INTERNO NETTO (Esterni: ${d.totExt.toFixed(2)} m²)</td><td>${d.totF.toFixed(2)} m²</td><td>—</td><td>${d.totV.toFixed(2)} m³</td><td colspan="2">Nord: ${Math.round(st.northDeg||0)}° • ${E(site.comune||"")} (${E(site.prov||"")})</td></tr></tbody>`;
 
@@ -13853,16 +13886,21 @@ const Schedules = (() => {
     const tblH = document.getElementById("tblHVAC");
     if (tblH) {
       const intRooms = d.rooms.filter(r => !r.isExt);
+      const fmtKw = (kw, btu, suffix) => (kw === null || kw === undefined) ? "ND" : `${kw.toFixed(2)} ${suffix} (${btu} BTU/h)`;
       const rowsH = intRooms.map(r => {
         const hv = r.hvac;
-        const cls = hv.status === "ok" ? "rai-ok" : (hv.status === "ko" ? "rai-ko" : "rai-na");
-        const instTxt = hv.units.length ? `${hv.instBtuCool ? hv.instBtuCool + " BTU (" + hv.instKwCool + " kW)" : "—"} / ${hv.instKwHeat ? hv.instKwHeat + " kW" : "—"}` : "—";
-        return `<tr><td><b>${E(r.code)}</b> (${E(r.use)})</td><td>${hv.vol.toFixed(2)} m³</td><td>${hv.reqBtuCool} BTU (${hv.reqKwCool} kW)</td><td>${hv.reqKwHeat} kW (${hv.reqBtuHeat} BTU)</td><td>${E(instTxt)}</td><td><span class="rai-badge ${cls}">${E(hv.label)}</span></td></tr>`;
+        const cls = hv.status === "ko" ? "rai-ko" : "rai-na";
+        const instCool = fmtKw(hv.instKwCool, hv.instBtuCool, "kW_f");
+        const instHeat = fmtKw(hv.instKwHeat, hv.instBtuHeat, "kW_t");
+        return `<tr><td><b>${E(r.code)}</b> (${E(r.use)})</td><td>${hv.vol.toFixed(2)} m³</td><td>${hv.reqKwCool.toFixed(2)} kW_f (${hv.reqBtuCool} BTU/h)</td><td>${hv.reqKwHeat.toFixed(2)} kW_t</td><td>Raffr: ${E(instCool)}<br>Risc: ${E(instHeat)}</td><td><span class="rai-badge ${cls}">${E(hv.label)}</span></td></tr>`;
       }).join("");
       const totReqBtu = intRooms.reduce((s, r) => s + r.hvac.reqBtuCool, 0);
       const totReqKwH = intRooms.reduce((s, r) => s + r.hvac.reqKwHeat, 0);
-      const totInstBtu = intRooms.reduce((s, r) => s + r.hvac.instBtuCool, 0);
-      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Fabb. Raffr. (stima)</th><th>Fabb. Risc. (Zona ${E(site.zona||"E")})</th><th>Installato (Raffr. / Risc.)</th><th>Verifica BTU/Volume</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${totReqBtu} BTU (${(totReqBtu/3412).toFixed(2)} kW)</td><td>${totReqKwH.toFixed(2)} kW</td><td>${totInstBtu} BTU</td><td>Stima preliminare (no L.10)</td></tr></tbody>`;
+      const knownCool = intRooms.filter(r => r.hvac.instKwCool !== null).reduce((s, r) => s + r.hvac.instKwCool, 0);
+      const knownHeat = intRooms.filter(r => r.hvac.instKwHeat !== null).reduce((s, r) => s + r.hvac.instKwHeat, 0);
+      const anyCool = intRooms.some(r => r.hvac.instKwCool !== null);
+      const anyHeat = intRooms.some(r => r.hvac.instKwHeat !== null);
+      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Ipotesi Vol. Raffr.</th><th>Ipotesi Vol. Risc. (Z.${E(site.zona||"E")})</th><th>Potenza Dichiarata (kW_f / kW_t)</th><th>Esito Orientativo (no L.10)</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${(totReqBtu/3412).toFixed(2)} kW_f (${totReqBtu} BTU/h)</td><td>${totReqKwH.toFixed(2)} kW_t</td><td>Raffr: ${anyCool ? knownCool.toFixed(2) + " kW_f" : "ND"} · Risc: ${anyHeat ? knownHeat.toFixed(2) + " kW_t" : "ND"}</td><td>Ipotesi orientativa (verifica termotecnica richiesta)</td></tr></tbody>`;
     }
   }
   function buildCSVString() {
@@ -14015,7 +14053,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.2")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.3")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -14584,7 +14622,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.2','OpenRilievo - OpenRilievo BIM - 1.0.2','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.3_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.3','OpenRilievo - OpenRilievo BIM - 1.0.3','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -14635,7 +14673,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.2")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.3")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -14713,7 +14751,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.2','OpenRilievo - OpenRilievo BIM - 1.0.2','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.3_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.3','OpenRilievo - OpenRilievo BIM - 1.0.3','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -14907,7 +14945,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.2 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.3 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -15239,11 +15277,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.2.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.3.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.0.2.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.0.3.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -15276,7 +15314,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.2`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.3`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -15314,14 +15352,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.2.html`) e questo documento (`OpenRilievo_BIM_v1.0.2_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.3.html`) e questo documento (`OpenRilievo_BIM_v1.0.3_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.2_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.3_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -15374,20 +15412,20 @@ const Exporters = (() => {
     });
     const files = {
       json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
-      ifc4x3: mk(`${safeName}_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
-      ifc4Thermal: mk(`${safeName}_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      ifc4x3: mk(`${safeName}_v1.0.3_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(`${safeName}_v1.0.3_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
       gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.2.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.3.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.0.2",
+      version: "v1.0.3",
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -15423,7 +15461,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.2 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.3 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -15435,7 +15473,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.2 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.3 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -15519,8 +15557,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.2.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.2.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.3.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.3.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -15559,7 +15597,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.2 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.3 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -15578,13 +15616,13 @@ const Exporters = (() => {
             const pDir = await orDir.getDirectoryHandle(folderName, { create: true });
             await writeIn(pDir, `${folderName}_progetto.json`, JSON.stringify(rec.data, null, 2));
             if (rec.id === ProjectStore.getActiveProjId()) {
-              await writeIn(pDir, `${folderName}_IFC4X3.ifc`, ifcContent);
+              await writeIn(pDir, `${folderName}_v1.0.3_IFC4X3.ifc`, ifcContent);
               await writeIn(pDir, `${folderName}.dxf`, dxfContent);
               await writeIn(pDir, `${folderName}_abachi.csv`, csvStr);
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.2.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.3.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -15601,9 +15639,9 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.2.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.3.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
-          await writeIn(subDir, `${folderName}_IFC4X3.ifc`, ifcContent);
+          await writeIn(subDir, `${folderName}_v1.0.3_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
           await writeIn(subDir, `${folderName}_abachi.csv`, csvStr);
           await writeIn(subDir, "LEGGIMI.txt", readmeStr);
@@ -15623,7 +15661,7 @@ const Exporters = (() => {
         const fn = `${pad2(i + 1)}_${pName}`;
         entries.push({ name: `OpenRilievo/${fn}/${fn}_progetto.json`, content: JSON.stringify(rec.data, null, 2) });
         if (rec.id === ProjectStore.getActiveProjId()) {
-          entries.push({ name: `OpenRilievo/${fn}/${fn}_IFC4X3.ifc`, content: ifcContent });
+          entries.push({ name: `OpenRilievo/${fn}/${fn}_v1.0.3_IFC4X3.ifc`, content: ifcContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}.dxf`, content: dxfContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}_abachi.csv`, content: csvStr });
         }
@@ -15642,7 +15680,7 @@ const Exporters = (() => {
     const folderName = `${pad2(nextIdx)}_${safeName}`;
     entries.push(
       { name: `OpenRilievo/${folderName}/${folderName}_progetto.json`, content: jsonStr },
-      { name: `OpenRilievo/${folderName}/${folderName}_IFC4X3.ifc`, content: ifcContent },
+      { name: `OpenRilievo/${folderName}/${folderName}_v1.0.3_IFC4X3.ifc`, content: ifcContent },
       { name: `OpenRilievo/${folderName}/${folderName}.dxf`, content: dxfContent },
       { name: `OpenRilievo/${folderName}/${folderName}_abachi.csv`, content: csvStr },
       { name: `OpenRilievo/${folderName}/LEGGIMI.txt`, content: readmeStr }
@@ -15656,7 +15694,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.0.2";
+    const ver = "v1.0.3";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -15737,7 +15775,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.2</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.3</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -16178,7 +16216,7 @@ const UI = (() => {
         if (kSel && v.modStep) kSel.value = v.modStep.toFixed(2);
         Plan2D.setTool("draw-kitchen");
         document.getElementById("btnToolSelect").classList.remove("active");
-        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: trascina (o tocca 2 punti) lungo una parete, oppure premi ⚡ Rapida!`, 3600);
+        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: tocca 2 punti lungo una parete!`, 3400);
         return;
       }
       const kind = fam.family === "other_fu" ? v.id : fam.family;
@@ -16697,7 +16735,6 @@ const UI = (() => {
     });
     document.getElementById("btnCwConfirm").addEventListener("click", () => ProjectStore.commitWallPreview());
     document.getElementById("btnCwCancel").addEventListener("click", () => ProjectStore.setWallPreview(null));
-    const btnKdQ = document.getElementById("btnKdQuick"); if (btnKdQ) btnKdQ.addEventListener("click", Plan2D.placeQuickKitchen);
     document.getElementById("btnKdFlip").addEventListener("click", Plan2D.flipDrawSide);
     document.getElementById("btnKdFinish").addEventListener("click", Plan2D.stopWallDraw);
     document.getElementById("btnKdCancel").addEventListener("click", Plan2D.stopWallDraw);
@@ -18122,19 +18159,53 @@ const WalkScanner = (() => {
    ============================================================================ */
 const VoiceCmd = (() => {
   let recog = null, listening = false, cloudVoiceAllowed = false;
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  const SpeechRec = (typeof window !== "undefined") ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
+
+  const IT_UNITS = {
+    "zero": 0, "uno": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9,
+    "dieci": 10, "undici": 11, "dodici": 12, "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16, "diciassette": 17, "diciotto": 18, "diciannove": 19,
+    "venti": 20, "venticinque": 25, "trenta": 30, "trentadue": 32, "trentacinque": 35, "quaranta": 40, "quarantacinque": 45,
+    "cinquanta": 50, "sessanta": 60, "settanta": 70, "settantacinque": 75, "ottanta": 80, "ottantacinque": 85, "novanta": 90, "novantacinque": 95,
+    "cento": 100, "novemila": 9000, "dodicimila": 12000, "diciottomila": 18000
+  };
+  const IT_NUM_RE = new RegExp("\\b(" + Object.keys(IT_UNITS).sort((a, b) => b.length - a.length).join("|") + ")\\b", "g");
+
+  function parseSpokenNumberToken(tok) {
+    if (tok === undefined || tok === null) return NaN;
+    const t = String(tok).trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(IT_UNITS, t)) return IT_UNITS[t];
+    return parseFloat(t.replace(",", "."));
+  }
+
+  function normalizeSpokenItalian(raw) {
+    let s = String(raw || "").toLowerCase().trim();
+    s = s.replace(/[’'`]/g, "'");
+    s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
+    s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
+    s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io])\b/g, "1 $1");
+    s = s.replace(IT_NUM_RE, (m) => String(IT_UNITS[m]));
+    s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
+    s = s.replace(/(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
+    s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
+    return s;
+  }
 
   function toMeters(valStr, forceCmThreshold = 25, explicitUnit = "") {
-    const n = parseFloat(String(valStr).replace(",", "."));
-    if (isNaN(n)) return 0;
+    const n = parseSpokenNumberToken(valStr);
+    if (!Number.isFinite(n)) return 0;
     if (explicitUnit === "cm") return +(n / 100).toFixed(3);
     if (explicitUnit === "m") return +n.toFixed(3);
     return n >= forceCmThreshold ? +(n / 100).toFixed(3) : +n.toFixed(3);
   }
 
+  function isNegatedCommand(s) {
+    return /^(?:non\s+|mai\s+|evita\s+di\s+|senza\s+|annulla\s+modifica\b)/.test(s) ||
+           /\bnon\s+(?:modificare|cambiare|disegnare|creare|aggiungere|inserire|eliminare|cancellare|ruotare|spostare|impostare)\b/.test(s);
+  }
+
   function findWallByCode(txt, allowDefault = true) {
     const st = ProjectStore.state;
-    const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,\s]\s*(\d+)/i) || txt.match(/\b(\d+)\s*[\.,]\s*(\d+)\b/);
+    const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
     if (m) {
       const target = `${m[1]}.${m[2]}`;
       const found = st.walls.find(w => w.wallCode === target);
@@ -18146,27 +18217,29 @@ const VoiceCmd = (() => {
     return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, explicit: false };
   }
 
-  function findRoomByQuery(s) {
+  function findRoomByQuery(s, allowFallback = true) {
     const st = ProjectStore.state;
     const rooms = st.rooms || [];
-    if (!rooms.length) return null;
     const mNum = s.match(/(?:vano|stanza|locale)\s+0*(\d+)\b/);
     if (mNum) {
       const n = parseInt(mNum[1], 10);
       const pad = `VANO ${String(n).padStart(2, "0")}`;
-      const byCode = rooms.find(r => String(r.code || "").toUpperCase() === pad) || rooms[n - 1];
-      if (byCode) return byCode;
+      const byCode = rooms.find(r => String(r.code || "").toUpperCase() === pad) || (n >= 1 && n <= rooms.length ? rooms[n - 1] : null);
+      return { room: byCode || null, explicit: true, missingLabel: byCode ? null : `Vano ${n}` };
     }
     const useKeys = ["soggiorno", "cucina", "bagno", "camera", "studio", "disimpegno", "corridoio", "balcone", "ingresso", "ripostiglio", "terrazzo"];
     for (const uk of useKeys) {
       if (new RegExp(`\\b${uk}\\b`).test(s)) {
-        const found = rooms.find(r => String(r.use || "").toLowerCase().includes(uk));
-        if (found) return found;
+        const matches = rooms.filter(r => String(r.use || "").toLowerCase().includes(uk));
+        if (matches.length === 1) return { room: matches[0], explicit: true, missingLabel: null };
+        if (matches.length > 1) return { room: null, explicit: true, ambiguous: true, missingLabel: `Più vani "${uk}" presenti: indica il numero (es. Vano 1)` };
+        return { room: null, explicit: true, missingLabel: `Vano "${uk}"` };
       }
     }
+    if (!allowFallback) return { room: null, explicit: false, missingLabel: null };
     const sel = ProjectStore.selected;
-    if (sel && sel.type === "room") return rooms.find(r => r.id === sel.id) || null;
-    return rooms[rooms.length - 1] || null;
+    if (sel && sel.type === "room") return { room: rooms.find(r => r.id === sel.id) || null, explicit: false, missingLabel: null };
+    return { room: rooms[rooms.length - 1] || null, explicit: false, missingLabel: null };
   }
 
   function getActiveRoomCenter() {
@@ -18184,86 +18257,71 @@ const VoiceCmd = (() => {
     return { cx: st.station360.x, cy: st.station360.y, rm: null };
   }
 
-  function normalizeSpokenItalian(raw) {
-    let s = raw.toLowerCase().trim();
-    s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
-    s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
-    const words = {
-      "zero": "0", "uno": "1", "una": "1", "un": "1", "due": "2", "tre": "3",
-      "quattro": "4", "cinque": "5", "sei": "6", "sette": "7", "otto": "8",
-      "nove": "9", "dieci": "10", "dodici": "12", "quindici": "15",
-      "venti": "20", "trenta": "30", "quaranta": "40", "quarantacinque": "45",
-      "cinquanta": "50", "sessanta": "60", "ottanta": "80", "novanta": "90",
-      "cento": "100", "novemila": "9000", "dodicimila": "12000", "diciottomila": "18000"
-    };
-    s = s.replace(/\b(zero|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|quarantacinque|cinquanta|sessanta|ottanta|novanta|cento|novemila|dodicimila|diciottomila)\b/g, m => words[m] || m);
-    s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
-    return s;
-  }
-
   function run(rawText) {
-    const input = document.getElementById("cmdInput");
+    const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
-    if (!txt) return;
+    if (!txt) return { ok: false, reason: "empty" };
     if (input) input.value = txt;
     const s = normalizeSpokenItalian(txt);
     const st = ProjectStore.state;
 
-    // 1. NAVIGATION, SAVE, EXPORT & EDIT CONTROLS
-    if (/^(annulla|undo|indietro)\b/.test(s)) { ProjectStore.undo(); return; }
-    if (/^(ripeti|redo)\b/.test(s)) { ProjectStore.redo(); return; }
-    if (/(passa|vai|apri|vista).*(3d|studio)/.test(s)) { document.querySelector('[data-tab="view3d"]').click(); Utils.toast("Vista 3D Studio"); return; }
-    if (/(passa|vai|apri|vista).*(2d|plan)/.test(s)) { document.querySelector('[data-tab="plan2d"]').click(); Utils.toast("Vista Plan 2D"); return; }
-    if (/(passa|vai|apri|vista).*(abach|tabell)/.test(s)) { document.querySelector('[data-tab="schedules"]').click(); Utils.toast("Vista Abachi"); return; }
-    if (/(nuovo rilievo|cancella tutto|azzera)/.test(s)) { ProjectStore.clearAllForNewSurvey(); return; }
-    if (/(centra|inquadra)/.test(s)) { Plan2D.fitView(); return; }
-    if (/(chiudi\s+(?:vano|stanza|muro|perimetro)|ricostruisci\s+muro)/.test(s)) { ProjectStore.previewCloseRoom(); return; }
-    if (/(calcola\s+casa|calcola\s+pittura|misura\s+casa)/.test(s)) { UI.openMisuraCasa(); return; }
-    if (/^(salva|salva rilievo|salva progetto)\b/.test(s)) { ProjectStore.saveNow(true); return; }
-    if (/(esporta|scarica).*(ifc\s*termic|termic)/.test(s)) { Exporters.downloadIFC4Thermal(); return; }
-    if (/(esporta|scarica).*ifc/.test(s)) { Exporters.downloadIFC4X3(); return; }
-    if (/(esporta|scarica).*dxf/.test(s)) { Exporters.downloadDXF(); return; }
-    if (/(esporta|scarica).*gbxml/.test(s)) { Exporters.downloadGbXML(); return; }
-    if (/(stampa|esporta).*(pdf|tavola)/.test(s)) { Exporters.printPDFSheet(); return; }
-
-    // 1b. OPEN WALL PHOTO: "Apri foto parete 1.2"
-    if (/(apri|mostra).*foto\s+parete/.test(s)) {
-      const wRes = findWallByCode(s);
-      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
-      if (!wRes.wall) return Utils.toast("⚠️ Seleziona o indica una parete (es. Apri foto parete 1.2)");
-      WallPhoto.open(wRes.wall.id);
-      return;
+    if (isNegatedCommand(s)) {
+      Utils.toast("ℹ️ Comando negato rilevato: nessuna modifica applicata al rilievo.", 2600);
+      return { ok: false, reason: "negated" };
     }
 
-    // 1c. ROTATE / MIRROR / DELETE SELECTED OR SPECIFIC WALL
-    if (/^(ruota|gira)\b/.test(s)) {
+    if (/^(annulla|undo|indietro)\b/.test(s)) { ProjectStore.undo(); return { ok: true, intent: "undo" }; }
+    if (/^(ripeti|redo)\b/.test(s)) { ProjectStore.redo(); return { ok: true, intent: "redo" }; }
+    if (/(passa|vai|apri|vista).*(3d|studio)/.test(s)) { const b = document.querySelector('[data-tab="view3d"]'); if (b) b.click(); Utils.toast("Vista 3D Studio"); return { ok: true, intent: "tab_3d" }; }
+    if (/(passa|vai|apri|vista).*(2d|plan)/.test(s)) { const b = document.querySelector('[data-tab="plan2d"]'); if (b) b.click(); Utils.toast("Vista Plan 2D"); return { ok: true, intent: "tab_2d" }; }
+    if (/(passa|vai|apri|vista).*(abach|tabell)/.test(s)) { const b = document.querySelector('[data-tab="schedules"]'); if (b) b.click(); Utils.toast("Vista Abachi"); return { ok: true, intent: "tab_sched" }; }
+    if (/(nuovo rilievo|cancella tutto|azzera)/.test(s)) { ProjectStore.clearAllForNewSurvey(); return { ok: true, intent: "new" }; }
+    if (/(centra|inquadra)/.test(s)) { if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView(); return { ok: true, intent: "fit" }; }
+    if (/(chiudi\s+(?:vano|stanza|muro|perimetro)|ricostruisci\s+muro)/.test(s)) { ProjectStore.previewCloseRoom(); return { ok: true, intent: "close_room" }; }
+    if (/(calcola\s+casa|calcola\s+pittura|misura\s+casa|controllo\s+e\s+gestione)/.test(s)) { if (typeof UI !== "undefined" && UI.openMisuraCasa) UI.openMisuraCasa(); return { ok: true, intent: "misura_casa" }; }
+    if (/(controlla\s+sopralluogo|prima\s+di\s+lasciare)/.test(s)) { if (typeof ControlManage !== "undefined" && ControlManage.openSiteChecklist) ControlManage.openSiteChecklist(); return { ok: true, intent: "site_check" }; }
+    if (/^(salva|salva rilievo|salva progetto)\b/.test(s)) { ProjectStore.saveNow(true); return { ok: true, intent: "save" }; }
+    if (/(esporta|scarica).*(ifc\s*termic|termic)/.test(s)) { Exporters.downloadIFC4Thermal(); return { ok: true, intent: "exp_ifc4t" }; }
+    if (/(esporta|scarica).*ifc/.test(s)) { Exporters.downloadIFC4X3(); return { ok: true, intent: "exp_ifc4x3" }; }
+    if (/(esporta|scarica).*dxf/.test(s)) { Exporters.downloadDXF(); return { ok: true, intent: "exp_dxf" }; }
+    if (/(esporta|scarica).*gbxml/.test(s)) { Exporters.downloadGbXML(); return { ok: true, intent: "exp_gbxml" }; }
+    if (/(stampa|esporta).*(pdf|tavola)/.test(s)) { Exporters.printPDFSheet(); return { ok: true, intent: "print_pdf" }; }
+
+    if (/(apri|mostra).*foto\s+parete/.test(s)) {
+      const wRes = findWallByCode(s);
+      if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
+      if (!wRes.wall) { Utils.toast("⚠️ Seleziona o indica una parete (es. Apri foto parete 1.2)"); return { ok: false, reason: "wall_missing" }; }
+      if (typeof WallPhoto !== "undefined") WallPhoto.open(wRes.wall.id);
+      return { ok: true, intent: "wall_photo" };
+    }
+
+    if (/^(ruota|gira)\b/.test(s) && !/\bnord\b/.test(s)) {
       const mDeg = s.match(/(-?\d+)/);
       const deg = mDeg ? parseInt(mDeg[1], 10) : 90;
       ProjectStore.rotateSelectedBy(deg);
-      return;
+      return { ok: true, intent: "rotate" };
     }
     if (/^(specchia|ribalta|inverti)\b/.test(s)) {
       ProjectStore.mirrorSelected();
-      return;
+      return { ok: true, intent: "mirror" };
     }
     if (/^(elimina|cancella|rimuovi)\b/.test(s)) {
       const wRes = findWallByCode(s, false);
       if (wRes.explicit && wRes.wall) {
         ProjectStore.setSelected({ type: "wall", id: wRes.wall.id }, false);
         ProjectStore.deleteSelected();
-        return;
+        return { ok: true, intent: "delete_wall" };
       }
-      if (ProjectStore.selected) { ProjectStore.deleteSelected(); return; }
+      if (ProjectStore.selected) { ProjectStore.deleteSelected(); return { ok: true, intent: "delete_sel" }; }
       Utils.toast("⚠️ Seleziona un elemento o indica una parete (es. Cancella parete 1.2)");
-      return;
+      return { ok: false, reason: "nothing_selected" };
     }
 
-    // 1d. SITE / COMUNE & NORTH & FLOORS
     if (/(imposta|cambia|seleziona)?\s*(comune|citta|città|localita|località)\s+([a-zàèéìòù'\s]{2,})/.test(s)) {
       const mC = s.match(/(?:comune|citta|città|localita|località)\s+(?:di\s+)?([a-zàèéìòù'\s]{2,})/);
       const q = mC ? mC[1].trim() : "";
       const hit = SiteClimate.CAPITALS.find(c => c[0].toLowerCase() === q) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().startsWith(q)) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().includes(q));
-      if (!hit) return Utils.toast(`⚠️ Comune "${q}" non trovato nel database offline (107 province).`);
+      if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nel database offline (107 province).`); return { ok: false, reason: "site_missing" }; }
       ProjectStore.snapshot();
       st.site = {
         comune: hit[0], prov: hit[1], cap: SiteClimate.getCapForProv(hit[1], ""),
@@ -18271,42 +18329,43 @@ const VoiceCmd = (() => {
       };
       ProjectStore.emit("voice_site");
       Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • Zona ${hit[5]} • ${hit[6]} GG`, 2800);
-      return;
+      return { ok: true, intent: "site" };
     }
-    if (/(imposta|ruota|metti)?\s*\bnord\b/.test(s)) {
+
+    const isWallDrawIntent = /(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+|il\s+|la\s+)?(muro|parete|tramezzo)/.test(s);
+    if (!isWallDrawIntent && /(?:(?:imposta|ruota|metti|orienta|porta)\s+(?:il\s+)?nord\b|^nord\s+(?:a\s+)?(?:\d|est|ovest|sud|alto|basso|destra|sinistra))/.test(s)) {
       let deg = null;
-      const mD = s.match(/(\d+(?:[\.,]\d+)?)\s*(?:grad|°)?/);
+      const mD = s.match(/(\d+(?:[\.,]\d+)?)\s*(?:grad[io]?|°)?/);
       if (mD) deg = ((parseFloat(mD[1].replace(",", ".")) % 360) + 360) % 360;
-      else if (/destr|est/.test(s)) deg = 90;
-      else if (/bass|giu|giù|sud/.test(s)) deg = 180;
-      else if (/sinistr|ovest/.test(s)) deg = 270;
-      else if (/alt|su/.test(s)) deg = 0;
+      else if (/\b(destra|est)\b/.test(s)) deg = 90;
+      else if (/\b(basso|giu|giù|sud)\b/.test(s)) deg = 180;
+      else if (/\b(sinistra|ovest)\b/.test(s)) deg = 270;
+      else if (/\b(alto|su)\b/.test(s)) deg = 0;
       if (deg !== null) {
         ProjectStore.snapshot();
         st.northDeg = Math.round(deg);
         st.northConfirmed = true;
         ProjectStore.emit("voice_north");
         Utils.toast(`🧭 Nord impostato a ${st.northDeg}° (confermato)`);
-        return;
+        return { ok: true, intent: "north", deg: st.northDeg };
       }
     }
     if (/(aggiungi|crea|nuovo)\s+piano(\s+superiore)?/.test(s)) {
       ProjectStore.addFloor();
-      return;
+      return { ok: true, intent: "add_floor" };
     }
     if (/(vai|passa|sposta).*\bpiano\b/.test(s)) {
       const fls = ProjectStore.getAllFloorsData();
-      if (/terra|pt|0/.test(s) && fls[0]) { ProjectStore.switchFloor(fls[0].id); return; }
+      if (/terra|pt|\b0\b/.test(s) && fls[0]) { ProjectStore.switchFloor(fls[0].id); return { ok: true, intent: "switch_floor" }; }
       const mF = s.match(/piano\s+(\d+)/);
       if (mF) {
         const idx = parseInt(mF[1], 10);
-        if (fls[idx]) { ProjectStore.switchFloor(fls[idx].id); return; }
+        if (fls[idx]) { ProjectStore.switchFloor(fls[idx].id); return { ok: true, intent: "switch_floor" }; }
       }
     }
 
-    // 1e. FIXED-LINE (FILO FISSO): "Filo interno" / "Filo asse" / "Filo esterno"
     if (/^(?:imposta\s+)?filo\s+(interno|int|asse|centrale|esterno|est)\b/.test(s)) {
-      const ref = /asse|central/.test(s) ? "center" : (/estern|est\b/.test(s) ? "outer" : "inner");
+      const ref = /asse|central/.test(s) ? "center" : (/estern|\best\b/.test(s) ? "outer" : "inner");
       const lbl = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" }[ref];
       const wRes = findWallByCode(s, false);
       if (wRes.wall) {
@@ -18319,48 +18378,72 @@ const VoiceCmd = (() => {
         if (pill) pill.click();
         Utils.toast(`📏 ${lbl} impostato per i prossimi muri`);
       }
-      return;
+      return { ok: true, intent: "refline" };
     }
 
-    // 1f. HEIGHT COMMANDS: "Altezza appartamento 3 metri" / "Altezza vano 1 2,40" / "Altezza bagno 2,40"
-    if (/(?:imposta\s+|cambia\s+)?altezza\b/.test(s) && !/(porta|finestra|apertura|stanza\s+\d+\s+\d+x|disegna|crea)/.test(s)) {
-      const isRoomSpecific = /(vano|stanza|bagno|soggiorno|cucina|camera|studio|disimpegno|corridoio)/.test(s) && !/(appartamento|tutto|piano|soffitto)/.test(s);
+    if (/(?:imposta\s+|cambia\s+|porta\s+)?(?:l['’])?altezza\b/.test(s) && !/(porta|finestra|apertura|stanza\s+\d+\s+\d+x|disegna|crea)/.test(s)) {
+      const isGlobal = /(appartamento|tutto|piano|soffitto|generale|default)/.test(s);
+      const isRoomSpecific = !isGlobal && /(vano|stanza|locale|bagno|soggiorno|cucina|camera|studio|disimpegno|corridoio)/.test(s);
       const sCleanH = s.replace(/(?:vano|stanza|locale)\s+0*\d+\b/g, " ");
-      const mH = sCleanH.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+      const mH = sCleanH.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
       if (mH) {
-        const unit = mH[2] === "cm" ? "cm" : (mH[2] ? "m" : "");
+        const unit = (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "");
         const H = Utils.clamp(toMeters(mH[1], 10, unit), 1.80, 6.00);
         if (isRoomSpecific) {
-          const rm = findRoomByQuery(s);
-          if (rm) { ProjectStore.setApartmentHeight(H, rm.id); return; }
+          const rRes = findRoomByQuery(s, false);
+          if (!rRes.room) {
+            Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}: nessuna modifica applicata!`, 3200);
+            return { ok: false, reason: "room_missing" };
+          }
+          ProjectStore.setApartmentHeight(H, rRes.room.id);
+          rRes.room.heightOverride = true;
+          rRes.room.heightOrigin = "voice_text";
+          rRes.room.heightVerified = "measured";
+          return { ok: true, intent: "room_height", H, roomId: rRes.room.id };
         }
+        const forceAll = /(ovunque|tutti\s+i\s+vani|forza)/.test(s);
+        const oldH = st.roomHeight;
+        const overridden = (st.rooms || []).filter(r => r.heightOverride && !forceAll).map(r => ({ id: r.id, h: r.height }));
         ProjectStore.setApartmentHeight(H, null);
-        return;
+        let kept = 0;
+        for (const ov of overridden) {
+          const r = (st.rooms || []).find(x => x.id === ov.id);
+          if (r) { r.height = ov.h; kept++; }
+        }
+        const changedCnt = Math.max(0, (st.rooms || []).length - kept);
+        for (const r of (st.rooms || [])) {
+          if (!r.heightOverride || forceAll) { r.heightOrigin = "voice_text"; r.heightVerified = "measured"; }
+        }
+        st.roomHeightOrigin = "voice_text";
+        st.roomHeightVerified = "measured";
+        if (kept) ProjectStore.emit("voice_height_preserve");
+        Utils.toast(`↕ Altezza appartamento ${oldH.toFixed(2)} → ${H.toFixed(2)} m (${changedCnt} vani aggiornati${kept ? ", " + kept + " eccezioni locali preservate" : ""}) • ↶ Annulla`, 3200);
+        return { ok: true, intent: "apt_height", H, changedRooms: changedCnt, keptOverrides: kept };
       }
     }
 
-    // 1g. RESIZE EXISTING WALL LENGTH: "Cambia parete 1.3 a 5,20" / "Parete 1.3 lunga 5,20"
     if (/(cambia|modifica|allunga|accorcia|porta)\s+(?:la\s+)?(?:parete|muro)\s+\d+[\.,]\d+|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:lunga|lunghezza|a)\s+\d/.test(s)) {
       const wRes = findWallByCode(s, false);
-      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
+      if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
       if (wRes.wall) {
         const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
-        const mL = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+        const mL = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
         if (mL) {
-          const newLen = Utils.clamp(toMeters(mL[1], 25, mL[2] === "cm" ? "cm" : (mL[2] ? "m" : "")), 0.25, 60);
+          const newLen = Utils.clamp(toMeters(mL[1], 25, (mL[2] && mL[2].startsWith("c")) ? "cm" : (mL[2] ? "m" : "")), 0.25, 60);
           ProjectStore.snapshot();
           ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
+          wRes.wall.dimSource = "observed";
+          wRes.wall.verifiedState = "measured";
           ProjectStore.emit("voice_wall_len");
           Utils.toast(`📏 Parete ${wRes.wall.wallCode} ridimensionata a ${newLen.toFixed(2)} m`);
-          return;
+          return { ok: true, intent: "wall_resize", len: newLen };
         }
       }
     }
 
-    // 1h. WALL THICKNESS / TYPE: "Spessore parete 1.2 10 cm" / "Parete 1.2 tramezzo"
     if (/spessore\s+(?:parete|muro)|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:tramezzo|interna|esterna|confine)/.test(s)) {
       const wRes = findWallByCode(s);
-      if (wRes.missingCode) return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`);
+      if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
       if (wRes.wall) {
         const w = wRes.wall;
         const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
@@ -18370,47 +18453,47 @@ const VoiceCmd = (() => {
         else if (/confine/.test(s)) { w.wallType = "boundary"; w.thickness = mT ? Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2) : 0.15; }
         else if (/esterna/.test(s)) { w.wallType = "external"; w.thickness = mT ? Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2) : 0.30; }
         else if (mT) { w.thickness = Utils.clamp(toMeters(mT[1], 2, mT[2] || "cm"), 0.05, 1.2); }
-        w.thicknessKnown = true;
+        w.thicknessKnown = true; w.thicknessSource = "observed";
         ProjectStore.syncRoomsFromWalls();
         ProjectStore.emit("voice_wall_thick");
         Utils.toast(`🧱 Parete ${w.wallCode}: spessore ${Math.round(w.thickness * 100)} cm (${w.wallType})`);
-        return;
+        return { ok: true, intent: "wall_thick" };
       }
     }
 
-    // 1i. RENAME ROOM & CHANGE ROOM FLOOR MATERIAL: "Rinomina vano 1 soggiorno" / "Pavimento vano 1 parquet"
     if (/(rinomina|chiama)\s+(?:vano|stanza)\s+0*\d+\s+([a-zàèéìòù\s]+)|^vano\s+0*\d+\s+(soggiorno|cucina|bagno|camera|studio|disimpegno|corridoio|balcone|ingresso|ripostiglio|terrazzo)\b/.test(s)) {
-      const rm = findRoomByQuery(s);
+      const rRes = findRoomByQuery(s, false);
       const mUse = s.match(/(?:rinomina|chiama)\s+(?:vano|stanza)\s+0*\d+\s+([a-zàèéìòù\s]{2,28})/) || s.match(/^vano\s+0*\d+\s+([a-zàèéìòù\s]{2,28})/);
-      if (rm && mUse) {
+      if (!rRes.room) { Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}`); return { ok: false, reason: "room_missing" }; }
+      if (mUse) {
         const rawU = mUse[1].trim();
         const niceU = rawU[0].toUpperCase() + rawU.slice(1);
         ProjectStore.snapshot();
-        rm.use = niceU;
-        rm.isExternal = /balcon|terraz|loggi|estern/.test(rawU);
+        rRes.room.use = niceU;
+        rRes.room.isExternal = /balcon|terraz|loggi|estern/.test(rawU);
         ProjectStore.emit("voice_room_rename");
-        Utils.toast(`🏷️ ${rm.code} rinominato in "${rm.use}"`);
-        return;
+        Utils.toast(`🏷️ ${rRes.room.code} rinominato in "${rRes.room.use}"`);
+        return { ok: true, intent: "room_rename" };
       }
     }
     if (/pavimento\b/.test(s)) {
-      const rm = findRoomByQuery(s);
+      const rRes = findRoomByQuery(s, true);
       const mat = /ceram|gres|piastrell/.test(s) ? "ceramica" : (/marm/.test(s) ? "marmo" : (/cott|estern/.test(s) ? "cotto" : (/parquet|legno/.test(s) ? "parquet" : null)));
-      if (rm && mat) {
+      if (rRes.explicit && !rRes.room) { Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}`); return { ok: false, reason: "room_missing" }; }
+      if (rRes.room && mat) {
         ProjectStore.snapshot();
-        rm.floorMat = mat;
+        rRes.room.floorMat = mat;
         ProjectStore.emit("voice_room_mat");
-        Utils.toast(`🎨 Pavimento ${rm.code} impostato su ${Textures.getMaterial(mat).label}`);
-        return;
+        Utils.toast(`🎨 Pavimento ${rRes.room.code} impostato su ${Textures.getMaterial(mat).label}`);
+        return { ok: true, intent: "room_mat" };
       }
     }
 
-    // 1j. UPDATE EXISTING WINDOW (SHUTTER BOX / FRAME / GLAZING): "Aggiungi cassonetto a F1" / "F1 vetro triplo legno"
     const mWinCode = s.match(/\b(pf|f)\s*(\d+)\b/i);
-    if (mWinCode && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent)/.test(s)) {
+    if (mWinCode && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent|fisso|scorrev)/.test(s)) {
       const code = (mWinCode[1] + mWinCode[2]).toUpperCase();
       const op = (st.openings || []).find(o => String(o.code || "").toUpperCase() === code);
-      if (!op) return Utils.toast(`⚠️ Infisso ${code} non trovato!`);
+      if (!op) { Utils.toast(`⚠️ Infisso ${code} non trovato!`); return { ok: false, reason: "opening_missing" }; }
       ProjectStore.snapshot();
       if (/cassonett/.test(s)) {
         op.hasShutterBox = !/rimuovi|togli|senza/.test(s);
@@ -18423,19 +18506,20 @@ const VoiceCmd = (() => {
       if (/tripl/.test(s)) op.glassType = "triplo";
       else if (/singol/.test(s)) op.glassType = "singolo";
       else if (/doppi/.test(s)) op.glassType = "doppio";
+      if (/fisso/.test(s)) { op.isFixed = true; op.openMode = "fisso"; }
+      else if (/scorrev/.test(s)) { op.isFixed = false; op.openMode = "scorrevole"; }
+      op.verifiedState = "measured";
       const uw = Utils.estimateOpeningUw(op);
       ProjectStore.emit("voice_win_spec");
       Utils.toast(`🪟 ${op.code}: ${uw.note} (Uw≈${uw.uw.toFixed(2)} W/m²K)`, 2800);
-      return;
+      return { ok: true, intent: "win_spec" };
     }
 
-    // 1k. QUICK FURNITURE & WALL-ALIGNED KITCHEN / WARDROBE:
-    //     "Inserisci divano 3 posti" / "Inserisci cucina su parete 1.2" / "Inserisci armadio 4 ante su parete 1.4"
-    if (/(inserisci|aggiungi|metti|crea)\s+(?:un\s+|una\s+|il\s+|la\s+)?(divano|poltrona|letto|tavolo|scrivania|mobile\s*tv|tappeto|pianta|doccia|wc|water|bidet|lavabo|cucina|armadio)/.test(s)) {
+    if (/(inserisci|aggiungi|metti|crea)\s+(?:un['’]?\s+|una\s+|il\s+|la\s+|lo\s+|1\s+)?(divano|poltrona|letto|tavolo|scrivania|mobile\s*tv|tappeto|pianta|doccia|wc|water|bidet|lavabo|cucina|armadio)\b/.test(s)) {
       const { cx, cy } = getActiveRoomCenter();
       ProjectStore.snapshot();
       let fu = null;
-      if (/cucina/.test(s)) {
+      if (/\bcucina\b/.test(s)) {
         const wRes = findWallByCode(s);
         const w = wRes.wall;
         const mLen = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ").match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
@@ -18449,9 +18533,9 @@ const VoiceCmd = (() => {
           let deg = ((Math.atan2(-wv.ny * off.sIn, -wv.nx * off.sIn) * 180 / Math.PI) - 90 + 360) % 360;
           rotDeg = Math.round(deg / 90) * 90 % 360;
         }
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: `Cucina ${L.toFixed(2)}m`, modStep: 0.60, x: fx, y: fy, z: 0, L, P: 0.60, H: 0.90, rotDeg };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: `Cucina ${L.toFixed(2)}m`, modStep: 0.60, x: fx, y: fy, z: 0, L, P: 0.60, H: 0.90, rotDeg, origin: "voice_text" };
         ProjectStore.refreshKitchenLabel(fu);
-      } else if (/armadio/.test(s)) {
+      } else if (/\barmadio\b/.test(s)) {
         const wRes = findWallByCode(s, false);
         const w = wRes.wall;
         const mAnt = s.match(/(\d+)\s*ant/);
@@ -18466,57 +18550,58 @@ const VoiceCmd = (() => {
           let deg = ((Math.atan2(-wv.ny * off.sIn, -wv.nx * off.sIn) * 180 / Math.PI) - 90 + 360) % 360;
           rotDeg = Math.round(deg / 90) * 90 % 360;
         }
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "wardrobe", variant: nAnt <= 1 ? "1a" : (nAnt === 2 ? "2a" : "4a"), kind: "wardrobe", label: `Armadio ${nAnt} Ante (${L.toFixed(2)}m)`, doors: nAnt, doorWidths: Array.from({ length: nAnt }, () => 0.60), doorType: /scorrev/.test(s) ? "scorrevole" : "battente", x: fx, y: fy, z: 0, L, P: 0.60, H: 2.40, rotDeg };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "wardrobe", variant: nAnt <= 1 ? "1a" : (nAnt === 2 ? "2a" : "4a"), kind: "wardrobe", label: `Armadio ${nAnt} Ante (${L.toFixed(2)}m)`, doors: nAnt, doorWidths: Array.from({ length: nAnt }, () => 0.60), doorType: /scorrev/.test(s) ? "scorrevole" : "battente", x: fx, y: fy, z: 0, L, P: 0.60, H: 2.40, rotDeg, origin: "voice_text" };
       } else if (/divano|poltrona/.test(s)) {
         const vId = /poltrona|1\s*post/.test(s) ? "1p" : (/penisol|angol|isol/.test(s) ? "isola" : (/2\s*post/.test(s) ? "2p" : "3p"));
         const fam = BIM_CATALOG.arredi.find(x => x.family === "sofa");
         const v = fam.variants.find(x => x.id === vId) || fam.variants[1];
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: v.id, kind: "sofa", label: `Divano ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
-      } else if (/letto/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: v.id, kind: "sofa", label: `Divano ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0, origin: "voice_text" };
+      } else if (/\bletto\b/.test(s)) {
         const vId = /singol/.test(s) ? "single" : (/castell/.test(s) ? "bunk" : "double");
         const fam = BIM_CATALOG.arredi.find(x => x.family === "bed");
         const v = fam.variants.find(x => x.id === vId) || fam.variants[1];
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: v.id, kind: "bed", label: `Letto ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
-      } else if (/tavolo/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: v.id, kind: "bed", label: `Letto ${v.label}`, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0, origin: "voice_text" };
+      } else if (/\btavolo\b/.test(s)) {
         const vId = /tond|circ/.test(s) ? "round_110" : (/quad/.test(s) ? "sq_90" : (/oval/.test(s) ? "oval_180" : "rect_160"));
         const fam = BIM_CATALOG.arredi.find(x => x.family === "table");
         const v = fam.variants.find(x => x.id === vId) || fam.variants[3];
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: v.id, kind: "table", label: `Tavolo ${v.label}`, hasChairs: true, chairCount: v.chairCount || 4, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: v.id, kind: "table", label: `Tavolo ${v.label}`, hasChairs: true, chairCount: v.chairCount || 4, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: v.L, P: v.P, H: v.H, rotDeg: 0, origin: "voice_text" };
       } else if (/scrivania/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "desk", variant: "desk_140", kind: "desk", label: "Scrivania 140×70", hasChair: true, hasNotebook: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.40, P: 0.70, H: 0.75, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "desk", variant: "desk_140", kind: "desk", label: "Scrivania 140×70", hasChair: true, hasNotebook: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.40, P: 0.70, H: 0.75, rotDeg: 0, origin: "voice_text" };
       } else if (/mobile\s*tv/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "tv_unit", kind: "tv_unit", label: "Mobile TV", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.60, P: 0.45, H: 1.25, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "tv_unit", kind: "tv_unit", label: "Mobile TV", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 1.60, P: 0.45, H: 1.25, rotDeg: 0, origin: "voice_text" };
       } else if (/tappeto/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "rug", kind: "rug", label: "Tappeto", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 2.40, P: 1.60, H: 0.02, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "rug", kind: "rug", label: "Tappeto", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 2.40, P: 1.60, H: 0.02, rotDeg: 0, origin: "voice_text" };
       } else if (/pianta/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "plant", kind: "plant", label: "Pianta", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.48, P: 0.48, H: 1.38, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "plant", kind: "plant", label: "Pianta", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.48, P: 0.48, H: 1.38, rotDeg: 0, origin: "voice_text" };
       } else if (/doccia/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", family: "shower", variant: "shower_box", kind: "shower", label: "Doccia Cabina Box", hasCabin: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.90, P: 0.90, H: 2.05, rotDeg: 0 };
-      } else if (/wc|water/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", family: "wc", variant: "wc_filo", kind: "wc", label: "W.C. Filo muro", wcType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER", family: "shower", variant: "shower_box", kind: "shower", label: "Doccia Cabina Box", hasCabin: true, x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.90, P: 0.90, H: 2.05, rotDeg: 0, origin: "voice_text" };
+      } else if (/\b(wc|water)\b/.test(s)) {
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN", family: "wc", variant: "wc_filo", kind: "wc", label: "W.C. Filo muro", wcType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0, origin: "voice_text" };
       } else if (/bidet/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", family: "bidet", variant: "bidet_filo", kind: "bidet", label: "Bidet Filo muro", bidetType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET", family: "bidet", variant: "bidet_filo", kind: "bidet", label: "Bidet Filo muro", bidetType: "filo_muro", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.37, P: 0.54, H: 0.42, rotDeg: 0, origin: "voice_text" };
       } else if (/lavabo/.test(s)) {
-        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", family: "sink", variant: "sink_rect", kind: "sink", label: "Lavabo Rettang.", sinkShape: "rect", sinkPedestal: "semicolonna", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.65, P: 0.48, H: 0.85, rotDeg: 0 };
+        fu = { id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN", family: "sink", variant: "sink_rect", kind: "sink", label: "Lavabo Rettang.", sinkShape: "rect", sinkPedestal: "semicolonna", x: +cx.toFixed(2), y: +cy.toFixed(2), z: 0, L: 0.65, P: 0.48, H: 0.85, rotDeg: 0, origin: "voice_text" };
       }
       if (fu) {
         st.furniture.push(fu);
         ProjectStore.setSelected({ type: "furniture", id: fu.id }, false);
         ProjectStore.emit("voice_furniture");
-        Utils.toast(`🛋️ ${fu.label} inserito!`);
-        return;
+        Utils.toast(`🛋️ ${fu.label} inserito! • ↶ Annulla`);
+        return { ok: true, intent: "furniture", kind: fu.kind };
       }
     }
 
-    // 2a. DRAW SINGLE WALL: "Disegna muro 4,50 est" / "Disegna tramezzo 3,20 nord"
-    if (/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+|1\s+)?(muro|parete|tramezzo)/.test(s) && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|split|fancoil|estintor|luce)/.test(s)) {
-      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
-      const len = mLen ? WalkScanner.round5cm(toMeters(mLen[1], 25, mLen[2] === "cm" ? "cm" : (mLen[2] ? "m" : ""))) : 3.00;
+    if (isWallDrawIntent && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|split|fancoil|estintor|luce)/.test(s)) {
+      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
+      const explicitUnit = (mLen && mLen[2]) ? (mLen[2].startsWith("c") ? "cm" : "m") : "";
+      const len = mLen ? Utils.clamp(toMeters(mLen[1], 25, explicitUnit), 0.10, 100.0) : 3.00;
       const isInt = /tramezzo|intern/.test(s);
       let dx = 1, dy = 0, dirLbl = "Est";
-      if (/nord|su|alto/.test(s)) { dx = 0; dy = 1; dirLbl = "Nord"; }
-      else if (/sud|giu|giù|basso/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
-      else if (/ovest|sinistra|sx/.test(s)) { dx = -1; dy = 0; dirLbl = "Ovest"; }
+      if (/\b(sud|giu|giù|basso)\b/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
+      else if (/\b(nord|su|alto)\b/.test(s)) { dx = 0; dy = 1; dirLbl = "Nord"; }
+      else if (/\b(ovest|sinistra|sx)\b/.test(s)) { dx = -1; dy = 0; dirLbl = "Ovest"; }
+      else if (/\b(est|destra|dx)\b/.test(s)) { dx = 1; dy = 0; dirLbl = "Est"; }
       ProjectStore.snapshot();
       if (st.isDemo) {
         st.isDemo = false; st.name = "Rilievo Vocale";
@@ -18532,27 +18617,29 @@ const VoiceCmd = (() => {
         x1: sx, y1: sy, x2: ex, y2: ey,
         thickness: isInt ? 0.10 : 0.30, height: st.roomHeight,
         wallType: isInt ? "partition" : "external", thicknessKnown: true,
+        thicknessSource: "assumed", dimSource: mLen ? "observed" : "assumed",
+        origin: "voice_text", verifiedState: mLen ? "measured" : "default",
         stratigraphy: isInt ? "Tramezzo 10 cm (vocale)" : "Muratura 30 cm (vocale)",
         innerSide: 1, referenceLine: "inner"
       };
       st.walls.push(nw);
       ProjectStore.setSelected({ type: "wall", id: nw.id }, false);
       ProjectStore.emit("voice_wall");
-      Plan2D.fitView();
-      Utils.toast(`✅ ${isInt ? "Tramezzo" : "Parete"} ${nw.wallCode} (${len.toFixed(2)} m → ${dirLbl}) creata!`, 2600);
-      return;
+      if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
+      Utils.toast(`✅ ${isInt ? "Tramezzo" : "Parete"} ${nw.wallCode} (${len.toFixed(2)} m → ${dirLbl}) creata! • ↶ Annulla`, 2800);
+      return { ok: true, intent: "draw_wall", len, dir: dirLbl, dx, dy, wallId: nw.id };
     }
 
-    // 2. DRAW ROOM: "Disegna stanza 4x3,50" OR "Disegna stanza 1 3x5,50"
-    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un\s+|una\s+|1\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)/.test(s)) {
-      const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
+    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)\b/.test(s)) {
+      const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*(?:m|cm)?\s*x\s*(\d+(?:[\.,]\d+)?)\s*(m|cm)?/);
       const sNoDim = mDim ? s.replace(mDim[0], " ") : s;
-      const mRoomNum = sNoDim.match(/(?:stanza|vano)\s+(\d+)\b/);
+      const mRoomNum = sNoDim.match(/(?:stanza|vano|locale)\s+0*(\d+)\b/);
       const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ((st.rooms || []).length + 1));
-      const L = mDim ? WalkScanner.round5cm(toMeters(mDim[1], 50)) : 4.00;
-      const P = mDim ? WalkScanner.round5cm(toMeters(mDim[2], 50)) : 3.50;
-      const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)/);
-      const H = mH ? WalkScanner.round5cm(toMeters(mH[1])) : st.roomHeight;
+      const dimUnit = (mDim && mDim[3]) ? mDim[3] : "";
+      const L = mDim ? Utils.clamp(toMeters(mDim[1], 50, dimUnit), 0.30, 100) : 4.00;
+      const P = mDim ? Utils.clamp(toMeters(mDim[2], 50, dimUnit), 0.30, 100) : 3.50;
+      const mH = sNoDim.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
+      const H = mH ? Utils.clamp(toMeters(mH[1], 10, (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "")), 1.80, 6.00) : st.roomHeight;
       const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso)\b/);
       const use = useMatch ? (useMatch[1][0].toUpperCase() + useMatch[1].slice(1)) : `Stanza ${rNum}`;
 
@@ -18565,253 +18652,235 @@ const VoiceCmd = (() => {
       const adjRes = isAdj ? findWallByCode(s) : { wall: null, missingCode: null };
       if (adjRes.missingCode) {
         const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
-        Utils.toast(`⚠️ Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3400);
-        return;
+        Utils.toast(`⚠️ Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
+        return { ok: false, reason: "wall_missing" };
       }
-      const adjW = adjRes.wall;
-      let polyNew;
-      if (adjW) {
-        const v = Utils.wallVec(adjW), outNx = -v.nx * adjW.innerSide, outNy = -v.ny * adjW.innerSide;
-        const p0 = { x: adjW.x1, y: adjW.y1 };
-        const p1 = { x: adjW.x1 + v.ux * L, y: adjW.y1 + v.uy * L };
-        const p2 = { x: p1.x + outNx * P, y: p1.y + outNy * P };
-        const p3 = { x: p0.x + outNx * P, y: p0.y + outNy * P };
-        polyNew = [p0, p1, p2, p3];
+      let roomPoly;
+      if (adjRes.wall) {
+        const w = adjRes.wall, v = Utils.wallVec(w), outN = -w.innerSide;
+        const p1 = { x: w.x1, y: w.y1 }, p2 = { x: w.x1 + v.ux * L, y: w.y1 + v.uy * L };
+        const p3 = { x: p2.x + v.nx * outN * P, y: p2.y + v.ny * outN * P }, p4 = { x: p1.x + v.nx * outN * P, y: p1.y + v.ny * outN * P };
+        roomPoly = [p1, p2, p3, p4];
       } else {
-        let offX = 0, baseY = 0;
-        if (st.walls.length) {
-          offX = -1e9;
-          for (const w of st.walls) offX = Math.max(offX, w.x1, w.x2);
-          let minYAtMaxX = 1e9;
-          for (const w of st.walls) {
-            if (Math.abs(w.x1 - offX) < 0.08) minYAtMaxX = Math.min(minYAtMaxX, w.y1);
-            if (Math.abs(w.x2 - offX) < 0.08) minYAtMaxX = Math.min(minYAtMaxX, w.y2);
-          }
-          baseY = minYAtMaxX < 1e8 ? minYAtMaxX : 0;
-        }
-        const x0 = +offX.toFixed(3), y0 = +baseY.toFixed(3), x1 = +(x0 + L).toFixed(3), y1 = +(y0 + P).toFixed(3);
-        polyNew = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+        let ox = 0;
+        if (st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
+        roomPoly = [{ x: ox, y: 0 }, { x: ox + L, y: 0 }, { x: ox + L, y: P }, { x: ox, y: P }];
       }
-      ProjectStore.addRoomWithSharedWalls(polyNew, {
+      const resR = ProjectStore.addRoomWithSharedWalls(roomPoly, {
         rNum, code: `VANO ${String(rNum).padStart(2, "0")}`, use,
-        mat: use === "Bagno" ? "ceramica" : "parquet", H
+        mat: /bagno|cucina/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
       });
-      ProjectStore.setSelected(null);
+      if (resR && resR.room) {
+        resR.room.origin = "voice_text";
+        resR.room.verifiedState = mDim ? "measured" : "default";
+        resR.room.heightVerified = mH ? "measured" : "default";
+      }
       ProjectStore.emit("voice_room");
-      Plan2D.fitView();
-      Utils.toast(`✅ Stanza ${rNum} (${L.toFixed(2)}×${P.toFixed(2)}m) • Pareti ${rNum}.1 – ${rNum}.4`, 2600);
-      return;
+      if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
+      const shTxt = resR && resR.sharedCount ? " (muro condiviso → 10cm)" : "";
+      Utils.toast(`✅ Vano ${rNum} (${use} ${L.toFixed(2)}×${P.toFixed(2)} m, ${(L*P).toFixed(2)} m²)${shTxt}!`, 2800);
+      return { ok: true, intent: "draw_room", L, P, H };
     }
 
-    // 3. DOOR / WINDOW / FRENCH DOOR
-    if (/(porta|finestra|apertura)/.test(s)) {
+    if (/(porta|finestra|portafinestra|porta-finestra|apertura|varco)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
-        const avail = st.walls.map(x => x.wallCode).filter(Boolean).join(", ") || "nessuna";
-        return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3400);
+        const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
+        Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
+        return { ok: false, reason: "wall_missing" };
       }
       const w = wRes.wall;
-      if (!w) return Utils.toast("⚠️ Nessuna parete trovata! Crea prima una stanza.");
+      if (!w) { Utils.toast("⚠️ Nessuna parete trovata! Crea prima una stanza."); return { ok: false, reason: "no_wall" }; }
       const isPF = /porta[\s-]*finestra/.test(s);
       const isWin = !isPF && /finestra/.test(s);
-      const isAp = /apertura/.test(s);
+      const isAp = /apertura|varco/.test(s);
       const kind = isPF ? "french_door" : (isWin ? "window" : (isAp ? "aperture" : "door"));
+      const isEntrance = kind === "door" && /ingresso|blindata|entrata/.test(s);
+      const isSlide = /scorrevole/.test(s);
+      const isVas = /vasistas|ribalta/.test(s);
+      const isFixed = /fiss[oa]/.test(s);
 
-      let width = kind === "door" ? 0.80 : 1.20;
-      let height = kind === "window" ? 1.40 : (kind === "french_door" ? 2.20 : 2.10);
-      let zElev = kind === "window" ? 1.00 : 0.0;
-
-      const mPair = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
-      if (mPair) { width = toMeters(mPair[1]); height = toMeters(mPair[2]); }
-      const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)/);
-      const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)/);
-      const mS = s.match(/(?:parapetto|soglia|hp)\s*=?\s*(\d+(?:[\.,]\d+)?)/);
-      if (mW) width = toMeters(mW[1]);
-      if (mH) height = toMeters(mH[1]);
-      if (mS) zElev = toMeters(mS[1]);
+      let width = kind === "door" ? (isEntrance ? 0.90 : 0.80) : (kind === "window" ? 1.20 : 1.20);
+      let height = kind === "door" ? 2.10 : (kind === "window" ? 1.40 : 2.20);
+      const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
+      const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const explicitDim = !!(mDim || mW || mH);
+      if (mDim) { width = toMeters(mDim[1], 15); height = toMeters(mDim[2], 15); }
+      if (mW) width = toMeters(mW[1], 15, mW[2] || "");
+      if (mH) height = toMeters(mH[1], 15, mH[2] || "");
+      width = Utils.clamp(width, 0.40, Math.max(0.50, Utils.wallVec(w).len - 0.10));
+      height = Utils.clamp(height, 0.40, w.height - 0.05);
 
       const mLeaves = s.match(/(\d+)\s*(?:battent|ant)/);
-      const leaves = mLeaves ? Utils.clamp(parseInt(mLeaves[1], 10), 1, 2) : (kind === "window" ? 2 : 1);
-      const swingDir = /\b(destra|dx)\b/.test(s) ? "DX" : "SX";
-      const vLen = Utils.wallVec(w).len;
-      const codePrefix = kind === "door" ? "P" : (kind === "window" ? "F" : (kind === "aperture" ? "AP" : "PF"));
-      const code = codePrefix + (st.openings.filter(o => o.kind === kind).length + 1);
+      const leaves = mLeaves ? (parseInt(mLeaves[1], 10) >= 2 ? 2 : 1) : (width >= 1.15 ? 2 : 1);
+      const mHp = s.match(/(?:parapetto|hp|da terra|da pavimento)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const zElev = kind === "window" ? (mHp ? toMeters(mHp[1], 15, mHp[2] || "") : (isVas ? 1.60 : 1.00)) : 0;
 
       ProjectStore.snapshot();
+      const pref = kind === "door" ? "P" : (kind === "french_door" ? "PF" : (kind === "aperture" ? "A" : "F"));
+      const cnt = st.openings.filter(o => o.kind === kind).length + 1;
+      const dist = Math.max(0.08, +((Utils.wallVec(w).len - width) / 2).toFixed(2));
       const op = {
         id: Utils.uid("op"), globalId: Utils.ifcGuid(),
-        ifcClass: kind === "door" ? "IfcDoor" : (kind === "aperture" ? "IfcOpeningElement" : "IfcWindow"),
-        kind, code, hostWallId: w.id,
-        distanceFromStart: +Math.max(0.10, (vLen - width) / 2).toFixed(2),
-        width: Utils.clamp(width, 0.40, Math.max(0.45, vLen - 0.15)),
-        height: Utils.clamp(height, 0.40, w.height - 0.05),
-        zElevation: zElev, side: 1, doorType: /scorrev/.test(s) ? "scorrevole" : "battente",
+        ifcClass: kind === "door" ? "IfcDoor" : "IfcWindow",
+        kind, code: isEntrance ? "P0" : `${pref}${cnt}`, isEntrance,
+        hostWallId: w.id, distanceFromStart: dist, width, height, zElevation: zElev,
+        side: 1, doorType: isSlide ? "scorrevole" : "battente",
+        openMode: isFixed ? "fisso" : (isSlide ? "scorrevole" : (isVas ? "vasistas" : "battente")),
+        isFixed, leaves, swingDir: /destra|dx/.test(s) ? "DX" : "SX", swingSense: "spingere",
         hasShutterBox: /cassonett/.test(s),
-        shutterBoxType: /filo\s*muro/.test(s) ? "filo_muro" : "sporgente",
-        frameMat: /legno/.test(s) ? "legno" : (/allumini/.test(s) ? "alluminio" : (/pvc/.test(s) ? "pvc" : undefined)),
-        glassType: /tripl/.test(s) ? "triplo" : (/singol/.test(s) ? "singolo" : (/doppi/.test(s) ? "doppio" : undefined)),
-        swingDir, swingSense: /tirare/.test(s) ? "tirare" : "spingere", leaves
+        origin: "voice_text", verifiedState: explicitDim ? "measured" : "default"
       };
       st.openings.push(op);
       ProjectStore.setSelected({ type: "opening", id: op.id }, false);
       ProjectStore.emit("voice_opening");
-      Utils.toast(`✅ ${code} (${op.width.toFixed(2)}×${op.height.toFixed(2)}m) su parete ${w.wallCode}`, 2500);
-      return;
+      Utils.toast(`✅ ${op.code} (${Math.round(width*100)}×${Math.round(height*100)} cm) aggiunta su parete ${w.wallCode}!`, 2600);
+      return { ok: true, intent: "opening", code: op.code };
     }
 
-    // 4. CEILING LIGHTS
-    if (/(punto\s*luce|punti\s*luce|luce.*soffitto|lampada.*soffitto)/.test(s) && !/parete\s+\d/.test(s)) {
-      const mQty = s.match(/(\d+)\s*(?:punti?\s*luce|luci|lampad)/);
-      const qty = mQty ? Utils.clamp(parseInt(mQty[1], 10), 1, 6) : 1;
+    if (/(punt[oi]\s+luce|luc[ei]|lampad[ae]|plafonier[ae])/.test(s) && /soffitt/.test(s)) {
+      const mCnt = s.match(/(?:aggiungi|inserisci|metti)?\s*(\d+)\s+(?:punt|luc|lamp|plafon)/);
+      const count = Utils.clamp(mCnt ? parseInt(mCnt[1], 10) : 1, 1, 12);
       const mDist = s.match(/(?:distanti|distanza|spaziati)\s*(?:di\s*)?(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
-      let dist = 1.00;
-      if (mDist) {
-        const rawD = parseFloat(mDist[1].replace(",", "."));
-        dist = mDist[2] === "cm" || rawD > 10 ? rawD / 100 : rawD;
-      }
+      const spacing = mDist ? toMeters(mDist[1], 10, mDist[2] || "cm") : 1.00;
       const { cx, cy } = getActiveRoomCenter();
+
       ProjectStore.snapshot();
-      const startX = cx - ((qty - 1) * dist) / 2;
-      for (let i = 0; i < qty; i++) {
+      const startX = cx - ((count - 1) * spacing) / 2;
+      for (let i = 0; i < count; i++) {
         st.electrical.push({
           id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE",
-          family: "elec_base", variant: "ceiling_light", kind: "ceiling_light", layer: "IMPIANTI_LUCE",
-          label: qty > 1 ? `Luce Soffitto ${i + 1}` : "Punto Luce Centrale",
-          hostWallId: null, x: +(startX + i * dist).toFixed(3), y: +cy.toFixed(3), zElevation: st.roomHeight
+          family: "elec_base", variant: "ceiling_light", kind: "ceiling_light",
+          layer: "IMPIANTI_LUCE", label: count > 1 ? `Luce Soffitto ${i + 1}` : "Luce Soffitto",
+          hostWallId: null, x: +(startX + i * spacing).toFixed(3), y: +cy.toFixed(3), zElevation: st.roomHeight,
+          origin: "voice_text", verifiedState: "measured"
         });
       }
       ProjectStore.emit("voice_lights");
-      Utils.toast(`✅ ${qty} punt${qty > 1 ? "i" : "o"} luce a soffitto` + (qty > 1 ? ` (passo ${Math.round(dist * 100)} cm)` : " (centrale)"), 2500);
-      return;
+      Utils.toast(`💡 Aggiunti ${count} punti luce a soffitto (passo ${Math.round(spacing*100)} cm)!`, 2600);
+      return { ok: true, intent: "ceiling_lights", count };
     }
 
-    // 5. WALL-HOSTED MEP, HVAC (BTU + MODE) & FIRE SAFETY
-    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|split|fancoil|estintor|idrant|nasp|pulsante|applique|luce)/.test(s)) {
+    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|split|fancoil|estintor|idrant|pulsant|luce\s+emerg|applique|punto\s+luce)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
-        const avail = st.walls.map(x => x.wallCode).filter(Boolean).join(", ") || "nessuna";
-        return Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3400);
+        const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
+        Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
+        return { ok: false, reason: "wall_missing" };
       }
       const w = wRes.wall;
-      if (!w) return Utils.toast("⚠️ Specifica una parete valida (es. parete 1.1).");
-      const vLen = Utils.wallVec(w).len;
-      const mQty = s.match(/(?:aggiungi|inserisci|metti)\s+(\d+)\s+(?!element|modul|btu)/);
-      const qty = mQty ? Utils.clamp(parseInt(mQty[1], 10), 1, 8) : 1;
+      if (!w) { Utils.toast("⚠️ Nessuna parete trovata!"); return { ok: false, reason: "no_wall" }; }
+      const mCnt = s.match(/(?:aggiungi|inserisci|metti)\s+(\d+)\s+/);
+      const count = Utils.clamp(mCnt ? parseInt(mCnt[1], 10) : 1, 1, 8);
+      const len = Utils.wallVec(w).len;
+      const step = len / (count + 1);
+
+      let tpl = { ifcClass: "IfcSwitchingDevice", family: "elec_base", variant: "switch", kind: "switch", layer: "IMPIANTI_LUCE", label: "Interruttore", z: 1.10, L: 0.12, H: 0.08 };
+      if (/pres/.test(s)) {
+        const bt = /505/.test(s) ? "505" : (/504/.test(s) ? "504" : (/circ/.test(s) ? "Circolare" : "503"));
+        tpl = { ifcClass: "IfcOutlet", predefinedType: "POWEROUTLET", family: "outlets", variant: "outlet_" + bt.toLowerCase(), kind: "outlet", boxType: bt, layer: "IMPIANTI_FM", label: `Presa ${bt}`, z: 0.30, L: 0.12, H: 0.08 };
+      } else if (/termosifon|radiator|termoarred/.test(s)) {
+        const mEl = s.match(/(\d+)\s*element/);
+        const els = mEl ? Utils.clamp(parseInt(mEl[1], 10), 2, 30) : 8;
+        const mat = /ghis/.test(s) ? "Ghisa" : (/termoarred/.test(s) ? "Termoarredo" : "Alluminio");
+        tpl = { ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: mat.toLowerCase(), kind: "radiator", mat, elements: els, layer: "IMPIANTI_IDRAULICI", label: mat === "Termoarredo" ? "termoarr." : `term.${mat.slice(0,5).toLowerCase()}.`, z: mat === "Termoarredo" ? 1.25 : 0.50, L: mat === "Termoarredo" ? 0.50 : +(els * 0.10).toFixed(2), H: mat === "Termoarredo" ? 1.20 : 0.60 };
+      } else if (/quadr/.test(s)) {
+        const mM = s.match(/(\d+)\s*modul/);
+        const mods = mM ? Utils.clamp(parseInt(mM[1], 10), 3, 48) : 9;
+        tpl = { ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_9", kind: "panel", modules: mods, layer: "IMPIANTI_FM", label: `Quadro ${mods}M`, z: 1.50, L: 0.28, H: 0.18 };
+      } else if (/caldai/.test(s)) {
+        tpl = { ifcClass: "IfcBoiler", predefinedType: "WATER", family: "boiler", variant: "caldaia", kind: "caldaia", install: /estern/.test(s) ? "Esterna" : "Interna", kw: "24", layer: "IMPIANTI_GAS", label: "Caldaia", z: 1.65, L: 0.44, H: 0.74 };
+      } else if (/clima|condizionator|split|fancoil/.test(s)) {
+        const isFc = /fancoil/.test(s);
+        const mBtu = s.match(/(\d{4,5})\s*btu/);
+        const mKw = s.match(/(\d+(?:[\.,]\d+)?)\s*kw/);
+        const btu = mBtu ? parseInt(mBtu[1], 10) : (mKw ? Math.round(parseFloat(mKw[1].replace(",", ".")) * 3412) : null);
+        const kwC = mKw ? +parseFloat(mKw[1].replace(",", ".")).toFixed(2) : (btu ? +(btu / 3412).toFixed(2) : null);
+        const hvacMode = /solo\s*fredd|raffresc/.test(s) ? "cool" : (/solo\s*cald|riscald/.test(s) ? "heat" : "both");
+        tpl = {
+          ifcClass: "IfcUnitaryEquipment", predefinedType: isFc ? "FANCOIL" : "SPLITSYSTEM",
+          family: "hvac", variant: isFc ? "fancoil" : "ac_split", kind: isFc ? "fancoil" : "ac_split",
+          layer: "IMPIANTI_IDRAULICI",
+          label: isFc ? (btu ? `Fancoil ${Math.round(btu/1000)}k BTU` : "Fancoil") : (btu ? `Split ${Math.round(btu/1000)}k BTU` : "Clima Split"),
+          btu: btu || undefined, hvacMode, kwCool: kwC || undefined, kwHeat: (hvacMode !== "cool" && kwC) ? kwC : undefined, kw: kwC ? String(kwC) : "",
+          z: isFc ? 0.35 : 2.30, L: isFc ? 0.90 : 0.85, H: isFc ? 0.55 : 0.28,
+          powerSource: (mBtu || mKw) ? "measured" : "missing"
+        };
+      } else if (/estintor/.test(s)) {
+        tpl = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", family: "fire_ext", variant: "ext_polv", kind: "ext_polv", extType: "Polvere", kg: 6, radius: 15, layer: "SICUREZZA_ANTINCENDIO", label: "Estintore Polvere 6 kg", z: 0.90, L: 0.22, H: 0.58 };
+      } else if (/idrant/.test(s)) {
+        tpl = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: "FIREHYDRANT", family: "fire_hydrant", variant: "idrante_45", kind: "idrante_45", radius: 20, layer: "SICUREZZA_ANTINCENDIO", label: "Idrante UNI 45", z: 1.10, L: 0.55, H: 0.65 };
+      } else if (/applique|punto\s+luce/.test(s)) {
+        tpl = { ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: "wall_sconce", kind: "wall_sconce", layer: "IMPIANTI_LUCE", label: "Punto Luce Parete", z: 2.10, L: 0.14, H: 0.20 };
+      }
 
       ProjectStore.snapshot();
-      let desc = "";
-      for (let i = 0; i < qty; i++) {
-        const along = +(vLen * (i + 1) / (qty + 1)).toFixed(2);
-        let obj = null;
-        if (/interruttor|placc/.test(s)) {
-          obj = { ifcClass: "IfcSwitchingDevice", predefinedType: "TOGGLESWITCH", family: "elec_base", variant: "switch", kind: "switch", layer: "IMPIANTI_LUCE", label: "Placca Luce", L: 0.14, H: 0.10, zElevation: 1.10 };
-          desc = `${qty} interrutt.`;
-        } else if (/pres/.test(s)) {
-          obj = { ifcClass: "IfcOutlet", predefinedType: "POWEROUTLET", family: "elec_base", variant: "outlet", kind: "outlet", layer: "IMPIANTI_FM", label: "Presa FM", L: 0.14, H: 0.10, zElevation: 0.30 };
-          desc = `${qty} prese FM`;
-        } else if (/termosifon|radiator|termoarred/.test(s)) {
-          const mEl = s.match(/(\d+)\s*element/);
-          const elements = mEl ? Utils.clamp(parseInt(mEl[1], 10), 2, 30) : 8;
-          const mat = /ghisa/.test(s) ? "Ghisa" : (/acciaio/.test(s) ? "Acciaio" : (/termoarred/.test(s) ? "Termoarredo" : "Alluminio"));
-          const L = +(elements * 0.10).toFixed(2);
-          obj = { ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: mat.toLowerCase(), kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: `Termosifone ${mat} (${elements}el)`, mat, elements, L, H: mat === "Termoarredo" ? 1.20 : 0.60, zElevation: mat === "Termoarredo" ? 1.20 : 0.50 };
-          desc = `Termosifone ${mat} ${elements}el`;
-        } else if (/quadr/.test(s)) {
-          const mMod = s.match(/(\d+)\s*modul/);
-          const modules = mMod ? Utils.clamp(parseInt(mMod[1], 10), 2, 48) : 6;
-          obj = { ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", family: "panel", variant: "q_mod", kind: "panel", layer: "IMPIANTI_FM", label: `Quadro ${modules}M`, modules, L: +(0.08 + modules * 0.022).toFixed(2), H: 0.18, zElevation: 1.50 };
-          desc = `Quadro ${modules}M`;
-        } else if (/estintor/.test(s)) {
-          obj = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", family: "fire_ext", variant: "ext_polv", kind: "ext_polv", layer: "SICUREZZA_ANTINCENDIO", label: "Estintore Polvere 6 kg", radius: 15, L: 0.22, H: 0.58, zElevation: 0.90 };
-          desc = `Estintore`;
-        } else if (/idrant|nasp/.test(s)) {
-          const isN = /nasp/.test(s);
-          obj = { ifcClass: "IfcFireSuppressionTerminal", predefinedType: isN ? "HOSEREEL" : "FIREHYDRANT", family: "fire_hydrant", variant: isN ? "naspo" : "idrante_45", kind: isN ? "naspo" : "idrante_45", layer: "SICUREZZA_ANTINCENDIO", label: isN ? "Naspo Antincendio" : "Idrante UNI 45", radius: 20, L: 0.55, H: 0.65, zElevation: 1.10 };
-          desc = isN ? "Naspo" : "Idrante UNI 45";
-        } else if (/pulsante/.test(s)) {
-          obj = { ifcClass: "IfcAlarm", predefinedType: "BREAKGLASSBUTTON", family: "fire_alarm", variant: "pulsante_em", kind: "pulsante_em", layer: "SICUREZZA_ANTINCENDIO", label: "Pulsante Emergenza", L: 0.14, H: 0.14, zElevation: 1.25 };
-          desc = `${qty} puls. emergenza`;
-        } else if (/clima|condizionator|split|fancoil/.test(s)) {
-          const isFc = /fancoil/.test(s);
-          const mBtu = s.match(/(\d{4,5})\s*(?:btu)?/);
-          const btu = mBtu ? Utils.clamp(parseInt(mBtu[1], 10), 7000, 36000) : (isFc ? 9000 : 12000);
-          const hvacMode = /solo\s+fredd/.test(s) ? "cool" : (/solo\s+cald/.test(s) ? "heat" : "both");
-          const kwCool = +(btu / 3412).toFixed(2);
-          const kwHeat = +(kwCool * 1.08).toFixed(2);
-          obj = { ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: isFc ? "fancoil" : "ac_split", kind: isFc ? "fancoil" : "ac_split", layer: "IMPIANTI_IDRAULICI", label: `${isFc ? "Fancoil" : "Split"} ${btu} BTU`, L: isFc ? 0.90 : 0.85, H: isFc ? 0.52 : 0.28, zElevation: isFc ? 0.35 : 2.30, btu, hvacMode, kwCool, kwHeat, kw: String(kwCool) };
-          desc = `${isFc ? "Fancoil" : "Split"} ${btu} BTU`;
-        } else if (/caldai/.test(s)) {
-          const est = /estern/.test(s);
-          obj = { ifcClass: "IfcBoiler", predefinedType: "WATER", family: "boiler", variant: est ? "caldaia_est" : "caldaia_int", kind: est ? "caldaia_est" : "caldaia_int", layer: "IMPIANTI_GAS", label: est ? "Caldaia Est." : "Caldaia Int.", install: est ? "Esterna" : "Interna", L: 0.50, H: 0.76, zElevation: 1.65, kw: "24" };
-          desc = obj.label;
-        } else {
-          const isExtL = /estern|balcon|terraz|ip65/.test(s);
-          obj = { ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", family: "elec_base", variant: isExtL ? "wall_sconce_ext" : "wall_sconce", kind: isExtL ? "wall_sconce_ext" : "wall_sconce", layer: "IMPIANTI_LUCE", label: isExtL ? "Luce Esterna IP65" : "Luce Parete", ipRating: isExtL ? "IP65" : undefined, L: 0.14, H: 0.22, zElevation: isExtL ? 2.15 : 2.10, side: isExtL ? -1 : 1 };
-          desc = isExtL ? `${qty} luci esterne IP65` : `${qty} luci parete`;
-        }
-        st.electrical.push({ id: Utils.uid("el"), globalId: Utils.ifcGuid(), hostWallId: w.id, distanceFromStart: along, side: 1, ...obj });
+      for (let i = 0; i < count; i++) {
+        const dPos = +Utils.clamp(step * (i + 1), 0.20, Math.max(0.20, len - 0.20)).toFixed(2);
+        st.electrical.push({
+          id: Utils.uid("el"), globalId: Utils.ifcGuid(), ...tpl,
+          hostWallId: w.id, distanceFromStart: dPos, zElevation: tpl.z, side: 1,
+          origin: "voice_text", verifiedState: "measured"
+        });
       }
       ProjectStore.emit("voice_mep");
-      Utils.toast(`✅ ${desc} su parete ${w.wallCode}`, 2500);
-      return;
+      Utils.toast(`✅ Aggiunt${count > 1 ? "i " + count : "o"} ${tpl.label} su parete ${w.wallCode}!`, 2600);
+      return { ok: true, intent: "mep", count, kind: tpl.kind };
     }
 
-    Utils.toast("❓ Comando non riconosciuto. Prova: 'Altezza appartamento 3 metri', 'Disegna stanza 1 4x3', 'Imposta comune Roma' o 'Inserisci divano 3 posti'", 3400);
+    Utils.toast("❓ Comando non riconosciuto. Prova: 'Disegna una parete di 4 metri', 'Altezza appartamento 3 metri', 'Disegna stanza 1 4x3' o 'Inserisci un divano'", 3400);
+    return { ok: false, reason: "unrecognized" };
   }
 
   function toggleMic() {
     const btn = document.getElementById("btnMicToggle");
     if (!cloudVoiceAllowed) {
-      document.getElementById("modalVoiceConsent").classList.add("open");
+      const m = document.getElementById("modalVoiceConsent");
+      if (m) m.classList.add("open");
       return;
     }
     if (!SpeechRec) {
-      Utils.toast("Usa il microfono 🎤 della tastiera nel campo testo (funziona anche offline!)", 3000);
-      document.getElementById("cmdInput").focus();
+      Utils.toast("ℹ️ Microfono browser non disponibile: usa il 🎤 della tastiera o scrivi qui!", 3200);
+      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
       return;
     }
     if (listening && recog) { recog.stop(); return; }
     try {
       recog = new SpeechRec();
       recog.lang = "it-IT";
-      recog.interimResults = true;
-      recog.continuous = false;
-      recog.onstart = () => { listening = true; btn.classList.add("listening"); const fm=document.getElementById("btnFloatMic"); if(fm) fm.classList.add("listening"); Utils.toast("🔴 In ascolto (IT)..."); };
-      recog.onresult = e => {
-        let tr = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) tr += e.results[i][0].transcript;
-        document.getElementById("cmdInput").value = tr;
-        if (e.results[e.results.length - 1].isFinal) run(tr);
+      recog.interimResults = false;
+      recog.maxAlternatives = 1;
+      recog.onstart = () => { listening = true; if (btn) btn.classList.add("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.add("listening"); Utils.toast("🎤 Ascolto (servizio voce del dispositivo/browser)...", 3000); };
+      recog.onresult = (e) => {
+        const tr = e.results[0][0].transcript;
+        const ci = document.getElementById("cmdInput"); if (ci) ci.value = tr;
+        run(tr);
       };
-      recog.onerror = () => {
-        Utils.toast("Microfono bloccato su file locale: usa il 🎤 della tastiera nel campo testo!", 3200);
-        document.getElementById("cmdInput").focus();
+      recog.onerror = (e) => {
+        Utils.toast(`🎤 Voce non attiva (${e.error || "permesso"}): usa il 🎤 della tastiera o scrivi!`, 3200);
+        const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
       };
-      recog.onend = () => { listening = false; btn.classList.remove("listening"); const fm=document.getElementById("btnFloatMic"); if(fm) fm.classList.remove("listening"); };
+      recog.onend = () => { listening = false; if (btn) btn.classList.remove("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.remove("listening"); };
       recog.start();
     } catch (_) {
-      Utils.toast("Usa il 🎤 della tastiera nel campo testo!", 2800);
-      document.getElementById("cmdInput").focus();
+      Utils.toast("ℹ️ Usa il tasto 🎤 della tastiera del telefono o scrivi il comando!", 3000);
+      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
     }
   }
 
   function toggleBar(forceOpen) {
     const bar = document.getElementById("cmdBar"), chips = document.getElementById("cmdChips"), topBtn = document.getElementById("btnVoiceBar");
-    const open = forceOpen !== undefined ? forceOpen : !bar.classList.contains("open");
-    bar.classList.toggle("open", open);
-    chips.classList.toggle("open", open);
-    topBtn.classList.toggle("active", open);
-    Plan2D.render();
-    if (open) document.getElementById("cmdInput").focus();
+    const open = forceOpen !== undefined ? forceOpen : !(bar && bar.classList.contains("open"));
+    if (bar) bar.classList.toggle("open", open);
+    if (chips) chips.classList.toggle("open", open);
+    if (topBtn) topBtn.classList.toggle("active", open);
+    if (typeof Plan2D !== "undefined" && Plan2D.render) Plan2D.render();
+    if (open) { const ci = document.getElementById("cmdInput"); if (ci) ci.focus(); }
   }
 
-  return { run, toggleMic, toggleBar, enableCloudVoice() { cloudVoiceAllowed = true; UI.closeModals(); toggleMic(); } };
+  return { run, normalizeSpokenItalian, isNegatedCommand, toggleMic, toggleBar, enableCloudVoice() { cloudVoiceAllowed = true; if (typeof UI !== "undefined") UI.closeModals(); toggleMic(); } };
 })();
-
-
-/* ============================================================================
-   MODULE 12: WALL PHOTO RECTIFICATION (PROSPETTO 2D IN SCALA DA FOTO GRANDANGOLARE)
-   ============================================================================ */
 const WallPhoto = (() => {
   const canvas = document.getElementById("wallPhotoCanvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
@@ -24784,7 +24853,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.2",
+      appVersion: "v1.0.3",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -24839,7 +24908,7 @@ const FeedbackHub = (() => {
     saveLocalHistory(payload);
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Richiesta Utente (OpenRilievo BIM v1.0.2)",
+      "### Richiesta Utente (OpenRilievo BIM v1.0.3)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Pre-verifica locale:** ${audit.status.toUpperCase()}`,
@@ -24970,6 +25039,422 @@ const GuidedTour = (() => {
   return { init, start, close };
 })();
 
+const ControlManage = (() => {
+  const EXPERT_THERMAL_UI_ENABLED = false;
+
+  function computeQuantitySheet(opts = {}) {
+    const st = ProjectStore.state;
+    const dedThr = (opts.deductionThreshold !== undefined) ? Number(opts.deductionThreshold) : 0;
+    const wasteFloorPct = Number.isFinite(Number(opts.wasteFloorPct)) ? Number(opts.wasteFloorPct) : 10;
+    const wastePaintPct = Number.isFinite(Number(opts.wastePaintPct)) ? Number(opts.wastePaintPct) : 0;
+    const wasteSkirtPct = Number.isFinite(Number(opts.wasteSkirtPct)) ? Number(opts.wasteSkirtPct) : 5;
+    const vatPct = Number.isFinite(Number(opts.vatPct)) ? Number(opts.vatPct) : 0;
+    const excludedRoomIds = new Set(opts.excludedRoomIds || []);
+    const selectedCats = opts.categories || { pavimenti: true, pittura: true, battiscopa: true, rivestimenti: false, infissi: false };
+    const unitPrices = opts.unitPrices || {};
+
+    const rooms = (st.rooms || []).filter(r => !excludedRoomIds.has(r.id) && !Utils.isRoomExternal(r));
+    let floorNet = 0, ceilNet = 0, volNet = 0, perimTot = 0;
+    const roomRows = rooms.map(rm => {
+      const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
+      const hInfo = Utils.getRoomEffectiveHeight(rm, st.roomHeight);
+      floorNet += m.netArea;
+      ceilNet += m.netArea;
+      volNet += m.netArea * hInfo.hm;
+      perimTot += m.perim;
+      return {
+        id: rm.id, code: rm.code, use: rm.use,
+        netArea: +m.netArea.toFixed(2), perim: +m.perim.toFixed(2),
+        h: +hInfo.hm.toFixed(2), vol: +(m.netArea * hInfo.hm).toFixed(2),
+        origin: rm.origin || (st.isDemo ? "demo" : "manual"),
+        verifiedState: rm.verifiedState || (st.isDemo ? "demo" : "to_verify")
+      };
+    });
+
+    let wallGross = 0, wallDeduct = 0, wallNet = 0, doorWidthSum = 0, openingCount = 0;
+    const wallDetails = [];
+    for (const w of (st.walls || [])) {
+      if (w.wallType === "parapet") continue;
+      const v = Utils.wallVec(w), len = v.len, h = w.height || st.roomHeight;
+      const g1 = len * h;
+      const ops = (st.openings || []).filter(o => o.hostWallId === w.id);
+      let d1 = 0;
+      for (const o of ops) {
+        const a = (o.width || 0) * (o.height || 0);
+        if (a >= dedThr - 1e-9) d1 += a;
+        if (o.kind === "door" || o.kind === "french_door" || o.kind === "aperture") doorWidthSum += (o.width || 0);
+        openingCount++;
+      }
+      const faces = w.wallType === "partition" ? 2 : 1;
+      const n1 = Math.max(0, g1 - d1);
+      wallGross += g1 * faces;
+      wallDeduct += d1 * faces;
+      wallNet += n1 * faces;
+      wallDetails.push({
+        wallCode: w.wallCode, faces, len: +len.toFixed(2), h: +h.toFixed(2),
+        gross: +(g1 * faces).toFixed(2), deduct: +(d1 * faces).toFixed(2), net: +(n1 * faces).toFixed(2),
+        origin: w.dimSource || "observed"
+      });
+    }
+
+    const skirtingNet = Math.max(0, +(perimTot - doorWidthSum).toFixed(2));
+    const lines = [];
+    const addLine = (key, label, unit, netQ, wastePct, formula, originNote) => {
+      const commQ = +(netQ * (1 + wastePct / 100)).toFixed(2);
+      const up = Number(unitPrices[key]) > 0 ? +Number(unitPrices[key]).toFixed(2) : null;
+      const taxable = up !== null ? +(commQ * up).toFixed(2) : null;
+      const total = taxable !== null ? +(taxable * (1 + vatPct / 100)).toFixed(2) : null;
+      lines.push({ key, label, unit, netQty: +netQ.toFixed(2), wastePct, commercialQty: commQ, formula, originNote, unitPrice: up, taxable, vatPct, total });
+    };
+    if (selectedCats.pavimenti) addLine("pavimenti", "Pavimentazione interna", "m²", floorNet, wasteFloorPct, `Σ S_netta vani = ${floorNet.toFixed(2)} m² (+${wasteFloorPct}% sfrido)`, "Da geometria vani");
+    if (selectedCats.pittura) {
+      addLine("pittura_pareti", "Tinteggiatura pareti (faccia netta)", "m²", wallNet, wastePaintPct, `Σ (L×H − aperture ≥ ${dedThr.toFixed(2)} m²) × facce = ${wallNet.toFixed(2)} m²`, "1x per faccia fisica (no imbotti)");
+      addLine("pittura_soffitti", "Tinteggiatura soffitti", "m²", ceilNet, wastePaintPct, `Σ S_soffitto = ${ceilNet.toFixed(2)} m²`, "Da geometria vani");
+    }
+    if (selectedCats.battiscopa) addLine("battiscopa", "Battiscopa / zoccolino", "m", skirtingNet, wasteSkirtPct, `Perimetro ${perimTot.toFixed(2)} − luce porte ${doorWidthSum.toFixed(2)} = ${skirtingNet.toFixed(2)} m`, "Escluse solo soglie porte/varchi");
+    if (selectedCats.rivestimenti) {
+      const bathWalls = rooms.filter(r => /bagn|cucin/i.test(r.use || "")).reduce((s, r) => s + r.perim * Math.min(r.h, 2.20), 0);
+      addLine("rivestimenti", "Rivestimento pareti bagno/cucina (h ≤ 2,20 m)", "m²", bathWalls, wasteFloorPct, `Perimetro bagni/cucine × 2,20 m (verifica aperture sul posto)`, "Stima da perimetro vani umidi");
+    }
+    if (selectedCats.infissi) {
+      addLine("infissi", "Fornitura / sostituzione infissi censiti", "cad", openingCount, 0, `${openingCount} aperture censite in abaco`, "Da elenco aperture 2D/3D");
+    }
+
+    return {
+      projectName: st.name || "Rilievo",
+      version: "v1.0.3",
+      dateIso: new Date().toISOString().slice(0, 10),
+      deductionThreshold: dedThr,
+      vatPct,
+      summary: {
+        floorNet: +floorNet.toFixed(2),
+        floorCommercial: +(floorNet * (1 + wasteFloorPct / 100)).toFixed(2),
+        ceilNet: +ceilNet.toFixed(2),
+        volNet: +volNet.toFixed(2),
+        wallGross: +wallGross.toFixed(2),
+        wallDeduct: +wallDeduct.toFixed(2),
+        wallNet: +wallNet.toFixed(2),
+        skirtingNet: +skirtingNet.toFixed(2),
+        openingCount
+      },
+      rooms: roomRows,
+      walls: wallDetails,
+      lines,
+      disclaimer: "Le quantità sono calcolate dal rilievo locale: verificare sempre le misure sul posto prima di confermare ordini o lavorazioni. Il confronto tra offerte di 3 imprese è distinto dalla stima del tempo risparmiato con l'app."
+    };
+  }
+
+  function buildThreeOffersCSV(sheet) {
+    const sc = Security.csvSafeCell;
+    const rows = [
+      ["OpenRilievo BIM v1.0.3 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
+      ["Avvertenza", sheet.disclaimer],
+      [],
+      ["Voce", "U.M.", "Q.ta Netta", "Sfrido %", "Q.ta Commerciale", "Formula / Origine",
+       "Impresa 1 Prezzo Unit.", "Impresa 1 Imponibile", "Impresa 1 Tot. IVA incl.",
+       "Impresa 2 Prezzo Unit.", "Impresa 2 Imponibile", "Impresa 2 Tot. IVA incl.",
+       "Impresa 3 Prezzo Unit.", "Impresa 3 Imponibile", "Impresa 3 Tot. IVA incl.",
+       "Note ed esclusioni"]
+    ];
+    for (const ln of sheet.lines) {
+      rows.push([
+        ln.label, ln.unit, ln.netQty.toFixed(2), ln.wastePct, ln.commercialQty.toFixed(2), `${ln.formula} [${ln.originNote}]`,
+        ln.unitPrice !== null ? ln.unitPrice.toFixed(2) : "", ln.taxable !== null ? ln.taxable.toFixed(2) : "", ln.total !== null ? ln.total.toFixed(2) : "",
+        "", "", "",
+        "", "", "",
+        "Esclusi imbotti e lavorazioni non misurate"
+      ]);
+    }
+    return rows.map(r => r.map(sc).join(";")).join("\r\n");
+  }
+
+  function printThreeOffersPDF(sheet) {
+    const E = Security.escHtml;
+    const mkOfferTable = (idx) => `
+      <div class="offer-box">
+        <h3>Scheda Identica — Impresa / Offerta ${idx} (Ragione sociale: __________________________)</h3>
+        <table>
+          <thead><tr><th>Voce</th><th>U.M.</th><th>Netta</th><th>Sfrido</th><th>Comm.le</th><th>Formula / Origine</th><th>Prezzo Unit. (€)</th><th>Imponibile (€)</th><th>IVA ${sheet.vatPct}% / Tot.</th><th>Note / Esclusioni</th></tr></thead>
+          <tbody>
+            ${sheet.lines.map(l => `<tr><td><b>${E(l.label)}</b></td><td>${E(l.unit)}</td><td>${l.netQty.toFixed(2)}</td><td>${l.wastePct}%</td><td><b>${l.commercialQty.toFixed(2)}</b></td><td><small>${E(l.formula)}<br><i>${E(l.originNote)}</i></small></td><td>${l.unitPrice !== null && idx === 1 ? l.unitPrice.toFixed(2) : "_______"}</td><td>${l.taxable !== null && idx === 1 ? l.taxable.toFixed(2) : "_______"}</td><td>${l.total !== null && idx === 1 ? l.total.toFixed(2) : "_______"}</td><td>Escl. imbotti</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    const html = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Controllo e Gestione Lavori — ${E(sheet.projectName)}</title>
+      <style>body{font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#0f172a;margin:16px}h1{font-size:16px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:6px 0 14px}th,td{border:1px solid #cbd5e1;padding:5px;text-align:left}th{background:#f1f5f9;font-size:10px}.offer-box{page-break-inside:avoid;margin-bottom:14px}.warn{background:#fef3c7;border:1px solid #f59e0b;padding:7px;border-radius:6px;margin:8px 0}</style></head><body>
+      <h1>Controllo e Gestione Lavori (Cittadini &amp; Imprese) — ${E(sheet.projectName)}</h1>
+      <div>Versione app: <b>${E(sheet.version)}</b> · Data: <b>${E(sheet.dateIso)}</b> · Soglia detrazione aperture: <b>${sheet.deductionThreshold.toFixed(2)} m²</b> · Pavimento netto: <b>${sheet.summary.floorNet} m²</b> · Pareti nette: <b>${sheet.summary.wallNet} m²</b> · Battiscopa: <b>${sheet.summary.skirtingNet} m</b></div>
+      <div class="warn">⚠️ ${E(sheet.disclaimer)}</div>
+      ${mkOfferTable(1)}${mkOfferTable(2)}${mkOfferTable(3)}
+      </body></html>`;
+    const w = window.open("", "_blank");
+    if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300); }
+    else Utils.toast("⚠️ Consenti i popup per stampare le 3 schede PDF.");
+  }
+
+  function downloadThreeOffersCSV(opts) {
+    const sheet = computeQuantitySheet(opts);
+    const csv = buildThreeOffersCSV(sheet);
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = Security.sanitizeFileName(sheet.projectName, "Rilievo") + "_Controllo_Gestione_3Imprese.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    Utils.toast("✅ CSV identico per 3 imprese scaricato!");
+  }
+
+  function runSiteChecklist() {
+    const st = ProjectStore.state;
+    const items = [];
+    for (const rm of (st.rooms || [])) {
+      if (Utils.isRoomExternal(rm)) continue;
+      if (rm.heightVerified !== "measured") {
+        items.push({
+          cat: "height", severity: "warn", targetType: "room", targetId: rm.id,
+          code: rm.code, title: `${rm.code} (${rm.use}): altezza ${Number(rm.height || st.roomHeight).toFixed(2)} m non confermata`,
+          detail: "Stato: predefinito / da verificare. Verifica la quota reale con metro o laser.",
+          omissionNote: rm.omissionNote || ""
+        });
+      }
+      if (!rm.hasPhoto360) {
+        items.push({
+          cat: "photo", severity: "info", targetType: "room", targetId: rm.id,
+          code: rm.code, title: `${rm.code} (${rm.use}): foto 360° / documentazione visiva mancante`,
+          detail: "Facoltativa per archivio; consigliata prima di lasciare l'immobile.",
+          omissionNote: rm.photoOmissionNote || ""
+        });
+      }
+    }
+    for (const op of (st.openings || [])) {
+      if (op.verifiedState !== "measured") {
+        items.push({
+          cat: "opening", severity: "warn", targetType: "opening", targetId: op.id,
+          code: op.code, title: `Infisso ${op.code} (${op.width}×${op.height} m): misure da verificare`,
+          detail: "Controlla larghezza, altezza, parapetto e parte apribile/fissa.",
+          omissionNote: op.omissionNote || ""
+        });
+      }
+    }
+    for (const w of (st.walls || [])) {
+      if (w.wallType !== "parapet" && (w.thicknessKnown === false || w.thicknessSource === "assumed")) {
+        items.push({
+          cat: "wall_thick", severity: "info", targetType: "wall", targetId: w.id,
+          code: w.wallCode || w.id, title: `Parete ${w.wallCode || ""}: spessore ${Math.round((w.thickness||0.3)*100)} cm presunto`,
+          detail: "Spessore non osservato direttamente (verificare su mazzetta porta/finestra).",
+          omissionNote: w.omissionNote || ""
+        });
+      }
+    }
+    return {
+      version: "v1.0.3",
+      projectName: st.name || "Rilievo",
+      checkedAt: new Date().toISOString(),
+      totalOpen: items.length,
+      counts: {
+        height: items.filter(i => i.cat === "height").length,
+        opening: items.filter(i => i.cat === "opening").length,
+        photo: items.filter(i => i.cat === "photo").length,
+        wall_thick: items.filter(i => i.cat === "wall_thick").length
+      },
+      items
+    };
+  }
+
+  function openSiteChecklist() {
+    const rep = runSiteChecklist(), E = Security.escHtml;
+    const modal = document.getElementById("modalSiteCheck");
+    const box = document.getElementById("scCheckList");
+    const sum = document.getElementById("scCheckSummary");
+    if (!modal || !box || !sum) return;
+    sum.innerHTML = `<b>${rep.totalOpen} controlli aperti</b> · Altezze: ${rep.counts.height} · Infissi: ${rep.counts.opening} · Foto: ${rep.counts.photo} · Spessori: ${rep.counts.wall_thick}`;
+    box.innerHTML = rep.items.length ? rep.items.map((it) => `
+      <div class="layer-row" style="align-items:flex-start;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;">
+          <b style="font-size:11px;color:${it.severity === "warn" ? "#fde68a" : "#bae6fd"};">${it.severity === "warn" ? "⚠️" : "ℹ️"} ${E(it.title)}</b>
+          <button class="btn sm primary" onclick="ControlManage.jumpToIssue('${Security.safeId(it.targetType)}','${Security.safeId(it.targetId)}')">Vai →</button>
+        </div>
+        <div style="font-size:10px;color:#94a3b8;">${E(it.detail)}</div>
+      </div>`).join("") : `<div style="padding:10px;color:#86efac;font-weight:700;">✅ Nessuna verifica aperta su altezze, infissi e foto!</div>`;
+    modal.classList.add("open");
+  }
+
+  function jumpToIssue(type, id) {
+    if (typeof UI !== "undefined") UI.closeModals();
+    ProjectStore.setSelected({ type, id }, true);
+    if (typeof Plan2D !== "undefined") Plan2D.render();
+    Utils.toast("🎯 Elemento selezionato: verifica o conferma i dati nell'Inspector.");
+  }
+
+  function exportSiteChecklistJSON() {
+    const rep = runSiteChecklist();
+    const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.3_Controllo_Sopralluogo.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
+  }
+
+  function startGuidedRoom4x3() {
+    if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false });
+    ProjectStore.snapshot();
+    const st = ProjectStore.state;
+    st.isDemo = false;
+    st.name = "Stanza Guidata 4x3 (Isolata)";
+    st.roomHeight = 2.70;
+    st.walls = []; st.columns = []; st.stairs = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+    ProjectStore.addRoomWithSharedWalls(
+      [{ x: 0, y: 0 }, { x: 4.0, y: 0 }, { x: 4.0, y: 3.0 }, { x: 0, y: 3.0 }],
+      { rNum: 1, code: "VANO 01", use: "Stanza 1", mat: "parquet", H: 2.70 }
+    );
+    ProjectStore.emit("guided_4x3");
+    if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
+    if (typeof VoiceCmd !== "undefined" && VoiceCmd.toggleBar) {
+      VoiceCmd.toggleBar(true);
+      const ci = document.getElementById("cmdInput");
+      if (ci) ci.value = "Aggiungi finestra 120x150 su parete 1.2";
+    }
+    Utils.toast("🏠 Stanza 4×3 m (12 m²) pronta! Premi ▶ per aggiungere la finestra o modifica il comando.", 4200);
+  }
+
+  function computeRadiatorEN442(spec = {}) {
+    const tm = Number(spec.tMandata), tr = Number(spec.tRitorno), ta = Number(spec.tAmbiente);
+    if (!Number.isFinite(tm) || !Number.isFinite(tr) || !Number.isFinite(ta)) {
+      return { ok: false, status: "ND", outputW: null, reason: "Temperature mandata/ritorno/ambiente mancanti" };
+    }
+    const dT = ((tm + tr) / 2) - ta;
+    if (dT < 10 || dT > 70) {
+      return { ok: false, status: "ND", outputW: null, dT: +dT.toFixed(2), reason: "ΔT fuori intervallo supportato (10–70 K): nessuna estrapolazione" };
+    }
+    const qRef = Number(spec.qRefW), dTRef = Number(spec.dTRef || 50), nExp = Number(spec.exponent || 1.30);
+    if (!Number.isFinite(qRef) || qRef <= 0) {
+      return {
+        ok: true, status: "typological_range", outputW: null, dT: +dT.toFixed(2),
+        rangeW: spec.elements ? [Math.round(spec.elements * 55 * Math.pow(dT / 50, 1.3)), Math.round(spec.elements * 130 * Math.pow(dT / 50, 1.3))] : null,
+        reason: "Scheda costruttore mancante: intervallo tipologico indicativo (ND per calcolo esatto)"
+      };
+    }
+    const scope = spec.ratingScope === "whole_body" ? "whole_body" : "per_element";
+    const els = Math.max(1, Math.round(Number(spec.elements) || 1));
+    const baseTotalQ = scope === "per_element" ? (qRef * els) : qRef;
+    const coverFactor = spec.hasCover ? 0.85 : 1.0;
+    const outputW = +(baseTotalQ * Math.pow(dT / dTRef, nExp) * coverFactor).toFixed(1);
+    return {
+      ok: true, status: "datasheet", outputW, dT: +dT.toFixed(2), dTRef, nExp,
+      scope, elements: els, convention: "EN 442 ΔT=(Tm+Tr)/2−Ta"
+    };
+  }
+
+  function evaluateMultisplitCapacity(outdoorMaxW, indoorUnits = [], loadType = "total") {
+    const valid = (indoorUnits || []).filter(u => u && Number(u.ratedW) > 0);
+    const sumIndoorW = valid.reduce((s, u) => s + Number(u.ratedW), 0);
+    const cappedTotalW = (Number(outdoorMaxW) > 0) ? Math.min(sumIndoorW, Number(outdoorMaxW)) : sumIndoorW;
+    const sensibleMismatch = (loadType === "sensible_only") && valid.some(u => u.ratingType !== "sensible");
+    return {
+      sumIndoorW: +sumIndoorW.toFixed(1),
+      outdoorMaxW: Number(outdoorMaxW) || null,
+      effectiveAvailableW: +cappedTotalW.toFixed(1),
+      isCappedByOutdoor: Number(outdoorMaxW) > 0 && sumIndoorW > Number(outdoorMaxW),
+      sensibleMismatch,
+      warning: sensibleMismatch ? "⚠️ Non confrontare una resa totale con un carico solo sensibile!" : ""
+    };
+  }
+
+  function simulateLowerSupplyTemp(roomsWithRadiators = [], newTm = 55, newTr = 45, tAmb = 20) {
+    const results = [];
+    for (const r of (roomsWithRadiators || [])) {
+      const loadW = Number(r.designLoadW);
+      let availW = 0, hasND = false;
+      for (const rad of (r.radiators || [])) {
+        const res = computeRadiatorEN442({ ...rad, tMandata: newTm, tRitorno: newTr, tAmbiente: tAmb });
+        if (res.outputW === null) hasND = true;
+        else availW += res.outputW;
+      }
+      if (hasND || !Number.isFinite(loadW) || loadW <= 0) {
+        results.push({ room: r.code, status: "ND", availW: hasND ? null : +availW.toFixed(1), loadW: Number.isFinite(loadW) ? loadW : null, marginW: null, marginPct: null });
+      } else {
+        const marginW = +(availW - loadW).toFixed(1);
+        const marginPct = +((marginW / loadW) * 100).toFixed(1);
+        results.push({ room: r.code, status: marginW < 0 ? "insufficient" : "sufficient", availW: +availW.toFixed(1), loadW, marginW, marginPct });
+      }
+    }
+    return {
+      tMandata: newTm, tRitorno: newTr, tAmbiente: tAmb,
+      insufficientRooms: results.filter(x => x.status === "insufficient").map(x => x.room),
+      results,
+      disclaimer: "Simulazione preliminare: non modifica gli impianti e non promette risparmio energetico. Valutazione riservata al termotecnico."
+    };
+  }
+
+  function computeWorkSavingsCase(c = {}) {
+    const hHabitual = Number(c.habitualHours), hApp = Number(c.appHours);
+    const rate = Number(c.hourlyRate || 0);
+    const avoided = Number(c.avoidedExpenses || 0), added = Number(c.addedExpenses || 0);
+    if (!Number.isFinite(hHabitual) || !Number.isFinite(hApp)) return { ok: false, reductionPct: "ND", hoursFreed: null, capacityEur: null, expenseBalanceEur: null };
+    const hoursFreed = +(hHabitual - hApp).toFixed(3);
+    const reductionPct = hHabitual > 0 ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
+    const capacityEur = Number.isFinite(rate) && rate > 0 ? +(hoursFreed * rate).toFixed(2) : null;
+    const expenseBalanceEur = +(avoided - added).toFixed(2);
+    return { ok: true, hoursFreed, reductionPct, capacityEur, expenseBalanceEur, isWorse: hoursFreed < 0 };
+  }
+
+  function openControlManageModal() {
+    const m = document.getElementById("modalControlManage");
+    if (!m) { if (typeof UI !== "undefined" && UI.openMisuraCasa) UI.openMisuraCasa(); return; }
+    renderControlManageModal();
+    m.classList.add("open");
+  }
+
+  function getModalOpts() {
+    const dedEl = document.getElementById("cmDedThr"), wfEl = document.getElementById("cmWasteFloor"),
+          wpEl = document.getElementById("cmWastePaint"), vatEl = document.getElementById("cmVatPct");
+    const cats = {
+      pavimenti: document.getElementById("cmCatPav")?.checked !== false,
+      pittura: document.getElementById("cmCatPit")?.checked !== false,
+      battiscopa: document.getElementById("cmCatBat")?.checked !== false,
+      rivestimenti: !!document.getElementById("cmCatRiv")?.checked,
+      infissi: !!document.getElementById("cmCatInf")?.checked
+    };
+    const excludedRoomIds = [];
+    document.querySelectorAll(".cm-room-chk").forEach(el => { if (!el.checked) excludedRoomIds.push(el.dataset.rmid); });
+    return {
+      deductionThreshold: dedEl ? parseFloat(dedEl.value) : 0,
+      wasteFloorPct: wfEl ? parseFloat(wfEl.value) : 10,
+      wastePaintPct: wpEl ? parseFloat(wpEl.value) : 0,
+      vatPct: vatEl ? parseFloat(vatEl.value) : 10,
+      categories: cats, excludedRoomIds
+    };
+  }
+
+  function renderControlManageModal() {
+    const st = ProjectStore.state, E = Security.escHtml;
+    const rmBox = document.getElementById("cmRoomsList");
+    if (rmBox && (!rmBox.dataset.builtFor || rmBox.dataset.builtFor !== String((st.rooms || []).length + "_" + (st.projectId || "")))) {
+      const intRms = (st.rooms || []).filter(r => !Utils.isRoomExternal(r));
+      rmBox.innerHTML = intRms.length ? intRms.map(r => `<label class="dxf-layer-chip"><input type="checkbox" class="cm-room-chk" data-rmid="${E(r.id)}" checked onchange="ControlManage.renderControlManageModal()"> ${E(r.code)} (${E(r.use)})</label>`).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
+      rmBox.dataset.builtFor = String((st.rooms || []).length + "_" + (st.projectId || ""));
+    }
+    const sheet = computeQuantitySheet(getModalOpts());
+    const tbl = document.getElementById("cmQtyTbl");
+    if (tbl) {
+      tbl.innerHTML = `<thead><tr><th>Voce</th><th>U.M.</th><th>Netta</th><th>Sfrido</th><th>Comm.le</th><th>Formula / Origine</th></tr></thead><tbody>` +
+        sheet.lines.map(l => `<tr><td><b>${E(l.label)}</b></td><td>${E(l.unit)}</td><td>${l.netQty.toFixed(2)}</td><td>${l.wastePct}%</td><td><b>${l.commercialQty.toFixed(2)}</b></td><td><small>${E(l.formula)}<br><i>${E(l.originNote)}</i></small></td></tr>`).join("") +
+        `</tbody>`;
+    }
+  }
+
+  return {
+    EXPERT_THERMAL_UI_ENABLED,
+    computeQuantitySheet, buildThreeOffersCSV, printThreeOffersPDF, downloadThreeOffersCSV,
+    runSiteChecklist, openSiteChecklist, jumpToIssue, exportSiteChecklistJSON,
+    startGuidedRoom4x3,
+    computeRadiatorEN442, evaluateMultisplitCapacity, simulateLowerSupplyTemp, computeWorkSavingsCase,
+    openControlManageModal, renderControlManageModal, getModalOpts
+  };
+})();
 (function captureCleanDistributionTemplate() {
   try {
     if (typeof document !== "undefined" && document.documentElement) {
@@ -24990,6 +25475,15 @@ window.addEventListener("DOMContentLoaded", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 });
+
+if (typeof window !== "undefined" && typeof URLSearchParams !== "undefined") {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("guided") === "1" && typeof ControlManage !== "undefined") {
+      setTimeout(() => ControlManage.startGuidedRoom4x3(), 180);
+    }
+  } catch (_) {}
+}
 </script>
 
 

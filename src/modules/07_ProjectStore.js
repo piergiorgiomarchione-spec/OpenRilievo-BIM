@@ -1664,7 +1664,7 @@ const ProjectStore = (() => {
     if (selected.type === "furniture") {
       if (obj.kind === "kitchen" && typeof obj.activeModIdx === "number") {
         const yaw = (obj.rotDeg || 0) * Math.PI / 180;
-        const ux = Math.cos(yaw), uy = Math.sin(yaw);
+        const ux = Math.cos(yaw), uy = -Math.sin(yaw);
         obj._kSwapAcc = (obj._kSwapAcc || 0) + (dwx * ux + dwy * uy);
         const mods = getKitchenModules(obj);
         const curM = mods[obj.activeModIdx];

@@ -1,7 +1,7 @@
 
 </head>
 <body>
-<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.2 — 19 Kit Neon + CAD Symbols) -->
+<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.3 — 19 Kit Neon + CAD Symbols) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><g stroke="#65cdfc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#65cdfc" fill-opacity=".29" d="M5 2l16 10-7 2-3 7z"/><path fill="none" d="M14 14l6 7"/></g></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><g stroke="#ffab84" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffab84" fill-opacity=".29" d="M2 4h20v16H2z"/><path fill="none" d="M2 9h20M2 15h20M8 4v5m8 0v6m-8 0v5"/></g></symbol>
@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.2</span>
+      <span class="brand-badge">v1.0.3</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -66,7 +66,8 @@
       <button class="btn sm active" id="btnAngleSnap" title="Snap angolare magnetico">↻ 90°</button>
       <button class="btn sm" id="btnFireRadius" title="Mostra raggio copertura antincendio (15m/20m)">🎯 15m</button>
       <button class="btn sm" id="btnScannerModal" style="border-color:#22c55e;color:#bbf7d0;" title="Simulazione Guidata Rilievo Walk-Through AR/LiDAR (Demo)">📱 Demo AR</button>
-      <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Calcola pittura, pavimento e battiscopa in italiano piano">🏠 Calcola Casa</button>
+      <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Controllo e gestione lavori: pittura, pavimento, battiscopa e schede per imprese">🏠 Controllo Casa</button>
+      <button class="btn sm" id="btnSiteCheckTop" style="border-color:#f59e0b;color:#fde68a;" onclick="UI.closeMorePopover();ControlManage.openSiteChecklist();" title="Prima di lasciare l'immobile: controlla dati mancanti e misure da verificare">✅ Sopralluogo</button>
       <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
       <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Segnalazione, Schermata o Proposta su GitHub">💬 Feedback</button>
       <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Tour interattivo passo-passo dell'app">👋 Tour</button>
@@ -178,6 +179,7 @@
         <button class="tool-cmd-btn" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;"><strong>🔍 Controllo Giunzioni Muri</strong><span>Trova e salda piccole fessure (&lt; 25 cm) tra pareti</span></button>
         <button class="tool-cmd-btn" id="btnCheckRoomsCov2D" style="border-color:#a855f7;"><strong>🧩 Rileva Vani Mancanti</strong><span>Cerca stanze chiuse senza etichetta/superficie</span></button>
         <button class="tool-cmd-btn active" id="btnToggleGhostLower" style="border-color:#38bdf8;"><strong>🏢 Traccia Piano Inferiore</strong><span>Mostra in trasparenza il perimetro del piano sotto</span></button>
+        <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
@@ -223,13 +225,12 @@
         <button class="btn sm danger" id="btnBgCalibCancel" aria-label="Chiudi">✕</button>
       </div>
       <div id="kitchenDrawHud">
-        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina</span>
+        <span id="kdLbl" style="font-size:10px;font-weight:700;color:#bbf7d0;white-space:nowrap;">🍳 Cucina su Parete</span>
         <select id="kdModSel" aria-label="Passo modulo cucina" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:3px 5px;font-size:10px;font-weight:700;">
-          <option value="0.60" selected="">Mod. 60</option>
-          <option value="0.45">Mod. 45</option>
-          <option value="0.30">Mod. 30</option>
+          <option value="0.60" selected="">Mod. 60 cm</option>
+          <option value="0.45">Mod. 45 cm</option>
+          <option value="0.30">Mod. 30 cm</option>
         </select>
-        <button class="btn sm primary" id="btnKdQuick" style="background:#0284c7;border-color:#38bdf8;" title="Inserisce subito una cucina allineata alla parete selezionata">⚡ Rapida</button>
         <button class="btn sm" id="btnKdFlip" title="Inverti lato sporgenza 60 cm">⇄ Lato</button>
         <button class="btn sm primary" id="btnKdFinish" style="background:#16a34a;border-color:#22c55e;">✓ Fine</button>
         <button class="btn sm danger" id="btnKdCancel" aria-label="Chiudi">✕</button>
@@ -442,6 +443,63 @@
   </nav>
 </div>
 
+<!-- MODAL: CONTROLLO E GESTIONE LAVORI -->
+<div class="modal-backdrop" id="modalControlManage" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="modal" style="max-width:600px;">
+    <h3 id="cmTitle">📋 Controllo e Gestione Lavori (Cittadini &amp; Imprese) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div style="font-size:10.5px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
+      Pensato per cittadini con dimestichezza digitale e imprese che vogliono gestire quantità trasparenti gratis. Ogni faccia fisica è contata una sola volta. <b>Verificare sempre sul posto prima dell'ordine.</b> Nessun invio automatico.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPav" checked onchange="ControlManage.renderControlManageModal()"> Pavimenti</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatPit" checked onchange="ControlManage.renderControlManageModal()"> Pittura (pareti+soffitti)</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatBat" checked onchange="ControlManage.renderControlManageModal()"> Battiscopa</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatRiv" onchange="ControlManage.renderControlManageModal()"> Rivestimenti</label>
+      <label class="dxf-layer-chip"><input type="checkbox" id="cmCatInf" onchange="ControlManage.renderControlManageModal()"> Infissi</label>
+    </div>
+    <div class="insp-grid" style="margin-bottom:8px;">
+      <div class="field"><label for="cmDedThr">Soglia detrazione aperture (m²)</label>
+        <select id="cmDedThr" onchange="ControlManage.renderControlManageModal()">
+          <option value="0" selected>0,00 m² (detrai tutte le aperture)</option>
+          <option value="1">1,00 m² (vuoto per pieno &lt; 1 m²)</option>
+          <option value="1.5">1,50 m²</option>
+          <option value="2">2,00 m²</option>
+        </select>
+      </div>
+      <div class="field"><label for="cmWasteFloor">Sfrido Pavim./Rivest. (%)</label><input type="number" id="cmWasteFloor" value="10" min="0" max="30" step="1" onchange="ControlManage.renderControlManageModal()"></div>
+      <div class="field"><label for="cmWastePaint">Sfrido Pittura (%)</label><input type="number" id="cmWastePaint" value="0" min="0" max="20" step="1" onchange="ControlManage.renderControlManageModal()"></div>
+      <div class="field"><label for="cmVatPct">IVA facoltativa (%)</label>
+        <select id="cmVatPct" onchange="ControlManage.renderControlManageModal()">
+          <option value="0">0% (solo imponibile)</option>
+          <option value="4">4% (prima casa)</option>
+          <option value="10" selected>10% (manutenzione ord./straord.)</option>
+          <option value="22">22% (ordinaria)</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:9.8px;color:var(--text-dim);margin-bottom:4px;">Vani inclusi (deseleziona per escludere dal calcolo):</div>
+    <div id="cmRoomsList" class="dxf-layer-box" style="margin-bottom:8px;"></div>
+    <div class="tbl-wrap" style="max-height:210px;overflow-y:auto;margin-bottom:8px;"><table class="abaco" id="cmQtyTbl"></table></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.printThreeOffersPDF(ControlManage.computeQuantitySheet(ControlManage.getModalOpts()))">🖨️ Stampa 3 Schede PDF</button>
+        <button class="btn sm primary" onclick="ControlManage.downloadThreeOffersCSV(ControlManage.getModalOpts())">⬇ CSV 3 Imprese</button>
+      </div>
+      <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modalSiteCheck" role="dialog" aria-modal="true" aria-labelledby="scCheckTitle">
+  <div class="modal" style="max-width:500px;">
+    <h3 id="scCheckTitle">✅ Controlla Sopralluogo (Prima di lasciare l'immobile) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div id="scCheckSummary" style="font-size:11px;color:#bae6fd;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:6px 9px;margin-bottom:8px;"></div>
+    <div id="scCheckList" style="max-height:260px;overflow-y:auto;margin-bottom:10px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.exportSiteChecklistJSON()">⬇ Esporta Riepilogo (.JSON)</button>
+      <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
+    </div>
+  </div>
+</div>
 <!-- MODAL: CALCOLA CASA (MODALITÀ CITTADINO "MISURA CASA") -->
 <div class="modal-backdrop" id="modalMisuraCasa" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
   <div class="modal" style="max-width:520px;">
@@ -450,10 +508,11 @@
     <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px;">Stima indicativa per stanza (pavimento +10% sfrido, pittura 2 mani resa 10 m²/L, battiscopa netto varchi):</div>
     <div class="tbl-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="abaco" id="mcRoomsTbl"></table></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-      <button class="btn sm" onclick="UI.closeModals();document.getElementById('btnQuickRoom')?.click();">➕ Aggiungi Stanza</button>
-      <div style="display:flex;gap:6px;">
-        <button class="btn sm" onclick="Exporters.printPDFSheet()">🖨️ Stampa Riepilogo</button>
-        <button class="btn sm primary" onclick="UI.closeModals()">Chiudi</button>
+      <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="UI.closeModals();ControlManage.openControlManageModal();">📋 Controllo e Gestione (3 Imprese)</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn sm" onclick="UI.closeModals();document.getElementById('btnQuickRoom')?.click();">➕ Stanza</button>
+        <button class="btn sm" onclick="Exporters.printPDFSheet()">🖨️ Stampa</button>
+        <button class="btn sm" onclick="UI.closeModals()">Chiudi</button>
       </div>
     </div>
   </div>
@@ -487,7 +546,7 @@
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
       <b>🏆 Validazione buildingSMART International (09/12/2026):</b><br>
-      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.2).<br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.3).<br>
       ✅ <b>IFC4 Termico</b> (<code>r877962310</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
     </div>
     <div class="modal-grid">
@@ -563,7 +622,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.2 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.3 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1011,12 +1070,12 @@
     <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
   </div>
 </div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.2: Compact Centered Square Tiles + Slim AeDES) -->
+<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.3: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <div class="ml-header">
       <div class="ml-brand">
-        <span class="brand-badge">v1.0.2</span>
+        <span class="brand-badge">v1.0.3</span>
         <div>
           <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM</div>
           <div class="ml-brand-sub">by P. Marchione · 100% Locale · EUPL-1.2</div>
@@ -1055,7 +1114,10 @@
 
     <div class="ml-footer">
       <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
-      <button class="btn sm" id="btnLauncherDemo">👁️ Prova la DEMO</button>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn sm primary" id="btnLauncherGuided4x3" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.startGuidedRoom4x3()">✨ Stanza 4×3 Guidata</button>
+        <button class="btn sm" id="btnLauncherDemo">👁️ Apri DEMO</button>
+      </div>
     </div>
   </div>
 </div>

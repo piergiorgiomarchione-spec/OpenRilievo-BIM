@@ -1,4 +1,4 @@
-# Linee Guida per Contribuire — OpenRilievo BIM (`v1.0.2`)
+# Linee Guida per Contribuire — OpenRilievo BIM (`v1.0.3`)
 
 1. **Architettura modulare → build deterministica con hash CSP:** modificare sempre i sorgenti in `src/` (mai editare a mano `index.html` o `app.html`), quindi eseguire `node scripts/build-singlefile.mjs`.
 2. **Gate CI bloccanti prima di ogni PR:** devono passare con exit code 0: `node tests/run-tests.mjs` (17/17 gruppi incl. test numerici e WCAG), `scripts/validate-ifc.py`, `scripts/validate-gbxml-xsd.py`, `scripts/validate-ifcopenshell-ezdxf.py --strict` e Playwright E2E.

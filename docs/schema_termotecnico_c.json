@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenRilievo BIM Block C \u2014 Expert Thermal Plant Data Model (Draft pending thermotechnician review)",
+  "version": "1.0.3-draft",
+  "enabledInUI": false,
+  "entities": {
+    "radiator": {
+      "required": [
+        "roomId",
+        "material",
+        "heightBodyM",
+        "zFloorM",
+        "ratingScope"
+      ],
+      "properties": {
+        "roomId": "string",
+        "type": "columns|panel|towel|other",
+        "material": "alluminio|ghisa|acciaio|altro",
+        "columns": "integer",
+        "heightBodyM": "number",
+        "zFloorM": "number",
+        "depthM": "number",
+        "centerDistM": "number",
+        "elements": "integer",
+        "brand": "string",
+        "model": "string",
+        "connection": "string",
+        "hasCover": "boolean",
+        "ratingScope": "per_element|whole_body",
+        "qRefW": "number|null",
+        "dTRef": "number",
+        "exponent": "number",
+        "tMandata": "number",
+        "tRitorno": "number",
+        "tAmbiente": "number",
+        "source": "string"
+      }
+    },
+    "fancoilOrSplit": {
+      "properties": {
+        "roomId": "string",
+        "mode": "cool|heat|both",
+        "outdoorUnitId": "string|null",
+        "outdoorMaxW": "number|null",
+        "ratedTotalCoolW": "number|null",
+        "ratedSensibleCoolW": "number|null",
+        "ratedHeatW": "number|null",
+        "waterTempC": "number|null",
+        "airFlowM3h": "number|null",
+        "speedStep": "low|med|high",
+        "rhPct": "number|null",
+        "extTempC": "number|null",
+        "source": "string"
+      }
+    },
+    "generator": {
+      "properties": {
+        "id": "string",
+        "kind": "boiler|heat_pump|hybrid",
+        "pMinUsefulW": "number|null",
+        "pMaxUsefulW": "number|null",
+        "modulationRatio": "number|null",
+        "circuits": "array",
+        "servedRoomIds": "array",
+        "regulation": "string",
+        "hasSeparateACS": "boolean",
+        "simultaneityFactor": "number",
+        "source": "string"
+      }
+    }
+  }
+}

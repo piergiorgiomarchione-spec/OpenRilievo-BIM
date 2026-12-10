@@ -397,7 +397,7 @@ const UI = (() => {
         if (kSel && v.modStep) kSel.value = v.modStep.toFixed(2);
         Plan2D.setTool("draw-kitchen");
         document.getElementById("btnToolSelect").classList.remove("active");
-        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: trascina (o tocca 2 punti) lungo una parete, oppure premi ⚡ Rapida!`, 3600);
+        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: tocca 2 punti lungo una parete!`, 3400);
         return;
       }
       const kind = fam.family === "other_fu" ? v.id : fam.family;
@@ -916,7 +916,6 @@ const UI = (() => {
     });
     document.getElementById("btnCwConfirm").addEventListener("click", () => ProjectStore.commitWallPreview());
     document.getElementById("btnCwCancel").addEventListener("click", () => ProjectStore.setWallPreview(null));
-    const btnKdQ = document.getElementById("btnKdQuick"); if (btnKdQ) btnKdQ.addEventListener("click", Plan2D.placeQuickKitchen);
     document.getElementById("btnKdFlip").addEventListener("click", Plan2D.flipDrawSide);
     document.getElementById("btnKdFinish").addEventListener("click", Plan2D.stopWallDraw);
     document.getElementById("btnKdCancel").addEventListener("click", Plan2D.stopWallDraw);

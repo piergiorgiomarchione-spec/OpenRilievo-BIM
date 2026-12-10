@@ -413,15 +413,23 @@ const Utils = (() => {
     const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
     return { code: dirs[Math.round(az / 45) % 8], azimutDeg: Math.round(az) };
   }
-  function computeRoomRAI(rm, walls, openings, rooms, globalRatio = 8, glassFactor = 1.0) {
+  function computeRoomRAI(rm, walls, openings, rooms, globalRatio = 8, glassFactor = 1.0, opts = {}) {
     const m = computeRoomNetArea(rm, walls, []);
     const isExt = isRoomExternal(rm);
     const isAcc = !isExt && isRoomAccessory(rm);
-    const ratio = (rm && rm.raiRatio && [8, 10, 12].includes(rm.raiRatio)) ? rm.raiRatio : (globalRatio || 8);
-    if (isExt) return { status: "ext", label: "Esterno", glazedArea: 0, reqArea: 0, delta: 0, ratio, effDenom: 0, winCodes: [], minAreaNote: "" };
-    // Associate windows & french doors on walls bordering this room (excluding openings separating 2 internal rooms)
-    const winCodes = [];
-    let glazedArea = 0;
+    const ratio = (rm && rm.raiRatio && [8, 10, 12, 16].includes(rm.raiRatio)) ? rm.raiRatio : (globalRatio || 8);
+    const normRef = (opts && opts.normRef) || (rm && rm.raiNormRef) || "D.M. 5/7/1975 (rif. residenziale — verificare regolamento edilizio locale)";
+    const disclaimer = "Confronto geometrico speditivo: non deduce il fattore medio di luce diurna (FLDm) e non costituisce attestazione di agibilità.";
+    if (isExt) {
+      return {
+        status: "ext", criteriaStatus: "not_applicable", label: "Esterno (N/A)",
+        glazedArea: 0, illuminatingArea: 0, openableArea: 0, reqArea: 0, delta: 0,
+        illuminatingDeficit: 0, openableDeficit: 0, illuminatingOk: true, openableOk: true,
+        ratio, effDenom: 0, winCodes: [], minAreaNote: "", normRef, disclaimer, extraChecks: []
+      };
+    }
+    const winCodes = [], extraChecks = [];
+    let illuminatingArea = 0, openableArea = 0, hasMissingOpenData = false;
     const pts = (rm && rm.poly) || [];
     for (const op of (openings || [])) {
       if (op.kind !== "window" && op.kind !== "french_door") continue;
@@ -429,14 +437,12 @@ const Utils = (() => {
       if (!w) continue;
       const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
       const ox = w.x1 + v.ux * midA, oy = w.y1 + v.uy * midA;
-      // Check if opening midpoint sits on any edge of this room polygon
       let touchesRm = false;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
         if (projectPointOnSegment(ox, oy, a.x, a.y, b.x, b.y).dist < 0.14) { touchesRm = true; break; }
       }
       if (!touchesRm) continue;
-      // Ensure the opposite side of the wall is NOT another internal room (must face exterior/balcony!)
       const pPlus = { x: ox + v.nx * 0.45, y: oy + v.ny * 0.45 };
       const pMinus = { x: ox - v.nx * 0.45, y: oy - v.ny * 0.45 };
       const inOtherIntPlus = (rooms || []).some(r => r.id !== rm.id && !isRoomExternal(r) && r.poly && pointInPoly(pPlus.x, pPlus.y, r.poly));
@@ -444,21 +450,64 @@ const Utils = (() => {
       const inThisPlus = pointInPoly(pPlus.x, pPlus.y, pts);
       const inThisMinus = pointInPoly(pMinus.x, pMinus.y, pts);
       if ((inThisPlus && inOtherIntMinus) || (inThisMinus && inOtherIntPlus) || (inOtherIntPlus && inOtherIntMinus)) continue;
-      glazedArea += op.width * op.height * (glassFactor || 1.0);
+
+      const grossOpArea = (Number(op.width) || 0) * (Number(op.height) || 0);
+      const opGlassFactor = (Number.isFinite(Number(op.glassFactor)) && Number(op.glassFactor) > 0) ? Number(op.glassFactor) : (glassFactor || 1.0);
+      const illumA = grossOpArea * opGlassFactor;
+      const isFixed = !!(op.isFixed || op.openMode === "fisso");
+      const isSliding = (op.openMode === "scorrevole" || op.doorType === "scorrevole");
+      let openRatio = 1.0;
+      if (Number.isFinite(Number(op.openableRatio)) && Number(op.openableRatio) >= 0) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
+      else if (isFixed) openRatio = 0.0;
+      else if (isSliding) openRatio = 0.5;
+      const openA = grossOpArea * opGlassFactor * openRatio;
+
+      if (op.verifiedState === "to_verify" || op.verifiedState === "default") hasMissingOpenData = true;
+      if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
+      if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
+      if (op.hasObstacle || op.deepLoggia) extraChecks.push(`${op.code}: ostacolo/affaccio profondo da verificare`);
+
+      illuminatingArea += illumA;
+      openableArea += openA;
       winCodes.push(op.code);
     }
+
     const reqArea = m.netArea / ratio;
-    const delta = +(glazedArea - reqArea).toFixed(2);
-    const effDenom = glazedArea > 0.001 ? +(m.netArea / glazedArea).toFixed(1) : 0;
-    const ok = glazedArea >= reqArea - 0.005;
+    const illuminatingDeficit = Math.max(0, +(reqArea - illuminatingArea).toFixed(4));
+    const openableDeficit = Math.max(0, +(reqArea - openableArea).toFixed(4));
+    const illuminatingOk = illuminatingArea >= reqArea;
+    const openableOk = openableArea >= reqArea;
+    const bothOk = illuminatingOk && openableOk;
+    const delta = +(Math.min(illuminatingArea, openableArea) - reqArea).toFixed(3);
+    const effDenom = illuminatingArea > 0.001 ? +(m.netArea / illuminatingArea).toFixed(1) : 0;
+
     let minAreaNote = "";
     const uLow = (rm.use || "").toLowerCase();
-    if (/camer|letto/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Doppia OK (≥14 m²)" : (m.netArea >= 9 ? "Singola OK (≥9 m²)" : "Sotto soglia 9 m²");
-    else if (/soggiorn|pranzo/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Soggiorno OK (≥14 m²)" : "Sotto soglia 14 m²";
+    if (/camer|letto/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Doppia ≥14 m²" : (m.netArea >= 9 ? "Singola ≥9 m²" : "Sotto soglia 9 m²");
+    else if (/soggiorn|pranzo/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Soggiorno ≥14 m²" : "Sotto soglia 14 m²";
+    if (rm && rm.derogaNote) extraChecks.push(`Deroga/nota: ${rm.derogaNote}`);
+
+    const status = isAcc ? "acc" : (bothOk ? "ok" : "ko");
+    const criteriaStatus = isAcc ? "not_applicable" : (bothOk ? (hasMissingOpenData ? "needs_verification" : "ok") : "ko");
+    let label;
+    if (isAcc) label = "Accessorio (criterio 1/8 N/A)";
+    else if (bothOk) label = `Geom. ≥ 1/${ratio} (1/${effDenom})`;
+    else if (illuminatingOk && !openableOk) label = `NO Aria (−${openableDeficit.toFixed(2)} m²)`;
+    else if (!illuminatingOk && openableOk) label = `NO Luce (−${illuminatingDeficit.toFixed(2)} m²)`;
+    else label = `NO Luce/Aria (−${Math.max(illuminatingDeficit, openableDeficit).toFixed(2)} m²)`;
+
     return {
-      status: isAcc ? "acc" : (ok ? "ok" : "ko"),
-      label: isAcc ? "Accessorio (Art.7)" : (ok ? `OK (1/${effDenom})` : `NO (mancano ${Math.abs(delta).toFixed(2)} m²)`),
-      glazedArea: +glazedArea.toFixed(2), reqArea: +reqArea.toFixed(2), delta, ratio, effDenom, winCodes, minAreaNote
+      status, criteriaStatus, label,
+      glazedArea: +illuminatingArea.toFixed(3),
+      illuminatingArea: +illuminatingArea.toFixed(3),
+      openableArea: +openableArea.toFixed(3),
+      reqArea: +reqArea.toFixed(3),
+      delta,
+      illuminatingDeficit: +illuminatingDeficit.toFixed(3),
+      openableDeficit: +openableDeficit.toFixed(3),
+      illuminatingOk, openableOk,
+      ratio, effDenom, winCodes, minAreaNote, normRef, disclaimer, extraChecks,
+      hasMissingOpenData
     };
   }
 
@@ -580,13 +629,19 @@ const Utils = (() => {
     };
   }
 
-  function computeRoomHVAC(rm, walls, electrical, site = {}) {
+  function computeRoomHVAC(rm, walls, electrical, site = {}, columns = []) {
     const isExt = isRoomExternal(rm);
-    const m = computeRoomNetArea(rm, walls, []);
+    const m = computeRoomNetArea(rm, walls, columns || []);
     const hInfo = getRoomEffectiveHeight(rm, 2.70);
     const vol = isExt ? 0 : +(m.netArea * hInfo.hm).toFixed(2);
     if (isExt || vol < 0.5) {
-      return { status: "ext", vol: 0, reqBtuCool: 0, reqKwCool: 0, reqBtuHeat: 0, reqKwHeat: 0, instBtuCool: 0, instKwCool: 0, instBtuHeat: 0, instKwHeat: 0, units: [], label: "Esterno" };
+      return {
+        status: "ext", vol: 0, reqBtuCool: 0, reqKwCool: 0, reqBtuHeat: 0, reqKwHeat: 0,
+        instBtuCool: null, instKwCool: null, instBtuHeat: null, instKwHeat: null,
+        ratedKwCool: null, ratedKwHeat: null, availableKwCool: null, availableKwHeat: null,
+        hasMissingPowerData: false, units: [], label: "Esterno (N/A)",
+        basisNote: "Locale esterno non climatizzato"
+      };
     }
     const zona = String((site && site.zona) || "E").toUpperCase();
     const kCoolBtu = (hInfo.isAttic || ["A", "B", "C"].includes(zona)) ? 132 : 120;
@@ -596,7 +651,8 @@ const Utils = (() => {
     const reqKwHeat = +((vol * kHeatW) / 1000).toFixed(2);
     const reqBtuHeat = Math.round(reqKwHeat * 3412);
 
-    let instBtuCool = 0, instKwCool = 0, instBtuHeat = 0, instKwHeat = 0;
+    let sumCoolKw = 0, hasCoolData = false, sumHeatKw = 0, hasHeatData = false;
+    let hasMissingPowerData = false;
     const units = [];
     for (const el of (electrical || [])) {
       if (el.kind !== "ac_split" && el.kind !== "fancoil") continue;
@@ -612,31 +668,63 @@ const Utils = (() => {
       }
       if (!rm.poly || !pointInPoly(ux, uy, rm.poly)) continue;
       const mode = el.hvacMode || "both";
-      const btuBase = Number(el.btu) || Math.round((parseFloat(el.kw) || 3.5) * 3412);
-      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : +(btuBase / 3412).toFixed(2);
-      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : +(kwC * 1.08).toFixed(2);
-      if (mode === "cool" || mode === "both") { instBtuCool += btuBase; instKwCool += kwC; }
-      if (mode === "heat" || mode === "both") { instBtuHeat += Math.round(kwH * 3412); instKwHeat += kwH; }
-      units.push({ label: el.label, kind: el.kind, mode, btu: btuBase, kwCool: kwC, kwHeat: kwH });
+      const rawBtu = Number(el.btu) > 0 ? Number(el.btu) : null;
+      const rawKw = (el.kw !== undefined && el.kw !== "" && Number(el.kw) > 0) ? Number(el.kw) : null;
+      const kwC = Number(el.kwCool) > 0 ? Number(el.kwCool) : (rawKw !== null ? rawKw : (rawBtu !== null ? +(rawBtu / 3412).toFixed(2) : null));
+      const kwH = Number(el.kwHeat) > 0 ? Number(el.kwHeat) : null;
+      const availC = Number(el.availableKwCool) > 0 ? Number(el.availableKwCool) : kwC;
+      const availH = Number(el.availableKwHeat) > 0 ? Number(el.availableKwHeat) : kwH;
+
+      if ((mode === "cool" || mode === "both") && kwC !== null) { sumCoolKw += availC; hasCoolData = true; }
+      else if (mode === "cool" || mode === "both") { hasMissingPowerData = true; }
+      if ((mode === "heat" || mode === "both") && kwH !== null) { sumHeatKw += availH; hasHeatData = true; }
+      else if (mode === "heat" || mode === "both") { hasMissingPowerData = true; }
+
+      units.push({
+        label: el.label, kind: el.kind, mode,
+        btu: rawBtu, ratedKwCool: kwC, ratedKwHeat: kwH,
+        availableKwCool: availC, availableKwHeat: availH,
+        dataState: (kwC !== null || kwH !== null) ? "declared" : "ND"
+      });
     }
-    instKwCool = +instKwCool.toFixed(2);
-    instKwHeat = +instKwHeat.toFixed(2);
-    let status = "none", label = "Non climatizzato";
+
+    const instKwCool = hasCoolData ? +sumCoolKw.toFixed(2) : null;
+    const instBtuCool = hasCoolData ? Math.round(sumCoolKw * 3412) : null;
+    const instKwHeat = hasHeatData ? +sumHeatKw.toFixed(2) : null;
+    const instBtuHeat = hasHeatData ? Math.round(sumHeatKw * 3412) : null;
+
+    let status = "none", label = "Nessun terminale";
     if (units.length) {
-      const hasCool = instBtuCool > 0, hasHeat = instBtuHeat > 0;
-      const okCool = !hasCool || instBtuCool >= reqBtuCool * 0.95;
-      const okHeat = !hasHeat || instKwHeat >= reqKwHeat * 0.95;
-      if (okCool && okHeat) {
-        status = "ok";
-        label = `✅ OK (${Math.round(instBtuCool || instBtuHeat)} BTU/h)`;
+      if (!hasCoolData && !hasHeatData) {
+        status = "missing_data";
+        label = "ND (dati targa mancanti)";
       } else {
-        status = "ko";
-        const missC = hasCool && !okCool ? `Raffr. -${Math.max(0, reqBtuCool - instBtuCool)} BTU` : "";
-        const missH = hasHeat && !okHeat ? `Risc. -${Math.max(0, reqKwHeat - instKwHeat).toFixed(1)} kW` : "";
-        label = `⚠️ Sottodim. (${[missC, missH].filter(Boolean).join(" / ")})`;
+        const belowCool = hasCoolData && instKwCool < reqKwCool;
+        const belowHeat = hasHeatData && instKwHeat < reqKwHeat;
+        if (belowCool || belowHeat) {
+          status = "ko";
+          const parts = [];
+          if (belowCool) parts.push(`Raffr. −${(reqKwCool - instKwCool).toFixed(2)} kW_f`);
+          if (belowHeat) parts.push(`Risc. −${(reqKwHeat - instKwHeat).toFixed(2)} kW_t`);
+          label = `⚠️ Sotto ipotesi vol. (${parts.join(" / ")})`;
+        } else if (hasMissingPowerData) {
+          status = "needs_verification";
+          label = "Parziale (alcuni dati targa ND — da verificare)";
+        } else {
+          status = "preliminary";
+          label = "Ipotesi vol. coperta (verifica L.10 / EN 12831 richiesta)";
+        }
       }
     }
-    return { status, vol, zona, kCoolBtu, kHeatW, reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat, instBtuCool, instKwCool, instBtuHeat, instKwHeat, units, label };
+    return {
+      status, vol, zona, kCoolBtu, kHeatW,
+      reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat,
+      instBtuCool, instKwCool, instBtuHeat, instKwHeat,
+      ratedKwCool: instKwCool, ratedKwHeat: instKwHeat,
+      availableKwCool: instKwCool, availableKwHeat: instKwHeat,
+      hasMissingPowerData, units, label,
+      basisNote: "Coefficienti volumetrici orientativi (kW frigoriferi/termici ≠ kW elettrici). Non sostituisce calcolo UNI EN 12831 / Legge 10."
+    };
   }
 
   function computeObjectWallDistances(obj, walls) {

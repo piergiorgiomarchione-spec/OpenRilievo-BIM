@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.2",
+  "version": "v1.0.3",
   "modules": [
     "src/modules/00_header.js",
     "src/modules/01_Security.js",
@@ -27,6 +27,7 @@
     "src/modules/23_DXFImporter.js",
     "src/modules/24_OpeningReview.js",
     "src/modules/25_FeedbackHub.js",
-    "src/modules/26_GuidedTour.js"
+    "src/modules/26_GuidedTour.js",
+    "src/modules/27_ControlManage.js"
   ]
 }

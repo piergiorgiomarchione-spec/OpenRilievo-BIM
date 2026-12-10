@@ -1830,8 +1830,8 @@ const Plan2D = (() => {
         const e0 = worldToScreen(drawStart.x + nx * gOff.dOut, drawStart.y + ny * gOff.dOut);
         const e1 = worldToScreen(hoverSnap.x + nx * gOff.dOut, hoverSnap.y + ny * gOff.dOut);
         ctx.save();
-        ctx.fillStyle = tool === "draw-kitchen" ? "rgba(34, 197, 94, 0.30)" : "rgba(14, 165, 233, 0.28)";
-        ctx.strokeStyle = tool === "draw-kitchen" ? "rgba(22, 163, 74, 0.95)" : "rgba(2, 132, 199, 0.92)";
+        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.92)";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(gi0.x, gi0.y); ctx.lineTo(gi1.x, gi1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y);
@@ -1863,13 +1863,9 @@ const Plan2D = (() => {
         ctx.fillText(lbl, midX, midY - 17);
         ctx.restore();
       }
-      // Start point anchor dot (immediately visible on mobile after tapping P1!)
-      ctx.save();
-      ctx.fillStyle = tool === "draw-kitchen" ? "#22c55e" : "#38bdf8";
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(s0.x, s0.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       // Endpoint target crosshair
-      ctx.fillStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+      ctx.save();
+      ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(s1.x, s1.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
@@ -2333,32 +2329,37 @@ const Plan2D = (() => {
         return;
       }
       if (tool === "draw-kitchen") {
-        const snapKitchenPt = (ptW, refStart = null) => {
-          let kp = { x: Math.round(ptW.x * 20) / 20, y: Math.round(ptW.y * 20) / 20, w: null };
-          const wallTol = Math.max(0.45, 22 / cam.scale);
-          let bestP = null;
-          for (const w of st.walls) {
-            if (w.wallType === "parapet") continue;
-            const pr = Utils.projectPointOnSegment(ptW.x, ptW.y, w.x1, w.y1, w.x2, w.y2);
-            if (pr.dist < wallTol && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist, w };
-          }
-          if (bestP) {
-            kp = { x: bestP.x, y: bestP.y, w: bestP.w };
-          } else if (refStart && SnapEngine.ortho) {
-            if (Math.abs(kp.x - refStart.x) >= Math.abs(kp.y - refStart.y)) kp.y = refStart.y;
-            else kp.x = refStart.x;
-          }
-          return kp;
-        };
-        const kpt = snapKitchenPt(wpt, drawStart);
+        let kpt = { x: Math.round(wpt.x * 20) / 20, y: Math.round(wpt.y * 20) / 20 };
+        let bestP = null;
+        for (const w of st.walls) {
+          const pr = Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2);
+          if (pr.dist < 0.35 && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist, w };
+        }
+        if (bestP) kpt = { x: bestP.x, y: bestP.y };
         if (!drawStart) {
-          drawStart = { x: kpt.x, y: kpt.y, w: kpt.w || null };
-          hoverSnap = { x: kpt.x, y: kpt.y, guides: [] };
-          dragState = { mode: "draw_kitchen_drag", moved: false };
-          Utils.toast("🍳 Punto 1 fissato! Trascina o tocca il Punto 2 lungo la parete.", 2400);
+          drawStart = kpt;
+          hoverSnap = { ...kpt, guides: [] };
         } else {
-          hoverSnap = { x: kpt.x, y: kpt.y, guides: [] };
-          dragState = { mode: "draw_kitchen_tap2", moved: false };
+          const len = Utils.dist2D(drawStart, kpt);
+          if (len >= 0.30) {
+            const dx = kpt.x - drawStart.x, dy = kpt.y - drawStart.y, l = Math.hypot(dx, dy);
+            const ux = dx / l, uy = dy / l, nx = -uy, ny = ux;
+            const depth = 0.60, modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
+            const cx = (drawStart.x + kpt.x) / 2 - nx * drawInnerSide * (depth / 2);
+            const cy = (drawStart.y + kpt.y) / 2 - ny * drawInnerSide * (depth / 2);
+            const deg = Math.round(((Math.atan2(uy, ux) * 180 / Math.PI) % 360 + 360) % 360);
+            ProjectStore.snapshot();
+            st.furniture.push({
+              id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
+              family: "other_fu", variant: "kitchen_poly", kind: "kitchen",
+              label: `Cucina ${len.toFixed(2)}m (Mod.${Math.round(modStep*100)})`,
+              modStep, x: +cx.toFixed(3), y: +cy.toFixed(3), z: 0,
+              L: +len.toFixed(2), P: depth, H: 0.90, rotDeg: deg
+            });
+            drawStart = kpt; hoverSnap = { ...kpt, guides: [] };
+            ProjectStore.emit("kitchen_seg");
+            Utils.toast(`🍳 Tratto cucina ${len.toFixed(2)}m aggiunto (moduli ${Math.round(modStep*100)}cm)! Continua o premi ✓ Fine.`);
+          }
         }
         render(); return;
       }
@@ -2471,24 +2472,7 @@ const Plan2D = (() => {
     },
     onSingleMove(pt, dx, dy) {
       const wpt = screenToWorld(pt.x, pt.y), st = ProjectStore.state;
-      if (tool === "draw-kitchen") {
-        const wallTol = Math.max(0.45, 22 / cam.scale);
-        let bestP = null;
-        for (const w of st.walls) {
-          if (w.wallType === "parapet") continue;
-          const pr = Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2);
-          if (pr.dist < wallTol && (!bestP || pr.dist < bestP.dist)) bestP = { x: +pr.x.toFixed(3), y: +pr.y.toFixed(3), dist: pr.dist };
-        }
-        if (bestP) {
-          hoverSnap = { x: bestP.x, y: bestP.y, guides: [], symbol: "Muro" };
-        } else {
-          hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
-        }
-        if (dragState && (dragState.mode === "draw_kitchen_drag" || dragState.mode === "draw_kitchen_tap2")) dragState.moved = true;
-        syncWallHud();
-        render(); return;
-      }
-      if (isWallDrawingTool(tool)) {
+      if (isWallDrawingTool(tool) || tool === "draw-kitchen") {
         hoverSnap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (dragState && dragState.mode === "draw_wall_refine") dragState.moved = true;
         syncWallHud();
@@ -2564,19 +2548,6 @@ const Plan2D = (() => {
       }
     },
     onSingleUp(pt, moved) {
-      if (tool === "draw-kitchen" && drawStart && hoverSnap && dragState) {
-        const dLen = Utils.dist2D(drawStart, hoverSnap);
-        const shouldCommit = (dragState.mode === "draw_kitchen_tap2" && dLen >= 0.30) || (dragState.mode === "draw_kitchen_drag" && moved && dLen >= 0.30);
-        if (shouldCommit) {
-          commitKitchenSegment(drawStart, hoverSnap);
-          dragState = null;
-          render(); return;
-        }
-        if (dragState.mode === "draw_kitchen_tap2" && dLen < 0.30) {
-          Utils.toast("⚠️ Tocca o trascina almeno 30 cm dal Punto 1 (oppure premi ⚡ Rapida)", 2400);
-        }
-        dragState = null; render(); return;
-      }
       if (isWallDrawingTool(tool) && tool !== "wall-arc" && drawStart && hoverSnap) {
         // Tap on second point (not a drag refinement) commits the ghost wall immediately!
         if (tool === "rect-room") {
@@ -2806,83 +2777,6 @@ const Plan2D = (() => {
     const lbls = { inner: "Filo Interno", center: "Asse Centrale", outer: "Filo Esterno" };
     Utils.toast(`📏 Filo Fisso disegno: ${lbls[drawRefLine]}`);
   }
-  function commitKitchenSegment(pA, pB) {
-    if (!pA || !pB) return false;
-    const st = ProjectStore.state;
-    const dx = pB.x - pA.x, dy = pB.y - pA.y, len = Math.hypot(dx, dy);
-    if (len < 0.30) return false;
-    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
-    const depth = 0.60, modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
-    const midX = (pA.x + pB.x) * 0.5, midY = (pA.y + pB.y) * 0.5;
-    // Automatically choose room-interior side so the 60 cm kitchen ALWAYS faces INSIDE the room!
-    let sideSign = drawInnerSide;
-    const pPlus  = { x: midX + nx * 0.35, y: midY + ny * 0.35 };
-    const pMinus = { x: midX - nx * 0.35, y: midY - ny * 0.35 };
-    const inPlus  = (st.rooms || []).some(rm => rm.poly && Utils.pointInPoly(pPlus.x, pPlus.y, rm.poly));
-    const inMinus = (st.rooms || []).some(rm => rm.poly && Utils.pointInPoly(pMinus.x, pMinus.y, rm.poly));
-    if (inPlus && !inMinus) sideSign = 1;
-    else if (inMinus && !inPlus) sideSign = -1;
-    else if (pA.w) {
-      const wv = Utils.wallVec(pA.w);
-      const inDot = (wv.nx * pA.w.innerSide) * nx + (wv.ny * pA.w.innerSide) * ny;
-      sideSign = inDot >= 0 ? 1 : -1;
-    }
-    const cx = midX + nx * sideSign * (depth / 2 + 0.01);
-    const cy = midY + ny * sideSign * (depth / 2 + 0.01);
-    const deg = Math.round((((Math.atan2(-ny * sideSign, -nx * sideSign) * 180 / Math.PI) - 90) % 360 + 360) % 360);
-    ProjectStore.snapshot();
-    const newK = {
-      id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
-      family: "kitchen_fam", variant: modStep === 0.45 ? "kitchen_poly_45" : (modStep === 0.30 ? "kitchen_poly_30" : "kitchen_poly_60"),
-      kind: "kitchen", label: `Cucina ${len.toFixed(2)}m`,
-      modStep, x: +cx.toFixed(3), y: +cy.toFixed(3), z: 0,
-      L: +len.toFixed(2), P: depth, H: 0.90, rotDeg: deg
-    };
-    ProjectStore.refreshKitchenLabel(newK);
-    st.furniture.push(newK);
-    drawStart = { x: pB.x, y: pB.y, w: pA.w || null };
-    hoverSnap = { x: pB.x, y: pB.y, guides: [] };
-    ProjectStore.setSelected({ type: "furniture", id: newK.id }, false);
-    ProjectStore.emit("kitchen_seg");
-    Utils.toast(`🍳 Cucina ${len.toFixed(2)} m creata! Continua per angolo a L oppure premi ✓ Fine.`, 3000);
-    return true;
-  }
-
-  function placeQuickKitchen() {
-    const st = ProjectStore.state;
-    const modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
-    const depth = 0.60;
-    const sel = ProjectStore.selected;
-    let hostW = (sel && sel.type === "wall") ? ProjectStore.getWallById(sel.id) : null;
-    if (!hostW || hostW.wallType === "parapet") {
-      hostW = (st.walls || []).find(w => w.wallType !== "parapet" && Utils.wallVec(w).len >= 1.20) || (st.walls || [])[0];
-    }
-    if (hostW) {
-      const cs = Utils.getWallClearSpan(hostW, st.walls);
-      const wv = Utils.wallVec(hostW);
-      const kLen = +Utils.clamp(cs.clearLen - 0.10, 1.20, 3.00).toFixed(2);
-      const midX = (cs.x1 + cs.x2) * 0.5, midY = (cs.y1 + cs.y2) * 0.5;
-      const pA = { x: +(midX - wv.ux * kLen * 0.5).toFixed(3), y: +(midY - wv.uy * kLen * 0.5).toFixed(3), w: hostW };
-      const pB = { x: +(midX + wv.ux * kLen * 0.5).toFixed(3), y: +(midY + wv.uy * kLen * 0.5).toFixed(3), w: hostW };
-      commitKitchenSegment(pA, pB);
-      stopWallDraw();
-      return;
-    }
-    // No walls yet: place a standalone 2.40m kitchen at origin/center
-    ProjectStore.snapshot();
-    const newK = {
-      id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
-      family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen",
-      label: "Cucina 2.40m", modStep, x: 1.80, y: 1.80, z: 0, L: 2.40, P: depth, H: 0.90, rotDeg: 0
-    };
-    ProjectStore.refreshKitchenLabel(newK);
-    st.furniture.push(newK);
-    ProjectStore.setSelected({ type: "furniture", id: newK.id }, false);
-    ProjectStore.emit("kitchen_seg");
-    stopWallDraw();
-    Utils.toast("🍳 Cucina 2,40 m inserita! Trascinala su una parete e tocca ⚙ per personalizzare i moduli.", 3000);
-  }
-
   function stopWallDraw() {
     drawStart = null; arcEndPt = null; hoverSnap = null; chainPts = []; tool = "select";
     document.getElementById("btnToolSelect").classList.add("active");
@@ -3252,7 +3146,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, placeQuickKitchen, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================

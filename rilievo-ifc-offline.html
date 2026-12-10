@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fcfdfc">
+<meta name="description" content="Crea modelli 2D/3D e file OpenBIM IFC4X3_ADD2, IFC4 Termico, gbXML e DXF interamente offline nel browser con hash SHA-256 e cifratura AES-256-GCM.">
+<link rel="canonical" href="https://openrilievo.it/rilievo-ifc-offline.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://openrilievo.it/rilievo-ifc-offline.html">
+<meta property="og:title" content="Rilievo IFC4X3 offline senza cloud né AI — OpenRilievo BIM">
+<meta property="og:description" content="Crea modelli 2D/3D e file OpenBIM IFC4X3_ADD2, IFC4 Termico, gbXML e DXF interamente offline nel browser con hash SHA-256 e cifratura AES-256-GCM.">
+<meta property="og:image" content="https://openrilievo.it/examples/DemoFinestraFronte.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<title>Rilievo IFC4X3 offline senza cloud né AI — OpenRilievo BIM</title>
+<style>
+  :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  a { color:var(--blue); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 5%; }
+  header { background:#fff; border-bottom:1px solid var(--border); padding:14px 0; }
+  .hdr { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .brand { font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; }
+  nav { display:flex; flex-wrap:wrap; gap:12px; font-size:14px; font-weight:600; }
+  nav a { text-decoration:none; color:var(--muted); }
+  nav a:hover { color:var(--blue); }
+  .cta { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff !important; padding:9px 15px; border-radius:11px; text-decoration:none; font-weight:700; font-size:14px; }
+  .btn-out { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ink) !important; border:1.5px solid #b9d0de; padding:8px 14px; border-radius:11px; text-decoration:none; font-weight:650; font-size:14px; }
+  main { padding:30px 0 48px; }
+  .badge { display:inline-block; background:var(--aqua-bg); color:#0b4f47; border:1px solid #9ae3c8; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:750; }
+  h1 { font-size:clamp(26px,4vw,42px); line-height:1.12; margin:12px 0 14px; letter-spacing:-0.03em; }
+  h2 { font-size:23px; margin:28px 0 10px; border-top:1px solid var(--border); padding-top:18px; }
+  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:18px; margin:14px 0; }
+  .note { background:#fff8e6; border:1px solid #f59e0b; border-radius:12px; padding:12px 14px; font-size:14px; color:#5b3b06; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:var(--aqua); font-size:12px; text-transform:uppercase; }
+  figure { margin:14px 0; background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px; }
+  figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
+  footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+  .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr">
+      <a class="brand" href="./index.html">OpenRilievo BIM <small style="color:var(--blue);font-weight:700;">v1.0.3</small></a>
+      <nav aria-label="Navigazione">
+        <a href="./index.html">Home</a>
+        <a href="./evidenze.html">Risultati e sperimentazioni</a>
+        <a href="./sperimenta-ente.html">Sperimenta nel tuo ente</a>
+        <a href="./controllo-gestione-lavori.html">Controllo e gestione</a>
+        <a href="./rilievo-patrimoniale-comuni.html">Comuni &amp; PA</a>
+        <a href="./rilievo-ifc-offline.html">IFC4X3 offline</a>
+        <a class="cta" href="./app.html">Utilizzala, è gratuita →</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <span class="badge">Standard buildingSMART · Single-file HTML offline · Cifratura locale AES-256-GCM</span>
+    <h1>Rilievo OpenBIM IFC4X3 offline, senza cloud né AI</h1>
+    <p>OpenRilievo BIM esporta modelli parametrici in formato <strong>IFC4X3_ADD2</strong> (edificio completo multi-piano con <code>IfcSpace</code>, <code>IfcRelSpaceBoundary</code>, <code>IfcProjectedCRS</code> e <code>Pset_*</code>), <strong>IFC4 Termico</strong> (solo involucro disperdente), <strong>gbXML 6.01</strong> e <strong>DXF AC1015</strong> interamente offline sul tuo dispositivo.</p>
+    <figure>
+      <img src="./docs/home/demo5.jpg" alt="Schermata reale della vista 3D in OpenRilievo BIM con quote cliccabili e arredi">
+      <figcaption>Schermata reale dell'app (<code>docs/home/demo5.jpg</code>): vista 3D WebGL sincronizzata con la pianta 2D e pronta per l'export IFC4X3 con tag versione nel nome file.</figcaption>
+    </figure>
+    <div class="card">
+      <h2 style="margin-top:0;border-top:none;padding-top:0;">Validazione su singoli file campione (buildingSMART)</h2>
+      <p>I file campione generati dall'app sono stati verificati sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener">buildingSMART Validation Service</a> il 09/12/2026 (vedi <a href="./docs/IFC4X3_VALIDATION_REPORT.md">report tecnico</a> — verifica di conformità su singoli file, non certificazione commerciale):</p>
+      <ul>
+        <li><code>DEMO_Appartamento_Completo_IFC4X3.ifc</code> (report <code>r331838529</code>): <strong>0 errori</strong> su STEP Syntax, IFC Schema EXPRESS, 25/25 Normative Rules e 7/7 Industry Practices.</li>
+        <li><code>DEMO_Appartamento_Completo_IFC4_Termico.ifc</code> (report <code>r877962310</code>): <strong>0 errori e 0 warning</strong>.</li>
+      </ul>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <a class="cta" href="./app.html">Utilizzala, è gratuita →</a>
+        <a class="btn-out" href="./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc" download>⬇ Scarica campione IFC4X3</a>
+        <a class="btn-out" href="./OpenRilievo_BIM_v1.0.3.html" download="OpenRilievo_BIM_v1.0.3.html">⬇ Scarica app offline (.HTML)</a>
+      </div>
+    </div>
+    <h2>Esplora le altre guide e risorse</h2>
+    <div class="grid-links">
+      <a class="btn-out" href="./controllo-gestione-lavori.html">🎨 Quanto devo tinteggiare? Controllo e gestione</a>
+      <a class="btn-out" href="./rilievo-patrimoniale-comuni.html">🏛️ Rilievo patrimoniale per Comuni</a>
+      <a class="btn-out" href="./rilievo-ifc-offline.html">🏗️ Rilievo IFC4X3 offline senza cloud</a>
+      <a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni (Evidenze)</a>
+      <a class="btn-out" href="./sperimenta-ente.html">🤝 Sperimenta nel tuo ente</a>
+      <a class="btn-out" href="./docs/manuale.html">📖 Manuale operativo completo</a>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <strong>OpenRilievo BIM v1.0.3</strong> (10 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Elaborazione locale (`connect-src 'none'`), nessuna AI. La digitazione è 100% offline; la dettatura vocale usa il servizio del dispositivo/browser. Contatto: <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>.
+    </div>
+  </footer>
+</body>
+</html>
