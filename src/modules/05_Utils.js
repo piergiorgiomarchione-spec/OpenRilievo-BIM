@@ -710,9 +710,8 @@ const Utils = (() => {
       return { ok: false, severity: "warn", expected: "french_door", msg: `⚠️ ${op.code}: tra interno e balcone usare Finestra (F) o Porta-Finestra (PF)` };
     }
     if ((s1 === "INT" && s2 === "OUT") || (s2 === "INT" && s1 === "OUT")) {
-      if (op.kind === "window" || (op.kind === "door" && op.isEntrance)) return { ok: true, severity: "ok", msg: op.isEntrance ? "OK (Ingresso P0)" : "OK (Finestra su perimetrale)" };
-      if (op.kind === "french_door") return { ok: false, severity: "warn", expected: "window", msg: `⚠️ ${op.code}: PF su muro perimetrale senza balcone adiacente (verificare se F o balcone mancante)` };
-      return { ok: false, severity: "warn", expected: "window", msg: `⚠️ ${op.code}: su perimetrale esterno usare Finestra (F) o Porta Ingresso (P0)` };
+      if (op.kind === "window" || op.kind === "door") return { ok: true, severity: "ok", msg: op.kind === "door" ? (op.isEntrance ? "OK (Ingresso P0)" : "OK (Porta)") : "OK (Finestra su perimetrale)" };
+      if (op.kind === "french_door") return { ok: true, severity: "info", msg: "Porta-Finestra (aggiungi balcone adiacente se presente)" };
     }
     return { ok: true, severity: "ok", msg: "OK" };
   }

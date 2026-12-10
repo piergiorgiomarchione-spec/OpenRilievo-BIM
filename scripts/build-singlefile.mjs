@@ -1,4 +1,4 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.0 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.1 (EUPL-1.2)
 import fs from "node:fs";
 import crypto from "node:crypto";
 
@@ -19,7 +19,10 @@ const appOut = `${head}<style>${css}</style>${body}<script>${appScript}</script>
 const mLandScript = rawLanding.match(/<script>([\s\S]*?)<\/script>/);
 if (!mLandScript) throw new Error("Missing <script> block in src/landing.html");
 const landScriptHash = "sha256-" + crypto.createHash("sha256").update(mLandScript[1], "utf8").digest("base64");
-const landing = rawLanding.replaceAll("__LANDING_SCRIPT_SHA256__", landScriptHash);
+const landing = rawLanding.replace(
+  /script-src 'self' '(?:__LANDING_SCRIPT_SHA256__|sha256-[A-Za-z0-9+/=]+)'/,
+  `script-src 'self' '${landScriptHash}'`
+);
 
 const verFile = `OpenRilievo_BIM_${manifest.version}.html`;
 fs.writeFileSync("index.html", landing, "utf8");

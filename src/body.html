@@ -1,7 +1,7 @@
 
 </head>
 <body>
-<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.0 — 19 Kit Neon + CAD Symbols) -->
+<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.1 — 19 Kit Neon + CAD Symbols) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><g stroke="#65cdfc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#65cdfc" fill-opacity=".29" d="M5 2l16 10-7 2-3 7z"/><path fill="none" d="M14 14l6 7"/></g></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><g stroke="#ffab84" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffab84" fill-opacity=".29" d="M2 4h20v16H2z"/><path fill="none" d="M2 9h20M2 15h20M8 4v5m8 0v6m-8 0v5"/></g></symbol>
@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.0</span>
+      <span class="brand-badge">v1.0.1</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -74,13 +74,13 @@
     </div>
   </div>
 
-  <!-- 4 TABS + SWITCH 2.5D / 2D TECNICO -->
+  <!-- 4 TABS + SWITCH MATERIALI (Plan 2D · Materiali · 3D · Abachi · Foto 360) -->
   <nav class="tabs" role="tablist" aria-label="Viste principali OpenRilievo BIM">
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
     <button class="tab-btn active" role="tab" aria-selected="true" data-tab="plan2d"><svg class="ico"><use href="#ico-plan"/></svg><span>Plan 2D</span></button>
     <button class="tab-switch-btn active" id="btnRenderStyle" aria-label="Alterna vista 2D Geometrico e Vista Materiali" title="Alterna vista 2D Geometrico / Vista Materiali">🎨 Materiali</button>
     <button class="tab-btn" role="tab" aria-selected="false" data-tab="view3d"><svg class="ico"><use href="#ico-cube"/></svg><span>3D</span></button>
     <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
   </nav>
 
   <!-- WORKSPACE -->
@@ -486,7 +486,7 @@
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
       <b>🏆 Validazione buildingSMART International (09/12/2026):</b><br>
-      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.0).<br>
+      ✅ <b>IFC4X3_ADD2</b> (<code>r331838529</code>): <b>0 errori</b> — STEP Syntax, IFC Schema, <b>25/25 Normative Rules</b>, <b>7/7 Industry Practices</b> (MVD <code>ReferenceView</code> in v1.0.1).<br>
       ✅ <b>IFC4 Termico</b> (<code>r877962310</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).
     </div>
     <div class="modal-grid">
@@ -562,7 +562,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.0 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.1 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1014,7 +1014,7 @@
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-header">
     <div class="ml-brand">
-      <span class="brand-badge">v1.0.0</span>
+      <span class="brand-badge">v1.0.1</span>
       <div>
         <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM — Scegli la modalità</div>
         <div class="ml-brand-sub">by P. Marchione · 100% Offline · EUPL-1.2</div>

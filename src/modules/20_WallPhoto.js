@@ -424,53 +424,89 @@ const WallPhoto = (() => {
       }
     }
 
-    // CH4: LOW WALL-MOUNTED HVAC (Termosifone via vertical rib edges OR Fancoil via horizontal top ledge — skipped inside full kitchen!)
+    // CH3b: OPEN DOORWAYS (v1.0.1: varchi porta aperti che scendono a pavimento con stipiti verticali e luce/ombra interna!)
     if (!hasKitchenWall) {
-      const jL0 = Math.max(1, Math.floor((1 - 1.05 / wallH) * gy));
-      const jL1 = Math.min(gy - 2, Math.floor((1 - 0.35 / wallH) * gy));
+      const openMask = new Uint8Array(gx * gy);
+      const jDoorTop = Math.max(1, Math.floor((1 - 2.38 / wallH) * gy));
+      for (let j = jDoorTop; j < gy; j++) {
+        for (let i = 1; i < gx - 1; i++) {
+          const k = j * gx + i;
+          if (!occupied[k] && (dLLoc[k] < -26 || (dL[k] < -32 && cDist[k] > 28))) openMask[k] = 1;
+        }
+      }
+      for (const b of connectedBoxes(openMask, gx, gy, 1)) {
+        if (b.cells < 24) continue;
+        const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
+        const distM = WalkScanner.round5cm(u0 * wallL), wM = WalkScanner.round5cm((u1 - u0) * wallL);
+        const topH = WalkScanner.round5cm((1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+        const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
+        if (zM <= 0.18 && wM >= 0.65 && wM <= 1.22 && topH >= 1.82 && topH <= 2.40 && fill >= 0.50) {
+          const itOp = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+          foundList.push(itOp); foundDoors.push(itOp);
+          markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
+        }
+      }
+    }
+
+    // CH4: LOW WALL-MOUNTED HVAC (STRICT v1.0.1 — richiede lamelle verticali nette e tinta chiara/neutra; ignora letti, divani, sedie e pavimenti!)
+    if (!hasKitchenWall) {
+      const jL0 = Math.max(1, Math.floor((1 - 0.98 / wallH) * gy));
+      const jL1 = Math.min(gy - 2, Math.floor((1 - 0.42 / wallH) * gy));
       let bestHvac = null;
       for (let j = jL0; j <= jL1; j++) {
-        let i = 0;
-        while (i < gx) {
+        let i = 1;
+        while (i < gx - 1) {
           const k = j * gx + i;
-          if (!occupied[k] && (edgeH[k] > 6.5 || edgeV[k] > 11.0)) {
+          if (!occupied[k] && (edgeV[k] > 14.5 || (edgeH[k] > 11.0 && dL[k] > -18))) {
             const sI = i;
-            while (i < gx && !occupied[j * gx + i] && (edgeH[j * gx + i] > 4.5 || edgeV[j * gx + i] > 9.0)) i++;
+            while (i < gx - 1 && !occupied[j * gx + i] && (edgeV[j * gx + i] > 11.5 || edgeH[j * gx + i] > 9.0)) i++;
             const eI = i - 1, runW = ((eI - sI + 1) / gx) * wallL;
-            if (runW >= 0.45 && runW <= 1.90) {
-              let evSum = 0, ehSum = 0, dlSum = 0, cnt = 0;
+            if (runW >= 0.45 && runW <= 1.55) {
+              let evSum = 0, ehSum = 0, dlSum = 0, satSum = 0, cnt = 0;
               for (let x = sI; x <= eI; x++) ehSum += edgeH[j * gx + x];
-              for (let y = j; y < gy - 1; y++) for (let x = sI; x <= eI; x++) { evSum += edgeV[y * gx + x]; dlSum += dL[y * gx + x]; cnt++; }
-              const bev = cnt ? (evSum / cnt) : 0, beh = ehSum / Math.max(1, eI - sI + 1), bdl = cnt ? (dlSum / cnt) : -99;
-              const score = (bev * 1.2 + beh) * (eI - sI + 1);
-              if (bdl > -35 && (!bestHvac || score > bestHvac.score)) bestHvac = { score, j, sI, eI, bev };
+              const yEnd = Math.min(gy - 2, j + Math.max(3, Math.floor((0.68 / wallH) * gy)));
+              for (let y = j; y <= yEnd; y++) {
+                for (let x = sI; x <= eI; x++) {
+                  const kk = y * gx + x;
+                  evSum += edgeV[kk]; dlSum += dL[kk];
+                  satSum += Math.max(mR[kk], mG[kk], mB[kk]) - Math.min(mR[kk], mG[kk], mB[kk]);
+                  cnt++;
+                }
+              }
+              const bev = cnt ? (evSum / cnt) : 0, beh = ehSum / Math.max(1, eI - sI + 1);
+              const bdl = cnt ? (dlSum / cnt) : -99, bsat = cnt ? (satSum / cnt) : 99;
+              const isRad = bev > 14.8 && bev > beh * 1.40 && bdl > -26 && bsat < 26;
+              const isFc  = beh > 11.8 && bev > 7.0 && bdl > -16 && bsat < 22 && runW >= 0.65 && runW <= 1.35;
+              if (isRad || isFc) {
+                const score = (bev * 1.3 + beh) * (eI - sI + 1);
+                if (!bestHvac || score > bestHvac.score) bestHvac = { score, j, sI, eI, kind: isRad ? "radiator" : "fancoil" };
+              }
             }
           } else i++;
         }
       }
       if (bestHvac) {
         const u0 = bestHvac.sI / gx, u1 = (bestHvac.eI + 1) / gx;
-        const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.80, wallL - 0.10)));
-        const hM = WalkScanner.round5cm(Utils.clamp((1 - bestHvac.j / gy) * wallH, 0.45, 0.95));
+        const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.55, wallL - 0.10)));
+        const hM = WalkScanner.round5cm(Utils.clamp((1 - bestHvac.j / gy) * wallH, 0.45, 0.85));
         const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
-        const kHvac = bestHvac.bev > 11.5 ? "radiator" : "fancoil";
-        foundList.push({ kind: kHvac, label: KIND_META[kHvac].lbl + " (Auto)", dist, z: 0.10, width: wM, height: hM, isAuto: true });
+        foundList.push({ kind: bestHvac.kind, label: KIND_META[bestHvac.kind].lbl + " (Auto)", dist, z: 0.12, width: wM, height: hM, isAuto: true });
         markOcc(bestHvac.j - 1, gy - 1, bestHvac.sI, bestHvac.eI);
       }
     }
 
-    // CH5: HIGH-RES WALL DEVICES (Prese 503, Interruttori, Quadro, Clima Split & Applique con alone caldo!)
+    // CH5: HIGH-RES WALL DEVICES (STRICT v1.0.1 — controlla anello di intonaco pulito attorno al dispositivo per ignorare quadri, specchi e oggetti su mobili!)
     const fx = 96, fy = 64, fcw = W / fx, fch = H / fy;
-    const fDL = new Float32Array(fx * fy), fEdge = new Float32Array(fx * fy), devMask = new Uint8Array(fx * fy);
+    const fDL = new Float32Array(fx * fy), fEdge = new Float32Array(fx * fy), fSat = new Float32Array(fx * fy), devMask = new Uint8Array(fx * fy);
     for (let j = 0; j < fy; j++) {
       const y0 = Math.floor(j * fch), y1 = Math.max(y0 + 1, Math.floor((j + 1) * fch));
       const rLw = rowLw[Math.min(gy - 1, j >> 1)];
       for (let i = 0; i < fx; i++) {
         const x0 = Math.floor(i * fcw), x1 = Math.max(x0 + 1, Math.floor((i + 1) * fcw));
-        let sl = 0, se = 0, cnt = 0, ec = 0;
+        let sl = 0, se = 0, sr = 0, sg = 0, sb = 0, cnt = 0, ec = 0;
         for (let py = y0; py < y1; py++) {
           for (let px = x0; px < x1; px++) {
-            const p = py * W + px; sl += L[p]; cnt++;
+            const p = py * W + px; sl += L[p]; sr += R[p]; sg += G[p]; sb += B[p]; cnt++;
             if (py >= 1 && py < H - 1 && px >= 1 && px < W - 1) {
               se += Math.abs(L[(py+1)*W+px] - L[(py-1)*W+px]) + Math.abs(L[py*W+(px+1)] - L[py*W+(px-1)]);
               ec++;
@@ -478,37 +514,47 @@ const WallPhoto = (() => {
           }
         }
         const k = j * fx + i;
+        const mr = sr / cnt, mg = sg / cnt, mb = sb / cnt;
         fDL[k] = (sl / cnt) - rLw;
         fEdge[k] = ec ? (se / ec) : 0;
+        fSat[k] = Math.max(mr, mg, mb) - Math.min(mr, mg, mb);
         const isOcc = occupied[Math.min(gy - 1, j >> 1) * gx + Math.min(gx - 1, i >> 1)];
-        if (!isOcc && j >= 2 && j < fy - 2 && i >= 2 && i < fx - 2 && (fDL[k] < -26 || (Math.abs(fDL[k]) > 24 && fEdge[k] > 20))) devMask[k] = 1;
+        if (!isOcc && j >= 3 && j < fy - 3 && i >= 3 && i < fx - 3 && (fDL[k] < -30 || (Math.abs(fDL[k]) > 28 && fEdge[k] > 24))) devMask[k] = 1;
       }
     }
     for (const b of connectedBoxes(devMask, fx, fy, 2)) {
       const bwC = b.mxI - b.mnI + 1, bhC = b.mxJ - b.mnJ + 1;
       const fill = b.cells / Math.max(1, bwC * bhC);
-      if (fill < 0.48) continue;
+      if (fill < 0.56) continue;
       const u0 = b.mnI / fx, u1 = (b.mxI + 1) / fx, v0 = b.mnJ / fy, v1 = (b.mxJ + 1) / fy;
       const wM = (u1 - u0) * wallL, hM = (v1 - v0) * wallH;
+      const ar = wM / Math.max(0.01, hM);
+      if (ar < 0.50 || ar > 3.6) continue;
       const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL);
       const czM = WalkScanner.round5cm((1 - (v0 + v1) / 2) * wallH);
-      let sumDL = 0, nC = 0, haloMax = -999;
-      for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) { sumDL += fDL[jj * fx + ii]; nC++; }
-      const meanDL = sumDL / Math.max(1, nC);
-      for (let jj = Math.max(1, b.mnJ - 3); jj <= Math.min(fy - 2, b.mxJ + 3); jj++) {
-        for (let ii = Math.max(1, b.mnI - 3); ii <= Math.min(fx - 2, b.mxI + 3); ii++) {
-          if (fDL[jj * fx + ii] > haloMax) haloMax = fDL[jj * fx + ii];
+      let sumDL = 0, sumSat = 0, nC = 0, haloMax = -999, ringAbsDL = 0, ringEdge = 0, ringCnt = 0;
+      for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) { const kk = jj * fx + ii; sumDL += fDL[kk]; sumSat += fSat[kk]; nC++; }
+      const meanDL = sumDL / Math.max(1, nC), meanSat = sumSat / Math.max(1, nC);
+      for (let jj = Math.max(1, b.mnJ - 2); jj <= Math.min(fy - 2, b.mxJ + 2); jj++) {
+        for (let ii = Math.max(1, b.mnI - 2); ii <= Math.min(fx - 2, b.mxI + 2); ii++) {
+          const kk = jj * fx + ii;
+          if (fDL[kk] > haloMax) haloMax = fDL[kk];
+          if (jj < b.mnJ - 1 || jj > b.mxJ + 1 || ii < b.mnI - 1 || ii > b.mxI + 1) {
+            ringAbsDL += Math.abs(fDL[kk]); ringEdge += fEdge[kk]; ringCnt++;
+          }
         }
       }
-      if (wM >= 0.60 && wM <= 1.25 && hM >= 0.18 && hM <= 0.42 && czM >= 1.95 && meanDL > -15) {
+      const cleanPlasterRing = ringCnt > 0 && (ringAbsDL / ringCnt) < 16 && (ringEdge / ringCnt) < 12;
+      if (!cleanPlasterRing) continue;
+      if (wM >= 0.65 && wM <= 1.20 && hM >= 0.20 && hM <= 0.38 && czM >= 2.00 && meanDL > -14 && meanSat < 22) {
         foundList.push({ kind: "ac_split", label: "Clima Split (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
-      } else if (!hasKitchenWall && wM >= 0.06 && wM <= 0.36 && hM >= 0.05 && hM <= 0.34 && czM >= 1.60 && czM <= 2.32 && (haloMax > 8 || meanDL < -42)) {
+      } else if (!hasKitchenWall && wM >= 0.08 && wM <= 0.30 && hM >= 0.06 && hM <= 0.26 && czM >= 1.72 && czM <= 2.30 && haloMax > 15 && meanDL > -28) {
         foundList.push({ kind: "wall_sconce", label: "Punto Luce Parete (Auto)", dist: cxM, z: czM, width: 0.16, height: 0.16, isAuto: true });
-      } else if (wM >= 0.05 && wM <= 0.24 && hM >= 0.04 && hM <= 0.18 && czM >= 0.15 && czM <= 0.56) {
+      } else if (wM >= 0.05 && wM <= 0.18 && hM >= 0.04 && hM <= 0.13 && czM >= 0.18 && czM <= 0.50 && meanSat < 26 && ar >= 0.80 && ar <= 2.30) {
         foundList.push({ kind: "outlet_503", label: "Punto Presa 503 (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
-      } else if (wM >= 0.05 && wM <= 0.24 && hM >= 0.04 && hM <= 0.18 && czM >= 0.92 && czM <= 1.38) {
+      } else if (wM >= 0.05 && wM <= 0.16 && hM >= 0.04 && hM <= 0.12 && czM >= 0.96 && czM <= 1.28 && meanSat < 24 && ar >= 0.80 && ar <= 2.20) {
         foundList.push({ kind: hasKitchenWall ? "outlet_503" : "switch", label: hasKitchenWall ? "Punto Presa 503 (Auto)" : "Interruttore (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
-      } else if (wM >= 0.18 && wM <= 0.42 && hM >= 0.14 && hM <= 0.34 && czM >= 1.38 && czM <= 1.82 && Math.abs(meanDL) < 50) {
+      } else if (wM >= 0.20 && wM <= 0.42 && hM >= 0.16 && hM <= 0.34 && czM >= 1.40 && czM <= 1.80 && Math.abs(meanDL) < 38 && meanSat < 20) {
         foundList.push({ kind: "panel", label: "Quadro Elettrico (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
       }
     }
@@ -571,7 +617,12 @@ const WallPhoto = (() => {
 
   function render() {
     if (!ctx || !canvas) return;
+    const dpr = window.devicePixelRatio || 1;
     const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+    if (!W || !H) return;
+    const tw = Math.round(W * dpr), th = Math.round(H * dpr);
+    if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#05080f"; ctx.fillRect(0, 0, W, H);
     const img = stage === "rectified" ? rectCanvas : srcImg;
     if (!img) {
@@ -813,7 +864,7 @@ const WallPhoto = (() => {
             if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {}
             srcImg = cleanIm; stage = "corners"; items = [];
             corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
-            syncControls(); render();
+            syncControls(); resize(); render(); requestAnimationFrame(() => { resize(); render(); });
             Utils.toast("📷 Foto caricata! Posiziona i 4 pallini sugli angoli della parete.", 2400);
           };
           cleanIm.onerror = () => { if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {} Utils.toast("⚠️ Errore decodifica immagine", 3000); };

@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.0 — Tu detti. La stanza e poi l’appartamento prendono forma.">
+<meta property="og:title" content="OpenRilievo BIM v1.0.1 — Tu detti. La stanza e poi l’appartamento prendono forma.">
 <meta property="og:description" content="Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, 360° e OpenBIM IFC4X3.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoCucina360.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="OpenRilievo BIM v1.0.0 — Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, Comandi Vocali/Testo e OpenBIM IFC4X3 (EUPL-1.2).">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-griJ917Lo7NTiK9O35yjZhaagqbMiQd113di/MceO0g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta name="description" content="OpenRilievo BIM v1.0.1 — Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, Comandi Vocali/Testo e OpenBIM IFC4X3 (EUPL-1.2).">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-wCQD0gZ5PfwhamVuvjOMZOI20CGKR/xkCz6L4so6EzU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM v1.0.0 — Semplice da usare, professionale, elaborazione locale</title>
+<title>OpenRilievo BIM v1.0.1 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -344,6 +344,29 @@
   #win, #heat, #iso, #iso2, #flat { animation: appear 0.36s ease-out; }
   @keyframes appear { from { opacity: 0.2; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  /* MOBILE FIXED BOTTOM CTA BAR (appears smoothly after scrolling past Hero) */
+  .mob-cta-bar {
+    display: none;
+  }
+  @media (max-width: 780px) {
+    body { padding-bottom: 84px; }
+    .mob-cta-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255, 255, 255, 0.97);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--border-strong);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 24px rgba(18, 41, 67, 0.14);
+      transform: translateY(115%); opacity: 0; pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .mob-cta-bar.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .mob-cta-txt { display: flex; flex-direction: column; line-height: 1.25; }
+    .mob-cta-txt strong { font-size: 13px; color: var(--aqua); }
+    .mob-cta-txt span { font-size: 11.5px; color: var(--ink-muted); }
+    .mob-cta-bar a.cta { padding: 11px 16px; font-size: 14px; border-radius: 11px; white-space: nowrap; }
+  }
   @media (max-width: 900px) {
     .hero, .fp-box, .grid-2 { grid-template-columns: 1fr; gap: 22px; }
     .paths { grid-template-columns: 1fr; }
@@ -361,7 +384,7 @@
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.0.0</span>
+        <span class="ver-pill">v1.0.1</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
         <a href="#foto-parete">Foto Parete</a>
@@ -371,7 +394,7 @@
         <a href="#confronto-cad" class="hide-mob">vs CAD 2D</a>
         <a href="#tecnici-pa" class="hide-mob">Tecnici &amp; PA</a>
         <a href="./docs/manuale.html">Manuale</a>
-        <a href="./OpenRilievo_BIM_v1.0.0.html" download="OpenRilievo_BIM_v1.0.0.html" class="hide-mob">Scarica offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.1.html" download="OpenRilievo_BIM_v1.0.1.html" class="hide-mob">Scarica offline</a>
         <a class="cta btn-sm" href="./app.html">Apri l'app ↗</a>
       </nav>
     </div>
@@ -558,7 +581,7 @@
       <span class="tag">PERCHÉ ABBANDONARE IL CAD 2D PIATTO · DATI E FONTI VERIFICABILI</span>
       <h2>Due linee per fare un muro? Blocchi statici per una finestra? No grazie.</h2>
       <p class="sub">
-        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.0 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
+        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.1 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
       </p>
       <div class="grid-2">
         <div class="white-card">
@@ -570,7 +593,7 @@
               <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
               <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
               <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.0</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.1</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table>
           <div class="roi-bar">
@@ -635,7 +658,8 @@
       <div class="fp-box">
         <div>
           <div class="pill-bar" role="tablist" aria-label="Scegli ambiente demo reale">
-            <button type="button" class="pill-btn on" data-fp="finestra">🪟 Finestra + Termo</button>
+            <button type="button" class="pill-btn on" data-fp="cameraReale">🛏️ Camera Reale</button>
+            <button type="button" class="pill-btn" data-fp="finestra">🪟 Finestra + Termo</button>
             <button type="button" class="pill-btn" data-fp="terrazzo">🚪 PF + Fancoil</button>
             <button type="button" class="pill-btn" data-fp="cucina">🍳 Parete Cucina</button>
             <button type="button" class="pill-btn" data-fp="soggiorno">🛋️ Soggiorno</button>
@@ -649,7 +673,7 @@
           </div>
 
           <div class="fp-viewport" id="fpViewport">
-            <img id="fpImg" src="./examples/DemoFinestraFronte.jpg" alt="Foto demo parete con porta, finestra, termosifone, applique e presa">
+            <img id="fpImg" src="./examples/DemoCameraReale.jpg" alt="Foto reale raddrizzata di camera da letto con porta interna e interruttore">
             <div class="fp-layer-ov" id="fpOverlayWrap">
               <svg id="fpSvg" viewBox="0 0 1000 666" preserveAspectRatio="none" aria-hidden="true"></svg>
             </div>
@@ -664,7 +688,7 @@
 
           <div class="demo-row" style="margin-top:10px;flex-wrap:wrap;">
             <span id="fpCaption" style="font-size:13.2px;color:var(--ink-soft);"></span>
-            <a id="fpDlLink" class="btn-out btn-sm" href="./examples/DemoFinestraFronte.jpg" download>⬇ Scarica questa foto demo</a>
+            <a id="fpDlLink" class="btn-out btn-sm" href="./examples/DemoCameraReale.jpg" download>⬇ Scarica questa foto demo</a>
           </div>
         </div>
 
@@ -814,6 +838,14 @@
       <h2>Scarica le foto demo e i file di test</h2>
       <p class="sub">Tutte le immagini e le planimetrie qui sotto sono fittizie/anonime (zero dati sensibili): scaricale e caricale subito in OpenRilievo BIM per testare Foto Parete, Foto 360°, Catasto e IFC4X3.</p>
       <div class="ex-grid">
+                <div class="ex-card">
+          <img class="ex-thumb" src="./examples/DemoCameraReale.jpg" alt="DemoCameraReale.jpg">
+          <div class="ex-body">
+            <strong>DemoCameraReale.jpg (Scatto Reale)</strong>
+            <span>Parete reale di camera da letto raddrizzata: porta aperta, cassettiera/specchio e placca interruttore.</span>
+            <a class="btn-out btn-sm" href="./examples/DemoCameraReale.jpg" download>⬇ Scarica JPG</a>
+          </div>
+        </div>
         <div class="ex-card">
           <img class="ex-thumb" src="./examples/DemoFinestraFronte.jpg" alt="DemoFinestraFronte.jpg">
           <div class="ex-body">
@@ -916,7 +948,7 @@
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.0.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.0.html</a>.</p>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.1.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.1.html</a>.</p>
       </details>
       <details class="faq">
         <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
@@ -928,19 +960,28 @@
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.0</strong> — Autore: P. Marchione<br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.1</strong> — Autore: P. Marchione<br>
         Codice: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong> · <strong>Nata per semplificare: elaborazione locale, nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong><br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.0.0.html" download="OpenRilievo_BIM_v1.0.0.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.1.html" download="OpenRilievo_BIM_v1.0.1.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
+
+  <!-- MOBILE FIXED BOTTOM CTA BAR -->
+  <div class="mob-cta-bar" id="mobCtaBar" aria-label="Avvio rapido OpenRilievo BIM">
+    <div class="mob-cta-txt">
+      <strong>100% Locale · Gratis</strong>
+      <span>Senza registrazione · No AI</span>
+    </div>
+    <a class="cta" href="./app.html">Prova OpenRilievo →</a>
+  </div>
 
   <script>
   (function () {
@@ -990,6 +1031,15 @@
 
     // 3. Real Demo Photos: Interactive Before/After Slider + Stretch 4 Corners + Local Detection
     const FP_DATA = {
+      cameraReale: {
+        src: "./examples/DemoCameraReale.jpg", vb: "0 0 941 552",
+        caption: "DemoCameraReale.jpg — Scatto reale raddrizzato: Porta interna aperta (0,80×2,10 m) e Placca interruttore a destra (cassettiera e specchio ignorati).",
+        corners: [[36,24],[905,24],[905,532],[36,532]],
+        boxes: [
+          { x:544, y:162, w:212, h:384, col:"#d97706", lbl:"Porta Interna 0,80×2,10" },
+          { x:774, y:342, w:40, h:28, col:"#ea580c", lbl:"Interruttore" }
+        ]
+      },
       finestra: {
         src: "./examples/DemoFinestraFronte.jpg", vb: "0 0 1000 666",
         caption: "DemoFinestraFronte.jpg — 5/5 elementi rilevati in locale: Porta (x=0,00), Applique (z=1,90), Presa 503 (z=0,35), Finestra 2A e Termosifone.",
@@ -1064,7 +1114,7 @@
       }
     };
 
-    let curFp = "finestra", curFpMode = "slider";
+    let curFp = "cameraReale", curFpMode = "slider";
     const fpImg = $("fpImg"), fpSvg = $("fpSvg"), fpWrap = $("fpOverlayWrap"), fpDiv = $("fpDivider");
     const fpSliderRow = $("fpSliderRow"), fpRange = $("fpRange"), fpCap = $("fpCaption"), fpDl = $("fpDlLink");
 
@@ -1083,7 +1133,7 @@
     }
 
     function renderFp() {
-      const cfg = FP_DATA[curFp] || FP_DATA.finestra;
+      const cfg = FP_DATA[curFp] || FP_DATA.cameraReale;
       fpImg.src = cfg.src;
       fpSvg.setAttribute("viewBox", cfg.vb);
       fpCap.textContent = cfg.caption;
@@ -1297,6 +1347,14 @@
     wfV.addEventListener("error", () => { if (wfCur === "video") showWfFallback(); });
     wfI.addEventListener("error", () => { if (wfCur !== "video") showWfFallback(); });
     document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => activateWf(b.dataset.step)));
+
+    // 6. Mobile Fixed Bottom CTA Bar (shows after scrolling past Hero)
+    const mobBar = $("mobCtaBar");
+    if (mobBar) {
+      const syncMobBar = () => mobBar.classList.toggle("show", window.scrollY > 320);
+      window.addEventListener("scroll", syncMobBar, { passive: true });
+      syncMobBar();
+    }
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});

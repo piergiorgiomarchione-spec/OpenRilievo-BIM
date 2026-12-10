@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.0 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.1 (EUPL-1.2)
 // Video workflow lento e leggibile (3,5–4,5 s per passaggio) con didascalie chiare:
 // 3 Modalità (BASIC / EXPERT / EMERGENZA AeDES Coming Soon) -> Demo Appartamento 2D/3D (Quote ON) ->
 // Demo Villetta 2 Piani 2D/3D (Quote ON) -> Nuovo File -> Catasto -> Roma -> Vano 3x4 ->
@@ -130,7 +130,7 @@ async function main() {
   // 2. VIDEO PRINCIPALE EXTRA-LENTO & COMPLETO PER OPENRILIEVO.IT
   await recordGesture(browser, "workflow_showcase", async (p) => {
     // 0) Launcher con le 3 modalità (BASIC, EXPERT, EMERGENZA AeDES Coming Soon)
-    await setBanner(p, "OpenRilievo BIM v1.0.0 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
+    await setBanner(p, "OpenRilievo BIM v1.0.1 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
     await p.waitForTimeout(3800);
     await enterExpertMode(p);
 
@@ -309,7 +309,7 @@ async function main() {
     console.error("❌ Errori rilevati durante la cattura Playwright:", errors);
     process.exit(1);
   }
-  console.log("✅ Showcase & Manuale CI v1.0.0: screenshot PNG e video WebM generati con 0 errori.");
+  console.log("✅ Showcase & Manuale CI v1.0.1: screenshot PNG e video WebM generati con 0 errori.");
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

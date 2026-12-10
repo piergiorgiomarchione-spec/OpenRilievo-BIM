@@ -6,35 +6,48 @@ const WebGL3D = (() => {
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
 
+  let progLit = null, progTex = null, contextListenersBound = false;
   function compile(t,s) { const sh=gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh); return sh; }
   function prog(vs,fs) { const p=gl.createProgram(); gl.attachShader(p,compile(gl.VERTEX_SHADER,vs)); gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return p; }
-  // Upgraded Physically-Inspired Lighting Shader: Key Sun + Fill + Sky/Ground Hemisphere + Soft Specular
-  const progLit = gl ? prog(`attribute vec3 aPos; attribute vec3 aNorm; attribute vec4 aCol; uniform mat4 uMVP; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vNorm=aNorm; vCol=aCol; vPos=aPos; }`,
-    `precision mediump float; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; uniform vec3 uEye; uniform float uFlat;
-     void main(){
-       vec3 N=normalize(vNorm);
-       if (uFlat > 0.5) {
-         float shade = 0.86 + 0.14 * max(dot(N, normalize(vec3(0.35, 0.90, 0.25))), 0.0);
-         gl_FragColor = vec4(vCol.rgb * shade, vCol.a);
-         return;
-       }
-       vec3 sun1=normalize(vec3(0.50,0.88,0.42)), sun2=normalize(vec3(-0.45,0.55,-0.60));
-       float d1=max(dot(N,sun1),0.0), d2=max(dot(N,sun2),0.0)*0.30;
-       float ao = clamp(0.68 + vPos.y * 0.25, 0.68, 1.0);
-       vec3 hemi=mix(vec3(0.48,0.45,0.42),vec3(0.96,0.98,1.0),N.y*0.5+0.5);
-       vec3 H=normalize(sun1+normalize(uEye-vPos));
-       float sp=pow(max(dot(N,H),0.0),36.0)*0.18;
-       vec3 col=vCol.rgb*ao*(hemi*0.55 + vec3(1.0,0.97,0.92)*(d1*0.52 + d2)) + vec3(sp);
-       gl_FragColor=vec4(col,vCol.a);
-     }`) : null;
-  const progTex = gl ? prog(`attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; varying vec2 vUV; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vUV=aUV; }`,
-    `precision mediump float; uniform sampler2D uTex; uniform float uAlpha; varying vec2 vUV; void main(){ vec4 c=texture2D(uTex,vUV); gl_FragColor=vec4(c.rgb,c.a*uAlpha); }`) : null;
+  function initShaders() {
+    if (!gl || (gl.isContextLost && gl.isContextLost())) return;
+    progLit = prog(`attribute vec3 aPos; attribute vec3 aNorm; attribute vec4 aCol; uniform mat4 uMVP; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vNorm=aNorm; vCol=aCol; vPos=aPos; }`,
+      `precision mediump float; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; uniform vec3 uEye; uniform float uFlat;
+       void main(){
+         vec3 N=normalize(vNorm);
+         if (uFlat > 0.5) {
+           float shade = 0.86 + 0.14 * max(dot(N, normalize(vec3(0.35, 0.90, 0.25))), 0.0);
+           gl_FragColor = vec4(vCol.rgb * shade, vCol.a);
+           return;
+         }
+         vec3 sun1=normalize(vec3(0.50,0.88,0.42)), sun2=normalize(vec3(-0.45,0.55,-0.60));
+         float d1=max(dot(N,sun1),0.0), d2=max(dot(N,sun2),0.0)*0.30;
+         float ao = clamp(0.68 + vPos.y * 0.25, 0.68, 1.0);
+         vec3 hemi=mix(vec3(0.48,0.45,0.42),vec3(0.96,0.98,1.0),N.y*0.5+0.5);
+         vec3 H=normalize(sun1+normalize(uEye-vPos));
+         float sp=pow(max(dot(N,H),0.0),36.0)*0.18;
+         vec3 col=vCol.rgb*ao*(hemi*0.55 + vec3(1.0,0.97,0.92)*(d1*0.52 + d2)) + vec3(sp);
+         gl_FragColor=vec4(col,vCol.a);
+       }`);
+    progTex = prog(`attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; varying vec2 vUV; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vUV=aUV; }`,
+      `precision mediump float; uniform sampler2D uTex; uniform float uAlpha; varying vec2 vUV; void main(){ vec4 c=texture2D(uTex,vUV); gl_FragColor=vec4(c.rgb,c.a*uAlpha); }`);
+  }
+  initShaders();
 
   let tex360 = null, texFloor2D = null, floor2DBuf = null, floor2DCount = 0, floorTexMap = {}, floorMeshes = [], sphereBuf = null, sphereCount = 0;
   let photoMeshBuf = null, photoMeshCount = 0, sceneBuf = null, sceneCount = 0, transBuf = null, transCount = 0, lineBuf = null, lineCount = 0, axisBuf = null, axisCount = 0;
 
   function initGL() {
-    if (!gl) return;
+    if (!gl || (gl.isContextLost && gl.isContextLost())) return;
+    if (!contextListenersBound && canvas) {
+      contextListenersBound = true;
+      canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); }, false);
+      canvas.addEventListener("webglcontextrestored", () => {
+        floorMeshes = []; floorTexMap = {}; sceneBuf = null; transBuf = null; lineBuf = null; axisBuf = null; sphereBuf = null; floor2DBuf = null; photoMeshBuf = null;
+        initShaders(); initGL(); resize();
+      }, false);
+    }
+    if (!progLit || !progTex) initShaders();
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     tex360 = gl.createTexture(); update360Texture();
     texFloor2D = gl.createTexture();
@@ -268,7 +281,7 @@ const WebGL3D = (() => {
   }
 
   function rebuildScene() {
-    if (!gl) return;
+    if (!gl || (gl.isContextLost && gl.isContextLost())) return;
     const st=ProjectStore.state, sel=ProjectStore.selected, tris=[], transTris=[], lines=[]; pickables=[];
     const hiCol=[0.14,0.72,0.98,1], wallCol=[0.95,0.95,0.94,1];
 
@@ -1070,7 +1083,7 @@ const WebGL3D = (() => {
 
   function resize() { if(!gl)return; const dpr=window.devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height)return; canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr); gl.viewport(0,0,canvas.width,canvas.height); render(); }
   function render() {
-    if (!gl || !canvas.width || !canvas.height) return;
+    if (!gl || (gl.isContextLost && gl.isContextLost()) || !progLit || !canvas.width || !canvas.height) return;
     const isR = ProjectStore.renderStyle === "render";
     if (bgTheme3D === "light") gl.clearColor(1.0, 1.0, 1.0, 1);
     else if (thermalMode3D) gl.clearColor(0.93, 0.945, 0.965, 1);
@@ -1101,10 +1114,13 @@ const WebGL3D = (() => {
     const drawLitBuf = (buf, cnt, mode) => {
       if (!buf || cnt <= 0) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,40,0);
-      gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,40,12);
-      gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol,4,gl.FLOAT,false,40,24);
+      if (aPos >= 0) { gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,40,0); }
+      if (aNorm >= 0) { gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,40,12); }
+      if (aCol >= 0) { gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol,4,gl.FLOAT,false,40,24); }
       gl.drawArrays(mode, 0, cnt);
+      if (aPos >= 0) gl.disableVertexAttribArray(aPos);
+      if (aNorm >= 0) gl.disableVertexAttribArray(aNorm);
+      if (aCol >= 0) gl.disableVertexAttribArray(aCol);
     };
 
     // Pass 1: Opaque planar elements (slabs, flat doors, flat windows, columns)
@@ -1346,11 +1362,15 @@ const WebGL3D = (() => {
     box.innerHTML = `<svg id="svg3DDims">${svgLines.join("")}</svg>` + htmlPills;
   }
   function drawTex(buf,cnt,mvp,alpha,tex) {
+    if (!progTex || !buf || cnt <= 0 || !tex) return;
     gl.useProgram(progTex); gl.uniformMatrix4fv(gl.getUniformLocation(progTex,"uMVP"),false,mvp); gl.uniform1f(gl.getUniformLocation(progTex,"uAlpha"),alpha);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(gl.getUniformLocation(progTex,"uTex"),0); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     const aP=gl.getAttribLocation(progTex,"aPos"), aU=gl.getAttribLocation(progTex,"aUV");
-    gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU,2,gl.FLOAT,false,20,12);
+    if (aP >= 0) { gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,20,0); }
+    if (aU >= 0) { gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU,2,gl.FLOAT,false,20,12); }
     gl.drawArrays(gl.TRIANGLES, 0, cnt);
+    if (aP >= 0) gl.disableVertexAttribArray(aP);
+    if (aU >= 0) gl.disableVertexAttribArray(aU);
   }
 
   // DIRECT 3D OBJECT DRAGGING: Touch & drag on a selected 3D object moves it directly in 3D space (floor plane for furniture, wall plane for MEP)!

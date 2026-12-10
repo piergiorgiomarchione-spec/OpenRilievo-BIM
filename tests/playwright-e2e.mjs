@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.0.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.1.html");
 const landUrl = "file://" + path.resolve("index.html");
-const outDir = path.resolve("docs/screenshots_v100");
+const outDir = path.resolve("docs/screenshots_v101");
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });

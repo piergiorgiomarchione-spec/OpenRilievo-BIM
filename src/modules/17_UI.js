@@ -9,7 +9,7 @@ const UI = (() => {
     requestAnimationFrame(() => {
       if (tab === "plan2d") Plan2D.resize();
       if (tab === "photo360") Viewer360.resize();
-      if (tab === "view3d") { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); }
+      if (tab === "view3d") { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); requestAnimationFrame(() => { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); }); }
       if (tab === "schedules") Schedules.render();
       positionMiniMenu();
     });
@@ -109,8 +109,10 @@ const UI = (() => {
     const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
     if (!pos) { mm.classList.remove("open"); return; }
     const ws = document.getElementById("workspace").getBoundingClientRect();
-    mm.style.left = Utils.clamp(pos.x, 96, ws.width - 96) + "px";
-    mm.style.top = Utils.clamp(pos.y, 50, ws.height - 16) + "px";
+    const isTopTight = pos.y < 105;
+    mm.style.transform = isTopTight ? "translate(-50%, 26px)" : "translate(-50%, calc(-100% - 26px))";
+    mm.style.left = Utils.clamp(pos.x, 112, Math.max(112, ws.width - 112)) + "px";
+    mm.style.top = Utils.clamp(pos.y, 48, Math.max(80, ws.height - 56)) + "px";
 
     const isBgSel = sel.type === "bgplan";
     const isNorthSel = sel.type === "north";
@@ -142,39 +144,28 @@ const UI = (() => {
       psBtn.style.display = hasSt ? "inline-flex" : "none";
       psBtn.title = isParSel ? "Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" : "Scegli Stile / Modello rapido a figure";
     }
+    // Compact wall menu (v1.0.1): keep only 4 essential non-cluttering icons (Foto, 30<->10, Prop, Del);
+    // show Multi/Collega only when multiWallMode is active (Filo Fisso & 90° remain in ⚙ Proprietà / Strum.!)
     const rfBtn = document.getElementById("mmWallRefLine");
-    if (rfBtn) {
-      rfBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
-      if (isWallSel && !isParSel) {
-        const rMap = { inner: "Filo:Int", center: "Filo:Asse", outer: "Filo:Est" };
-        rfBtn.textContent = rMap[obj.referenceLine || "inner"] || "Filo:Int";
-      }
-    }
+    if (rfBtn) rfBtn.style.display = "none";
     const wtBtn = document.getElementById("mmWallType");
     if (wtBtn) {
       wtBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
-      if (isWallSel && !isParSel) wtBtn.textContent = obj.wallType === "external" ? "30→10" : "10→30";
+      if (isWallSel && !isParSel) wtBtn.textContent = obj.wallType === "external" ? "30↔10" : "10↔30";
     }
     const mwBtn = document.getElementById("mmMultiWall");
     if (mwBtn) {
-      mwBtn.style.display = isWallSel ? "inline-flex" : "none";
+      mwBtn.style.display = (isWallSel && ProjectStore.multiWallMode) ? "inline-flex" : "none";
       mwBtn.classList.toggle("active", ProjectStore.multiWallMode && !ProjectStore.joinPickMode);
-      mwBtn.textContent = ProjectStore.multiWallMode ? `🧱×${ProjectStore.selectedWallIds.size}` : "+🧱";
+      mwBtn.textContent = `🧱×${ProjectStore.selectedWallIds.size}`;
     }
     const jBtn = document.getElementById("mmJoinWalls");
     if (jBtn) {
-      jBtn.style.display = (isWallSel && (ProjectStore.selectedWallIds.size === 1 || ProjectStore.selectedWallIds.size === 2)) ? "inline-flex" : "none";
+      jBtn.style.display = (isWallSel && ProjectStore.multiWallMode && (ProjectStore.selectedWallIds.size === 1 || ProjectStore.selectedWallIds.size === 2)) ? "inline-flex" : "none";
       jBtn.classList.toggle("active", !!ProjectStore.joinPickMode);
     }
     const sqBtn = document.getElementById("mmStraight90");
-    if (sqBtn) {
-      let off90 = false;
-      if (isWallSel && obj) {
-        const deg = ((Utils.wallVec(obj).angle * 180 / Math.PI) % 90 + 90) % 90;
-        off90 = deg > 0.6 && deg < 89.4;
-      }
-      sqBtn.style.display = off90 ? "inline-flex" : "none";
-    }
+    if (sqBtn) sqBtn.style.display = "none";
     const wpBtn = document.getElementById("mmWallPhoto");
     if (wpBtn) wpBtn.style.display = isWallSel ? "inline-flex" : "none";
     document.getElementById("mmRot").style.display = canRot ? "inline-flex" : "none";
