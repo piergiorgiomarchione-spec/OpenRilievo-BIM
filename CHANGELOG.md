@@ -1,3 +1,15 @@
+## v1.0.0 (2026-12-10) — Freeze Ufficiale Stabile (OpenRilievo BIM 1.0)
+- **Stabilità & Governance:** congelamento ufficiale su **`v1.0.0`** (`publiccode.yml: developmentStatus: stable`, `gdpr: true`) con [`ROADMAP.md`](ROADMAP.md) (ramo LTS `v1.0.x`, `v1.1` Emergenza AeDES, `v1.2` collaudo screen reader) e coerenza totale di tutti i documenti (`SECURITY.md`, `PILOTA_PA_KIT.md`, `MIGRAZIONE_E_ROLLBACK.md`, `ACCESSIBILITA_WCAG.md`, `IFC4X3_VALIDATION_REPORT.md`, `README.md`, `docs/manuale.html`).
+- **3 Modelli IFC4X3_ADD2 Completi in `examples/` + MVD `ReferenceView` (0 Warning Header):**
+  - `Demo_01_Appartamento_Completo_IFC4X3.ifc` (8 vani, 21 muri + parapetto, 7 porte, 6 finestre, MEP & arredi).
+  - `Demo_02_Villetta_Bifamiliare_IFC4X3.ifc` (2 piani PT+P1, Unità A+B, scale, balconi, solai condivisi) + preset interattivo `ProjectStore.loadDemoVilletta()`.
+  - `Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc` (4 piani: PT Garage + P1–P3 residenziali + ascensore 4 piani).
+  - Aggiornati i report buildingSMART ufficiali del **09/12/2026**: `r331838529` (IFC4X3, 0 errori) e `r877962310` (IFC4 Termico, 0 errori e 0 warning).
+- **Sicurezza & Cifratura Locale:** cifratura **AES-256-GCM + PBKDF2-SHA256 (210.000 iterazioni)** per backup `.orsec.json`, hash **SHA-256** automatici nella CSP di `index.html` (zero `'unsafe-inline'` su script) e `app.html` (`script-src-elem`), avviso esplicito sulla dettatura vocale remota.
+- **Accessibilità WCAG:** **69/69 (100%)** campi form etichettati programmaticamente (`<label for>` / `aria-label` + campi dinamici ispettore) e target touch `>= 44×44 px` su `@media (pointer: coarse)`.
+- **Vetrina & Video Lento:** messaggio *"Nata per semplificare: semplice da usare e professionale"* + *"Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI"*, 3 modalità (**BASIC**, **EXPERT**, **~~EMERGENZA Schede AeDES~~ Coming Soon**), sezione **Confronto Tempi & Costi vs CAD 2D** con fonti ufficiali 2026, video Playwright rallentato con Demo Appartamento, Demo Villetta, Nuovo File e Quote 3D attive.
+- **CI Bloccante & Accuratezza Numerica:** rimossi tutti gli `|| true` in `.github/workflows/build-app.yml`, `--strict` in `validate-ifcopenshell-ezdxf.py`, Playwright E2E nel workflow principale e test numerici/WCAG/CSP/AES nel gruppo `[17/17]`.
+
 ## v1.62_2026 (2026-12-10) — Nuova Home Luminosa «100% Locale, Senza AI» con Foto Demo & Slider Prima/Dopo + 18 Nuovi Comandi Vocali/CAD
 - **Nuova Home Page (`index.html` = `src/landing.html`):** restyling luminoso su fondo bianco caldo con hero *"Tu detti. La stanza prende forma."*, badge e sezione dedicata **"Tutto in LOCALE, senza AI"** (`connect-src 'none'`), 3 percorsi illustrati con le foto demo reali, visualizzatore interattivo su tutte le **6 foto demo** (`DemoFinestraFronte`, `DemoTerrazzoFronte`, `DemoCucinaFronte`, `DemoSoggiornoFronte`, `DemoCucina360`, `DemoSoggiorno360`) con **Confronto Scorrevole Prima/Dopo** e **Modalità Stretch 4 Spigoli**, video Playwright, tabella comandi vocali, galleria `examples/` scaricabile e sezione Tecnici & PA.
 - **Pacchetto 18 Nuovi Comandi Vocali / Testuali (`19_VoiceCmd.js`):**

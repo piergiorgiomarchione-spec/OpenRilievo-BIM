@@ -1,32 +1,24 @@
-# OpenRilievo BIM (`v1.62_2026`)
+# OpenRilievo BIM (`v1.0.0`)
 
-👉 **[Apri il sito ufficiale `openrilievo.it`](https://openrilievo.it/)** · **[▶ Avvia subito l'App (`app.html`)](https://openrilievo.it/app.html)** · **[📖 Manuale Operativo](https://openrilievo.it/docs/manuale.html)**
+👉 **[Apri il sito ufficiale `openrilievo.it`](https://openrilievo.it/)** · **[▶ Avvia subito l'App (`app.html`)](https://openrilievo.it/app.html)** · **[📖 Manuale Operativo](https://openrilievo.it/docs/manuale.html)** · **[🗺️ Roadmap](ROADMAP.md)**
 
-**Web App OpenBIM & CAD 100% offline (file singolo HTML + PWA)** per il rilievo edilizio speditivo, la restituzione 2D/3D, gli abachi e l'esportazione aperta **IFC4X3_ADD2**, **IFC4 Termico**, **gbXML** e **DXF AC1015**.
+**Nata per semplificare: semplice da usare e professionale.** Web App OpenBIM & CAD **100% locale** (file singolo HTML + PWA): **nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI**.
 
-- **Autore:** P. Marchione
-- **Licenza codice:** [EUPL-1.2](LICENSE) (conforme art. 69 CAD / AgID)
-- **Licenza documentazione:** CC BY-SA 4.0
-- **Traguardo OpenBIM (08/12/2026):** esportazioni validate sul [buildingSMART International Validation Service](https://validate.buildingsmart.org/) — vedi [Report Validazione IFC](docs/IFC4X3_VALIDATION_REPORT.md).
-  - **`IFC4X3_ADD2` (`r999200887`):** **Valid** su STEP Syntax, IFC Schema, **25/25 Normative IFC Rules** e **7/7 Industry Practices** (**0 errori**).
-  - **`IFC4 Termico` (`r453077106`):** **No issues recorded** (**0 errori e 0 warning** su Header, STEP, Schema, **21/21 Normative Rules** e **6/6 Industry Practices**).
-- **Architettura file pubblicati:**
-  - `index.html` — Pagina vetrina leggibile per utenti non tecnici e PA (compilata da `src/landing.html`, zero cookie, workflow dinamico muto generato da Playwright CI).
-  - `app.html` — Indirizzo web stabile dell'applicazione (usato anche come `start_url` della PWA).
-  - `OpenRilievo_BIM_v1.62_2026.html` — Copia identica byte-per-byte di `app.html` con numero di versione nel nome, per il download offline immediato.
+- **Autore:** P. Marchione (aperta a co-manutentori ed Enti partner PA — vedi [`ROADMAP.md`](ROADMAP.md))
+- **Licenza codice:** [EUPL-1.2](LICENSE) (conforme art. 69 CAD / AgID) · **Documentazione:** CC BY-SA 4.0
+- **Tre Modalità:** **BASIC Mode** (Misura Casa) · **EXPERT Mode** (Tecnico CAD / OpenBIM) · **~~EMERGENZA (Schede AeDES)~~** *(Coming Soon in `v1.1`)*
+- **Validazione buildingSMART International (09/12/2026):** vedi [Report Validazione IFC](docs/IFC4X3_VALIDATION_REPORT.md).
+  - **`IFC4X3_ADD2` (`r331838529`, 121,8 kB):** **0 errori** su STEP Syntax, IFC Schema, **25/25 Normative IFC Rules** e **7/7 Industry Practices** (MVD corretto a `ReferenceView` in `v1.0.0`).
+  - **`IFC4 Termico` (`r877962310`, 39,4 kB):** **No issues recorded** (**0 errori e 0 warning** su Header, STEP, Schema, **21/21 Normative Rules** e **6/6 Industry Practices**).
+- **3 Modelli IFC4X3 completi inclusi in `examples/`:** Appartamento Completo (8 vani), Villetta Bifamiliare (2 piani PT+P1), Palazzina 4 Piani con Garage al PT e Ascensore.
+- **Sicurezza & Privacy:** `CSP connect-src 'none'`, hash SHA-256 sugli script inline, cifratura locale opzionale **AES-256-GCM** (`.orsec.json`), 69/69 campi form etichettati WCAG.
 
-## Build, Test e Cattura Showcase Playwright
+## Build, Test Bloccanti e Cattura Showcase Playwright
 ```bash
 node scripts/build-singlefile.mjs
 node tests/run-tests.mjs
+python3 scripts/validate-ifc.py examples/Demo_01_Appartamento_Completo_IFC4X3.ifc
+python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xml
+python3 scripts/validate-ifcopenshell-ezdxf.py --strict examples/Demo_01_Appartamento_Completo_IFC4X3.ifc examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc
 node scripts/capture-manual.mjs
 ```
-Per la verifica IFC statica locale (inclusi controlli STEP ASCII, Header Policy, `IFC102`, `QTY001`, `PSE001`, `GRF003`):
-```bash
-python3 scripts/validate-ifc.py <modello.ifc>
-```
-
-## Aggiornamento e Rollback senza perdita dati
-1. Prima dell'aggiornamento esportare un backup `.json` di ciascun rilievo.
-2. Sostituire `index.html`, `app.html`, `OpenRilievo_BIM_v1.62_2026.html`, `sw.js` e `manifest.webmanifest`.
-3. Per effettuare rollback a una versione precedente, ripristinare i file relativi e reimportare il backup `.json`.

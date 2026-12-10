@@ -1,28 +1,25 @@
-# Report Validazione buildingSMART — OpenRilievo BIM v1.58_2026
+# Report Validazione buildingSMART — OpenRilievo BIM `v1.0.0`
 
-- **Data validazione ufficiale:** 08/12/2026 09:30 UTC
+- **Data validazione ufficiale:** 09/12/2026 23:31–23:32 UTC
 - **Servizio utilizzato:** [buildingSMART International Validation Service](https://validate.buildingsmart.org/)
-- **Schemi verificati:** `IFC4X3_ADD2` (modello completo) e `IFC4` (involucro termico)
-- **Nota metodologica:** come indicato da buildingSMART, il Validation Service verifica la conformità sintattica, di schema EXPRESS, normativa e di *Industry Practices* del file IFC esportato (non costituisce certificazione commerciale o di idoneità progettuale).
+- **Modello validato:** `DEMO_Appartamento_Completo` (8 vani, 22 pareti/parapetti, 13 aperture, pilastro, MEP e arredi)
+- **Nota metodologica:** il Validation Service verifica la conformità sintattica, di schema EXPRESS, normativa e di *Industry Practices* del file IFC esportato (non costituisce certificazione commerciale o di idoneità progettuale).
 
-## Tab. 1 — Esiti buildingSMART International Validation Service (08/12/2026)
+## Tab. 1 — Esiti Ufficiali buildingSMART International (09/12/2026)
 
-| Layer di validazione | `IFC4X3_ADD2` (`r999200887`) | `IFC4 Termico` (`r453077106`) |
+| Layer di validazione | `IFC4X3_ADD2` (`r331838529`, 121,8 kB) | `IFC4 Termico` (`r877962310`, 39,4 kB) |
 | :--- | :--- | :--- |
 | **Esito complessivo** | **Valid (0 errori su tutti i layer)** | **No issues recorded (0 errori, 0 warning)** |
-| **Header validation** | Warning (1 solo warning MVD: `DesignTransferView`) | **Valid** (0 problemi) |
+| **Header validation** | 1 warning MVD (`DesignTransferView` → **corretto a `ReferenceView` in `v1.0.0`**) | **Valid** (0 problemi — `ReferenceView_V1.2`) |
 | **STEP Syntax** | **Valid** (0 errori, 0 warning) | **Valid** (0 errori, 0 warning) |
 | **IFC Schema (EXPRESS)** | **Valid** (0 errori, 0 warning) | **Valid** (0 errori, 0 warning) |
 | **Normative IFC Rules** | **Valid** (0 errori, 0 warning — **25/25 superate**, 56 N/A) | **Valid** (0 errori, 0 warning — **21/21 superate**, 60 N/A) |
 | **Industry Practices** | **Valid** (0 errori, 0 warning — **7/7 superate**, 8 N/A) | **Valid** (0 errori, 0 warning — **6/6 superate**, 9 N/A) |
 
-## Tab. 2 — Correzioni di conformità implementate per il traguardo buildingSMART
+## Tab. 2 — 3 Modelli Completi `IFC4X3_ADD2` inclusi in `examples/` (`v1.0.0`)
 
-| Regola / Controllo | Soluzione implementata in OpenRilievo BIM |
-| :--- | :--- |
-| **ISO 10303-21 STEP ASCII** | Codifica automatica `\X2\XXXX\X0\` / `\X4\...` in `ifcStr()` per qualsiasi carattere non-ASCII |
-| **Header Policy (`Originating System` & `MVD`)** | Formato ufficiale `OpenRilievo - OpenRilievo BIM - 1.58.2026`; `ReferenceView_V1.2` per IFC4 Termico e `DesignTransferView` per IFC4X3_ADD2 (coerente con geometria parametrica estrusa, stratigrafie e `IfcRelSpaceBoundary`) |
-| **`IFC102` (Absence of deprecated entities)** | `IfcWall.PredefinedType = .SOLIDWALL.`/`.PARTITIONING.`; `IfcSpace.PredefinedType = .SPACE.` + `Pset_SpaceCommon.IsExternal`; `IfcBuildingStorey.Elevation = $` in IFC4X3; `IfcDistributionBoard` al posto di `IfcElectricDistributionBoard` |
-| **`QTY001` (Standard quantities)** | `MethodOfMeasurement = 'BaseQuantities'` su tutti gli `IfcElementQuantity` e `GrossFootPrintArea` conforme |
-| **`PSE001` / `PSE002` (Property sets)** | Rimosso il prefisso riservato `Pset_` dai set personalizzati (`OpenRilievo_Boundary`, `OpenRilievo_Elevator`, `OpenRilievo_MEP_Fire`) |
-| **`GRF000` / `GRF003` / `GRF004` / `GRF005` (Georeferencing)** | Aggiunti `IfcProjectedCRS` (`EPSG:326xx` UTM WGS84 da coordinate del Comune) e `IfcMapConversion` collegati al contesto 3D |
+| File in `examples/` | Piani (`IfcBuildingStorey`) | Muri / Porte / Finestre | Locali (`IfcSpace`) | Stato `validate-ifc.py` |
+| :--- | :--- | :--- | :--- | :--- |
+| `Demo_01_Appartamento_Completo_IFC4X3.ifc` | 1 (PT) | 21 muri (+1 parapetto) · 7 porte · 6 finestre | 8 vani (incl. balcone) | **✅ 0 errori (`ReferenceView`)** |
+| `Demo_02_Villetta_Bifamiliare_IFC4X3.ifc` | 2 (PT + P1) | 22 muri (+2 parapetti) · 10 porte · 14 finestre | 14 vani (Unità A + B) | **✅ 0 errori (`ReferenceView`)** |
+| `Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc` | 4 (PT Garage + P1–P3) | 32 muri (+3 parapetti) · 19 porte · 18 finestre | 23 vani (+ ascensore 4 piani) | **✅ 0 errori (`ReferenceView`)** |

@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fcfdfc">
-<meta name="description" content="OpenRilievo BIM — Rilievo edilizio 2D/3D, Foto Parete con raddrizzamento 4 spigoli, Comandi Vocali/Testo e OpenBIM IFC4X3. Tutto in LOCALE nel browser, senza AI e senza cloud. Gratis e Open Source EUPL-1.2.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta name="description" content="OpenRilievo BIM v1.0.0 — Nata per semplificare: semplice da usare e professionale. Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI. Rilievo 2D/3D, Foto Parete, Comandi Vocali/Testo e OpenBIM IFC4X3 (EUPL-1.2).">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' '__LANDING_SCRIPT_SHA256__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM — Tu detti. La stanza prende forma. (100% Locale, Senza AI)</title>
+<title>OpenRilievo BIM v1.0.0 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -315,15 +315,16 @@
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.62_2026</span>
+        <span class="ver-pill">v1.0.0</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale">
         <a href="#foto-reali">Foto Demo</a>
         <a href="#workflow">Come si fa</a>
         <a href="#esempi" class="hide-mob">File Esempio</a>
+        <a href="#confronto-cad" class="hide-mob">vs CAD 2D</a>
         <a href="#tecnici-pa" class="hide-mob">Tecnici &amp; PA</a>
         <a href="./docs/manuale.html">Manuale</a>
-        <a href="./OpenRilievo_BIM_v1.62_2026.html" download="OpenRilievo_BIM_v1.62_2026.html" class="hide-mob">Scarica offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.0.html" download="OpenRilievo_BIM_v1.0.0.html" class="hide-mob">Scarica offline</a>
         <a class="cta btn-sm" href="./app.html">Apri l'app ↗</a>
       </nav>
     </div>
@@ -333,11 +334,11 @@
     <!-- 1. HERO: LUMINOUS, CLEAR, IMMEDIATE -->
     <div class="hero">
       <div>
-        <div class="local-badge">🔒 100% in LOCALE sul dispositivo · 🚫 Senza AI · 🚫 Senza Cloud · ⚖️ EUPL-1.2</div>
-        <div class="tag">RILIEVO 2D E 3D · OPENBIM IFC4X3 · GRATIS</div>
+        <div class="local-badge">🔒 Elaborazione locale: nessun dato lascia il dispositivo · nessun abbonamento · nessuna AI · EUPL-1.2</div>
+        <div class="tag">NATA PER SEMPLIFICARE · SEMPLICE DA USARE E PROFESSIONALE</div>
         <h1>Tu detti.<br><em>La stanza prende forma.</em></h1>
         <p class="lead">
-          Detta o scrivi le misure. Aggiungi porte, finestre e impianti. Carica le foto delle pareti per raddrizzarle e rilevare gli elementi <strong>tutto in locale, senza AI</strong>. Poi arreda dal catalogo e guarda il risultato in 3D.
+          Detta o scrivi le misure. Aggiungi porte, finestre e impianti. <strong>Nata per semplificare:</strong> semplice da usare e professionale. Raddrizza le foto delle pareti, arreda dal catalogo, guarda in 3D ed esporta in <strong>IFC4X3</strong> — con <strong>elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong>.
         </p>
         <div class="cta-row">
           <a class="cta" href="./app.html">Prova OpenRilievo →</a>
@@ -441,18 +442,85 @@
       </div>
     </section>
 
-    <!-- 3. TUTTO IN LOCALE, SENZA AI (BANNER DEDICATO) -->
+
+    <!-- 2b. LE 3 MODALITÀ: BASIC, EXPERT E EMERGENZA (COMING SOON) -->
+    <section class="block" id="modalita">
+      <span class="tag">TRE MODALITÀ PER OGNI ESIGENZA · NATA PER SEMPLIFICARE</span>
+      <h2>Semplice da usare per chi parte. Completa per il professionista.</h2>
+      <p class="sub">Un'unica web app che si adatta al lavoro da svolgere: scegli la vista guidata per misurare casa, l'ambiente completo CAD/OpenBIM per lo studio tecnico, oppure segui la roadmap per il modulo emergenza.</p>
+      <div class="paths">
+        <div class="path-card mint">
+          <div class="tag">🏠 MODALITÀ BASIC</div>
+          <h3>BASIC Mode · Misura Casa</h3>
+          <p>Interfaccia essenziale e guidata in italiano piano: inserisci stanze, porte, finestre e arredi e ottieni subito <strong>m² di pavimento (+10% sfrido), litri di pittura e battiscopa</strong>, senza conoscere il CAD.</p>
+          <div class="path-cmd">Ideale per: <strong>Cittadini, ristrutturazioni, rilievi rapidi su smartphone</strong></div>
+        </div>
+        <div class="path-card sky">
+          <div class="tag">⚙️ MODALITÀ EXPERT</div>
+          <h3>EXPERT Mode · Tecnico OpenBIM</h3>
+          <p>Controllo completo: <strong>Fili Fissi</strong> (Int/Asse/Est), muri ad arco, 17 layer UNI/CEI, multi-piano, catasto PDF, DXF, Foto Parete 4Pt, Comandi Vocali, verifiche <strong>RAI 1/8, CME, BTU/Volume</strong> ed export <strong>IFC4X3 / IFC4 / gbXML / DXF</strong>.</p>
+          <div class="path-cmd">Ideale per: <strong>Ingegneri, Architetti, Geometri e Uffici Tecnici PA</strong></div>
+        </div>
+        <div class="path-card amber" style="border:2px dashed #d97706;opacity:0.90;">
+          <div class="tag" style="color:#9a3412;">🚧 ROADMAP v1.1 · COMING SOON</div>
+          <h3><s style="text-decoration-thickness:2.5px;text-decoration-color:#b45309;">Modalità EMERGENZA (Schede AeDES)</s></h3>
+          <p>Modulo dedicato al rilievo speditivo post-sisma e alla compilazione offline delle <strong>schede AeDES di agibilità</strong> con rilievo geometrico rapido, quadri fessurativi e fascicolo SHA-256 per Protezione Civile ed Enti Locali.</p>
+          <div class="path-cmd" style="color:#9a3412;">Stato: <strong>Coming Soon (pianificato in v1.1 — vedi ROADMAP.md)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2c. CONFRONTO TEMPI & COSTI VS CAD 2D TRADIZIONALE (FONTI UFFICIALI 2026) -->
+    <section class="block" id="confronto-cad">
+      <span class="tag">PERCHÉ ABBANDONARE IL CAD 2D PIATTO · DATI E FONTI VERIFICABILI</span>
+      <h2>Due linee per fare un muro? Blocchi statici per una finestra? No grazie.</h2>
+      <p class="sub">
+        Nel CAD 2D tradizionale disegni <strong>due linee parallele</strong> per ogni parete, ricalcoli gli spessori a mano, piazzi <strong>blocchi statici</strong> per porte e finestre senza quote né trasmittanza, e alla fine ottieni solo un disegno piatto — senza 3D, senza abachi e senza IFC. Con OpenRilievo BIM v1.0.0 un solo gesto parametrico genera insieme <strong>2D quotato UNI, 3D live, abachi RAI/CME/BTU e IFC4X3</strong>.
+      </p>
+      <div class="grid-2">
+        <div class="white-card">
+          <h3>💰 Costo licenze per postazione (listini 2026)</h3>
+          <table class="cmd-table">
+            <thead><tr><th>Software</th><th>Cosa include</th><th>Prezzo ufficiale</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AutoCAD LT</strong><br><small style="color:var(--ink-muted);">Autodesk (listino IT)</small></td><td>Solo disegno CAD 2D (niente 3D parametrico né IFC nativo)</td><td><strong>€ 592 / anno</strong><br><small>(€ 1.769 / 3 anni, solo abbonamento)</small></td></tr>
+              <tr><td><strong>AutoCAD</strong><br><small style="color:var(--ink-muted);">Autodesk (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
+              <tr><td><strong>ZWCAD Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT / ZWCAD Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
+              <tr><td><strong>ZWCAD Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT / ZWCAD Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.0</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="white-card">
+          <h3>⏱️ Tempi medi: Rilievo Tradizionale vs OpenRilievo BIM</h3>
+          <table class="cmd-table">
+            <thead><tr><th>Attività / Metodo</th><th>Tempo tipico</th><th>Output ottenuto</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Tradizionale (Metro + CAD 2D)</strong><br><small style="color:var(--ink-muted);">Appartamento ~100 m² · rif. Topscan / letteratura tecnica</small></td><td><strong>1–2 h</strong> campo + <strong>2–3 h</strong> ridisegno 2D<br><small>(+ 6–8 h se modellato anche in 3D)</small></td><td>Solo linee 2D (3D e computi manuali a parte)</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Comandi Vocali / Testo</strong><br><small style="color:var(--ink-muted);">Stanza + finestra + porta + termosifone (4 comandi)</small></td><td><strong>~25–45 secondi</strong><br><small>(stima su rilievo speditivo + verifica quote)</small></td><td>2D quotato + 3D + m²/m³ + RAI + IFC4X3</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>1 stanza con Foto 360° (centro stanza)</strong><br><small style="color:var(--ink-muted);">Scatto + 4 spigoli + soffitto + auto-arredi</small></td><td><strong>~60–90 secondi</strong><br><small>(precisione speditiva centimetrica; rif. Prevu3D)</small></td><td>Vano 2D/3D + infissi + arredi + prospetto</td></tr>
+              <tr style="background:#f3faf7;"><td><strong>Foto Parete raddrizzata (4 spigoli)</strong><br><small style="color:var(--ink-muted);">Omografia locale + rilevamento elementi</small></td><td><strong>~30–60 secondi / parete</strong><br><small>(verifica manuale sempre attiva)</small></td><td>Porte, finestre, termosifoni e prese in 2D/3D</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:12px;color:var(--ink-muted);margin:10px 0 0;line-height:1.45;">
+            <strong>Fonti verificate (2026):</strong> prezzi listino ufficiale <a href="https://www.autodesk.com/it/products" target="_blank" rel="noopener" style="color:var(--blue);">Autodesk Italia</a> (AutoCAD € 2.264/anno, AutoCAD LT € 592/anno), <a href="https://www.zwsoft.com/it/product/zwcad/pricing" target="_blank" rel="noopener" style="color:var(--blue);">ZWSOFT</a> / <a href="https://zwcaditalia.it/prodotto/zwcad-standard-licenza-12mesi/" target="_blank" rel="noopener" style="color:var(--blue);">ZWCAD Italia</a> (€ 799 / € 1.299 perpetua); tempi medi restituzione CAD/3D <a href="https://topscan.it/servizi/" target="_blank" rel="noopener" style="color:var(--blue);">Topscan Italia</a> (2–3 h/100 m² 2D; 6–8 h/100 m² 3D), <a href="https://www.prevu3d.com/articles/360-camera-vs-laser-scanner-decision-framework/" target="_blank" rel="noopener" style="color:var(--blue);">Prevu3D (2026)</a> e studi QTO BIM vs 2D manuale (<a href="https://www.researchgate.net/publication/397092895_Development_of_an_Automated_Workflow_for_Reinforced_Concrete_Structural_Quantity_Takeoff_and_Cost_Estimation_Using_Visual_Programming_in_a_BIM_Environment" target="_blank" rel="noopener" style="color:var(--blue);">ResearchGate 2025</a>). I tempi per singola stanza in OpenRilievo sono stime indicative di rilievo speditivo (non sostituiscono il laser scanner TLS per certificazioni millimetriche).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ELABORAZIONE LOCALE (BANNER DEDICATO) -->
     <section class="block" id="locale">
       <span class="tag">ARCHITETTURA TRASPARENTE · ZERO CLOUD</span>
-      <h2>Tutto in LOCALE, senza AI.</h2>
+      <h2>Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI.</h2>
       <p class="sub">Nessun server remoto, nessuna API di intelligenza artificiale, nessun abbonamento e nessuna foto o planimetria caricata online. I tuoi rilievi e i dati catastali dei clienti non escono mai dal tuo computer o smartphone.</p>
       <div class="local-strip">
         <div class="local-item">
-          <strong>🔒 100% Locale nel Browser</strong>
-          <span>Policy di sicurezza rigida <code>connect-src 'none'</code>: l'app non apre connessioni di rete verso server esterni e salva in locale (IndexedDB + backup JSON/ZIP).</span>
+          <strong>🔒 Elaborazione Locale &amp; Cifratura AES-256</strong>
+          <span>Policy <code>connect-src 'none'</code>, script protetti da hash SHA-256 e <strong>cifratura locale AES-256-GCM</strong> opzionale per esportare rilievi protetti da passphrase.</span>
         </div>
         <div class="local-item">
-          <strong>📐 Senza AI · Algoritmi Deterministici</strong>
+          <strong>📐 Algoritmi Deterministici · Nessuna AI</strong>
           <span>Omografia 4 punti, vettorizzazione catastale, riconoscimento elementi da foto parete, calcoli RAI 1/8, CME e BTU/Volume sono pura matematica locale replicabile.</span>
         </div>
         <div class="local-item">
@@ -676,11 +744,13 @@
             <span style="font-size:12px;color:var(--aqua);">IFC4X3_ADD2 · gbXML 6.01</span>
           </div>
           <div class="ex-body">
-            <strong>File OpenBIM di esempio</strong>
-            <span>Edificio multi-piano con arretramento e ascensore, pronti da aprire in Bonsai/BlenderBIM.</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="btn-out btn-sm" href="./examples/Demo_v158_2026_Arretramento_Ascensore.ifc" download>⬇ IFC4X3</a>
-              <a class="btn-out btn-sm" href="./examples/Demo_v158_2026_gbXML_601.xml" download>⬇ gbXML</a>
+            <strong>3 Modelli IFC4X3 Completi + gbXML</strong>
+            <span>Appartamento completo (8 vani), Villetta bifamiliare (2 piani) e Palazzina 4 piani con garage e ascensore, pronti per Bonsai/BlenderBIM.</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <a class="btn-out btn-sm" href="./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc" download>⬇ Appart.</a>
+              <a class="btn-out btn-sm" href="./examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc" download>⬇ Villetta</a>
+              <a class="btn-out btn-sm" href="./examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc" download>⬇ 4 Piani</a>
+              <a class="btn-out btn-sm" href="./examples/Demo_01_Appartamento_gbXML_601.xml" download>⬇ gbXML</a>
             </div>
           </div>
         </div>
@@ -696,11 +766,11 @@
       <div class="bsi-grid">
         <div class="bsi-card">
           <h3>✅ IFC4X3_ADD2 — Modello Completo</h3>
-          <p>Verifica del <strong>08/12/2026</strong> (report <code>r999200887</code> su file di controllo): <strong>0 errori</strong> su STEP Syntax, IFC Schema EXPRESS, <strong>25/25 Normative IFC Rules</strong> e <strong>7/7 Industry Practices</strong> (multi-piano, solai condivisi, <code>IfcRelSpaceBoundary</code>, <code>IfcProjectedCRS</code>).</p>
+          <p>Verifica del <strong>09/12/2026</strong> (report <code>r331838529</code> su appartamento completo 121,8 kB): <strong>0 errori</strong> su STEP Syntax, IFC Schema EXPRESS, <strong>25/25 Normative IFC Rules</strong> e <strong>7/7 Industry Practices</strong> (multi-piano, solai condivisi, <code>IfcRelSpaceBoundary</code>, <code>IfcProjectedCRS</code>).</p>
         </div>
         <div class="bsi-card">
           <h3>✅ IFC4 Termico — Involucro Energetico</h3>
-          <p>Verifica del <strong>08/12/2026</strong> (report <code>r453077106</code> su file di controllo): <strong>No issues recorded</strong> — <strong>0 errori e 0 warning</strong> su Header Policy, STEP, Schema, <strong>21/21 Normative Rules</strong> e <strong>6/6 Industry Practices</strong>.</p>
+          <p>Verifica del <strong>09/12/2026</strong> (report <code>r877962310</code> su appartamento completo 39,4 kB): <strong>No issues recorded</strong> — <strong>0 errori e 0 warning</strong> su Header Policy, STEP, Schema, <strong>21/21 Normative Rules</strong> e <strong>6/6 Industry Practices</strong>.</p>
         </div>
       </div>
       <p style="font-size:13px;color:var(--ink-muted);margin:0 0 18px;">
@@ -714,7 +784,7 @@
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.62_2026.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.62_2026.html</a>.</p>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.0.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.0.html</a>.</p>
       </details>
       <details class="faq">
         <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
@@ -726,13 +796,13 @@
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.62_2026</strong> — Autore: P. Marchione<br>
-        Codice: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong> · <strong>100% in Locale, senza AI</strong><br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.0</strong> — Autore: P. Marchione<br>
+        Codice: <strong>EUPL-1.2</strong> · Documentazione: <strong>CC BY-SA 4.0</strong> · <strong>Nata per semplificare: elaborazione locale, nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI</strong><br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.62_2026.html" download="OpenRilievo_BIM_v1.62_2026.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.0.html" download="OpenRilievo_BIM_v1.0.0.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener">GitHub</a>

@@ -1,4 +1,4 @@
-name: Build, Test & Verify OpenRilievo BIM (Single-File + Landing + QA + IFC4X3 + gbXML)
+name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.0)
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'tests/**'
+      - 'examples/**'
       - 'docs/**'
       - '*.html'
       - '.github/workflows/build-app.yml'
@@ -21,23 +22,49 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  build-and-strict-verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Assemble modular src/ into index.html (vetrina), app.html & versioned HTML
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.0.html (with SHA-256 CSP)
         run: node scripts/build-singlefile.mjs
-      - name: Verify committed HTMLs match fresh build (blocking gate — no bypass!)
-        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.62_2026.html
-      - name: Run full automated QA, Regression & IFC4X3/gbXML E2E test suite
+      - name: Verify committed HTMLs match fresh build (blocking gate)
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.0.html
+      - name: Run full 17/17 QA, Numerical Accuracy, WCAG & Crypto test suite
         run: node tests/run-tests.mjs
-      - name: Validate publiccode.yml syntax, license & landingURL
-        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.62_2026'; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['landingURL'])"
-      - name: Validate gbXML 6.01 (XSD) & IfcOpenShell/ezdxf (when installed)
+      - name: Install strict Python OpenBIM & YAML validators (pyyaml, lxml, ezdxf, ifcopenshell)
+        run: python3 -m pip install --quiet pyyaml lxml ezdxf ifcopenshell
+      - name: Validate publiccode.yml coherence (v1.0.0, stable, EUPL-1.2, gdpr=true)
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.0'; assert d['developmentStatus']=='stable'; assert d['it']['conforme']['gdpr'] is True; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'])"
+      - name: Blocking gbXML 6.01 validation (runtime + examples)
         run: |
-          python3 -m pip install --quiet lxml ezdxf ifcopenshell || true
-          python3 scripts/validate-gbxml-xsd.py /tmp/demo_v155_gbxml.xml || true
-          python3 scripts/validate-ifcopenshell-ezdxf.py /tmp/demo_v155.ifc /tmp/setback_v155.ifc /tmp/demo_v155.dxf || true
+          python3 scripts/validate-gbxml-xsd.py /tmp/demo_v155_gbxml.xml
+          python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xml
+      - name: Blocking IfcOpenShell EXPRESS & ezdxf validation (ALL 3 complete models + runtime export)
+        run: |
+          python3 scripts/validate-ifc.py examples/Demo_01_Appartamento_Completo_IFC4X3.ifc
+          python3 scripts/validate-ifc.py examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc
+          python3 scripts/validate-ifc.py examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc
+          python3 scripts/validate-ifcopenshell-ezdxf.py --strict /tmp/demo_v155.ifc /tmp/setback_v155.ifc /tmp/demo_v155.dxf examples/Demo_01_Appartamento_Completo_IFC4X3.ifc examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc
+
+  playwright-e2e-smoke:
+    needs: build-and-strict-verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright & Chromium
+        run: |
+          [ -f package.json ] || npm init -y >/dev/null 2>&1
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run blocking Playwright E2E smoke test (Desktop + Mobile + 0 pageerrors)
+        run: node tests/playwright-e2e.mjs --smoke

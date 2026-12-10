@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.62_2026)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.0)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.62_2026 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.0.0 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -49,7 +49,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.62_2026.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.62_2026.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.0.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.0.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/12] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -224,7 +224,7 @@ assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundar
 assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
 console.log("✔ [11/12] gbXML 6.01 completeness, horizontal surfaces, boundary alignment & OCR vocab OK");
 console.log("✔ [12/12] Core 12 test groups PASSED 100%");
-// [13/13] v1.62_2026: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
+// [13/13] v1.0.0: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
 ProjectStore.resetDemo();
 assert.equal(ProjectStore.isLayerOn("ABACHI_2D"), true, "ABACHI_2D must be ON by default so 2D right-side schedules appear");
 const wRefTest = { id: "wf_1", wallCode: "9.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 4.0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1, referenceLine: "inner" };
@@ -270,7 +270,7 @@ fs.writeFileSync("/tmp/v159_fili_fissi.ifc", ifcV159, "utf8");
 assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v159_fili_fissi.ifc"], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
 assert.ok(html.includes('id="btnPickWallArc"') && html.includes('id="toolsPopover"') && html.includes('id="modalMisuraCasa"') && landingHtml.includes('id="foto-parete"'), "v1.59 UI & landing markers must exist");
 console.log("✔ [13/13] v1.59_2026 Fili Fissi, Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D & IFC4X3 PASSED");
-// [14/14] v1.62_2026: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
+// [14/14] v1.0.0: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
 ProjectStore.resetDemo();
 const winOp = ProjectStore.state.openings.find(o => o.kind === "window");
 winOp.frameMat = "legno"; winOp.glassType = "triplo"; winOp.hasShutterBox = true; winOp.shutterBoxType = "filo_muro";
@@ -303,13 +303,13 @@ const hvSogg = Utils.computeRoomHVAC(ProjectStore.state.rooms[0], ProjectStore.s
 assert.ok(hvSogg.vol > 10 && hvSogg.reqBtuCool > 1000 && hvSogg.reqKwHeat > 0.5, "HVAC room calculation must estimate cooling BTU and heating kW");
 assert.ok(html.includes('id="tblHVAC"') && landingHtml.includes("WORKFLOW REALE DELL'INTERFACCIA"), "v1.60 HVAC schedule & workflow section must exist");
 console.log("✔ [14/14] v1.60_2026 Windows Thermal/IFC, Modular Wardrobe/Kitchen, HVAC BTU Check & Light Abachi PASSED");
-// [15/15] v1.62_2026: Clean DEMO startup (no silent auto-load old file), 3D Quotes ON by default, Rich Site (#foto-parete + #comandi-vocali + #esempi) & Complete Manual
+// [15/15] v1.0.0: Clean DEMO startup (no silent auto-load old file), 3D Quotes ON by default, Rich Site (#foto-parete + #comandi-vocali + #esempi) & Complete Manual
 assert.ok(html.includes('showWallLabels = true'), "3D wall quotes must be visible by default on open");
 assert.ok(landingHtml.includes('id="voce"') && landingHtml.includes('id="esempi"') && landingHtml.includes('DemoFinestraFronte.jpg'), "Landing must showcase Foto Parete real images, Voice commands & Examples gallery");
 const manTxt = fs.readFileSync("docs/manuale.html", "utf8");
 assert.ok(manTxt.length > 12000 && manTxt.includes('id="cap-voce"') && manTxt.includes('Stretch 4 Spigoli'), "Operational manual must be comprehensive and cover Speech & Foto Parete");
 console.log("✔ [15/15] v1.61_2026 Clean Startup, 3D Default Quotes, Rich Site Showcase & Complete Manual PASSED");
-// [16/16] v1.62_2026: 18 New Natural Voice/Text Commands + Luminous Home Page (100% Locale, Senza AI + 6 Real Demo Photos)
+// [16/16] v1.0.0: 18 New Natural Voice/Text Commands + Luminous Home Page (100% Locale, Senza AI + 6 Real Demo Photos)
 ProjectStore.resetDemo();
 VoiceCmd.run("Altezza appartamento 3 metri");
 assert.equal(ProjectStore.state.roomHeight, 3.00, "Voice height command must set apartment height to 3.00m");
@@ -332,9 +332,49 @@ const elBeforeSplit = ProjectStore.state.electrical.length;
 VoiceCmd.run("Aggiungi split 12000 btu caldo freddo su parete 1.2");
 assert.equal(ProjectStore.state.electrical.length, elBeforeSplit + 1);
 assert.equal(ProjectStore.state.electrical[ProjectStore.state.electrical.length - 1].btu, 12000);
-assert.ok(landingHtml.includes("100% in LOCALE") && landingHtml.includes("Senza AI") && landingHtml.includes("DemoCucina360.jpg") && landingHtml.includes("fpRange"), "v1.62 luminous home page must include Local/No-AI positioning, Before/After slider & all real demo photos");
-console.log("✔ [16/16] v1.62_2026 18 New Voice/Text Commands & Luminous Local/No-AI Home Page PASSED");
+assert.ok(landingHtml.includes("Elaborazione locale") && landingHtml.includes("nessuna AI") && landingHtml.includes("DemoCucina360.jpg") && landingHtml.includes("fpRange"), "v1.0.0 luminous home page must include Local/No-AI positioning, Before/After slider & all real demo photos");
+console.log("✔ [16/16] v1.0.0 18 New Voice/Text Commands & Luminous Local/No-AI Home Page PASSED");
 
-
-
-
+// [17/17] v1.0.0 Freeze: Numerical Accuracy, WCAG 69/69 Labels, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 Complete IFC4X3 Models
+const accRoom = { id: "r_acc", code: "VANO 01", use: "Soggiorno", height: 3.00, isTrueInner: true, poly: [{x:0,y:0},{x:4,y:0},{x:4,y:3},{x:0,y:3}] };
+const accCol = [{ id: "c_acc", kind: "pillar", x: 2.0, y: 1.5, L: 0.30, P: 0.30, H: 3.00 }];
+const accNet = Utils.computeRoomNetArea(accRoom, [], accCol);
+assert.ok(Math.abs(accNet.netArea - 11.91) < 0.01, `Net area expected 11.91, got ${accNet.netArea}`);
+const accWall = [{ id: "w_acc", x1: 0, y1: 0, x2: 4, y2: 0, thickness: 0.30, height: 3.0, wallType: "external", innerSide: 1 }];
+const accWin = [{ id: "op_acc", kind: "window", code: "F1", hostWallId: "w_acc", distanceFromStart: 1.4, width: 1.20, height: 1.40, zElevation: 1.0, frameMat: "pvc", glassType: "doppio" }];
+const accRai = Utils.computeRoomRAI(accRoom, accWall, accWin, [accRoom], 8, 1.0);
+assert.equal(accRai.status, "ok");
+assert.ok(Math.abs(accRai.glazedArea - 1.68) < 0.01 && Math.abs(accRai.reqArea - 1.50) < 0.01);
+const accUw = Utils.estimateOpeningUw(accWin[0]);
+assert.ok(accUw.uw > 1.20 && accUw.uw < 1.80, `PVC doppio vetro Uw out of expected range: ${accUw.uw}`);
+const accWallU = Utils.estimateWallUValue({ wallType: "external", thickness: 0.30, layers: [{ name: "Mattone", thickness: 0.20, lambda: 0.40 }, { name: "EPS", thickness: 0.10, lambda: 0.04 }] });
+assert.ok(Math.abs(accWallU.u - 0.32) <= 0.01, `Multilayer U expected ~0.32, got ${accWallU.u}`);
+const accHvac = Utils.computeRoomHVAC(accRoom, accWall, [], { zona: "E" });
+assert.equal(accHvac.vol, 36);
+assert.equal(accHvac.reqBtuCool, 4320);
+ProjectStore.loadDemoVilletta();
+assert.equal(ProjectStore.getAllFloorsData().length, 2, "Demo Villetta must have 2 storeys (PT + P1)");
+const ifcVil = Exporters.buildIFC4X3String();
+assert.ok(ifcVil.includes("ViewDefinition [ReferenceView]"), "IFC4X3 must declare ReferenceView MVD (0 buildingSMART header warnings)");
+const bodyRaw = fs.readFileSync("src/body.html", "utf8");
+const lblFors = new Set([...bodyRaw.matchAll(/<label[^>]*\bfor="([^"]+)"/g)].map(m => m[1]));
+for (const m of bodyRaw.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
+  const attrs = m[2];
+  if (attrs.includes('type="hidden"')) continue;
+  const idM = attrs.match(/\bid="([^"]+)"/);
+  const ok = (idM && lblFors.has(idM[1])) || /aria-label=/.test(attrs) || /aria-labelledby=/.test(attrs);
+  assert.ok(ok, `WCAG unlabeled form control found: ${m[0].slice(0, 80)}`);
+}
+assert.ok(/script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(landingHtml) && !landingHtml.includes("script-src 'self' 'unsafe-inline'"), "index.html must use strict SHA-256 CSP without unsafe-inline");
+assert.ok(/script-src-elem 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(html), "app.html must bind script-src-elem to SHA-256 hash");
+assert.ok(landingHtml.includes("confronto-cad") && landingHtml.includes("AutoCAD LT") && landingHtml.includes("ZWCAD") && landingHtml.includes("EMERGENZA"), "Landing v1.0.0 must include CAD 2D comparison & 3 modes (incl. Coming Soon AeDES)");
+if (globalThis.crypto && globalThis.crypto.subtle) {
+  const samplePlain = JSON.stringify({ name: "TestAES", ok: true });
+  const encJson = await Security.encryptProjectPayload(samplePlain, "Passphrase#2026");
+  const decJson = await Security.decryptProjectPayload(encJson, "Passphrase#2026");
+  assert.equal(decJson, samplePlain, "AES-256-GCM round-trip must preserve exact JSON");
+}
+for (const fn of ["examples/Demo_01_Appartamento_Completo_IFC4X3.ifc", "examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc", "examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc", "examples/Demo_01_Appartamento_gbXML_601.xml"]) {
+  assert.ok(fs.existsSync(fn) && fs.statSync(fn).size > 5000, `Missing complete example model: ${fn}`);
+}
+console.log("✔ [17/17] v1.0.0 Freeze: Numerical Accuracy, WCAG 69/69, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 IFC4X3 Models PASSED");

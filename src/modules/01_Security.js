@@ -492,6 +492,69 @@ const Security = (() => {
     }
     return [h0,h1,h2,h3,h4,h5,h6,h7].map(v => v.toString(16).padStart(8,"0")).join("");
   }
-  return { escHtml, escAttr, escXml, safeId, isValidIfcGuid, generateIfcGuid, safeIfcGuid, deterministicIfcGuid, safeNum, safeStr, sanitizeFileName, csvSafeCell, validateAndSanitizeProjectJSON, validateMagicBytes, stripExifToDataUrl, sha256Hex };
+  const b64Encode = (u8) => {
+    let s = "";
+    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  };
+  const b64Decode = (b64) => {
+    const bin = atob(String(b64 || "").trim());
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  };
+  async function encryptProjectPayload(plainJsonText, passphrase) {
+    if (!passphrase || String(passphrase).length < 6) throw new Error("Inserisci una passphrase di almeno 6 caratteri");
+    if (typeof crypto === "undefined" || !crypto.subtle) throw new Error("WebCrypto AES-256-GCM richiede origine sicura (https:// o localhost)");
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const iterations = 210000;
+    const baseKey = await crypto.subtle.importKey("raw", enc.encode(String(passphrase)), "PBKDF2", false, ["deriveKey"]);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+      baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]
+    );
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, enc.encode(String(plainJsonText)));
+    return JSON.stringify({
+      format: "openrilievo-aes256-gcm-v1",
+      cipher: "AES-256-GCM",
+      kdf: "PBKDF2-SHA256",
+      iterations,
+      salt: b64Encode(salt),
+      iv: b64Encode(iv),
+      ciphertext: b64Encode(new Uint8Array(cipherBuf)),
+      plainSha256: sha256Hex(plainJsonText),
+      createdAt: new Date().toISOString()
+    }, null, 2);
+  }
+  async function decryptProjectPayload(envelopeText, passphrase) {
+    if (!passphrase) throw new Error("Passphrase richiesta per decifrare il rilievo");
+    if (typeof crypto === "undefined" || !crypto.subtle) throw new Error("WebCrypto AES-256-GCM non disponibile su questo contesto");
+    const env = JSON.parse(String(envelopeText));
+    if (!env || env.format !== "openrilievo-aes256-gcm-v1" || !env.salt || !env.iv || !env.ciphertext) {
+      throw new Error("Formato archivio cifrato non riconosciuto");
+    }
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const salt = b64Decode(env.salt), iv = b64Decode(env.iv), ct = b64Decode(env.ciphertext);
+    const iterations = safeNum(env.iterations, 100000, 1000000, 210000);
+    const baseKey = await crypto.subtle.importKey("raw", enc.encode(String(passphrase)), "PBKDF2", false, ["deriveKey"]);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+      baseKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+    );
+    let plainBuf;
+    try {
+      plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ct);
+    } catch (_) {
+      throw new Error("Passphrase errata o file cifrato corrotto");
+    }
+    const plainText = dec.decode(plainBuf);
+    if (env.plainSha256 && sha256Hex(plainText) !== env.plainSha256) {
+      throw new Error("Verifica integrità SHA-256 fallita dopo la decifratura");
+    }
+    return plainText;
+  }
+  return { escHtml, escAttr, escXml, safeId, isValidIfcGuid, generateIfcGuid, safeIfcGuid, deterministicIfcGuid, safeNum, safeStr, sanitizeFileName, csvSafeCell, validateAndSanitizeProjectJSON, validateMagicBytes, stripExifToDataUrl, sha256Hex, encryptProjectPayload, decryptProjectPayload };
 })();
 

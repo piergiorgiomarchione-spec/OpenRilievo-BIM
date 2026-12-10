@@ -1,6 +1,6 @@
-# Linee Guida per Contribuire — OpenRilievo BIM
+# Linee Guida per Contribuire — OpenRilievo BIM (`v1.0.0`)
 
-1. **Architettura modulare -> vetrina + app single-file:** modificare sempre i sorgenti in `src/` (`src/landing.html` per la vetrina, `src/modules/` e `src/body.html` per l'app — mai editare direttamente `index.html` o `app.html` a mano), quindi compilare con `node scripts/build-singlefile.mjs`.
-2. **Test obbligatori prima di ogni PR:** eseguire `node tests/run-tests.mjs`, `python3 scripts/validate-ifc.py` e, in CI o localmente, `node scripts/capture-manual.mjs` (Playwright headless, zero audio).
-3. **Privacy nei test:** usare esclusivamente dati sintetici o edifici fittizi. Non committare mai rilievi reali, foto di sedi operative o dati personali.
-4. **Licenze:** il codice è rilasciato sotto **EUPL-1.2**; la documentazione sotto **CC BY-SA 4.0**. Mantenere l'attribuzione all'autore originale (*P. Marchione*).
+1. **Architettura modulare → build deterministica con hash CSP:** modificare sempre i sorgenti in `src/` (mai editare a mano `index.html` o `app.html`), quindi eseguire `node scripts/build-singlefile.mjs`.
+2. **Gate CI bloccanti prima di ogni PR:** devono passare con exit code 0: `node tests/run-tests.mjs` (17/17 gruppi incl. test numerici e WCAG), `scripts/validate-ifc.py`, `scripts/validate-gbxml-xsd.py`, `scripts/validate-ifcopenshell-ezdxf.py --strict` e Playwright E2E.
+3. **Privacy nei test e negli esempi:** usare esclusivamente dati sintetici o edifici fittizi. Non committare mai planimetrie catastali con dati personali, codici fiscali, nominativi o indirizzi reali.
+4. **Licenze e Co-Manutenzione:** codice **EUPL-1.2**, documentazione **CC BY-SA 4.0**. Vedi [`ROADMAP.md`](ROADMAP.md) per unirti come co-manutentore o ente pilota PA.

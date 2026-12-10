@@ -1165,3 +1165,21 @@ body.theme-light .tool-cmd-btn span { color: #475569; }
 #pane-schedules .rai-ok { background: #dcfce7; color: #166534; border-color: #4ade80; }
 #pane-schedules .rai-ko { background: #fee2e2; color: #991b1b; border-color: #f87171; }
 #pane-schedules .rai-na { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+
+/* ============================================================================
+   v1.0.0: ACCESSIBILITY TOUCH TARGETS (>= 44px) & COMING SOON EMERGENCY CARD
+   ============================================================================ */
+.ml-card-emergency {
+  flex: 0.55 1 0; min-height: 92px; cursor: not-allowed;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.24) 0%, rgba(15, 23, 36, 0.92) 70%);
+  border: 1.5px dashed rgba(245, 158, 11, 0.55); opacity: 0.86;
+}
+@media (pointer: coarse) {
+  .topbar .btn, .topbar .btn.sm, .tab-btn, .tab-switch-btn, .dock-btn,
+  .demo-bar .btn, .demo-bar .quick-btn, .demo-bar .new-btn, .demo-bar .shadow-btn,
+  #wallDrawHud .btn, #cmdBar .btn, .mm-btn {
+    min-height: 44px; min-width: 44px;
+  }
+  .field input, .field select, .field textarea { min-height: 44px; font-size: 14px; }
+}

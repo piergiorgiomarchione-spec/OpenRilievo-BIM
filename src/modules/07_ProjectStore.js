@@ -117,6 +117,94 @@ const ProjectStore = (() => {
     };
   }
 
+  function createDemoVillettaState() {
+    const layers = {}, layerWeights = {};
+    for (const l of LAYERS_DEF) { layers[l.id] = (l.id !== "QUOTE_OGGETTI"); layerWeights[l.id] = l.lineWidthMm; }
+    const mkFloor = (fid, code, name, elev, h, isUp) => {
+      const walls = [
+        { id: `${fid}_w1`, wallCode: "1.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 0, x2: 6.0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_w2`, wallCode: "2.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 0, x2: 12.0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_w3`, wallCode: "2.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.0, y1: 0, x2: 12.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_w4`, wallCode: "2.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.0, y1: 8.0, x2: 6.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_w5`, wallCode: "1.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 8.0, x2: 0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_w6`, wallCode: "1.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 8.0, x2: 0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
+        { id: `${fid}_wab`, wallCode: "1.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 0, x2: 6.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Divisorio bifamiliare 30 cm", innerSide: 1 },
+        { id: `${fid}_wa5`, wallCode: "1.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 4.5, x2: 6.0, y2: 4.5, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
+        { id: `${fid}_wa6`, wallCode: "1.6", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 3.0, y1: 4.5, x2: 3.0, y2: 8.0, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
+        { id: `${fid}_wb5`, wallCode: "2.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 4.5, x2: 12.0, y2: 4.5, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
+        { id: `${fid}_wb6`, wallCode: "2.6", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.0, y1: 4.5, x2: 9.0, y2: 8.0, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 }
+      ];
+      const rooms = [
+        { id: `${fid}_r1`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A1`, use: isUp ? "Camera A" : "Soggiorno A", floorMat: "parquet", height: h, isTrueInner: true, poly: [{x:0,y:0},{x:5.7,y:0},{x:5.7,y:4.5},{x:0,y:4.5}] },
+        { id: `${fid}_r2`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A2`, use: isUp ? "Studio A" : "Cucina A", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:0,y:4.6},{x:3.0,y:4.6},{x:3.0,y:8.0},{x:0,y:8.0}] },
+        { id: `${fid}_r3`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A3`, use: "Bagno A", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:3.1,y:4.6},{x:5.7,y:4.6},{x:5.7,y:8.0},{x:3.1,y:8.0}] },
+        { id: `${fid}_r4`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B1`, use: isUp ? "Camera B" : "Soggiorno B", floorMat: "parquet", height: h, isTrueInner: true, poly: [{x:6.0,y:0},{x:12.0,y:0},{x:12.0,y:4.5},{x:6.0,y:4.5}] },
+        { id: `${fid}_r5`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B2`, use: "Bagno B", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:6.0,y:4.6},{x:9.0,y:4.6},{x:9.0,y:8.0},{x:6.0,y:8.0}] },
+        { id: `${fid}_r6`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B3`, use: isUp ? "Studio B" : "Cucina B", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:9.1,y:4.6},{x:12.0,y:4.6},{x:12.0,y:8.0},{x:9.1,y:8.0}] }
+      ];
+      const openings = [
+        { id: `${fid}_o1`, globalId: Utils.ifcGuid(), ifcClass: isUp ? "IfcWindow" : "IfcDoor", kind: isUp ? "window" : "door", code: isUp ? "FA1" : "PA0", isEntrance: !isUp, hostWallId: `${fid}_w1`, distanceFromStart: 1.2, width: isUp ? 1.4 : 0.95, height: isUp ? 1.4 : 2.1, zElevation: isUp ? 1.0 : 0.0, side: 1, leaves: 2, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: `${fid}_o2`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "FA2", hostWallId: `${fid}_w1`, distanceFromStart: 3.6, width: 1.4, height: 1.4, zElevation: 1.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "DX" },
+        { id: `${fid}_o3`, globalId: Utils.ifcGuid(), ifcClass: isUp ? "IfcWindow" : "IfcDoor", kind: isUp ? "window" : "door", code: isUp ? "FB1" : "PB0", isEntrance: !isUp, hostWallId: `${fid}_w2`, distanceFromStart: 1.2, width: isUp ? 1.4 : 0.95, height: isUp ? 1.4 : 2.1, zElevation: isUp ? 1.0 : 0.0, side: 1, leaves: 2, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: `${fid}_o4`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "FB2", hostWallId: `${fid}_w2`, distanceFromStart: 3.6, width: 1.4, height: 1.4, zElevation: 1.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "DX" },
+        { id: `${fid}_o5`, globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "PA1", hostWallId: `${fid}_wa5`, distanceFromStart: 2.0, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
+        { id: `${fid}_o6`, globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "PB1", hostWallId: `${fid}_wb5`, distanceFromStart: 2.0, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "DX", swingSense: "spingere" }
+      ];
+      if (isUp) {
+        walls.push({ id: `${fid}_par`, wallCode: "3.1", globalId: Utils.ifcGuid(), ifcClass: "IfcRailing", x1: 12.0, y1: 9.6, x2: 0, y2: 9.6, thickness: 0.05, height: 1.0, wallType: "parapet", railingType: "ringhiera", thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m", innerSide: 1 });
+        rooms.push({ id: `${fid}_bal`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-BAL`, use: "Balcone Nord", isExternal: true, floorMat: "cotto", height: h, isTrueInner: true, poly: [{x:0,y:8.3},{x:12.0,y:8.3},{x:12.0,y:9.55},{x:0,y:9.55}] });
+        openings.push(
+          { id: `${fid}_pf1`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: "PFA", hostWallId: `${fid}_w5`, distanceFromStart: 2.2, width: 1.4, height: 2.2, zElevation: 0.0, side: 1, leaves: 2, swingDir: "SX" },
+          { id: `${fid}_pf2`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: "PFB", hostWallId: `${fid}_w4`, distanceFromStart: 2.2, width: 1.4, height: 2.2, zElevation: 0.0, side: 1, leaves: 2, swingDir: "SX" }
+        );
+      }
+      return {
+        id: fid, globalId: Utils.ifcGuid(), code, name, elevation: elev, height: h,
+        walls, rooms, openings,
+        columns: [{ id: `${fid}_c1`, globalId: Utils.ifcGuid(), ifcClass: "IfcColumn", kind: "pillar", label: "Pilastro Centrale", x: 5.85, y: 4.5, z: 0, L: 0.35, P: 0.35, H: h, rotDeg: 0 }],
+        stairs: [
+          { id: `${fid}_s1`, globalId: Utils.ifcGuid(), ifcClass: "IfcStair", kind: "stair", config: "1_rampa", label: "Scala Unità A", x: 4.5, y: 2.1, z: 0, L: 2.4, P: 1.0, rampW: 1.0, midLandingL: 0, endLandingL: 0.8, H: h, climbDir: "SX", rotDeg: 0 },
+          { id: `${fid}_s2`, globalId: Utils.ifcGuid(), ifcClass: "IfcStair", kind: "stair", config: "1_rampa", label: "Scala Unità B", x: 7.5, y: 2.1, z: 0, L: 2.4, P: 1.0, rampW: 1.0, midLandingL: 0, endLandingL: 0.8, H: h, climbDir: "DX", rotDeg: 0 }
+        ],
+        electrical: [
+          { id: `${fid}_e1`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 10, L: 1.0, H: 0.60, hostWallId: `${fid}_w1`, distanceFromStart: 4.3, zElevation: 0.50, side: 1 },
+          { id: `${fid}_e2`, globalId: Utils.ifcGuid(), ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: "ac_split", kind: "ac_split", layer: "IMPIANTI_IDRAULICI", label: "Split 12k BTU A", btu: 12000, hvacMode: "both", kwCool: 3.5, kwHeat: 3.8, kw: "3.5", L: 0.85, H: 0.28, hostWallId: `${fid}_w6`, distanceFromStart: 5.8, zElevation: 2.30, side: 1 }
+        ],
+        furniture: isUp ? [
+          { id: `${fid}_f1`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matr. A", x: 1.6, y: 2.2, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 0 },
+          { id: `${fid}_f2`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matr. B", x: 10.4, y: 2.2, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 0 }
+        ] : [
+          { id: `${fid}_f1`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: "3p", kind: "sofa", label: "Divano A", x: 1.6, y: 2.2, z: 0, L: 2.15, P: 0.92, H: 0.82, rotDeg: 0 },
+          { id: `${fid}_f2`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: "Cucina A 2.40m", modStep: 0.60, modTypes: ["fridge","sink","hob","base60"], wallCabinets: [false,true,false,true], x: 1.5, y: 7.55, z: 0, L: 2.40, P: 0.60, H: 0.90, rotDeg: 0 },
+          { id: `${fid}_f3`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: "3p", kind: "sofa", label: "Divano B", x: 10.4, y: 2.2, z: 0, L: 2.15, P: 0.92, H: 0.82, rotDeg: 0 }
+        ]
+      };
+    };
+    const fl0 = mkFloor("fl_0", "PT", "Piano Terra (Zona Giorno)", 0.0, 2.80, false);
+    const fl1 = mkFloor("fl_1", "P1", "Piano Primo (Zona Notte + Balcone)", 3.05, 2.70, true);
+    return {
+      schemaVersion: "1.8.0", isDemo: true, projectId: "proj_demo_villetta",
+      projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
+      revision: 1, updatedAt: Date.now(), name: "DEMO Villetta Bifamiliare (2 Piani)",
+      modelAuthor: "", modelOrg: "", reviewer: "", buildingType: "MultiFamily", unit: "m", roomHeight: 2.80,
+      northDeg: 0, northConfirmed: true, northPos: null,
+      site: { comune: "Bologna", prov: "BO", cap: "40121", lat: 44.494, lon: 11.342, alt: 54, zona: "E", gg: 2259, tEst: -5 },
+      station360: { x: 3.0, y: 2.2, z: 1.50 },
+      layers, layerWeights,
+      walls: fl0.walls, columns: fl0.columns, stairs: fl0.stairs, rooms: fl0.rooms, openings: fl0.openings, electrical: fl0.electrical, furniture: fl0.furniture,
+      activeFloorId: "fl_0", floors: [fl0, fl1]
+    };
+  }
+  function loadDemoVilletta() {
+    state = createDemoVillettaState();
+    activeProjId = "proj_demo_villetta";
+    selected = null; inspectorOpen = false;
+    switchHistoryBucket(activeProjId);
+    emit("reset");
+    if (typeof Plan2D !== "undefined") Plan2D.fitView();
+    if (typeof WebGL3D !== "undefined") WebGL3D.resetCamera();
+    Utils.toast("🏡 Caricata DEMO Villetta Bifamiliare (2 piani PT+P1)!");
+  }
   function createEmptyState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
@@ -2269,12 +2357,23 @@ const ProjectStore = (() => {
 
   async function importProjectJSON(rawText, opts = {}) {
     const mode = opts.mode === "replace" ? "replace" : "copy";
+    let plainText = String(rawText || "");
+    try {
+      const probe = JSON.parse(plainText);
+      if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
+        const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
+        if (!pwd) throw new Error("Decifratura annullata");
+        plainText = await Security.decryptProjectPayload(plainText, pwd);
+      }
+    } catch (e) {
+      if (e && /Passphrase|Decifratura|cifrato|SHA-256/i.test(String(e.message))) throw e;
+    }
     let mediaBundle = null;
     try {
-      const rawObj = JSON.parse(rawText);
+      const rawObj = JSON.parse(plainText);
       if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
     } catch (_) {}
-    const clean = Security.validateAndSanitizeProjectJSON(rawText);
+    const clean = Security.validateAndSanitizeProjectJSON(plainText);
     const origId = clean.projectId;
     const existsConflict = projectList.some(p => p && p.id === origId);
     clearTimeout(saveT);
@@ -3037,7 +3136,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 

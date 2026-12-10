@@ -1,15 +1,16 @@
-# Stato Tecnico Accessibilità — OpenRilievo BIM v1.58_2026
+# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.0`
 
-- **Software:** OpenRilievo BIM `v1.58_2026` (beta / consolidamento esteso)
-- **Data aggiornamento:** 2026-12-05
-- **Stato dichiarazione:** **Verifica parziale — NON ancora conforme WCAG 2.1 AA.** La conformità completa richiede test manuali su dispositivo reale (tastiera, TalkBack, NVDA, ingrandimento 200%, target touch).
+- **Software:** OpenRilievo BIM `v1.0.0`
+- **Data aggiornamento:** 2026-12-10
+- **Stato dichiarazione trasparente:** **Controlli automatici superati; audit manuale completo con lettori schermo pianificato per `v1.2.0`.** Il software non dichiara conformità formale WCAG 2.1 AA fino al completamento delle prove con utenti e tecnologie assistive su dispositivi reali (`publiccode.yml: lineeGuidaDesign: false`).
 
-## Tab. 1 — Requisiti controllati automaticamente vs verifiche manuali aperte
+## Tab. 1 — Verifiche automatiche completate vs collaudi manuali aperti
 
-| Ambito | Stato | Dettaglio |
+| Ambito WCAG 2.1 | Stato in `v1.0.0` | Dettaglio verificabile |
 | :--- | :--- | :--- |
-| Viewport zoom (`1.4.4`) | Controllo statico superato | Assenza di `user-scalable=no` e `maximum-scale=1.0` |
-| Modali ARIA (`role="dialog"`, `aria-modal="true"`) | Controllo statico superato | Presente sui 18 modali principali |
-| Target touch mobile (`2.5.5` / ergonomia 44–48 px) | **Aperto (v1.49)** | Su mobile 390×844 diversi pulsanti toolbar risultano < 24 px CSS |
-| Tastiera, ordine focus, lettori schermo (TalkBack/NVDA) | **Non eseguito** | Richiede collaudo manuale su dispositivo fisico |
-| Leggibilità PDF / Fascicolo stampato | **Non eseguito** | Da verificare su stampa reale multi-piano |
+| Etichette campi form (`1.3.1` / `3.3.2` / `4.1.2`) | **✅ Superato (69/69 = 100%)** | Tutti i 69 `<input>`, `<select>` e `<textarea>` in `src/body.html` hanno `<label for="...">` o `aria-label`; i campi dinamici dell'ispettore (`17_UI.js`) generano `id` + `htmlFor` univoci. Verificato automaticamente in CI (`tests/run-tests.mjs [17/17]`). |
+| Viewport zoom (`1.4.4`) | **✅ Superato** | Assenza di `user-scalable=no` e `maximum-scale=1.0`. |
+| Modali ARIA (`role="dialog"`, `aria-modal="true"`) | **✅ Superato** | Presente su tutti i modali principali; stato `role="status"` su `#toast`. |
+| Target touch ergonomici (`2.5.5` / `2.5.8`) | **✅ Migliorato (`>= 44×44 px`)** | Media query `@media (pointer: coarse)` applica `min-height: 44px; min-width: 44px` su toolbar, tab, dock, HUD e campi form touch. |
+| Lettori schermo (NVDA, VoiceOver, TalkBack) | **⏳ Aperto (pianificato `v1.2.0`)** | Collaudo manuale con utenti reali e navigazione tastiera su canvas 2D/3D da documentare con verbale dedicato. |
+| Leggibilità PDF / Fascicolo PA stampato | **⏳ Aperto** | Da verificare su stampa fisica multi-piano con ingrandimento. |
