@@ -6,7 +6,7 @@
   "appURL": "https://openrilievo.it/app.html",
   "cspLandingScriptHash": "sha256-eJpNWgcSYlsBmWYuGydR8fKVYjaQhpIj6+pAACuK4S0=",
   "cspAppScriptHash": "sha256-MwRt6ywYaOQpI2NKs5C1qXnxctHRJ/BjC8betzvYvJw=",
-  "generatedAt": "2026-12-10T15:18:00Z",
+  "generatedAt": "2026-12-10T15:56:00Z",
   "fileCount": 79,
   "files": [
     {
@@ -51,8 +51,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 96115,
-      "sha256": "282449c01d3bd3d589210214cdfc4fc658d8b9c2b95d81d36d5be891f2a14078"
+      "bytes": 96138,
+      "sha256": "ab38e07a33bc6f70f7afdee67feadb9a852fe4ea5f017ad26f631dc06faa458e"
     },
     {
       "file": "manifest.webmanifest",
@@ -66,8 +66,8 @@
     },
     {
       "file": "sw.js",
-      "bytes": 1975,
-      "sha256": "4e770ab505c270b96972a521f49e0c3b248af842766ae5413cdfb6f4ab597446"
+      "bytes": 2280,
+      "sha256": "d586a64b5838ec3f4fe4ef8f7ec7073dc4d3a403d01abb3a747d03884b422eb9"
     },
     {
       "file": ".github/workflows/build-app.yml",
@@ -241,8 +241,8 @@
     },
     {
       "file": "src/landing.html",
-      "bytes": 96115,
-      "sha256": "282449c01d3bd3d589210214cdfc4fc658d8b9c2b95d81d36d5be891f2a14078"
+      "bytes": 96138,
+      "sha256": "ab38e07a33bc6f70f7afdee67feadb9a852fe4ea5f017ad26f631dc06faa458e"
     },
     {
       "file": "src/manifest.json",
