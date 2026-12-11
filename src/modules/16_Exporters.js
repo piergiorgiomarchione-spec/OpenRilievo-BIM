@@ -1343,7 +1343,7 @@ const Exporters = (() => {
       "",
       "## 3. ARCHITETTURA COMPLETA DEI MODULI INTERNI (SINGLE-FILE HTML — MODULI 0..17)",
       "0. **`Security`**: Anti-XSS (`escHtml`, `escAttr`, `escXml`), sanitizzazione schema JSON (`validateAndSanitizeProjectJSON`), anti-Prototype Pollution, anti-CSV Injection (`csvSafeCell`), verifica magic-bytes media (`validateMagicBytes`), strip EXIF + decompression bomb guard (`stripExifToDataUrl`) e hash integrità `SHA-256` puro JS (`sha256Hex`).",
-      "1. **`SiteClimate`**: Database offline dei 107 capoluoghi italiani (coordinate, altitudine, Zona Climatica A–F, Gradi Giorno, T_est di progetto, periodo riscaldamento D.P.R. 74/2013) + localizzazione GPS offline.",
+      "1. **`SiteClimate`**: Database offline completo di tutti i 7.904 Comuni italiani (ISTAT + D.P.R. 412/93, CAP e Codici Catastali Belfiore) + Mappa zero-librerie On-Demand (OSM/Satellite/Catasto AdE WMS) (coordinate, altitudine, Zona Climatica A–F, Gradi Giorno, T_est di progetto, periodo riscaldamento D.P.R. 74/2013) + localizzazione GPS offline.",
       "2. **`Textures`**: Generatore procedurale di texture 512x512 (`parquet`, `ceramica`, `marmo`, `cotto`, `altro`) per Canvas 2D e WebGL 3D.",
       "3. **`BIM_CATALOG`**: Catalogo gerarchico a 6 categorie (`arredi`, `impianti`, `antincendio`, `infissi`, `strutture`, `altro`) con anteprime SVG (`tileSVG`), toggle battente/scorrevole e mappatura classi `IFC4X3`.",
       "4. **`Utils`**: `ifcGuid()`, `computeWallMiter()`, `getWallClearSpan()`, `polygonMetrics()`, `computeRoomNetArea()`, `isRoomExternal()`, `computeRoomRAI()`, `cardinalFromNormal()`, `getShowerWallSides()`, `detectRoomPolygonAt()`, `Mat4`, `rayOBB()`, `rayPlaneY()`.",

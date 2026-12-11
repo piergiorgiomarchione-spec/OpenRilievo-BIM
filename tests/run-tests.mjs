@@ -579,4 +579,22 @@ for (const fPub of ["index.html", "evidenze.html", "sperimenta-ente.html", "READ
   const txtPub = fs.readFileSync(fPub, "utf8");
   assert.ok(!/di\s+ventura|diventura|894533555/i.test(txtPub), `Privacy check: no personal names/contacts allowed in ${fPub}`);
 }
+
+// 20h. Dual-Profile 7.904 Italian Municipalities Offline DB + Zero-Library On-Demand Map
+assert.equal(SiteClimate.COMUNI_COUNT, 7904, "SiteClimate must embed all 7,904 Italian municipalities offline");
+assert.equal(SiteClimate.getAllComuni().length, 7904, "getAllComuni() must parse all 7,904 entries");
+const cRos = SiteClimate.findComune("Roseto degli Abruzzi");
+assert.ok(cRos && cRos[0] === "Roseto degli Abruzzi" && cRos[1] === "TE" && cRos[2] === "64026" && cRos[3] === "F585" && cRos[7] === "C" && cRos[8] === 1282, "Roseto degli Abruzzi official DPR 412/93 & CAP/Belfiore check");
+const cRom = SiteClimate.findComune("Roma");
+assert.ok(cRom && cRom[2] === "00186" && cRom[3] === "H501" && cRom[7] === "D" && cRom[8] === 1415, "Roma zero-padded CAP 00186 & DPR 412/93 check");
+const nRos = SiteClimate.nearestComune(42.6776, 14.0145);
+assert.equal(nRos.comune[0], "Roseto degli Abruzzi", "GPS nearestComune must resolve exact municipality offline");
+VoiceCmd.run("Imposta comune Roseto degli Abruzzi");
+assert.equal(ProjectStore.state.site.comune, "Roseto degli Abruzzi");
+assert.equal(ProjectStore.state.site.cap, "64026");
+assert.equal(ProjectStore.state.site.belfiore, "F585");
+assert.equal(ProjectStore.state.site.zona, "C");
+assert.equal(ProjectStore.state.site.gg, 1282);
+assert.ok(html.includes('id="btnScMapEnable"') && html.includes('id="chkScCatasto"') && html.includes("wms.cartografia.agenziaentrate.gov.it") && html.includes("connect-src 'none'"), "Dual-profile zero-library map & Catasto AdE WMS must be present while preserving connect-src none");
+
 console.log("✔ [20/20] v1.0.5 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

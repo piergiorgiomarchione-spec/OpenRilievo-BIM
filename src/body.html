@@ -710,24 +710,84 @@
   </div>
 </div>
 
-<!-- MODAL: LOCALITÀ, GPS & DATI CLIMATICI (100% OFFLINE — 0 RICHIESTE ESTERNE) -->
+<!-- MODAL: LOCALITÀ, 7.904 COMUNI OFFLINE, GPS & MAPPA ON-DEMAND (OSM / SATELLITE / CATASTO AdE) -->
 <div class="modal-backdrop" id="modalSiteClimate" role="dialog" aria-modal="true" aria-labelledby="scTitle">
-  <div class="modal" style="max-width:470px;">
-    <h3 id="scTitle">📍 Posizione &amp; Dati Climatici Sito <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
-    <div style="font-size:10.8px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
-      <b>🔒 Privacy &amp; Offline:</b> Nessun dato viene inviato in rete. Il GPS (disponibile solo su origine <code>https://</code> o <code>localhost</code>) individua offline il capoluogo più vicino per precompilare Zona Climatica e Gradi Giorno (D.P.R. 412/93). Tutti i valori sono liberamente modificabili.
+  <div class="modal" style="max-width:560px;">
+    <h3 id="scTitle">📍 Posizione, 7.904 Comuni &amp; Dati Climatici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div style="font-size:10.5px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
+      <b>🔒 Dual-Profile Offline + Mappa On-Demand:</b> tutti i <b>7.904 Comuni italiani</b> (ISTAT + D.P.R. 412/93) e il <b>GPS</b> lavorano <b>100% offline</b>. La mappa stradale/satellite/Catasto AdE parte <b>spenta</b>: si attiva solo se clicchi «🗺️ Attiva Mappa» (carica le sole tessere immagine della zona; il rilievo resta sul dispositivo).
     </div>
-    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+    <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
       <button class="btn sm primary" id="btnDetectGPS" style="background:#0284c7;">🛰️ Rileva GPS (Offline DB)</button>
-      <input type="text" id="scSearchCap" aria-label="Cerca capoluogo di provincia italiano" placeholder="🔎 Cerca capoluogo (es. Milano, Roma, Torino...)" style="flex:1;min-width:160px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;">
+      <input type="text" id="scSearchCap" aria-label="Cerca tra tutti i 7904 comuni italiani per nome, provincia, CAP o codice catastale" placeholder="🔎 Cerca Comune, CAP o Cod. Catastale (es. Roseto, 64026, F585)..." style="flex:1;min-width:170px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;">
     </div>
     <div class="field" style="margin-bottom:8px;">
-      <label for="scSelectCap">Capoluogo di riferimento (107 province — database offline)</label>
+      <label for="scSelectCap" id="lblScSelectCap">Comune italiano (7.904 Comuni offline — scrivi sopra per filtrare, default 107 capoluoghi)</label>
       <select id="scSelectCap" size="1"></select>
     </div>
+
+    <!-- DUAL-PROFILE ZERO-LIBRARY MAP PANEL (OFF BY DEFAULT = 0 NETWORK BYTES!) -->
+    <div class="sc-map-box" id="scMapBox">
+      <div class="sc-map-offline" id="scMapOfflinePane">
+        <svg class="sc-radar-svg" id="scRadarSvg" viewBox="0 0 100 112" aria-label="Anteprima posizione offline su Italia">
+          <path d="M12,24 L18,16 L28,13 L40,12 L52,11 L61,17 L59,23 L52,25 L50,31 L55,36 L63,43 L68,51 L77,57 L87,64 L85,68 L76,65 L71,69 L73,77 L68,85 L62,86 L63,79 L59,72 L53,66 L46,59 L39,52 L32,45 L27,37 L18,34 L12,31 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.3"/>
+          <path d="M62,87 L56,95 L46,94 L42,89 L50,86 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.2"/>
+          <path d="M20,58 L28,58 L29,74 L22,76 L19,68 Z" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.2"/>
+          <circle id="scRadarPulse" cx="31" cy="24" r="6" fill="rgba(34,197,94,0.32)"/>
+          <circle id="scRadarDot" cx="31" cy="24" r="3" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+        </svg>
+        <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:11px;font-weight:700;color:#e2e8f0;" id="scOfflineSummary">📍 Milano (MI) · 45.4640° N, 9.1900° E</div>
+          <div style="font-size:10px;color:var(--text-dim);line-height:1.35;">Modalità <b>offline attiva</b> (0 richieste esterne). Vuoi posizionare il pin sul tetto dell'edificio o vedere i confini catastali?</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <button type="button" class="btn sm primary" id="btnScMapEnable" style="background:#0f766e;border-color:#2dd4bf;">🗺️ Attiva Mappa (OSM / Satellite / Catasto AdE)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="scMapActivePane" style="display:none;">
+        <div class="sc-map-bar">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn sm active" id="btnScLayerOsm">🗺️ Stradale</button>
+            <button type="button" class="btn sm" id="btnScLayerSat">🛰️ Satellite</button>
+            <label for="chkScCatasto" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;background:var(--bg-elev);border:1px solid var(--border);border-radius:6px;padding:3px 7px;cursor:pointer;color:#fde68a;">
+              <input type="checkbox" id="chkScCatasto" aria-label="Sovrapponi confini catastali Agenzia delle Entrate WMS" style="margin:0;accent-color:#f59e0b;"><span>🏛️ Catasto AdE</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="btn sm" id="btnScSnapPinComune" title="Aggiorna Comune e Gradi Giorno dal punto del pin">📍 Comune da Pin</button>
+            <button type="button" class="btn sm danger" id="btnScMapDisable" title="Disattiva mappa e torna 100% offline">✕ Offline</button>
+          </div>
+        </div>
+        <div class="sc-map-viewport" id="scMapViewport" aria-label="Mappa interattiva: trascina per spostare il pin sull'edificio o tocca un punto">
+          <div class="sc-map-layer" id="scMapBase"></div>
+          <div class="sc-map-layer" id="scMapCatasto" style="display:none;"></div>
+          <div class="sc-map-cross"></div>
+          <svg class="sc-map-pin" viewBox="0 0 28 34" aria-hidden="true">
+            <path d="M14 1C7.4 1 2 6.4 2 13c0 8.5 12 20 12 20s12-11.5 12-20C26 6.4 20.6 1 14 1z" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="14" cy="13" r="4.5" fill="#ffffff"/>
+          </svg>
+          <div class="sc-map-zoom">
+            <button type="button" id="btnScZoomIn" aria-label="Avvicina mappa">+</button>
+            <button type="button" id="btnScZoomOut" aria-label="Allontana mappa">−</button>
+          </div>
+          <div class="sc-map-hud">
+            <span class="sc-map-badge" id="scMapCoordsHud">45.46400, 9.19000 · z16</span>
+            <span class="sc-map-badge" id="scMapStatusHud" style="border-color:#22c55e;color:#bbf7d0;">Trascina o tocca l'edificio</span>
+          </div>
+        </div>
+        <div class="sc-map-attr">
+          <span>Trascina la mappa sotto il pin rosso o fai doppio clic per avvicinare.</span>
+          <span>© OpenStreetMap · Esri · Catasto AdE WMS (CC BY 4.0)</span>
+        </div>
+      </div>
+    </div>
+
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="scComune">Comune</label><input type="text" id="scComune" value="Milano"></div>
       <div class="field"><label for="scProv">Provincia</label><input type="text" id="scProv" value="MI" maxlength="4"></div>
+      <div class="field"><label for="scCap">CAP</label><input type="text" id="scCap" value="20121" maxlength="5"></div>
+      <div class="field"><label for="scBelfiore">Cod. Catastale</label><input type="text" id="scBelfiore" value="F205" maxlength="4" style="text-transform:uppercase;"></div>
       <div class="field"><label for="scZona">Zona Climatica</label>
         <select id="scZona">
           <option value="A">Zona A (≤ 600 GG)</option>
@@ -740,9 +800,9 @@
       </div>
       <div class="field"><label for="scGG">Gradi Giorno (GG)</label><input type="number" id="scGG" step="1" min="0" max="6500" value="2404"></div>
       <div class="field"><label for="scTest">T est. prog. (°C)</label><input type="number" id="scTest" step="0.5" min="-30" max="15" value="-5"></div>
-      <div class="field"><label for="scAlt">Altitudine (m s.l.m.)</label><input type="number" id="scAlt" step="10" min="0" max="3500" value="122"></div>
-      <div class="field"><label for="scLat">Latitudine (°)</label><input type="number" id="scLat" step="0.001" value="45.464"></div>
-      <div class="field"><label for="scLon">Longitudine (°)</label><input type="number" id="scLon" step="0.001" value="9.190"></div>
+      <div class="field"><label for="scAlt">Altitudine (m s.l.m.)</label><input type="number" id="scAlt" step="1" min="0" max="3500" value="122"></div>
+      <div class="field"><label for="scLat">Latitudine (°)</label><input type="number" id="scLat" step="0.0001" value="45.4640"></div>
+      <div class="field"><label for="scLon">Longitudine (°)</label><input type="number" id="scLon" step="0.0001" value="9.1900"></div>
     </div>
     <div id="scHeatingInfo" style="font-size:10.5px;color:#bbf7d0;background:rgba(22,163,74,0.12);border:1px solid rgba(34,197,94,0.4);border-radius:7px;padding:5px 8px;margin-bottom:10px;">
       🔥 Periodo riscaldamento (D.P.R. 74/2013): 15 Ottobre – 15 Aprile (max 14 h/giorno)

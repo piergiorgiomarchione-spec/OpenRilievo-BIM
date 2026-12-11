@@ -415,7 +415,7 @@ const Security = (() => {
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
       site: {
         comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"),
-        cap: safeStr(stSite.cap, 12, ""),
+        cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),
         lat: safeNum(stSite.lat, -90, 90, 45.464), lon: safeNum(stSite.lon, -180, 180, 9.190),
         alt: safeNum(stSite.alt, 0, 4500, 122), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "E",
         gg: safeNum(stSite.gg, 0, 6500, 2404), tEst: safeNum(stSite.tEst, -30, 15, -5)

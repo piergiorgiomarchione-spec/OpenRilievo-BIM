@@ -1299,83 +1299,291 @@ const UI = (() => {
       else if (act === "gbxml") Exporters.downloadGbXML();
     });
 
-    // SITE CLIMATE / GPS MODAL WIRING (100% OFFLINE DATABASE — ZERO NETWORK CALLS)
-    const fillSiteFields = (s) => {
+    // SITE CLIMATE / 7.904 COMUNI / GPS / ZERO-LIBRARY ON-DEMAND MAP (OSM + Satellite + Catasto AdE WMS)
+    const scMapState = { active: false, layer: "osm", catasto: false, lat: 45.464, lon: 9.190, zoom: 16, tileErrs: 0 };
+    const _mercX = (lon) => (lon + 180) / 360;
+    const _mercY = (lat) => {
+      const r = Utils.clamp(lat, -85, 85) * Math.PI / 180;
+      return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2;
+    };
+    const _unmercLon = (mx) => mx * 360 - 180;
+    const _unmercLat = (my) => Math.atan(Math.sinh(Math.PI * (1 - 2 * my))) * 180 / Math.PI;
+    const _tileBbox3857 = (tx, ty, z) => {
+      const R = 20037508.342789244, n = Math.pow(2, z);
+      const minX = (tx / n) * 2 * R - R, maxX = ((tx + 1) / n) * 2 * R - R;
+      const maxY = R - (ty / n) * 2 * R, minY = R - ((ty + 1) / n) * 2 * R;
+      return `${minX.toFixed(2)},${minY.toFixed(2)},${maxX.toFixed(2)},${maxY.toFixed(2)}`;
+    };
+    const updateOfflineRadar = (lat, lon, comune, prov) => {
+      const rx = Utils.clamp(10 + ((lon - 6.5) / 12.2) * 80, 8, 92);
+      const ry = Utils.clamp(98 - ((lat - 35.4) / 11.9) * 88, 8, 102);
+      const d = document.getElementById("scRadarDot"), p = document.getElementById("scRadarPulse");
+      if (d) { d.setAttribute("cx", rx.toFixed(1)); d.setAttribute("cy", ry.toFixed(1)); }
+      if (p) { p.setAttribute("cx", rx.toFixed(1)); p.setAttribute("cy", ry.toFixed(1)); }
+      const sum = document.getElementById("scOfflineSummary");
+      if (sum) sum.textContent = `📍 ${comune || "Località"} (${prov || ""}) · ${Number(lat).toFixed(4)}° N, ${Number(lon).toFixed(4)}° E`;
+    };
+    const renderSiteMap = () => {
+      const vp = document.getElementById("scMapViewport");
+      const baseEl = document.getElementById("scMapBase"), catEl = document.getElementById("scMapCatasto");
+      const hudC = document.getElementById("scMapCoordsHud"), hudS = document.getElementById("scMapStatusHud");
+      if (hudC) hudC.textContent = `${scMapState.lat.toFixed(5)}, ${scMapState.lon.toFixed(5)} · z${scMapState.zoom}`;
+      if (!scMapState.active || !vp || !baseEl || !catEl) return;
+      const vw = vp.clientWidth || 480, vh = vp.clientHeight || 228;
+      const n = Math.pow(2, scMapState.zoom);
+      const cxPx = _mercX(scMapState.lon) * n * 256;
+      const cyPx = _mercY(scMapState.lat) * n * 256;
+      const leftPx = cxPx - vw / 2, topPx = cyPx - vh / 2;
+      const tx0 = Math.floor(leftPx / 256), tx1 = Math.floor((leftPx + vw) / 256);
+      const ty0 = Math.floor(topPx / 256), ty1 = Math.floor((topPx + vh) / 256);
+      baseEl.textContent = "";
+      catEl.textContent = "";
+      catEl.style.display = scMapState.catasto ? "block" : "none";
+      scMapState.tileErrs = 0;
+      const mkImg = (src, dx, dy) => {
+        const img = document.createElement("img");
+        img.alt = ""; img.draggable = false; img.referrerPolicy = "no-referrer";
+        img.style.left = `${Math.round(dx)}px`; img.style.top = `${Math.round(dy)}px`;
+        img.onerror = () => {
+          scMapState.tileErrs++;
+          if (scMapState.tileErrs >= 3 && hudS) {
+            hudS.textContent = "⚠️ Offline / rete bloccata: usa 7.904 Comuni & GPS offline";
+            hudS.style.borderColor = "#f59e0b"; hudS.style.color = "#fde68a";
+          }
+        };
+        img.src = src;
+        return img;
+      };
+      for (let ty = ty0; ty <= ty1; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const wtx = ((tx % n) + n) % n;
+          const dx = tx * 256 - leftPx, dy = ty * 256 - topPx;
+          const baseUrl = scMapState.layer === "sat"
+            ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${scMapState.zoom}/${ty}/${wtx}`
+            : `https://tile.openstreetmap.org/${scMapState.zoom}/${wtx}/${ty}.png`;
+          baseEl.appendChild(mkImg(baseUrl, dx, dy));
+          if (scMapState.catasto && scMapState.zoom >= 14) {
+            const bbox = _tileBbox3857(wtx, ty, scMapState.zoom);
+            const wmsUrl = `https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=CP.CadastralParcel,fabbricati,CP.CadastralZoning&STYLES=&CRS=EPSG:3857&BBOX=${bbox}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE`;
+            catEl.appendChild(mkImg(wmsUrl, dx, dy));
+          }
+        }
+      }
+      if (hudS) {
+        hudS.style.borderColor = "#22c55e"; hudS.style.color = "#bbf7d0";
+        hudS.textContent = scMapState.catasto
+          ? (scMapState.zoom < 15 ? "🔍 Avvicina (z≥15) per vedere particelle Catasto AdE" : "🏛️ Catasto AdE attivo · sposta pin sull'edificio")
+          : "Trascina o tocca per mettere il pin sull'edificio";
+      }
+    };
+    const setSiteMapActive = (on) => {
+      scMapState.active = !!on;
+      const offPane = document.getElementById("scMapOfflinePane"), actPane = document.getElementById("scMapActivePane");
+      if (offPane) offPane.style.display = scMapState.active ? "none" : "flex";
+      if (actPane) actPane.style.display = scMapState.active ? "block" : "none";
+      if (!scMapState.active) {
+        const b = document.getElementById("scMapBase"), c = document.getElementById("scMapCatasto");
+        if (b) b.textContent = "";
+        if (c) c.textContent = "";
+      } else {
+        setTimeout(renderSiteMap, 20);
+      }
+    };
+    const syncMapCoordsToInputs = () => {
+      const latEl = document.getElementById("scLat"), lonEl = document.getElementById("scLon");
+      if (latEl) latEl.value = scMapState.lat.toFixed(5);
+      if (lonEl) lonEl.value = scMapState.lon.toFixed(5);
+      updateOfflineRadar(scMapState.lat, scMapState.lon, document.getElementById("scComune")?.value, document.getElementById("scProv")?.value);
+    };
+
+    let _scSelectRows = [];
+    const fillSiteFields = (s, zoomOpt = null) => {
       document.getElementById("scComune").value = s.comune || "";
       document.getElementById("scProv").value = s.prov || "";
+      const capEl = document.getElementById("scCap"), belEl = document.getElementById("scBelfiore");
+      if (capEl) capEl.value = s.cap || SiteClimate.getCapForProv(s.prov, "");
+      if (belEl) belEl.value = s.belfiore || "";
       document.getElementById("scZona").value = s.zona || "E";
       document.getElementById("scGG").value = s.gg || 2404;
       document.getElementById("scTest").value = s.tEst !== undefined ? s.tEst : -5;
-      document.getElementById("scAlt").value = s.alt || 122;
-      document.getElementById("scLat").value = Number(s.lat || 45.464).toFixed(3);
-      document.getElementById("scLon").value = Number(s.lon || 9.190).toFixed(3);
+      document.getElementById("scAlt").value = s.alt !== undefined ? s.alt : 122;
+      const lat = Number(s.lat || 45.464), lon = Number(s.lon || 9.190);
+      document.getElementById("scLat").value = lat.toFixed(5);
+      document.getElementById("scLon").value = lon.toFixed(5);
       document.getElementById("scHeatingInfo").textContent = "🔥 Periodo riscaldamento (D.P.R. 74/2013): " + SiteClimate.getHeatingText(s.zona || "E");
+      scMapState.lat = lat; scMapState.lon = lon;
+      if (zoomOpt) scMapState.zoom = zoomOpt;
+      updateOfflineRadar(lat, lon, s.comune, s.prov);
+      if (scMapState.active) renderSiteMap();
     };
-    const applyCapitalIdx = (idx) => {
-      const c = SiteClimate.CAPITALS[idx];
+    const applyComuneRow = (c, zoomOpt = 15) => {
       if (!c) return false;
-      fillSiteFields({ comune: c[0], prov: c[1], lat: c[2], lon: c[3], alt: c[4], zona: c[5], gg: c[6], tEst: c[7] });
+      fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat: c[4], lon: c[5], alt: c[6], zona: c[7], gg: c[8], tEst: c[9] }, zoomOpt);
       return true;
     };
-    const populateCapitals = (filter = "", autoApply = false) => {
+    const populateComuniSelect = (filter = "", autoApply = false) => {
       const sel = document.getElementById("scSelectCap"); if (!sel) return;
-      const q = filter.trim().toLowerCase();
+      const lbl = document.getElementById("lblScSelectCap");
+      const q = filter.trim();
       sel.textContent = "";
-      const matched = [];
-      SiteClimate.CAPITALS.forEach((c, idx) => {
-        if (q && !(c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q))) return;
+      if (!q) {
+        _scSelectRows = SiteClimate.CAPITALS.map(cap => {
+          const full = SiteClimate.findComune ? SiteClimate.findComune(cap[0]) : null;
+          return full || [cap[0], cap[1], SiteClimate.getCapForProv(cap[1], ""), "", cap[2], cap[3], cap[4], cap[5], cap[6], cap[7]];
+        });
+        if (lbl) lbl.textContent = `Comuni italiani (${SiteClimate.COMUNI_COUNT} offline — 107 capoluoghi rapidi; scrivi sopra per tutti)`;
+      } else {
+        _scSelectRows = SiteClimate.searchComuni(q, 80);
+        if (lbl) lbl.textContent = `Risultati tra ${SiteClimate.COMUNI_COUNT} Comuni offline: ${_scSelectRows.length}${_scSelectRows.length >= 80 ? "+" : ""}`;
+      }
+      _scSelectRows.forEach((c, idx) => {
         const o = document.createElement("option"); o.value = String(idx);
-        o.textContent = `${c[0]} (${c[1]}) — Zona ${c[5]} • ${c[6]} GG`;
+        o.textContent = `${c[0]} (${c[1]}) — Zona ${c[7]} • ${c[8]} GG • CAP ${c[2] || "—"}`;
         sel.appendChild(o);
-        matched.push({ c, idx });
       });
-      if (autoApply && q && matched.length > 0) {
-        const exact = matched.find(m => m.c[0].toLowerCase() === q || m.c[1].toLowerCase() === q);
-        const pick = exact || matched[0];
-        sel.value = String(pick.idx);
-        applyCapitalIdx(pick.idx);
+      if (autoApply && q && _scSelectRows.length > 0) {
+        sel.value = "0";
+        applyComuneRow(_scSelectRows[0], 15);
       }
     };
     const openSiteClimateModal = () => {
+      setSiteMapActive(false);
       const srch = document.getElementById("scSearchCap"); if (srch) srch.value = "";
-      populateCapitals("", false);
-      const s = ProjectStore.state.site || { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
-      fillSiteFields(s);
-      const idx = SiteClimate.CAPITALS.findIndex(c => c[0].toLowerCase() === String(s.comune||"").toLowerCase());
-      if (idx >= 0) document.getElementById("scSelectCap").value = String(idx);
+      const s = ProjectStore.state.site || { comune: "Milano", prov: "MI", cap: "20121", belfiore: "F205", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+      populateComuniSelect("", false);
+      const idx = _scSelectRows.findIndex(c => c[0].toLowerCase() === String(s.comune || "").toLowerCase());
+      if (idx >= 0) {
+        document.getElementById("scSelectCap").value = String(idx);
+      } else if (s.comune) {
+        populateComuniSelect(s.comune, false);
+        if (_scSelectRows.length) document.getElementById("scSelectCap").value = "0";
+      }
+      fillSiteFields(s, 16);
       openModal("modalSiteClimate");
     };
     UI.openSiteClimateModal = openSiteClimateModal;
     document.getElementById("btnSiteClimate").addEventListener("click", openSiteClimateModal);
-    document.getElementById("scSearchCap").addEventListener("input", e => populateCapitals(e.target.value, true));
-    document.getElementById("scSearchCap").addEventListener("change", e => populateCapitals(e.target.value, true));
-    document.getElementById("scSelectCap").addEventListener("change", e => applyCapitalIdx(parseInt(e.target.value, 10)));
+    document.getElementById("scSearchCap").addEventListener("input", e => populateComuniSelect(e.target.value, true));
+    document.getElementById("scSearchCap").addEventListener("change", e => populateComuniSelect(e.target.value, true));
+    document.getElementById("scSelectCap").addEventListener("change", e => {
+      const idx = parseInt(e.target.value, 10);
+      if (idx >= 0 && _scSelectRows[idx]) applyComuneRow(_scSelectRows[idx], 15);
+    });
     document.getElementById("scZona").addEventListener("change", e => {
       document.getElementById("scHeatingInfo").textContent = "🔥 Periodo riscaldamento (D.P.R. 74/2013): " + SiteClimate.getHeatingText(e.target.value);
     });
+    document.getElementById("scLat").addEventListener("change", e => {
+      const v = parseFloat(e.target.value); if (Number.isFinite(v)) { scMapState.lat = Utils.clamp(v, -85, 85); syncMapCoordsToInputs(); if (scMapState.active) renderSiteMap(); }
+    });
+    document.getElementById("scLon").addEventListener("change", e => {
+      const v = parseFloat(e.target.value); if (Number.isFinite(v)) { scMapState.lon = Utils.clamp(v, -180, 180); syncMapCoordsToInputs(); if (scMapState.active) renderSiteMap(); }
+    });
+
+    // Zero-Library Map Controls & Pointer Interactions (Drag Pan + Tap to place Pin + Wheel Zoom)
+    document.getElementById("btnScMapEnable")?.addEventListener("click", () => {
+      if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.904 Comuni restano offline.", 3200);
+      setSiteMapActive(true);
+    });
+    document.getElementById("btnScMapDisable")?.addEventListener("click", () => setSiteMapActive(false));
+    document.getElementById("btnScLayerOsm")?.addEventListener("click", () => {
+      scMapState.layer = "osm";
+      document.getElementById("btnScLayerOsm").classList.add("active");
+      document.getElementById("btnScLayerSat").classList.remove("active");
+      renderSiteMap();
+    });
+    document.getElementById("btnScLayerSat")?.addEventListener("click", () => {
+      scMapState.layer = "sat";
+      document.getElementById("btnScLayerSat").classList.add("active");
+      document.getElementById("btnScLayerOsm").classList.remove("active");
+      renderSiteMap();
+    });
+    document.getElementById("chkScCatasto")?.addEventListener("change", e => {
+      scMapState.catasto = !!e.target.checked;
+      if (scMapState.catasto && scMapState.zoom < 17) scMapState.zoom = 17;
+      renderSiteMap();
+    });
+    document.getElementById("btnScZoomIn")?.addEventListener("click", () => { scMapState.zoom = Utils.clamp(scMapState.zoom + 1, 5, 19); renderSiteMap(); });
+    document.getElementById("btnScZoomOut")?.addEventListener("click", () => { scMapState.zoom = Utils.clamp(scMapState.zoom - 1, 5, 19); renderSiteMap(); });
+    document.getElementById("btnScSnapPinComune")?.addEventListener("click", () => {
+      const res = SiteClimate.nearestComune(scMapState.lat, scMapState.lon), c = res.comune;
+      fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat: scMapState.lat, lon: scMapState.lon, alt: c[6], zona: c[7], gg: c[8], tEst: c[9] });
+      Utils.toast(`📍 Comune dal pin: ${c[0]} (${c[1]}) • Zona ${c[7]} • ${c[8]} GG`, 2800);
+    });
+    (() => {
+      const vp = document.getElementById("scMapViewport");
+      if (!vp) return;
+      let drag = null;
+      vp.addEventListener("pointerdown", e => {
+        if (e.target.closest("button")) return;
+        vp.setPointerCapture?.(e.pointerId);
+        drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, mx0: _mercX(scMapState.lon), my0: _mercY(scMapState.lat), moved: false };
+      });
+      vp.addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+        if (Math.hypot(dx, dy) > 4) drag.moved = true;
+        const worldPx = Math.pow(2, scMapState.zoom) * 256;
+        scMapState.lon = Utils.clamp(_unmercLon(drag.mx0 - dx / worldPx), -180, 180);
+        scMapState.lat = Utils.clamp(_unmercLat(drag.my0 - dy / worldPx), -85, 85);
+        syncMapCoordsToInputs();
+        renderSiteMap();
+      });
+      const endDrag = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved) {
+          const r = vp.getBoundingClientRect();
+          const offX = (e.clientX - r.left) - r.width / 2, offY = (e.clientY - r.top) - r.height / 2;
+          const worldPx = Math.pow(2, scMapState.zoom) * 256;
+          scMapState.lon = Utils.clamp(_unmercLon(_mercX(scMapState.lon) + offX / worldPx), -180, 180);
+          scMapState.lat = Utils.clamp(_unmercLat(_mercY(scMapState.lat) + offY / worldPx), -85, 85);
+          syncMapCoordsToInputs();
+          renderSiteMap();
+        }
+        drag = null;
+      };
+      vp.addEventListener("pointerup", endDrag);
+      vp.addEventListener("pointercancel", () => { drag = null; });
+      vp.addEventListener("dblclick", e => {
+        if (e.target.closest("button")) return;
+        scMapState.zoom = Utils.clamp(scMapState.zoom + 1, 5, 19);
+        renderSiteMap();
+      });
+      vp.addEventListener("wheel", e => {
+        e.preventDefault();
+        scMapState.zoom = Utils.clamp(scMapState.zoom + (e.deltaY < 0 ? 1 : -1), 5, 19);
+        renderSiteMap();
+      }, { passive: false });
+    })();
+
     document.getElementById("btnDetectGPS").addEventListener("click", () => {
       if (!window.isSecureContext || !navigator.geolocation) {
-        Utils.toast("ℹ️ GPS disponibile solo da link HTTPS (bloccato su file locale): seleziona il Comune qui sotto!", 3600);
+        Utils.toast("ℹ️ GPS disponibile solo da link HTTPS (bloccato su file locale): cerca il Comune qui sotto!", 3600);
         return;
       }
-      Utils.toast("🛰️ Lettura GPS in corso (nessun dato inviato in rete)...", 2400);
+      Utils.toast("🛰️ Lettura GNSS/GPS in corso (0 dati inviati in rete)...", 2400);
       navigator.geolocation.getCurrentPosition(pos => {
         const lat = pos.coords.latitude, lon = pos.coords.longitude;
         const alt = pos.coords.altitude ? Math.round(pos.coords.altitude) : null;
-        const res = SiteClimate.nearestCapital(lat, lon), c = res.cap;
-        fillSiteFields({ comune: c[0], prov: c[1], lat, lon, alt: alt !== null ? alt : c[4], zona: c[5], gg: c[6], tEst: c[7] });
-        Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) a ~${res.distKm} km • Zona ${c[5]} (${c[6]} GG)`, 3400);
+        const res = SiteClimate.nearestComune(lat, lon), c = res.comune;
+        fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat, lon, alt: alt !== null ? alt : c[6], zona: c[7], gg: c[8], tEst: c[9] }, 18);
+        populateComuniSelect(c[0], false);
+        if (_scSelectRows.length) document.getElementById("scSelectCap").value = "0";
+        Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) • CAP ${c[2]} • Zona ${c[7]} (${c[8]} GG)`, 3600);
       }, () => {
-        Utils.toast("⚠️ Permesso GPS negato o non disponibile: seleziona il Comune dall'elenco offline.", 3200);
-      }, { enableHighAccuracy: false, timeout: 7000 });
+        Utils.toast("⚠️ Permesso GPS negato o non disponibile: cerca uno dei 7.904 Comuni offline.", 3200);
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
     });
     document.getElementById("btnSaveSiteClimate").addEventListener("click", () => {
       const st = ProjectStore.state;
       ProjectStore.snapshot();
       const alt = Security.safeNum(document.getElementById("scAlt").value, 0, 4500, 122);
+      const prov = Security.safeStr(document.getElementById("scProv").value, 6, "MI").toUpperCase();
+      const cap = SiteClimate.getCapForProv(prov, Security.safeStr(document.getElementById("scCap")?.value || "", 12, ""));
+      const belfiore = Security.safeStr(document.getElementById("scBelfiore")?.value || "", 8, "").toUpperCase();
       st.site = {
         comune: Security.safeStr(document.getElementById("scComune").value, 64, "Milano"),
-        prov: Security.safeStr(document.getElementById("scProv").value, 6, "MI").toUpperCase(),
+        prov, cap, belfiore,
         zona: document.getElementById("scZona").value || "E",
         gg: Security.safeNum(document.getElementById("scGG").value, 0, 6500, 2404),
         tEst: Security.safeNum(document.getElementById("scTest").value, -30, 15, -5),
@@ -1388,6 +1596,7 @@ const UI = (() => {
       } else {
         Utils.toast(`📍 Località salvata: ${st.site.comune} (${st.site.prov}) — Zona ${st.site.zona} • ${st.site.gg} GG`);
       }
+      setSiteMapActive(false);
       ProjectStore.emit("site_update");
       closeModals();
     });

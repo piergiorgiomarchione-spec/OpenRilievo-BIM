@@ -1273,3 +1273,71 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   .ml-tile-ico { font-size: 22px; }
   #modeLauncher .ml-card-desc { display: none; }
 }
+
+
+/* ============================================================================
+   v1.0.5: DUAL-PROFILE ZERO-LIBRARY SITE MAP (7.904 Comuni Offline + On-Demand OSM/Satellite/Catasto AdE)
+   ============================================================================ */
+.sc-map-box {
+  background: #08111e; border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px; margin-bottom: 9px;
+}
+.sc-map-offline {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.sc-radar-svg {
+  width: 82px; height: 92px; flex-shrink: 0; background: #0c192b;
+  border: 1px solid rgba(56,189,248,0.4); border-radius: 8px; display: block;
+}
+.sc-map-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  flex-wrap: wrap; margin-bottom: 6px;
+}
+.sc-map-bar .btn.sm { padding: 3px 7px; font-size: 10px; }
+.sc-map-viewport {
+  position: relative; width: 100%; height: 228px; overflow: hidden;
+  border-radius: 8px; border: 1.5px solid #38bdf8; background: #0b1625;
+  touch-action: none; cursor: grab; user-select: none;
+}
+.sc-map-viewport:active { cursor: grabbing; }
+.sc-map-layer { position: absolute; inset: 0; pointer-events: none; }
+.sc-map-layer img {
+  position: absolute; width: 256px; height: 256px; max-width: none;
+  image-rendering: auto; pointer-events: none; user-select: none;
+}
+#scMapCatasto { opacity: 0.78; }
+.sc-map-pin {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%);
+  width: 28px; height: 34px; pointer-events: none; z-index: 6;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+}
+.sc-map-cross {
+  position: absolute; left: 50%; top: 50%; width: 12px; height: 12px;
+  transform: translate(-50%, -50%); border: 1.5px solid rgba(255,255,255,0.85);
+  border-radius: 50%; pointer-events: none; z-index: 5;
+  box-shadow: 0 0 0 1px rgba(15,23,42,0.75);
+}
+.sc-map-zoom {
+  position: absolute; top: 7px; right: 7px; z-index: 8;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.sc-map-zoom button {
+  width: 30px; height: 30px; border-radius: 7px; border: 1px solid #475569;
+  background: rgba(15,23,36,0.92); color: #f8fafc; font-size: 15px; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.sc-map-zoom button:hover { border-color: #38bdf8; background: #1e293b; }
+.sc-map-hud {
+  position: absolute; left: 6px; bottom: 6px; right: 6px; z-index: 7;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  pointer-events: none;
+}
+.sc-map-badge {
+  background: rgba(15,23,36,0.88); color: #e2e8f0; border: 1px solid rgba(56,189,248,0.45);
+  border-radius: 6px; padding: 2px 7px; font-size: 9.5px; font-family: ui-monospace, monospace;
+}
+.sc-map-attr {
+  font-size: 9.2px; color: var(--text-dim); margin-top: 4px; line-height: 1.3;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+body.theme-light .sc-map-box { background: #f1f5f9; }

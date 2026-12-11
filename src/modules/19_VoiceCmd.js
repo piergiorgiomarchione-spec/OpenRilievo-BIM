@@ -161,15 +161,15 @@ const VoiceCmd = (() => {
     if (/(imposta|cambia|seleziona)?\s*(comune|citta|città|localita|località)\s+([a-zàèéìòù'\s]{2,})/.test(s)) {
       const mC = s.match(/(?:comune|citta|città|localita|località)\s+(?:di\s+)?([a-zàèéìòù'\s]{2,})/);
       const q = mC ? mC[1].trim() : "";
-      const hit = SiteClimate.CAPITALS.find(c => c[0].toLowerCase() === q) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().startsWith(q)) || SiteClimate.CAPITALS.find(c => c[0].toLowerCase().includes(q));
-      if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nel database offline (107 province).`); return { ok: false, reason: "site_missing" }; }
+      const hit = SiteClimate.findComune ? SiteClimate.findComune(q) : null;
+      if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nei ${SiteClimate.COMUNI_COUNT || 7904} Comuni italiani offline.`); return { ok: false, reason: "site_missing" }; }
       ProjectStore.snapshot();
       st.site = {
-        comune: hit[0], prov: hit[1], cap: SiteClimate.getCapForProv(hit[1], ""),
-        lat: hit[2], lon: hit[3], alt: hit[4], zona: hit[5], gg: hit[6], tEst: hit[7]
+        comune: hit[0], prov: hit[1], cap: hit[2] || SiteClimate.getCapForProv(hit[1], ""), belfiore: hit[3] || "",
+        lat: hit[4], lon: hit[5], alt: hit[6], zona: hit[7], gg: hit[8], tEst: hit[9]
       };
       ProjectStore.emit("voice_site");
-      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • Zona ${hit[5]} • ${hit[6]} GG`, 2800);
+      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • CAP ${st.site.cap} • Zona ${hit[7]} • ${hit[8]} GG`, 2800);
       return { ok: true, intent: "site" };
     }
 
