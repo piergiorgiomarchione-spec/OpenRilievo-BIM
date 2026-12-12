@@ -8,13 +8,13 @@
 <link rel="canonical" href="https://openrilievo.it/evidenze.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://openrilievo.it/evidenze.html">
-<meta property="og:title" content="Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.8">
+<meta property="og:title" content="Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.9">
 <meta property="og:description" content="Dati documentati in raccolta, dati di contesto nazionali (CNI, IFEL, ISTAT, Inarcassa, Cassa Geometri), limiti noti ed esiti negativi di OpenRilievo BIM.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoFinestraFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.8</title>
+<title>Risultati e sperimentazioni (Evidenze) — OpenRilievo BIM v1.0.9</title>
 <style>
   :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
   * { box-sizing:border-box; }
@@ -54,7 +54,7 @@
 <body>
   <header>
     <div class="wrap hdr">
-      <a class="brand" href="./index.html">OpenRilievo BIM <small style="color:var(--blue);font-weight:700;">v1.0.8</small></a>
+      <a class="brand" href="./index.html">OpenRilievo BIM <small style="color:var(--blue);font-weight:700;">v1.0.9</small></a>
       <nav aria-label="Navigazione">
         <a href="./index.html">Home</a>
         <a href="./evidenze.html">Risultati e sperimentazioni</a>
@@ -67,7 +67,7 @@
     </div>
   </header>
   <main class="wrap">
-    <span class="badge">Versione v1.0.8 RC2 · 12 dicembre 2026 · Accessibile anche senza JavaScript</span>
+    <span class="badge">Versione v1.0.9 · 12 dicembre 2026 · Accessibile anche senza JavaScript</span>
     <h1>Risultati e sperimentazioni (Evidenze)</h1>
     <p><strong>URL per Agenda Digitale 2026</strong> <a href="https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/">https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/</a> --&gt; <a href="https://openrilievo.it/">OpenRilievo.it</a></p>
     <p><strong>Stato raccolta:</strong> In fase di raccolta. Questa pagina separa in modo netto risultati e pareri reali documentati, contesto nazionale e scenari simulati.</p>
@@ -148,11 +148,7 @@
         <li><strong>72 PDF di prova:</strong> 24 letture di immagini e metadati corrette, 24 rifiuti previsti per documenti solo vettoriali, 24 letture da correggere per scale fuori dal perimetro scelto (1:500, 1:1000, 1:2000).</li>
         <li><strong>32 controlli aggiuntivi su PDF a 1:100 e 1:200:</strong> è emerso un problema nel calcolo dell’ingombro dell’immagine (confermato da 4 verifiche tramite caricamento file sui campioni 289, 293, 305 e 309).</li>
       </ul>
-      <p><strong>Stato candidata 1.0.8 RC1 → RC2 (12 dicembre 2026 · Chromium 158 su Linux · dati sintetici):</strong></p>
-      <ul>
-        <li><strong>Candidata 1.0.8 RC1:</strong> superati <strong>320/320</strong> controlli su <code>prove.py</code> (216 DXF + 104 PDF), <strong>4/4</strong> caricamenti <code>verifica_sfondo.py</code> (<code>5.00×3.75m</code> e <code>18.00×13.50m</code>), IfcOpenShell EXPRESS su 3 campioni storici <code>v1.0.0</code> + 2 IFC4X3 runtime + IFC4 Termico, <code>ezdxf</code> e <code>gbXML 6.01 XSD</code>. Sono invece falliti: pulsante Riprendi/Archivio, export ZIP foto (<code>crc32</code>), listener duplicato su Importa, PDF <code>multi0</code> (<code>Scala 1:100 e 1:200</code>), label WCAG <code>chkWpKeepOrig</code> e <code>GuidedTour</code> in suite Node.</li>
-        <li><strong>Candidata 1.0.8 RC2:</strong> corretti tutti e 7 i blocchi rilevati su RC1, rimosso il residuo <code>1.0.6</code> nell'header IFC e aggiunti i campioni sintetici <code>Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc</code> / <code>IFC4_Termico.ifc</code> (mantenendo distinti i 3 file storici <code>v1.0.0</code>). In attesa di ri-esecuzione finale completa su Node 20, Chromium/Playwright e <code>publiccode-parser</code> con rete.</li>
-      </ul>
+      <p><strong>Prove locali del 12 dicembre 2026</strong> Su Chromium in ambiente Linux la versione 1.0.9 ha restituito gli esiti attesi in 320 casi sintetici (216 DXF e 104 PDF), inclusi i rifiuti previsti. Verificate anche le dimensioni di quattro sfondi PDF e la riapertura di copie ZIP con 0, 2 e 8 foto. Il campione non misura l’affidabilità generale su immobili o telefoni reali. I campioni IFC della RC2 restano disponibili come riferimento storico. Le prove non costituiscono certificazione.</p>
       <p style="font-size:13px;color:var(--muted);">Le prove automatiche verificano comportamenti specifici. Le prove sul campo con le persone ci aiutano a capire dove il programma è difficile da usare. I risultati si riferiscono alla versione indicata: non attestano precisione professionale, compatibilità con tutti i dispositivi o approvazione da parte di enti. Candidatura Developers Italia: <a href="https://github.com/italia/catalogo-software/issues/58" target="_blank" rel="noopener">italia/catalogo-software#58 ↗</a>.</p>
       <p><strong>Aiutaci con un caso che manca</strong> — Descrivi il passaggio, il risultato atteso e quello ottenuto. Evita di pubblicare planimetrie reali, indirizzi, dati personali o immagini riservate. Quando possibile riproduci il problema con un esempio fittizio.</p>
     </section>
@@ -160,7 +156,7 @@
   </main>
   <footer>
     <div class="wrap">
-      <strong>OpenRilievo BIM v1.0.8 RC2</strong> (12 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Elaborazione locale (`connect-src 'none'`), nessuna AI. La digitazione è 100% offline; la dettatura vocale usa il servizio del dispositivo/browser. Autore: <strong>Piergiorgio Marchione</strong> (<a href="./index.html#chi-sono">Chi sono</a> · <a href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>).
+      <strong>OpenRilievo BIM v1.0.9</strong> (12 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Elaborazione locale (`connect-src 'none'`), nessuna AI. La digitazione è 100% offline; la dettatura vocale usa il servizio del dispositivo/browser. Autore: <strong>Piergiorgio Marchione</strong> (<a href="./index.html#chi-sono">Chi sono</a> · <a href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>).
     </div>
   </footer>
 </body>

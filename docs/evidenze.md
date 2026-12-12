@@ -1,7 +1,7 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
 - **Data aggiornamento:** 10 dicembre 2026
-- **Versione corrente:** `v1.0.8`
+- **Versione corrente:** `v1.0.9`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)
@@ -40,7 +40,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 10/12/2026 | `v1.0.2` | Audit Chromium su `VoiceCmd.run` (senza microfono) | 9 frasi testuali con articoli (`una parete`, `un divano`), negazioni (`Non modificare...`), decimali parlati (`tre metri e mezzo`, `due metri e settanta`), `sud` vs `su`, `nord` nel disegno muro, `vano 99` inesistente e `4,32` arrotondato a `4,30`. | **Corretto in `v1.0.3`** + regressioni in `tests/run-tests.mjs` `[20/20]`. |
 | 10/12/2026 | `v1.0.1` | Smartphone reali (Android + iPhone) | Contesto WebGL perso dopo Galleria Android; falsa rilevazione idrante vicino a fancoil; altezza fancoil ereditata `2,10 m`; freccia 3D troncata; cache SW `cache-first`. | **Corretti in `v1.0.1`–`v1.0.2`** (SW passato a `network-first`). |
-| In raccolta | `v1.0.8` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
+| In raccolta | `v1.0.9` | Test con 5 utenti nuovi (obiettivo interno 4/5 autonomi entro 5 min) | Dati non ancora raccolti su persone esterne. | Pianificato; i risultati (inclusi errori e rinunce) verranno pubblicati qui con data reale. |
 
 ---
 
@@ -92,6 +92,4 @@ Le prove automatiche verificano comportamenti specifici. Le prove sul campo con 
 **Aiutaci con un caso che manca** — Descrivi il passaggio, il risultato atteso e quello ottenuto. Evita di pubblicare planimetrie reali, indirizzi, dati personali o immagini riservate. Quando possibile riproduci il problema con un esempio fittizio.
 
 
-> **Aggiornamento candidata `1.0.8 RC1 -> RC2` (12 dicembre 2026 · Chromium 158 Linux · dati sintetici):**
-> - Su **`1.0.8 RC1`**: `prove.py` **320/320 OK**, `verifica_sfondo.py` **4/4 OK** (`5.00×3.75m` e `18.00×13.50m`), IfcOpenShell EXPRESS + `ezdxf` + `gbXML 6.01 XSD` superati; rilevati 7 difetti bloccanti (`openProjectModal`, `crc32`, doppio listener `inputImportJSON`, `multi0.pdf`, label `chkWpKeepOrig`, `GuidedTour` in `run-tests.mjs`, residuo `1.0.6` in header IFC).
-> - Su **`1.0.8 RC2`**: applicate tutte le 7 correzioni e aggiunti i campioni sintetici `Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc` e `Demo_RC2_Appartamento_v1.0.8_IFC4_Termico.ifc` (i 3 modelli in `examples/Demo_01..03` restano esplicitamente identificati come campioni storici `v1.0.0`). In attesa di ri-esecuzione completa su Node 20, Chromium/Playwright e `publiccode-parser` online. Nessuna delle prove elencate costituisce certificazione software né audit di terzi.
+> **Prove locali del 12 dicembre 2026** — Su Chromium in ambiente Linux la versione 1.0.9 ha restituito gli esiti attesi in 320 casi sintetici (216 DXF e 104 PDF), inclusi i rifiuti previsti. Verificate anche le dimensioni di quattro sfondi PDF e la riapertura di copie ZIP con 0, 2 e 8 foto. Il campione non misura l’affidabilità generale su immobili o telefoni reali. I campioni IFC della 1.0.8 RC2 rimangono riferimenti storici.

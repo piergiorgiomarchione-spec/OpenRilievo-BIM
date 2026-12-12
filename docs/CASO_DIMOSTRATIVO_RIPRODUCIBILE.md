@@ -1,4 +1,4 @@
-# Caso Dimostrativo Riproducibile — OpenRilievo BIM `v1.0.8`
+# Caso Dimostrativo Riproducibile — OpenRilievo BIM `v1.0.9`
 
 ## 1. Tavola di partenza (riferimento fisso)
 - **Oggetto:** Appartamento piano terra (`examples/Demo_01_Appartamento_Completo_IFC4X3.ifc` e `examples/Demo_01_Appartamento_gbXML_601.xml`), Comune di riferimento `Milano (MI)` (`20121`, Zona `E`, `2404 GG`), altezza netta `H = 2,70 m`.

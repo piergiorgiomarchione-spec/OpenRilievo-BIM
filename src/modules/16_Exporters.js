@@ -1,6 +1,7 @@
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.8";
+  const APP_VERSION_NUM = "1.0.9";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
+  const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
     const t = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
@@ -661,7 +662,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(ifcFileName(st.name, "IFC4X3"))},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -790,7 +791,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(ifcFileName(st.name, "IFC4_Termico"))},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -984,7 +985,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.8 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.9 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -1316,26 +1317,26 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.8.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il repository completo e solo dati sintetici:",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.0.8.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego i sorgenti modulari di OpenRilievo BIM e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
-      "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
+      "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file offline-first nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
       "- Licenza: EUPL-1.2 (codice, conforme OSI e Linee Guida AgID art. 69 CAD, copyleft forte anche in SaaS) e CC BY-SA 4.0 (documentazione).",
       "",
       "PROTOCOLLO OBBLIGATORIO DI LAVORO (DA SEGUIRE A OGNI INTERVENTO):",
-      "1. VERIFICA DELL'ESISTENTE: Ispeziona sempre il codice reale del file allegato prima di scrivere patch. Non riscrivere sezioni alla cieca e NON inserire mai tag letterali di apertura/chiusura script dentro template string JS (troncano il parser HTML).",
+      "1. VERIFICA DELL'ESISTENTE: Ispeziona sempre il codice reale dei sorgenti allegati prima di scrivere patch. Non riscrivere sezioni alla cieca e NON inserire mai tag letterali di apertura/chiusura script dentro template string JS (troncano il parser HTML).",
       "2. VINCOLI ARCHITETTONICI INDEROGABILI:",
       "   - Architettura 100% single-file HTML5 + CSS3 + Vanilla JS + Canvas 2D + WebGL 1.0, zero dipendenze esterne/CDN, CSP attiva con `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`.",
-      "   - Preserva integralmente tutti i moduli (0..17), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
+      "   - Preserva integralmente tutti i moduli (00..27 in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
       "   - Zero output audio / sintesi vocale (non usare mai `speechSynthesis`) e zero dialoghi nativi browser (`alert`, `confirm`, `prompt`).",
-      "   - All'avvio l'app carica sempre la planimetria DEMO plausibile (`👁️ DEMO` / `📐 Progetto`, mai 'Rilievo Attivo').",
+      "   - Avvio con launcher bianco. Apri demo solo su richiesta, stanza guidata e tour separati dai progetti personali.",
       "   - Regola infissi: tra due vani interni solo Porte (`IfcDoor`); Porte-Finestre (`PF`) solo tra vano interno ed esterno/balcone; Finestre (`F`) sui muri perimetrali esterni.",
       "3. SCOVARE BUG E VULNERABILITA': Controlla attivamente bilanciamento parentesi/graffe/quadre, stringhe/commenti, ID DOM, sanitizzazione JSON (`Security.validateAndSanitizeProjectJSON`), anti-XSS (`escHtml`/`escXml`), anti-CSV-injection, magic-bytes media e decompression bomb.",
-      "4. TEST AUTOMATICI OBBLIGATORI PRIMA DI RESTITUIRE I FILE: Esegui uno script di verifica completo (0 errori lexer JS, 0 errori CSS, 2 soli tag script esterni, 0 ID DOM mancanti, 0 dialoghi nativi, CSP attiva, calcolo SHA-256) e genera sia `.html` sia `.zip` aggiornando il numero di versione.",
+      "4. Modifica src/, ricostruisci con node scripts/build-singlefile.mjs. Verifica avvio reale, node tests/run-tests.mjs e node tests/playwright-e2e.mjs --smoke. Verifica salvataggio e ripristino in profilo pulito. Riporta errori e prove non eseguite. Conserva CNAME e workflow. Non pubblicare senza autorizzazione.",
       "5. SUGGERIMENTI ORDINATI PER SINGOLI OGGETTI / ELEMENTI: Quando proponi migliorie o sviluppi futuri, organizzali sempre per singolo elemento BIM (Muri & Parapetti, Infissi & Varchi, Vani & Polilinee, Cucina modulare & Arredi, Sanitari & Impianti MEP, Sicurezza Antincendio, Scale & Pilastri, Import PDF Catastale / DXF).",
       "",
       "Conferma di aver acquisito il dossier storico, l'architettura completa e le regole operative, poi proponi una breve checklist di verifica dell'esistente e attendi le mie indicazioni.",
@@ -1348,12 +1349,12 @@ const Exporters = (() => {
       "2. **La visione progettuale (P. Marchione):** Creare uno strumento **libero, gratuito, leggero e autonomo** che giri direttamente nel browser di uno smartphone, tablet o PC **senza installazioni, senza abbonamenti e senza server esterni**, trasformando in tempo reale il rilievo speditivo in un modello **OpenBIM (IFC4X3)** e **CAD (DXF)** interoperabile.",
       "3. **Sovranità digitale e trasparenza PA (EUPL-1.2 & Offline-first):**",
       "   - Rilasciato con **Licenza Pubblica dell'Unione Europea v. 1.2 (EUPL-1.2)** per garantire che il software resti per sempre aperto e riutilizzabile da professionisti, studenti e Pubbliche Amministrazioni (art. 69 CAD).",
-      "   - Progettato con **CSP `connect-src 'none'`** affinché nessun dato di rilievo, planimetria catastale o foto 360° esca mai dal dispositivo dell'utente.",
+      "   - Progettato con **CSP `connect-src 'none'`** per il lavoro locale. La dettatura può usare servizi del browser. Le destinazioni di salvataggio dipendono dalle scelte dell’utente.",
       "4. **Evoluzione incrementale guidata dall'uso reale:**",
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.8`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.9`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -1391,14 +1392,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.8.html`) e questo documento (`OpenRilievo_BIM_v1.0.8_Specifiche_AI.md`).",
-      "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.9_Specifiche_AI.md`).",
+      "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.8_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.9_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -1451,13 +1452,13 @@ const Exporters = (() => {
     });
     const files = {
       json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
-      ifc4x3: mk(`${safeName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
-      ifc4Thermal: mk(`${safeName}_${APP_VERSION_TAG}_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      ifc4x3: mk(ifcFileName(st.name, "IFC4X3"), ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(ifcFileName(st.name, "IFC4_Termico"), ifcThermStr, "Piano attivo (involucro termico)"),
       gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.8.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.9.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -1500,7 +1501,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.8 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.9 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -1512,7 +1513,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.8 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.9 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -1526,7 +1527,7 @@ const Exporters = (() => {
     return { name: `${safeName}_progetto.json`, content, sha256: Security.sha256Hex(content) };
   }
   const downloadEncryptedJSON = async () => {
-    const pwd = await UI.askInput("🔐 Cifra Rilievo (AES-256-GCM)", "Passphrase locale (min. 6 caratteri)", "", "Es. Rilievo#2026");
+    const pwd = await UI.askInput("🔐 Cifra Rilievo (AES-256-GCM)", "Passphrase locale (min. 6 caratteri)", "", "password");
     if (!pwd) return;
     if (String(pwd).length < 6) return Utils.toast("⚠️ Inserisci una passphrase di almeno 6 caratteri.", 3000);
     try {
@@ -1558,6 +1559,9 @@ const Exporters = (() => {
         const wr = await fh.createWritable();
         await wr.write(blob);
         await wr.close();
+        const actual = await fh.getFile();
+        if (actual.size !== blob.size || Security.sha256Hex(new Uint8Array(await actual.arrayBuffer())) !== Security.sha256Hex(new Uint8Array(await blob.arrayBuffer())))
+          throw new Error("Verifica copia non riuscita");
         return { status: "saved_verified", method: "file_picker", bytes: blob.size, filename };
       } catch (err) {
         if (err && err.name === "AbortError") return { status: "cancelled", method: "file_picker", bytes: blob.size, filename };
@@ -1632,6 +1636,7 @@ const Exporters = (() => {
     for (let i = 0; i < totalEntries; i++) {
       if (ptr + 46 > u8.length || dv.getUint32(ptr, true) !== 0x02014b50) throw new Error("Intestazione ZIP centrale corrotta");
       const method = dv.getUint16(ptr + 10, true);
+      const expectedCRC = dv.getUint32(ptr + 16, true);
       const compSize = dv.getUint32(ptr + 20, true);
       const uncompSize = dv.getUint32(ptr + 24, true);
       const nameLen = dv.getUint16(ptr + 28, true);
@@ -1656,12 +1661,21 @@ const Exporters = (() => {
         fileBytes = compSlice;
       } else if (method === 8 && typeof DecompressionStream !== "undefined") {
         const ds = new DecompressionStream("deflate-raw");
-        const writer = ds.writable.getWriter();
-        writer.write(compSlice); writer.close();
-        fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        const reader = new Blob([compSlice]).stream().pipeThrough(ds).getReader();
+        fileBytes = new Uint8Array(uncompSize);
+        let pos = 0;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (pos + value.length > uncompSize) { await reader.cancel(); throw new Error("Dimensione ZIP incoerente"); }
+          fileBytes.set(value,pos); pos += value.length;
+        }
+        if (pos !== uncompSize) throw new Error("Archivio ZIP incompleto");
       } else {
         throw new Error(`Metodo compressione ZIP non supportato (${method}) per ${rawName}`);
       }
+      if (out.has(rawName) || fileBytes.length !== uncompSize || crc32(fileBytes) !== expectedCRC)
+        throw new Error("Voce ZIP duplicata o danneggiata: " + rawName);
       out.set(rawName, fileBytes);
     }
     return out;
@@ -1673,7 +1687,7 @@ const Exporters = (() => {
     const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
     const rev = Number(st.revision || 1);
     const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
-      ? await MediaStore.exportProjectMediaBundle(pid, 48 * 1024 * 1024)
+      ? await MediaStore.exportProjectMediaBundle(pid)
       : { expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, items: [] };
 
     const projJson = JSON.stringify(st, null, 2);
@@ -1719,6 +1733,9 @@ const Exporters = (() => {
     };
     entries.unshift({ name: "manifest.json", content: JSON.stringify(manifestObj, null, 2) });
 
+    if (entries.length > 120 || new Blob([projJson]).size > 16 * 1024 * 1024 ||
+        new Blob([JSON.stringify({ ...st,mediaBundle })]).size > 48 * 1024 * 1024)
+      return Utils.toast("Copia ZIP troppo grande. Prova il backup JSON con foto o riduci gli allegati.", 5500);
     const zipBlob = buildPortableZipBlob(entries);
     const outName = `${safeName}_rev${rev}_copia_portabile.zip`;
     const res = await saveWithPickerOrDownload(zipBlob, outName, "application/zip");
@@ -1736,6 +1753,9 @@ const Exporters = (() => {
     if (!files.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
     const projTxt = dec.decode(files.get("progetto.json"));
     const manifest = files.has("manifest.json") ? JSON.parse(dec.decode(files.get("manifest.json"))) : null;
+    if (manifest?.format !== "OpenRilievo_PortableZip_v1" || !Array.isArray(manifest.media) ||
+        manifest.media.length !== manifest.photosIncluded || !manifest.projectJsonSha256)
+      throw new Error("Manifest della copia portabile assente o incoerente");
     if (manifest && manifest.projectJsonSha256 && Security.sha256Hex(projTxt) !== manifest.projectJsonSha256) {
       throw new Error("Verifica SHA-256 di progetto.json fallita");
     }
@@ -1744,15 +1764,16 @@ const Exporters = (() => {
     if (manifest && Array.isArray(manifest.media)) {
       for (const m of manifest.media) {
         const bin = files.get(m.path);
-        if (!bin) { missingPhotos++; continue; }
+        if (!bin) throw new Error("Manca la foto " + m.path);
         if (m.binarySha256 && Security.sha256Hex(bin) !== m.binarySha256) {
           throw new Error(`Hash SHA-256 non valido per l'immagine ${m.path}`);
         }
         const dataUrl = uint8ArrayToDataUrl(bin, m.mime || "image/jpeg");
         let originalDataUrl = undefined;
-        if (m.originalPath && files.has(m.originalPath)) {
+        if (m.originalPath) {
           const ob = files.get(m.originalPath);
-          if (!m.originalBinarySha256 || Security.sha256Hex(ob) === m.originalBinarySha256) {
+          if (!ob || (m.originalBinarySha256 && Security.sha256Hex(ob) !== m.originalBinarySha256)) throw new Error("Foto di partenza mancante o danneggiata");
+          {
             originalDataUrl = uint8ArrayToDataUrl(ob, "image/jpeg");
           }
         }
@@ -1765,7 +1786,7 @@ const Exporters = (() => {
       }
     }
     const projObj = JSON.parse(projTxt);
-    if (items.length) {
+    if (items.length || manifest.isPartial) {
       projObj.mediaBundle = {
         format: "OpenRilievo_MediaBundle_v2",
         expectedCount: manifest ? (manifest.photosExpected || items.length) : items.length,
@@ -1786,6 +1807,7 @@ const Exporters = (() => {
       : { format: "OpenRilievo_MediaBundle_v2", projectId: pid, expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, count: 0, items: [] };
     const payload = { ...JSON.parse(JSON.stringify(st)), mediaBundle };
     const content = JSON.stringify(payload, null, 2);
+    if (new Blob([content]).size > 48 * 1024 * 1024) return Utils.toast("Backup oltre 48 MiB. Riduci gli allegati.", 5000);
     const sha = Security.sha256Hex(content);
     const outName = `${safeName}_backup_portabile_foto.json`;
     const res = await saveWithPickerOrDownload(content, outName, "application/json");
@@ -1832,8 +1854,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.8.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.8.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.9.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.9.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -1869,7 +1891,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.8 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.9 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1894,7 +1916,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.9.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1911,7 +1933,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.9.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -2047,7 +2069,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.8</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.9</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">

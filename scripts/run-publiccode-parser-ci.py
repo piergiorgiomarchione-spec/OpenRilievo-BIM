@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/run-publiccode-parser-ci.py — OpenRilievo BIM v1.0.8 (EUPL-1.2)
+scripts/run-publiccode-parser-ci.py — OpenRilievo BIM v1.0.9 (EUPL-1.2)
 Downloads the official publiccode-parser release from github.com/publiccodeyml/libpubliccode,
 strictly verifies the SHA-256 integrity of the downloaded binary/archive, and validates publiccode.yml.
 """

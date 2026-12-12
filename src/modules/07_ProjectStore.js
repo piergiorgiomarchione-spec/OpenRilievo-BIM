@@ -2150,10 +2150,11 @@ const ProjectStore = (() => {
     }, 600);
   }
 
-  function idbPutAndVerify(rec, expectedBaseRev) {
+  function idbPutAndVerify(rec, expectedBaseRev, attachments = []) {
     return new Promise((resolve, reject) => {
       if (!db) return reject(new Error("Database IndexedDB non inizializzato"));
       const stores = db.objectStoreNames.contains("project_revisions") ? [STORE_NAME, "project_revisions"] : [STORE_NAME];
+      if (attachments.length) stores.push("media360");
       let tx;
       try { tx = db.transaction(stores, "readwrite"); } catch (err) { return reject(err); }
       let conflictInfo = null;
@@ -2215,6 +2216,10 @@ const ProjectStore = (() => {
                 });
               } catch (_) {}
             }
+            if (attachments.length) {
+              const media = tx.objectStore("media360");
+              for (const row of attachments) media.put(row);
+            }
             st.put(rec);
           }
         };
@@ -2223,7 +2228,7 @@ const ProjectStore = (() => {
     });
   }
 
-  function saveNow(notify = false) {
+  function saveNow(notify = false, attachments = []) {
     if (ephemeralMode) {
       if (notify) {
         Utils.toast("ℹ️ Stanza guidata temporanea: usa «➕ Salva come Nuovo» in 💾 Progetti per salvarla in archivio.", 3800);
@@ -2260,12 +2265,17 @@ const ProjectStore = (() => {
       let idbOk = false, idbErr = null, idbConflict = null, lsOk = false, lsErr = null;
       if (db) {
         try {
-          const putRes = await idbPutAndVerify(rec, baseRev);
+          const putRes = await idbPutAndVerify(rec, baseRev, attachments);
           if (putRes && putRes.conflict) idbConflict = putRes;
           else idbOk = true;
         } catch (err) { idbErr = err; }
       } else { idbErr = new Error("IndexedDB non disponibile"); }
 
+      if (attachments.length && !idbOk) {
+        return {ok:false, error: idbConflict ? "Conflitto tra versioni. Importa una copia separata." :
+          (idbErr?.message || "Archivio non disponibile per le foto")};
+      }
+      if (attachments.length) MediaStore.invalidateAttachments(attachments);
       if (idbConflict) {
         if (targetProjId === activeProjId) {
           saveStatus = {
@@ -2413,7 +2423,7 @@ const ProjectStore = (() => {
       try {
         const probe = JSON.parse(plainText);
         if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
-          const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
+          const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "password") : null);
           if (!pwd) throw new Error("Decifratura annullata");
           plainText = await Security.decryptProjectPayload(plainText, pwd);
         }
@@ -2440,14 +2450,10 @@ const ProjectStore = (() => {
         clean.revision = 1;
       }
 
-      let mediaReport = { ok: true, restored: 0, failed: 0 };
-      if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
-        mediaReport = await MediaStore.importProjectMediaBundle(mediaBundle, targetId);
-        if (!mediaReport.ok && opts.strictMedia) {
-          throw new Error(`Ripristino allegati fallito (${mediaReport.failed} immagini corrotte o oltre soglia)`);
-        }
-      }
-
+      const attachments = mediaBundle ? MediaStore.prepareAttachments(mediaBundle, targetId) : [];
+      if (mode === "replace" && mediaBundle && (mediaBundle.isPartial || mediaBundle.omitted))
+        throw new Error("Backup parziale. Importalo come copia separata.");
+      const mediaReport = { restored: attachments.length, failed:0 };
       ephemeralMode = false;
       state = clean;
       activeProjId = targetId;
@@ -2458,8 +2464,8 @@ const ProjectStore = (() => {
       committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
       dirtyRev = committedRev;
       selected = null; inspectorOpen = false;
-      emit("imp");
-      const saveRes = await saveNow(false);
+      emit("load_proj");
+      const saveRes = await saveNow(false, attachments);
       if (saveRes && saveRes.ok === false) {
         throw new Error(saveRes.error || "Salvataggio nell'archivio locale fallito durante il ripristino");
       }
@@ -2480,7 +2486,8 @@ const ProjectStore = (() => {
       dirtyRev = prevSnapshot.dirtyRev;
       selected = prevSnapshot.selected;
       inspectorOpen = prevSnapshot.inspectorOpen;
-      emit("imp_rollback");
+      switchHistoryBucket(activeProjId);
+      emit("load_proj");
       throw err;
     }
   }
@@ -2497,7 +2504,11 @@ const ProjectStore = (() => {
     committedRev = 0; dirtyRev = 0;
     if (!state.name || state.name === "DEMO Appartamento Completo" || state.name === "Anteprima Appartamento Completo") state.name = "Rilievo " + new Date().toLocaleDateString("it-IT");
     if (!wasEphemeral && prevId && prevId !== newId && prevId !== "proj_guided_ephemeral" && typeof MediaStore !== "undefined" && MediaStore.duplicateProjectMedia) {
-      await MediaStore.duplicateProjectMedia(prevId, newId);
+      try { await MediaStore.duplicateProjectMedia(prevId, newId); }
+      catch (err) {
+        Utils.toast("Copia foto incompleta. Conserva il progetto di origine. " + err.message, 6000);
+        return saveNow(false);
+      }
     }
     return saveNow(true);
   }

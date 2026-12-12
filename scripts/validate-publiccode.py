@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/validate-publiccode.py — OpenRilievo BIM v1.0.8 (EUPL-1.2)
+scripts/validate-publiccode.py — OpenRilievo BIM v1.0.9 (EUPL-1.2)
 Validatore riproducibile dello schema publiccode.yml v0.4 (Developers Italia / Art. 69 CAD).
 """
 import sys, re, json
@@ -197,7 +197,7 @@ def main():
     else:
         errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC v1.0.3")
 
-    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.8 (strict)", "file": path, "checks": checks, "errors": errors}
+    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.9 (strict)", "file": path, "checks": checks, "errors": errors}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result["ok"] else 1)
 

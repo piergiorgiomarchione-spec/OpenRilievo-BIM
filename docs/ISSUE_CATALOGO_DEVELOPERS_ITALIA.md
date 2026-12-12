@@ -6,7 +6,7 @@
 ---
 
 **Titolo suggerito:**
-`Richiesta inserimento software open-source: OpenRilievo BIM (v1.0.8)`
+`Richiesta inserimento software open-source: OpenRilievo BIM (v1.0.9)`
 
 **Corpo da compilare nel template:**
 - **URL del repository:** `https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM`

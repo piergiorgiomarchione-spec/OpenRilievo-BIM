@@ -1,9 +1,9 @@
-// sw.js — OpenRilievo BIM v1.0.8 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.0.9 (EUPL-1.2)
 // Service Worker network-first con precache guida minima e stato offline esplicito per documentazione non in cache
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.8`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.9`;
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,7 +27,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys
-        .filter((k) => (k.startsWith(CACHE_PREFIX) || k.startsWith("openrilievo-bim-v") || k.startsWith("openrilievo-bim:")) && k !== CACHE_NAME)
+        .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
         .map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );

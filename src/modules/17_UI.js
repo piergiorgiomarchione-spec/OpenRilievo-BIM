@@ -36,6 +36,9 @@ const UI = (() => {
   if (typeof document !== "undefined") {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (e.defaultPrevented) return;
+        if (_cdResolve) return _closeCompactDialog(null);
+        if (document.getElementById("modalWallPhoto")?.classList.contains("open")) return WallPhoto.close();
         if (document.querySelector(".modal-backdrop.open")) closeModals();
         else { closeMorePopover(); closeWallPopover(); closeToolsPopover(); closeFlyout(); }
       }
@@ -50,7 +53,7 @@ const UI = (() => {
     const r = _cdResolve; _cdResolve = null;
     if (r) r(val);
   }
-  function _openCompactDialog({ title, message = "", fields = [], okLabel = "✓ OK", danger = false }) {
+  function _openCompactDialog({ title, message = "", fields = [], okLabel = "✓ OK", danger = false, cancelLabel = "Annulla" }) {
     return new Promise(resolve => {
       if (_cdResolve) _closeCompactDialog(null);
       _cdResolve = resolve;
@@ -67,8 +70,8 @@ const UI = (() => {
         const wrap = document.createElement("div"); wrap.className = "field";
         if (cfg.label) { const lb = document.createElement("label"); lb.textContent = cfg.label; wrap.appendChild(lb); }
         const inp = document.createElement("input");
-        inp.type = "text";
-        inp.inputMode = cfg.inputMode || "decimal";
+        inp.type = cfg.inputMode === "password" ? "password" : "text";
+        inp.inputMode = inp.type === "password" ? "text" : cfg.inputMode || "decimal";
         inp.autocomplete = "off";
         inp.value = cfg.value !== undefined ? String(cfg.value) : "";
         inp.addEventListener("keydown", e => {
@@ -78,6 +81,7 @@ const UI = (() => {
         wrap.appendChild(inp); fEl.appendChild(wrap);
         return inp;
       });
+      document.getElementById("btnCdCancel").textContent = cancelLabel;
       okBtn.textContent = okLabel;
       okBtn.className = danger ? "btn sm danger" : "btn sm primary";
       okBtn.style.background = danger ? "" : "#16a34a";
@@ -88,8 +92,8 @@ const UI = (() => {
         else _closeCompactDialog(inputs.map(i => i.value));
       };
       document.getElementById("btnCdCancel").onclick = () => _closeCompactDialog(inputs.length ? null : false);
-      document.getElementById("btnCdClose").onclick = () => _closeCompactDialog(inputs.length ? null : false);
-      dlg.onclick = (e) => { if (e.target === dlg) _closeCompactDialog(inputs.length ? null : false); };
+      document.getElementById("btnCdClose").onclick = () => _closeCompactDialog(null);
+      dlg.onclick = (e) => { if (e.target === dlg) _closeCompactDialog(null); };
       dlg.classList.add("open");
       if (inputs[0]) setTimeout(() => { inputs[0].focus(); inputs[0].select(); }, 30);
     });
@@ -100,8 +104,8 @@ const UI = (() => {
   function askDualInput(title, label1, value1, label2, value2) {
     return _openCompactDialog({ title, fields: [{ label: label1, value: value1, inputMode: "decimal" }, { label: label2, value: value2, inputMode: "decimal" }], okLabel: "✓ Conferma" });
   }
-  function askConfirm(title, message, okLabel = "✓ Conferma", danger = false) {
-    return _openCompactDialog({ title, message, fields: [], okLabel, danger });
+  function askConfirm(title, message, okLabel = "✓ Conferma", danger = false, cancelLabel = "Annulla") {
+    return _openCompactDialog({ title, message, fields: [], okLabel, danger, cancelLabel });
   }
   const closeWallPopover = () => { const el = document.getElementById("wallPopover"); if (el) el.classList.remove("open"); };
   const closeToolsPopover = () => { const el = document.getElementById("toolsPopover"); if (el) el.classList.remove("open"); };
@@ -874,6 +878,30 @@ const UI = (() => {
     }
   }
 
+  async function openProjectModal(opts = {}) {
+    const st = ProjectStore.state || {};
+    const elName = document.getElementById("inputProjName");
+    const elH = document.getElementById("inputRoomHeight");
+    const elAuth = document.getElementById("inputModelAuthor");
+    const elOrg = document.getElementById("inputModelOrg");
+    const elBt = document.getElementById("inputBuildingType");
+    if (elName) elName.value = st.name || "";
+    if (elH) elH.value = st.roomHeight;
+    if (elAuth) elAuth.value = st.modelAuthor || "";
+    if (elOrg) elOrg.value = st.modelOrg || "";
+    if (elBt) elBt.value = st.buildingType || "SingleFamily";
+    const srch = document.getElementById("inputArchiveSearch");
+    if (srch && !srch._bound) {
+      srch._bound = true;
+      srch.addEventListener("input", () => renderProjectsList(srch.value, opts));
+    }
+    if (srch && opts.resetSearch !== false) srch.value = "";
+    await ProjectStore.refreshProjectList();
+    renderProjectsList(srch ? srch.value : "", opts);
+    openModal("modalProject");
+  }
+
+  let setSiteMapActive;
   function initEvents() {
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
       switchTab(b.dataset.tab);
@@ -1133,30 +1161,6 @@ const UI = (() => {
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
-    async function openProjectModal(opts = {}) {
-      const st = ProjectStore.state || {};
-      const elName = document.getElementById("inputProjName");
-      const elH = document.getElementById("inputRoomHeight");
-      const elAuth = document.getElementById("inputModelAuthor");
-      const elOrg = document.getElementById("inputModelOrg");
-      const elBt = document.getElementById("inputBuildingType");
-      if (elName) elName.value = st.name || "";
-      if (elH) elH.value = st.roomHeight;
-      if (elAuth) elAuth.value = st.modelAuthor || "";
-      if (elOrg) elOrg.value = st.modelOrg || "";
-      if (elBt) elBt.value = st.buildingType || "SingleFamily";
-      const srch = document.getElementById("inputArchiveSearch");
-      if (srch && !srch._bound) {
-        srch._bound = true;
-        srch.addEventListener("input", () => renderProjectsList(srch.value, opts));
-      }
-      if (srch && opts.resetSearch !== false) srch.value = "";
-      await ProjectStore.refreshProjectList();
-      renderProjectsList(srch ? srch.value : "", opts);
-      openModal("modalProject");
-    }
-    UI.openProjectModal = openProjectModal;
-
     document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
     document.getElementById("inputProjName").addEventListener("change", e => { ProjectStore.state.name=e.target.value; ProjectStore.emit("m"); });
     document.getElementById("inputModelAuthor")?.addEventListener("change", e => { ProjectStore.state.modelAuthor=e.target.value.trim(); ProjectStore.emit("m"); });
@@ -1214,10 +1218,11 @@ const UI = (() => {
           if (sameExists) {
             const wantReplace = await askConfirm(
               "📂 Progetto già presente",
-              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Annulla per importare in COPIA sicura senza sovrascrivere)`,
+              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Crea copia per importare in COPIA sicura senza sovrascrivere)`,
               "Sostituisci",
-              true
+              true, "Crea copia"
             );
+            if (wantReplace == null) return;
             mode = wantReplace ? "replace" : "copy";
           }
         } catch (preErr) {
@@ -1228,7 +1233,7 @@ const UI = (() => {
         try {
           res = await Exporters.importPortableZip(ab, { mode });
         } catch (impErr) {
-          Utils.toast("❌ Ripristino ZIP fallito — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+          Utils.toast("❌ Ripristino ZIP fallito — verifica l’archivio prima di riprovare: " + (impErr && impErr.message || impErr), 4800);
           return;
         }
         try {
@@ -1240,7 +1245,7 @@ const UI = (() => {
           Utils.toast(`⚠️ Copia ZIP salvata (${res.mediaRestored || 0}/${res.mediaExpected || 0} foto), ma aggiornamento vista incompleto: ${uiErr && uiErr.message || uiErr}`, 4800);
           return;
         }
-        const partNote = res.missingPhotos ? ` (⚠️ ${res.missingPhotos} foto mancanti)` : "";
+        const partNote = res.mediaPartial ? " (copia parziale)" : res.missingPhotos ? ` (⚠️ ${res.missingPhotos} foto mancanti)` : "";
         Utils.toast(`✅ Copia portabile ZIP ripristinata (${mode === "copy" ? "in copia sicura" : "sostituito"} · ${res.mediaRestored || 0}/${res.mediaExpected || 0} foto verificate SHA-256${partNote})`, 4600);
         return;
       }
@@ -1270,10 +1275,11 @@ const UI = (() => {
           if (sameExists) {
             const wantReplace = await askConfirm(
               "📂 Progetto già presente",
-              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Annulla per importare in COPIA sicura senza sovrascrivere)`,
+              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Crea copia per importare in COPIA sicura senza sovrascrivere)`,
               "Sostituisci",
-              true
+              true, "Crea copia"
             );
+            if (wantReplace == null) return;
             mode = wantReplace ? "replace" : "copy";
           }
         }
@@ -1286,7 +1292,7 @@ const UI = (() => {
       try {
         res = await ProjectStore.importProjectJSON(rawTxt, { mode });
       } catch (impErr) {
-        Utils.toast("❌ Importazione annullata — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+        Utils.toast("❌ Importazione annullata — verifica l’archivio prima di riprovare: " + (impErr && impErr.message || impErr), 4800);
         return;
       }
       try {
@@ -1540,7 +1546,7 @@ const UI = (() => {
           : "Trascina o tocca per mettere il pin sull'edificio";
       }
     };
-    const setSiteMapActive = (on) => {
+    setSiteMapActive = (on) => {
       scMapState.active = !!on;
       const offPane = document.getElementById("scMapOfflinePane"), actPane = document.getElementById("scMapActivePane");
       if (offPane) offPane.style.display = scMapState.active ? "none" : "flex";
@@ -1654,7 +1660,7 @@ const UI = (() => {
         "Attivando la mappa il browser scaricherà tessere immagine da OpenStreetMap / Esri / Catasto AdE WMS, trasmettendo loro il tuo IP e il riquadro geografico visualizzato (il rilievo NON viene inviato). Continuare?",
         "Attiva Mappa"
       );
-      if (!okMap) return;
+      if (!okMap || isPaMode()) return;
       if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.904 Comuni restano offline.", 3200);
       setSiteMapActive(true);
     });

@@ -1,4 +1,4 @@
-// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.8)
+// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.9)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -74,14 +74,15 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.waitForTimeout(600);
       if (fs.existsSync(DEMO_CATASTO)) {
         await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
-        await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
+        await p.click("#btnBgScale100"); // scala scelta per il solo esempio PNG
+      await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
         await p.waitForTimeout(700);
         await p.click("#btnBgAutoVectorize");
         await p.waitForTimeout(1800);
       }
     });
     await recordClip(browser, "04_infissi_arredi", { width: 412, height: 740 }, async (p) => {
-      await p.click("#btnLaunchBasic");
+      await p.click("#btnLauncherDemo");
       await p.waitForTimeout(600);
       await p.click("#bbOpenings");
       await p.waitForTimeout(1000);
@@ -91,7 +92,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.waitForTimeout(1100);
     });
     await recordClip(browser, "05_foto_parete", VP, async (p) => {
-      await p.click("#btnLaunchBasic");
+      await p.click("#btnLauncherDemo");
       await p.waitForTimeout(500);
       await p.evaluate(() => {
         const w = ProjectStore.state.walls[0];
@@ -106,7 +107,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       }
     });
     await recordClip(browser, "06_voce_3d", VP, async (p) => {
-      await p.click("#btnLaunchBasic");
+      await p.click("#btnLauncherDemo");
       await p.waitForTimeout(500);
       await p.evaluate(() => {
         VoiceCmd.toggleBar(true);

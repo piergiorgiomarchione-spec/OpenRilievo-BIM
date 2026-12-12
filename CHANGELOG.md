@@ -1,3 +1,10 @@
+## v1.0.9 (2026-12-12) — Stabilizzazione
+
+- Ripristinato l’avvio di Basic ed Expert. Archivio e Riprendi usano la stessa finestra di selezione.
+- Ripristinati i comandi foto parete e la calibrazione immagini. Controllo di integrità delle copie con foto, importazione congiunta di rilievo e allegati, test su due profili indipendenti.
+- Nomi IFC coerenti tra download e intestazione del file, supporto Blob nei test Node.
+- Versione cache separata, verifiche di avvio e aggiornamento della documentazione.
+
 ## v1.0.8 RC2 (2026-12-12) — Candidata Completa (Correzioni RC2 + Vetrina Integrata)
 
 ### Correzioni `v1.0.8 RC2` (12 dicembre 2026 — Revisione su 7 blocchi riprodotti in `RC1`)

@@ -1,9 +1,9 @@
-# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.8`
+# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.9`
 
-- **Software:** OpenRilievo BIM `v1.0.8` (revisione pre-pubblicazione 2026-12-12)
+- **Software:** OpenRilievo BIM `v1.0.9` (revisione pre-pubblicazione 2026-12-12)
 - **Stato dichiarazione trasparente:** controlli automatici/strutturali aggiornati; **audit manuale con lettori di schermo (NVDA, VoiceOver, TalkBack) e verifica `axe-core` su browser reale ancora da completare prima di qualsiasi dichiarazione formale WCAG 2.1 AA** (`publiccode.yml: lineeGuidaDesign: false`).
 
-## Verifiche applicate nella revisione `v1.0.8`
+## Verifiche applicate nella revisione `v1.0.9`
 | Ambito WCAG 2.1 | Stato | Dettaglio |
 | :--- | :---: | :--- |
 | Etichette controlli form (`1.3.1` / `3.3.2` / `4.1.2`) | **✅ Verificato staticamente (`81/81`)** | Tutti i controlli in `src/body.html` sono associati a `<label for>` o `aria-label`. |

@@ -1469,7 +1469,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 
 
 /* ============================================================================
-   v1.0.8: WHITE LAUNCHER (Avvio_OpenRilievo_v3.html / Avvio_390_v3.png)
+   v1.0.9: WHITE LAUNCHER (Avvio_OpenRilievo_v3.html / Avvio_390_v3.png)
    Applied ONLY to #modeLauncher, #tourCard & save/archive dialogs!
    ============================================================================ */
 #modeLauncher.mode-launcher-backdrop {

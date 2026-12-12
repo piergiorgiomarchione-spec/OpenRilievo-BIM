@@ -82,6 +82,7 @@ const MediaStore = (() => {
           out.push({ key: k, projectId: projId, floorId: parts.length >= 3 ? parts[1] : "fl_0", roomId: parts[parts.length - 1], dataUrl: v, sha256: Security.sha256Hex(v) });
         }
       }
+      for (const r of wallMem.values()) if (r.projectId === projId) out.push(r);
       return Promise.resolve(out);
     }
     return new Promise(res => {
@@ -101,6 +102,7 @@ const MediaStore = (() => {
     const prefix = `${projId}__`;
     const keepLegacy = !!opts.keepLegacy;
     let removed = 0;
+    for (const [k,v] of wallMem) if (v.projectId === projId) wallMem.delete(k);
     for (const k of [...mem.keys()]) {
       if (k.startsWith(prefix)) {
         const isLegacy = k.split("__").length === 2;
@@ -144,7 +146,10 @@ const MediaStore = (() => {
       const parts = String(r.key || "").split("__");
       const fid = r.floorId || (parts.length >= 3 ? parts[1] : "fl_0");
       const rid = r.roomId || parts[parts.length - 1];
-      const sr = await savePhoto(rid, r.dataUrl, { projectId: dstProjId, floorId: fid });
+      const sr = r.kind === "wall_photo" ? await saveWallPhoto({
+        ...r, projectId:dstProjId, cleanDataUrl:r.dataUrl, includeOriginal:!!r.originalDataUrl
+      }) : await savePhoto(rid, r.dataUrl, { projectId: dstProjId, floorId: fid });
+      if (!sr.ok) throw new Error(sr.error || "Copia della foto non riuscita");
       if (sr.ok) copied++;
     }
     return { ok: true, copied };
@@ -239,6 +244,42 @@ const MediaStore = (() => {
     };
   }
 
+  // Validate all attachments before starting the project + media transaction.
+  function prepareAttachments(bundle, projectId) {
+    const seen = new Set();
+    let size = 0;
+    if (!Array.isArray(bundle.items) || (bundle.includedCount != null && bundle.includedCount !== bundle.items.length))
+      throw new Error("Numero di allegati incoerente");
+    return bundle.items.map(it => {
+      const wall = it.kind === "wall_photo";
+      const floorId = Security.safeId(it.floorId || "fl_0");
+      const roomId = Security.safeId(it.roomId || "default");
+      const wallId = Security.safeId(it.wallId || "w");
+      const photoId = Security.safeId(it.photoId || Utils.uid("wp"));
+      const key = wall ? wallKeyFor(projectId, floorId, wallId, photoId) : keyFor(roomId, projectId, floorId);
+      if (seen.has(key)) throw new Error("Allegato duplicato");
+      seen.add(key);
+      const dataUrl = it.dataUrl, originalDataUrl = it.originalDataUrl || null;
+      for (const url of [dataUrl, ...(originalDataUrl ? [originalDataUrl] : [])]) {
+        if (typeof url !== "string" || !/^data:image\/(jpeg|png|webp);base64,/i.test(url))
+          throw new Error("Formato foto non supportato");
+        size += url.length;
+        if (size > MAX_PORTABLE_BYTES) throw new Error("Foto oltre il limite di 40 MiB");
+      }
+      const sha256 = Security.sha256Hex(dataUrl);
+      const originalSha256 = originalDataUrl ? Security.sha256Hex(originalDataUrl) : null;
+      if ((it.sha256 && it.sha256 !== sha256) || (it.originalSha256 && it.originalSha256 !== originalSha256))
+        throw new Error("Verifica integrità foto fallita");
+      const common = { key, projectId, floorId, dataUrl, sha256, bytes:dataUrl.length, updatedAt:Date.now() };
+      return wall ? { ...common, kind:"wall_photo", wallId, photoId, originalDataUrl, originalSha256,
+        label:Security.safeStr(it.label,"Prospetto parete",64), annotations:Array.isArray(it.annotations) ? it.annotations : [],
+        linked360RoomId:it.linked360RoomId ? Security.safeId(it.linked360RoomId) : null
+      } : { ...common, roomId };
+    });
+  }
+  function invalidateAttachments(rows) {
+    for (const row of rows) { mem.delete(row.key); wallMem.delete(row.key); }
+  }
   async function importProjectMediaBundle(bundle, targetProjId) {
     if (!bundle || !Array.isArray(bundle.items) || !targetProjId) return { ok: true, restored: 0, failed: 0 };
     let restored = 0, failed = 0, totalBytes = 0;
@@ -267,5 +308,5 @@ const MediaStore = (() => {
 
   function clearMemoryCache() { mem.clear(); wallMem.clear(); }
 
-  return { savePhoto, loadPhoto, saveWallPhoto, listWallPhotos, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
+  return { prepareAttachments, invalidateAttachments, savePhoto, loadPhoto, saveWallPhoto, listWallPhotos, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
 })();

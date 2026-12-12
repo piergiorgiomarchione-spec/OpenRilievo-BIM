@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.8 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.9 (EUPL-1.2)
 // Video workflow lento e leggibile (3,5–4,5 s per passaggio) con didascalie chiare:
 // 3 Modalità (BASIC / EXPERT / EMERGENZA AeDES Coming Soon) -> Demo Appartamento 2D/3D (Quote ON) ->
 // Demo Villetta 2 Piani 2D/3D (Quote ON) -> Nuovo File -> Catasto -> Roma -> Vano 3x4 ->
@@ -23,6 +23,7 @@ async function enterExpertMode(page) {
   const launcher = page.locator("#modeLauncher.open");
   if (await launcher.count()) {
     await page.click("#btnLaunchExpert");
+    await page.evaluate(() => ProjectStore.resetDemo());
     await page.waitForTimeout(800);
   }
 }
@@ -133,7 +134,7 @@ async function main() {
     await page.click("#btnWpAutoDetect");
     await page.waitForTimeout(900);
     await page.screenshot({ path: path.resolve(SHOTS_DIR, "07_foto_parete_auto.png") });
-    await page.evaluate(() => WallPhoto.close());
+    await page.evaluate(() => WallPhoto.close(true));
     await page.waitForTimeout(350);
   }
   await page.click("#btnVoiceBar");
@@ -146,7 +147,7 @@ async function main() {
   // 2. VIDEO PRINCIPALE EXTRA-LENTO & COMPLETO PER OPENRILIEVO.IT
   await recordGesture(browser, "workflow_showcase", async (p) => {
     // 0) Launcher con le 3 modalità (BASIC, EXPERT, EMERGENZA AeDES Coming Soon)
-    await setBanner(p, "OpenRilievo BIM v1.0.8 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
+    await setBanner(p, "OpenRilievo BIM v1.0.9 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
     await p.waitForTimeout(3800);
     await enterExpertMode(p);
 
@@ -177,6 +178,7 @@ async function main() {
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(1800);
       await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
+      await p.click("#btnBgScale100"); // scala scelta per il solo esempio PNG
       await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
       await p.waitForTimeout(1200);
       await p.click("#btnBgAutoVectorize");
@@ -250,8 +252,10 @@ async function main() {
       await p.waitForTimeout(2800);
       await p.click("#btnWpAutoDetect");
       await p.waitForTimeout(3200);
+      await p.click("#btnWpSaveRect");
+      await p.waitForFunction(() => document.getElementById("wpSavedCount").textContent.includes("salvat"));
       if (await p.locator("#btnWpCommit").isEnabled()) { await p.click("#btnWpCommit"); await p.waitForTimeout(2800); }
-      else { await p.evaluate(() => WallPhoto.close()); }
+      else { await p.evaluate(() => WallPhoto.close(true)); }
     }
     await p.mouse.move(640, 380); await p.mouse.down(); await p.mouse.move(840, 330, { steps: 26 }); await p.mouse.up();
     await p.waitForTimeout(2600);
@@ -327,7 +331,7 @@ async function main() {
     console.error("❌ Errori rilevati durante la cattura Playwright:", errors);
     process.exit(1);
   }
-  console.log("✅ Showcase & Manuale CI v1.0.8: screenshot PNG e video WebM generati con 0 errori.");
+  console.log("✅ Showcase & Manuale CI v1.0.9: screenshot PNG e video WebM generati con 0 errori.");
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

@@ -975,7 +975,7 @@ const CadastralAI = (() => {
             const dataUrl = Security.stripExifToDataUrl(img, 2400);
             URL.revokeObjectURL(url);
             const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-            return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
+            return { ...buildPackMetaFor({objNum:null}), img: outImg, dataUrl, placementResolved:false, imgW_m:null, imgH_m:null };
           } catch (_) { URL.revokeObjectURL(url); }
         }
       }

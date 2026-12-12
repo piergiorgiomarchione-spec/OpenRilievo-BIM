@@ -3,6 +3,13 @@ const WallPhoto = (() => {
   const ctx = canvas ? canvas.getContext("2d") : null;
   let wallId = null, wallL = 4.0, wallH = 2.70;
   let srcImg = null, rectCanvas = null, stage = "empty";
+  let photoSavedToStore = false, origDataUrl = null, loadSeq = 0;
+  function resetPhoto() {
+    loadSeq++; photoSavedToStore = false; origDataUrl = null;
+    srcImg = null; rectCanvas = null; stage = "empty"; items = [];
+    document.getElementById("chkWpKeepOrig").checked = false;
+    document.getElementById("wpSavedCount").textContent = "";
+  }
   let corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
   let dragCornerIdx = -1, boxStart = null, boxCur = null, dragItem = null, aspectWarnMsg = "";
   let items = [];
@@ -89,10 +96,10 @@ const WallPhoto = (() => {
   function open(wid) {
     const w = ProjectStore.getWallById(wid);
     if (!w) return Utils.toast("Seleziona prima una parete!");
-    wallId = w.id;
+    resetPhoto(); wallId = w.id; renderSavedWallPhotosBadge();
     wallL = +Utils.wallVec(w).len.toFixed(2);
     wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
-    items = [];
+    syncControls();
     document.getElementById("wpModalTitle").innerHTML = `📷 Foto Parete ${Security.escHtml(w.wallCode || "")} (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
     document.getElementById("modalWallPhoto").classList.add("open");
     requestAnimationFrame(() => { resize(); render(); });
@@ -103,26 +110,26 @@ const WallPhoto = (() => {
         "📷 Foto raddrizzata non salvata",
         "Vuoi conservare la foto raddrizzata nell'archivio locale prima di chiudere? (Gli oggetti BIM confermati restano nel modello anche se scarti la foto.)",
         "Salva e chiudi",
-        false
+        false, "Scarta foto"
       );
-      if (wantSave) await saveRectifiedToArchive();
+      if (wantSave == null || (wantSave && !(await saveRectifiedToArchive())?.ok)) return;
     }
-    document.getElementById("modalWallPhoto").classList.remove("open");
+    resetPhoto(); wallId = null; document.getElementById("modalWallPhoto").classList.remove("open");
   }
   async function saveRectifiedToArchive() {
-    if (!rectCanvas || !activeWallId) return Utils.toast("⚠️ Raddrizza prima la parete!");
+    if (!rectCanvas || !wallId) return Utils.toast("⚠️ Raddrizza prima la parete!");
     const cleanUrl = rectCanvas.toDataURL("image/jpeg", 0.90);
     const incOrig = !!(document.getElementById("chkWpKeepOrig") && document.getElementById("chkWpKeepOrig").checked);
-    const w = ProjectStore.getWallById(activeWallId);
+    const w = ProjectStore.getWallById(wallId);
     const lbl = w && w.wallCode ? `Prospetto Parete ${w.wallCode}` : "Prospetto Parete";
     const res = await MediaStore.saveWallPhoto({
-      wallId: activeWallId, label: lbl, cleanDataUrl: cleanUrl,
-      annotations: items.map(it => ({ kind: it.kind, x0: it.x0, y0: it.y0, x1: it.x1, y1: it.y1 })),
+      wallId: wallId, label: lbl, cleanDataUrl: cleanUrl,
+      annotations: items.map(it => ({ kind: it.kind, dist: it.dist, z: it.z, width: it.width, height: it.height })),
       includeOriginal: incOrig, originalDataUrl: incOrig ? origDataUrl : null
     });
     if (res && res.ok) {
       photoSavedToStore = true;
-      Utils.toast(`💾 ${lbl} conservata (immagine di supporto, non misura certificata).`, 4000);
+      Utils.toast(res.mode === "memory" ? "Solo in memoria temporanea. Esporta la copia con foto prima di chiudere." : `💾 ${lbl} conservata (immagine di supporto, non misura certificata).`, 4000);
       renderSavedWallPhotosBadge();
     } else {
       Utils.toast("⚠️ Impossibile salvare la foto raddrizzata: " + (res && res.error || "spazio insufficiente"), 4000);
@@ -131,7 +138,7 @@ const WallPhoto = (() => {
   }
   function exportRectifiedJPG() {
     if (!rectCanvas) return Utils.toast("⚠️ Raddrizza prima la parete!");
-    const w = ProjectStore.getWallById(activeWallId);
+    const w = ProjectStore.getWallById(wallId);
     const tag = Security.sanitizeFileName((w && w.wallCode) ? `Parete_${w.wallCode}` : "Parete");
     const a = document.createElement("a");
     a.href = rectCanvas.toDataURL("image/jpeg", 0.92);
@@ -141,8 +148,10 @@ const WallPhoto = (() => {
   }
   async function renderSavedWallPhotosBadge() {
     const el = document.getElementById("wpSavedCount");
-    if (!el || !activeWallId || typeof MediaStore === "undefined" || !MediaStore.listWallPhotos) return;
-    const list = await MediaStore.listWallPhotos(ProjectStore.getActiveProjId(), activeWallId);
+    if (!el || !wallId || typeof MediaStore === "undefined" || !MediaStore.listWallPhotos) return;
+    const requested = wallId;
+    const list = await MediaStore.listWallPhotos(ProjectStore.getActiveProjId(), requested);
+    if (wallId !== requested) return;
     el.textContent = list.length ? `📎 ${list.length} prospett${list.length === 1 ? "o" : "i"} salvat${list.length === 1 ? "o" : "i"} su questa parete` : "";
   }
   function resize() {
@@ -185,6 +194,7 @@ const WallPhoto = (() => {
     const tctx = tmp.getContext("2d"); tctx.drawImage(srcImg, 0, 0, tmp.width, tmp.height);
     const srcData = tctx.getImageData(0, 0, tmp.width, tmp.height), sd = srcData.data, sw = tmp.width, sh = tmp.height;
     const H = computeHomography([[0,0],[1,0],[1,1],[0,1]], corners.map(c => [c.x * sw, c.y * sh]));
+    photoSavedToStore = false;
     rectCanvas = document.createElement("canvas"); rectCanvas.width = outW; rectCanvas.height = outH;
     const rctx = rectCanvas.getContext("2d"), dstData = rctx.createImageData(outW, outH), dd = dstData.data;
     for (let y = 0; y < outH; y++) {
@@ -686,6 +696,9 @@ const WallPhoto = (() => {
   }
 
   function syncControls() {
+    document.getElementById("btnWpSaveRect").disabled = !rectCanvas || stage !== "rectified";
+    document.getElementById("btnWpExportJpg").disabled = !rectCanvas || stage !== "rectified";
+    document.getElementById("chkWpKeepOrig").disabled = !origDataUrl;
     document.getElementById("btnWpRectify").disabled = !srcImg;
     document.getElementById("btnWpEditCorners").style.display = stage === "rectified" ? "inline-flex" : "none";
     document.getElementById("btnWpAutoDetect").style.display = stage === "rectified" ? "inline-flex" : "none";
@@ -966,12 +979,15 @@ const WallPhoto = (() => {
       const f = inputEl && inputEl.files && inputEl.files[0];
       if (!f) return;
       Utils.toast("⏳ Caricamento foto in corso...", 1500);
+      const seq = ++loadSeq;
       const applyDecodedImg = (im, revokeUrl) => {
         try {
           const cleanUrl = Security.stripExifToDataUrl(im, 2048);
           const cleanIm = new Image();
           cleanIm.onload = () => {
             if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {}
+            if (seq !== loadSeq) return;
+            origDataUrl = cleanUrl; rectCanvas = null; photoSavedToStore = false;
             srcImg = cleanIm; stage = "corners"; items = [];
             corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
             syncControls(); resize(); render(); requestAnimationFrame(() => { resize(); render(); });
@@ -1015,6 +1031,8 @@ const WallPhoto = (() => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("change", () => handleSelectedPhoto(el));
     });
+    document.getElementById("btnWpSaveRect").addEventListener("click", saveRectifiedToArchive);
+    document.getElementById("btnWpExportJpg").addEventListener("click", exportRectifiedJPG);
     document.getElementById("btnWpRectify").addEventListener("click", rectifyWall);
     document.getElementById("btnWpEditCorners").addEventListener("click", () => { stage = "corners"; syncControls(); render(); });
     document.getElementById("btnWpAutoDetect").addEventListener("click", autoDetectOpenings);
@@ -1112,7 +1130,7 @@ const WallPhoto = (() => {
   function openWithRectifiedCanvas(wid, preRectCanvas, customNote = "") {
     const w = ProjectStore.getWallById(wid);
     if (!w || !preRectCanvas) return Utils.toast("Parete non trovata!");
-    wallId = w.id;
+    resetPhoto(); wallId = w.id; renderSavedWallPhotosBadge();
     wallL = +Utils.wallVec(w).len.toFixed(2);
     wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
     items = [];
