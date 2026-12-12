@@ -32,7 +32,7 @@ VALID_CATS = {
 }
 VALID_SCOPES = {
     "agriculture","culture","defence","education","emergency-services","employment","energy",
-    "environment","finance-and-economic-development","foreign-affairs","government",
+    "environment","finance-and-economic-development","foreign-affairs",
     "healthcare","infrastructures","justice","local-authorities","manufacturing","research",
     "science-and-technology","security","society","sport","tourism","transportation","welfare"
 }
@@ -140,12 +140,19 @@ def main():
     else:
         errors.append(f"categories non valide: {bad_cats or 'vuote'}")
 
+    countries = extract_list_strict(txt, "countries", errors)
+    bad_countries = [c for c in countries if not re.match(r"^[A-Z]{2}$", c)]
+    if countries and not bad_countries:
+        checks.append(f"OK intendedAudience.countries (ISO-3166 uppercase): {countries}")
+    else:
+        errors.append(f"countries non validi (atteso ISO 3166-1 alpha-2 maiuscolo es. IT): {bad_countries or 'vuoti'}")
+
     scopes = extract_list_strict(txt, "scope", errors)
     bad_scopes = [s for s in scopes if s not in VALID_SCOPES]
     if scopes and not bad_scopes:
         checks.append(f"OK intendedAudience.scope ({len(scopes)}): {scopes}")
     else:
-        errors.append(f"scope non validi: {bad_scopes or 'vuoti'}")
+        errors.append(f"scope non validi o deprecati: {bad_scopes or 'vuoti'}")
 
     extract_list_strict(txt, "features", errors)
 

@@ -39,3 +39,12 @@
 - Integrato `italia/publiccode-parser-go v5.6.0 (Docker / Go build da tag v5.6.0)` nella CI (`.github/workflows/build-app.yml`).
 - Rimosso l'obbligo CI di dichiarare `it.conforme.gdpr: true` (impostato a `false` in `publiccode.yml`).
 - Report buildingSMART (`r918678735`, `r372554954`) mantenuti esplicitamente riferiti ai soli file campione `v1.0.3`.
+
+
+## Revisione Finale `v1.0.7` (2026-12-12 — Preparazione Candidatura Developers Italia)
+- **Categorie ufficiali:** mantenute esclusivamente `cad` e `facility-management` (rimosse `building-management` e `property-management` sia da `publiccode.yml` sia da `scripts/validate-publiccode.py`).
+- **Codice nazione e scope:** corretto `intendedAudience.countries` in `IT` (ISO 3166-1 alpha-2 maiuscolo); rimosso lo scope deprecato `government` (mantenuti `local-authorities`, `infrastructures`, `environment`).
+- **Struttura YAML e `genericName`:** racchiuse tra virgolette tutte le voci di `features` (inclusa `description.it.features[2]` con `: `) e aggiunto `genericName` (`it`/`en`, `<= 35` caratteri).
+- **Titolarità privata e conformità:** `legal.mainCopyrightOwner` / `repoOwner` confermati su `Piergiorgio Marchione`, `it.riuso.codiceIPA: ''`, tutti i flag `it.conforme.*` e `it.piattaforme.*` a `false` (nessuna dichiarazione non documentata).
+- **Valutazione migrazione `publiccodeYmlVersion`:** mantenuta la `0.4` con estensione italiana `it:` (`countryExtensionVersion: '0.2'`) per piena compatibilità con le procedure attuali del Catalogo Developers Italia per software di terze parti a titolarità privata; l'eventuale passaggio a `0.5` va eseguito solo dopo conferma delle specifiche vigenti del Catalogo sull'estensione `it:`.
+- **CI ufficiale (`github.com/publiccodeyml/libpubliccode`):** integrato `scripts/run-publiccode-parser-ci.py` in `.github/workflows/build-app.yml` con download del binary ufficiale `v5.6.0` e verifica obbligatoria SHA-256 prima dell'esecuzione.

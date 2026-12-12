@@ -1,6 +1,16 @@
-name: Build Manual & Dynamic Showcase (Playwright Mute Capture)
+name: Build Manual & Dynamic Showcase (Playwright Mute Capture — Artifact & PR)
 
 on:
+  workflow_dispatch:
+    inputs:
+      open_pr:
+        description: 'Apri o aggiorna una Pull Request dedicata con screenshot e video (mai push diretto su main)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
   push:
     branches: [ main ]
     paths:
@@ -11,10 +21,14 @@ on:
       - 'scripts/capture-microvideos.mjs'
       - 'guida-strumenti.html'
       - '.github/workflows/build-manual.yml'
-  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
+
+concurrency:
+  group: showcase-media-capture
+  cancel-in-progress: true
 
 jobs:
   capture-showcase:
@@ -35,16 +49,35 @@ jobs:
         run: |
           node scripts/capture-manual.mjs
           node scripts/capture-microvideos.mjs
-      - name: Commit refreshed screenshots & mute WebM showcase to docs/assets/
+      - name: Preserve screenshots & videos as downloadable CI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openrilievo-showcase-media-${{ github.run_number }}
+          path: |
+            docs/assets/shots
+            docs/assets/videos
+          retention-days: 30
+      - name: Open or update dedicated Pull Request (never direct push to main)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.open_pr == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           rm -f package.json package-lock.json
           rm -rf node_modules
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/assets/shots docs/assets/videos
           if git diff --cached --quiet; then
-            echo "Nessuna variazione nei media Playwright."
+            echo "Nessuna variazione nei media Playwright: nessuna PR necessaria."
+            exit 0
+          fi
+          BRANCH="chore/showcase-media-sync"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.0.7"
+          git push --force-with-lease origin "HEAD:$BRANCH"
+          if gh pr list --head "$BRANCH" --base main --state open --json number -q '.[0].number' | grep -q '[0-9]'; then
+            echo "Pull Request dedicata gia' aperta su branch $BRANCH (aggiornata)."
           else
-            git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.0.6"
-            git push origin HEAD:main
+            gh pr create               --base main               --head "$BRANCH"               --title "chore(showcase): aggiorna screenshot e video Playwright (v1.0.7)"               --body "Aggiornamento automatico di \`docs/assets/shots\` e \`docs/assets/videos\` su branch dedicato per evitare conflitti di sincronizzazione con GitHub Desktop su \`main\`. Gli stessi media sono disponibili anche come artifact della run."
           fi

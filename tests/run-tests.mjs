@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.6)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.7)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.0.6 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.0.7 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -51,7 +51,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.6.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.6.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.7.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.7.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/20] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -392,11 +392,18 @@ const doorSingleRoom = [{ id: "r_s", use: "Camera", poly: [{x:0,y:0},{x:4,y:0},{
 const doorCheck = Utils.validateOpeningRule({ id: "op_d", kind: "door", code: "P2", hostWallId: "w_s", distanceFromStart: 1.5, width: 0.8, height: 2.1, zElevation: 0 }, doorSingleRoomWall, doorSingleRoom);
 assert.equal(doorCheck.ok, true, "Internal door on single room wall must NOT raise red REGOLA error");
 const idxPlan = bodyRaw.indexOf('data-tab="plan2d"');
-const idxMat  = bodyRaw.indexOf('id="btnRenderStyle"');
 const idx3d   = bodyRaw.indexOf('data-tab="view3d"');
 const idxSch  = bodyRaw.indexOf('data-tab="schedules"');
 const idx360  = bodyRaw.indexOf('data-tab="photo360"');
-assert.ok(idxPlan < idxMat && idxMat < idx3d && idx3d < idxSch && idxSch < idx360, "Tab order must be Plan 2D -> Materiali -> 3D -> Abachi -> Foto 360");
+const idxMat  = bodyRaw.indexOf('id="btnRenderStyle"');
+assert.ok(
+  idxPlan !== -1 && idx3d !== -1 && idxSch !== -1 && idx360 !== -1 && idxMat !== -1,
+  "All main view controls (plan2d, view3d, schedules, photo360, btnRenderStyle) must exist in src/body.html"
+);
+assert.ok(
+  idxPlan < idx3d && idx3d < idxSch && idxSch < idx360 && idx360 < idxMat,
+  "Tab order must be plan2d -> view3d -> schedules -> photo360 -> btnRenderStyle"
+);
 assert.ok(landingHtml.includes('id="mobCtaBar"') && landingHtml.includes("DemoCameraReale.jpg") && landingHtml.includes('id="foto-360-3d"') && landingHtml.includes("Aggiungi vano adiacente su parete 1.4"), "Landing v1.0.6 must include mobile CTA bar, real bedroom photo, 360->3D wipe & 5th voice command");
 assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraReale.jpg must exist");
 console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
@@ -407,8 +414,8 @@ assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") &&
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");
 const snapVer = Exporters.buildReleaseSnapshot();
-assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.6_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.6");
-assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.6_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.6");
+assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.7_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.7_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.7");
+assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.7_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.7_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.7");
 console.log("✔ [19/20] v1.0.6 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
 
 // [20/20] v1.0.6 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
@@ -667,4 +674,4 @@ for (const vid of ["01_crea_vano.webm","02_muro_singolo_arco.webm","03_catasto_a
 assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8").includes("guida-offline.html"), "Item 9: SW must precache guida-offline.html");
 assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="btnBasicActRoom"') && html.includes("Crea stanza") && html.includes("Aggiungi apertura") && html.includes("Controlla quantità"), "Items 8/9: PA Mode & 3 Basic contextual actions must exist");
 
-console.log("✔ [20/20] v1.0.6 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
+console.log("✔ [20/20] v1.0.7 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

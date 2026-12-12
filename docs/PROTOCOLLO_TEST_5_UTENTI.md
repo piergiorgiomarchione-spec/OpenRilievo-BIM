@@ -1,4 +1,4 @@
-# Protocollo di Collaudo con 5 Utenti Nuovi — OpenRilievo BIM `v1.0.6`
+# Protocollo di Collaudo con 5 Utenti Nuovi — OpenRilievo BIM `v1.0.7`
 
 > **Regola metodologica:** i test con persone reali **non sono sostituibili** da test browser/Playwright. Questa scheda va compilata sul campo con 5 utenti nuovi che non hanno mai usato OpenRilievo BIM; nessun risultato fittizio viene inserito prima delle prove effettive.
 

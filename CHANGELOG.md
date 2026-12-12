@@ -1,3 +1,26 @@
+## v1.0.7 (2026-12-12) — Preparazione Pubblicazione Developers Italia, Fix Test 18/20 & Automazione CI Sicura
+
+- **Suite Test Node (`tests/run-tests.mjs` — Test 18/20):** aggiornato il controllo sull'ordine dei pulsanti principali di vista all'ordine reale del markup accessibile (`plan2d -> view3d -> schedules -> photo360 -> btnRenderStyle`), verificando esplicitamente esistenza (`!== -1`) e sequenza senza alterare l'interfaccia.
+- **Conformità `publiccode.yml` (Developers Italia — terze parti, titolarità privata):**
+  - categorie ridotte alle sole voci ufficiali `cad` e `facility-management`;
+  - corretto `intendedAudience.countries` in `IT` maiuscolo e rimosso lo scope deprecato `government`;
+  - quotate tutte le stringhe di `features` (inclusa `description.it.features[2]` con `: `), aggiunto `genericName` IT/EN;
+  - mantenuti `codiceIPA: ''`, titolarità personale dell'autore e tutti i flag `it.conforme.*` a `false`; preservata `publiccodeYmlVersion: '0.4'` con estensione `it:` (`0.2`) per compatibilità con il Catalogo.
+- **Validatore locale & CI (`scripts/validate-publiccode.py`, `scripts/run-publiccode-parser-ci.py`, `.github/workflows/build-app.yml`):** integrato il download del parser ufficiale da `github.com/publiccodeyml/libpubliccode` (`v5.6.0`) con verifica bloccante dell'impronta SHA-256 del binary scaricato e gate automatico di coerenza versioni su app, manifest, README, CHANGELOG, workflow e `publiccode.yml`.
+- **Automazione Showcase senza conflitti GitHub Desktop (`.github/workflows/build-manual.yml`):** eliminato il `git push origin HEAD:main`; i media Playwright (`docs/assets/shots` e `docs/assets/videos`) sono ora sempre salvati come CI Artifact (`retention-days: 30`) e proposti su Pull Request dedicata (`chore/showcase-media-sync`).
+- **Coerenza versioni `v1.0.7`:** allineati i metadati di versione tra `src/manifest.json`, `OpenRilievo_BIM_v1.0.7.html`, `app.html`, `index.html`, `manifest.webmanifest`, `sw.js`, `README.md`, `CHANGELOG.md`, `publiccode.yml`, `MANIFEST_SHA256.json` e workflow CI (zero modifiche grafiche o funzionali).
+
+---
+
+## v1.0.6 (2026-12-12) — Revisione Pre-Pubblicazione (Voce, Parser Italiano, Targeting Esatto, gbXML 6.01, Reflow 320px, Modalità PA & Media WebM)
+
+- **Voce & Parser (`19_VoiceCmd.js`):** rimossa l'esecuzione di `lastInterim` in `onend`, introdotto `createSpeechSession()`, parser italiano rigoroso (`quattro virgola trentadue metri` → `4,32 m`, `2 m 70 cm` → `2,70 m`) con anteprima non distruttiva su errori e rimozione del ripiego posizionale `rooms[n-1]`.
+- **Confronto tempi (`sperimenta-ente.html`, `27_ControlManage.js`):** accoppiamento fase per fase con `0` esplicito o esclusione da entrambi + conferma obbligatoria stesso perimetro/qualità (`ND` su confronti incoerenti) in calcolo, stampa ed export CSV.
+- **gbXML 6.01 & Media (`examples/Demo_01_Appartamento_gbXML_601.xml`, `docs/assets/videos/`):** campione rigenerato dai 7 vani reali e 35 superfici reali con `--require-xsd` bloccante in CI; generati e verificati tutti e 7 i video WebM VP8.
+- **Accessibilità, Reflow 320px, Offline SW & Modalità PA (`src/body.html`, `src/landing.html`, `sw.js`, `guida-offline.html`, `17_UI.js`):** corretti overflow a 320 px, `.tabs`, 3 gruppi selezione Home, mismatch `aria-label`, `.tbl-wrap` navigabili da tastiera, ripristino focus, precache `guida-offline.html` e **Modalità PA** (zero servizi esterni).
+
+---
+
 ## v1.0.5 (2026-12-11) — Riorganizzazione Sito Web (`index.html` & `sperimenta-ente.html`) + Fix CI buildingSMART
 
 - **Fix CI `build-and-strict-verify`:** allineati su `index.html` i report buildingSMART ufficiali del 10/12/2026 (`r372554954` IFC4X3_ADD2 e `r918678735` IFC4 Termico), ripristinando il 100% di superamento della suite `tests/run-tests.mjs` (`20/20`).
