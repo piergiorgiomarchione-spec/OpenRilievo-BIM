@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-6bMDa8QLHMWXOwma1ZGyNyv7QWwz1rI86Z3TAvu12Lw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-CBbDmcYw0ip1Y0KAM8i73AqwRVF1VWwlS+QcU6RAA0w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v1.0.9 — Semplice da usare, professionale, elaborazione locale</title>
@@ -69,9 +69,7 @@
   }
   a.cta:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
   .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
-
   .wrap { max-width: 1230px; margin: 0 auto; padding: 0 5%; }
-
   /* HEADER */
   .site-header {
     position: sticky; top: 0; z-index: 40;
@@ -132,7 +130,6 @@
     .hdr-mob-actions a.cta { padding: 6px 8px; font-size: 11.5px; }
   }
   .tbl-wrap:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
-
   /* HERO */
   .hero {
     display: grid; grid-template-columns: 1fr 1.12fr; align-items: center;
@@ -157,7 +154,6 @@
   .lead { color: var(--ink-soft); font-size: clamp(16px, 1.8vw, 18.5px); max-width: 48ch; margin: 0 0 22px; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
   .trust-line { font-size: 13px; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 6px 14px; }
-
   /* HERO DEMO CARD (from Idea_home.html) */
   .demo-card {
     background: var(--surface); border: 1.5px solid var(--border);
@@ -178,18 +174,12 @@
     border-radius: 16px; overflow: hidden; border: 1px solid #d5e6ef;
   }
   .stage svg { width: 100%; display: block; }
-  .step-nav { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 6px; }
-  .step-nav button { flex: 1 1 78px; padding: 8px 4px; font-size: 12.2px; min-height: 44px; }
-  .step-nav button.on { background: var(--ink); color: #ffffff; border-color: var(--ink); }
   .small-note { font-size: 12.5px; color: var(--ink-muted); display: block; }
-
   /* SECTIONS */
   section.block { border-top: 1px solid var(--border); padding: 42px 0; }
   h2 { font-size: clamp(25px, 3vw, 40px); letter-spacing: -0.04em; line-height: 1.12; margin: 8px 0 10px; color: var(--ink); }
   .sub { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin: 0 0 22px; }
-
   /* 3 PATHS WITH REAL VISUAL PREVIEWS */
-
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .paths-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -223,7 +213,6 @@
     background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(18, 41, 67, 0.14);
     border-radius: 10px; padding: 7px 10px;
   }
-
   /* INTERACTIVE REAL DEMO PHOTOS: BEFORE/AFTER SLIDER + STRETCH 4 CORNERS + LOCAL DETECTION */
   .fp-box {
     background: var(--surface); border: 1.5px solid var(--border);
@@ -238,7 +227,6 @@
   }
   .pill-btn.on { background: var(--ink); border-color: var(--ink); color: #ffffff; }
   .pill-btn.mode-on { background: var(--blue); border-color: var(--blue); color: #ffffff; }
-
   .fp-viewport {
     position: relative; border-radius: 15px; overflow: hidden;
     border: 1.5px solid var(--border-strong); background: #0f1b2b;
@@ -281,7 +269,6 @@
     background: #ffffff; border: 1px solid var(--border-strong); color: var(--ink);
   }
   .chip.ok { background: var(--aqua-bg); border-color: #8adcc1; color: #0b4f47; }
-
   /* LOCAL NO-AI BANNER */
   .local-strip {
     background: linear-gradient(135deg, #e3f9f0 0%, #eaf2ff 100%);
@@ -294,7 +281,6 @@
     background: #eef3f8; border: 1px solid #d1dfea; color: #0c44a8;
     padding: 1px 6px; border-radius: 6px; font-size: 0.88em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-
   /* PLAYWRIGHT VIDEO SHOWCASE */
   .wf-box {
     background: var(--surface); border: 1.5px solid var(--border);
@@ -308,7 +294,6 @@
   .wf-media { width: 100%; height: auto; max-height: 540px; object-fit: contain; display: block; }
   .wf-fallback { display: none; flex-direction: column; align-items: center; text-align: center; padding: 28px 18px; gap: 10px; color: #e2e8f0; }
   .wf-fallback.show { display: flex; }
-
   /* EXAMPLES GALLERY */
   .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
   .ex-card {
@@ -319,7 +304,6 @@
   .ex-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .ex-body strong { font-size: 14px; color: var(--ink); }
   .ex-body span { font-size: 12.8px; color: var(--ink-soft); flex: 1; }
-
   /* VOICE & TECH / PA TABLES */
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .white-card {
@@ -330,14 +314,12 @@
   .cmd-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .cmd-table th, .cmd-table td { border-bottom: 1px solid var(--border); padding: 8px 9px; text-align: left; vertical-align: top; }
   .cmd-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--aqua); background: #f3faf7; }
-
   .bsi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
   .bsi-card {
     background: #f2fbf6; border: 1.5px solid #96ddb8; border-radius: 16px; padding: 16px 18px;
   }
   .bsi-card h3 { margin: 0 0 6px; font-size: 16px; color: #0c5439; }
   .bsi-card p { margin: 0; font-size: 13.8px; color: #204538; }
-
   /* FAQ */
   details.faq {
     background: var(--surface); border: 1px solid var(--border);
@@ -345,7 +327,6 @@
   }
   details.faq summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--ink); }
   details.faq p { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
-
   footer {
     border-top: 1px solid var(--border); background: #f4f7f9;
     padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-muted);
@@ -353,7 +334,6 @@
   .foot-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 18px; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 600; color: var(--ink-soft); }
   .foot-links a:hover { color: var(--blue); }
-
     /* 360 -> 3D BEFORE/AFTER WIPE */
   .wipe-box {
     background: var(--surface); border: 1.5px solid var(--border);
@@ -426,7 +406,6 @@
     .hero { padding: 18px 0 28px; }
     .top-nav .hide-mob { display: none; }
   }
-
 #picture{position:relative}#scenePhoto,#realShot{display:block;width:100%;border-radius:14px}
 #points button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:34px;height:34px;min-height:0;padding:0;background:#143754;color:white;border:2px solid white;box-shadow:0 0 0 4px #ffffff55}
 #pointNote{margin:8px 0;padding:11px;background:#edf5ff;border-radius:10px;font-size:15px}
@@ -439,7 +418,6 @@
 #say{font-size:23px;margin-top:18px}#realShot{border:1px solid #c8d6dd}
 .fp-box>*,.fp-slider-row input,.grid-2>*,.white-card{min-width:0}.pill-btn{white-space:normal;max-width:100%}.grid-2>*,.white-card{min-width:0;overflow-wrap:anywhere}.white-card{overflow-x:auto}.cmd-table code{white-space:normal;overflow-wrap:anywhere}#points button{display:grid;place-items:center}section[id]{scroll-margin-top:156px}
 @media(max-width:880px){.orShow{grid-template-columns:1fr}#choose{grid-template-columns:repeat(3,minmax(0,1fr))}#points button{width:29px;height:29px}.hero .demo-card{padding:9px}}
-
   /* v1.0.9 Mobile Hero: show Soggiorno interactive photo + CTAs immediately on smartphone! */
   .hero-copy { display: flex; flex-direction: column; }
   .hero-cta-mob-wrap { margin-top: 2px; }
@@ -467,6 +445,48 @@
     align-items: center; justify-content: space-between;
   }
 
+.ril-intro{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:32px;padding:32px clamp(18px,3vw,40px);border-radius:24px;background:linear-gradient(110deg,#eef5ff,#edfcf6);margin:8px 0 24px}
+.ril-intro h2{margin:12px 0 0;font-size:clamp(24px,3vw,36px);line-height:1.13;letter-spacing:-.04em}
+.ril-intro p{font-size:16px;line-height:1.55;margin:0}.ril-intro p+p{margin-top:10px}
+#destinatari .white-card{display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);gap:12px;text-decoration:none}
+#destinatari .white-card h3,#destinatari .white-card p{margin:0}
+#destinatari .white-card p{font-size:15px;line-height:1.5;flex:1}
+#destinatari b{font-size:14px;color:#114ca9}
+.ril-pa{background:#f0f6ff}.ril-casa{background:#eefbf5}.ril-bim{background:#fff8ec}
+.doc-look{display:block;position:relative;text-decoration:none}.doc-look img.path-thumb{object-fit:contain;background:#fff;padding:6px}
+.doc-look span{position:absolute;bottom:6px;right:6px;color:white;background:#143357;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px}
+.doc-look:hover span,.doc-look:focus-visible span{background:#124fe2}
+#sixBtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:330px}
+#sixBtns button{width:100%;min-width:0}#sei .orShow>div{min-width:0}
+#say{line-height:1.22;min-height:2.5em;margin-bottom:8px}#effect{min-height:3.2em}
+#realShot{aspect-ratio:1458/1229;height:auto}
+@media(max-width:900px){.ril-intro{grid-template-columns:1fr;gap:14px;padding:20px}.ril-intro p{font-size:15px}.doc-look img.path-thumb{height:208px}}
+
+#percorsi .path-thumb{height:clamp(195px,19vw,268px)}
+.doc-look{background:#fff;border-radius:13px;border:1px solid #cedae3;overflow:hidden}
+.doc-look img.path-thumb{border:none;padding:6px 6px 38px}
+.doc-look span{bottom:0;left:0;right:0;border-radius:0;text-align:center;padding:8px;font-size:13px}
+#percorsi .doc-look:hover span{background:#124fe2}
+#sei .orShow>div:first-child>p:first-child{margin:0 0 16px}
+#sei small{display:block;font-size:13px;line-height:1.45;margin-top:8px}
+#sei #say{min-height:0;margin:16px 0 8px}
+#sei #effect{min-height:0;margin:0 0 14px}
+@media(max-width:880px){
+ #sei .orShow{grid-template-columns:1fr 1fr;gap:12px 6px;align-items:center}
+ #sei .orShow>div,#sei .orShow>div:last-child{display:contents}
+ #sei .orShow>div>*{grid-column:1/-1}
+ #sei .orShow>div:first-child>p:first-child{margin:0;font-size:14px}
+ #sei #say{margin:0;font-size:19px;line-height:1.18}
+ #sei #zoomOR{grid-row:4}
+ #sei #effect{grid-row:5;margin:0;font-size:14px}
+ #sei #sequence{grid-row:6;grid-column:1}
+ #sei .orShow a.btn-out{grid-row:6;grid-column:2}
+ #sei #sequence,#sei .orShow a.btn-out{min-height:44px;padding:7px 4px;font-size:13px;text-align:center;justify-content:center}
+ #sei small{grid-row:7;margin:0}
+ #sei #realShot{max-height:380px;object-fit:contain}
+ #percorsi .doc-look img.path-thumb{height:clamp(225px,65vw,310px)}
+ #percorsi .doc-look[href$="abachi.pdf"] img.path-thumb{height:clamp(145px,44vw,250px)}
+}
 </style>
 </head>
 <body>
@@ -497,6 +517,7 @@
     </div>
     <nav class="mob-nav-drawer" id="mobNavDrawer" aria-label="Menu mobile">
       <a href="./guida-strumenti.html">🎬 Guida Strumenti &amp; Micro-Video</a>
+      <a href="#voce">🎤 Comandi in italiano</a>
       <a href="#foto-parete">📸 Foto Parete</a>
       <a href="#foto-360-3d">🌐 360° → 3D</a>
       <a href="#workflow">🧭 Come si fa</a>
@@ -510,186 +531,68 @@
       <a href="./OpenRilievo_BIM_v1.0.9.html" download="OpenRilievo_BIM_v1.0.9.html">⬇ Scarica copia offline (.html)</a>
     </nav>
   </header>
-
   <main class="wrap">
 <div class="hero">
 <div class="hero-copy"><span class="tag">Rilievo 2D e 3D · Open source</span>
 <h1>Parti da ciò che vedi.<br><em>Detta le misure.</em></h1>
-<p class="lead">Disegna la pianta 2D/3D con comandi scritti o dettati in italiano, oppure parti dalle foto delle pareti: <strong>tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> porte, finestre, termosifoni e impianti.</p>
+<p class="lead"><strong>Il progetto parte dal rilievo.</strong> Scrivi o detta le misure in italiano, disegna i muri e usa le foto per aggiungere porte, finestre e impianti. Controlla il risultato in pianta e in 3D.</p>
 <div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
 <div class="cta-row"><a class="cta" href="./app.html">Utilizzala, è gratuita →</a><a class="btn-out" href="./guida-strumenti.html">🎬 Guida &amp; Micro-Video</a><a class="btn-out" href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a><a class="btn-out" href="./app.html?guided=1">✨ Stanza 4×3 guidata</a><a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni</a></div>
 <small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.9.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
 <article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
 <div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
 <div id="pointNote" aria-live="polite"></div><div id="choose"></div>
-<small class="small-note"><strong>Tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> (porte, finestre, prese, termosifoni e impianti). I punti illustrano cosa rileva l'app su ogni parete (scene dimostrative). <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
-<section class="testlab-callout" id="test-lab" aria-label="OpenRilievo Test Lab">
-  <div style="flex:1 1 360px;min-width:0;">
-    <span class="tag">OPENRILIEVO TEST LAB · VERIFICHE RIPRODUCIBILI</span>
-    <h2 style="margin:6px 0 8px;font-size:clamp(20px,2.8vw,27px);">Prima che tu lo provi, lo mettiamo alla prova noi.</h2>
-    <p style="margin:0 0 8px;color:var(--ink-soft);font-size:14.5px;line-height:1.5;">Costruiamo stanze di cui conosciamo già le misure. Le trasformiamo in disegni DXF e planimetrie PDF, cambiamo scala, rotazione e formato. Quando qualcosa non torna, conserviamo il file che ha fatto emergere il problema per ripetere la stessa prova dopo ogni correzione.</p>
-    <p style="margin:0;font-size:12.8px;color:var(--ink-muted);"><strong>Test Lab · 12 dicembre 2026</strong> Su Chromium in ambiente Linux la versione 1.0.9 ha restituito gli esiti attesi in 320 casi sintetici (216 DXF e 104 PDF), inclusi i rifiuti previsti. Verificate anche le dimensioni di quattro sfondi PDF e la riapertura di copie ZIP con 0, 2 e 8 foto. Il campione non misura l’affidabilità generale su immobili o telefoni reali. <a href="https://github.com/italia/catalogo-software/issues/58" target="_blank" rel="noopener"><u>Candidatura Developers Italia #58 ↗</u></a></p>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-    <a class="cta btn-sm" href="./evidenze.html#test-lab">Guarda come lo testiamo →</a>
-    <a class="btn-out btn-sm" href="./app.html?guided=1">Prova la stanza 4 × 3</a>
-  </div>
+<small class="small-note">Tocca un numero per esplorare gli elementi della parete. Nell’app puoi controllare le proposte e correggerle prima di inserirle nel rilievo. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
+<section class="ril-intro" aria-labelledby="ril-tit">
+<div><span class="tag">IL RILIEVO DELL’ESISTENTE</span>
+<h2 id="ril-tit">Un buon progetto comincia da un rilievo fatto bene.</h2></div>
+<div><p>In ingegneria, in architettura e in edilizia, una misura sbagliata può cambiare un progetto o un preventivo.</p>
+<p><strong>Basta misure sul blocco note, foto sparse e appunti da ricopiare.</strong> Con una sola app colleghi ogni foto alla sua parete, controlli le quote sul posto e porti in studio un disegno su cui lavorare.</p></div></section>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.9</span><h2>Due stanze in sei comandi</h2>
+<div class="orShow"><div><p>Tocca un numero o avvia la sequenza. Per provare nell’app, scegli Expert e apri Comandi.</p><div id="sixBtns"></div><h3 id="say" aria-live="polite"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/rilievo/vano0.jpg"><img id="realShot" loading="lazy" src="./docs/home/rilievo/vano0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Schermate reali ottenute con comandi digitati e vista 3D orientata dall’alto.</small></div></div>
 </section>
-<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.9</span><h2>Una stanza in sei comandi</h2>
-<div class="orShow"><div><p>Esempio su un progetto dimostrativo. In Expert apri Voce dal menu dei comandi e inserisci una frase alla volta.</p><div id="sixBtns"></div><h3 id="say"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/demo0.jpg"><img id="realShot" loading="lazy" src="./docs/home/demo0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Esempio autonomo creato con comandi digitati. La vista 3D è stata regolata per mostrare l’interno dall’alto.</small></div></div>
-<details class="faq"><summary>Come aggiungo una stanza adiacente? Guarda lo schema animato</summary><button type="button" id="play">Avvia demo</button>      <article class="demo-card" aria-label="Dimostrazione interattiva comandi vocali e testuali">
-        <div class="demo-row">
-          <span class="tag" id="step">COMANDO 1 / 5</span>
-          <small class="small-note">Dimostrazione illustrata</small>
-        </div>
-        <div class="speech">
-          <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="#12374b" stroke-width="2" aria-hidden="true">
-            <rect x="9" y="2" width="6" height="13" rx="3"/>
-            <path d="M5 10v2a7 7 0 0014 0v-2M12 19v3m-4 0h8"/>
-          </svg>
-          <span id="words">«Disegna una stanza quattro per tre»</span>
-        </div>
-        <div class="stage">
-          <svg viewBox="0 0 460 310" role="img" aria-label="Stanza 4x3 metri con finestra, termosifone, vista 3D e vano adiacente su parete 1.4">
-            <defs>
-              <pattern id="wood" width="56" height="24" patternUnits="userSpaceOnUse">
-                <rect width="56" height="24" fill="#fbe4bd"/>
-                <path d="M0 0h56M0 12h56M20 0v12m26 0v12" stroke="#e4c59b"/>
-              </pattern>
-              <pattern id="tile2" width="28" height="28" patternUnits="userSpaceOnUse">
-                <rect width="28" height="28" fill="#e6f2f5"/>
-                <path d="M0 0h28M0 0v28" stroke="#c3dce3" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <g id="flat">
-              <path d="M100 38h260M100 31v14m260-14v14M76 58v195m-7 0h14M69 58h14" stroke="#496680"/>
-              <g text-anchor="middle" fill="#183855" font-size="16" font-weight="600">
-                <text x="230" y="28">4,00 m</text>
-                <text transform="translate(63 158) rotate(-90)">3,00 m</text>
-              </g>
-              <rect x="100" y="58" width="260" height="195" fill="url(#wood)" stroke="#17334d" stroke-width="12"/>
-              <rect x="172" y="134" width="116" height="44" rx="12" fill="#ffffff"/>
-              <text x="230" y="163" text-anchor="middle" font-size="21" font-weight="750" fill="#12385a">12 m²</text>
-              <text x="115" y="160" fill="#006e63" font-size="12" font-weight="750">1.4</text>
-              <g id="win">
-                <path d="M360 115v80" stroke="#ffffff" stroke-width="13"/>
-                <path d="M356 115v80m8-80v80" stroke="#1484ff" stroke-width="3"/>
-                <text x="378" y="162" fill="#135db0" font-weight="700">1.2</text>
-              </g>
-              <g id="heat">
-                <rect x="185" y="68" width="90" height="15" rx="3" fill="#ffffff" stroke="#bd5816" stroke-width="2"/>
-                <path d="M191 75h79" stroke="#e48235" stroke-width="10" stroke-dasharray="3 4"/>
-                <text x="280" y="89" fill="#964215" font-weight="700">1.3</text>
-              </g>
-            </g>
-            <g id="iso" stroke="#16354e" stroke-linejoin="round" stroke-width="2" style="display:none;">
-              <path d="M34 195 208 107 425 201 254 290Z" fill="url(#wood)"/>
-              <path d="M34 195V90L208 6v101Z" fill="#ffffff"/>
-              <path d="M208 6 425 98v103L208 107Z" fill="#c6dce8"/>
-              <path d="M266 52 365 94v62l-99-42z" fill="#84d6ff" stroke="#ffffff" stroke-width="6"/>
-              <path d="M315 73v62" stroke="#ffffff" stroke-width="4"/>
-              <path d="M83 146l74-37v22l-74 37z" fill="#ffb777"/>
-              <path d="M34 90 208 6 425 98" fill="none" stroke-width="7"/>
-              <path d="M34 195 254 290 425 201" fill="none" stroke-width="6"/>
-              <rect x="195" y="180" width="92" height="30" rx="8" fill="rgba(255,255,255,0.92)" stroke="#124ef2" stroke-width="1.5"/>
-              <text x="241" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#122943" stroke="none">Vano 1 · 12 m²</text>
-            </g>
-            <!-- STEP 5: ADJACENT ROOM ON WALL 1.4 -> APARTMENT IN 3D! -->
-            <g id="iso2" stroke="#16354e" stroke-linejoin="round" stroke-width="1.8" style="display:none;">
-              <!-- Vano 2 (Nuovo vano adiacente su parete 1.4 - lato sinistra) -->
-              <path d="M22 184 136 126 244 176 130 234Z" fill="url(#tile2)"/>
-              <path d="M22 184V102L136 44v82Z" fill="#f7fbfe"/>
-              <path d="M136 44 244 94v82L136 126Z" fill="#d9eaf3"/>
-              <!-- Vano 1 (Soggiorno 4x3) con parete 1.4 condivisa -->
-              <path d="M130 234 244 176 436 226 322 288Z" fill="url(#wood)"/>
-              <path d="M244 94 436 144v82L244 176Z" fill="#c6dce8"/>
-              <!-- Finestra su parete 1.2 (Vano 1) -->
-              <path d="M302 124 388 147v46l-86-23z" fill="#84d6ff" stroke="#ffffff" stroke-width="5"/>
-              <path d="M345 135v46" stroke="#ffffff" stroke-width="3"/>
-              <!-- Termosifone su parete 1.3 -->
-              <path d="M174 150l54-27v18l-54 27z" fill="#ffb777"/>
-              <!-- Parete condivisa 1.4 evidenziata (tramezzo 10 cm + porta collegamento) -->
-              <path d="M130 234V152L244 94v82Z" fill="rgba(255,255,255,0.78)" stroke="#006e63" stroke-width="3.2"/>
-              <path d="M168 214v-54l32-16v54z" fill="#d79b5c" stroke="#16354e" stroke-width="2"/>
-              <!-- Bordi superiori 3D -->
-              <path d="M22 102 136 44 244 94 436 144" fill="none" stroke="#16354e" stroke-width="5.5"/>
-              <path d="M22 184 130 234 322 288 436 226" fill="none" stroke="#16354e" stroke-width="4.5"/>
-              <!-- Badges chiari -->
-              <rect x="44" y="168" width="90" height="24" rx="7" fill="rgba(0,110,99,0.92)" stroke="#ffffff" stroke-width="1.5"/>
-              <text x="89" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff" stroke="none">+ Vano 2 · 10 m²</text>
-              <rect x="242" y="218" width="90" height="24" rx="7" fill="rgba(255,255,255,0.94)" stroke="#124ef2" stroke-width="1.5"/>
-              <text x="287" y="234" text-anchor="middle" font-size="11" font-weight="800" fill="#122943" stroke="none">Vano 1 · 12 m²</text>
-              <rect x="138" y="14" width="184" height="26" rx="9" fill="#122943" stroke="#a1f2d5" stroke-width="1.5"/>
-              <text x="230" y="31" text-anchor="middle" font-size="11.5" font-weight="800" fill="#a1f2d5" stroke="none">Parete 1.4 condivisa → 22 m²</text>
-            </g>
-          </svg>
-        </div>
-        <nav class="step-nav" aria-label="Passaggi della dimostrazione">
-          <button type="button">1. Stanza</button>
-          <button type="button">2. Finestra</button>
-          <button type="button">3. Termo</button>
-          <button type="button">4. Vista 3D</button>
-          <button type="button">5. +Vano 1.4</button>
-        </nav>
-        <small class="small-note">Seleziona un passaggio (1–5). Questa pagina non usa il microfono: nell'app i comandi scritti funzionano 100% offline, mentre la dettatura vocale usa il servizio del dispositivo/browser.</small>
-      </article></details></section>
-
     <section class="block" id="percorsi">
-      <span class="tag">PARTI DA QUELLO CHE HAI · LAYER E SPESSORI UNI/CEI GIÀ PRECONFIGURATI</span>
-      <h2>Una misura, una foto, una pianta o gli abachi?</h2>
-      <p class="sub">Quattro flussi di lavoro reali nel browser, con <strong>17 layer CAD/BIM e spessori linea UNI/CEI già preconfigurati</strong> (muri esterni, tramezzi, infissi, impianti, antincendio, arredi, quote e abachi). <strong>Poi esporta per il tuo software di riferimento nei formati IFC4X3, IFC4 Termico, gbXML o DXF.</strong></p>
+      <span class="tag">DAL SOPRALLUOGO ALLA CONSEGNA</span>
+      <h2>Un workflow semplice, anche per gli esperti</h2>
+      <p class="sub">Parti dalle misure o da una pianta, completa le pareti e controlla le quantità. Lavora con <strong>layer CAD/BIM e spessori di linea UNI/CEI già configurati</strong>. <strong>Poi esporta verso il tuo software di riferimento</strong> in IFC4X3, IFC4 Termico, gbXML o DXF.</p>
       <div class="paths-4">
         <div class="path-card mint">
           <img class="path-thumb" src="./examples/DemoSoggiornoFronte.jpg" alt="Ambiente soggiorno demo per rilievo 2D/3D, computi e verifiche">
-          <h3>Prendo le misure · Disegno per…</h3>
-          <p>Disegna e visualizza contestualmente in 2D e 3D (con tastiera o dettatura) per <strong>computi superfici, verifica RAI 1/8, verifiche preliminari di climatizzazione, richieste preventivi e controllo lavori</strong>, con 17 layer e spessori già preconfigurati.</p>
+          <h3>Prendo le misure</h3>
+          <p>Scrivi o detta le dimensioni della stanza. Controlla subito le lunghezze delle pareti e le superfici in pianta, poi passa al 3D.</p>
           <div class="path-cmd">Nell'app: <code>⚡ Vano Rapido</code> · <code>🎤 Comandi</code> · <code>🏠 Controllo Casa</code></div>
+        </div>
+        <div class="path-card amber">
+          <a class="doc-look" href="./docs/home/rilievo/planimetria.pdf" target="_blank" rel="noopener"><img class="path-thumb" loading="lazy" src="./docs/home/rilievo/planimetria.png" alt="Planimetria catastale dimostrativa in scala 1:100, dati di fantasia"><span>Apri il facsimile PDF ↗</span></a>
+          <h3>Ho un PDF catastale o un DXF</h3>
+          <p>Importa la planimetria. Per un PDF DOCFA usa preferibilmente la scala 1:100 o 1:200. Verifica una distanza nota e, se serve, calibra su due punti.</p>
+          <div class="path-cmd">Nell’app · PDF/Sfondo oppure +DXF</div>
         </div>
         <div class="path-card sky">
           <img class="path-thumb" src="./examples/DemoFinestraFronte.jpg" alt="Foto parete demo con porta, applique, presa, finestra e termosifone">
-          <h3>Ho una foto di una parete o una foto 360°</h3>
-          <p>Trascina i 4 spigoli sulla foto per raddrizzarla in scala 1:1 (omografia proiettiva) oppure ricostruisci l'ambiente da Foto 360°: <strong>tu le fotografi, l'app le riconosce, te le propone e posiziona</strong> porte, finestre, termosifoni, prese e impianti in locale senza AI.</p>
+          <h3>Completo le pareti con le foto</h3>
+          <p>Indica i quattro spigoli e una misura nota. Raddrizza la foto e verifica le posizioni di infissi, prese e termosifoni prima di confermarle.</p>
           <div class="path-cmd">Nell'app: <code>Seleziona muro → 📷 Foto Parete → 🔍 Rileva</code> · <code>Foto 360</code></div>
         </div>
-        <div class="path-card amber">
-          <img class="path-thumb" src="./examples/DemoCatastoAnonimo.png" alt="Planimetria catastale dimostrativa anonima 1:100">
-          <h3>Ho un disegno · PDF Catastale o DXF</h3>
-          <p>Carica un PDF catastale SISTER/DOCFA (<strong>scala automatica</strong> dal formato foglio <code>/MediaBox</code> e dalle scritte 1:100/1:200 con controllo geometrico, sempre affinabile a 2 punti) o un file DXF; genera muri, aperture e vani con <strong>layer e spessori preconfigurati</strong>. <strong>Poi esporta per il tuo software di riferimento nei formati IFC4X3, IFC4 Termico, gbXML o DXF.</strong></p>
-          <div class="path-cmd">Nell'app: <code>🗺️ PDF/Sfondo</code> · <code>📐 +DXF</code> → <code>⬇ Esporta (IFC4X3 / IFC Termico / gbXML / DXF)</code></div>
-        </div>
         <div class="path-card mint">
-          <img class="path-thumb" src="./docs/home/demo4.jpg" alt="Abachi metrici, verifiche RAI e schede PDF pronte stampa">
-          <h3>Esporta in PDF Abachi &amp; Verifiche</h3>
-          <p>Ottieni subito <strong>tavole PDF pronte stampa, abachi di superfici, pareti, infissi e impianti</strong> e le <strong>verifiche</strong> (RAI 1/8 luce/aria, climatizzazione preliminare, controllo superfici e <strong>3 schede identiche PDF/CSV</strong> per confrontare preventivi, oltre al Fascicolo PA con impronta <code>SHA-256</code>).</p>
+          <a class="doc-look" href="./docs/home/rilievo/abachi.pdf" target="_blank" rel="noopener"><img class="path-thumb" loading="lazy" src="./docs/home/rilievo/abachi.png" alt="Dettaglio del PDF di OpenRilievo con abachi e verifiche RAI"><span>Apri la tavola PDF completa ↗</span></a>
+          <h3>Esporta in PDF Abachi e Verifiche</h3>
+          <p>Apri la tavola dei due vani disegnati sopra. Confronta le superfici, controlla il rapporto aeroilluminante e leggi le quantità delle pareti.</p>
           <div class="path-cmd">Nell'app: <code>📊 Abachi</code> · <code>🖨️ Tavola PDF</code> · <code>📋 Controllo e Gestione</code></div>
         </div>
       </div>
     </section>
-
     <section class="block" id="destinatari">
-      <span class="tag">A CHI È UTILE · PERCORSI DEDICATI</span>
-      <h2>Cittadini e imprese, Uffici Tecnici PA e OpenBIM locale</h2>
+      <span class="tag">A CHI È UTILE</span>
+      <h2>Un rilievo, tre modi di usarlo</h2>
       <div class="grid-3">
-        <a class="white-card" href="./controllo-gestione-lavori.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">CITTADINI E IMPRESE</span>
-          <h3 style="margin:8px 0 6px;">Quanto devo tinteggiare? Controllo e gestione</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Per persone comuni con dimestichezza digitale e imprese: calcola gratis superfici nette, sfrido e 3 schede identiche PDF/CSV per confrontare preventivi.</p>
-        </a>
-        <a class="white-card" href="./rilievo-patrimoniale-comuni.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">UFFICI TECNICI E PA</span>
-          <h3 style="margin:8px 0 6px;">Rilievo patrimoniale per Comuni</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Riuso art. 69 CAD (EUPL-1.2), lettura locale SISTER/DOCFA con scala automatica, checklist sopralluogo e Fascicolo PA con impronta SHA-256.</p>
-        </a>
-        <a class="white-card" href="./rilievo-ifc-offline.html" style="text-decoration:none;color:inherit;display:block;">
-          <span class="tag">OPENBIM LOCALE</span>
-          <h3 style="margin:8px 0 6px;">Rilievo IFC4X3 offline senza cloud</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Esportazione IFC4X3_ADD2, IFC4 Termico, gbXML e DXF con layer e spessori preconfigurati, cifratura locale AES-256-GCM e file campione validati.</p>
-        </a>
+        <a class="white-card ril-pa" href="./rilievo-patrimoniale-comuni.html"><span class="tag">UFFICI TECNICI E PA</span><h3>Rilevare il patrimonio pubblico</h3><p>Parti dalla planimetria, verifica le misure durante il sopralluogo e prepara il fascicolo dell’immobile con impronta SHA-256.</p><b>Per gli uffici tecnici →</b></a>
+        <a class="white-card ril-casa" href="./controllo-gestione-lavori.html"><span class="tag">CITTADINI E IMPRESE</span><h3>Confrontare i preventivi</h3><p>Calcola quanta superficie devi tinteggiare o pavimentare. Consegna alle imprese lo stesso elenco di quantità per confrontare le offerte.</p><b>Per chi ristruttura →</b></a>
+        <a class="white-card ril-bim" href="./rilievo-ifc-offline.html"><span class="tag">PROFESSIONISTI · OPENBIM</span><h3>Continuare il lavoro in studio</h3><p>Porta il rilievo nel tuo ambiente di lavoro. Esporta la geometria in IFC o DXF e i dati per l’analisi energetica in gbXML.</p><b>Per chi progetta →</b></a>
       </div>
     </section>
-
     <section class="block" id="modalita">
-      <span class="tag">TRE MODALITÀ PER OGNI ESIGENZA · NATA PER SEMPLIFICARE</span>
+      <span class="tag">DUE MODALITÀ DISPONIBILI · UN MODULO IN PROGETTO</span>
       <h2>Semplice da usare per chi parte. Completa per il professionista.</h2>
       <p class="sub">Un'unica web app che si adatta al lavoro da svolgere: scegli la vista guidata per misurare casa, l'ambiente completo CAD/OpenBIM per lo studio tecnico, oppure segui la roadmap per il modulo emergenza.</p>
       <div class="paths">
@@ -702,7 +605,7 @@
         <div class="path-card sky">
           <div class="tag">⚙️ MODALITÀ EXPERT</div>
           <h3>EXPERT Mode · Tecnico OpenBIM</h3>
-          <p>Controllo completo: <strong>Fili Fissi</strong> (Int/Asse/Est), muri ad arco, 17 layer UNI/CEI, multi-piano, catasto PDF, DXF, Foto Parete 4Pt, Comandi Vocali, verifiche <strong>RAI 1/8, CME, BTU/Volume</strong> ed export <strong>IFC4X3 / IFC4 / gbXML / DXF</strong>.</p>
+          <p>Controllo completo: <strong>Fili Fissi</strong> (Int/Asse/Est), muri ad arco, layer UNI/CEI, multi-piano, catasto PDF, DXF, Foto Parete 4Pt, Comandi Vocali, verifiche <strong>RAI 1/8, CME, BTU/Volume</strong> ed export <strong>IFC4X3 / IFC4 / gbXML / DXF</strong>.</p>
           <div class="path-cmd">Ideale per: <strong>Ingegneri, Architetti, Geometri e Uffici Tecnici PA</strong></div>
         </div>
         <div class="path-card amber" style="border:2px dashed #d97706;opacity:0.90;">
@@ -713,12 +616,50 @@
         </div>
       </div>
     </section>
+    <section class="block" id="voce">
+      <span class="tag">01 · DISEGNA MURI E VANI</span>
+      <h2>Scrivi o detta i comandi in italiano</h2>
+      <p class="sub">In modalità Expert apri <strong>Comandi</strong>. Prima disegna il perimetro, poi usa il codice di ogni parete per indicare dove inserire un elemento. I comandi scritti funzionano in locale. La dettatura può usare servizi esterni del dispositivo.</p>
+      <div class="grid-2">
+        <div class="white-card">
+          <h3>Comandi già pronti nell'app</h3>
+          <table class="cmd-table">
+            <thead><tr><th>Comando</th><th>Risultato</th></tr></thead>
+            <tbody>
+              <tr><td><code>Disegna stanza 1 4x3</code></td><td>Crea VANO 01 (12 m²) con pareti <code>1.1–1.4</code></td></tr>
+              <tr><td><code>Aggiungi una stanza sulla parete 1.1</code> oppure <code>Aggiungi vano adiacente su parete 1.4</code></td><td>Crea il secondo vano sul lato indicato, con una parete in comune</td></tr>
+              <tr><td><code>Disegna muro 4,50 est</code></td><td>Traccia parete da 4,50 m verso est</td></tr>
+              <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce porta <code>P1</code> centrata su parete <code>1.1</code></td></tr>
+              <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100</code></td><td>Inserisce finestra <code>F1</code> con parapetto standard</td></tr>
+              <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.3</code></td><td>Posiziona termosifone 10 el. su parete <code>1.3</code></td></tr>
+              <tr><td><code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Centra 2 luci a soffitto spaziate 50 cm</td></tr>
+              <tr><td><code>Altezza appartamento 3 metri</code> · <code>Altezza vano 1 2,40</code></td><td>Aggiorna altezza dell'intero piano o del singolo vano</td></tr>
+              <tr><td><code>Cambia parete 1.3 a 5,20</code> · <code>Spessore parete 1.2 10 cm</code></td><td>Modifica lunghezza o spessore mantenendo il Filo Fisso</td></tr>
+              <tr><td><code>Inserisci divano 3 posti</code> · <code>Inserisci cucina su parete 1.2</code></td><td>Posiziona arredi, cucine e armadi modulari in 2D/3D</td></tr>
+              <tr><td><code>Aggiungi split 12000 btu caldo freddo su parete 1.4</code></td><td>Inserisce climatizzatore con frecce 3D e verifica BTU</td></tr>
+              <tr><td><code>Imposta comune Roma</code> · <code>Imposta nord 45 gradi</code></td><td>Compila zona climatica/GG offline e orienta il Nord</td></tr>
+              <tr><td><code>Apri foto parete 1.2</code> · <code>Calcola casa</code> · <code>Esporta IFC</code></td><td>Apre Foto Parete, riepilogo materiali o esporta subito</td></tr>
+              <tr><td><code>Passa al 3D</code> · <code>Ruota</code> · <code>Specchia</code> · <code>Annulla</code></td><td>Controlla viste, rotazioni e cronologia azioni</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="white-card">
+          <h3>Dove trovare i comandi nell'app</h3>
+          <p style="font-size:14.2px;color:var(--ink-soft);margin-top:0;">
+            1. Apri <a href="./app.html" style="color:var(--blue);font-weight:700;">OpenRilievo BIM</a> e scegli <strong>Modalità Expert</strong>.<br><br>
+            2. Clicca <strong>Comandi</strong> nella barra superiore: si apre la riga di comando con pulsanti di esempio già cliccabili.<br><br>
+            3. Osserva i codici scuri su ogni muro in pianta (<code>1.1</code>, <code>1.2</code>, <code>1.3</code>, <code>1.4</code>): ti permettono di posizionare porte, finestre, prese, termosifoni ed estintori esattamente sulla parete giusta.<br><br>
+            4. Su smartphone puoi anche toccare il campo testo e usare il microfono della tastiera del telefono.
+          </p>
+          <a class="btn-out btn-sm" href="./docs/manuale.html#cap-voce">📖 Leggi tutta la guida ai comandi nel Manuale →</a>
+        </div>
+      </div>
+    </section>
 
     <section class="block" id="foto-parete">
-      <span class="tag">PROVA VISIVA SULLE NOSTRE FOTO DEMO</span>
+      <span class="tag">02 · AGGIUNGI INFISSI E IMPIANTI</span>
 <h2>Dalla foto al prospetto della parete</h2>
 <p class="sub">Scegli un esempio e trascina il cursore. Le evidenziazioni sono illustrative. Per un rilievo importa la foto nell’app, indica gli spigoli e una misura nota, poi controlla gli elementi proposti. La camera è uno scatto reale. Le altre sei immagini sono scene dimostrative generate con AI.</p>
-
       <div class="fp-box">
         <div>
           <div class="pill-bar" role="group" aria-label="Scegli ambiente demo reale">
@@ -735,7 +676,6 @@
             <button type="button" class="pill-btn" aria-pressed="false" data-fpmode="stretch">📐 Modalità Stretch 4 Spigoli</button>
             <button type="button" class="pill-btn" aria-pressed="false" data-fpmode="detect">🔍 Solo Elementi Rilevati</button>
           </div>
-
           <div class="fp-viewport" id="fpViewport">
             <img id="fpImg" src="./examples/DemoCameraReale.jpg" alt="Foto reale raddrizzata di camera da letto con porta interna e interruttore">
             <div class="fp-layer-ov" id="fpOverlayWrap">
@@ -743,19 +683,16 @@
             </div>
             <div class="fp-divider" id="fpDivider"></div>
           </div>
-
           <div class="fp-slider-row" id="fpSliderRow">
             <span>Foto originale</span>
             <input type="range" id="fpRange" min="0" max="100" value="62" aria-label="Scorri tra foto originale e rilevamento geometrico locale">
             <span>Rilevamento locale</span>
           </div>
-
           <div class="demo-row" style="margin-top:10px;flex-wrap:wrap;">
             <span id="fpCaption" style="font-size:13.2px;color:var(--ink-soft);"></span>
             <a id="fpDlLink" class="btn-out btn-sm" href="./examples/DemoCameraReale.jpg" download>⬇ Scarica questa foto demo</a>
           </div>
         </div>
-
         <div class="fp-info-stack">
           <div class="info-tile">
             <h3>1. Stretch prospettico a 4 spigoli (Omografia 1:1)</h3>
@@ -782,21 +719,18 @@
         </div>
       </div>
     </section>
-
     <section class="block" id="foto-360-3d">
-      <span class="tag">DALLA FOTO 360° AL MODELLO 3D BIM · CONFRONTO SCORREVOLE</span>
+      <span class="tag">03 · CONTROLLA GLI AMBIENTI IN 3D</span>
 <h2>Esplora la cucina e il soggiorno in panorama</h2>
       <p class="sub">
 Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrativo. Nell’app verifica sempre scala, misure e posizione degli elementi.
       </p>
-
       <div class="wipe-box">
         <div class="pill-bar" role="group" aria-label="Scegli confronto Foto 360 verso 3D">
           <button type="button" class="pill-btn on" aria-pressed="true" data-w360="cucina360">🍳 Cucina 360° → Modello 3D</button>
           <button type="button" class="pill-btn" aria-pressed="false" data-w360="soggiorno360">🛋️ Soggiorno 360° → Modello 3D</button>
           <button type="button" class="pill-btn" aria-pressed="false" data-w360="cucinaFronte">📐 Cucina Frontale → Moduli 3D</button>
         </div>
-
         <div class="wipe-stage" id="wipe360Stage">
           <span class="wipe-tag left" id="w360TagL">📷 Foto 360° Reale (Cucina)</span>
           <span class="wipe-tag right" id="w360TagR">🧊 Modello 3D BIM + Quote</span>
@@ -806,24 +740,21 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
           </div>
           <div class="wipe-line" id="w360Line"></div>
         </div>
-
         <div class="fp-slider-row">
           <span>Scena dimostrativa</span>
           <input type="range" id="w360Range" min="0" max="100" value="52" aria-label="Scorri tra foto 360 reale e modello 3D BIM">
           <span>🧊 Modello 3D BIM</span>
         </div>
-
         <div class="demo-row" style="margin-top:10px;flex-wrap:wrap;">
           <span id="w360Caption" style="font-size:13.4px;color:var(--ink-soft);"></span>
           <a class="btn-out btn-sm" href="./app.html">Usa su Foto 360 nell'app ↗</a>
         </div>
       </div>
     </section>
-
     <section class="block" id="editing-clima">
       <span class="tag">CONTROLLO PARAMETRICO IMMEDIATO · DATI CLIMATICI OFFLINE</span>
       <h2>Misure sempre visibili, editing intuitivo e dati climatici automatici</h2>
-      <p class="sub">Nessun comando nascosto: ogni quota resta visibile sul disegno in 2D e 3D, i 17 layer e spessori UNI/CEI sono già impostati e i dati climatici del sito si compilano automaticamente anche offline.</p>
+      <p class="sub">Nessun comando nascosto: ogni quota resta visibile sul disegno in 2D e 3D, i layer e spessori UNI/CEI sono già impostati e i dati climatici del sito si compilano automaticamente anche offline.</p>
       <div class="grid-2">
         <div class="white-card">
           <span class="tag">2D &amp; 3D LIVE · LAYER PRECONFIGURATI</span>
@@ -831,12 +762,11 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
           <p style="font-size:14px;color:var(--ink-soft);">Scegli tu come editare ogni elemento con <strong>strumenti semplici e intuitivi</strong>: tocca direttamente una quota in 2D o in 3D per digitarne la lunghezza esatta al millimetro, trascina i vertici con snap ortogonale <code>F10</code>, oppure usa il menu rapido contestuale (ruota, specchia, filo fisso Interno/Asse/Esterno, spessore 30↔10 cm, stile parapetti/arredi).</p>
           <ul style="font-size:13.5px;color:var(--ink-soft);padding-left:18px;margin:8px 0 12px;">
             <li><strong>Quote sempre attive:</strong> lunghezze muri, distanze da spigolo SX/DX e altezze parapetti leggibili in 2D e 3D.</li>
-            <li><strong>17 Layer e spessori UNI/CEI già preconfigurati:</strong> muri esterni (0,35 mm), tramezzi (0,25 mm), porte/finestre, impianti Luce/FM/Gas/Idraulici, antincendio, arredi, vani e quote pronti anche nell'export DXF.</li>
+            <li><strong>Layer e spessori UNI/CEI già preconfigurati:</strong> muri esterni (0,35 mm), tramezzi (0,25 mm), porte/finestre, impianti Luce/FM/Gas/Idraulici, antincendio, arredi, vani e quote pronti anche nell'export DXF.</li>
             <li><strong>Aggiornamento istantaneo:</strong> modifichi una parete o un infisso e 3D, superfici nette, RAI e abachi si ricalcolano nello stesso istante.</li>
           </ul>
           <a class="btn-out btn-sm" href="./app.html">Prova l'editing su 2D e 3D →</a>
         </div>
-
         <div class="white-card">
           <span class="tag">7.904 COMUNI OFFLINE · MAPPA ON-DEMAND &amp; CATASTO AdE</span>
           <h3 style="margin-top:8px;">📍 Posizione e dati climatici sito (schermata dedicata)</h3>
@@ -857,12 +787,10 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="workflow">
       <span class="tag">WORKFLOW REALE DELL'INTERFACCIA</span>
-      <h2>Guarda come si fa, passaggio per passaggio</h2>
+      <h2>Il workflow completo, passo dopo passo</h2>
       <p class="sub">Registrazione reale dell'app (senza audio, con controlli manuali di pausa e didascalie): Catasto PDF, ricerca automatica Comune (Roma), Vano 3×4, modifica quote 2D e 3D, Foto Parete, Comandi Vocali, Foto 360° e Abachi chiari.</p>
-
       <div class="wf-box">
         <div class="pill-bar" role="group" aria-label="Scegli scena reale">
           <button type="button" class="pill-btn on" aria-pressed="true" data-step="video">🎬 Flusso Completo</button>
@@ -889,47 +817,18 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
-    <section class="block" id="voce">
-      <span class="tag">DISEGNO PARLATO O DIGITATO · BARRA 🎤 VOCE</span>
-      <h2>Scrivi o detta i comandi in italiano</h2>
-      <p class="sub">Apri <strong>🎤 Voce</strong> nella barra in alto dell'app (modalità Expert). Scrivere nella barra funziona <strong>100% offline in locale senza AI</strong>; la dettatura vocale (su consenso esplicito) usa il riconoscimento vocale del browser/dispositivo.</p>
-      <div class="grid-2">
-        <div class="white-card">
-          <h3>Comandi già pronti nell'app</h3>
-          <table class="cmd-table">
-            <thead><tr><th>Comando</th><th>Risultato</th></tr></thead>
-            <tbody>
-              <tr><td><code>Disegna stanza 1 4x3</code></td><td>Crea VANO 01 (12 m²) con pareti <code>1.1–1.4</code></td></tr>
-              <tr><td><code>Aggiungi vano adiacente su parete 1.4</code></td><td>Aggancia VANO 02 alla parete <code>1.4</code> con muro condiviso da 10 cm</td></tr>
-              <tr><td><code>Disegna muro 4,50 est</code></td><td>Traccia parete da 4,50 m verso est</td></tr>
-              <tr><td><code>Aggiungi porta battente 80x210 su parete 1.1</code></td><td>Inserisce porta <code>P1</code> centrata su parete <code>1.1</code></td></tr>
-              <tr><td><code>Aggiungi finestra su parete 1.2 alta 150 larga 100</code></td><td>Inserisce finestra <code>F1</code> con parapetto standard</td></tr>
-              <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.3</code></td><td>Posiziona termosifone 10 el. su parete <code>1.3</code></td></tr>
-              <tr><td><code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Centra 2 luci a soffitto spaziate 50 cm</td></tr>
-              <tr><td><code>Altezza appartamento 3 metri</code> · <code>Altezza vano 1 2,40</code></td><td>Aggiorna altezza dell'intero piano o del singolo vano</td></tr>
-              <tr><td><code>Cambia parete 1.3 a 5,20</code> · <code>Spessore parete 1.2 10 cm</code></td><td>Modifica lunghezza o spessore mantenendo il Filo Fisso</td></tr>
-              <tr><td><code>Inserisci divano 3 posti</code> · <code>Inserisci cucina su parete 1.2</code></td><td>Posiziona arredi, cucine e armadi modulari in 2D/3D</td></tr>
-              <tr><td><code>Aggiungi split 12000 btu caldo freddo su parete 1.4</code></td><td>Inserisce climatizzatore con frecce 3D e verifica BTU</td></tr>
-              <tr><td><code>Imposta comune Roma</code> · <code>Imposta nord 45 gradi</code></td><td>Compila zona climatica/GG offline e orienta il Nord</td></tr>
-              <tr><td><code>Apri foto parete 1.2</code> · <code>Calcola casa</code> · <code>Esporta IFC</code></td><td>Apre Foto Parete, riepilogo materiali o esporta subito</td></tr>
-              <tr><td><code>Passa al 3D</code> · <code>Ruota</code> · <code>Specchia</code> · <code>Annulla</code></td><td>Controlla viste, rotazioni e cronologia azioni</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="white-card">
-          <h3>Dove trovare i comandi nell'app</h3>
-          <p style="font-size:14.2px;color:var(--ink-soft);margin-top:0;">
-            1. Apri <a href="./app.html" style="color:var(--blue);font-weight:700;">OpenRilievo BIM</a> e scegli <strong>Modalità Expert</strong>.<br><br>
-            2. Clicca <strong>🎤 Voce</strong> nella barra superiore: si apre la riga di comando con pulsanti di esempio già cliccabili.<br><br>
-            3. Osserva i codici scuri su ogni muro in pianta (<code>1.1</code>, <code>1.2</code>, <code>1.3</code>, <code>1.4</code>): ti permettono di posizionare porte, finestre, prese, termosifoni ed estintori esattamente sulla parete giusta.<br><br>
-            4. Su smartphone puoi anche toccare il campo testo e usare il microfono della tastiera del telefono.
-          </p>
-          <a class="btn-out btn-sm" href="./docs/manuale.html#cap-voce">📖 Leggi tutta la guida ai comandi nel Manuale →</a>
-        </div>
-      </div>
-    </section>
-
+<section class="testlab-callout" id="test-lab" aria-label="OpenRilievo Test Lab">
+  <div style="flex:1 1 360px;min-width:0;">
+    <span class="tag">OPENRILIEVO TEST LAB · VERIFICHE RIPRODUCIBILI</span>
+    <h2 style="margin:6px 0 8px;font-size:clamp(20px,2.8vw,27px);">Prima che tu lo provi, lo mettiamo alla prova noi.</h2>
+    <p style="margin:0 0 8px;color:var(--ink-soft);font-size:14.5px;line-height:1.5;">Costruiamo stanze di cui conosciamo già le misure. Le trasformiamo in disegni DXF e planimetrie PDF, cambiamo scala, rotazione e formato. Quando qualcosa non torna, conserviamo il file che ha fatto emergere il problema per ripetere la stessa prova dopo ogni correzione.</p>
+    <p style="margin:0;font-size:12.8px;color:var(--ink-muted);"><strong>Test Lab · 12 dicembre 2026</strong> Su Chromium in ambiente Linux la versione 1.0.9 ha restituito gli esiti attesi in 320 casi sintetici (216 DXF e 104 PDF), inclusi i rifiuti previsti. Verificate anche le dimensioni di quattro sfondi PDF e la riapertura di copie ZIP con 0, 2 e 8 foto. Il campione non misura l’affidabilità generale su immobili o telefoni reali. <a href="https://github.com/italia/catalogo-software/issues/58" target="_blank" rel="noopener"><u>Candidatura Developers Italia #58 ↗</u></a></p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <a class="cta btn-sm" href="./evidenze.html#test-lab">Guarda come lo testiamo →</a>
+    <a class="btn-out btn-sm" href="./app.html?guided=1">Prova la stanza 4 × 3</a>
+  </div>
+</section>
     <section class="block" id="confronto-cad">
       <span class="tag">CONFRONTO TRASPARENTE · LISTINI 2026 &amp; TEMPI DI RILIEVO</span>
       <h2>Confronto costi e tempi</h2>
@@ -946,14 +845,13 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
               <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
               <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
               <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.9</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + 17 Layer UNI/CEI + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / IFC Termico / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.9</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Layer UNI/CEI + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / IFC Termico / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table></div>
           <p class="tm-note">
             <strong>Nota trasparente:</strong> le licenze si considerano evitate solo in caso di acquisto effettivamente evitato o dismissione documentata; OpenRilievo BIM non sostituisce attività CAD specialistiche (esecutivi strutturali, tavole impiantistiche complesse o modellazione avanzata) che restano sui software dedicati.
           </p>
         </div>
-
         <div class="white-card">
           <h3>⏱️ Tempi medi: Rilievo Tradizionale vs OpenRilievo BIM</h3>
           <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella comparativa scorrevole"><table class="cmd-table">
@@ -972,12 +870,10 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="tecnici-pa">
       <span class="tag">PER TECNICI, STUDI E PUBBLICHE AMMINISTRAZIONI</span>
       <h2>2D → 3D → IFC4X3 verificato su buildingSMART</h2>
       <p class="sub">Fili Fissi (Interno / Asse / Esterno), muri curvi ad arco, abachi RAI 1/8, CME e verifica climatizzazione BTU/Volume, Fascicolo SUE/Patrimonio con impronta <code>SHA-256</code> ed export OpenBIM testati su <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;">buildingSMART Validation Service</a>.</p>
-
       <div class="bsi-grid">
         <div class="bsi-card">
           <h3>✅ IFC4X3_ADD2 — Modello Completo</h3>
@@ -991,7 +887,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       <p style="font-size:13px;color:var(--ink-muted);margin:0 0 18px;">
         Nota trasparente: la verifica riguarda la conformità sintattica, di schema e normativa dei file esportati sul buildingSMART Validation Service (non costituisce certificazione commerciale). <a href="./docs/IFC4X3_VALIDATION_REPORT.md" style="color:var(--blue);font-weight:700;">Apri il report tecnico →</a>
       </p>
-
       <!-- FAQ -->
       <details class="faq">
         <summary>OpenRilievo usa intelligenza artificiale o invia le mie foto a qualche server?</summary>
@@ -1006,7 +901,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         <p>No: all'avvio l'app mostra la DEMO pulita per non sovrascrivere nulla; i tuoi lavori salvati in IndexedDB restano accessibili con 1 clic da <strong>▶ Riprendi</strong> o <strong>🕒 Recenti</strong>. Consigliamo comunque di esportare periodicamente un backup <code>.json</code> o <code>.zip</code>.</p>
       </details>
     </section>
-
     <section class="block" id="parere-pa">
       <span class="tag">SPERIMENTAZIONE SUL CAMPO · UFFICIO TECNICO COMUNALE · 10/12/2026</span>
       <h2>Primo parere tecnico di sperimentazione (PA)</h2>
@@ -1024,7 +918,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="aggiornamenti">
       <span class="tag">FEEDBACK DIRETTO · VERIFICA SEMIAUTOMATIZZATA</span>
       <h2>Segnalazioni dirette e aggiornamenti continui</h2>
@@ -1044,7 +937,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="chi-sono">
       <span class="tag">AUTORE · PROGETTO PERSONALE E INDIPENDENTE</span>
       <h2>Chi sono</h2>
@@ -1064,7 +956,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="esempi">
       <span class="tag">MATERIALI PRONTI DA PROVARE · EXAMPLES/</span>
       <h2>Scarica le foto demo e i file di test</h2>
@@ -1152,7 +1043,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
-
     <section class="block" id="locale">
       <span class="tag">COME FUNZIONA IL RILIEVO LOCALE</span>
 <h2>Il rilievo si elabora sul tuo dispositivo.</h2>
@@ -1177,7 +1067,6 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </div>
     </section>
   </main>
-
   <footer>
     <div class="wrap foot-row">
       <div>
@@ -1197,7 +1086,6 @@ Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del riliev
       </div>
     </div>
   </footer>
-
   <!-- MOBILE FIXED BOTTOM CTA BAR -->
   <div class="mob-cta-bar" id="mobCtaBar" aria-label="Avvio rapido OpenRilievo BIM">
     <div class="mob-cta-txt">
@@ -1206,7 +1094,6 @@ Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del riliev
     </div>
     <a class="cta" href="./app.html">Utilizzala, è gratuita →</a>
   </div>
-
   <script>
 (function(){
 const el=id=>document.getElementById(id);
@@ -1224,45 +1111,14 @@ function mark(id,n){[...el(id).children].forEach((b,j)=>b.setAttribute('aria-pre
 const src=k=>'./examples/Demo'+k+'.jpg';
 function show(i){const [name,k,fp,pins]=scenes[i];el('roomTitle').textContent=name;el('scenePhoto').src=src(k);el('scenePhoto').alt=name;mark('choose',i);el('openScene').onclick=()=>document.querySelector('[data-fp="'+fp+'"]')?.click();el('points').replaceChildren();pins.forEach(([x,y,a],j)=>{const b=btn('points',j+1,()=>{mark('points',j);el('pointNote').textContent=a});b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',(j+1)+' '+a)});el('points').firstChild.click()}
 scenes.forEach(([name,k],i)=>{const b=btn('choose',name,()=>show(i)),img=new Image();img.src=src(k);img.alt='';b.prepend(img)});show(0);
-const seq=[['Disegna una stanza quattro per tre','Si forma un vano 4×3 m con sup. 12 m².'],['Altezza dell’appartamento 3 metri','L’altezza passa da 2,70 a 3,00 m.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
-let i=0,t;function step(n){i=n;mark('sixBtns',n);el('say').textContent='«'+seq[n][0]+'»';el('effect').textContent=seq[n][1];el('realShot').alt=seq[n][1];el('realShot').src=el('zoomOR').href='./docs/home/demo'+n+'.jpg'}
+const seq=[['Disegna una stanza quattro per tre','Si forma il primo vano di 4 × 3 m, con superficie di 12 m².'],['Aggiungi una stanza sulla parete 1.1','Compare un secondo vano. Le due stanze condividono la parete 1.1.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
+let i=0,t;function step(n){i=n;mark('sixBtns',n);el('say').textContent='«'+seq[n][0]+'»';el('effect').textContent=seq[n][1];el('realShot').alt=seq[n][1];el('realShot').src=el('zoomOR').href='./docs/home/rilievo/vano'+n+'.jpg'}
 function stop(){clearInterval(t);t=null;el('sequence').textContent='Avvia sequenza'}
 seq.forEach(([txt],j)=>btn('sixBtns',j+1,()=>{stop();step(j)}).setAttribute('aria-label',(j+1)+' '+txt));step(0);
 el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').textContent='Pausa';t=setInterval(()=>{step(i+1);if(i===5)stop()},3400)};
 })();
-
   (function () {
     const $ = id => document.getElementById(id);
-
-    // 1. Hero 5-step illustrated demo (no mic on home page!)
-    const heroSteps = [
-      "Disegna una stanza quattro per tre",
-      "Aggiungi una finestra sulla parete 1.2",
-      "Aggiungi un termosifone sulla parete 1.3",
-      "Passa al 3D",
-      "Aggiungi vano adiacente su parete 1.4"
-    ];
-    const heroBtns = [...document.querySelectorAll(".step-nav button")];
-    let hi = 0, ht = null;
-    function showHero(n) {
-      hi = n;
-      $("step").textContent = "COMANDO " + (n + 1) + " / 5";
-      $("words").textContent = "«" + heroSteps[n] + "»";
-      for (const [id, on] of [["flat", n < 3], ["iso", n === 3], ["iso2", n === 4], ["win", n >= 1], ["heat", n >= 2]]) {
-        $(id).style.display = on ? "" : "none";
-      }
-      heroBtns.forEach((b, j) => { b.classList.toggle("on", j === n); b.setAttribute("aria-pressed", String(j === n)); });
-    }
-    function runHero(on) {
-      clearInterval(ht);
-      ht = on ? setInterval(() => showHero((hi + 1) % 5), 3400) : null;
-      $("play").textContent = on ? "Pausa demo" : "Avvia demo";
-    }
-    heroBtns.forEach((b, j) => b.addEventListener("click", () => { runHero(false); showHero(j); }));
-    $("play").addEventListener("click", () => runHero(!ht));
-    showHero(0);
-    runHero(false);
-
     // 2. Interactive ROI / License Savings Calculator (Studios & PA)
     const roiInp = $("roiSeats"), roiLbl = $("roiSeatsLbl"), roiOut = $("roiOutput");
     if (roiInp && roiLbl && roiOut) {
@@ -1275,7 +1131,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       roiInp.addEventListener("input", updRoi);
       updRoi();
     }
-
     // 3. Real Demo Photos: Interactive Before/After Slider + Stretch 4 Corners + Local Detection
     const FP_DATA = {
       cameraReale: {
@@ -1360,11 +1215,9 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
         ]
       }
     };
-
     let curFp = "cameraReale", curFpMode = "slider";
     const fpImg = $("fpImg"), fpSvg = $("fpSvg"), fpWrap = $("fpOverlayWrap"), fpDiv = $("fpDivider");
     const fpSliderRow = $("fpSliderRow"), fpRange = $("fpRange"), fpCap = $("fpCaption"), fpDl = $("fpDlLink");
-
     function updateClip() {
       if (curFpMode === "slider") {
         const pct = Number(fpRange.value);
@@ -1378,7 +1231,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
         fpSliderRow.style.display = "none";
       }
     }
-
     function renderFp() {
       const cfg = FP_DATA[curFp] || FP_DATA.cameraReale;
       fpImg.src = cfg.src;
@@ -1412,7 +1264,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       }
       updateClip();
     }
-
     document.querySelectorAll("[data-fp]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-fp]").forEach(x => x.classList.remove("on"));
       b.classList.add("on"); curFp = b.dataset.fp; renderFp();
@@ -1423,7 +1274,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
     }));
     fpRange.addEventListener("input", updateClip);
     renderFp();
-
     // 4. DALLA FOTO 360° AL 3D: True Opaque Wipe (Real Photo <-> 3D Parametric BIM Reconstruction)
     const W360_DATA = {
       cucina360: {
@@ -1571,10 +1421,9 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
     }));
     w360Range.addEventListener("input", updateW360Clip);
     renderW360();
-
     // 5. Playwright Real Workflow Switcher
     const WF_STEPS = {
-      video: { type: "video", src: "./docs/assets/videos/workflow_showcase.webm", caption: "Flusso completo con didascalie: 3 Modalità (BASIC/EXPERT/EMERGENZA), Demo Appartamento & Villetta, Quote 2D/3D, Foto Parete reale, Comandi Vocali, 360° e Abachi chiari.", badge: "Cattura reale · Playwright CI" },
+      video: { type: "video", src: "./docs/assets/videos/workflow_showcase.webm", caption: "Flusso completo con didascalie: Modalità Basic ed Expert, Demo Appartamento & Villetta, Quote 2D/3D, Foto Parete reale, Comandi Vocali, 360° e Abachi chiari.", badge: "Cattura reale · Playwright CI" },
       step1: { type: "img", src: "./docs/assets/shots/01_plan2d_materiali.png", fallback: "./docs/home/demo0.jpg", caption: "Planimetria 2D con materiali, Motore Fili Fissi, quote cliccabili e Abachi 2D a destra.", badge: "1 · Planimetria 2D" },
       step3: { type: "img", src: "./docs/assets/shots/03_view3d_dollhouse.png", fallback: "./docs/home/demo5.jpg", caption: "Vista 3D su sfondo bianco con quote muri subito visibili e cliccabili.", badge: "2 · Vista 3D + Quote" },
       stepFoto: { type: "img", src: "./docs/assets/shots/07_foto_parete_auto.png", fallback: "./examples/DemoCameraReale.jpg", caption: "Foto Parete raddrizzata con omografia a 4 spigoli e rilevamento locale.", badge: "3 · Foto Parete Locale" },
@@ -1594,7 +1443,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
     wfV.addEventListener("error", () => { if (wfCur === "video") showWfFallback(); });
     wfI.addEventListener("error", () => { if (wfCur !== "video") showWfFallback(); });
     document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => activateWf(b.dataset.step)));
-
     // 6. Mobile Fixed Bottom CTA Bar (shows after scrolling past Hero)
     const mobBar = $("mobCtaBar");
     if (mobBar) {
@@ -1602,7 +1450,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').t
       window.addEventListener("scroll", syncMobBar, { passive: true });
       syncMobBar();
     }
-
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }

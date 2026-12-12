@@ -13,12 +13,12 @@
   "landingURL": "https://openrilievo.it/",
   "appURL": "https://openrilievo.it/app.html",
   "comuniOfflineCount": 7904,
-  "cspLandingScriptHash": "sha256-6bMDa8QLHMWXOwma1ZGyNyv7QWwz1rI86Z3TAvu12Lw=",
+  "cspLandingScriptHash": "sha256-CBbDmcYw0ip1Y0KAM8i73AqwRVF1VWwlS+QcU6RAA0w=",
   "cspSperimentaScriptHash": "sha256-ww+VPop4zyqFbP98qm7NpKo7MlEJiX1j8svLJOLtm88=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-iNbH741AlkjYaxXtnNwctVxJ01ijOgrRbA5UDT5VG+s=",
-  "generatedAt": "2026-12-12T22:50:24Z",
-  "fileCount": 137,
+  "generatedAt": "2026-12-13T00:36:00Z",
+  "fileCount": 147,
   "files": [
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
@@ -331,6 +331,56 @@
       "sha256": "5cbce1988844a78d46def5a9b4affc197c66191af1d959d0e475691eaa0bfaa6"
     },
     {
+      "file": "docs/home/rilievo/abachi.pdf",
+      "sha256": "922a6a03c744a397ebde0c0eb21496f78de5b80f04c3e52635c9befb773654a5",
+      "bytes": 161965
+    },
+    {
+      "file": "docs/home/rilievo/abachi.png",
+      "sha256": "bda54b5314197b2ce29804737efdae75371319c85b81b9c3f76e6cf9e4c8a308",
+      "bytes": 62756
+    },
+    {
+      "file": "docs/home/rilievo/planimetria.pdf",
+      "sha256": "35349d6825fc668b3f96c1a6b42d9db80b738d1e0375af8816165e4cfa3a90b4",
+      "bytes": 2832
+    },
+    {
+      "file": "docs/home/rilievo/planimetria.png",
+      "sha256": "637d26de6c637d48c62c0d96fec68b4654ad160d6bf9f64f5917b856468138e3",
+      "bytes": 32727
+    },
+    {
+      "file": "docs/home/rilievo/vano0.jpg",
+      "sha256": "890b130ba49dc264c3fdf2fa60a742991ffdd5dc9dbd0161e7c0af066eb7f251",
+      "bytes": 190693
+    },
+    {
+      "file": "docs/home/rilievo/vano1.jpg",
+      "sha256": "db9362c8032af976a169ecb93b7e7ffac813ed62e9d67aa8bdfa90293280585a",
+      "bytes": 220733
+    },
+    {
+      "file": "docs/home/rilievo/vano2.jpg",
+      "sha256": "c1e22e6e5d00bfc0a238db21d96229a72beecb57d8354e1b90851121f5a9cb1f",
+      "bytes": 224001
+    },
+    {
+      "file": "docs/home/rilievo/vano3.jpg",
+      "sha256": "5167d8e20e896ed61ea2fb8b93102fea7574f1716bae42a1f389bc6d8c5891cb",
+      "bytes": 227082
+    },
+    {
+      "file": "docs/home/rilievo/vano4.jpg",
+      "sha256": "9feabd459267413045d2586e6f4a77d1d75967c91f76c874bd63b88e5dec561d",
+      "bytes": 228254
+    },
+    {
+      "file": "docs/home/rilievo/vano5.jpg",
+      "sha256": "5084e51d74e8c8ef8008e23e38a1d4f9e4667fe8ec6239463286121612f94b74",
+      "bytes": 209674
+    },
+    {
       "file": "docs/manuale.html",
       "bytes": 32822,
       "sha256": "051db2154f732d9c87c0a01fe0fd878a013c380229b1450a37718328e97d45fc"
@@ -432,8 +482,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 117241,
-      "sha256": "c4a599651d4351ee7a4bc2b05b5d3642411d1f514ba030ad1843c87bd85d6f79"
+      "sha256": "22ab7596ae9744648b216cd8b008b8a7ab3bce50f84c87601e861aaa8e252bff",
+      "bytes": 110970
     },
     {
       "file": "manifest.webmanifest",
@@ -522,8 +572,8 @@
     },
     {
       "file": "src/landing.html",
-      "bytes": 117241,
-      "sha256": "c4a599651d4351ee7a4bc2b05b5d3642411d1f514ba030ad1843c87bd85d6f79"
+      "sha256": "22ab7596ae9744648b216cd8b008b8a7ab3bce50f84c87601e861aaa8e252bff",
+      "bytes": 110970
     },
     {
       "file": "src/manifest.json",
