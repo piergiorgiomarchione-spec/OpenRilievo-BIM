@@ -36,6 +36,6 @@
 ## Aggiornamento Audit `v1.0.6` (2026-12-12)
 - Rimossa categoria non standard `building-management` da `publiccode.yml` e da `VALID_CATS` in `scripts/validate-publiccode.py`, sostituita con `property-management`.
 - Irrigidito `scripts/validate-publiccode.py` per bloccare elementi YAML strutturati laddove lo schema attende stringhe scalari.
-- Integrato `italia/publiccode-parser-action@v5.6.0` nella CI (`.github/workflows/build-app.yml`).
+- Integrato `italia/publiccode-parser-go v5.6.0 (Docker / Go build da tag v5.6.0)` nella CI (`.github/workflows/build-app.yml`).
 - Rimosso l'obbligo CI di dichiarare `it.conforme.gdpr: true` (impostato a `false` in `publiccode.yml`).
 - Report buildingSMART (`r918678735`, `r372554954`) mantenuti esplicitamente riferiti ai soli file campione `v1.0.3`.

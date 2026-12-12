@@ -43,11 +43,22 @@ jobs:
       - name: Validate publiccode.yml v0.4 rules (reproducible script)
         run: python3 scripts/validate-publiccode.py publiccode.yml
       - name: Validate publiccode.yml with official publiccode-parser v5.6.0
-        uses: italia/publiccode-parser-action@v5.6.0
-        with:
-          publiccode: publiccode.yml
-      - name: Validate publiccode.yml coherence (v1.0.6, stable, EUPL-1.2, no forced gdpr=true)
-        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.6'; assert d['developmentStatus']=='stable'; assert 'building-management' not in d['categories']; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'], d['categories'])"
+        run: |
+          set -euo pipefail
+          if docker pull italia/publiccode-parser-go:v5.6.0 >/dev/null 2>&1; then
+            docker run --rm -v "$PWD:/workspace:ro" -w /workspace italia/publiccode-parser-go:v5.6.0 /workspace/publiccode.yml
+          elif docker pull italia/publiccode-parser-go:5.6.0 >/dev/null 2>&1; then
+            docker run --rm -v "$PWD:/workspace:ro" -w /workspace italia/publiccode-parser-go:5.6.0 /workspace/publiccode.yml
+          elif docker pull ghcr.io/italia/publiccode-parser-go:v5.6.0 >/dev/null 2>&1; then
+            docker run --rm -v "$PWD:/workspace:ro" -w /workspace ghcr.io/italia/publiccode-parser-go:v5.6.0 /workspace/publiccode.yml
+          else
+            git clone --depth 1 --branch v5.6.0 https://github.com/italia/publiccode-parser-go.git /tmp/pcparser
+            MAIN_PKG=$(cd /tmp/pcparser && go list -f '{{if eq .Name "main"}}{{.ImportPath}}{{end}}' ./... | head -n 1)
+            (cd /tmp/pcparser && go build -o /tmp/publiccode-parser "$MAIN_PKG")
+            /tmp/publiccode-parser "$PWD/publiccode.yml"
+          fi
+      - name: Validate publiccode.yml coherence (v1.0.7, stable, EUPL-1.2, cad+facility-management, no undocumented compliance)
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.7'; assert d['developmentStatus']=='stable'; assert d['categories']==['cad','facility-management']; assert d['it']['riuso']['codiceIPA']==''; assert all(v is False for v in d['it']['conforme'].values()); assert isinstance(d['description']['it']['features'][2], str); assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['categories'], d['it']['conforme'])"
       - name: Blocking gbXML 6.01 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
           curl -fsSL https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd -o /tmp/GreenBuildingXML_Ver6.01.xsd

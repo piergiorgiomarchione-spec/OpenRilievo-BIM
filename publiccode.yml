@@ -4,13 +4,12 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://openrilievo.it/
-softwareVersion: '1.0.6'
-releaseDate: '2026-12-11'
+softwareVersion: '1.0.7'
+releaseDate: '2026-12-12'
 platforms:
   - web
 categories:
   - cad
-  - property-management
   - facility-management
 developmentStatus: stable
 softwareType: standalone/web
@@ -25,38 +24,38 @@ intendedAudience:
 description:
   it:
     localisedName: OpenRilievo BIM
-    shortDescription: Web App OpenBIM locale (v1.0.6) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
+    shortDescription: Web App OpenBIM locale (v1.0.7) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
     longDescription: >
-      OpenRilievo BIM v1.0.6 e' una Web App open source (file singolo HTML + PWA) nata per
+      OpenRilievo BIM e' una Web App open source (file singolo HTML + PWA) nata per
       semplificare il rilievo edilizio per cittadini, imprese, professionisti e Uffici Tecnici PA.
-      Elaborazione 100% locale sul dispositivo (CSP connect-src 'none', hash SHA-256, cifratura
-      locale AES-256-GCM opzionale): nessun dato lascia il dispositivo, nessun abbonamento e
-      nessuna AI. La digitazione dei comandi e' 100% offline; l'eventuale dettatura vocale (su
-      consenso esplicito) usa il servizio del browser/dispositivo. Supporta rilievo multi-piano,
-      Foto Parete 4 spigoli, Foto 360, controllo e gestione lavori, checklist sopralluogo,
-      confronti geometrici RAI (luce/aria separati) ed export IFC4X3_ADD2, IFC4 Termico, gbXML e DXF.
+      Elaborazione locale sul dispositivo (Modalita' PA senza servizi esterni, hash SHA-256,
+      cifratura locale AES-256-GCM opzionale): nessun abbonamento e nessuna AI. La digitazione
+      dei comandi e' 100% offline; l'eventuale dettatura vocale (su consenso esplicito) usa il
+      servizio del browser/dispositivo. Supporta rilievo multi-piano, Foto Parete 4 spigoli,
+      Foto 360, controllo e gestione lavori, checklist sopralluogo, confronti geometrici RAI
+      (luce/aria separati) ed export IFC4X3_ADD2, IFC4 Termico, gbXML e DXF.
     documentation: https://openrilievo.it/docs/manuale.html
     features:
-      - Elaborazione locale + Modalita' PA senza servizi esterni (mappe on-demand e voce disattivate di default, cifratura AES-256-GCM)
-      - Modalita' BASIC (Misura Casa e Controllo/Gestione lavori) e modalita' EXPERT (CAD/OpenBIM)
-      - File campione v1.0.3 validati sul buildingSMART Validation Service (10/12/2026): r918678735 (IFC4 Termico, 0 errori/0 warning) e r372554954 (IFC4X3_ADD2, 0 errori, Header Valid)
-      - 3 modelli IFC4X3 di esempio inclusi (Appartamento, Villetta 2 piani, Palazzina 4 piani con garage)
-      - Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0
+      - "Elaborazione locale e Modalita' PA senza servizi esterni (mappe/voce off, AES-256-GCM)"
+      - "Modalita' BASIC (Misura Casa e Controllo/Gestione lavori) e modalita' EXPERT (CAD/OpenBIM)"
+      - "Campioni v1.0.3 validati buildingSMART (10/12/2026): r918678735 IFC4 Termico, r372554954 IFC4X3"
+      - "3 modelli IFC4X3 di esempio inclusi (Appartamento, Villetta 2 piani, Palazzina 4 piani)"
+      - "Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0"
   en:
     localisedName: OpenRilievo BIM
-    shortDescription: Local-first OpenBIM web app (v1.0.6) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
+    shortDescription: Local-first OpenBIM web app (v1.0.7) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
     longDescription: >
-      OpenRilievo BIM v1.0.6 is a zero-backend, local-first single-file HTML OpenBIM web
-      application with CSP connect-src 'none', SHA-256 script hashes and optional local
-      AES-256-GCM encryption. No project data leaves the device, no subscriptions and no AI.
-      Typed commands run 100% offline; optional speech dictation relies on the browser/device service.
+      OpenRilievo BIM is a zero-backend, local-first single-file HTML OpenBIM web
+      application with PA Mode (no external services), SHA-256 script hashes and optional local
+      AES-256-GCM encryption. No subscriptions and no AI. Typed commands run 100% offline;
+      optional speech dictation relies on the browser/device service only on explicit consent.
       Supports BASIC and EXPERT modes, multi-storey IfcBuildingStorey modeling, rectified wall
       photos, 360 panoramas, and IFC4X3_ADD2, IFC4 Thermal, gbXML and DXF exports under EUPL-1.2.
     features:
-      - Local-first execution with CSP connect-src 'none' and AES-256-GCM encrypted backups
-      - Guided BASIC mode and full CAD/OpenBIM EXPERT mode
-      - Individual v1.0.3 sample files validated on buildingSMART Validation Service (r918678735 IFC4 Thermal 0 errors/0 warnings, r372554954 IFC4X3 0 errors)
-      - Three complete multi-storey IFC4X3 reference models included
+      - "Local-first execution, PA Mode (no external services) and AES-256-GCM encrypted backups"
+      - "Guided BASIC mode and full CAD/OpenBIM EXPERT mode"
+      - "v1.0.3 samples validated on buildingSMART (10/12/2026): r918678735 IFC4 Thermal, r372554954 IFC4X3"
+      - "Three complete multi-storey IFC4X3 reference models included"
 legal:
   license: EUPL-1.2
   mainCopyrightOwner: Piergiorgio Marchione
@@ -76,7 +75,7 @@ it:
   conforme:
     lineeGuidaDesign: false
     modelloInteroperabilita: false
-    gdpr: false # Da verificare e documentare con il titolare del trattamento
+    gdpr: false
     misureMinimeSicurezza: false
   piattaforme:
     spid: false

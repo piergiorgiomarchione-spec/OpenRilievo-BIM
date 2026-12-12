@@ -1,5 +1,5 @@
 {
-  "package": "OpenRilievo_BIM_v1.0.6",
+  "package": "OpenRilievo_BIM_v1.0.7",
   "status": "stable",
   "license": "EUPL-1.2",
   "author": {
@@ -15,7 +15,7 @@
   "cspSperimentaScriptHash": "sha256-99OyN/dgSXUUNvR0R9Y3JvtGa0Durp7glMMa3AM9SPc=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-jnH43kPRXYxFVN27YgC+kWGNqe49nSd3nV1Mf/D5Ius=",
-  "generatedAt": "2026-12-12T15:24:00Z",
+  "generatedAt": "2026-12-12T16:05:00Z",
   "fileCount": 116,
   "files": [
     {
@@ -90,8 +90,8 @@
     },
     {
       "file": "publiccode.yml",
-      "bytes": 4048,
-      "sha256": "9599e0e928b44ccab0fce19162f6eaac00b221ce8ecf0b92430a43d004c5f4e7"
+      "bytes": 3754,
+      "sha256": "be4c275ad22ea0e1006cbdc7cbfb3022b69f537c4767548294334f1ed5dc0335"
     },
     {
       "file": "rilievo-ifc-offline.html",
@@ -125,8 +125,8 @@
     },
     {
       "file": ".github/workflows/build-app.yml",
-      "bytes": 3945,
-      "sha256": "29c2975491d3d5aa9fed39290e6c5e6ab6969a7f3217287db2c682b477328196"
+      "bytes": 5126,
+      "sha256": "4608e196abc46d79b98e953cf755f61e98b5b2f559f44a6538380112c1be29c3"
     },
     {
       "file": ".github/workflows/build-manual.yml",
@@ -190,8 +190,8 @@
     },
     {
       "file": "docs/PUBLICCODE_AUDIT.md",
-      "bytes": 2239,
-      "sha256": "58b01b5406aac70fec1898ebebacfcc5b641b5f3fbaf621ff63bb23558e1acdf"
+      "bytes": 2269,
+      "sha256": "a60925a01f64a0c5597bda728f6e1b32012cea2cd6efd9ff30db37599f2b0e9e"
     },
     {
       "file": "docs/SCHEDA_RESTITUZIONE_PA.csv",
@@ -410,8 +410,8 @@
     },
     {
       "file": "scripts/validate-publiccode.py",
-      "bytes": 9827,
-      "sha256": "b2d3cf4204092a8dde5c287c9628f2e99104cea5c543ab63a41d01dd1e4aa0cb"
+      "bytes": 9937,
+      "sha256": "69c504870c276c3a47fc02d848654013a1591ca938131cbcb3654d6f8e9718ef"
     },
     {
       "file": "src/body.html",

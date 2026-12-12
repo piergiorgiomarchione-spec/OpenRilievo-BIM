@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/validate-publiccode.py — OpenRilievo BIM v1.0.6 (EUPL-1.2)
+scripts/validate-publiccode.py — OpenRilievo BIM v1.0.7 (EUPL-1.2)
 Validatore riproducibile dello schema publiccode.yml v0.4 (Developers Italia / Art. 69 CAD).
 """
 import sys, re, json
@@ -23,7 +23,7 @@ VALID_CATS = {
     "mind-mapping","mobile-marketing","mobile-payment","network-management","office",
     "online-booking","online-community","payment-gateway","payroll","predictive-analysis",
     "procurement","productivity-suite","project-collaboration","project-management",
-    "property-management","real-estate-management","regulations-and-directives",
+    "real-estate-management","regulations-and-directives",
     "remote-support","resource-management","sales-management","seo","service-desk",
     "social-media","survey","talent-management","task-management","taxes-management",
     "test-management","time-management","time-tracking","translation","video-conferencing",
@@ -62,7 +62,8 @@ def extract_list_strict(txt, key, errors):
                 errors.append(f"{key}: elemento YAML strutturato non ammesso alla riga {j+1}: {ln.strip()}")
                 j += 1; continue
             val = mi.group(1).split(" #", 1)[0].strip()
-            if re.match(r"^[A-Za-z0-9_-]+:\s*", val) or val.startswith(("{", "[")):
+            is_quoted = (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'"))
+            if (not is_quoted and (": " in val or val.endswith(":"))) or val.startswith(("{", "[")):
                 errors.append(f"{key}: atteso elemento stringa alla riga {j+1}, trovato YAML strutturato '{val}'")
             else:
                 items.append(val.strip("'\""))
@@ -189,7 +190,7 @@ def main():
     else:
         errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC v1.0.3")
 
-    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.6 (strict)", "file": path, "checks": checks, "errors": errors}
+    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.7 (strict)", "file": path, "checks": checks, "errors": errors}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result["ok"] else 1)
 
