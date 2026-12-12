@@ -48,6 +48,7 @@ const FeedbackHub = (() => {
   }
 
   function toggleDictation() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud bloccata. Digita la nota localmente.", 3800); return; }
     if (fbListening) { stopDictation(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
@@ -118,7 +119,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.5",
+      appVersion: "v1.0.6",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -171,14 +172,15 @@ const FeedbackHub = (() => {
   }
 
   function sendFeedbackEmail() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: invio email esterno disattivato. Salva il pacchetto locale (.JSON/.PNG).", 4000); return; }
     const { payload, audit } = buildPayload();
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.5 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.6 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.5",
+      "Segnalazione utente — OpenRilievo BIM v1.0.6",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -195,6 +197,7 @@ const FeedbackHub = (() => {
   }
 
   function openGitHubPipelineIssue() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: apertura GitHub esterna disattivata. Salva il pacchetto locale (.JSON/.PNG).", 4000); return; }
     const { payload, audit } = buildPayload();
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
@@ -202,7 +205,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.5)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.6)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,

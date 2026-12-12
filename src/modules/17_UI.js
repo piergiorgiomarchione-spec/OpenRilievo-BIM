@@ -14,8 +14,33 @@ const UI = (() => {
       positionMiniMenu();
     });
   }
-  const openModal = id => document.getElementById(id).classList.add("open");
-  const closeModals = () => document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  let _lastFocusedBeforeModal = null;
+  const openModal = id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (document.activeElement && document.activeElement !== document.body && !el.contains(document.activeElement)) {
+      _lastFocusedBeforeModal = document.activeElement;
+    }
+    el.classList.add("open");
+    const foc = el.querySelector('button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]');
+    if (foc && typeof foc.focus === "function") setTimeout(() => { try { foc.focus(); } catch (_) {} }, 20);
+  };
+  const closeModals = () => {
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+    const prev = _lastFocusedBeforeModal;
+    _lastFocusedBeforeModal = null;
+    if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+      try { prev.focus(); } catch (_) {}
+    }
+  };
+  if (typeof document !== "undefined") {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (document.querySelector(".modal-backdrop.open")) closeModals();
+        else { closeMorePopover(); closeWallPopover(); closeToolsPopover(); closeFlyout(); }
+      }
+    });
+  }
 
   // COMPACT CUSTOM DIALOGS (Replaces ALL native window.prompt / window.confirm -> ZERO "Questa pagina dice"!)
   let _cdResolve = null;
@@ -105,7 +130,7 @@ const UI = (() => {
   function positionMiniMenu() {
     syncWallJoinHud();
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
-    if (!sel || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
+    if (!sel || sel.type === "north" || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
     const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
     if (!pos) { mm.classList.remove("open"); return; }
     const ws = document.getElementById("workspace").getBoundingClientRect();
@@ -434,8 +459,14 @@ const UI = (() => {
   function closeFlyout() { const el = document.getElementById("dockFlyout"); if (el) el.classList.remove("open"); }
   function openDockFlyout(key, btnEl) {
     const fly = document.getElementById("dockFlyout"); if (!fly) return;
-    const ws = document.getElementById("workspace").getBoundingClientRect(), br = btnEl.getBoundingClientRect();
-    fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
+    const ws = document.getElementById("workspace").getBoundingClientRect(), br = btnEl ? btnEl.getBoundingClientRect() : null;
+    if (window.innerWidth > 900 && br) {
+      fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
+      fly.style.bottom = "auto";
+    } else {
+      fly.style.top = "auto";
+      fly.style.bottom = "68px";
+    }
     let itemsHtml = "";
     if (key === "muro") {
       itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
@@ -1481,7 +1512,17 @@ const UI = (() => {
     });
 
     // Zero-Library Map Controls & Pointer Interactions (Drag Pan + Tap to place Pin + Wheel Zoom)
-    document.getElementById("btnScMapEnable")?.addEventListener("click", () => {
+    document.getElementById("btnScMapEnable")?.addEventListener("click", async () => {
+      if (isPaMode()) {
+        Utils.toast("🏛️ Modalità PA attiva: mappe online (OSM/Esri/Catasto AdE) disabilitate per evitare l'invio di coordinate e IP a server terzi. I 7.904 Comuni restano 100% offline.", 4600);
+        return;
+      }
+      const okMap = await askConfirm(
+        "🗺️ Attiva Mappe Esterne (Informativa Preventiva)",
+        "Attivando la mappa il browser scaricherà tessere immagine da OpenStreetMap / Esri / Catasto AdE WMS, trasmettendo loro il tuo IP e il riquadro geografico visualizzato (il rilievo NON viene inviato). Continuare?",
+        "Attiva Mappa"
+      );
+      if (!okMap) return;
       if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.904 Comuni restano offline.", 3200);
       setSiteMapActive(true);
     });
@@ -1667,10 +1708,10 @@ const UI = (() => {
     document.getElementById("btnFirstTimeTour").addEventListener("click", () => GuidedTour.start());
     document.getElementById("btnGuideModal").addEventListener("click", () => openModal("modalGuide"));
     document.getElementById("btnScannerModal").addEventListener("click", () => openModal("modalScanner"));
-    document.getElementById("btnNewSurvey").addEventListener("click", ProjectStore.clearAllForNewSurvey);
+    document.getElementById("btnNewSurvey").addEventListener("click", async () => { await ProjectStore.clearAllForNewSurvey(); if (!ProjectStore.state.walls.length && appMode === "basic") openModal("modalBasicStart"); });
     document.getElementById("lblPreviewMode").addEventListener("click", async () => { if (!ProjectStore.state.isDemo && await askConfirm("👁️ Anteprima Appartamento", "Ricaricare il modello completo di anteprima?", "Ricarica")) ProjectStore.resetDemo(); });
     document.getElementById("btnQuickRoom").addEventListener("click", () => {
-      document.getElementById("qrCode").value = `VANO ${String((ProjectStore.state.rooms||[]).length + 1).padStart(2, "0")}`;
+      document.getElementById("qrCode").value = `VANO ${String(ProjectStore.nextRoomNumber ? ProjectStore.nextRoomNumber() : ((ProjectStore.state.rooms||[]).length + 1)).padStart(2, "0")}`;
       openModal("modalQuickRoom");
     });
     document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
@@ -1971,6 +2012,15 @@ const UI = (() => {
       document.body.classList.toggle("mode-basic", appMode === "basic");
       document.body.classList.toggle("mode-expert", appMode === "expert");
     }
+    if (ProjectStore.state && ProjectStore.state.layers) {
+      if (appMode === "basic") {
+        ProjectStore.state.layers.ABACHI_2D = false;
+      } else if (opts.notify) {
+        ProjectStore.state.layers.ABACHI_2D = true;
+      }
+      const bAb = (typeof document !== "undefined") ? document.getElementById("btnAbaco2D") : null;
+      if (bAb) bAb.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
+    }
     const swBtn = document.getElementById("btnModeSwitch");
     if (swBtn) {
       swBtn.textContent = appMode === "basic" ? "⚡ Basic" : "⚙️ Expert";
@@ -1986,13 +2036,49 @@ const UI = (() => {
     const ml = document.getElementById("modeLauncher");
     if (ml && opts.closeLauncher !== false) ml.classList.remove("open");
     if (typeof Plan2D !== "undefined" && Plan2D.resize) {
-      setTimeout(() => { Plan2D.resize(); Plan2D.fitView(); }, 30);
+      setTimeout(() => { Plan2D.resize(); Plan2D.fitView(); if (UI.syncBottomArrows) UI.syncBottomArrows(); }, 40);
     }
     if (opts.notify) {
       Utils.toast(appMode === "basic" ? "⚡ Modalità Basic attiva (comandi guidati)" : "⚙️ Modalità Expert attiva (tutti gli strumenti CAD/BIM)");
     }
     return appMode;
   }
+  let paModeActive = false;
+  function isPaMode() { return paModeActive; }
+  function setPaMode(on, notify = true) {
+    paModeActive = !!on;
+    try { localStorage.setItem("openrilievo_pa_mode_v1_06", paModeActive ? "1" : "0"); } catch (_) {}
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("mode-pa", paModeActive);
+      const bPa = document.getElementById("btnPaModeToggle");
+      if (bPa) {
+        bPa.classList.toggle("active", paModeActive);
+        bPa.setAttribute("aria-pressed", paModeActive ? "true" : "false");
+        bPa.textContent = paModeActive ? "🏛️ Modalità PA: ON" : "🏛️ Modalità PA: OFF";
+      }
+      const chkPa = document.getElementById("chkLauncherPaMode");
+      if (chkPa) chkPa.checked = paModeActive;
+      const bMap = document.getElementById("btnScMapEnable");
+      if (bMap) bMap.disabled = paModeActive;
+      const bMail = document.getElementById("btnFbEmail");
+      const bGh = document.getElementById("btnFbGitHub");
+      const bDict = document.getElementById("btnFbDictate");
+      if (bMail) bMail.disabled = paModeActive;
+      if (bGh) bGh.disabled = paModeActive;
+      if (bDict) bDict.disabled = paModeActive;
+    }
+    if (paModeActive) {
+      if (typeof VoiceCmd !== "undefined" && VoiceCmd.disableCloudVoice) VoiceCmd.disableCloudVoice();
+      if (typeof setSiteMapActive === "function") setSiteMapActive(false);
+    }
+    if (notify) {
+      Utils.toast(paModeActive
+        ? "🏛️ Modalità PA attiva: mappe online, voce cloud e invii esterni disattivati (100% locale)."
+        : "🌐 Modalità standard: mappe on-demand e voce restano disattive finché non dai consenso esplicito.", 3800);
+    }
+    return paModeActive;
+  }
+
   function openModeLauncher() {
     refreshModeLauncherStatus();
     const ml = document.getElementById("modeLauncher");
@@ -2027,22 +2113,79 @@ const UI = (() => {
       ProjectStore.resetDemo();
       setAppMode("basic", { persist: false, notify: true });
     });
+    const bbBar = document.getElementById("basicBottomBar");
+    const bbLeft = document.getElementById("bbScrollLeft");
+    const bbRight = document.getElementById("bbScrollRight");
+    const syncBottomArrows = () => {
+      if (!bbBar) return;
+      const canL = bbBar.scrollLeft > 4;
+      const canR = (bbBar.scrollLeft + bbBar.clientWidth) < (bbBar.scrollWidth - 4);
+      if (bbLeft) bbLeft.classList.toggle("can-scroll", canL);
+      if (bbRight) bbRight.classList.toggle("can-scroll", canR);
+    };
+    UI.syncBottomArrows = syncBottomArrows;
+    if (bbBar) {
+      bbBar.addEventListener("scroll", syncBottomArrows, { passive: true });
+      window.addEventListener("resize", syncBottomArrows);
+      setTimeout(syncBottomArrows, 120);
+    }
+    if (bbLeft && bbBar) bbLeft.addEventListener("click", () => { bbBar.scrollBy({ left: -170, behavior: "smooth" }); setTimeout(syncBottomArrows, 220); });
+    if (bbRight && bbBar) bbRight.addEventListener("click", () => { bbBar.scrollBy({ left: 170, behavior: "smooth" }); setTimeout(syncBottomArrows, 220); });
+
+    const setBbActive = (el) => {
+      document.querySelectorAll("#basicBottomBar .bb-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    };
+    const bindBottomFlyout = (btnId, flyKey, fallbackFn) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setBbActive(btn);
+        const fly = document.getElementById("dockFlyout");
+        if (fly && fly.classList.contains("open") && fly.dataset.key === flyKey) {
+          closeFlyout();
+          if (fallbackFn) fallbackFn();
+          return;
+        }
+        if (fly) fly.dataset.key = flyKey;
+        openDockFlyout(flyKey, btn);
+      });
+    };
     const bbSel = document.getElementById("bbSelect");
     const bbRoom = document.getElementById("bbRoom");
-    const bbOp = document.getElementById("bbOpenings");
-    const bbFu = document.getElementById("bbFurniture");
-    const bbSave = document.getElementById("bbSave");
-    if (bbSel) bbSel.addEventListener("click", () => {
-      document.getElementById("btnToolSelect")?.click();
-      document.querySelectorAll("#basicBottomBar .bb-btn").forEach(b => b.classList.remove("active"));
-      bbSel.classList.add("active");
-    });
-    if (bbRoom) bbRoom.addEventListener("click", () => { document.getElementById("btnQuickRoom")?.click(); });
-    if (bbOp) bbOp.addEventListener("click", () => openCatalog("infissi"));
-    if (bbFu) bbFu.addEventListener("click", () => openCatalog("arredi"));
+    const bbMic = document.getElementById("bbMic");
+    const bbCat = document.getElementById("bbCatasto");
+    const bbTools = document.getElementById("bbTools");
+    const bbOrtho = document.getElementById("bbOrtho");
+    const bbSnap = document.getElementById("bbSnap");
     const bbCalc = document.getElementById("bbCalcCasa");
-    if (bbCalc) bbCalc.addEventListener("click", () => openMisuraCasa());
-    if (bbSave) bbSave.addEventListener("click", () => ProjectStore.saveNow(true));
+    const bbSave = document.getElementById("bbSave");
+    if (bbSel) bbSel.addEventListener("click", () => { closeFlyout(); document.getElementById("btnToolSelect")?.click(); setBbActive(bbSel); });
+    if (bbRoom) bbRoom.addEventListener("click", () => { closeFlyout(); setBbActive(bbRoom); document.getElementById("btnQuickRoom")?.click(); });
+    bindBottomFlyout("bbWall", "muro", () => document.getElementById("btnToolWall")?.click());
+    bindBottomFlyout("bbOpenings", "infissi", () => openCatalog("infissi"));
+    bindBottomFlyout("bbFurniture", "arredi", () => openCatalog("arredi"));
+    bindBottomFlyout("bbMep", "impianti", () => openCatalog("impianti"));
+    bindBottomFlyout("bbFire", "antincendio", () => openCatalog("antincendio"));
+    bindBottomFlyout("bbStruct", "strutture", () => openCatalog("strutture"));
+    if (bbMic) bbMic.addEventListener("click", () => { closeFlyout(); VoiceCmd.toggleMic(); });
+    if (bbCat) bbCat.addEventListener("click", () => { closeFlyout(); document.getElementById("btnBgPlanModal")?.click(); });
+    if (bbTools) bbTools.addEventListener("click", (e) => { e.stopPropagation(); closeFlyout(); document.getElementById("btnToolsMenu")?.click(); });
+    if (bbOrtho) bbOrtho.addEventListener("click", () => { document.getElementById("btnOrtho")?.click(); bbOrtho.classList.toggle("active", document.getElementById("btnOrtho")?.classList.contains("active")); });
+    if (bbSnap) bbSnap.addEventListener("click", () => { document.getElementById("btnSnap")?.click(); bbSnap.classList.toggle("active", document.getElementById("btnSnap")?.classList.contains("active")); });
+    if (bbCalc) bbCalc.addEventListener("click", () => { closeFlyout(); openMisuraCasa(); });
+    if (bbSave) bbSave.addEventListener("click", () => { closeFlyout(); ProjectStore.saveNow(true); });
+
+    document.getElementById("btnBsCreaVano")?.addEventListener("click", () => { closeModals(); document.getElementById("btnQuickRoom")?.click(); });
+    document.getElementById("btnBsCatasto")?.addEventListener("click", () => { closeModals(); document.getElementById("btnBgPlanModal")?.click(); });
+    document.getElementById("btnBsVoce")?.addEventListener("click", () => { closeModals(); VoiceCmd.toggleBar(true); VoiceCmd.toggleMic(); });
+    document.getElementById("btnPaModeToggle")?.addEventListener("click", () => setPaMode(!paModeActive, true));
+    document.getElementById("chkLauncherPaMode")?.addEventListener("change", (e) => setPaMode(!!e.target.checked, true));
+    try { if (localStorage.getItem("openrilievo_pa_mode_v1_06") === "1") setPaMode(true, false); } catch (_) {}
+    document.getElementById("btnBasicActRoom")?.addEventListener("click", () => document.getElementById("btnQuickRoom")?.click());
+    document.getElementById("btnBasicActOpening")?.addEventListener("click", () => openCatalog("infissi"));
+    document.getElementById("btnBasicActQty")?.addEventListener("click", () => ControlManage.openControlManageModal());
   }
 
   function openMisuraCasa() {

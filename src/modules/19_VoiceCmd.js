@@ -2,19 +2,68 @@ const VoiceCmd = (() => {
   let recog = null, listening = false, cloudVoiceAllowed = false;
   const SpeechRec = (typeof window !== "undefined") ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 
-  const IT_UNITS = {
-    "zero": 0, "uno": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9,
-    "dieci": 10, "undici": 11, "dodici": 12, "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16, "diciassette": 17, "diciotto": 18, "diciannove": 19,
-    "venti": 20, "venticinque": 25, "trenta": 30, "trentadue": 32, "trentacinque": 35, "quaranta": 40, "quarantacinque": 45,
-    "cinquanta": 50, "sessanta": 60, "settanta": 70, "settantacinque": 75, "ottanta": 80, "ottantacinque": 85, "novanta": 90, "novantacinque": 95,
-    "cento": 100, "novemila": 9000, "dodicimila": 12000, "diciottomila": 18000
+  const IT_SMALL = {
+    "zero": 0, "uno": 1, "un": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5,
+    "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "undici": 11, "dodici": 12,
+    "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16, "diciassette": 17,
+    "diciotto": 18, "diciannove": 19
   };
-  const IT_NUM_RE = new RegExp("\\b(" + Object.keys(IT_UNITS).sort((a, b) => b.length - a.length).join("|") + ")\\b", "g");
+  const IT_TENS = {
+    "venti": 20, "trenta": 30, "quaranta": 40, "cinquanta": 50,
+    "sessanta": 60, "settanta": 70, "ottanta": 80, "novanta": 90
+  };
+  const IT_UNITS = { ...IT_SMALL, ...IT_TENS, "cento": 100, "mille": 1000 };
+
+  function parseItalianNumberWord(word) {
+    if (!word) return NaN;
+    let w = String(word).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!/^[a-z]+$/.test(w)) return NaN;
+    if (w === "un" || w === "una") return NaN;
+    if (Object.prototype.hasOwnProperty.call(IT_SMALL, w)) return IT_SMALL[w];
+    if (Object.prototype.hasOwnProperty.call(IT_TENS, w)) return IT_TENS[w];
+    if (w === "cento") return 100;
+    if (w === "mille") return 1000;
+    let total = 0, rest = w;
+    const mMil = rest.match(/^(.*)mila(.*)$/);
+    if (mMil) {
+      const pre = mMil[1] ? parseItalianNumberWord(mMil[1]) : 1;
+      if (!Number.isFinite(pre) || pre < 1) return NaN;
+      total += pre * 1000;
+      rest = mMil[2];
+      if (!rest) return total;
+    } else if (rest.startsWith("mille")) {
+      total += 1000;
+      rest = rest.slice(5);
+      if (!rest) return total;
+    }
+    const mCen = rest.match(/^(.*)cento(.*)$/);
+    if (mCen) {
+      const pre = mCen[1] ? (mCen[1] === "un" ? 1 : parseItalianNumberWord(mCen[1])) : 1;
+      if (!Number.isFinite(pre) || pre < 1 || pre > 9) return NaN;
+      total += pre * 100;
+      rest = mCen[2];
+      if (!rest) return total;
+    }
+    if (Object.prototype.hasOwnProperty.call(IT_SMALL, rest) && rest !== "un" && rest !== "una") return total + IT_SMALL[rest];
+    if (Object.prototype.hasOwnProperty.call(IT_TENS, rest)) return total + IT_TENS[rest];
+    for (const [tk, tv] of Object.entries(IT_TENS)) {
+      const stem = tk.slice(0, -1);
+      if (rest.startsWith(tk)) {
+        const u = rest.slice(tk.length);
+        if (Object.prototype.hasOwnProperty.call(IT_SMALL, u) && IT_SMALL[u] >= 1 && IT_SMALL[u] <= 9) return total + tv + IT_SMALL[u];
+      } else if (rest.startsWith(stem)) {
+        const u = rest.slice(stem.length);
+        if (u === "uno" || u === "otto") return total + tv + IT_SMALL[u];
+      }
+    }
+    return NaN;
+  }
 
   function parseSpokenNumberToken(tok) {
     if (tok === undefined || tok === null) return NaN;
     const t = String(tok).trim().toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(IT_UNITS, t)) return IT_UNITS[t];
+    const wv = parseItalianNumberWord(t);
+    if (Number.isFinite(wv)) return wv;
     return parseFloat(t.replace(",", "."));
   }
 
@@ -22,11 +71,17 @@ const VoiceCmd = (() => {
     let s = String(raw || "").toLowerCase().trim();
     s = s.replace(/[’'`]/g, "'");
     s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
+    s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
+    s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
+    s = s.replace(/[a-zàèéìòù]+/g, (tok) => {
+      const v = parseItalianNumberWord(tok);
+      return Number.isFinite(v) ? String(v) : tok;
+    });
     s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
-    s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io])\b/g, "1 $1");
-    s = s.replace(IT_NUM_RE, (m) => String(IT_UNITS[m]));
+    s = s.replace(/(\d)\s*\.\s*(\d)/g, "$1.$2");
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
-    s = s.replace(/(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
+    s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s*(?:e\s*)?(\d{1,2})\s*(?:cm|centimetr[io])\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
+    s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b(?!\s*(?:cm|centimetr[io]|metr[io]|m)\b)/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
     s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
     return s;
   }
@@ -39,6 +94,42 @@ const VoiceCmd = (() => {
     return n >= forceCmThreshold ? +(n / 100).toFixed(3) : +n.toFixed(3);
   }
 
+  function parseStrictMeasure(segment, forceCmThreshold = 25) {
+    const seg = String(segment || "").trim();
+    if (/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(seg)) {
+      return { ok: false, reason: "malformed_separator", raw: seg };
+    }
+    if (/\b\d+\s*(?:metr[io]|m)\s*(?:e\s*)?\d{3,}\s*(?:cm|centimetr[io])?\b/.test(seg)) {
+      return { ok: false, reason: "mixed_cm_overflow", raw: seg };
+    }
+    const matches = [...seg.matchAll(/(\d+(?:[,\.]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?\b/g)];
+    if (!matches.length) return { ok: true, found: false, value: null };
+    if (matches.length > 1) {
+      return { ok: false, reason: "unresolved_numeric_tokens", tokens: matches.map(m => m[0].trim()), raw: seg };
+    }
+    const m = matches[0];
+    const unitRaw = m[2] || "";
+    const unit = unitRaw.startsWith("c") ? "cm" : (unitRaw ? "m" : "");
+    const afterIdx = m.index + m[0].length;
+    if (/^[,\.]/.test(seg.slice(afterIdx).trim()) || (m.index > 0 && /[,\.]$/.test(seg.slice(0, m.index).trim()))) {
+      return { ok: false, reason: "dangling_separator", raw: seg };
+    }
+    const residue = (seg.slice(0, m.index) + " " + seg.slice(afterIdx)).trim();
+    if (/\b(mezz[oa]|virgola|punto|cm|centimetr[io]|metr[io])\b/.test(residue)) {
+      return { ok: false, reason: "unresolved_unit_or_word", residue, raw: seg };
+    }
+    const val = toMeters(m[1], forceCmThreshold, unit);
+    if (!Number.isFinite(val) || val <= 0) return { ok: false, reason: "non_positive", raw: seg };
+    return { ok: true, found: true, value: val, unit, matchedText: m[0].trim() };
+  }
+
+  function rejectUnresolvedPreview(rawTxt, detail) {
+    const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
+    if (input) input.value = rawTxt;
+    Utils.toast(`⚠️ Misura incompleta o ambigua («${rawTxt}»): nessuna modifica applicata. Correggi l'anteprima e premi ▶`, 4200);
+    return { ok: false, reason: "unresolved_measure", detail, preview: rawTxt };
+  }
+
   function isNegatedCommand(s) {
     return /^(?:non\s+|mai\s+|evita\s+di\s+|senza\s+|annulla\s+modifica\b)/.test(s) ||
            /\bnon\s+(?:modificare|cambiare|disegnare|creare|aggiungere|inserire|eliminare|cancellare|ruotare|spostare|impostare)\b/.test(s);
@@ -49,13 +140,21 @@ const VoiceCmd = (() => {
     const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
     if (m) {
       const target = `${m[1]}.${m[2]}`;
-      const found = st.walls.find(w => w.wallCode === target);
-      if (found) return { wall: found, missingCode: null, explicit: true };
-      return { wall: null, missingCode: target, explicit: true };
+      const hits = (st.walls || []).filter(w => String(w.wallCode || "") === target);
+      if (hits.length === 1) return { wall: hits[0], missingCode: null, ambiguous: false, explicit: true };
+      if (hits.length > 1) return { wall: null, missingCode: `Parete ${target} ambigua (${hits.length} corrispondenze)`, ambiguous: true, explicit: true };
+      return { wall: null, missingCode: target, ambiguous: false, explicit: true };
+    }
+    const mSingle = txt.match(/(?:parete|muro)\s+(\d+)\b(?!\s*(?:cm|centimetr[io]|metr[io]|m|x)\b)/i);
+    if (mSingle && !/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+|il\s+|la\s+)?(?:muro|parete)/.test(txt)) {
+      const code = mSingle[1];
+      const hits = (st.walls || []).filter(w => String(w.wallCode || "") === code);
+      if (hits.length === 1) return { wall: hits[0], missingCode: null, ambiguous: false, explicit: true };
+      return { wall: null, missingCode: code, ambiguous: hits.length > 1, explicit: true };
     }
     const sel = ProjectStore.selected;
-    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null, explicit: false };
-    return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, explicit: false };
+    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null, ambiguous: false, explicit: false };
+    return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, ambiguous: false, explicit: false };
   }
 
   function findRoomByQuery(s, allowFallback = true) {
@@ -65,22 +164,40 @@ const VoiceCmd = (() => {
     if (mNum) {
       const n = parseInt(mNum[1], 10);
       const pad = `VANO ${String(n).padStart(2, "0")}`;
-      const byCode = rooms.find(r => String(r.code || "").toUpperCase() === pad) || (n >= 1 && n <= rooms.length ? rooms[n - 1] : null);
-      return { room: byCode || null, explicit: true, missingLabel: byCode ? null : `Vano ${n}` };
+      const matches = rooms.filter(r => {
+        const c = String(r.code || "").trim().toUpperCase();
+        if (c === pad || c === `VANO ${n}`) return true;
+        const mc = c.match(/^VANO\s*0*(\d+)$/);
+        return !!(mc && parseInt(mc[1], 10) === n);
+      });
+      if (matches.length === 1) return { room: matches[0], explicit: true, ambiguous: false, missingLabel: null };
+      if (matches.length > 1) return { room: null, explicit: true, ambiguous: true, missingLabel: `Più vani con codice ${pad} presenti: specifica univocamente` };
+      return { room: null, explicit: true, ambiguous: false, missingLabel: `Vano ${String(n).padStart(2, "0")} non presente sul piano attivo` };
     }
     const useKeys = ["soggiorno", "cucina", "bagno", "camera", "studio", "disimpegno", "corridoio", "balcone", "ingresso", "ripostiglio", "terrazzo"];
     for (const uk of useKeys) {
       if (new RegExp(`\\b${uk}\\b`).test(s)) {
         const matches = rooms.filter(r => String(r.use || "").toLowerCase().includes(uk));
-        if (matches.length === 1) return { room: matches[0], explicit: true, missingLabel: null };
+        if (matches.length === 1) return { room: matches[0], explicit: true, ambiguous: false, missingLabel: null };
         if (matches.length > 1) return { room: null, explicit: true, ambiguous: true, missingLabel: `Più vani "${uk}" presenti: indica il numero (es. Vano 1)` };
-        return { room: null, explicit: true, missingLabel: `Vano "${uk}"` };
+        return { room: null, explicit: true, ambiguous: false, missingLabel: `Vano "${uk}" non trovato` };
       }
     }
-    if (!allowFallback) return { room: null, explicit: false, missingLabel: null };
+    if (!allowFallback) return { room: null, explicit: false, ambiguous: false, missingLabel: null };
     const sel = ProjectStore.selected;
-    if (sel && sel.type === "room") return { room: rooms.find(r => r.id === sel.id) || null, explicit: false, missingLabel: null };
-    return { room: rooms[rooms.length - 1] || null, explicit: false, missingLabel: null };
+    if (sel && sel.type === "room") return { room: rooms.find(r => r.id === sel.id) || null, explicit: false, ambiguous: false, missingLabel: null };
+    return { room: rooms[rooms.length - 1] || null, explicit: false, ambiguous: false, missingLabel: null };
+  }
+
+  function findOpeningByCode(s) {
+    const st = ProjectStore.state;
+    const m = s.match(/\b(pf|p|f|a)\s*0*(\d+)\b/i);
+    if (!m) return { opening: null, explicit: false, missingCode: null, ambiguous: false };
+    const code = `${m[1].toUpperCase()}${m[2]}`;
+    const hits = (st.openings || []).filter(o => String(o.code || "").toUpperCase() === code);
+    if (hits.length === 1) return { opening: hits[0], explicit: true, missingCode: null, ambiguous: false };
+    if (hits.length > 1) return { opening: null, explicit: true, missingCode: `Apertura ${code} ambigua (${hits.length} corrispondenze)`, ambiguous: true };
+    return { opening: null, explicit: true, missingCode: code, ambiguous: false };
   }
 
   function getActiveRoomCenter() {
@@ -98,7 +215,7 @@ const VoiceCmd = (() => {
     return { cx: st.station360.x, cy: st.station360.y, rm: null };
   }
 
-  function run(rawText) {
+  function run(rawText, opts = {}) {
     const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
     if (!txt) return { ok: false, reason: "empty" };
@@ -226,40 +343,52 @@ const VoiceCmd = (() => {
       const isGlobal = /(appartamento|tutto|piano|soffitto|generale|default)/.test(s);
       const isRoomSpecific = !isGlobal && /(vano|stanza|locale|bagno|soggiorno|cucina|camera|studio|disimpegno|corridoio)/.test(s);
       const sCleanH = s.replace(/(?:vano|stanza|locale)\s+0*\d+\b/g, " ");
-      const mH = sCleanH.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-      if (mH) {
-        const unit = (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "");
-        const H = Utils.clamp(toMeters(mH[1], 10, unit), 1.80, 6.00);
+      const pmH = parseStrictMeasure(sCleanH, 10);
+      if (!pmH.ok) return rejectUnresolvedPreview(txt, pmH.reason);
+      if (pmH.found) {
+        const H = Utils.clamp(pmH.value, 1.80, 6.00);
         if (isRoomSpecific) {
           const rRes = findRoomByQuery(s, false);
           if (!rRes.room) {
             Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}: nessuna modifica applicata!`, 3200);
-            return { ok: false, reason: "room_missing" };
+            return { ok: false, reason: rRes.ambiguous ? "room_ambiguous" : "room_missing" };
           }
           ProjectStore.setApartmentHeight(H, rRes.room.id);
           rRes.room.heightOverride = true;
           rRes.room.heightOrigin = "voice_text";
           rRes.room.heightVerified = "measured";
-          return { ok: true, intent: "room_height", H, roomId: rRes.room.id };
+          return { ok: true, intent: "room_height", H, roomId: rRes.room.id, changedRooms: 1 };
         }
         const forceAll = /(ovunque|tutti\s+i\s+vani|forza)/.test(s);
         const oldH = st.roomHeight;
         const overridden = (st.rooms || []).filter(r => r.heightOverride && !forceAll).map(r => ({ id: r.id, h: r.height }));
-        ProjectStore.setApartmentHeight(H, null);
-        let kept = 0;
-        for (const ov of overridden) {
-          const r = (st.rooms || []).find(x => x.id === ov.id);
-          if (r) { r.height = ov.h; kept++; }
+        const targetCount = Math.max(0, (st.rooms || []).length - overridden.length);
+        const applyGlobalHeight = () => {
+          ProjectStore.setApartmentHeight(H, null);
+          let kept = 0;
+          for (const ov of overridden) {
+            const r = (st.rooms || []).find(x => x.id === ov.id);
+            if (r) { r.height = ov.h; kept++; }
+          }
+          const changedCnt = Math.max(0, (st.rooms || []).length - kept);
+          for (const r of (st.rooms || [])) {
+            if (!r.heightOverride || forceAll) { r.heightOrigin = "voice_text"; r.heightVerified = "measured"; }
+          }
+          st.roomHeightOrigin = "voice_text";
+          st.roomHeightVerified = "measured";
+          if (kept) ProjectStore.emit("voice_height_preserve");
+          Utils.toast(`↕ Altezza appartamento ${oldH.toFixed(2)} → ${H.toFixed(2)} m (${changedCnt} locali interessati${kept ? ", " + kept + " eccezioni locali preservate" : ""}) • ↶ Annulla`, 3400);
+          return { ok: true, intent: "apt_height", H, changedRooms: changedCnt, totalRooms: (st.rooms || []).length, keptOverrides: kept };
+        };
+        if ((opts.fromVoice || opts.confirmGlobal) && !opts.confirmed && typeof UI !== "undefined" && typeof UI.askConfirm === "function") {
+          const msg = `Modificare l'altezza globale da ${oldH.toFixed(2)} m a ${H.toFixed(2)} m? Locali interessati: ${targetCount} su ${(st.rooms || []).length}${overridden.length ? ` (${overridden.length} eccezioni locali preservate)` : ""}.`;
+          UI.askConfirm("↕ Conferma modifica globale", msg, "Applica").then(yes => {
+            if (yes) applyGlobalHeight();
+            else Utils.toast("ℹ️ Modifica globale annullata: rilievo invariato.", 2400);
+          });
+          return { ok: false, pendingConfirm: true, intent: "apt_height_confirm", H, affectedRooms: targetCount, totalRooms: (st.rooms || []).length };
         }
-        const changedCnt = Math.max(0, (st.rooms || []).length - kept);
-        for (const r of (st.rooms || [])) {
-          if (!r.heightOverride || forceAll) { r.heightOrigin = "voice_text"; r.heightVerified = "measured"; }
-        }
-        st.roomHeightOrigin = "voice_text";
-        st.roomHeightVerified = "measured";
-        if (kept) ProjectStore.emit("voice_height_preserve");
-        Utils.toast(`↕ Altezza appartamento ${oldH.toFixed(2)} → ${H.toFixed(2)} m (${changedCnt} vani aggiornati${kept ? ", " + kept + " eccezioni locali preservate" : ""}) • ↶ Annulla`, 3200);
-        return { ok: true, intent: "apt_height", H, changedRooms: changedCnt, keptOverrides: kept };
+        return applyGlobalHeight();
       }
     }
 
@@ -268,9 +397,10 @@ const VoiceCmd = (() => {
       if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
       if (wRes.wall) {
         const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
-        const mL = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-        if (mL) {
-          const newLen = Utils.clamp(toMeters(mL[1], 25, (mL[2] && mL[2].startsWith("c")) ? "cm" : (mL[2] ? "m" : "")), 0.25, 60);
+        const pmL = parseStrictMeasure(rest, 25);
+        if (!pmL.ok) return rejectUnresolvedPreview(txt, pmL.reason);
+        if (pmL.found) {
+          const newLen = Utils.clamp(pmL.value, 0.25, 60);
           ProjectStore.snapshot();
           ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
           wRes.wall.dimSource = "observed";
@@ -330,11 +460,13 @@ const VoiceCmd = (() => {
       }
     }
 
-    const mWinCode = s.match(/\b(pf|f)\s*(\d+)\b/i);
-    if (mWinCode && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent|fisso|scorrev)/.test(s)) {
-      const code = (mWinCode[1] + mWinCode[2]).toUpperCase();
-      const op = (st.openings || []).find(o => String(o.code || "").toUpperCase() === code);
-      if (!op) { Utils.toast(`⚠️ Infisso ${code} non trovato!`); return { ok: false, reason: "opening_missing" }; }
+    const opRes = findOpeningByCode(s);
+    if (opRes.explicit && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent|fisso|scorrev|larg|alt|dimension)/.test(s) && !/(aggiungi|inserisci|crea|disegna)/.test(s)) {
+      if (!opRes.opening) {
+        Utils.toast(`⚠️ Apertura ${opRes.missingCode} non trovata sul piano attivo: nessuna modifica applicata!`, 3200);
+        return { ok: false, reason: opRes.ambiguous ? "opening_ambiguous" : "opening_missing" };
+      }
+      const op = opRes.opening;
       ProjectStore.snapshot();
       if (/cassonett/.test(s)) {
         op.hasShutterBox = !/rimuovi|togli|senza/.test(s);
@@ -434,9 +566,10 @@ const VoiceCmd = (() => {
     }
 
     if (isWallDrawIntent && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|split|fancoil|estintor|luce)/.test(s)) {
-      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-      const explicitUnit = (mLen && mLen[2]) ? (mLen[2].startsWith("c") ? "cm" : "m") : "";
-      const len = mLen ? Utils.clamp(toMeters(mLen[1], 25, explicitUnit), 0.10, 100.0) : 3.00;
+      const pmWall = parseStrictMeasure(s, 25);
+      if (!pmWall.ok) return rejectUnresolvedPreview(txt, pmWall.reason);
+      const mLen = pmWall.found;
+      const len = pmWall.found ? Utils.clamp(pmWall.value, 0.10, 100.0) : 3.00;
       const isInt = /tramezzo|intern/.test(s);
       let dx = 1, dy = 0, dirLbl = "Est";
       if (/\b(sud|giu|giù|basso)\b/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
@@ -674,39 +807,132 @@ const VoiceCmd = (() => {
     return { ok: false, reason: "unrecognized" };
   }
 
+  let _micSilenceTimer = null;
+  function _setMicVisual(on) {
+    ["btnMicToggle", "btnFloatMic", "bbMic"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("listening", !!on);
+    });
+  }
+
+  function createSpeechSession(sr, opts = {}) {
+    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
+    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "";
+    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
+    const cancelSession = (reason, toastMsg) => {
+      abortedOrErrored = true;
+      committed = true;
+      clearWatch();
+      listening = false;
+      _setMicVisual(false);
+      if (toastMsg) Utils.toast(toastMsg, 3800);
+      if (ci && typeof ci.focus === "function") ci.focus();
+      return reason;
+    };
+    sr.onstart = () => {
+      listening = true; committed = false; abortedOrErrored = false; lastInterim = ""; gotAnyEvent = false; lastFinalText = "";
+      _setMicVisual(true);
+      Utils.toast("🎤 In ascolto: il testo provvisorio è modificabile e viene eseguito solo a conferma finale.", 3200);
+      clearWatch();
+      _micSilenceTimer = setTimeout(() => {
+        if (listening && !gotAnyEvent && !committed) {
+          abortedOrErrored = true;
+          committed = true;
+          try { if (typeof sr.abort === "function") sr.abort(); else if (typeof sr.stop === "function") sr.stop(); } catch (_) {}
+          listening = false;
+          _setMicVisual(false);
+          Utils.toast("ℹ️ Timeout microfono browser: nessuna modifica applicata. Usa la tastiera o correggi il comando.", 4200);
+          if (ci && typeof ci.focus === "function") ci.focus();
+        }
+      }, opts.timeoutMs || 4500);
+    };
+    sr.onspeechstart = () => { gotAnyEvent = true; clearWatch(); };
+    sr.onresult = (e) => {
+      if (abortedOrErrored) return;
+      gotAnyEvent = true; clearWatch();
+      let finalStr = "", interimStr = "";
+      const startIdx = (e && Number.isInteger(e.resultIndex)) ? e.resultIndex : 0;
+      const results = (e && e.results) ? e.results : [];
+      for (let i = startIdx; i < results.length; i++) {
+        const res = results[i];
+        const txt = res && res[0] ? String(res[0].transcript || "").trim() : "";
+        if (!txt) continue;
+        if (res.isFinal) finalStr += (finalStr ? " " : "") + txt;
+        else interimStr += (interimStr ? " " : "") + txt;
+      }
+      const live = (finalStr || interimStr).trim();
+      if (live) {
+        lastInterim = live;
+        if (ci) ci.value = live;
+      }
+      if (finalStr && !committed && !abortedOrErrored) {
+        const cleanFinal = finalStr.trim();
+        if (cleanFinal && cleanFinal !== lastFinalText) {
+          committed = true;
+          lastFinalText = cleanFinal;
+          run(cleanFinal, { fromVoice: true, confirmGlobal: opts.confirmGlobal !== false });
+        }
+      }
+    };
+    sr.onnomatch = () => {
+      cancelSession("nomatch", "🎤 Comando non riconosciuto: testo lasciato modificabile, nessuna modifica applicata.");
+    };
+    sr.onerror = (e) => {
+      const err = e && e.error ? String(e.error) : "errore";
+      const msg = (err === "not-allowed" || err === "service-not-allowed")
+        ? "🎤 Permesso microfono negato: nessuna modifica applicata. Scrivi il comando o usa il 🎤 della tastiera."
+        : (err === "aborted"
+          ? "🎤 Dettatura interrotta: testo provvisorio NON eseguito (puoi correggerlo qui sotto)."
+          : `🎤 Voce interrotta (${err}): nessuna modifica applicata. Correggi o scrivi nel campo testo.`);
+      cancelSession(err, msg);
+    };
+    sr.onend = () => {
+      clearWatch();
+      listening = false;
+      _setMicVisual(false);
+      // NEVER execute lastInterim on onend! Keep provisional text editable in #cmdInput.
+      if (!committed && !abortedOrErrored && lastInterim) {
+        Utils.toast("ℹ️ Trascrizione provvisoria pronta nel campo testo: controlla e premi ▶ per eseguire.", 3200);
+      }
+    };
+    return {
+      getState: () => ({ listening, committed, abortedOrErrored, lastInterim, lastFinalText })
+    };
+  }
+
   function toggleMic() {
-    const btn = document.getElementById("btnMicToggle");
+    toggleBar(true);
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
+      Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud disattivata. Usa la barra comandi testuale 100% offline.", 4200);
+      const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus();
+      return;
+    }
     if (!cloudVoiceAllowed) {
       const m = document.getElementById("modalVoiceConsent");
       if (m) m.classList.add("open");
       return;
     }
+    const ci = document.getElementById("cmdInput");
     if (!SpeechRec) {
-      Utils.toast("ℹ️ Microfono browser non disponibile: usa il 🎤 della tastiera o scrivi qui!", 3200);
-      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
+      Utils.toast("ℹ️ Dettatura browser non supportata su questo dispositivo: scrivi qui o usa il 🎤 della tastiera.", 3600);
+      if (ci && typeof ci.focus === "function") ci.focus();
       return;
     }
-    if (listening && recog) { recog.stop(); return; }
+    if (listening && recog) {
+      try { if (typeof recog.abort === "function") recog.abort(); else recog.stop(); } catch (_) {}
+      return;
+    }
     try {
       recog = new SpeechRec();
       recog.lang = "it-IT";
-      recog.interimResults = false;
+      recog.continuous = false;
+      recog.interimResults = true;
       recog.maxAlternatives = 1;
-      recog.onstart = () => { listening = true; if (btn) btn.classList.add("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.add("listening"); Utils.toast("🎤 Ascolto (servizio voce del dispositivo/browser)...", 3000); };
-      recog.onresult = (e) => {
-        const tr = e.results[0][0].transcript;
-        const ci = document.getElementById("cmdInput"); if (ci) ci.value = tr;
-        run(tr);
-      };
-      recog.onerror = (e) => {
-        Utils.toast(`🎤 Voce non attiva (${e.error || "permesso"}): usa il 🎤 della tastiera o scrivi!`, 3200);
-        const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
-      };
-      recog.onend = () => { listening = false; if (btn) btn.classList.remove("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.remove("listening"); };
+      createSpeechSession(recog, { inputEl: ci, confirmGlobal: true });
       recog.start();
     } catch (_) {
-      Utils.toast("ℹ️ Usa il tasto 🎤 della tastiera del telefono o scrivi il comando!", 3000);
-      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
+      Utils.toast("ℹ️ Avvio microfono non disponibile: digita il comando qui sotto.", 3400);
+      if (ci && typeof ci.focus === "function") ci.focus();
     }
   }
 
@@ -720,5 +946,20 @@ const VoiceCmd = (() => {
     if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 
-  return { run, normalizeSpokenItalian, isNegatedCommand, toggleMic, toggleBar, enableCloudVoice() { cloudVoiceAllowed = true; if (typeof UI !== "undefined") UI.closeModals(); toggleMic(); } };
+  return {
+    run, normalizeSpokenItalian, parseStrictMeasure, isNegatedCommand,
+    findRoomByQuery, findWallByCode, findOpeningByCode, createSpeechSession,
+    toggleMic, toggleBar,
+    disableCloudVoice() { cloudVoiceAllowed = false; if (listening && recog) { try { recog.abort(); } catch (_) {} } },
+    enableCloudVoice() {
+      if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
+        Utils.toast("🏛️ Modalità PA attiva: impossibile abilitare voce cloud.", 3400);
+        if (typeof UI !== "undefined") UI.closeModals();
+        return;
+      }
+      cloudVoiceAllowed = true;
+      if (typeof UI !== "undefined") UI.closeModals();
+      toggleMic();
+    }
+  };
 })();

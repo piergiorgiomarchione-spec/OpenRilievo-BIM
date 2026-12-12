@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-scripts/validate-publiccode.py — OpenRilievo BIM v1.0.5 (EUPL-1.2)
+scripts/validate-publiccode.py — OpenRilievo BIM v1.0.6 (EUPL-1.2)
 Validatore riproducibile dello schema publiccode.yml v0.4 (Developers Italia / Art. 69 CAD).
-Funziona sia con PyYAML che con parser deterministico integrato (zero dipendenze obbligatorie).
 """
 import sys, re, json
 
 VALID_CATS = {
     "accounting","agile-project-management","applicant-tracking","application-development",
     "appointment-scheduling","backup","billing-and-invoicing","blog","budgeting",
-    "building-management","business-intelligence","business-process-management","cad",
+    "business-intelligence","business-process-management","cad",
     "call-center-management","cloud-management","collaboration","communications",
     "compliance-management","content-management","crm","customer-service-and-support",
     "data-analytics","data-collection","data-visualization","digital-asset-management",
@@ -38,34 +37,116 @@ VALID_SCOPES = {
     "science-and-technology","security","society","sport","tourism","transportation","welfare"
 }
 
-def extract_list(txt, key):
-    m = re.search(rf"^\s*{re.escape(key)}:\s*\n((?:\s+-\s+[^\n]+\n?)+)", txt, re.M)
-    return [x.strip() for x in re.findall(r"^\s+-\s+([^\n]+)", m.group(1), re.M)] if m else []
+def extract_list_strict(txt, key, errors):
+    lines = txt.splitlines()
+    items = []
+    for i, line in enumerate(lines):
+        m = re.match(rf"^(\s*){re.escape(key)}:\s*(.*)$", line)
+        if not m:
+            continue
+        base_ind = len(m.group(1))
+        rest = m.group(2).split("#", 1)[0].strip()
+        if rest:
+            errors.append(f"{key} deve essere una lista YAML di stringhe, non '{rest}'")
+            return []
+        j = i + 1
+        while j < len(lines):
+            ln = lines[j]
+            if not ln.strip() or ln.lstrip().startswith("#"):
+                j += 1; continue
+            ind = len(ln) - len(ln.lstrip(" "))
+            if ind <= base_ind:
+                break
+            mi = re.match(r"^\s*-\s+(.*)$", ln)
+            if not mi:
+                errors.append(f"{key}: elemento YAML strutturato non ammesso alla riga {j+1}: {ln.strip()}")
+                j += 1; continue
+            val = mi.group(1).split(" #", 1)[0].strip()
+            if re.match(r"^[A-Za-z0-9_-]+:\s*", val) or val.startswith(("{", "[")):
+                errors.append(f"{key}: atteso elemento stringa alla riga {j+1}, trovato YAML strutturato '{val}'")
+            else:
+                items.append(val.strip("'\""))
+            j += 1
+        break
+    return items
+
+def check_scalar_string(txt, key, errors):
+    lines = txt.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(rf"^(\s*){re.escape(key)}:\s*(.*)$", line)
+        if not m:
+            continue
+        base_ind = len(m.group(1))
+        rest = m.group(2).split(" #", 1)[0].strip()
+        if rest in (">", "|", ">-", "|-"):
+            return True
+        if rest.startswith(("{", "[")):
+            errors.append(f"{key}: atteso scalare stringa, trovato oggetto/lista inline '{rest}'")
+            return False
+        if not rest:
+            j = i + 1
+            while j < len(lines) and (not lines[j].strip() or lines[j].lstrip().startswith("#")):
+                j += 1
+            if j < len(lines) and (len(lines[j]) - len(lines[j].lstrip(" "))) > base_ind:
+                errors.append(f"{key}: atteso scalare stringa, trovato blocco YAML strutturato alla riga {j+1}")
+                return False
+        return True
+    return False
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "publiccode.yml"
     txt = open(path, encoding="utf-8").read()
     errors, checks = [], []
 
-    ver_m = re.search(r"^publiccodeYmlVersion:\s*['\"]?([^'\"\n]+)['\"]?", txt, re.M)
+    try:
+        import yaml
+        data = yaml.safe_load(txt)
+        if not isinstance(data, dict):
+            errors.append("Root publiccode.yml deve essere un mapping YAML")
+        else:
+            for sk in ("name", "url", "landingURL", "softwareVersion", "releaseDate", "developmentStatus", "softwareType"):
+                if sk in data and not isinstance(data[sk], str):
+                    errors.append(f"Campo '{sk}' deve essere stringa, trovato {type(data[sk]).__name__}")
+            for lk in ("platforms", "categories"):
+                lst = data.get(lk)
+                if not isinstance(lst, list) or not all(isinstance(x, str) for x in lst):
+                    errors.append(f"Campo '{lk}' deve essere una lista di sole stringhe")
+            desc = data.get("description") or {}
+            for lang, dblk in (desc.items() if isinstance(desc, dict) else []):
+                if isinstance(dblk, dict):
+                    for fk in ("localisedName", "shortDescription", "longDescription", "documentation"):
+                        if fk in dblk and not isinstance(dblk[fk], str):
+                            errors.append(f"description.{lang}.{fk} deve essere stringa")
+                    feats = dblk.get("features")
+                    if feats is not None and (not isinstance(feats, list) or not all(isinstance(x, str) for x in feats)):
+                        errors.append(f"description.{lang}.features deve essere lista di sole stringhe (no oggetti YAML)")
+    except ImportError:
+        pass
+
+    for sk in ("name", "url", "landingURL", "softwareVersion", "releaseDate", "developmentStatus", "softwareType", "shortDescription", "localisedName"):
+        check_scalar_string(txt, sk, errors)
+
+    ver_m = re.search(r"^publiccodeYmlVersion:\s*['\"]?([^'\"\n#]+)['\"]?", txt, re.M)
     if ver_m and ver_m.group(1).strip() in ("0.4", "0.5"):
         checks.append(f"OK publiccodeYmlVersion: {ver_m.group(1).strip()}")
     else:
         errors.append("publiccodeYmlVersion non valido o assente")
 
-    cats = extract_list(txt, "categories")
+    cats = extract_list_strict(txt, "categories", errors)
     bad_cats = [c for c in cats if c not in VALID_CATS]
     if cats and not bad_cats:
         checks.append(f"OK categories ({len(cats)}): {cats}")
     else:
         errors.append(f"categories non valide: {bad_cats or 'vuote'}")
 
-    scopes = extract_list(txt, "scope")
+    scopes = extract_list_strict(txt, "scope", errors)
     bad_scopes = [s for s in scopes if s not in VALID_SCOPES]
     if scopes and not bad_scopes:
         checks.append(f"OK intendedAudience.scope ({len(scopes)}): {scopes}")
     else:
         errors.append(f"scope non validi: {bad_scopes or 'vuoti'}")
+
+    extract_list_strict(txt, "features", errors)
 
     url_m = re.search(r"^url:\s*(\S+)", txt, re.M)
     land_m = re.search(r"^landingURL:\s*(\S+)", txt, re.M)
@@ -74,7 +155,7 @@ def main():
     else:
         errors.append("url o landingURL HTTPS mancante")
 
-    sw_m = re.search(r"^softwareVersion:\s*['\"]?([^'\"\n]+)['\"]?", txt, re.M)
+    sw_m = re.search(r"^softwareVersion:\s*['\"]?([^'\"\n#]+)['\"]?", txt, re.M)
     if sw_m:
         checks.append(f"OK softwareVersion: {sw_m.group(1).strip()}")
     else:
@@ -92,23 +173,23 @@ def main():
     else:
         errors.append("Contatto email mancante o noreply")
 
-    if re.search(r"^\s*codiceIPA:\s*''\s*$", txt, re.M):
-        checks.append("OK it.riuso.codiceIPA: '' (titolarità privata)")
+    if re.search(r"^\s*codiceIPA:\s*''\s*(?:#.*)?$", txt, re.M):
+        checks.append("OK it.riuso.codiceIPA: '' (titolarita' privata)")
     else:
-        errors.append("codiceIPA deve essere vuoto per titolarità privata")
+        errors.append("codiceIPA deve essere vuoto per titolarita' privata")
 
-    langs = extract_list(txt, "availableLanguages")
+    langs = extract_list_strict(txt, "availableLanguages", errors)
     if "it" in langs:
         checks.append(f"OK availableLanguages: {langs}")
     else:
         errors.append("availableLanguages privo di 'it'")
 
-    if "dettatura vocale" in txt and ("r372554954" in txt or "r331838529" in txt) and ("r918678735" in txt or "r877962310" in txt):
-        checks.append("OK trasparenza dettatura vocale e validazioni IFC riferite a singoli file campione")
+    if "dettatura vocale" in txt and ("r372554954" in txt) and ("r918678735" in txt) and ("v1.0.3" in txt):
+        checks.append("OK trasparenza dettatura vocale e validazioni IFC legate ai soli file campione v1.0.3")
     else:
-        errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC")
+        errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC v1.0.3")
 
-    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.5", "file": path, "checks": checks, "errors": errors}
+    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.6 (strict)", "file": path, "checks": checks, "errors": errors}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result["ok"] else 1)
 

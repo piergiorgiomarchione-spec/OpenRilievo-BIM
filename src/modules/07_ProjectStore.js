@@ -903,6 +903,19 @@ const ProjectStore = (() => {
   }
 
   // UNIFIED SHARED-WALL ROOM BUILDER (CCW winding, shared 10cm partition auto-merge, zero double walls, clean polylines!)
+  function nextRoomNumber() {
+    const used = new Set();
+    let maxN = 0;
+    for (const rm of (state.rooms || [])) {
+      const m1 = String(rm.code || "").match(/(\d+)/);
+      if (m1) { const v = parseInt(m1[1], 10); if (v > 0) { used.add(v); if (v > maxN) maxN = v; } }
+      const m2 = String(rm.use || "").match(/stanza\s+(\d+)/i);
+      if (m2) { const v = parseInt(m2[1], 10); if (v > 0) { used.add(v); if (v > maxN) maxN = v; } }
+    }
+    let n = Math.max(1, maxN + 1);
+    while (used.has(n)) n++;
+    return n;
+  }
   function addRoomWithSharedWalls(rawPoly, opts = {}) {
     if (!Array.isArray(rawPoly) || rawPoly.length < 3) return null;
     let poly = rawPoly.map(p => ({ x: +Number(p.x).toFixed(3), y: +Number(p.y).toFixed(3) }));
@@ -1050,7 +1063,12 @@ const ProjectStore = (() => {
 
     const newRm = {
       id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
-      code: opts.code || `VANO ${String(rNum).padStart(2, "0")}`,
+      code: (() => {
+        const req = String(opts.code || "").trim();
+        const dup = req && (state.rooms || []).some(r => String(r.code || "").toLowerCase() === req.toLowerCase());
+        const n = dup ? nextRoomNumber() : (rNum || nextRoomNumber());
+        return (req && !dup) ? req : `VANO ${String(n).padStart(2, "0")}`;
+      })(),
       use: opts.use || "Locale",
       isExternal: isExtRoom,
       floorMat: opts.mat || (isExtRoom ? "cotto" : "parquet"),
@@ -3199,7 +3217,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

@@ -42,18 +42,30 @@ const Plan2D = (() => {
   function screenToWorld(sx, sy) { const r = canvas.getBoundingClientRect(); return { x: cam.x + (sx-r.width/2)/cam.scale, y: cam.y - (sy-r.height/2)/cam.scale }; }
   function fitView() {
     const st = ProjectStore.state;
-    if (!st.walls.length) { cam.x = 1.6; cam.y = 1.6; cam.scale = 85; render(); return; }
+    const r = canvas.getBoundingClientRect();
+    const W = r.width || 390, H = r.height || 600;
+    const isMob = W <= 900;
+    const isBasic = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic"));
+    if (!st.walls.length) { cam.x = 1.6; cam.y = 1.6; cam.scale = isMob ? 62 : 85; render(); return; }
     let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
     for (const w of st.walls) { minX=Math.min(minX,w.x1,w.x2); maxX=Math.max(maxX,w.x1,w.x2); minY=Math.min(minY,w.y1,w.y2); maxY=Math.max(maxY,w.y1,w.y2); }
-    const r = canvas.getBoundingClientRect();
-    const extraX = ProjectStore.isLayerOn("ABACHI_2D") ? 6.2 : 0;
+    const showAbachi = !isBasic && ProjectStore.isLayerOn("ABACHI_2D");
+    const extraX = showAbachi ? 6.2 : 0;
     const hasExtTags = (st.rooms || []).some(rm => rm.poly && rm.poly.length >= 3);
-    const topPadWorld = hasExtTags ? 2.55 : 1.15;
-    cam.x = (minX + maxX + extraX) / 2;
-    cam.y = (minY - 1.15 + maxY + topPadWorld) / 2;
-    const spanX = Math.max(1, (maxX - minX) + 2.3 + extraX);
-    const spanY = Math.max(1, (maxY - minY) + 1.15 + topPadWorld);
-    cam.scale = Utils.clamp(Math.min((r.width - 84) / spanX, (r.height - 96) / spanY), 5, 350);
+    const topPadWorld = hasExtTags ? 2.25 : 1.05;
+    const padL = isMob ? 14 : 78;
+    const padR = 14;
+    const padT = isMob ? 86 : 74;
+    const padB = isMob ? 68 : 44;
+    const availW = Math.max(140, W - padL - padR);
+    const availH = Math.max(140, H - padT - padB);
+    const spanX = Math.max(1, (maxX - minX) + 2.1 + extraX);
+    const spanY = Math.max(1, (maxY - minY) + 1.1 + topPadWorld);
+    cam.scale = Utils.clamp(Math.min(availW / spanX, availH / spanY), 5, 350);
+    const shiftPxX = (padL - padR) * 0.5;
+    const shiftPxY = (padT - padB) * 0.5;
+    cam.x = (minX + maxX + extraX) / 2 - (shiftPxX / cam.scale);
+    cam.y = (minY - 1.05 + maxY + topPadWorld) / 2 + (shiftPxY / cam.scale);
     render();
   }
   function getSelectedScreenPos() {
@@ -87,23 +99,23 @@ const Plan2D = (() => {
     const scTop = worldToScreen(obj.x, obj.y + hYWorld);
     return { x: scTop.x, y: scTop.y - 24 };
   }
+  function getNorthScreenPos() {
+    const r = canvas.getBoundingClientRect();
+    const W = r.width || 390, H = r.height || 600;
+    const isMob = W <= 900;
+    return { x: Math.max(44, W - 36), y: Math.max(82, H - (isMob ? 96 : 46)) };
+  }
   function getNorthWorldPos() {
-    const st = ProjectStore.state;
-    if (st.northPos && Number.isFinite(st.northPos.x) && Number.isFinite(st.northPos.y)) {
-      return { x: st.northPos.x, y: st.northPos.y };
-    }
-    if (!st.walls.length) return { x: 2.8, y: 2.8 };
-    let maxX = -1e9, maxY = -1e9;
-    for (const w of st.walls) { maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); }
-    const hasTab = ProjectStore.isLayerOn("ABACHI_2D");
-    return hasTab
-      ? { x: +(maxX + 4.45).toFixed(2), y: +(maxY + 1.20).toFixed(2) }
-      : { x: +(maxX + 1.15).toFixed(2), y: +(maxY + 0.95).toFixed(2) };
+    const sn = getNorthScreenPos();
+    return screenToWorld(sn.x, sn.y);
   }
   function hitTest2D(wx, wy) {
     const st = ProjectStore.state, sel = ProjectStore.selected, tol = 14 / cam.scale;
-    const np = getNorthWorldPos();
-    if (Math.hypot(wx - np.x, wy - np.y) < Math.max(tol * 2.2, 0.55)) return { type: "north", id: "north" };
+    const _northHidden = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic);
+    if (!_northHidden) {
+      const sp = worldToScreen(wx, wy), sn = getNorthScreenPos();
+      if (Math.hypot(sp.x - sn.x, sp.y - sn.y) <= 28) return { type: "north", id: "north" };
+    }
     if (ProjectStore.multiWallMode) {
       for (const w of st.walls) {
         if (Utils.projectPointOnSegment(wx, wy, w.x1, w.y1, w.x2, w.y2).dist < Math.max(tol * 1.2, w.thickness)) return { type: "wall", id: w.id };
@@ -2074,40 +2086,33 @@ const Plan2D = (() => {
       ctx.restore();
     }
 
-    // EDITABLE NORTH COMPASS ROSE (N) — Click to select, drag to rotate 0°..360°!
-    (() => {
-      const np = getNorthWorldPos(), sn = worldToScreen(np.x, np.y);
+    // FIXED BOTTOM-RIGHT NORTH COMPASS (v1.0.6) — Fixed position, rotate-only; hidden initially in Basic mode!
+    const _hideCompassInBasic = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic);
+    if (!_hideCompassInBasic) (() => {
+      const sn = getNorthScreenPos();
       const isSelN = sel && sel.type === "north";
       const deg = st.northDeg || 0, rad = deg * Math.PI / 180;
-      const R = 24;
+      const R = 21;
       ctx.save(); ctx.translate(sn.x, sn.y);
-      if (northMoveActive) {
-        ctx.save(); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2.0; ctx.setLineDash([4,3]);
-        ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
-      ctx.fillStyle = northMoveActive ? "rgba(34,197,94,0.22)" : (isSelN ? "rgba(14,165,233,0.18)" : "rgba(255,255,255,0.88)");
-      ctx.strokeStyle = northMoveActive ? "#16a34a" : (isSelN ? "#0ea5e9" : (st.northConfirmed ? "#0f172a" : "#d97706"));
-      ctx.lineWidth = (isSelN || northMoveActive) ? 2.4 : 1.3;
+      ctx.fillStyle = isSelN ? "rgba(14,165,233,0.18)" : "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = isSelN ? "#0ea5e9" : (st.northConfirmed ? "#0f172a" : "#d97706");
+      ctx.lineWidth = isSelN ? 2.2 : 1.3;
       ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.rotate(rad);
-      // Red/Dark North Half-Arrow pointing Up (-Y screen)
       ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(6.5, 4); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(5.8, 3.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(-6.5, 4); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(-5.8, 3.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, R - 5); ctx.stroke();
       ctx.restore();
-      // Label N at tip
-      const tx = Math.sin(rad) * (R + 9), ty = -Math.cos(rad) * (R + 9);
-      ctx.font = "900 11px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tx = Math.sin(rad) * (R + 8), ty = -Math.cos(rad) * (R + 8);
+      ctx.font = "900 10.5px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.strokeText("N", tx, ty);
       ctx.fillStyle = "#dc2626"; ctx.fillText("N", tx, ty);
-      // Azimuth pill below circle
-      ctx.font = "700 8px ui-monospace, monospace";
-      const aLbl = northMoveActive ? "✥ Sposta" : `${Math.round(deg)}°${st.northConfirmed ? " ✓" : ""}`;
+      ctx.font = "700 7.8px ui-monospace, monospace";
       ctx.fillStyle = isSelN ? "#0369a1" : "#334155";
-      ctx.fillText(aLbl, 0, R + 10);
+      ctx.fillText(`↻ ${Math.round(deg)}°`, 0, R + 9);
       ctx.restore();
     })();
 
@@ -2205,7 +2210,7 @@ const Plan2D = (() => {
       let meters = 2;
       for (const s of steps) { if (s * cam.scale >= 72 && s * cam.scale <= 190) { meters = s; break; } }
       const barW = meters * cam.scale;
-      const bx = 76, by = r.height - 22;
+      const bx = (r.width <= 900 ? 14 : 76), by = r.height - 22;
       const segs = 4, segW = barW / segs;
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.88)";
@@ -2457,11 +2462,11 @@ const Plan2D = (() => {
             }, 320);
           }
         }
-        if (hit.type === "north" && !northPinMove) {
+        if (false && hit.type === "north" && !northPinMove) {
           northHoldTimer = setTimeout(() => {
             if (dragState && dragState.northMode === "pending") {
-              dragState.northMode = "move";
-              northMoveActive = true;
+              dragState.northMode = "rotate";
+              northMoveActive = false;
               if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
               Utils.toast("✥ Sposta Nord attivo: trascina dove preferisci!", 1800);
               render();
@@ -2511,23 +2516,12 @@ const Plan2D = (() => {
           }
         }
         if (ProjectStore.selected && ProjectStore.selected.type === "north") {
-          if (dragState.northMode === "pending") {
-            const movedPx = dragState.startPx ? Math.hypot(pt.x - dragState.startPx.x, pt.y - dragState.startPx.y) : 99;
-            if (movedPx < 18) return;
-            clearTimeout(northHoldTimer);
-            dragState.northMode = "rotate";
-          }
-          if (dragState.northMode === "move") {
-            ProjectStore.state.northPos = { x: +wpt.x.toFixed(3), y: +wpt.y.toFixed(3) };
-            ProjectStore.emit("north_move");
-            dragState.lastW = targetW;
-            return;
-          }
-          const np = getNorthWorldPos();
-          const ang = ((Math.atan2(wpt.x - np.x, wpt.y - np.y) * 180 / Math.PI) % 360 + 360) % 360;
+          const sn = getNorthScreenPos();
+          const ang = ((Math.atan2(pt.x - sn.x, -(pt.y - sn.y)) * 180 / Math.PI) % 360 + 360) % 360;
           const snapped = SnapEngine.enabled ? (Math.round(ang / 15) * 15) % 360 : Math.round(ang);
           ProjectStore.state.northDeg = snapped;
           ProjectStore.state.northConfirmed = true;
+          dragState.northRotated = true;
           Utils.showRotBadge(snapped, SnapEngine.enabled);
           ProjectStore.emit("north_rot");
           dragState.lastW = targetW;
@@ -2579,13 +2573,18 @@ const Plan2D = (() => {
     onTap(pt) {
       if (tool !== "select") return;
       const wTap = screenToWorld(pt.x, pt.y);
-      if (northPinMove && ProjectStore.selected && ProjectStore.selected.type === "north") {
-        ProjectStore.snapshot();
-        ProjectStore.state.northPos = { x: +wTap.x.toFixed(3), y: +wTap.y.toFixed(3) };
-        northPinMove = false; northMoveActive = false;
-        ProjectStore.emit("north_move");
-        Utils.toast("🧭 Bussola Nord riposizionata!");
-        return;
+      if (!(typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic)) {
+        const sn = getNorthScreenPos();
+        if (Math.hypot(pt.x - sn.x, pt.y - sn.y) <= 28) {
+          ProjectStore.snapshot();
+          ProjectStore.state.northDeg = ((Math.round(ProjectStore.state.northDeg || 0) + 45) % 360 + 360) % 360;
+          ProjectStore.state.northConfirmed = true;
+          ProjectStore.setSelected(null);
+          Utils.showRotBadge(ProjectStore.state.northDeg, true);
+          ProjectStore.emit("north_rot");
+          Utils.toast(`🧭 Nord ruotato a ${ProjectStore.state.northDeg}° (trascina sull'anello per angolo libero)`, 2000);
+          return;
+        }
       }
       if (ProjectStore.uncoveredRegions && ProjectStore.uncoveredRegions.length) {
         const hitUIdx = ProjectStore.uncoveredRegions.findIndex(u => u.poly && Utils.pointInPoly(wTap.x, wTap.y, u.poly));

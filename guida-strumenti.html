@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<title>Guida Strumenti, Icone e Micro-Video — OpenRilievo BIM v1.0.6</title>
+<meta name="description" content="Guida visuale completa a tutte le icone e gli strumenti di OpenRilievo BIM v1.0.6 con micro-video dimostrativi: Crea Vano vs Muro, Catasto automatico, Foto Parete, Infissi, Voce e 3D.">
+<style>
+  :root { --ink:#0d1726; --soft:#46556b; --blue:#124ef2; --teal:#0b7a69; --bg:#ffffff; --tint:#f4f8fc; --border:#dde5f0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; color:var(--ink); background:var(--bg); line-height:1.58; overflow-x:hidden; overflow-wrap: anywhere; }
+  a { color:var(--blue); text-decoration:none; }
+  .wrap { width:min(1140px, 92vw); margin:0 auto; }
+  header { position:sticky; top:0; z-index:40; background:rgba(255,255,255,0.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+  .hdr-inner { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:60px; padding:8px 0; }
+  .brand { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:17px; color:var(--ink); white-space:nowrap; }
+  .ver-pill { font-size:11px; font-weight:800; background:#eef5ff; color:var(--blue); border:1px solid #c6daff; padding:2px 8px; border-radius:999px; }
+  .top-nav { display:flex; align-items:center; gap:14px; font-size:13.5px; font-weight:600; white-space:nowrap; }
+  .top-nav a { color:var(--soft); }
+  .top-nav a:hover { color:var(--blue); }
+  .cta { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#ffffff !important; padding:8px 14px; border-radius:10px; font-weight:750; font-size:13px; white-space:nowrap; }
+  .btn-out { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ink); border:1px solid var(--border); padding:8px 14px; border-radius:10px; font-weight:700; font-size:13px; }
+  .mob-actions { display:none; align-items:center; gap:6px; }
+  .mob-toggle { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; background:#f1f5f9; border:1px solid var(--border); border-radius:9px; font-size:18px; font-weight:800; color:var(--ink); cursor:pointer; }
+  .mob-drawer { display:none; flex-direction:column; gap:4px; padding:12px 4vw 16px; border-top:1px solid var(--border); background:#ffffff; }
+  .mob-drawer.open { display:flex; }
+  .mob-drawer a { font-weight:700; color:var(--ink); padding:8px 4px; border-bottom:1px solid #f1f5f9; }
+  @media (max-width: 360px) { .ver-pill { display:none; } .brand { font-size:14px; } .cta { padding:6px 9px; font-size:12px; } }
+  .tbl-wrap:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  @media (max-width: 960px) {
+    .top-nav { display:none; }
+    .mob-actions { display:flex; }
+  }
+  .hero { padding:34px 0 24px; background:linear-gradient(180deg, #f3f7ff 0%, #ffffff 100%); border-bottom:1px solid var(--border); }
+  h1 { font-size:clamp(26px, 4vw, 42px); line-height:1.1; margin:8px 0 10px; letter-spacing:-0.03em; }
+  .lead { font-size:16px; color:var(--soft); max-width:780px; margin:0 0 18px; }
+  .start-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px; margin:18px 0 8px; }
+  .start-card { background:#ffffff; border:1.5px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 6px 18px rgba(13,23,38,0.04); }
+  .start-card.hi { border-color:#38bdf8; background:#f0f9ff; }
+  .start-card h3 { margin:0 0 6px; font-size:16px; }
+  .start-card p { margin:0 0 10px; font-size:13.5px; color:var(--soft); }
+  section { padding:30px 0; }
+  h2 { font-size:clamp(21px, 3vw, 28px); margin:0 0 12px; letter-spacing:-0.02em; }
+  .clip-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:16px; }
+  .clip-card { background:#ffffff; border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 4px 14px rgba(13,23,38,0.05); }
+  .clip-card video { width:100%; aspect-ratio:16/9; background:#0b1322; display:block; object-fit:cover; }
+  .clip-body { padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .clip-body h3 { margin:0; font-size:15.5px; }
+  .clip-body p { margin:0; font-size:13px; color:var(--soft); }
+  .vid-note { font-size:11.5px; color:#0b7a69; font-weight:600; }
+  .tbl-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; min-width:560px; font-size:13.5px; background:#fff; }
+  th, td { padding:10px 12px; border-bottom:1px solid #eef2f7; text-align:left; vertical-align:top; }
+  th { background:#f4f8fc; font-size:12px; text-transform:uppercase; color:var(--soft); letter-spacing:0.04em; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:750; }
+  .b-basic { background:#dcfce7; color:#166534; }
+  .b-exp { background:#ede9fe; color:#5b21b6; }
+  .tip-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:14px 16px; font-size:13.5px; color:#78350f; margin-top:16px; }
+  footer { border-top:1px solid var(--border); padding:24px 0 36px; font-size:13px; color:var(--soft); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hdr-inner">
+    <a class="brand" href="./index.html">
+      <span>OpenRilievo BIM</span>
+      <span class="ver-pill">v1.0.6</span>
+    </a>
+    <nav class="top-nav" aria-label="Navigazione guida">
+      <a href="./index.html">Home</a>
+      <a href="#differenza-vano-muro">Vano vs Muro</a>
+      <a href="#micro-video">Micro-Video</a>
+      <a href="#dizionario-icone">Tutte le Icone</a>
+      <a href="./docs/manuale.html">Manuale completo</a>
+      <a class="cta" href="./app.html">Apri App Gratis ↗</a>
+    </nav>
+    <div class="mob-actions">
+      <a class="cta" href="./app.html">Apri App ↗</a>
+      <button type="button" class="mob-toggle" id="btnNavMob" aria-label="Apri menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div class="mob-drawer" id="mobNavDrawer">
+    <a href="./index.html">🏠 Home OpenRilievo</a>
+    <a href="#differenza-vano-muro">⚡ Differenza Crea Vano vs Muro</a>
+    <a href="#micro-video">🎬 Micro-Video d'uso</a>
+    <a href="#dizionario-icone">🧭 Tutte le Icone e Strumenti</a>
+    <a href="./docs/manuale.html">📖 Manuale completo</a>
+    <a href="./evidenze.html">📊 Risultati e sperimentazioni</a>
+    <a href="./app.html" style="color:var(--blue);">🚀 Apri OpenRilievo BIM v1.0.6 ↗</a>
+  </div>
+</header>
+
+<section class="hero" id="differenza-vano-muro">
+  <div class="wrap">
+    <span class="badge b-basic">GUIDA RAPIDA PER CHI INIZIA</span>
+    <h1>Tutti gli strumenti e le icone spiegati in 2 minuti</h1>
+    <p class="lead">Se non hai mai usato un programma CAD, parti dai 3 percorsi qui sotto. Non devi ricordare comandi complicati: ogni modifica è reversibile con <b>↶ Annulla</b> e il rilievo resta sempre sul tuo dispositivo.</p>
+    <div class="start-grid">
+      <div class="start-card hi">
+        <h3>🏠 Vuoi creare la tua prima stanza?</h3>
+        <p>Clicca <b>«Crea Vano»</b>: inserisci solo <b>Larghezza × Lunghezza</b> (es. 4,00 × 3,00 m) e l'app disegna da sola tutte e 4 le pareti chiuse, calcola i m² e prepara il 3D.</p>
+        <p><b>Differenza con «Muro»:</b> usa <b>Muro</b> solo quando devi tracciare una singola parete divisoria, un corridoio a L o un muro curvo ad arco.</p>
+        <a class="cta" href="./app.html?guided=1">Prova Stanza Guidata ↗</a>
+      </div>
+      <div class="start-card">
+        <h3>🗺️ Hai già la planimetria catastale?</h3>
+        <p>Clicca <b>«Catasto»</b>: carica il PDF catastale SISTER/DOCFA o una foto della pianta. Il riconoscimento automatico traccia muri e aperture — <b>e se qualcosa non va bene puoi sempre spostarlo, ridimensionarlo o cancellarlo</b>.</p>
+        <a class="btn-out" href="./app.html">Apri App e carica PDF ↗</a>
+      </div>
+      <div class="start-card">
+        <h3>📸 Vuoi misurare porte e finestre da foto?</h3>
+        <p>Tocca una parete → <b>📷 Foto Parete</b>. <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (usa anche il <b>grandangolo 0,5×</b> dello smartphone), seleziona i 4 angoli e premi <b>Raddrizza</b>.</p>
+        <a class="btn-out" href="#micro-video">Guarda il micro-video ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="micro-video">
+  <div class="wrap">
+    <h2>🎬 Micro-Video di inserimento e utilizzo (5–10 secondi)</h2>
+    <p class="lead">Brevi clip mute registrate direttamente dall'app reale (si ripetono in loop, puoi mettere in pausa o ingrandire a schermo intero).</p>
+    <div class="clip-grid">
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/01_crea_vano.svg">
+          <source src="./docs/assets/videos/01_crea_vano.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>1. Crea la tua prima stanza (Crea Vano)</h3>
+          <p>Scegli «Crea Vano», inserisci Larghezza × Lunghezza e ottieni subito 4 muri chiusi con etichetta m², volume m³ e quote modificabili con 1 tocco.</p>
+          <span class="vid-note">Modalità Basic &amp; Expert · Tempo medio: 8 s</span>
+        </div>
+      </article>
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/02_muro_singolo_arco.svg">
+          <source src="./docs/assets/videos/02_muro_singolo_arco.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>2. Disegna Muro (Singolo, Concatenato, Arco)</h3>
+          <p>Quando serve una parete singola, un tramezzo interno da 10 cm o un muro curvo: tocca «Muro» in basso per aprire il mini-menu semitrasparente a sinistra.</p>
+          <span class="vid-note">Fili Fissi (Interno / Asse / Esterno)</span>
+        </div>
+      </article>
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/03_catasto_auto.svg">
+          <source src="./docs/assets/videos/03_catasto_auto.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>3. Planimetria Catastale PDF / JPG → BIM</h3>
+          <p>Carica il PDF catastale o la foto, imposta la scala (1:200 / 1:100 o 2 punti noti) e avvia la generazione automatica di muri e aperture, sempre editabili.</p>
+          <span class="vid-note">Elaborazione 100% locale offline</span>
+        </div>
+      </article>
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/04_infissi_arredi.svg">
+          <source src="./docs/assets/videos/04_infissi_arredi.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>4. Infissi, Arredi e Barra Scorrevole</h3>
+          <p>Scorri la barra inferiore (usa le frecce ‹ › ai lati) e tocca Infissi o Arredi per aprire la striscia rapida a sinistra oppure il catalogo completo a schede.</p>
+          <span class="vid-note">Trascina direttamente su parete o stanza</span>
+        </div>
+      </article>
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/05_foto_parete.svg">
+          <source src="./docs/assets/videos/05_foto_parete.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>5. Foto Parete (4 Angoli + Grandangolo 0,5×)</h3>
+          <p>Posizionati frontalmente inquadrando l'intera parete (da pavimento a soffitto e da angolo ad angolo, anche col grandangolo), posiziona i 4 spigoli e raddrizza in scala.</p>
+          <span class="vid-note">Adatta il riquadro giallo con le maniglie sugli spigoli</span>
+        </div>
+      </article>
+      <article class="clip-card">
+        <video autoplay loop muted playsinline controls preload="metadata" poster="./docs/assets/videos/posters/06_voce_3d.svg">
+          <source src="./docs/assets/videos/06_voce_3d.webm" type="video/webm">
+        </video>
+        <div class="clip-body">
+          <h3>6. Microfono / Comandi, Vista 3D &amp; Calcola Casa</h3>
+          <p>Premi il tasto grande 🎤 (o usa il microfono della tastiera del telefono) per dettare stanze e oggetti, passa al 3D e calcola pittura, pavimento e battiscopa.</p>
+          <span class="vid-note">Perfetto per la Modalità Basic su smartphone</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="dizionario-icone" style="background:var(--tint);border-top:1px solid var(--border);">
+  <div class="wrap">
+    <h2>🧭 Dizionario di tutte le icone e gli strumenti</h2>
+    <p class="lead">Su smartphone verticale trovi tutto nella <b>barra inferiore scorrevole</b> (le frecce <b>‹</b> e <b>›</b> indicano che ci sono altri pulsanti scorrendo). Su PC/tablet orizzontale gli strumenti sono sulla barra laterale semitrasparente.</p>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Dizionario strumenti scorrevole">
+      <table>
+        <thead>
+          <tr><th>Icona / Pulsante</th><th>Modalità</th><th>A cosa serve in parole semplici</th><th>Come si usa</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Selez.</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Seleziona, sposta o modifica qualsiasi parete, porta, finestra o mobile.</td><td>1 tocco seleziona e apre le azioni rapide; trascina per spostare; doppio tocco apre le proprietà.</td></tr>
+          <tr><td><b>Crea Vano</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td><b>Consigliato per iniziare:</b> crea una stanza completa (4 muri + superficie m² + volume m³).</td><td>Inserisci Larghezza × Lunghezza × Altezza e conferma. Puoi agganciare la 2ª stanza accanto alla 1ª.</td></tr>
+          <tr><td><b>Muro</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Disegna una parete singola, una spezzata continua, un muro curvo o un vano a mano libera.</td><td>Tocca per aprire il mini-menu a sinistra; scegli spessore (30 cm esterno / 10 cm tramezzo) e digita la misura.</td></tr>
+          <tr><td><b>Infissi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Inserisce porte interne, portoncini, finestre, porte-finestre e varchi liberi sulle pareti.</td><td>Scegli l'infisso dal mini-menu rapido a sinistra o dal catalogo; si aggancia automaticamente al muro più vicino.</td></tr>
+          <tr><td><b>Arredi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Letti, divani, tavoli, cucina modulare, sanitari bagno e armadi per verificare gli ingombri.</td><td>Inserisci e trascina nella stanza; usa ↻ per ruotare di 90° o «Stile» per cambiare modello.</td></tr>
+          <tr><td><b>Impianti</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Prese, interruttori, punti luce, termosifoni, split climatizzatore, caldaia e pompa di calore.</td><td>Posiziona lungo la parete o a soffitto; si contano automaticamente nell'abaco impianti.</td></tr>
+          <tr><td><b>🎤 Voce / Comandi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td><b>Tasto grande semplificato:</b> crea stanze e oggetti parlando o scrivendo in italiano.</td><td>Es. <i>«Disegna stanza 1 4x3»</i>, <i>«Aggiungi porta 80x210 su parete 1.1»</i>. Se il browser non trascrive, usa il 🎤 della tastiera nel campo testo.</td></tr>
+          <tr><td><b>🗺️ Catasto</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Importa planimetria catastale (PDF SISTER/DOCFA o foto) e riconosce muri e aperture.</td><td>Carica il file, imposta scala 1:200 / 1:100 o 2 punti, genera muri e rifinisci liberamente.</td></tr>
+          <tr><td><b>Calcola (Misura Casa)</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Calcola m² di pittura (2 mani + litri), pavimento (+10% sfrido), battiscopa e schede per 3 imprese.</td><td>Apri in qualsiasi momento per stampare il riepilogo o esportare il CSV comparativo.</td></tr>
+          <tr><td><b>🧭 Bussola Nord (in basso a destra)</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Imposta l'orientamento solare dell'edificio (esposizioni N/S/E/O per termotecnica e gbXML).</td><td>Posizione fissa in basso a destra (non copre mai il disegno): tocca o trascina sull'anello per ruotarla.</td></tr>
+          <tr><td><b>Sicur. / Strutt. / Strum. / F10 / Snap</b></td><td><span class="badge b-exp">Solo Expert</span></td><td>Antincendio (estintori/idranti con raggio 15 m), pilastri/scale/parapetti, Fuori Squadro (diagonali), chiusura automatica vani e vincoli CAD.</td><td>Attiva la modalità <b>⚙️ Expert</b> in alto per accedere anche a Layer UNI/CEI, DXF, 7.904 Comuni + Mappa/Catasto AdE e IFC4X3.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip-box">
+      <b>💡 Consiglio per Foto Parete:</b> prima di scattare, <b>posizionati frontalmente</b> rispetto alla parete e <b>cerca di inquadrare tutta la parete</b> (da pavimento a soffitto e da spigolo a spigolo — <b>usa anche il grandangolo 0,5×</b> del telefono). Se la foto è parziale, l'immagine apparirà stirata quando la raddrizzi sull'intera lunghezza del muro.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <span><b>OpenRilievo BIM v1.0.6</b> · © P. Marchione · Licenza EUPL-1.2 (Codice) / CC BY-SA 4.0 (Guide)</span>
+    <span><a href="./index.html">Home</a> · <a href="./app.html">Apri App</a> · <a href="./docs/manuale.html">Manuale</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  const btn = document.getElementById("btnNavMob");
+  const drw = document.getElementById("mobNavDrawer");
+  if (btn && drw) {
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drw.classList.contains("open")) { drw.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
+    btn.addEventListener("click", () => {
+      const open = drw.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  document.querySelectorAll(".clip-card video").forEach(v => {
+    v.addEventListener("error", () => {
+      const note = v.closest(".clip-card")?.querySelector(".vid-note");
+      if (note) note.textContent = "Anteprima statica · Il micro-video WebM si aggiorna automaticamente da GitHub Actions (build-manual.yml).";
+    });
+  });
+})();
+</script>
+</body>
+</html>

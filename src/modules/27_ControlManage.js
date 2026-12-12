@@ -81,7 +81,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.5",
+      version: "v1.0.6",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -106,7 +106,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.5 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.6 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -207,7 +207,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.5",
+      version: "v1.0.6",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -251,7 +251,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.5_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.6_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -260,6 +260,9 @@ const ControlManage = (() => {
   function startGuidedRoom4x3() {
     if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false, closeLauncher: true });
     ProjectStore.enterEphemeralSandbox("Stanza Guidata 4x3 (Temporanea)");
+    if (ProjectStore.state.layers) ProjectStore.state.layers.ABACHI_2D = false;
+    const bAb = (typeof document !== "undefined") ? document.getElementById("btnAbaco2D") : null;
+    if (bAb) bAb.classList.remove("active");
     ProjectStore.addRoomWithSharedWalls(
       [{ x: 0, y: 0 }, { x: 4.0, y: 0 }, { x: 4.0, y: 3.0 }, { x: 0, y: 3.0 }],
       { rNum: 1, code: "VANO 01", use: "Stanza 1", mat: "parquet", H: 2.70 }
@@ -349,36 +352,86 @@ const ControlManage = (() => {
       const n = Number(v);
       return Number.isFinite(n) ? n : NaN;
     };
-    const hHabitual = parseOptNum(c.habitualHours);
-    const hApp = parseOptNum(c.appHours);
     const rate = parseOptNum(c.hourlyRate);
     const avoided = parseOptNum(c.avoidedExpenses);
     const added = parseOptNum(c.addedExpenses);
     const isSimulated = !!c.isSimulated;
     const source = isSimulated ? "Simulazione" : (c.source || "non_specificata");
+    const sameScopeQuality = (c.sameScopeQuality === undefined) ? true : !!c.sameScopeQuality;
 
-    // Forbid negative hours or invalid NaN numbers
-    if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
-        (hApp !== null && (!Number.isFinite(hApp) || hApp < 0)) ||
-        (rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
+    if ((rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
         (avoided !== null && (!Number.isFinite(avoided) || avoided < 0)) ||
         (added !== null && (!Number.isFinite(added) || added < 0))) {
-      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false };
+      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [] };
     }
 
-    // Both methods must have explicit time values; missing either method yields ND!
-    const hasBothTimes = (hHabitual !== null && hApp !== null);
-    const hoursFreed = hasBothTimes ? +(hHabitual - hApp).toFixed(3) : null;
-    const reductionPct = (hasBothTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
-    const capacityEur = (hasBothTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
-    // Both avoided and added expense fields must be present (or explicitly 0) to compute expense balance; empty -> ND!
-    const expenseBalanceEur = (avoided !== null && added !== null) ? +(avoided - added).toFixed(2) : null;
+    let hHabitual = null, hApp = null;
+    const phaseIssues = [];
+    const includedPhases = [];
+    const excludedPhases = [];
+
+    if (c.phases && typeof c.phases === "object") {
+      const phaseDefs = [
+        ["campo", "Campo"],
+        ["ufficio", "Viaggio+Ufficio"],
+        ["controlli", "Correzioni/Controlli"]
+      ];
+      let sumH = 0, sumA = 0;
+      for (const [key, label] of phaseDefs) {
+        const ph = c.phases[key] || {};
+        if (ph.excluded) {
+          excludedPhases.push(label);
+          continue;
+        }
+        const vh = parseOptNum(ph.habitual);
+        const va = parseOptNum(ph.app);
+        if ((vh !== null && (!Number.isFinite(vh) || vh < 0)) || (va !== null && (!Number.isFinite(va) || va < 0))) {
+          return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [`${label}: valore negativo o non numerico`] };
+        }
+        if (vh === null && va === null) {
+          phaseIssues.push(`${label}: inserire entrambe le durate (anche 0) oppure escludere la fase da entrambi i metodi`);
+        } else if (vh === null || va === null) {
+          phaseIssues.push(`${label}: confronto incoerente (presente solo in ${vh !== null ? "abituale" : "OpenRilievo"}; inserire 0 esplicito o escludere da entrambi)`);
+        } else {
+          includedPhases.push(label);
+          sumH += vh;
+          sumA += va;
+        }
+      }
+      if (!phaseIssues.length && includedPhases.length > 0) {
+        hHabitual = +sumH.toFixed(3);
+        hApp = +sumA.toFixed(3);
+      } else if (!includedPhases.length && !phaseIssues.length) {
+        phaseIssues.push("Nessuna fase inclusa nel confronto (tutte escluse)");
+      }
+    } else {
+      hHabitual = parseOptNum(c.habitualHours);
+      hApp = parseOptNum(c.appHours);
+      if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
+          (hApp !== null && (!Number.isFinite(hApp) || hApp < 0))) {
+        return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [] };
+      }
+    }
+
+    const coherentTimes = (hHabitual !== null && hApp !== null && phaseIssues.length === 0 && sameScopeQuality);
+    const hoursFreed = coherentTimes ? +(hHabitual - hApp).toFixed(3) : null;
+    const reductionPct = (coherentTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
+    const capacityEur = (coherentTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
+    const expenseBalanceEur = (avoided !== null && added !== null && sameScopeQuality) ? +(avoided - added).toFixed(2) : null;
+    const reason = !sameScopeQuality
+      ? "scope_quality_unconfirmed"
+      : (phaseIssues.length ? "incoherent_phases" : ((hHabitual === null || hApp === null) ? "missing_method_time" : null));
+
     return {
-      ok: hasBothTimes || expenseBalanceEur !== null,
+      ok: coherentTimes || (expenseBalanceEur !== null && !phaseIssues.length),
+      reason,
       comparisonScope: "single_case",
-      source, isSimulated,
+      source, isSimulated, sameScopeQuality,
+      includedPhases, excludedPhases, phaseIssues,
+      sumHab: coherentTimes ? hHabitual : null,
+      sumApp: coherentTimes ? hApp : null,
       hoursFreed, reductionPct, capacityEur, expenseBalanceEur,
-      isWorse: hasBothTimes && hoursFreed < 0
+      isWorse: coherentTimes && hoursFreed < 0
     };
   }
 

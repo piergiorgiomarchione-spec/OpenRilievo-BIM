@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-1vpee9YDDlKPu67jRRjsgSROywC/4ajy25ZQZkTO7u4=' 'unsafe-inline'; script-src-elem 'self' 'sha256-1vpee9YDDlKPu67jRRjsgSROywC/4ajy25ZQZkTO7u4='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-jnH43kPRXYxFVN27YgC+kWGNqe49nSd3nV1Mf/D5Ius=' 'unsafe-inline'; script-src-elem 'self' 'sha256-jnH43kPRXYxFVN27YgC+kWGNqe49nSd3nV1Mf/D5Ius='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.5 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.6 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -947,7 +947,7 @@ body.mode-basic #btnReviewOpenings3D,
 body.mode-basic #btnIfcSpatial3D,
 body.mode-basic #btnThermal3D,
 body.mode-basic #btnPhotoMesh3D,
-body.mode-basic #floatingUndoRedo { display: none !important; }
+body.mode-basic .basic-hide { display: none !important; }
 
 body.mode-basic .topbar .btn.sm { min-height: 36px; padding: 6px 10px; font-size: 11.5px; }
 body.mode-basic .tab-btn { min-height: 40px; font-size: 12px; }
@@ -1350,10 +1350,135 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
   display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
 }
 body.theme-light .sc-map-box { background: #f1f5f9; }
+
+
+/* ============================================================================
+   v1.0.6: UNIFIED SINGLE MENU (NO DUPLICATION), SCROLLABLE BOTTOM BAR w/ ARROWS,
+   SEMI-TRANSPARENT DOCK/FLYOUT & BIG MICROPHONE BUTTON (BASIC-FIRST)
+   ============================================================================ */
+.left-dock {
+  opacity: 0.48;
+  background: rgba(15, 22, 33, 0.56);
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+.left-dock:hover, .left-dock:focus-within, .left-dock:active {
+  opacity: 0.98;
+  background: rgba(15, 22, 33, 0.94);
+}
+body.mode-basic .basic-hide { display: none !important; }
+
+#floatingUndoRedo { gap: 5px; padding: 3px 5px; }
+#floatingUndoRedo .ur-btn { min-width: 30px; height: 30px; padding: 0 7px; font-size: 12px; }
+#btnFloatMic {
+  min-width: 44px !important; width: 44px !important; height: 42px !important;
+  font-size: 20px !important; border-radius: 999px !important;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+  border: 2px solid #bae6fd !important; color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.48);
+}
+#btnMicToggle {
+  min-width: 46px !important; height: 38px !important; font-size: 18px !important;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #7dd3fc; color: #ffffff;
+}
+
+#basicBottomBarWrap {
+  display: none; position: relative; flex-shrink: 0; z-index: 29;
+  background: var(--bg-panel); border-top: 1.5px solid var(--accent);
+  padding: 5px 26px calc(5px + var(--safe-bottom));
+  align-items: center;
+}
+#basicBottomBar {
+  display: flex !important; flex-direction: row !important; align-items: stretch;
+  gap: 6px; overflow-x: auto; overflow-y: hidden; width: 100%;
+  scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding: 0 2px; border-top: none; background: transparent;
+}
+#basicBottomBar::-webkit-scrollbar { display: none; }
+#basicBottomBar .bb-btn {
+  flex: 0 0 auto; min-width: 62px; min-height: 48px; padding: 4px 7px;
+  white-space: nowrap;
+}
+#basicBottomBar .bb-btn.bb-primary-room {
+  background: rgba(14, 165, 233, 0.24); border-color: #38bdf8; color: #e0f2fe;
+}
+#basicBottomBar .bb-btn.bb-mic-main {
+  min-width: 68px; background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border: 1.5px solid #bae6fd; color: #ffffff; font-weight: 800;
+}
+#basicBottomBar .bb-btn.bb-mic-main.listening {
+  background: #dc2626 !important; border-color: #fca5a5 !important; animation: pulseMic 1.1s infinite;
+}
+body.mode-basic #basicBottomBar .bb-expert-only { display: none !important; }
+.bb-arrow {
+  position: absolute; top: 0; bottom: var(--safe-bottom); width: 25px; z-index: 4;
+  border: none; background: rgba(12, 18, 28, 0.92); color: #38bdf8;
+  font-size: 20px; font-weight: 900; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.22; pointer-events: none; transition: opacity 0.16s ease, background 0.16s ease;
+}
+.bb-arrow.left { left: 0; border-right: 1px solid rgba(56,189,248,0.32); }
+.bb-arrow.right { right: 0; border-left: 1px solid rgba(56,189,248,0.32); }
+.bb-arrow.can-scroll {
+  opacity: 0.98; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(14,165,233,0.28), rgba(12,18,28,0.96));
+}
+body.theme-light .bb-arrow { background: rgba(241, 245, 249, 0.95); color: #0284c7; }
+
+@media (max-width: 900px) {
+  #basicBottomBarWrap { display: flex; }
+  #pane-plan2d .left-dock { display: none !important; }
+  #pane-plan2d .demo-bar { left: 8px; }
+  #pane-plan2d .passa-3d-btn { left: 8px; }
+  #dockFlyout {
+    left: 8px !important; top: auto !important; bottom: 68px !important;
+    max-width: min(310px, calc(100vw - 16px));
+    background: rgba(15, 23, 36, 0.78) !important;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  #wallPopover, #toolsPopover {
+    left: 8px !important; top: auto !important; bottom: 68px !important;
+    background: rgba(15, 23, 36, 0.84) !important;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  #floatingUndoRedo { bottom: 8px; right: 8px; }
+}
+@media (min-width: 901px) {
+  #basicBottomBarWrap { display: none !important; }
+}
+
+
+/* ============================================================================
+   v1.0.6 (Revisione Neon 02): ACCESSIBLE TABS SHELL, BASIC 3 CONTEXT ACTIONS,
+   PA MODE & KEYBOARD SCROLLABLE TABLES
+   ============================================================================ */
+.tabs-shell {
+  display: flex; align-items: center; gap: 4px;
+  background: #1d2c40; border-top: 1px solid #2f4562; border-bottom: 1.5px solid #355072;
+  padding-right: 6px; flex-shrink: 0; z-index: 25;
+}
+.tabs-shell .tabs {
+  flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: transparent; border: none; box-shadow: none;
+}
+body.theme-light .tabs-shell { background: #e2e8f0; border-top-color: #cbd5e1; border-bottom-color: #94a3b8; }
+.tbl-wrap:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 6px; }
+
+#basicQuickActions {
+  display: none; position: absolute; top: 38px; left: 72px; right: 8px; z-index: 21;
+  align-items: center; gap: 5px; flex-wrap: wrap;
+}
+body.mode-basic #basicQuickActions { display: flex; }
+body.mode-basic #btnPassa3D { top: 76px; }
+body.mode-basic #badge2D { top: 76px; }
+@media (max-width: 900px) {
+  #basicQuickActions { left: 8px; }
+  body.mode-basic #btnPassa3D { top: 78px; }
+}
+body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf7d0; }
 </style>
 </head>
 <body>
-<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.5 — 19 Kit Neon + CAD Symbols) -->
+<!-- UNIFIED OFFLINE NEON SVG ICON SPRITE (v1.0.6 — 19 Kit Neon + CAD Symbols) -->
 <svg id="orSvgSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="ico-select" viewBox="0 0 24 24"><g stroke="#65cdfc" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#65cdfc" fill-opacity=".29" d="M5 2l16 10-7 2-3 7z"/><path fill="none" d="M14 14l6 7"/></g></symbol>
   <symbol id="ico-wall" viewBox="0 0 24 24"><g stroke="#ffab84" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ffab84" fill-opacity=".29" d="M2 4h20v16H2z"/><path fill="none" d="M2 9h20M2 15h20M8 4v5m8 0v6m-8 0v5"/></g></symbol>
@@ -1389,7 +1514,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.5</span>
+      <span class="brand-badge">v1.0.6</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -1407,13 +1532,14 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
       <button class="btn sm primary" id="btnExportModal"><svg class="ico"><use href="#ico-export"/></svg><span>Esporta</span></button>
       <button class="btn sm" id="btnFeedbackQuick" style="border-color:#a855f7;color:#e9d5ff;" aria-label="Segnala un problema o proponi una funzione" title="Invia screenshot e nota vocale trascritta per problemi o nuove funzioni">💬 Segnala</button>
       <button class="btn sm" id="btnProjectModal" aria-label="Progetti Locali e Salvataggio" title="Progetti Locali &amp; Cartella OpenRilievo">💾</button>
-      <button class="btn sm" id="btnMoreMenu" aria-label="Altri strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
+      <button class="btn sm" id="btnMoreMenu" aria-label="Altro: strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
     </div>
   </header>
   <!-- SECONDARY TOPBAR POPOVER ("Altro") — Preserves all DOM IDs for zero regressions! -->
   <div id="morePopover" role="menu" aria-label="Altri comandi">
     <div class="mp-head"><span>Strumenti &amp; Opzioni</span><button class="btn sm" onclick="UI.closeMorePopover()" aria-label="Chiudi">✕</button></div>
     <div class="mp-grid">
+      <button class="btn sm" id="btnPaModeToggle" aria-pressed="false" style="border-color:#22c55e;color:#bbf7d0;" title="Disattiva mappe online, voce cloud e link segnalazione esterni">🏛️ Modalità PA: OFF</button>
       <button class="btn sm" id="btnLockWalls" title="Blocca/Sblocca Muri (Modalità Arredo e Impianti)">🔓 Muri</button>
       <button class="btn sm active" id="btnWallMagnet" title="Snap magnetico arredi/infissi">🧲 Snap</button>
       <button class="btn sm active" id="btnAngleSnap" title="Snap angolare magnetico">↻ 90°</button>
@@ -1428,14 +1554,16 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     </div>
   </div>
 
-  <!-- 4 TABS + SWITCH MATERIALI (Plan 2D · Materiali · 3D · Abachi · Foto 360) -->
-  <nav class="tabs" role="tablist" aria-label="Viste principali OpenRilievo BIM">
-    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="plan2d"><svg class="ico"><use href="#ico-plan"/></svg><span>Plan 2D</span></button>
-    <button class="tab-switch-btn active" id="btnRenderStyle" aria-label="Alterna vista 2D Geometrico e Vista Materiali" title="Alterna vista 2D Geometrico / Vista Materiali">🎨 Materiali</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="view3d"><svg class="ico"><use href="#ico-cube"/></svg><span>3D</span></button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi</span></button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
-  </nav>
+  <!-- 4 TABS + SWITCH MATERIALI (ARIA valid: tablist contains ONLY role="tab" buttons!) -->
+  <div class="tabs-shell">
+    <div class="tabs" role="tablist" aria-label="Viste principali OpenRilievo BIM">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="plan2d"><svg class="ico" aria-hidden="true"><use href="#ico-plan"/></svg><span>Plan 2D</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="view3d"><svg class="ico" aria-hidden="true"><use href="#ico-cube"/></svg><span>3D</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico" aria-hidden="true"><use href="#ico-table"/></svg><span>Abachi</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico" aria-hidden="true"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
+    </div>
+    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Geometrico / Vista Materiali">🎨 Materiali</button>
+  </div>
 
   <!-- WORKSPACE -->
   <main class="workspace" id="workspace">
@@ -1481,12 +1609,12 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
         <button class="dock-btn dock-cat-infissi" data-flyout="infissi" onclick="UI.openCatalog('infissi')" title="Porte, Finestre, Porte-Finestre"><span class="ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span>Infissi</button>
         <button class="dock-btn dock-cat-arredi" data-flyout="arredi" onclick="UI.openCatalog('arredi')" title="Arredi, Cucina e Sanitari"><span class="ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span>Arredi</button>
         <button class="dock-btn dock-cat-impianti" data-flyout="impianti" onclick="UI.openCatalog('impianti')" title="Impianti Elettrici, Termici, Gas"><span class="ic"><svg class="ico-lg"><use href="#ico-mep"/></svg></span>Impianti</button>
-        <button class="dock-btn dock-cat-sicur" data-flyout="antincendio" onclick="UI.openCatalog('antincendio')" title="Sicurezza Antincendio"><span class="ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span>Sicur.</button>
-        <button class="dock-btn dock-cat-strutt" data-flyout="strutture" id="btnAddObjModal" onclick="UI.openCatalog('strutture')" title="Pilastri, Colonne, Parapetti, Scale"><span class="ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span>Strutt.</button>
+        <button class="dock-btn dock-cat-sicur basic-hide" data-flyout="antincendio" onclick="UI.openCatalog('antincendio')" title="Sicurezza Antincendio"><span class="ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span>Sicur.</button>
+        <button class="dock-btn dock-cat-strutt basic-hide" data-flyout="strutture" id="btnAddObjModal" onclick="UI.openCatalog('strutture')" title="Pilastri, Colonne, Parapetti, Scale"><span class="ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span>Strutt.</button>
         <div class="dock-sep"></div>
-        <button class="dock-btn" id="btnToolsMenu" aria-label="Comandi e Verifiche"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
-        <button class="dock-btn active" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span>F10</button>
-        <button class="dock-btn active" id="btnSnap" title="Snap su fili muri, pilastri e piano inferiore"><span class="ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span>Snap</button>
+        <button class="dock-btn basic-hide" id="btnToolsMenu" aria-label="Strum.: comandi e verifiche"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
+        <button class="dock-btn active basic-hide" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span>F10</button>
+        <button class="dock-btn active basic-hide" id="btnSnap" title="Snap su fili muri, pilastri e piano inferiore"><span class="ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span>Snap</button>
         <button class="dock-btn" id="btnFit2D" title="Centra e adatta la pianta allo schermo"><span class="ic"><svg class="ico-lg"><use href="#ico-fit"/></svg></span>Centra</button>
       </div>
       <!-- MURO POPOVER: 4 MINI-ICONE (Singolo, Concatenato, Arco, Disegna Vano) + Spessore & Filo Fisso -->
@@ -1537,17 +1665,22 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
         <button class="new-btn" id="btnNewSurvey" title="Cancella tutto e inizia un rilievo da zero">🆕 Nuovo</button>
-        <button class="quick-btn" id="btnQuickRoom" title="Genera un vano rettangolare da misure L×P×H">⚡ Vano Rapido</button>
+        <button class="quick-btn" id="btnQuickRoom" title="Genera un vano rettangolare da misure L×P×H">⚡ Crea Vano</button>
         <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale SISTER/DOCFA o JPG/PNG di sfondo con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF/Sfondo</button>
         <button class="shadow-btn" id="btnTriangulateBar" title="Genera vano o angolo fuori squadro da lati + diagonale" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Sq.</button>
         <button class="shadow-btn" id="btnImportDxfBar" title="Importa file DXF / DWG con riconoscimento automatico muri, aperture, vani e oggetti" style="border-color:#0ea5e9;color:#bae6fd;">📐 +DXF</button>
-        <span style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" title="Gestione Piani Edificio (IfcBuildingStorey)">
+        <span id="floorCtrlWrap" class="basic-hide" style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" title="Gestione Piani Edificio (IfcBuildingStorey)">
           <select id="selFloor2D" aria-label="Seleziona piano edificio" style="background:rgba(15,23,36,0.94);color:#7dd3fc;border:1px solid #38bdf8;border-radius:999px;padding:2px 7px;font-size:9.3px;font-weight:700;cursor:pointer;"></select>
           <button class="shadow-btn" id="btnAddFloor2D" aria-label="Aggiungi piano superiore" title="Aggiungi Piano Superiore (IfcBuildingStorey, copia perimetro)" style="border-color:#22c55e;color:#bbf7d0;">+Piano</button>
           <button class="shadow-btn" id="btnDelFloor2D" aria-label="Elimina piano corrente" title="Elimina Piano Corrente" style="display:none;border-color:#ef4444;color:#fecaca;padding:3px 5px;">🗑</button>
         </span>
         <button class="shadow-btn" id="btnQuickHeight" title="Modifica rapidamente l'altezza dell'appartamento o del vano" style="border-color:#38bdf8;color:#e0f2fe;">↕ H 2.70m</button>
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
+      </div>
+            <div id="basicQuickActions" class="basic-only-bar" role="group" aria-label="Azioni principali modalità Basic">
+        <button type="button" class="btn sm primary" id="btnBasicActRoom">🏠 Crea stanza</button>
+        <button type="button" class="btn sm" id="btnBasicActOpening" style="border-color:#38bdf8;color:#e0f2fe;">🚪 Aggiungi apertura</button>
+        <button type="button" class="btn sm" id="btnBasicActQty" style="border-color:#22c55e;color:#bbf7d0;">📋 Controlla quantità</button>
       </div>
       <button class="passa-3d-btn" id="btnPassa3D" title="Passa subito alla vista 3D">🧊 Passa al 3D</button>
       <div class="title-badge" id="badge2D"><div class="tb-head">PLANIMETRIA</div><div class="tb-metrics" id="badge2DMetrics">Int: <b>73.43 m²</b> • Vol.Risc: <b>198.26 m³</b><br>H=2.70m • Esterni: 4.76 m²</div></div>
@@ -1648,11 +1781,11 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
         </div>
       </div>
       <div class="kpi-row" id="schedKPI"></div>
-      <div class="sched-card" id="cardMultiStorey" style="display:none;"><h4>Tab. 0 — Riepilogo Edificio Multi-Piano (IfcBuildingStorey)</h4><div class="tbl-wrap"><table class="abaco" id="tblStoreys"></table></div></div>
-      <div class="sched-card"><h4>Tab. 1 — Abaco Vani &amp; Locali (IfcSpace)</h4><div id="tblRoomsControls" class="sched-ctrl"></div><div class="tbl-wrap"><table class="abaco" id="tblRooms"></table></div></div>
-      <div class="sched-card"><h4>Tab. 2 — Abaco Pareti &amp; Superfici (IfcWall)</h4><div id="tblWallsControls" class="sched-ctrl"></div><div class="tbl-wrap"><table class="abaco" id="tblWalls"></table></div></div>
-      <div class="sched-card"><h4>Tab. 3 — Abaco Impianti &amp; Sicurezza Antincendio (MEP / Fire Safety)</h4><div class="tbl-wrap"><table class="abaco" id="tblMEP"></table></div></div>
-      <div class="sched-card"><h4>Tab. 4 — Verifica Climatizzazione (BTU / kW su Volume Vano)</h4><div style="font-size:10.5px;color:#64748b;margin-bottom:6px;">Stima preliminare speditiva su volume netto e Zona Climatica (raffrescamento 120–132 BTU/h·m³; riscaldamento 30–55 W/m³). Non sostituisce il calcolo termotecnico Legge 10 / UNI EN 12831.</div><div class="tbl-wrap"><table class="abaco" id="tblHVAC"></table></div></div>
+      <div class="sched-card" id="cardMultiStorey" style="display:none;"><h4>Tab. 0 — Riepilogo Edificio Multi-Piano (IfcBuildingStorey)</h4><div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole"><table class="abaco" id="tblStoreys"></table></div></div>
+      <div class="sched-card"><h4>Tab. 1 — Abaco Vani &amp; Locali (IfcSpace)</h4><div id="tblRoomsControls" class="sched-ctrl"></div><div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole"><table class="abaco" id="tblRooms"></table></div></div>
+      <div class="sched-card"><h4>Tab. 2 — Abaco Pareti &amp; Superfici (IfcWall)</h4><div id="tblWallsControls" class="sched-ctrl"></div><div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole"><table class="abaco" id="tblWalls"></table></div></div>
+      <div class="sched-card"><h4>Tab. 3 — Abaco Impianti &amp; Sicurezza Antincendio (MEP / Fire Safety)</h4><div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole"><table class="abaco" id="tblMEP"></table></div></div>
+      <div class="sched-card"><h4>Tab. 4 — Verifica Climatizzazione (BTU / kW su Volume Vano)</h4><div style="font-size:10.5px;color:#64748b;margin-bottom:6px;">Stima preliminare speditiva su volume netto e Zona Climatica (raffrescamento 120–132 BTU/h·m³; riscaldamento 30–55 W/m³). Non sostituisce il calcolo termotecnico Legge 10 / UNI EN 12831.</div><div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole"><table class="abaco" id="tblHVAC"></table></div></div>
     </section>
 
     <!-- SEMANTIC ULTRA-COMPACT SEMI-TRANSPARENT CONTEXT PILL (no cramped move icon; drag object directly!) -->
@@ -1785,15 +1918,28 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     <div class="insp-grid" id="inspBody"></div>
   </aside>
 
-  <!-- ERGONOMIC TOUCH BOTTOM BAR (Visible in Basic / "Misura Casa" Mode) -->
-  <nav id="basicBottomBar" aria-label="Comandi rapidi modalità Misura Casa">
-    <button class="bb-btn active" id="bbSelect" aria-label="Seleziona elemento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span><span>Selez.</span></button>
-    <button class="bb-btn" id="bbRoom" aria-label="Aggiungi Stanza"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Stanza</span></button>
-    <button class="bb-btn" id="bbOpenings" aria-label="Aggiungi Porte e Finestre"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span><span>Infissi</span></button>
-    <button class="bb-btn" id="bbFurniture" aria-label="Aggiungi Arredi"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span><span>Arredi</span></button>
-    <button class="bb-btn bb-calc" id="bbCalcCasa" aria-label="Calcola Pittura e Pavimento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-calc"/></svg></span><span>Calcola</span></button>
-    <button class="bb-btn bb-save" id="bbSave" aria-label="Salva rilievo"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-save"/></svg></span><span>Salva</span></button>
-  </nav>
+  <!-- UNIFIED SCROLLABLE TOUCH BOTTOM BAR (v1.0.6: Basic + Expert on Mobile Portrait, with ‹ / › Scroll Indicators) -->
+  <div id="basicBottomBarWrap" class="bb-scroll-wrap">
+    <button type="button" class="bb-arrow left" id="bbScrollLeft" aria-label="Scorri barra strumenti a sinistra" title="Scorri a sinistra">‹</button>
+    <nav id="basicBottomBar" aria-label="Barra strumenti scorrevole">
+      <button class="bb-btn active" id="bbSelect" aria-label="Selez.: seleziona elemento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span><span>Selez.</span></button>
+      <button class="bb-btn bb-primary-room" id="bbRoom" aria-label="Crea stanza: 4 pareti automatiche"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Crea stanza</span></button>
+      <button class="bb-btn" id="bbWall" data-flyout="muro" aria-label="Disegna Muro singolo o curvo"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall"/></svg></span><span>Muro</span></button>
+      <button class="bb-btn" id="bbOpenings" data-flyout="infissi" aria-label="Infissi: aggiungi porte e finestre"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span><span>Infissi</span></button>
+      <button class="bb-btn" id="bbFurniture" data-flyout="arredi" aria-label="Aggiungi Arredi"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span><span>Arredi</span></button>
+      <button class="bb-btn" id="bbMep" data-flyout="impianti" aria-label="Aggiungi Impianti"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-mep"/></svg></span><span>Impianti</span></button>
+      <button class="bb-btn bb-mic-main" id="bbMic" aria-label="Voce: detta misure o comandi"><span class="bb-ic" style="font-size:19px;">🎤</span><span>Voce</span></button>
+      <button class="bb-btn" id="bbCatasto" aria-label="Catasto: carica planimetria PDF o foto"><span class="bb-ic" style="font-size:16px;">🗺️</span><span>Catasto</span></button>
+      <button class="bb-btn bb-expert-only" id="bbFire" data-flyout="antincendio" aria-label="Sicur.: sicurezza antincendio"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span><span>Sicur.</span></button>
+      <button class="bb-btn bb-expert-only" id="bbStruct" data-flyout="strutture" aria-label="Strutt.: pilastri, scale e parapetti"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span><span>Strutt.</span></button>
+      <button class="bb-btn bb-expert-only" id="bbTools" aria-label="Strum.: strumenti geometrici e fuori squadro"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span><span>Strum.</span></button>
+      <button class="bb-btn bb-expert-only" id="bbOrtho" aria-label="Vincolo ortogonale F10"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span><span>F10</span></button>
+      <button class="bb-btn bb-expert-only" id="bbSnap" aria-label="Snap magnetico"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span><span>Snap</span></button>
+      <button class="bb-btn bb-calc" id="bbCalcCasa" aria-label="Calcola Pittura e Pavimento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-calc"/></svg></span><span>Calcola</span></button>
+      <button class="bb-btn bb-save" id="bbSave" aria-label="Salva rilievo"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-save"/></svg></span><span>Salva</span></button>
+    </nav>
+    <button type="button" class="bb-arrow right" id="bbScrollRight" aria-label="Scorri barra strumenti a destra" title="Scorri a destra">›</button>
+  </div>
 </div>
 
 <!-- MODAL: CONTROLLO E GESTIONE LAVORI -->
@@ -1832,7 +1978,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     </div>
     <div style="font-size:9.8px;color:var(--text-dim);margin-bottom:4px;">Vani inclusi (deseleziona per escludere dal calcolo):</div>
     <div id="cmRoomsList" class="dxf-layer-box" style="margin-bottom:8px;"></div>
-    <div class="tbl-wrap" style="max-height:210px;overflow-y:auto;margin-bottom:8px;"><table class="abaco" id="cmQtyTbl"></table></div>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole" style="max-height:210px;overflow-y:auto;margin-bottom:8px;"><table class="abaco" id="cmQtyTbl"></table></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.printThreeOffersPDF(ControlManage.computeQuantitySheet(ControlManage.getModalOpts()))">🖨️ Stampa 3 Schede PDF</button>
@@ -1853,13 +1999,42 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     </div>
   </div>
 </div>
+
+<!-- MODAL: GUIDA RAPIDA INIZIO PER UTENTI NON ESPERTI (CREA VANO vs MURO + CATASTO) -->
+<div class="modal-backdrop" id="modalBasicStart" role="dialog" aria-modal="true" aria-labelledby="bsTitle">
+  <div class="modal" style="max-width:470px;">
+    <h3 id="bsTitle">👋 Da dove vuoi iniziare? <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
+      Scegli il percorso più semplice per il tuo rilievo. Ogni elemento che crei si può sempre modificare, spostare o annullare (<b>↶</b>).
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <button type="button" class="card-opt" id="btnBsCreaVano" style="border:1.5px solid #38bdf8;background:rgba(14,165,233,0.14);">
+        <strong>🏠 Vuoi creare la tua prima stanza? → Clicca «Crea Vano»</strong>
+        <span>Inserisci solo Larghezza × Lunghezza (es. 4,00 × 3,00 m): l'app genera da sola tutte e 4 le pareti chiuse e i m². <i>(Usa invece «Muro» solo per pareti singole o forme irregolari.)</i></span>
+      </button>
+      <button type="button" class="card-opt" id="btnBsCatasto" style="border:1.5px solid #a855f7;background:rgba(168,85,247,0.14);">
+        <strong>🗺️ Hai la planimetria catastale (PDF o foto)? → Clicca qui</strong>
+        <span>Ci pensa il riconoscimento automatico a tracciare muri e aperture; se qualcosa non va bene, puoi sempre modificarlo ed editarlo liberamente.</span>
+      </button>
+      <button type="button" class="card-opt" id="btnBsVoce" style="border:1.5px solid #22c55e;background:rgba(34,197,94,0.14);">
+        <strong>🎤 Preferisci dettare o scrivere le misure? → Apri Microfono</strong>
+        <span>Es. <i>«Disegna stanza 1 4x3»</i> oppure <i>«Aggiungi porta 80x210 su parete 1.1»</i>.</span>
+      </button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <a class="btn sm" href="./guida-strumenti.html" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;color:#7dd3fc;">🎬 Micro-Video &amp; Guida Icone ↗</a>
+      <button class="btn sm" onclick="UI.closeModals()">Disegno da solo</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: CALCOLA CASA (MODALITÀ CITTADINO "MISURA CASA") -->
 <div class="modal-backdrop" id="modalMisuraCasa" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
   <div class="modal" style="max-width:520px;">
     <h3 id="mcTitle">🏠 Misura Casa — Riepilogo Pittura, Pavimenti &amp; Superfici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div id="mcSummaryBox" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;"></div>
     <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:6px;">Stima indicativa per stanza (pavimento +10% sfrido, pittura 2 mani resa 10 m²/L, battiscopa netto varchi):</div>
-    <div class="tbl-wrap" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="abaco" id="mcRoomsTbl"></table></div>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabella dati scorrevole" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"><table class="abaco" id="mcRoomsTbl"></table></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
       <button class="btn sm primary" style="background:#0f766e;border-color:#14b8a6;" onclick="UI.closeModals();ControlManage.openControlManageModal();">📋 Controllo e Gestione (3 Imprese)</button>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1898,7 +2073,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
   <div class="modal">
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <b>🏆 Validazione file campione — buildingSMART International (10/12/2026):</b><br>
+      <b>🏆 Validazione file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
       ✅ <b>IFC4 Termico</b> (<code>r918678735</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).<br>
       ✅ <b>IFC4X3_ADD2</b> (<code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP, Schema, <b>25/25 Normative</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).
     </div>
@@ -1975,14 +2150,14 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.5 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.6 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>🤖 Auto-Arredi 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <b>🏆 Validazione file campione — buildingSMART International (10/12/2026):</b><br>
+      <b>🏆 Validazione file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
       • <b>IFC4 Termico</b> (report <code>r918678735</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
       • <b>IFC4X3_ADD2</b> (report <code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).<br>
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
@@ -2007,6 +2182,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.12);">
       <b>🤖 Continuità Sviluppo in Nuova Chat / Nuova A.I.:</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+        <a class="btn sm primary" href="./guida-strumenti.html" target="_blank" rel="noopener" style="text-decoration:none;background:#0f766e;border-color:#2dd4bf;">🎬 Micro-Video &amp; Guida Icone ↗</a>
         <button class="btn sm primary" onclick="UI.closeModals();GuidedTour.start();">👋 Avvia Tour Interattivo</button>
         <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" onclick="Exporters.printManualPDF()">📖 Manuale PDF Versione</button>
         <button class="btn sm primary" onclick="Exporters.copyAIInstructions()">📋 Copia Prompt Nuova Chat A.I.</button>
@@ -2067,7 +2243,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
   <div class="modal" style="max-width:560px;">
     <h3 id="scTitle">📍 Posizione, 7.904 Comuni &amp; Dati Climatici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:10.5px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
-      <b>🔒 Dual-Profile Offline + Mappa On-Demand:</b> tutti i <b>7.904 Comuni italiani</b> (ISTAT + D.P.R. 412/93) e il <b>GPS</b> lavorano <b>100% offline</b>. La mappa stradale/satellite/Catasto AdE parte <b>spenta</b>: si attiva solo se clicchi «🗺️ Attiva Mappa» (carica le sole tessere immagine della zona; il rilievo resta sul dispositivo).
+      <b>🔒 Dual-Profile Offline + Mappa On-Demand:</b> tutti i <b>7.904 Comuni italiani</b> (ISTAT + D.P.R. 412/93) e il <b>GPS</b> lavorano <b>100% offline</b>. La mappa stradale/satellite/Catasto AdE parte <b>spenta</b>: se attivi «🗺️ Attiva Mappa», il browser richiede tessere immagine a server terzi (trasmettendo IP e riquadro geografico, mai il rilievo). In <b>🏛️ Modalità PA</b> le mappe esterne sono bloccate.
     </div>
     <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
       <button class="btn sm primary" id="btnDetectGPS" style="background:#0284c7;">🛰️ Rileva GPS (Offline DB)</button>
@@ -2237,7 +2413,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
       <select id="wpObjKind" aria-label="Tipologia oggetto da posizionare su foto parete" style="display:none;background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:700;max-width:210px;"></select>
     </div>
     <div id="wpHint" style="font-size:10.5px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);border-radius:7px;padding:5px 8px;">
-      1) Carica una foto <b>interna</b> della parete (vista da dentro il vano). 2) Trascina i 4 spigoli sugli angoli reali della parete. 3) Premi <b>Raddrizza Parete</b> e poi <b>Rileva Censiti</b>.
+      📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da pavimento a soffitto e da angolo ad angolo — <b>usa anche il grandangolo 0,5×</b>). Poi posiziona i 4 angoli sugli spigoli reali e premi <b>✨ 1. Raddrizza Parete</b>.
     </div>
     <div class="wp-stage">
       <canvas id="wallPhotoCanvas"></canvas>
@@ -2486,12 +2662,12 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
   </div>
 </div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.5: Compact Centered Square Tiles + Slim AeDES) -->
+<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.6: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <div class="ml-header">
       <div class="ml-brand">
-        <span class="brand-badge">v1.0.5</span>
+        <span class="brand-badge">v1.0.6</span>
         <div>
           <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM</div>
           <div class="ml-brand-sub">by P. Marchione · 100% Locale · EUPL-1.2</div>
@@ -2506,7 +2682,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
     </div>
 
     <div class="ml-cards">
-      <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic" aria-label="Avvia Modalità Basic per rilievo guidato">
+      <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic">
         <span class="ml-tile-ico" aria-hidden="true">🏠</span>
         <span class="ml-badge">BASIC</span>
         <div class="ml-card-title">Misura Casa</div>
@@ -2514,7 +2690,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
         <span class="ml-card-cta">Avvia Basic →</span>
       </button>
 
-      <button type="button" class="ml-card ml-card-expert" id="btnLaunchExpert" aria-label="Avvia Modalità Expert per tecnici CAD e OpenBIM">
+      <button type="button" class="ml-card ml-card-expert" id="btnLaunchExpert">
         <span class="ml-tile-ico" aria-hidden="true">⚙️</span>
         <span class="ml-badge">EXPERT</span>
         <div class="ml-card-title">CAD &amp; OpenBIM</div>
@@ -2530,6 +2706,7 @@ body.theme-light .sc-map-box { background: #f1f5f9; }
 
     <div class="ml-footer">
       <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
+      <label class="ml-remember" title="Disattiva mappe online, voce cloud e invii esterni"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> 🏛️ Modalità PA (Zero Esterni)</label>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <button class="btn sm primary" id="btnLauncherGuided4x3" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.startGuidedRoom4x3()">✨ Stanza 4×3 Guidata</button>
         <button class="btn sm" id="btnLauncherDemo">👁️ Apri DEMO</button>
@@ -5926,6 +6103,19 @@ const ProjectStore = (() => {
   }
 
   // UNIFIED SHARED-WALL ROOM BUILDER (CCW winding, shared 10cm partition auto-merge, zero double walls, clean polylines!)
+  function nextRoomNumber() {
+    const used = new Set();
+    let maxN = 0;
+    for (const rm of (state.rooms || [])) {
+      const m1 = String(rm.code || "").match(/(\d+)/);
+      if (m1) { const v = parseInt(m1[1], 10); if (v > 0) { used.add(v); if (v > maxN) maxN = v; } }
+      const m2 = String(rm.use || "").match(/stanza\s+(\d+)/i);
+      if (m2) { const v = parseInt(m2[1], 10); if (v > 0) { used.add(v); if (v > maxN) maxN = v; } }
+    }
+    let n = Math.max(1, maxN + 1);
+    while (used.has(n)) n++;
+    return n;
+  }
   function addRoomWithSharedWalls(rawPoly, opts = {}) {
     if (!Array.isArray(rawPoly) || rawPoly.length < 3) return null;
     let poly = rawPoly.map(p => ({ x: +Number(p.x).toFixed(3), y: +Number(p.y).toFixed(3) }));
@@ -6073,7 +6263,12 @@ const ProjectStore = (() => {
 
     const newRm = {
       id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
-      code: opts.code || `VANO ${String(rNum).padStart(2, "0")}`,
+      code: (() => {
+        const req = String(opts.code || "").trim();
+        const dup = req && (state.rooms || []).some(r => String(r.code || "").toLowerCase() === req.toLowerCase());
+        const n = dup ? nextRoomNumber() : (rNum || nextRoomNumber());
+        return (req && !dup) ? req : `VANO ${String(n).padStart(2, "0")}`;
+      })(),
       use: opts.use || "Locale",
       isExternal: isExtRoom,
       floorMat: opts.mat || (isExtRoom ? "cotto" : "parquet"),
@@ -8222,7 +8417,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
@@ -8767,18 +8962,30 @@ const Plan2D = (() => {
   function screenToWorld(sx, sy) { const r = canvas.getBoundingClientRect(); return { x: cam.x + (sx-r.width/2)/cam.scale, y: cam.y - (sy-r.height/2)/cam.scale }; }
   function fitView() {
     const st = ProjectStore.state;
-    if (!st.walls.length) { cam.x = 1.6; cam.y = 1.6; cam.scale = 85; render(); return; }
+    const r = canvas.getBoundingClientRect();
+    const W = r.width || 390, H = r.height || 600;
+    const isMob = W <= 900;
+    const isBasic = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic"));
+    if (!st.walls.length) { cam.x = 1.6; cam.y = 1.6; cam.scale = isMob ? 62 : 85; render(); return; }
     let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
     for (const w of st.walls) { minX=Math.min(minX,w.x1,w.x2); maxX=Math.max(maxX,w.x1,w.x2); minY=Math.min(minY,w.y1,w.y2); maxY=Math.max(maxY,w.y1,w.y2); }
-    const r = canvas.getBoundingClientRect();
-    const extraX = ProjectStore.isLayerOn("ABACHI_2D") ? 6.2 : 0;
+    const showAbachi = !isBasic && ProjectStore.isLayerOn("ABACHI_2D");
+    const extraX = showAbachi ? 6.2 : 0;
     const hasExtTags = (st.rooms || []).some(rm => rm.poly && rm.poly.length >= 3);
-    const topPadWorld = hasExtTags ? 2.55 : 1.15;
-    cam.x = (minX + maxX + extraX) / 2;
-    cam.y = (minY - 1.15 + maxY + topPadWorld) / 2;
-    const spanX = Math.max(1, (maxX - minX) + 2.3 + extraX);
-    const spanY = Math.max(1, (maxY - minY) + 1.15 + topPadWorld);
-    cam.scale = Utils.clamp(Math.min((r.width - 84) / spanX, (r.height - 96) / spanY), 5, 350);
+    const topPadWorld = hasExtTags ? 2.25 : 1.05;
+    const padL = isMob ? 14 : 78;
+    const padR = 14;
+    const padT = isMob ? 86 : 74;
+    const padB = isMob ? 68 : 44;
+    const availW = Math.max(140, W - padL - padR);
+    const availH = Math.max(140, H - padT - padB);
+    const spanX = Math.max(1, (maxX - minX) + 2.1 + extraX);
+    const spanY = Math.max(1, (maxY - minY) + 1.1 + topPadWorld);
+    cam.scale = Utils.clamp(Math.min(availW / spanX, availH / spanY), 5, 350);
+    const shiftPxX = (padL - padR) * 0.5;
+    const shiftPxY = (padT - padB) * 0.5;
+    cam.x = (minX + maxX + extraX) / 2 - (shiftPxX / cam.scale);
+    cam.y = (minY - 1.05 + maxY + topPadWorld) / 2 + (shiftPxY / cam.scale);
     render();
   }
   function getSelectedScreenPos() {
@@ -8812,23 +9019,23 @@ const Plan2D = (() => {
     const scTop = worldToScreen(obj.x, obj.y + hYWorld);
     return { x: scTop.x, y: scTop.y - 24 };
   }
+  function getNorthScreenPos() {
+    const r = canvas.getBoundingClientRect();
+    const W = r.width || 390, H = r.height || 600;
+    const isMob = W <= 900;
+    return { x: Math.max(44, W - 36), y: Math.max(82, H - (isMob ? 96 : 46)) };
+  }
   function getNorthWorldPos() {
-    const st = ProjectStore.state;
-    if (st.northPos && Number.isFinite(st.northPos.x) && Number.isFinite(st.northPos.y)) {
-      return { x: st.northPos.x, y: st.northPos.y };
-    }
-    if (!st.walls.length) return { x: 2.8, y: 2.8 };
-    let maxX = -1e9, maxY = -1e9;
-    for (const w of st.walls) { maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); }
-    const hasTab = ProjectStore.isLayerOn("ABACHI_2D");
-    return hasTab
-      ? { x: +(maxX + 4.45).toFixed(2), y: +(maxY + 1.20).toFixed(2) }
-      : { x: +(maxX + 1.15).toFixed(2), y: +(maxY + 0.95).toFixed(2) };
+    const sn = getNorthScreenPos();
+    return screenToWorld(sn.x, sn.y);
   }
   function hitTest2D(wx, wy) {
     const st = ProjectStore.state, sel = ProjectStore.selected, tol = 14 / cam.scale;
-    const np = getNorthWorldPos();
-    if (Math.hypot(wx - np.x, wy - np.y) < Math.max(tol * 2.2, 0.55)) return { type: "north", id: "north" };
+    const _northHidden = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic);
+    if (!_northHidden) {
+      const sp = worldToScreen(wx, wy), sn = getNorthScreenPos();
+      if (Math.hypot(sp.x - sn.x, sp.y - sn.y) <= 28) return { type: "north", id: "north" };
+    }
     if (ProjectStore.multiWallMode) {
       for (const w of st.walls) {
         if (Utils.projectPointOnSegment(wx, wy, w.x1, w.y1, w.x2, w.y2).dist < Math.max(tol * 1.2, w.thickness)) return { type: "wall", id: w.id };
@@ -10799,40 +11006,33 @@ const Plan2D = (() => {
       ctx.restore();
     }
 
-    // EDITABLE NORTH COMPASS ROSE (N) — Click to select, drag to rotate 0°..360°!
-    (() => {
-      const np = getNorthWorldPos(), sn = worldToScreen(np.x, np.y);
+    // FIXED BOTTOM-RIGHT NORTH COMPASS (v1.0.6) — Fixed position, rotate-only; hidden initially in Basic mode!
+    const _hideCompassInBasic = (typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic);
+    if (!_hideCompassInBasic) (() => {
+      const sn = getNorthScreenPos();
       const isSelN = sel && sel.type === "north";
       const deg = st.northDeg || 0, rad = deg * Math.PI / 180;
-      const R = 24;
+      const R = 21;
       ctx.save(); ctx.translate(sn.x, sn.y);
-      if (northMoveActive) {
-        ctx.save(); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2.0; ctx.setLineDash([4,3]);
-        ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      }
-      ctx.fillStyle = northMoveActive ? "rgba(34,197,94,0.22)" : (isSelN ? "rgba(14,165,233,0.18)" : "rgba(255,255,255,0.88)");
-      ctx.strokeStyle = northMoveActive ? "#16a34a" : (isSelN ? "#0ea5e9" : (st.northConfirmed ? "#0f172a" : "#d97706"));
-      ctx.lineWidth = (isSelN || northMoveActive) ? 2.4 : 1.3;
+      ctx.fillStyle = isSelN ? "rgba(14,165,233,0.18)" : "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = isSelN ? "#0ea5e9" : (st.northConfirmed ? "#0f172a" : "#d97706");
+      ctx.lineWidth = isSelN ? 2.2 : 1.3;
       ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.save(); ctx.rotate(rad);
-      // Red/Dark North Half-Arrow pointing Up (-Y screen)
       ctx.fillStyle = "#dc2626";
-      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(6.5, 4); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(5.8, 3.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(-6.5, 4); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -R + 3); ctx.lineTo(-5.8, 3.5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, R - 5); ctx.stroke();
       ctx.restore();
-      // Label N at tip
-      const tx = Math.sin(rad) * (R + 9), ty = -Math.cos(rad) * (R + 9);
-      ctx.font = "900 11px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const tx = Math.sin(rad) * (R + 8), ty = -Math.cos(rad) * (R + 8);
+      ctx.font = "900 10.5px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.strokeText("N", tx, ty);
       ctx.fillStyle = "#dc2626"; ctx.fillText("N", tx, ty);
-      // Azimuth pill below circle
-      ctx.font = "700 8px ui-monospace, monospace";
-      const aLbl = northMoveActive ? "✥ Sposta" : `${Math.round(deg)}°${st.northConfirmed ? " ✓" : ""}`;
+      ctx.font = "700 7.8px ui-monospace, monospace";
       ctx.fillStyle = isSelN ? "#0369a1" : "#334155";
-      ctx.fillText(aLbl, 0, R + 10);
+      ctx.fillText(`↻ ${Math.round(deg)}°`, 0, R + 9);
       ctx.restore();
     })();
 
@@ -10930,7 +11130,7 @@ const Plan2D = (() => {
       let meters = 2;
       for (const s of steps) { if (s * cam.scale >= 72 && s * cam.scale <= 190) { meters = s; break; } }
       const barW = meters * cam.scale;
-      const bx = 76, by = r.height - 22;
+      const bx = (r.width <= 900 ? 14 : 76), by = r.height - 22;
       const segs = 4, segW = barW / segs;
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.88)";
@@ -11182,11 +11382,11 @@ const Plan2D = (() => {
             }, 320);
           }
         }
-        if (hit.type === "north" && !northPinMove) {
+        if (false && hit.type === "north" && !northPinMove) {
           northHoldTimer = setTimeout(() => {
             if (dragState && dragState.northMode === "pending") {
-              dragState.northMode = "move";
-              northMoveActive = true;
+              dragState.northMode = "rotate";
+              northMoveActive = false;
               if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
               Utils.toast("✥ Sposta Nord attivo: trascina dove preferisci!", 1800);
               render();
@@ -11236,23 +11436,12 @@ const Plan2D = (() => {
           }
         }
         if (ProjectStore.selected && ProjectStore.selected.type === "north") {
-          if (dragState.northMode === "pending") {
-            const movedPx = dragState.startPx ? Math.hypot(pt.x - dragState.startPx.x, pt.y - dragState.startPx.y) : 99;
-            if (movedPx < 18) return;
-            clearTimeout(northHoldTimer);
-            dragState.northMode = "rotate";
-          }
-          if (dragState.northMode === "move") {
-            ProjectStore.state.northPos = { x: +wpt.x.toFixed(3), y: +wpt.y.toFixed(3) };
-            ProjectStore.emit("north_move");
-            dragState.lastW = targetW;
-            return;
-          }
-          const np = getNorthWorldPos();
-          const ang = ((Math.atan2(wpt.x - np.x, wpt.y - np.y) * 180 / Math.PI) % 360 + 360) % 360;
+          const sn = getNorthScreenPos();
+          const ang = ((Math.atan2(pt.x - sn.x, -(pt.y - sn.y)) * 180 / Math.PI) % 360 + 360) % 360;
           const snapped = SnapEngine.enabled ? (Math.round(ang / 15) * 15) % 360 : Math.round(ang);
           ProjectStore.state.northDeg = snapped;
           ProjectStore.state.northConfirmed = true;
+          dragState.northRotated = true;
           Utils.showRotBadge(snapped, SnapEngine.enabled);
           ProjectStore.emit("north_rot");
           dragState.lastW = targetW;
@@ -11304,13 +11493,18 @@ const Plan2D = (() => {
     onTap(pt) {
       if (tool !== "select") return;
       const wTap = screenToWorld(pt.x, pt.y);
-      if (northPinMove && ProjectStore.selected && ProjectStore.selected.type === "north") {
-        ProjectStore.snapshot();
-        ProjectStore.state.northPos = { x: +wTap.x.toFixed(3), y: +wTap.y.toFixed(3) };
-        northPinMove = false; northMoveActive = false;
-        ProjectStore.emit("north_move");
-        Utils.toast("🧭 Bussola Nord riposizionata!");
-        return;
+      if (!(typeof document !== "undefined" && document.body && document.body.classList.contains("mode-basic") && !ProjectStore.state.showNorthInBasic)) {
+        const sn = getNorthScreenPos();
+        if (Math.hypot(pt.x - sn.x, pt.y - sn.y) <= 28) {
+          ProjectStore.snapshot();
+          ProjectStore.state.northDeg = ((Math.round(ProjectStore.state.northDeg || 0) + 45) % 360 + 360) % 360;
+          ProjectStore.state.northConfirmed = true;
+          ProjectStore.setSelected(null);
+          Utils.showRotBadge(ProjectStore.state.northDeg, true);
+          ProjectStore.emit("north_rot");
+          Utils.toast(`🧭 Nord ruotato a ${ProjectStore.state.northDeg}° (trascina sull'anello per angolo libero)`, 2000);
+          return;
+        }
       }
       if (ProjectStore.uncoveredRegions && ProjectStore.uncoveredRegions.length) {
         const hitUIdx = ProjectStore.uncoveredRegions.findIndex(u => u.poly && Utils.pointInPoly(wTap.x, wTap.y, u.poly));
@@ -14332,7 +14526,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.5")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.6")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -14901,7 +15095,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.5_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.5','OpenRilievo - OpenRilievo BIM - 1.0.5','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.6_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.6','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -14952,7 +15146,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.5")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.6")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -15030,7 +15224,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.5_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.5','OpenRilievo - OpenRilievo BIM - 1.0.5','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.6_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.6','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -15224,7 +15418,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.5 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.6 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -15556,11 +15750,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.5.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.6.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.0.5.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.0.6.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -15593,7 +15787,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.5`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.6`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -15631,14 +15825,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.5.html`) e questo documento (`OpenRilievo_BIM_v1.0.5_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.6.html`) e questo documento (`OpenRilievo_BIM_v1.0.6_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.5_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.6_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -15691,20 +15885,20 @@ const Exporters = (() => {
     });
     const files = {
       json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
-      ifc4x3: mk(`${safeName}_v1.0.5_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
-      ifc4Thermal: mk(`${safeName}_v1.0.5_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      ifc4x3: mk(`${safeName}_v1.0.6_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(`${safeName}_v1.0.6_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
       gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.5.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.6.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.0.5",
+      version: "v1.0.6",
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -15740,7 +15934,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.5 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.6 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -15752,7 +15946,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.5 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.6 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -15836,8 +16030,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.5.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.5.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.6.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.6.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -15876,7 +16070,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.5 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.6 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -15895,13 +16089,13 @@ const Exporters = (() => {
             const pDir = await orDir.getDirectoryHandle(folderName, { create: true });
             await writeIn(pDir, `${folderName}_progetto.json`, JSON.stringify(rec.data, null, 2));
             if (rec.id === ProjectStore.getActiveProjId()) {
-              await writeIn(pDir, `${folderName}_v1.0.5_IFC4X3.ifc`, ifcContent);
+              await writeIn(pDir, `${folderName}_v1.0.6_IFC4X3.ifc`, ifcContent);
               await writeIn(pDir, `${folderName}.dxf`, dxfContent);
               await writeIn(pDir, `${folderName}_abachi.csv`, csvStr);
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.5.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.6.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -15918,9 +16112,9 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.5.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.6.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
-          await writeIn(subDir, `${folderName}_v1.0.5_IFC4X3.ifc`, ifcContent);
+          await writeIn(subDir, `${folderName}_v1.0.6_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
           await writeIn(subDir, `${folderName}_abachi.csv`, csvStr);
           await writeIn(subDir, "LEGGIMI.txt", readmeStr);
@@ -15940,7 +16134,7 @@ const Exporters = (() => {
         const fn = `${pad2(i + 1)}_${pName}`;
         entries.push({ name: `OpenRilievo/${fn}/${fn}_progetto.json`, content: JSON.stringify(rec.data, null, 2) });
         if (rec.id === ProjectStore.getActiveProjId()) {
-          entries.push({ name: `OpenRilievo/${fn}/${fn}_v1.0.5_IFC4X3.ifc`, content: ifcContent });
+          entries.push({ name: `OpenRilievo/${fn}/${fn}_v1.0.6_IFC4X3.ifc`, content: ifcContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}.dxf`, content: dxfContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}_abachi.csv`, content: csvStr });
         }
@@ -15959,7 +16153,7 @@ const Exporters = (() => {
     const folderName = `${pad2(nextIdx)}_${safeName}`;
     entries.push(
       { name: `OpenRilievo/${folderName}/${folderName}_progetto.json`, content: jsonStr },
-      { name: `OpenRilievo/${folderName}/${folderName}_v1.0.5_IFC4X3.ifc`, content: ifcContent },
+      { name: `OpenRilievo/${folderName}/${folderName}_v1.0.6_IFC4X3.ifc`, content: ifcContent },
       { name: `OpenRilievo/${folderName}/${folderName}.dxf`, content: dxfContent },
       { name: `OpenRilievo/${folderName}/${folderName}_abachi.csv`, content: csvStr },
       { name: `OpenRilievo/${folderName}/LEGGIMI.txt`, content: readmeStr }
@@ -15973,7 +16167,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.0.5";
+    const ver = "v1.0.6";
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -16054,7 +16248,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.5</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.6</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -16112,8 +16306,33 @@ const UI = (() => {
       positionMiniMenu();
     });
   }
-  const openModal = id => document.getElementById(id).classList.add("open");
-  const closeModals = () => document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  let _lastFocusedBeforeModal = null;
+  const openModal = id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (document.activeElement && document.activeElement !== document.body && !el.contains(document.activeElement)) {
+      _lastFocusedBeforeModal = document.activeElement;
+    }
+    el.classList.add("open");
+    const foc = el.querySelector('button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]');
+    if (foc && typeof foc.focus === "function") setTimeout(() => { try { foc.focus(); } catch (_) {} }, 20);
+  };
+  const closeModals = () => {
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+    const prev = _lastFocusedBeforeModal;
+    _lastFocusedBeforeModal = null;
+    if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+      try { prev.focus(); } catch (_) {}
+    }
+  };
+  if (typeof document !== "undefined") {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (document.querySelector(".modal-backdrop.open")) closeModals();
+        else { closeMorePopover(); closeWallPopover(); closeToolsPopover(); closeFlyout(); }
+      }
+    });
+  }
 
   // COMPACT CUSTOM DIALOGS (Replaces ALL native window.prompt / window.confirm -> ZERO "Questa pagina dice"!)
   let _cdResolve = null;
@@ -16203,7 +16422,7 @@ const UI = (() => {
   function positionMiniMenu() {
     syncWallJoinHud();
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
-    if (!sel || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
+    if (!sel || sel.type === "north" || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
     const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
     if (!pos) { mm.classList.remove("open"); return; }
     const ws = document.getElementById("workspace").getBoundingClientRect();
@@ -16532,8 +16751,14 @@ const UI = (() => {
   function closeFlyout() { const el = document.getElementById("dockFlyout"); if (el) el.classList.remove("open"); }
   function openDockFlyout(key, btnEl) {
     const fly = document.getElementById("dockFlyout"); if (!fly) return;
-    const ws = document.getElementById("workspace").getBoundingClientRect(), br = btnEl.getBoundingClientRect();
-    fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
+    const ws = document.getElementById("workspace").getBoundingClientRect(), br = btnEl ? btnEl.getBoundingClientRect() : null;
+    if (window.innerWidth > 900 && br) {
+      fly.style.top = Utils.clamp(br.top - ws.top, 8, Math.max(8, ws.height - 120)) + "px";
+      fly.style.bottom = "auto";
+    } else {
+      fly.style.top = "auto";
+      fly.style.bottom = "68px";
+    }
     let itemsHtml = "";
     if (key === "muro") {
       itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
@@ -17579,7 +17804,17 @@ const UI = (() => {
     });
 
     // Zero-Library Map Controls & Pointer Interactions (Drag Pan + Tap to place Pin + Wheel Zoom)
-    document.getElementById("btnScMapEnable")?.addEventListener("click", () => {
+    document.getElementById("btnScMapEnable")?.addEventListener("click", async () => {
+      if (isPaMode()) {
+        Utils.toast("🏛️ Modalità PA attiva: mappe online (OSM/Esri/Catasto AdE) disabilitate per evitare l'invio di coordinate e IP a server terzi. I 7.904 Comuni restano 100% offline.", 4600);
+        return;
+      }
+      const okMap = await askConfirm(
+        "🗺️ Attiva Mappe Esterne (Informativa Preventiva)",
+        "Attivando la mappa il browser scaricherà tessere immagine da OpenStreetMap / Esri / Catasto AdE WMS, trasmettendo loro il tuo IP e il riquadro geografico visualizzato (il rilievo NON viene inviato). Continuare?",
+        "Attiva Mappa"
+      );
+      if (!okMap) return;
       if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.904 Comuni restano offline.", 3200);
       setSiteMapActive(true);
     });
@@ -17765,10 +18000,10 @@ const UI = (() => {
     document.getElementById("btnFirstTimeTour").addEventListener("click", () => GuidedTour.start());
     document.getElementById("btnGuideModal").addEventListener("click", () => openModal("modalGuide"));
     document.getElementById("btnScannerModal").addEventListener("click", () => openModal("modalScanner"));
-    document.getElementById("btnNewSurvey").addEventListener("click", ProjectStore.clearAllForNewSurvey);
+    document.getElementById("btnNewSurvey").addEventListener("click", async () => { await ProjectStore.clearAllForNewSurvey(); if (!ProjectStore.state.walls.length && appMode === "basic") openModal("modalBasicStart"); });
     document.getElementById("lblPreviewMode").addEventListener("click", async () => { if (!ProjectStore.state.isDemo && await askConfirm("👁️ Anteprima Appartamento", "Ricaricare il modello completo di anteprima?", "Ricarica")) ProjectStore.resetDemo(); });
     document.getElementById("btnQuickRoom").addEventListener("click", () => {
-      document.getElementById("qrCode").value = `VANO ${String((ProjectStore.state.rooms||[]).length + 1).padStart(2, "0")}`;
+      document.getElementById("qrCode").value = `VANO ${String(ProjectStore.nextRoomNumber ? ProjectStore.nextRoomNumber() : ((ProjectStore.state.rooms||[]).length + 1)).padStart(2, "0")}`;
       openModal("modalQuickRoom");
     });
     document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
@@ -18069,6 +18304,15 @@ const UI = (() => {
       document.body.classList.toggle("mode-basic", appMode === "basic");
       document.body.classList.toggle("mode-expert", appMode === "expert");
     }
+    if (ProjectStore.state && ProjectStore.state.layers) {
+      if (appMode === "basic") {
+        ProjectStore.state.layers.ABACHI_2D = false;
+      } else if (opts.notify) {
+        ProjectStore.state.layers.ABACHI_2D = true;
+      }
+      const bAb = (typeof document !== "undefined") ? document.getElementById("btnAbaco2D") : null;
+      if (bAb) bAb.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
+    }
     const swBtn = document.getElementById("btnModeSwitch");
     if (swBtn) {
       swBtn.textContent = appMode === "basic" ? "⚡ Basic" : "⚙️ Expert";
@@ -18084,13 +18328,49 @@ const UI = (() => {
     const ml = document.getElementById("modeLauncher");
     if (ml && opts.closeLauncher !== false) ml.classList.remove("open");
     if (typeof Plan2D !== "undefined" && Plan2D.resize) {
-      setTimeout(() => { Plan2D.resize(); Plan2D.fitView(); }, 30);
+      setTimeout(() => { Plan2D.resize(); Plan2D.fitView(); if (UI.syncBottomArrows) UI.syncBottomArrows(); }, 40);
     }
     if (opts.notify) {
       Utils.toast(appMode === "basic" ? "⚡ Modalità Basic attiva (comandi guidati)" : "⚙️ Modalità Expert attiva (tutti gli strumenti CAD/BIM)");
     }
     return appMode;
   }
+  let paModeActive = false;
+  function isPaMode() { return paModeActive; }
+  function setPaMode(on, notify = true) {
+    paModeActive = !!on;
+    try { localStorage.setItem("openrilievo_pa_mode_v1_06", paModeActive ? "1" : "0"); } catch (_) {}
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("mode-pa", paModeActive);
+      const bPa = document.getElementById("btnPaModeToggle");
+      if (bPa) {
+        bPa.classList.toggle("active", paModeActive);
+        bPa.setAttribute("aria-pressed", paModeActive ? "true" : "false");
+        bPa.textContent = paModeActive ? "🏛️ Modalità PA: ON" : "🏛️ Modalità PA: OFF";
+      }
+      const chkPa = document.getElementById("chkLauncherPaMode");
+      if (chkPa) chkPa.checked = paModeActive;
+      const bMap = document.getElementById("btnScMapEnable");
+      if (bMap) bMap.disabled = paModeActive;
+      const bMail = document.getElementById("btnFbEmail");
+      const bGh = document.getElementById("btnFbGitHub");
+      const bDict = document.getElementById("btnFbDictate");
+      if (bMail) bMail.disabled = paModeActive;
+      if (bGh) bGh.disabled = paModeActive;
+      if (bDict) bDict.disabled = paModeActive;
+    }
+    if (paModeActive) {
+      if (typeof VoiceCmd !== "undefined" && VoiceCmd.disableCloudVoice) VoiceCmd.disableCloudVoice();
+      if (typeof setSiteMapActive === "function") setSiteMapActive(false);
+    }
+    if (notify) {
+      Utils.toast(paModeActive
+        ? "🏛️ Modalità PA attiva: mappe online, voce cloud e invii esterni disattivati (100% locale)."
+        : "🌐 Modalità standard: mappe on-demand e voce restano disattive finché non dai consenso esplicito.", 3800);
+    }
+    return paModeActive;
+  }
+
   function openModeLauncher() {
     refreshModeLauncherStatus();
     const ml = document.getElementById("modeLauncher");
@@ -18125,22 +18405,79 @@ const UI = (() => {
       ProjectStore.resetDemo();
       setAppMode("basic", { persist: false, notify: true });
     });
+    const bbBar = document.getElementById("basicBottomBar");
+    const bbLeft = document.getElementById("bbScrollLeft");
+    const bbRight = document.getElementById("bbScrollRight");
+    const syncBottomArrows = () => {
+      if (!bbBar) return;
+      const canL = bbBar.scrollLeft > 4;
+      const canR = (bbBar.scrollLeft + bbBar.clientWidth) < (bbBar.scrollWidth - 4);
+      if (bbLeft) bbLeft.classList.toggle("can-scroll", canL);
+      if (bbRight) bbRight.classList.toggle("can-scroll", canR);
+    };
+    UI.syncBottomArrows = syncBottomArrows;
+    if (bbBar) {
+      bbBar.addEventListener("scroll", syncBottomArrows, { passive: true });
+      window.addEventListener("resize", syncBottomArrows);
+      setTimeout(syncBottomArrows, 120);
+    }
+    if (bbLeft && bbBar) bbLeft.addEventListener("click", () => { bbBar.scrollBy({ left: -170, behavior: "smooth" }); setTimeout(syncBottomArrows, 220); });
+    if (bbRight && bbBar) bbRight.addEventListener("click", () => { bbBar.scrollBy({ left: 170, behavior: "smooth" }); setTimeout(syncBottomArrows, 220); });
+
+    const setBbActive = (el) => {
+      document.querySelectorAll("#basicBottomBar .bb-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    };
+    const bindBottomFlyout = (btnId, flyKey, fallbackFn) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setBbActive(btn);
+        const fly = document.getElementById("dockFlyout");
+        if (fly && fly.classList.contains("open") && fly.dataset.key === flyKey) {
+          closeFlyout();
+          if (fallbackFn) fallbackFn();
+          return;
+        }
+        if (fly) fly.dataset.key = flyKey;
+        openDockFlyout(flyKey, btn);
+      });
+    };
     const bbSel = document.getElementById("bbSelect");
     const bbRoom = document.getElementById("bbRoom");
-    const bbOp = document.getElementById("bbOpenings");
-    const bbFu = document.getElementById("bbFurniture");
-    const bbSave = document.getElementById("bbSave");
-    if (bbSel) bbSel.addEventListener("click", () => {
-      document.getElementById("btnToolSelect")?.click();
-      document.querySelectorAll("#basicBottomBar .bb-btn").forEach(b => b.classList.remove("active"));
-      bbSel.classList.add("active");
-    });
-    if (bbRoom) bbRoom.addEventListener("click", () => { document.getElementById("btnQuickRoom")?.click(); });
-    if (bbOp) bbOp.addEventListener("click", () => openCatalog("infissi"));
-    if (bbFu) bbFu.addEventListener("click", () => openCatalog("arredi"));
+    const bbMic = document.getElementById("bbMic");
+    const bbCat = document.getElementById("bbCatasto");
+    const bbTools = document.getElementById("bbTools");
+    const bbOrtho = document.getElementById("bbOrtho");
+    const bbSnap = document.getElementById("bbSnap");
     const bbCalc = document.getElementById("bbCalcCasa");
-    if (bbCalc) bbCalc.addEventListener("click", () => openMisuraCasa());
-    if (bbSave) bbSave.addEventListener("click", () => ProjectStore.saveNow(true));
+    const bbSave = document.getElementById("bbSave");
+    if (bbSel) bbSel.addEventListener("click", () => { closeFlyout(); document.getElementById("btnToolSelect")?.click(); setBbActive(bbSel); });
+    if (bbRoom) bbRoom.addEventListener("click", () => { closeFlyout(); setBbActive(bbRoom); document.getElementById("btnQuickRoom")?.click(); });
+    bindBottomFlyout("bbWall", "muro", () => document.getElementById("btnToolWall")?.click());
+    bindBottomFlyout("bbOpenings", "infissi", () => openCatalog("infissi"));
+    bindBottomFlyout("bbFurniture", "arredi", () => openCatalog("arredi"));
+    bindBottomFlyout("bbMep", "impianti", () => openCatalog("impianti"));
+    bindBottomFlyout("bbFire", "antincendio", () => openCatalog("antincendio"));
+    bindBottomFlyout("bbStruct", "strutture", () => openCatalog("strutture"));
+    if (bbMic) bbMic.addEventListener("click", () => { closeFlyout(); VoiceCmd.toggleMic(); });
+    if (bbCat) bbCat.addEventListener("click", () => { closeFlyout(); document.getElementById("btnBgPlanModal")?.click(); });
+    if (bbTools) bbTools.addEventListener("click", (e) => { e.stopPropagation(); closeFlyout(); document.getElementById("btnToolsMenu")?.click(); });
+    if (bbOrtho) bbOrtho.addEventListener("click", () => { document.getElementById("btnOrtho")?.click(); bbOrtho.classList.toggle("active", document.getElementById("btnOrtho")?.classList.contains("active")); });
+    if (bbSnap) bbSnap.addEventListener("click", () => { document.getElementById("btnSnap")?.click(); bbSnap.classList.toggle("active", document.getElementById("btnSnap")?.classList.contains("active")); });
+    if (bbCalc) bbCalc.addEventListener("click", () => { closeFlyout(); openMisuraCasa(); });
+    if (bbSave) bbSave.addEventListener("click", () => { closeFlyout(); ProjectStore.saveNow(true); });
+
+    document.getElementById("btnBsCreaVano")?.addEventListener("click", () => { closeModals(); document.getElementById("btnQuickRoom")?.click(); });
+    document.getElementById("btnBsCatasto")?.addEventListener("click", () => { closeModals(); document.getElementById("btnBgPlanModal")?.click(); });
+    document.getElementById("btnBsVoce")?.addEventListener("click", () => { closeModals(); VoiceCmd.toggleBar(true); VoiceCmd.toggleMic(); });
+    document.getElementById("btnPaModeToggle")?.addEventListener("click", () => setPaMode(!paModeActive, true));
+    document.getElementById("chkLauncherPaMode")?.addEventListener("change", (e) => setPaMode(!!e.target.checked, true));
+    try { if (localStorage.getItem("openrilievo_pa_mode_v1_06") === "1") setPaMode(true, false); } catch (_) {}
+    document.getElementById("btnBasicActRoom")?.addEventListener("click", () => document.getElementById("btnQuickRoom")?.click());
+    document.getElementById("btnBasicActOpening")?.addEventListener("click", () => openCatalog("infissi"));
+    document.getElementById("btnBasicActQty")?.addEventListener("click", () => ControlManage.openControlManageModal());
   }
 
   function openMisuraCasa() {
@@ -18692,19 +19029,68 @@ const VoiceCmd = (() => {
   let recog = null, listening = false, cloudVoiceAllowed = false;
   const SpeechRec = (typeof window !== "undefined") ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 
-  const IT_UNITS = {
-    "zero": 0, "uno": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8, "nove": 9,
-    "dieci": 10, "undici": 11, "dodici": 12, "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16, "diciassette": 17, "diciotto": 18, "diciannove": 19,
-    "venti": 20, "venticinque": 25, "trenta": 30, "trentadue": 32, "trentacinque": 35, "quaranta": 40, "quarantacinque": 45,
-    "cinquanta": 50, "sessanta": 60, "settanta": 70, "settantacinque": 75, "ottanta": 80, "ottantacinque": 85, "novanta": 90, "novantacinque": 95,
-    "cento": 100, "novemila": 9000, "dodicimila": 12000, "diciottomila": 18000
+  const IT_SMALL = {
+    "zero": 0, "uno": 1, "un": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5,
+    "sei": 6, "sette": 7, "otto": 8, "nove": 9, "dieci": 10, "undici": 11, "dodici": 12,
+    "tredici": 13, "quattordici": 14, "quindici": 15, "sedici": 16, "diciassette": 17,
+    "diciotto": 18, "diciannove": 19
   };
-  const IT_NUM_RE = new RegExp("\\b(" + Object.keys(IT_UNITS).sort((a, b) => b.length - a.length).join("|") + ")\\b", "g");
+  const IT_TENS = {
+    "venti": 20, "trenta": 30, "quaranta": 40, "cinquanta": 50,
+    "sessanta": 60, "settanta": 70, "ottanta": 80, "novanta": 90
+  };
+  const IT_UNITS = { ...IT_SMALL, ...IT_TENS, "cento": 100, "mille": 1000 };
+
+  function parseItalianNumberWord(word) {
+    if (!word) return NaN;
+    let w = String(word).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!/^[a-z]+$/.test(w)) return NaN;
+    if (w === "un" || w === "una") return NaN;
+    if (Object.prototype.hasOwnProperty.call(IT_SMALL, w)) return IT_SMALL[w];
+    if (Object.prototype.hasOwnProperty.call(IT_TENS, w)) return IT_TENS[w];
+    if (w === "cento") return 100;
+    if (w === "mille") return 1000;
+    let total = 0, rest = w;
+    const mMil = rest.match(/^(.*)mila(.*)$/);
+    if (mMil) {
+      const pre = mMil[1] ? parseItalianNumberWord(mMil[1]) : 1;
+      if (!Number.isFinite(pre) || pre < 1) return NaN;
+      total += pre * 1000;
+      rest = mMil[2];
+      if (!rest) return total;
+    } else if (rest.startsWith("mille")) {
+      total += 1000;
+      rest = rest.slice(5);
+      if (!rest) return total;
+    }
+    const mCen = rest.match(/^(.*)cento(.*)$/);
+    if (mCen) {
+      const pre = mCen[1] ? (mCen[1] === "un" ? 1 : parseItalianNumberWord(mCen[1])) : 1;
+      if (!Number.isFinite(pre) || pre < 1 || pre > 9) return NaN;
+      total += pre * 100;
+      rest = mCen[2];
+      if (!rest) return total;
+    }
+    if (Object.prototype.hasOwnProperty.call(IT_SMALL, rest) && rest !== "un" && rest !== "una") return total + IT_SMALL[rest];
+    if (Object.prototype.hasOwnProperty.call(IT_TENS, rest)) return total + IT_TENS[rest];
+    for (const [tk, tv] of Object.entries(IT_TENS)) {
+      const stem = tk.slice(0, -1);
+      if (rest.startsWith(tk)) {
+        const u = rest.slice(tk.length);
+        if (Object.prototype.hasOwnProperty.call(IT_SMALL, u) && IT_SMALL[u] >= 1 && IT_SMALL[u] <= 9) return total + tv + IT_SMALL[u];
+      } else if (rest.startsWith(stem)) {
+        const u = rest.slice(stem.length);
+        if (u === "uno" || u === "otto") return total + tv + IT_SMALL[u];
+      }
+    }
+    return NaN;
+  }
 
   function parseSpokenNumberToken(tok) {
     if (tok === undefined || tok === null) return NaN;
     const t = String(tok).trim().toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(IT_UNITS, t)) return IT_UNITS[t];
+    const wv = parseItalianNumberWord(t);
+    if (Number.isFinite(wv)) return wv;
     return parseFloat(t.replace(",", "."));
   }
 
@@ -18712,11 +19098,17 @@ const VoiceCmd = (() => {
     let s = String(raw || "").toLowerCase().trim();
     s = s.replace(/[’'`]/g, "'");
     s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
+    s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
+    s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
+    s = s.replace(/[a-zàèéìòù]+/g, (tok) => {
+      const v = parseItalianNumberWord(tok);
+      return Number.isFinite(v) ? String(v) : tok;
+    });
     s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
-    s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io])\b/g, "1 $1");
-    s = s.replace(IT_NUM_RE, (m) => String(IT_UNITS[m]));
+    s = s.replace(/(\d)\s*\.\s*(\d)/g, "$1.$2");
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
-    s = s.replace(/(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
+    s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s*(?:e\s*)?(\d{1,2})\s*(?:cm|centimetr[io])\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
+    s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b(?!\s*(?:cm|centimetr[io]|metr[io]|m)\b)/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
     s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
     return s;
   }
@@ -18729,6 +19121,42 @@ const VoiceCmd = (() => {
     return n >= forceCmThreshold ? +(n / 100).toFixed(3) : +n.toFixed(3);
   }
 
+  function parseStrictMeasure(segment, forceCmThreshold = 25) {
+    const seg = String(segment || "").trim();
+    if (/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(seg)) {
+      return { ok: false, reason: "malformed_separator", raw: seg };
+    }
+    if (/\b\d+\s*(?:metr[io]|m)\s*(?:e\s*)?\d{3,}\s*(?:cm|centimetr[io])?\b/.test(seg)) {
+      return { ok: false, reason: "mixed_cm_overflow", raw: seg };
+    }
+    const matches = [...seg.matchAll(/(\d+(?:[,\.]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?\b/g)];
+    if (!matches.length) return { ok: true, found: false, value: null };
+    if (matches.length > 1) {
+      return { ok: false, reason: "unresolved_numeric_tokens", tokens: matches.map(m => m[0].trim()), raw: seg };
+    }
+    const m = matches[0];
+    const unitRaw = m[2] || "";
+    const unit = unitRaw.startsWith("c") ? "cm" : (unitRaw ? "m" : "");
+    const afterIdx = m.index + m[0].length;
+    if (/^[,\.]/.test(seg.slice(afterIdx).trim()) || (m.index > 0 && /[,\.]$/.test(seg.slice(0, m.index).trim()))) {
+      return { ok: false, reason: "dangling_separator", raw: seg };
+    }
+    const residue = (seg.slice(0, m.index) + " " + seg.slice(afterIdx)).trim();
+    if (/\b(mezz[oa]|virgola|punto|cm|centimetr[io]|metr[io])\b/.test(residue)) {
+      return { ok: false, reason: "unresolved_unit_or_word", residue, raw: seg };
+    }
+    const val = toMeters(m[1], forceCmThreshold, unit);
+    if (!Number.isFinite(val) || val <= 0) return { ok: false, reason: "non_positive", raw: seg };
+    return { ok: true, found: true, value: val, unit, matchedText: m[0].trim() };
+  }
+
+  function rejectUnresolvedPreview(rawTxt, detail) {
+    const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
+    if (input) input.value = rawTxt;
+    Utils.toast(`⚠️ Misura incompleta o ambigua («${rawTxt}»): nessuna modifica applicata. Correggi l'anteprima e premi ▶`, 4200);
+    return { ok: false, reason: "unresolved_measure", detail, preview: rawTxt };
+  }
+
   function isNegatedCommand(s) {
     return /^(?:non\s+|mai\s+|evita\s+di\s+|senza\s+|annulla\s+modifica\b)/.test(s) ||
            /\bnon\s+(?:modificare|cambiare|disegnare|creare|aggiungere|inserire|eliminare|cancellare|ruotare|spostare|impostare)\b/.test(s);
@@ -18739,13 +19167,21 @@ const VoiceCmd = (() => {
     const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
     if (m) {
       const target = `${m[1]}.${m[2]}`;
-      const found = st.walls.find(w => w.wallCode === target);
-      if (found) return { wall: found, missingCode: null, explicit: true };
-      return { wall: null, missingCode: target, explicit: true };
+      const hits = (st.walls || []).filter(w => String(w.wallCode || "") === target);
+      if (hits.length === 1) return { wall: hits[0], missingCode: null, ambiguous: false, explicit: true };
+      if (hits.length > 1) return { wall: null, missingCode: `Parete ${target} ambigua (${hits.length} corrispondenze)`, ambiguous: true, explicit: true };
+      return { wall: null, missingCode: target, ambiguous: false, explicit: true };
+    }
+    const mSingle = txt.match(/(?:parete|muro)\s+(\d+)\b(?!\s*(?:cm|centimetr[io]|metr[io]|m|x)\b)/i);
+    if (mSingle && !/(disegna|crea|aggiungi|traccia)\s+(?:un\s+|una\s+|il\s+|la\s+)?(?:muro|parete)/.test(txt)) {
+      const code = mSingle[1];
+      const hits = (st.walls || []).filter(w => String(w.wallCode || "") === code);
+      if (hits.length === 1) return { wall: hits[0], missingCode: null, ambiguous: false, explicit: true };
+      return { wall: null, missingCode: code, ambiguous: hits.length > 1, explicit: true };
     }
     const sel = ProjectStore.selected;
-    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null, explicit: false };
-    return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, explicit: false };
+    if (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) return { wall: ProjectStore.getWallById(sel.id), missingCode: null, ambiguous: false, explicit: false };
+    return { wall: allowDefault ? (st.walls[0] || null) : null, missingCode: null, ambiguous: false, explicit: false };
   }
 
   function findRoomByQuery(s, allowFallback = true) {
@@ -18755,22 +19191,40 @@ const VoiceCmd = (() => {
     if (mNum) {
       const n = parseInt(mNum[1], 10);
       const pad = `VANO ${String(n).padStart(2, "0")}`;
-      const byCode = rooms.find(r => String(r.code || "").toUpperCase() === pad) || (n >= 1 && n <= rooms.length ? rooms[n - 1] : null);
-      return { room: byCode || null, explicit: true, missingLabel: byCode ? null : `Vano ${n}` };
+      const matches = rooms.filter(r => {
+        const c = String(r.code || "").trim().toUpperCase();
+        if (c === pad || c === `VANO ${n}`) return true;
+        const mc = c.match(/^VANO\s*0*(\d+)$/);
+        return !!(mc && parseInt(mc[1], 10) === n);
+      });
+      if (matches.length === 1) return { room: matches[0], explicit: true, ambiguous: false, missingLabel: null };
+      if (matches.length > 1) return { room: null, explicit: true, ambiguous: true, missingLabel: `Più vani con codice ${pad} presenti: specifica univocamente` };
+      return { room: null, explicit: true, ambiguous: false, missingLabel: `Vano ${String(n).padStart(2, "0")} non presente sul piano attivo` };
     }
     const useKeys = ["soggiorno", "cucina", "bagno", "camera", "studio", "disimpegno", "corridoio", "balcone", "ingresso", "ripostiglio", "terrazzo"];
     for (const uk of useKeys) {
       if (new RegExp(`\\b${uk}\\b`).test(s)) {
         const matches = rooms.filter(r => String(r.use || "").toLowerCase().includes(uk));
-        if (matches.length === 1) return { room: matches[0], explicit: true, missingLabel: null };
+        if (matches.length === 1) return { room: matches[0], explicit: true, ambiguous: false, missingLabel: null };
         if (matches.length > 1) return { room: null, explicit: true, ambiguous: true, missingLabel: `Più vani "${uk}" presenti: indica il numero (es. Vano 1)` };
-        return { room: null, explicit: true, missingLabel: `Vano "${uk}"` };
+        return { room: null, explicit: true, ambiguous: false, missingLabel: `Vano "${uk}" non trovato` };
       }
     }
-    if (!allowFallback) return { room: null, explicit: false, missingLabel: null };
+    if (!allowFallback) return { room: null, explicit: false, ambiguous: false, missingLabel: null };
     const sel = ProjectStore.selected;
-    if (sel && sel.type === "room") return { room: rooms.find(r => r.id === sel.id) || null, explicit: false, missingLabel: null };
-    return { room: rooms[rooms.length - 1] || null, explicit: false, missingLabel: null };
+    if (sel && sel.type === "room") return { room: rooms.find(r => r.id === sel.id) || null, explicit: false, ambiguous: false, missingLabel: null };
+    return { room: rooms[rooms.length - 1] || null, explicit: false, ambiguous: false, missingLabel: null };
+  }
+
+  function findOpeningByCode(s) {
+    const st = ProjectStore.state;
+    const m = s.match(/\b(pf|p|f|a)\s*0*(\d+)\b/i);
+    if (!m) return { opening: null, explicit: false, missingCode: null, ambiguous: false };
+    const code = `${m[1].toUpperCase()}${m[2]}`;
+    const hits = (st.openings || []).filter(o => String(o.code || "").toUpperCase() === code);
+    if (hits.length === 1) return { opening: hits[0], explicit: true, missingCode: null, ambiguous: false };
+    if (hits.length > 1) return { opening: null, explicit: true, missingCode: `Apertura ${code} ambigua (${hits.length} corrispondenze)`, ambiguous: true };
+    return { opening: null, explicit: true, missingCode: code, ambiguous: false };
   }
 
   function getActiveRoomCenter() {
@@ -18788,7 +19242,7 @@ const VoiceCmd = (() => {
     return { cx: st.station360.x, cy: st.station360.y, rm: null };
   }
 
-  function run(rawText) {
+  function run(rawText, opts = {}) {
     const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
     if (!txt) return { ok: false, reason: "empty" };
@@ -18916,40 +19370,52 @@ const VoiceCmd = (() => {
       const isGlobal = /(appartamento|tutto|piano|soffitto|generale|default)/.test(s);
       const isRoomSpecific = !isGlobal && /(vano|stanza|locale|bagno|soggiorno|cucina|camera|studio|disimpegno|corridoio)/.test(s);
       const sCleanH = s.replace(/(?:vano|stanza|locale)\s+0*\d+\b/g, " ");
-      const mH = sCleanH.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-      if (mH) {
-        const unit = (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "");
-        const H = Utils.clamp(toMeters(mH[1], 10, unit), 1.80, 6.00);
+      const pmH = parseStrictMeasure(sCleanH, 10);
+      if (!pmH.ok) return rejectUnresolvedPreview(txt, pmH.reason);
+      if (pmH.found) {
+        const H = Utils.clamp(pmH.value, 1.80, 6.00);
         if (isRoomSpecific) {
           const rRes = findRoomByQuery(s, false);
           if (!rRes.room) {
             Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}: nessuna modifica applicata!`, 3200);
-            return { ok: false, reason: "room_missing" };
+            return { ok: false, reason: rRes.ambiguous ? "room_ambiguous" : "room_missing" };
           }
           ProjectStore.setApartmentHeight(H, rRes.room.id);
           rRes.room.heightOverride = true;
           rRes.room.heightOrigin = "voice_text";
           rRes.room.heightVerified = "measured";
-          return { ok: true, intent: "room_height", H, roomId: rRes.room.id };
+          return { ok: true, intent: "room_height", H, roomId: rRes.room.id, changedRooms: 1 };
         }
         const forceAll = /(ovunque|tutti\s+i\s+vani|forza)/.test(s);
         const oldH = st.roomHeight;
         const overridden = (st.rooms || []).filter(r => r.heightOverride && !forceAll).map(r => ({ id: r.id, h: r.height }));
-        ProjectStore.setApartmentHeight(H, null);
-        let kept = 0;
-        for (const ov of overridden) {
-          const r = (st.rooms || []).find(x => x.id === ov.id);
-          if (r) { r.height = ov.h; kept++; }
+        const targetCount = Math.max(0, (st.rooms || []).length - overridden.length);
+        const applyGlobalHeight = () => {
+          ProjectStore.setApartmentHeight(H, null);
+          let kept = 0;
+          for (const ov of overridden) {
+            const r = (st.rooms || []).find(x => x.id === ov.id);
+            if (r) { r.height = ov.h; kept++; }
+          }
+          const changedCnt = Math.max(0, (st.rooms || []).length - kept);
+          for (const r of (st.rooms || [])) {
+            if (!r.heightOverride || forceAll) { r.heightOrigin = "voice_text"; r.heightVerified = "measured"; }
+          }
+          st.roomHeightOrigin = "voice_text";
+          st.roomHeightVerified = "measured";
+          if (kept) ProjectStore.emit("voice_height_preserve");
+          Utils.toast(`↕ Altezza appartamento ${oldH.toFixed(2)} → ${H.toFixed(2)} m (${changedCnt} locali interessati${kept ? ", " + kept + " eccezioni locali preservate" : ""}) • ↶ Annulla`, 3400);
+          return { ok: true, intent: "apt_height", H, changedRooms: changedCnt, totalRooms: (st.rooms || []).length, keptOverrides: kept };
+        };
+        if ((opts.fromVoice || opts.confirmGlobal) && !opts.confirmed && typeof UI !== "undefined" && typeof UI.askConfirm === "function") {
+          const msg = `Modificare l'altezza globale da ${oldH.toFixed(2)} m a ${H.toFixed(2)} m? Locali interessati: ${targetCount} su ${(st.rooms || []).length}${overridden.length ? ` (${overridden.length} eccezioni locali preservate)` : ""}.`;
+          UI.askConfirm("↕ Conferma modifica globale", msg, "Applica").then(yes => {
+            if (yes) applyGlobalHeight();
+            else Utils.toast("ℹ️ Modifica globale annullata: rilievo invariato.", 2400);
+          });
+          return { ok: false, pendingConfirm: true, intent: "apt_height_confirm", H, affectedRooms: targetCount, totalRooms: (st.rooms || []).length };
         }
-        const changedCnt = Math.max(0, (st.rooms || []).length - kept);
-        for (const r of (st.rooms || [])) {
-          if (!r.heightOverride || forceAll) { r.heightOrigin = "voice_text"; r.heightVerified = "measured"; }
-        }
-        st.roomHeightOrigin = "voice_text";
-        st.roomHeightVerified = "measured";
-        if (kept) ProjectStore.emit("voice_height_preserve");
-        Utils.toast(`↕ Altezza appartamento ${oldH.toFixed(2)} → ${H.toFixed(2)} m (${changedCnt} vani aggiornati${kept ? ", " + kept + " eccezioni locali preservate" : ""}) • ↶ Annulla`, 3200);
-        return { ok: true, intent: "apt_height", H, changedRooms: changedCnt, keptOverrides: kept };
+        return applyGlobalHeight();
       }
     }
 
@@ -18958,9 +19424,10 @@ const VoiceCmd = (() => {
       if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
       if (wRes.wall) {
         const rest = s.replace(/(?:parete|muro)\s+\d+[\.,]\d+/, " ");
-        const mL = rest.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-        if (mL) {
-          const newLen = Utils.clamp(toMeters(mL[1], 25, (mL[2] && mL[2].startsWith("c")) ? "cm" : (mL[2] ? "m" : "")), 0.25, 60);
+        const pmL = parseStrictMeasure(rest, 25);
+        if (!pmL.ok) return rejectUnresolvedPreview(txt, pmL.reason);
+        if (pmL.found) {
+          const newLen = Utils.clamp(pmL.value, 0.25, 60);
           ProjectStore.snapshot();
           ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
           wRes.wall.dimSource = "observed";
@@ -19020,11 +19487,13 @@ const VoiceCmd = (() => {
       }
     }
 
-    const mWinCode = s.match(/\b(pf|f)\s*(\d+)\b/i);
-    if (mWinCode && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent|fisso|scorrev)/.test(s)) {
-      const code = (mWinCode[1] + mWinCode[2]).toUpperCase();
-      const op = (st.openings || []).find(o => String(o.code || "").toUpperCase() === code);
-      if (!op) { Utils.toast(`⚠️ Infisso ${code} non trovato!`); return { ok: false, reason: "opening_missing" }; }
+    const opRes = findOpeningByCode(s);
+    if (opRes.explicit && /(cassonett|vetro|legno|pvc|allumini|filo\s*muro|sporgent|fisso|scorrev|larg|alt|dimension)/.test(s) && !/(aggiungi|inserisci|crea|disegna)/.test(s)) {
+      if (!opRes.opening) {
+        Utils.toast(`⚠️ Apertura ${opRes.missingCode} non trovata sul piano attivo: nessuna modifica applicata!`, 3200);
+        return { ok: false, reason: opRes.ambiguous ? "opening_ambiguous" : "opening_missing" };
+      }
+      const op = opRes.opening;
       ProjectStore.snapshot();
       if (/cassonett/.test(s)) {
         op.hasShutterBox = !/rimuovi|togli|senza/.test(s);
@@ -19124,9 +19593,10 @@ const VoiceCmd = (() => {
     }
 
     if (isWallDrawIntent && !/(porta|finestra|apertura|interruttor|pres|termosifon|quadr|caldai|clima|split|fancoil|estintor|luce)/.test(s)) {
-      const mLen = s.match(/(\d+(?:[\.,]\d+)?)\s*(cm|centimetr[io]|metr[io]|m)?/);
-      const explicitUnit = (mLen && mLen[2]) ? (mLen[2].startsWith("c") ? "cm" : "m") : "";
-      const len = mLen ? Utils.clamp(toMeters(mLen[1], 25, explicitUnit), 0.10, 100.0) : 3.00;
+      const pmWall = parseStrictMeasure(s, 25);
+      if (!pmWall.ok) return rejectUnresolvedPreview(txt, pmWall.reason);
+      const mLen = pmWall.found;
+      const len = pmWall.found ? Utils.clamp(pmWall.value, 0.10, 100.0) : 3.00;
       const isInt = /tramezzo|intern/.test(s);
       let dx = 1, dy = 0, dirLbl = "Est";
       if (/\b(sud|giu|giù|basso)\b/.test(s)) { dx = 0; dy = -1; dirLbl = "Sud"; }
@@ -19364,39 +19834,132 @@ const VoiceCmd = (() => {
     return { ok: false, reason: "unrecognized" };
   }
 
+  let _micSilenceTimer = null;
+  function _setMicVisual(on) {
+    ["btnMicToggle", "btnFloatMic", "bbMic"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("listening", !!on);
+    });
+  }
+
+  function createSpeechSession(sr, opts = {}) {
+    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
+    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "";
+    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
+    const cancelSession = (reason, toastMsg) => {
+      abortedOrErrored = true;
+      committed = true;
+      clearWatch();
+      listening = false;
+      _setMicVisual(false);
+      if (toastMsg) Utils.toast(toastMsg, 3800);
+      if (ci && typeof ci.focus === "function") ci.focus();
+      return reason;
+    };
+    sr.onstart = () => {
+      listening = true; committed = false; abortedOrErrored = false; lastInterim = ""; gotAnyEvent = false; lastFinalText = "";
+      _setMicVisual(true);
+      Utils.toast("🎤 In ascolto: il testo provvisorio è modificabile e viene eseguito solo a conferma finale.", 3200);
+      clearWatch();
+      _micSilenceTimer = setTimeout(() => {
+        if (listening && !gotAnyEvent && !committed) {
+          abortedOrErrored = true;
+          committed = true;
+          try { if (typeof sr.abort === "function") sr.abort(); else if (typeof sr.stop === "function") sr.stop(); } catch (_) {}
+          listening = false;
+          _setMicVisual(false);
+          Utils.toast("ℹ️ Timeout microfono browser: nessuna modifica applicata. Usa la tastiera o correggi il comando.", 4200);
+          if (ci && typeof ci.focus === "function") ci.focus();
+        }
+      }, opts.timeoutMs || 4500);
+    };
+    sr.onspeechstart = () => { gotAnyEvent = true; clearWatch(); };
+    sr.onresult = (e) => {
+      if (abortedOrErrored) return;
+      gotAnyEvent = true; clearWatch();
+      let finalStr = "", interimStr = "";
+      const startIdx = (e && Number.isInteger(e.resultIndex)) ? e.resultIndex : 0;
+      const results = (e && e.results) ? e.results : [];
+      for (let i = startIdx; i < results.length; i++) {
+        const res = results[i];
+        const txt = res && res[0] ? String(res[0].transcript || "").trim() : "";
+        if (!txt) continue;
+        if (res.isFinal) finalStr += (finalStr ? " " : "") + txt;
+        else interimStr += (interimStr ? " " : "") + txt;
+      }
+      const live = (finalStr || interimStr).trim();
+      if (live) {
+        lastInterim = live;
+        if (ci) ci.value = live;
+      }
+      if (finalStr && !committed && !abortedOrErrored) {
+        const cleanFinal = finalStr.trim();
+        if (cleanFinal && cleanFinal !== lastFinalText) {
+          committed = true;
+          lastFinalText = cleanFinal;
+          run(cleanFinal, { fromVoice: true, confirmGlobal: opts.confirmGlobal !== false });
+        }
+      }
+    };
+    sr.onnomatch = () => {
+      cancelSession("nomatch", "🎤 Comando non riconosciuto: testo lasciato modificabile, nessuna modifica applicata.");
+    };
+    sr.onerror = (e) => {
+      const err = e && e.error ? String(e.error) : "errore";
+      const msg = (err === "not-allowed" || err === "service-not-allowed")
+        ? "🎤 Permesso microfono negato: nessuna modifica applicata. Scrivi il comando o usa il 🎤 della tastiera."
+        : (err === "aborted"
+          ? "🎤 Dettatura interrotta: testo provvisorio NON eseguito (puoi correggerlo qui sotto)."
+          : `🎤 Voce interrotta (${err}): nessuna modifica applicata. Correggi o scrivi nel campo testo.`);
+      cancelSession(err, msg);
+    };
+    sr.onend = () => {
+      clearWatch();
+      listening = false;
+      _setMicVisual(false);
+      // NEVER execute lastInterim on onend! Keep provisional text editable in #cmdInput.
+      if (!committed && !abortedOrErrored && lastInterim) {
+        Utils.toast("ℹ️ Trascrizione provvisoria pronta nel campo testo: controlla e premi ▶ per eseguire.", 3200);
+      }
+    };
+    return {
+      getState: () => ({ listening, committed, abortedOrErrored, lastInterim, lastFinalText })
+    };
+  }
+
   function toggleMic() {
-    const btn = document.getElementById("btnMicToggle");
+    toggleBar(true);
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
+      Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud disattivata. Usa la barra comandi testuale 100% offline.", 4200);
+      const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus();
+      return;
+    }
     if (!cloudVoiceAllowed) {
       const m = document.getElementById("modalVoiceConsent");
       if (m) m.classList.add("open");
       return;
     }
+    const ci = document.getElementById("cmdInput");
     if (!SpeechRec) {
-      Utils.toast("ℹ️ Microfono browser non disponibile: usa il 🎤 della tastiera o scrivi qui!", 3200);
-      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
+      Utils.toast("ℹ️ Dettatura browser non supportata su questo dispositivo: scrivi qui o usa il 🎤 della tastiera.", 3600);
+      if (ci && typeof ci.focus === "function") ci.focus();
       return;
     }
-    if (listening && recog) { recog.stop(); return; }
+    if (listening && recog) {
+      try { if (typeof recog.abort === "function") recog.abort(); else recog.stop(); } catch (_) {}
+      return;
+    }
     try {
       recog = new SpeechRec();
       recog.lang = "it-IT";
-      recog.interimResults = false;
+      recog.continuous = false;
+      recog.interimResults = true;
       recog.maxAlternatives = 1;
-      recog.onstart = () => { listening = true; if (btn) btn.classList.add("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.add("listening"); Utils.toast("🎤 Ascolto (servizio voce del dispositivo/browser)...", 3000); };
-      recog.onresult = (e) => {
-        const tr = e.results[0][0].transcript;
-        const ci = document.getElementById("cmdInput"); if (ci) ci.value = tr;
-        run(tr);
-      };
-      recog.onerror = (e) => {
-        Utils.toast(`🎤 Voce non attiva (${e.error || "permesso"}): usa il 🎤 della tastiera o scrivi!`, 3200);
-        const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
-      };
-      recog.onend = () => { listening = false; if (btn) btn.classList.remove("listening"); const fm = document.getElementById("btnFloatMic"); if (fm) fm.classList.remove("listening"); };
+      createSpeechSession(recog, { inputEl: ci, confirmGlobal: true });
       recog.start();
     } catch (_) {
-      Utils.toast("ℹ️ Usa il tasto 🎤 della tastiera del telefono o scrivi il comando!", 3000);
-      const ci = document.getElementById("cmdInput"); if (ci) ci.focus();
+      Utils.toast("ℹ️ Avvio microfono non disponibile: digita il comando qui sotto.", 3400);
+      if (ci && typeof ci.focus === "function") ci.focus();
     }
   }
 
@@ -19410,7 +19973,22 @@ const VoiceCmd = (() => {
     if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 
-  return { run, normalizeSpokenItalian, isNegatedCommand, toggleMic, toggleBar, enableCloudVoice() { cloudVoiceAllowed = true; if (typeof UI !== "undefined") UI.closeModals(); toggleMic(); } };
+  return {
+    run, normalizeSpokenItalian, parseStrictMeasure, isNegatedCommand,
+    findRoomByQuery, findWallByCode, findOpeningByCode, createSpeechSession,
+    toggleMic, toggleBar,
+    disableCloudVoice() { cloudVoiceAllowed = false; if (listening && recog) { try { recog.abort(); } catch (_) {} } },
+    enableCloudVoice() {
+      if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
+        Utils.toast("🏛️ Modalità PA attiva: impossibile abilitare voce cloud.", 3400);
+        if (typeof UI !== "undefined") UI.closeModals();
+        return;
+      }
+      cloudVoiceAllowed = true;
+      if (typeof UI !== "undefined") UI.closeModals();
+      toggleMic();
+    }
+  };
 })();
 const WallPhoto = (() => {
   const canvas = document.getElementById("wallPhotoCanvas");
@@ -19418,7 +19996,7 @@ const WallPhoto = (() => {
   let wallId = null, wallL = 4.0, wallH = 2.70;
   let srcImg = null, rectCanvas = null, stage = "empty";
   let corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
-  let dragCornerIdx = -1, boxStart = null, boxCur = null;
+  let dragCornerIdx = -1, boxStart = null, boxCur = null, dragItem = null, aspectWarnMsg = "";
   let items = [];
   let viewRect = { x: 0, y: 0, w: 300, h: 200 };
 
@@ -19569,9 +20147,19 @@ const WallPhoto = (() => {
       }
     }
     rctx.putImageData(dstData, 0, 0);
+    const topW = Math.hypot((corners[1].x - corners[0].x) * sw, (corners[1].y - corners[0].y) * sh);
+    const botW = Math.hypot((corners[2].x - corners[3].x) * sw, (corners[2].y - corners[3].y) * sh);
+    const lftH = Math.hypot((corners[3].x - corners[0].x) * sw, (corners[3].y - corners[0].y) * sh);
+    const rgtH = Math.hypot((corners[2].x - corners[1].x) * sw, (corners[2].y - corners[1].y) * sh);
+    const photoRatio = ((topW + botW) * 0.5) / Math.max(1, (lftH + rgtH) * 0.5);
+    const wallRatio = wallL / Math.max(0.5, wallH);
+    const ratioDiff = Math.abs(photoRatio - wallRatio) / Math.max(0.2, wallRatio);
+    aspectWarnMsg = ratioDiff > 0.32
+      ? `⚠️ La foto sembra più stretta/parziale rispetto alla parete (${wallL.toFixed(2)}×${wallH.toFixed(2)} m): se vedi l'immagine stirata, riposiziona i 4 angoli o riscatta frontalmente col grandangolo 0,5×.`
+      : "";
     stage = "rectified";
     syncControls(); render();
-    Utils.toast("✨ Parete raddrizzata in scala reale! Premi 🔍 Rileva Censiti o seleziona qualsiasi elemento BIM.");
+    Utils.toast(aspectWarnMsg ? "⚠️ Parete raddrizzata: foto parziale rilevata (vedi avviso)" : "✨ Parete raddrizzata! Premi 🔍 Rileva Censiti o adatta i box con gli angoli.", 3400);
   }
 
   // 5-CHANNEL OFFLINE WALL COMPUTER VISION DETECTOR (STRICTLY CENSUSED BIM ELEMENTS ONLY!)
@@ -20050,8 +20638,8 @@ const WallPhoto = (() => {
     document.getElementById("btnWpClearItems").style.display = items.length ? "inline-flex" : "none";
     document.getElementById("btnWpCommit").disabled = items.length === 0;
     const hint = document.getElementById("wpHint");
-    if (stage === "corners") hint.innerHTML = "Trascina i <b>4 pallini colorati</b> sugli angoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
-    else if (stage === "rectified") hint.innerHTML = `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b> (vista da dentro il vano): premi <b>🔍 Rileva Censiti</b> oppure scegli uno dei <b>45 elementi BIM censiti</b> e tocca/trascina sulla foto.`;
+    if (stage === "corners") hint.innerHTML = "📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da angolo ad angolo, usa anche il <b>grandangolo 0,5×</b>). Trascina i <b>4 angoli</b> sugli spigoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
+    else if (stage === "rectified") hint.innerHTML = (aspectWarnMsg ? `<div style="color:#fde68a;margin-bottom:4px;"><b>${aspectWarnMsg}</b></div>` : "") + `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b>: premi <b>🔍 Rileva Censiti</b>, oppure tocca/trascina per disegnare. Puoi <b>trascinare i 4 angoli di ogni riquadro</b> per adattarlo con precisione!`;
     const list = document.getElementById("wpDetectedList");
     list.textContent = "";
     items.forEach((it, idx) => {
@@ -20129,6 +20717,10 @@ const WallPhoto = (() => {
           ctx.fillStyle = meta.fill;
           ctx.strokeStyle = meta.col; ctx.lineWidth = 2.2;
           ctx.fillRect(x0, y1 - rh, rw, rh); ctx.strokeRect(x0, y1 - rh, rw, rh);
+          [[x0, y1 - rh], [x0 + rw, y1 - rh], [x0 + rw, y1], [x0, y1]].forEach(([hx, hy]) => {
+            ctx.fillStyle = "#ffffff"; ctx.strokeStyle = meta.col; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
           const tagTxt = `${meta.lbl} ${(it.width||0).toFixed(2)}×${(it.height||0).toFixed(2)}`;
           ctx.font = "700 8.8px ui-monospace, monospace";
           const tw = ctx.measureText(tagTxt).width + 8;
@@ -20389,7 +20981,24 @@ const WallPhoto = (() => {
           if (Math.hypot(pt.x - px, pt.y - py) < 22) dragCornerIdx = i;
         });
       } else if (stage === "rectified") {
-        boxStart = pt; boxCur = pt;
+        dragItem = null;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i], meta = KIND_META[it.kind] || KIND_META.door;
+          if (meta.mode !== "box") continue;
+          const bx = viewRect.x + (it.dist / wallL) * viewRect.w;
+          const bw = (it.width / wallL) * viewRect.w;
+          const by = viewRect.y + (1 - (it.z + it.height) / wallH) * viewRect.h;
+          const bh = (it.height / wallH) * viewRect.h;
+          const hPts = [[bx, by, "tl"], [bx + bw, by, "tr"], [bx + bw, by + bh, "br"], [bx, by + bh, "bl"]];
+          for (const [hx, hy, role] of hPts) {
+            if (Math.hypot(pt.x - hx, pt.y - hy) < 18) {
+              dragItem = { idx: i, role, x0: it.dist, x1: it.dist + it.width, z0: it.z, z1: it.z + it.height };
+              break;
+            }
+          }
+          if (dragItem) break;
+        }
+        if (!dragItem) { boxStart = pt; boxCur = pt; }
       }
     });
     canvas.addEventListener("pointermove", e => {
@@ -20397,12 +21006,25 @@ const WallPhoto = (() => {
       if (stage === "corners" && dragCornerIdx >= 0) {
         corners[dragCornerIdx] = { x: Utils.clamp((pt.x - viewRect.x) / viewRect.w, 0.01, 0.99), y: Utils.clamp((pt.y - viewRect.y) / viewRect.h, 0.01, 0.99) };
         render();
+      } else if (stage === "rectified" && dragItem) {
+        const it = items[dragItem.idx];
+        const xm = WalkScanner.round5cm(Utils.clamp(((pt.x - viewRect.x) / viewRect.w) * wallL, 0, wallL));
+        const zm = WalkScanner.round5cm(Utils.clamp((1 - (pt.y - viewRect.y) / viewRect.h) * wallH, 0, wallH));
+        let x0 = dragItem.x0, x1 = dragItem.x1, z0 = dragItem.z0, z1 = dragItem.z1;
+        if (dragItem.role === "tl" || dragItem.role === "bl") x0 = Math.min(xm, x1 - 0.25);
+        if (dragItem.role === "tr" || dragItem.role === "br") x1 = Math.max(xm, x0 + 0.25);
+        if (dragItem.role === "tl" || dragItem.role === "tr") z1 = Math.max(zm, z0 + 0.25);
+        if (dragItem.role === "bl" || dragItem.role === "br") z0 = Math.min(zm, z1 - 0.25);
+        it.dist = +x0.toFixed(2); it.width = +(x1 - x0).toFixed(2);
+        it.z = +z0.toFixed(2); it.height = +(z1 - z0).toFixed(2);
+        syncControls(); render();
       } else if (stage === "rectified" && boxStart) {
         boxCur = pt; render();
       }
     });
     canvas.addEventListener("pointerup", () => {
       if (stage === "corners") { dragCornerIdx = -1; return; }
+      if (stage === "rectified" && dragItem) { dragItem = null; syncControls(); render(); return; }
       if (stage === "rectified" && boxStart && boxCur) {
         const kind = document.getElementById("wpObjKind").value;
         const meta = KIND_META[kind] || KIND_META.door;
@@ -25367,6 +25989,7 @@ const FeedbackHub = (() => {
   }
 
   function toggleDictation() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud bloccata. Digita la nota localmente.", 3800); return; }
     if (fbListening) { stopDictation(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
@@ -25437,7 +26060,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.5",
+      appVersion: "v1.0.6",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -25490,14 +26113,15 @@ const FeedbackHub = (() => {
   }
 
   function sendFeedbackEmail() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: invio email esterno disattivato. Salva il pacchetto locale (.JSON/.PNG).", 4000); return; }
     const { payload, audit } = buildPayload();
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.5 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.6 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.5",
+      "Segnalazione utente — OpenRilievo BIM v1.0.6",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -25514,6 +26138,7 @@ const FeedbackHub = (() => {
   }
 
   function openGitHubPipelineIssue() {
+    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: apertura GitHub esterna disattivata. Salva il pacchetto locale (.JSON/.PNG).", 4000); return; }
     const { payload, audit } = buildPayload();
     renderAudit(audit);
     if (audit.status === "block" || payload.message.length < 10) return;
@@ -25521,7 +26146,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.5)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.6)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -25740,7 +26365,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.5",
+      version: "v1.0.6",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -25765,7 +26390,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.5 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.6 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -25866,7 +26491,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.5",
+      version: "v1.0.6",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -25910,7 +26535,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.5_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.6_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -25919,6 +26544,9 @@ const ControlManage = (() => {
   function startGuidedRoom4x3() {
     if (typeof UI !== "undefined" && UI.setAppMode) UI.setAppMode("basic", { persist: false, notify: false, closeLauncher: true });
     ProjectStore.enterEphemeralSandbox("Stanza Guidata 4x3 (Temporanea)");
+    if (ProjectStore.state.layers) ProjectStore.state.layers.ABACHI_2D = false;
+    const bAb = (typeof document !== "undefined") ? document.getElementById("btnAbaco2D") : null;
+    if (bAb) bAb.classList.remove("active");
     ProjectStore.addRoomWithSharedWalls(
       [{ x: 0, y: 0 }, { x: 4.0, y: 0 }, { x: 4.0, y: 3.0 }, { x: 0, y: 3.0 }],
       { rNum: 1, code: "VANO 01", use: "Stanza 1", mat: "parquet", H: 2.70 }
@@ -26008,36 +26636,86 @@ const ControlManage = (() => {
       const n = Number(v);
       return Number.isFinite(n) ? n : NaN;
     };
-    const hHabitual = parseOptNum(c.habitualHours);
-    const hApp = parseOptNum(c.appHours);
     const rate = parseOptNum(c.hourlyRate);
     const avoided = parseOptNum(c.avoidedExpenses);
     const added = parseOptNum(c.addedExpenses);
     const isSimulated = !!c.isSimulated;
     const source = isSimulated ? "Simulazione" : (c.source || "non_specificata");
+    const sameScopeQuality = (c.sameScopeQuality === undefined) ? true : !!c.sameScopeQuality;
 
-    // Forbid negative hours or invalid NaN numbers
-    if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
-        (hApp !== null && (!Number.isFinite(hApp) || hApp < 0)) ||
-        (rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
+    if ((rate !== null && (!Number.isFinite(rate) || rate < 0)) ||
         (avoided !== null && (!Number.isFinite(avoided) || avoided < 0)) ||
         (added !== null && (!Number.isFinite(added) || added < 0))) {
-      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false };
+      return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [] };
     }
 
-    // Both methods must have explicit time values; missing either method yields ND!
-    const hasBothTimes = (hHabitual !== null && hApp !== null);
-    const hoursFreed = hasBothTimes ? +(hHabitual - hApp).toFixed(3) : null;
-    const reductionPct = (hasBothTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
-    const capacityEur = (hasBothTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
-    // Both avoided and added expense fields must be present (or explicitly 0) to compute expense balance; empty -> ND!
-    const expenseBalanceEur = (avoided !== null && added !== null) ? +(avoided - added).toFixed(2) : null;
+    let hHabitual = null, hApp = null;
+    const phaseIssues = [];
+    const includedPhases = [];
+    const excludedPhases = [];
+
+    if (c.phases && typeof c.phases === "object") {
+      const phaseDefs = [
+        ["campo", "Campo"],
+        ["ufficio", "Viaggio+Ufficio"],
+        ["controlli", "Correzioni/Controlli"]
+      ];
+      let sumH = 0, sumA = 0;
+      for (const [key, label] of phaseDefs) {
+        const ph = c.phases[key] || {};
+        if (ph.excluded) {
+          excludedPhases.push(label);
+          continue;
+        }
+        const vh = parseOptNum(ph.habitual);
+        const va = parseOptNum(ph.app);
+        if ((vh !== null && (!Number.isFinite(vh) || vh < 0)) || (va !== null && (!Number.isFinite(va) || va < 0))) {
+          return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [`${label}: valore negativo o non numerico`] };
+        }
+        if (vh === null && va === null) {
+          phaseIssues.push(`${label}: inserire entrambe le durate (anche 0) oppure escludere la fase da entrambi i metodi`);
+        } else if (vh === null || va === null) {
+          phaseIssues.push(`${label}: confronto incoerente (presente solo in ${vh !== null ? "abituale" : "OpenRilievo"}; inserire 0 esplicito o escludere da entrambi)`);
+        } else {
+          includedPhases.push(label);
+          sumH += vh;
+          sumA += va;
+        }
+      }
+      if (!phaseIssues.length && includedPhases.length > 0) {
+        hHabitual = +sumH.toFixed(3);
+        hApp = +sumA.toFixed(3);
+      } else if (!includedPhases.length && !phaseIssues.length) {
+        phaseIssues.push("Nessuna fase inclusa nel confronto (tutte escluse)");
+      }
+    } else {
+      hHabitual = parseOptNum(c.habitualHours);
+      hApp = parseOptNum(c.appHours);
+      if ((hHabitual !== null && (!Number.isFinite(hHabitual) || hHabitual < 0)) ||
+          (hApp !== null && (!Number.isFinite(hApp) || hApp < 0))) {
+        return { ok: false, error: "negative_or_invalid_input", source, isSimulated, sameScopeQuality, sumHab: null, sumApp: null, hoursFreed: null, reductionPct: "ND", capacityEur: null, expenseBalanceEur: null, isWorse: false, phaseIssues: [] };
+      }
+    }
+
+    const coherentTimes = (hHabitual !== null && hApp !== null && phaseIssues.length === 0 && sameScopeQuality);
+    const hoursFreed = coherentTimes ? +(hHabitual - hApp).toFixed(3) : null;
+    const reductionPct = (coherentTimes && hHabitual > 0) ? +((hoursFreed / hHabitual) * 100).toFixed(2) : "ND";
+    const capacityEur = (coherentTimes && rate !== null && rate > 0) ? +(hoursFreed * rate).toFixed(2) : null;
+    const expenseBalanceEur = (avoided !== null && added !== null && sameScopeQuality) ? +(avoided - added).toFixed(2) : null;
+    const reason = !sameScopeQuality
+      ? "scope_quality_unconfirmed"
+      : (phaseIssues.length ? "incoherent_phases" : ((hHabitual === null || hApp === null) ? "missing_method_time" : null));
+
     return {
-      ok: hasBothTimes || expenseBalanceEur !== null,
+      ok: coherentTimes || (expenseBalanceEur !== null && !phaseIssues.length),
+      reason,
       comparisonScope: "single_case",
-      source, isSimulated,
+      source, isSimulated, sameScopeQuality,
+      includedPhases, excludedPhases, phaseIssues,
+      sumHab: coherentTimes ? hHabitual : null,
+      sumApp: coherentTimes ? hApp : null,
       hoursFreed, reductionPct, capacityEur, expenseBalanceEur,
-      isWorse: hasBothTimes && hoursFreed < 0
+      isWorse: coherentTimes && hoursFreed < 0
     };
   }
 

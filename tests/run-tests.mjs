@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.5)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.6)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.0.5 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.0.6 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -51,7 +51,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.5.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.5.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.6.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.6.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/20] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -229,7 +229,7 @@ assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundar
 assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
 console.log("✔ [11/20] gbXML 6.01 completeness, horizontal surfaces, boundary alignment & OCR vocab OK");
 console.log("✔ [12/20] Core 12 test groups PASSED 100%");
-// [13/20] v1.0.5: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
+// [13/20] v1.0.6: Motore Fili Fissi (inner/center/outer), Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D default ON
 ProjectStore.resetDemo();
 assert.equal(ProjectStore.isLayerOn("ABACHI_2D"), true, "ABACHI_2D must be ON by default so 2D right-side schedules appear");
 const wRefTest = { id: "wf_1", wallCode: "9.1", globalId: Utils.ifcGuid(), x1: 0, y1: 0, x2: 4.0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", innerSide: 1, referenceLine: "inner" };
@@ -275,7 +275,7 @@ fs.writeFileSync("/tmp/v159_fili_fissi.ifc", ifcV159, "utf8");
 assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v159_fili_fissi.ifc"], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
 assert.ok(html.includes('id="btnPickWallArc"') && html.includes('id="toolsPopover"') && html.includes('id="modalMisuraCasa"') && landingHtml.includes('id="foto-parete"'), "v1.59 UI & landing markers must exist");
 console.log("✔ [13/20] v1.59_2026 Fili Fissi, Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D & IFC4X3 PASSED");
-// [14/20] v1.0.5: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
+// [14/20] v1.0.6: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
 ProjectStore.resetDemo();
 const winOp = ProjectStore.state.openings.find(o => o.kind === "window");
 winOp.frameMat = "legno"; winOp.glassType = "triplo"; winOp.hasShutterBox = true; winOp.shutterBoxType = "filo_muro";
@@ -308,13 +308,13 @@ const hvSogg = Utils.computeRoomHVAC(ProjectStore.state.rooms[0], ProjectStore.s
 assert.ok(hvSogg.vol > 10 && hvSogg.reqBtuCool > 1000 && hvSogg.reqKwHeat > 0.5, "HVAC room calculation must estimate cooling BTU and heating kW");
 assert.ok(html.includes('id="tblHVAC"') && landingHtml.includes("WORKFLOW REALE DELL'INTERFACCIA"), "v1.60 HVAC schedule & workflow section must exist");
 console.log("✔ [14/20] v1.60_2026 Windows Thermal/IFC, Modular Wardrobe/Kitchen, HVAC BTU Check & Light Abachi PASSED");
-// [15/20] v1.0.5: Clean DEMO startup (no silent auto-load old file), 3D Quotes ON by default, Rich Site (#foto-parete + #comandi-vocali + #esempi) & Complete Manual
+// [15/20] v1.0.6: Clean DEMO startup (no silent auto-load old file), 3D Quotes ON by default, Rich Site (#foto-parete + #comandi-vocali + #esempi) & Complete Manual
 assert.ok(html.includes('showWallLabels = true'), "3D wall quotes must be visible by default on open");
 assert.ok(landingHtml.includes('id="voce"') && landingHtml.includes('id="esempi"') && landingHtml.includes('DemoFinestraFronte.jpg'), "Landing must showcase Foto Parete real images, Voice commands & Examples gallery");
 const manTxt = fs.readFileSync("docs/manuale.html", "utf8");
 assert.ok(manTxt.length > 12000 && manTxt.includes('id="cap-voce"') && manTxt.includes('Stretch 4 Spigoli'), "Operational manual must be comprehensive and cover Speech & Foto Parete");
 console.log("✔ [15/20] v1.61_2026 Clean Startup, 3D Default Quotes, Rich Site Showcase & Complete Manual PASSED");
-// [16/20] v1.0.5: 18 New Natural Voice/Text Commands + Luminous Home Page (100% Locale, Senza AI + 6 Real Demo Photos)
+// [16/20] v1.0.6: 18 New Natural Voice/Text Commands + Luminous Home Page (100% Locale, Senza AI + 6 Real Demo Photos)
 ProjectStore.resetDemo();
 VoiceCmd.run("Altezza appartamento 3 metri");
 assert.equal(ProjectStore.state.roomHeight, 3.00, "Voice height command must set apartment height to 3.00m");
@@ -337,10 +337,10 @@ const elBeforeSplit = ProjectStore.state.electrical.length;
 VoiceCmd.run("Aggiungi split 12000 btu caldo freddo su parete 1.2");
 assert.equal(ProjectStore.state.electrical.length, elBeforeSplit + 1);
 assert.equal(ProjectStore.state.electrical[ProjectStore.state.electrical.length - 1].btu, 12000);
-assert.ok(landingHtml.includes("Elaborazione locale") && landingHtml.includes("nessuna AI") && landingHtml.includes("DemoCucina360.jpg") && landingHtml.includes("fpRange"), "v1.0.5 luminous home page must include Local/No-AI positioning, Before/After slider & all real demo photos");
-console.log("✔ [16/20] v1.0.5 18 New Voice/Text Commands & Luminous Local/No-AI Home Page PASSED");
+assert.ok(landingHtml.includes("Elaborazione locale") && landingHtml.includes("nessuna AI") && landingHtml.includes("DemoCucina360.jpg") && landingHtml.includes("fpRange"), "v1.0.6 luminous home page must include Local/No-AI positioning, Before/After slider & all real demo photos");
+console.log("✔ [16/20] v1.0.6 18 New Voice/Text Commands & Luminous Local/No-AI Home Page PASSED");
 
-// [17/20] v1.0.5 Freeze: Numerical Accuracy, WCAG 69/69 Labels, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 Complete IFC4X3 Models
+// [17/20] v1.0.6 Freeze: Numerical Accuracy, WCAG 69/69 Labels, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 Complete IFC4X3 Models
 const accRoom = { id: "r_acc", code: "VANO 01", use: "Soggiorno", height: 3.00, isTrueInner: true, poly: [{x:0,y:0},{x:4,y:0},{x:4,y:3},{x:0,y:3}] };
 const accCol = [{ id: "c_acc", kind: "pillar", x: 2.0, y: 1.5, L: 0.30, P: 0.30, H: 3.00 }];
 const accNet = Utils.computeRoomNetArea(accRoom, [], accCol);
@@ -372,7 +372,7 @@ for (const m of bodyRaw.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
 }
 assert.ok(/script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(landingHtml) && !landingHtml.includes("script-src 'self' 'unsafe-inline'"), "index.html must use strict SHA-256 CSP without unsafe-inline");
 assert.ok(/script-src-elem 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(html), "app.html must bind script-src-elem to SHA-256 hash");
-assert.ok(landingHtml.includes("confronto-cad") && landingHtml.includes("AutoCAD LT") && landingHtml.includes("ZWCAD") && landingHtml.includes("EMERGENZA"), "Landing v1.0.5 must include CAD 2D comparison & 3 modes (incl. Coming Soon AeDES)");
+assert.ok(landingHtml.includes("confronto-cad") && landingHtml.includes("AutoCAD LT") && landingHtml.includes("ZWCAD") && landingHtml.includes("EMERGENZA"), "Landing v1.0.6 must include CAD 2D comparison & 3 modes (incl. Coming Soon AeDES)");
 if (globalThis.crypto && globalThis.crypto.subtle) {
   const samplePlain = JSON.stringify({ name: "TestAES", ok: true });
   const encJson = await Security.encryptProjectPayload(samplePlain, "Passphrase#2026");
@@ -382,9 +382,9 @@ if (globalThis.crypto && globalThis.crypto.subtle) {
 for (const fn of ["examples/Demo_01_Appartamento_Completo_IFC4X3.ifc", "examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc", "examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc", "examples/Demo_01_Appartamento_gbXML_601.xml"]) {
   assert.ok(fs.existsSync(fn) && fs.statSync(fn).size > 5000, `Missing complete example model: ${fn}`);
 }
-console.log("✔ [17/20] v1.0.5 Freeze: Numerical Accuracy, WCAG 69/69, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 IFC4X3 Models PASSED");
+console.log("✔ [17/20] v1.0.6 Freeze: Numerical Accuracy, WCAG 69/69, CSP SHA-256, AES-256-GCM, Demo Villetta & 3 IFC4X3 Models PASSED");
 
-// [18/20] v1.0.5 LTS Bugfix: WebGL3D Context Recovery & Attrib Cleanup, WallPhoto DPR/Strict Detect, Door Rule Fix, Distinct 2-Row Header, Tab Order & Mobile CTA Bar
+// [18/20] v1.0.6 LTS Bugfix: WebGL3D Context Recovery & Attrib Cleanup, WallPhoto DPR/Strict Detect, Door Rule Fix, Distinct 2-Row Header, Tab Order & Mobile CTA Bar
 assert.ok(html.includes("webglcontextrestored") && html.includes("disableVertexAttribArray"), "WebGL3D must handle context loss/recovery and clean up vertex attrib arrays");
 assert.ok(html.includes("CH3b: OPEN DOORWAYS") && html.includes("cleanPlasterRing"), "WallPhoto must include open-door detector and strict plaster-ring/rib filters");
 const doorSingleRoomWall = [{ id: "w_s", x1: 0, y1: 0, x2: 4, y2: 0, thickness: 0.3, height: 2.7, wallType: "external", innerSide: 1 }];
@@ -397,21 +397,21 @@ const idx3d   = bodyRaw.indexOf('data-tab="view3d"');
 const idxSch  = bodyRaw.indexOf('data-tab="schedules"');
 const idx360  = bodyRaw.indexOf('data-tab="photo360"');
 assert.ok(idxPlan < idxMat && idxMat < idx3d && idx3d < idxSch && idxSch < idx360, "Tab order must be Plan 2D -> Materiali -> 3D -> Abachi -> Foto 360");
-assert.ok(landingHtml.includes('id="mobCtaBar"') && landingHtml.includes("DemoCameraReale.jpg") && landingHtml.includes('id="foto-360-3d"') && landingHtml.includes("Aggiungi vano adiacente su parete 1.4"), "Landing v1.0.5 must include mobile CTA bar, real bedroom photo, 360->3D wipe & 5th voice command");
+assert.ok(landingHtml.includes('id="mobCtaBar"') && landingHtml.includes("DemoCameraReale.jpg") && landingHtml.includes('id="foto-360-3d"') && landingHtml.includes("Aggiungi vano adiacente su parete 1.4"), "Landing v1.0.6 must include mobile CTA bar, real bedroom photo, 360->3D wipe & 5th voice command");
 assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraReale.jpg must exist");
-console.log("✔ [18/20] v1.0.5 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
+console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
 
-// [19/20] v1.0.5 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
-assert.ok(markup.includes('class="ml-shell"') && markup.includes('AeDES</strong> (in corso)'), "v1.0.5 launcher must use compact centered square shell and slim AeDES (in corso)");
+// [19/20] v1.0.6 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
+assert.ok(markup.includes('class="ml-shell"') && markup.includes('AeDES</strong> (in corso)'), "v1.0.6 launcher must use compact centered square shell and slim AeDES (in corso)");
 assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") && html.includes("clampPhysicalBox"), "3D entrance arrow must use triangular prism and WallPhoto must enforce physical fancoil height limits");
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");
 const snapVer = Exporters.buildReleaseSnapshot();
-assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.5_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.5_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.5");
-assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.5_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.5_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.5");
-console.log("✔ [19/20] v1.0.5 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
+assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.6_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.6");
+assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.6_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.6");
+console.log("✔ [19/20] v1.0.6 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
 
-// [20/20] v1.0.5 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
+// [20/20] v1.0.6 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
 // 20a. All 9 P0 VoiceCmd phrases + cm/decimals starting from NON-DEFAULT preconditions (H=2.85, North=15)
 const resetClean = (h = 2.85, north = 15) => {
   ProjectStore.resetEmptyImmediate({ roomHeight: h, northDeg: north });
@@ -570,7 +570,7 @@ const sperHtml = fs.readFileSync("sperimenta-ente.html", "utf8");
 assert.ok(landingHtml.includes("Utilizzala, è gratuita") && landingHtml.includes("Confronto costi e tempi") && landingHtml.includes("Costo indicativo delle licenze considerate") && landingHtml.includes("Rilievo manuale su carta") && landingHtml.includes("Prendo le misure") && landingHtml.includes("Esporta in PDF Abachi") && landingHtml.includes("Misure delle pareti sempre visibili") && landingHtml.includes("Posizione e dati climatici sito"));
 assert.ok(sperHtml.includes("Quanto lavoro si può risparmiare?") && sperHtml.includes("FONTE: SIMULAZIONE") && /script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(sperHtml), "sperimenta-ente.html must host #quanto-lavoro with strict SHA-256 CSP");
 assert.ok(landingHtml.indexOf('id="modalita"') < landingHtml.indexOf('id="foto-parete"') && landingHtml.indexOf('id="voce"') < landingHtml.indexOf('id="esempi"') && landingHtml.indexOf('id="esempi"') < landingHtml.indexOf('id="locale"'), "Landing section order must follow modalita->foto-parete and esempi(penultimate)->locale(last)");
-assert.ok(landingHtml.includes("https://www.linkedin.com/in/piergiorgiomarchione") && landingHtml.includes('id="chi-sono"') && landingHtml.includes('id="aggiornamenti"') && landingHtml.includes("r372554954") && landingHtml.includes("r918678735"), "Landing must include Chi sono + LinkedIn + Aggiornamenti + v1.0.5 buildingSMART reports");
+assert.ok(landingHtml.includes("https://www.linkedin.com/in/piergiorgiomarchione") && landingHtml.includes('id="chi-sono"') && landingHtml.includes('id="aggiornamenti"') && landingHtml.includes("r372554954") && landingHtml.includes("r918678735"), "Landing must include Chi sono + LinkedIn + Aggiornamenti + v1.0.3 buildingSMART reports");
 assert.ok(html.includes('id="btnFeedbackQuick"') && html.includes('id="btnFbDictate"') && html.includes('id="btnFbEmail"'), "App must expose 1-tap Feedback button, voice dictation & email export");
 assert.ok(fs.existsSync(".github/ISSUE_TEMPLATE/feedback_utente.yml") && fs.existsSync(".github/workflows/feedback-triage.yml"), "Semiautomatic GitHub feedback template & triage workflow must exist");
 const evHtml = fs.readFileSync("evidenze.html", "utf8");
@@ -597,4 +597,74 @@ assert.equal(ProjectStore.state.site.zona, "C");
 assert.equal(ProjectStore.state.site.gg, 1282);
 assert.ok(html.includes('id="btnScMapEnable"') && html.includes('id="chkScCatasto"') && html.includes("wms.cartografia.agenziaentrate.gov.it") && html.includes("connect-src 'none'"), "Dual-profile zero-library map & Catasto AdE WMS must be present while preserving connect-src none");
 
-console.log("✔ [20/20] v1.0.5 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
+
+// 20i. v1.0.6 UX & Field Polish: Fixed Bottom-Right North, Scrollable Bottom Bar w/ Arrows, Big Mic, Unique VANO numbering, Responsive Header & guida-strumenti.html
+assert.ok(html.includes('id="bbScrollLeft"') && html.includes('id="bbScrollRight"') && html.includes('id="bbMic"') && html.includes('id="modalBasicStart"'), "v1.0.6 scrollable bottom bar arrows, Basic Mic & onboarding modal must exist");
+assert.ok(html.includes("function getNorthScreenPos()") && html.includes("recog.interimResults = true") && html.includes("grandangolo"), "v1.0.6 fixed North compass, live interim speech & WallPhoto wide-angle instructions must exist");
+assert.ok(landingHtml.includes('id="btnNavMob"') && landingHtml.includes('id="mobNavDrawer"') && landingHtml.includes("./guida-strumenti.html"), "Landing must include responsive 1-row mobile hamburger drawer & guida-strumenti.html link");
+assert.ok(fs.existsSync("guida-strumenti.html") && fs.existsSync("scripts/capture-microvideos.mjs"), "guida-strumenti.html & capture-microvideos.mjs must exist");
+const guidaHtml = fs.readFileSync("guida-strumenti.html", "utf8");
+assert.ok(guidaHtml.includes("overflow-wrap: anywhere") && guidaHtml.includes('class="tbl-wrap"') && /script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(guidaHtml), "guida-strumenti.html must enforce 390px anti-overflow & strict SHA-256 CSP");
+ProjectStore.resetEmptyImmediate({ roomHeight: 2.70 });
+ProjectStore.addRoomWithSharedWalls([{x:0,y:0},{x:3,y:0},{x:3,y:3},{x:0,y:3}], { code: "VANO 01", use: "Stanza 1", H: 2.70 });
+ProjectStore.addRoomWithSharedWalls([{x:4,y:0},{x:7,y:0},{x:7,y:3},{x:4,y:3}], { code: "VANO 01", use: "Stanza 2", H: 2.70 });
+assert.equal(new Set(ProjectStore.state.rooms.map(r => r.code)).size, 2, "addRoomWithSharedWalls must prevent duplicate VANO 01 codes");
+
+
+// 20j. Revisione 02_Neon.md (Items 1..9): Speech onend safety, Strict Italian parser, Exact Room/Wall/Opening targeting, Phase-paired Economic ND, PA Mode, Offline SW & Media!
+resetClean(2.70, 0);
+VoiceCmd.run("Disegna stanza 1 4x3");
+{
+  const fakeInput = { value: "", focus() {} };
+  const fakeSR = {};
+  VoiceCmd.createSpeechSession(fakeSR, { inputEl: fakeInput, confirmGlobal: false });
+  fakeSR.onstart();
+  fakeSR.onresult({ resultIndex: 0, results: [{ isFinal: false, 0: { transcript: "Altezza appartamento 3 metri" } }] });
+  assert.equal(fakeInput.value, "Altezza appartamento 3 metri", "Provisional text kept editable in input");
+  fakeSR.onerror({ error: "aborted" });
+  fakeSR.onend();
+  assert.equal(ProjectStore.state.roomHeight, 2.70, "Item 1: provisional + aborted + onend MUST NOT change height from 2.70 to 3.00");
+}
+resetClean(2.70, 0);
+{
+  const fakeInput = { value: "", focus() {} };
+  const fakeSR = {};
+  VoiceCmd.createSpeechSession(fakeSR, { inputEl: fakeInput, confirmGlobal: false });
+  fakeSR.onstart();
+  fakeSR.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "Disegna una parete di 4 metri" } }] });
+  fakeSR.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: "Disegna una parete di 4 metri" } }] });
+  fakeSR.onend();
+  assert.equal(ProjectStore.state.walls.length, 1, "Item 1: duplicate final result MUST execute only once");
+}
+resetClean(2.70, 0);
+VoiceCmd.run("Disegna una parete di quattro virgola trentadue metri");
+assert.equal(+Utils.wallVec(ProjectStore.state.walls[0]).len.toFixed(2), 4.32, "Item 2: 'quattro virgola trentadue metri' -> 4.32 m");
+resetClean(2.70, 0);
+VoiceCmd.run("Disegna una parete di 2 m 70 cm");
+assert.equal(+Utils.wallVec(ProjectStore.state.walls[0]).len.toFixed(2), 2.70, "Item 2: '2 m 70 cm' -> 2.70 m");
+resetClean(2.70, 0);
+VoiceCmd.run("Disegna una parete di un metro");
+assert.equal(+Utils.wallVec(ProjectStore.state.walls[0]).len.toFixed(2), 1.00, "Item 2: singular 'un metro' -> 1.00 m");
+resetClean(2.70, 0);
+assert.equal(VoiceCmd.run("Disegna una parete di 2 m 150 cm").ok, false, "Item 2: dictation error '2 m 150 cm' rejected");
+assert.equal(ProjectStore.state.walls.length, 0);
+assert.equal(VoiceCmd.run("Disegna una parete di 4,,32 m").ok, false, "Item 2: malformed separator rejected");
+assert.equal(ProjectStore.state.walls.length, 0);
+resetClean(2.70, 0);
+ProjectStore.addRoomWithSharedWalls([{x:0,y:0},{x:3,y:0},{x:3,y:3},{x:0,y:3}], { rNum: 3, code: "VANO 03", use: "Camera", H: 2.70 });
+assert.equal(VoiceCmd.run("Altezza vano 1 2,40").ok, false, "Item 3: 'Altezza vano 1 2,40' when only VANO 03 exists must fail");
+assert.equal(ProjectStore.state.rooms[0].height, 2.70, "Item 3: VANO 03 MUST remain untouched at 2.70 m");
+assert.equal(VoiceCmd.run("Altezza vano 3 2,40").ok, true, "Item 3: exact 'Altezza vano 3 2,40' must succeed");
+assert.equal(ProjectStore.state.rooms[0].height, 2.40);
+const econIncoh = ControlManage.computeWorkSavingsCase({
+  sameScopeQuality: true,
+  phases: { campo: { habitual: 5, app: "" }, ufficio: { habitual: "", app: 1 }, controlli: { excluded: true } }
+});
+assert.equal(econIncoh.reductionPct, "ND", "Item 4: 5h field-only vs 1h office-only MUST produce ND");
+for (const vid of ["01_crea_vano.webm","02_muro_singolo_arco.webm","03_catasto_auto.webm","04_infissi_arredi.webm","05_foto_parete.webm","06_voce_3d.webm","workflow_showcase.webm"]) {
+  assert.ok(fs.existsSync("docs/assets/videos/" + vid), "Item 7: missing WebM clip " + vid);
+}
+assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8").includes("guida-offline.html"), "Item 9: SW must precache guida-offline.html");
+assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="btnBasicActRoom"') && html.includes("Crea stanza") && html.includes("Aggiungi apertura") && html.includes("Controlla quantità"), "Items 8/9: PA Mode & 3 Basic contextual actions must exist");
+
+console.log("✔ [20/20] v1.0.6 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

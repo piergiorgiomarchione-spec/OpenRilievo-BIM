@@ -1,4 +1,4 @@
-name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.5)
+name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.6)
 
 on:
   push:
@@ -32,22 +32,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.5.html (with SHA-256 CSP)
+      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.6.html (with SHA-256 CSP)
         run: node scripts/build-singlefile.mjs
       - name: Verify committed HTMLs match fresh build (blocking gate)
-        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.5.html
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.6.html
       - name: Run full 20/20 QA, Numerical Accuracy, WCAG, P0 VoiceCmd & Crypto test suite
         run: node tests/run-tests.mjs
       - name: Install strict Python OpenBIM & YAML validators (pyyaml, lxml, ezdxf, ifcopenshell)
         run: python3 -m pip install --quiet pyyaml lxml ezdxf ifcopenshell pytest lark
       - name: Validate publiccode.yml v0.4 rules (reproducible script)
         run: python3 scripts/validate-publiccode.py publiccode.yml
-      - name: Validate publiccode.yml coherence (v1.0.5, stable, EUPL-1.2, gdpr=true)
-        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.5'; assert d['developmentStatus']=='stable'; assert d['it']['conforme']['gdpr'] is True; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'])"
-      - name: Blocking gbXML 6.01 validation (runtime + examples)
+      - name: Validate publiccode.yml with official publiccode-parser v5.6.0
+        uses: italia/publiccode-parser-action@v5.6.0
+        with:
+          publiccode: publiccode.yml
+      - name: Validate publiccode.yml coherence (v1.0.6, stable, EUPL-1.2, no forced gdpr=true)
+        run: python3 -c "import yaml; d=yaml.safe_load(open('publiccode.yml')); assert d['legal']['license']=='EUPL-1.2'; assert d['softwareVersion']=='1.0.6'; assert d['developmentStatus']=='stable'; assert 'building-management' not in d['categories']; assert d['landingURL']=='https://openrilievo.it/'; print('publiccode.yml OK:', d['softwareVersion'], d['developmentStatus'], d['categories'])"
+      - name: Blocking gbXML 6.01 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
-          python3 scripts/validate-gbxml-xsd.py /tmp/demo_v155_gbxml.xml
-          python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xml
+          curl -fsSL https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd -o /tmp/GreenBuildingXML_Ver6.01.xsd
+          sha256sum /tmp/GreenBuildingXML_Ver6.01.xsd
+          python3 scripts/validate-gbxml-xsd.py --require-xsd /tmp/demo_v155_gbxml.xml /tmp/GreenBuildingXML_Ver6.01.xsd
+          python3 scripts/validate-gbxml-xsd.py --require-xsd examples/Demo_01_Appartamento_gbXML_601.xml /tmp/GreenBuildingXML_Ver6.01.xsd
       - name: Blocking IfcOpenShell EXPRESS & ezdxf validation (ALL 3 complete models + runtime export)
         run: |
           python3 scripts/validate-ifc.py examples/Demo_01_Appartamento_Completo_IFC4X3.ifc

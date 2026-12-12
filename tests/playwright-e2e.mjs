@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.5.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.6.html");
 const landUrl = "file://" + path.resolve("index.html");
 const outDir = path.resolve("docs/screenshots_v103");
 fs.mkdirSync(outDir, { recursive: true });
@@ -21,6 +21,19 @@ const browser = await chromium.launch({ headless: true });
   await page.goto(landUrl, { waitUntil: "load" });
   await page.waitForTimeout(300);
   assert.equal(errs.length, 0, `Landing page errors: ${errs.join("; ")}`);
+  await ctx.close();
+}
+
+
+// 1b. Landing responsive overflow check at 320/360/390/768/1440 px
+for (const vw of [320, 360, 390, 768, 1440]) {
+  const ctx = await browser.newContext({ viewport: { width: vw, height: 800 }, hasTouch: vw < 500 });
+  const page = await ctx.newPage();
+  await page.goto(landUrl, { waitUntil: "load" });
+  await page.waitForTimeout(200);
+  const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(ov <= 1, `Landing horizontal overflow at ${vw}px: +${ov}px`);
+  await page.screenshot({ path: path.join(outDir, `landing_${vw}px.png`) });
   await ctx.close();
 }
 

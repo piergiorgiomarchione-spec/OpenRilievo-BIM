@@ -1,16 +1,15 @@
-# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.5`
+# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.6`
 
-- **Software:** OpenRilievo BIM `v1.0.5`
-- **Data aggiornamento:** 2026-12-10
-- **Stato dichiarazione trasparente:** **Controlli automatici superati; audit manuale completo con lettori schermo pianificato per `v1.2.0`.** Il software non dichiara conformità formale WCAG 2.1 AA fino al completamento delle prove con utenti e tecnologie assistive su dispositivi reali (`publiccode.yml: lineeGuidaDesign: false`).
+- **Software:** OpenRilievo BIM `v1.0.6` (revisione pre-pubblicazione 2026-12-12)
+- **Stato dichiarazione trasparente:** controlli automatici/strutturali aggiornati; **audit manuale con lettori di schermo (NVDA, VoiceOver, TalkBack) e verifica `axe-core` su browser reale ancora da completare prima di qualsiasi dichiarazione formale WCAG 2.1 AA** (`publiccode.yml: lineeGuidaDesign: false`).
 
-## Tab. 1 — Verifiche automatiche completate vs collaudi manuali aperti
-
-| Ambito WCAG 2.1 | Stato in `v1.0.5` | Dettaglio verificabile |
-| :--- | :--- | :--- |
-| Etichette campi form (`1.3.1` / `3.3.2` / `4.1.2`) | **✅ Superato (69/69 = 100%)** | Tutti i 69 `<input>`, `<select>` e `<textarea>` in `src/body.html` hanno `<label for="...">` o `aria-label`; i campi dinamici dell'ispettore (`17_UI.js`) generano `id` + `htmlFor` univoci. Verificato automaticamente in CI (`tests/run-tests.mjs [17/17]`). |
-| Viewport zoom (`1.4.4`) | **✅ Superato** | Assenza di `user-scalable=no` e `maximum-scale=1.0`. |
-| Modali ARIA (`role="dialog"`, `aria-modal="true"`) | **✅ Superato** | Presente su tutti i modali principali; stato `role="status"` su `#toast`. |
-| Target touch ergonomici (`2.5.5` / `2.5.8`) | **✅ Migliorato (`>= 44×44 px`)** | Media query `@media (pointer: coarse)` applica `min-height: 44px; min-width: 44px` su toolbar, tab, dock, HUD e campi form touch. |
-| Lettori schermo (NVDA, VoiceOver, TalkBack) | **⏳ Aperto (pianificato `v1.2.0`)** | Collaudo manuale con utenti reali e navigazione tastiera su canvas 2D/3D da documentare con verbale dedicato. |
-| Leggibilità PDF / Fascicolo PA stampato | **⏳ Aperto** | Da verificare su stampa fisica multi-piano con ingrandimento. |
+## Verifiche applicate nella revisione `v1.0.6`
+| Ambito WCAG 2.1 | Stato | Dettaglio |
+| :--- | :---: | :--- |
+| Etichette controlli form (`1.3.1` / `3.3.2` / `4.1.2`) | **✅ Verificato staticamente (`81/81`)** | Tutti i controlli in `src/body.html` sono associati a `<label for>` o `aria-label`. |
+| Corrispondenza etichetta visibile / nome accessibile (`2.5.3`) | **✅ Corretto (0 mismatch)** | Allineati tutti i controlli in `src/body.html` e `src/landing.html` (`.brand`, `Altro`, `Selez.`, `Sicur.`, `Strum.`, `Crea stanza`, `Infissi`, `Voce`, `Catasto`, `Strutt.`, launcher). |
+| Semantica `.tabs` e gruppi selezione Home (`4.1.2`) | **✅ Corretto** | Separato `#btnRenderStyle` dal `role="tablist"` dell'app; convertiti i 3 gruppi di selezione della Home a `role="group"` con `aria-pressed="true/false"`. |
+| Tabelle scorrevoli da tastiera (`2.1.1`) | **✅ Corretto** | Aggiunto `tabindex="0" role="region"` e `:focus-visible` su tutti i contenitori `.tbl-wrap`. |
+| Gestione e ripristino focus (`2.4.3`) | **✅ Corretto** | `openModal`/`closeModals` e il menu mobile `#btnNavMob`/`#mobNavDrawer` spostano il focus all'apertura, supportano `Escape` e ripristinano il focus sul controllo di origine alla chiusura. |
+| Reflow 320 px (`1.4.10`) | **✅ Corretto via CSS** | Breakpoint `<= 420 px` e `<= 350 px` su `.hdr-inner`, `.brand`, `.ver-pill`, `.hdr-mob-actions` e `#btnNavMob`. *(Da confermare con screenshot Playwright a 320/360/390/768/1440 px in CI.)* |
+| Lettori schermo reali (NVDA, VoiceOver, TalkBack) & `axe-core` live | **⏳ Non eseguito in sandbox** | Da eseguire in CI/browser reale e su dispositivi reali Samsung/iPhone. |

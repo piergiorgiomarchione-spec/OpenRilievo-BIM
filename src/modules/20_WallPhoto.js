@@ -4,7 +4,7 @@ const WallPhoto = (() => {
   let wallId = null, wallL = 4.0, wallH = 2.70;
   let srcImg = null, rectCanvas = null, stage = "empty";
   let corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
-  let dragCornerIdx = -1, boxStart = null, boxCur = null;
+  let dragCornerIdx = -1, boxStart = null, boxCur = null, dragItem = null, aspectWarnMsg = "";
   let items = [];
   let viewRect = { x: 0, y: 0, w: 300, h: 200 };
 
@@ -155,9 +155,19 @@ const WallPhoto = (() => {
       }
     }
     rctx.putImageData(dstData, 0, 0);
+    const topW = Math.hypot((corners[1].x - corners[0].x) * sw, (corners[1].y - corners[0].y) * sh);
+    const botW = Math.hypot((corners[2].x - corners[3].x) * sw, (corners[2].y - corners[3].y) * sh);
+    const lftH = Math.hypot((corners[3].x - corners[0].x) * sw, (corners[3].y - corners[0].y) * sh);
+    const rgtH = Math.hypot((corners[2].x - corners[1].x) * sw, (corners[2].y - corners[1].y) * sh);
+    const photoRatio = ((topW + botW) * 0.5) / Math.max(1, (lftH + rgtH) * 0.5);
+    const wallRatio = wallL / Math.max(0.5, wallH);
+    const ratioDiff = Math.abs(photoRatio - wallRatio) / Math.max(0.2, wallRatio);
+    aspectWarnMsg = ratioDiff > 0.32
+      ? `⚠️ La foto sembra più stretta/parziale rispetto alla parete (${wallL.toFixed(2)}×${wallH.toFixed(2)} m): se vedi l'immagine stirata, riposiziona i 4 angoli o riscatta frontalmente col grandangolo 0,5×.`
+      : "";
     stage = "rectified";
     syncControls(); render();
-    Utils.toast("✨ Parete raddrizzata in scala reale! Premi 🔍 Rileva Censiti o seleziona qualsiasi elemento BIM.");
+    Utils.toast(aspectWarnMsg ? "⚠️ Parete raddrizzata: foto parziale rilevata (vedi avviso)" : "✨ Parete raddrizzata! Premi 🔍 Rileva Censiti o adatta i box con gli angoli.", 3400);
   }
 
   // 5-CHANNEL OFFLINE WALL COMPUTER VISION DETECTOR (STRICTLY CENSUSED BIM ELEMENTS ONLY!)
@@ -636,8 +646,8 @@ const WallPhoto = (() => {
     document.getElementById("btnWpClearItems").style.display = items.length ? "inline-flex" : "none";
     document.getElementById("btnWpCommit").disabled = items.length === 0;
     const hint = document.getElementById("wpHint");
-    if (stage === "corners") hint.innerHTML = "Trascina i <b>4 pallini colorati</b> sugli angoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
-    else if (stage === "rectified") hint.innerHTML = `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b> (vista da dentro il vano): premi <b>🔍 Rileva Censiti</b> oppure scegli uno dei <b>45 elementi BIM censiti</b> e tocca/trascina sulla foto.`;
+    if (stage === "corners") hint.innerHTML = "📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da angolo ad angolo, usa anche il <b>grandangolo 0,5×</b>). Trascina i <b>4 angoli</b> sugli spigoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
+    else if (stage === "rectified") hint.innerHTML = (aspectWarnMsg ? `<div style="color:#fde68a;margin-bottom:4px;"><b>${aspectWarnMsg}</b></div>` : "") + `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b>: premi <b>🔍 Rileva Censiti</b>, oppure tocca/trascina per disegnare. Puoi <b>trascinare i 4 angoli di ogni riquadro</b> per adattarlo con precisione!`;
     const list = document.getElementById("wpDetectedList");
     list.textContent = "";
     items.forEach((it, idx) => {
@@ -715,6 +725,10 @@ const WallPhoto = (() => {
           ctx.fillStyle = meta.fill;
           ctx.strokeStyle = meta.col; ctx.lineWidth = 2.2;
           ctx.fillRect(x0, y1 - rh, rw, rh); ctx.strokeRect(x0, y1 - rh, rw, rh);
+          [[x0, y1 - rh], [x0 + rw, y1 - rh], [x0 + rw, y1], [x0, y1]].forEach(([hx, hy]) => {
+            ctx.fillStyle = "#ffffff"; ctx.strokeStyle = meta.col; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
           const tagTxt = `${meta.lbl} ${(it.width||0).toFixed(2)}×${(it.height||0).toFixed(2)}`;
           ctx.font = "700 8.8px ui-monospace, monospace";
           const tw = ctx.measureText(tagTxt).width + 8;
@@ -975,7 +989,24 @@ const WallPhoto = (() => {
           if (Math.hypot(pt.x - px, pt.y - py) < 22) dragCornerIdx = i;
         });
       } else if (stage === "rectified") {
-        boxStart = pt; boxCur = pt;
+        dragItem = null;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i], meta = KIND_META[it.kind] || KIND_META.door;
+          if (meta.mode !== "box") continue;
+          const bx = viewRect.x + (it.dist / wallL) * viewRect.w;
+          const bw = (it.width / wallL) * viewRect.w;
+          const by = viewRect.y + (1 - (it.z + it.height) / wallH) * viewRect.h;
+          const bh = (it.height / wallH) * viewRect.h;
+          const hPts = [[bx, by, "tl"], [bx + bw, by, "tr"], [bx + bw, by + bh, "br"], [bx, by + bh, "bl"]];
+          for (const [hx, hy, role] of hPts) {
+            if (Math.hypot(pt.x - hx, pt.y - hy) < 18) {
+              dragItem = { idx: i, role, x0: it.dist, x1: it.dist + it.width, z0: it.z, z1: it.z + it.height };
+              break;
+            }
+          }
+          if (dragItem) break;
+        }
+        if (!dragItem) { boxStart = pt; boxCur = pt; }
       }
     });
     canvas.addEventListener("pointermove", e => {
@@ -983,12 +1014,25 @@ const WallPhoto = (() => {
       if (stage === "corners" && dragCornerIdx >= 0) {
         corners[dragCornerIdx] = { x: Utils.clamp((pt.x - viewRect.x) / viewRect.w, 0.01, 0.99), y: Utils.clamp((pt.y - viewRect.y) / viewRect.h, 0.01, 0.99) };
         render();
+      } else if (stage === "rectified" && dragItem) {
+        const it = items[dragItem.idx];
+        const xm = WalkScanner.round5cm(Utils.clamp(((pt.x - viewRect.x) / viewRect.w) * wallL, 0, wallL));
+        const zm = WalkScanner.round5cm(Utils.clamp((1 - (pt.y - viewRect.y) / viewRect.h) * wallH, 0, wallH));
+        let x0 = dragItem.x0, x1 = dragItem.x1, z0 = dragItem.z0, z1 = dragItem.z1;
+        if (dragItem.role === "tl" || dragItem.role === "bl") x0 = Math.min(xm, x1 - 0.25);
+        if (dragItem.role === "tr" || dragItem.role === "br") x1 = Math.max(xm, x0 + 0.25);
+        if (dragItem.role === "tl" || dragItem.role === "tr") z1 = Math.max(zm, z0 + 0.25);
+        if (dragItem.role === "bl" || dragItem.role === "br") z0 = Math.min(zm, z1 - 0.25);
+        it.dist = +x0.toFixed(2); it.width = +(x1 - x0).toFixed(2);
+        it.z = +z0.toFixed(2); it.height = +(z1 - z0).toFixed(2);
+        syncControls(); render();
       } else if (stage === "rectified" && boxStart) {
         boxCur = pt; render();
       }
     });
     canvas.addEventListener("pointerup", () => {
       if (stage === "corners") { dragCornerIdx = -1; return; }
+      if (stage === "rectified" && dragItem) { dragItem = null; syncControls(); render(); return; }
       if (stage === "rectified" && boxStart && boxCur) {
         const kind = document.getElementById("wpObjKind").value;
         const meta = KIND_META[kind] || KIND_META.door;

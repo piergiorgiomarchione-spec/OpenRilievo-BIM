@@ -1,10 +1,18 @@
-// sw.js — OpenRilievo BIM v1.0.5 (EUPL-1.2)
-// Service Worker network-first con fallback 100% offline e isolamento per installazione/scope
+// sw.js — OpenRilievo BIM v1.0.6 (EUPL-1.2)
+// Service Worker network-first con precache guida minima e stato offline esplicito per documentazione non in cache
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.5`;
-const ASSETS = ["./", "./index.html", "./app.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.6-r2`;
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./app.html",
+  "./guida-strumenti.html",
+  "./guida-offline.html",
+  "./manifest.webmanifest",
+  "./icons/icon.svg"
+];
 const ALLOWED_PATHS = new Set(ASSETS.map((a) => new URL(a, self.location.href).pathname));
 
 self.addEventListener("install", (event) => {
@@ -19,7 +27,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys
-        .filter((k) => (k.startsWith(CACHE_PREFIX) || k.startsWith("openrilievo-bim-v")) && k !== CACHE_NAME)
+        .filter((k) => (k.startsWith(CACHE_PREFIX) || k.startsWith("openrilievo-bim-v") || k.startsWith("openrilievo-bim:")) && k !== CACHE_NAME)
         .map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
@@ -32,7 +40,6 @@ self.addEventListener("fetch", (event) => {
   const isNav = event.request.mode === "navigate";
   const isStaticAsset = ALLOWED_PATHS.has(url.pathname);
   if (!isNav && !isStaticAsset) return;
-  // Network-first: quando online mostra subito gli aggiornamenti e aggiorna la cache; offline usa la copia locale!
   event.respondWith(
     fetch(event.request, { cache: "no-cache" }).then((resp) => {
       if (resp && resp.status === 200 && resp.type === "basic" && (isStaticAsset || isNav)) {
@@ -43,7 +50,12 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => caches.match(event.request).then((cached) => {
       if (cached) return cached;
       if (!isNav) return Response.error();
-      return url.pathname.endsWith("app.html") ? caches.match("./app.html") : caches.match("./index.html");
+      if (url.pathname.endsWith("app.html")) return caches.match("./app.html");
+      if (url.pathname === "/" || url.pathname.endsWith("/index.html")) return caches.match("./index.html");
+      return caches.match("./guida-offline.html").then((off) => off || new Response(
+        "<!DOCTYPE html><html lang='it'><meta charset='UTF-8'><title>Offline — OpenRilievo BIM</title><body style='font-family:sans-serif;padding:24px'><h1>Sei offline</h1><p>Questa pagina di documentazione non è ancora stata salvata in cache. <a href='./app.html'>Apri l'app offline</a>.</p></body></html>",
+        { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+      ));
     }))
   );
 });

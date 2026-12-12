@@ -8,6 +8,8 @@ on:
       - 'examples/**'
       - 'docs/manuale.html'
       - 'scripts/capture-manual.mjs'
+      - 'scripts/capture-microvideos.mjs'
+      - 'guida-strumenti.html'
       - '.github/workflows/build-manual.yml'
   workflow_dispatch:
 
@@ -30,7 +32,9 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Verify real app & capture PNG screenshots + mute WebM clips
-        run: node scripts/capture-manual.mjs
+        run: |
+          node scripts/capture-manual.mjs
+          node scripts/capture-microvideos.mjs
       - name: Commit refreshed screenshots & mute WebM showcase to docs/assets/
         run: |
           rm -f package.json package-lock.json
@@ -41,6 +45,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nessuna variazione nei media Playwright."
           else
-            git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.0.5"
+            git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.0.6"
             git push origin HEAD:main
           fi
