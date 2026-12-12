@@ -1466,3 +1466,120 @@ body.mode-basic #badge2D { top: 76px; }
   body.mode-basic #btnPassa3D { top: 78px; }
 }
 body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf7d0; }
+
+
+/* ============================================================================
+   v1.0.8: WHITE LAUNCHER (Avvio_OpenRilievo_v3.html / Avvio_390_v3.png)
+   Applied ONLY to #modeLauncher, #tourCard & save/archive dialogs!
+   ============================================================================ */
+#modeLauncher.mode-launcher-backdrop {
+  background: #ffffff !important;
+  color: #122c49 !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  justify-content: flex-start !important;
+}
+#modeLauncher .ml-shell {
+  max-width: 620px !important;
+  width: 100%;
+  margin: 0 auto !important;
+  gap: 0 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#modeLauncher .ml-v3-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+#modeLauncher .ml-v3-head h1 {
+  font-size: clamp(21px, 6.2vw, 30px); letter-spacing: -0.9px; line-height: 1.15;
+  margin: 3px 0 0; color: #122c49; font-weight: 800;
+}
+#modeLauncher .ml-v3-head small { font-size: 11px; color: #51667a; font-weight: 600; }
+#modeLauncher .ml-v3-head em { font: italic 19px Georgia, serif; color: #122c49; margin-left: 8px; }
+#modeLauncher .ml-v3-nav {
+  display: flex; align-items: stretch; gap: 8px; margin: 12px 0 11px;
+}
+#modeLauncher .ml-v3-nav button {
+  flex: 1; min-height: 67px; background: #ffffff; color: #122c49;
+  border: 1px solid #d5e0e9; border-radius: 11px; padding: 6px 8px;
+  font-size: 14px; font-weight: 650; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+#modeLauncher .ml-v3-nav button:first-child { flex: 1.55; }
+#modeLauncher .ml-v3-nav button:hover, #modeLauncher .ml-v3-nav button:focus-visible {
+  outline: 2px solid #159cab; outline-offset: 1px; background: #f8fbfe;
+}
+#modeLauncher .ml-v3-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#modeLauncher .ml-v3-pair {
+  display: flex; align-items: stretch; gap: 10px;
+}
+#modeLauncher .ml-v3-card {
+  flex: 1; min-width: 0; padding: 14px 8px 10px; border-radius: 17px;
+  border: 1px solid #b1dbd1; background: #effbf7; text-align: center; color: #006658;
+  display: flex; flex-direction: column; align-items: center;
+}
+#modeLauncher .ml-v3-card.expert {
+  background: #f1f6ff; border-color: #c3d6fd; color: #2156ae;
+}
+#modeLauncher .ml-v3-card svg { height: 39px; width: 39px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#modeLauncher .ml-v3-card b { margin: 7px 0 3px; font-size: 10px; letter-spacing: 1.8px; }
+#modeLauncher .ml-v3-card h2 { font-size: clamp(16px, 4.6vw, 21px); margin: 2px 0; letter-spacing: -0.6px; color: inherit; }
+#modeLauncher .ml-v3-card p { margin: 3px 0 10px; font-size: 13px; color: #41596b; flex: 1; line-height: 1.3; }
+#modeLauncher .ml-v3-card button {
+  width: 100%; min-height: 44px; border-radius: 11px; border: 0; font-size: 15px; font-weight: 700;
+  background: #057462; color: #ffffff; cursor: pointer;
+}
+#modeLauncher .ml-v3-card.expert button { background: #265bc1; }
+#modeLauncher .ml-v3-sub {
+  display: flex; align-items: stretch; gap: 10px; margin-top: 8px;
+}
+#modeLauncher .ml-v3-sub > * { flex: 1; min-width: 0; }
+#modeLauncher .ml-v3-sub button {
+  width: 100%; min-height: 44px; border-radius: 11px; border: 1px solid #a6d9cd;
+  background: #ffffff; color: #006658; font-size: 14px; font-weight: 650; cursor: pointer; padding: 6px 8px;
+}
+#modeLauncher .ml-v3-sub .ml-btn-demo {
+  font-size: 16px; background: #d6f7ed; margin-bottom: 6px; font-weight: 750;
+}
+#modeLauncher .ml-v3-sub .ml-btn-guide {
+  color: #2253a8; background: #f6f9ff; border: 1px dashed #97b6e4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#modeLauncher .ml-v3-sub .ml-btn-guide small {
+  display: block; font-weight: 450; margin-top: 6px; font-size: 13px; color: #41596b;
+}
+#modeLauncher .ml-v3-toggles {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 10px 0 8px; min-height: 36px; flex-wrap: wrap;
+}
+#modeLauncher .ml-v3-toggles label {
+  font-size: 13px; color: #122c49; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+#modeLauncher .ml-v3-toggles input { accent-color: #057462; width: 17px; height: 17px; }
+#modeLauncher .ml-v3-arch-btn {
+  width: 100%; min-height: 44px; border: 0; border-radius: 11px; background: #eff4f9;
+  color: #122c49; font-size: 14.5px; font-weight: 700; text-align: left; padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
+#modeLauncher .ml-v3-arch-btn::after { content: '›'; font-size: 21px; color: #487192; }
+#modeLauncher .ml-v3-status-note {
+  font-size: 11.5px; color: #51667a; padding: 4px 4px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+#modeLauncher .ml-v3-status-note.err { color: #991b1b; font-weight: 700; }
+#modeLauncher .ml-v3-row {
+  width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid #e3eaf0; border-radius: 0;
+  background: #ffffff; color: #122c49; text-align: left; font-size: 14px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 5px; line-height: 1.35; cursor: pointer;
+}
+#modeLauncher .ml-v3-row:hover { background: #f8fbfe; }
+#modeLauncher .ml-v3-row::after { content: '›'; font-size: 21px; color: #487192; flex-shrink: 0; }
+#modeLauncher .ml-v3-row span { overflow-wrap: anywhere; }
+#modeLauncher .ml-v3-aedes {
+  margin-top: 10px; text-align: center; font-size: 13px; color: #586b7f;
+  padding: 10px; border-top: 1px dashed #dbe5ed;
+}
+@media (max-width: 365px) {
+  #modeLauncher.mode-launcher-backdrop { padding: 10px 9px !important; }
+  #modeLauncher .ml-v3-nav button, #modeLauncher .ml-v3-row, #modeLauncher .ml-v3-toggles label { font-size: 12px; }
+  #modeLauncher .ml-v3-card p { font-size: 12px; }
+  #modeLauncher .ml-v3-sub .ml-btn-demo { font-size: 14px; }
+}

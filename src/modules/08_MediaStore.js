@@ -1,6 +1,6 @@
 const MediaStore = (() => {
   const mem = new Map();
-  const MAX_PORTABLE_BYTES = 25 * 1024 * 1024;
+  const MAX_PORTABLE_BYTES = 40 * 1024 * 1024;
   const keyFor = (roomId, projId = null, floorId = null) => {
     const pid = projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
     const fid = floorId || (ProjectStore.state && ProjectStore.state.activeFloorId) || "fl_0";
@@ -150,25 +150,93 @@ const MediaStore = (() => {
     return { ok: true, copied };
   }
 
+  const wallMem = new Map();
+  const wallKeyFor = (projId, floorId, wallId, photoId) => `${projId}__wp__${floorId || "fl_0"}__${wallId || "w"}__${photoId || Utils.uid("wp")}`;
+
+  async function saveWallPhoto(opts = {}) {
+    const pid = opts.projectId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
+    const fid = opts.floorId || (ProjectStore.state && ProjectStore.state.activeFloorId) || "fl_0";
+    const wid = Security.safeId(opts.wallId, "w");
+    const photoId = Security.safeId(opts.photoId || Utils.uid("wp"), "wp");
+    const cleanDataUrl = opts.cleanDataUrl;
+    if (typeof cleanDataUrl !== "string" || !cleanDataUrl.startsWith("data:image/")) {
+      return { ok: false, error: "Immagine raddrizzata non valida" };
+    }
+    const sha256 = Security.sha256Hex(cleanDataUrl);
+    const origUrl = (opts.includeOriginal && typeof opts.originalDataUrl === "string" && opts.originalDataUrl.startsWith("data:image/")) ? opts.originalDataUrl : null;
+    const rec = {
+      key: wallKeyFor(pid, fid, wid, photoId),
+      kind: "wall_photo",
+      projectId: pid, floorId: fid, wallId: wid, photoId,
+      linked360RoomId: opts.linked360RoomId ? Security.safeId(opts.linked360RoomId, "rm") : null,
+      revision: Number(opts.revision || (ProjectStore.state && ProjectStore.state.revision) || 1),
+      label: Security.safeStr(opts.label || "Prospetto parete", 64),
+      dataUrl: cleanDataUrl, sha256, bytes: cleanDataUrl.length,
+      annotations: Array.isArray(opts.annotations) ? JSON.parse(JSON.stringify(opts.annotations)) : [],
+      originalDataUrl: origUrl,
+      originalSha256: origUrl ? Security.sha256Hex(origUrl) : null,
+      updatedAt: Date.now()
+    };
+    wallMem.set(rec.key, rec);
+    const db = ProjectStore.getDB && ProjectStore.getDB();
+    if (!db || !db.objectStoreNames.contains("media360")) return { ok: true, mode: "memory", photoId, key: rec.key, sha256 };
+    return new Promise((res) => {
+      try {
+        const tx = db.transaction("media360", "readwrite");
+        tx.objectStore("media360").put(rec);
+        tx.oncomplete = () => res({ ok: true, mode: "indexeddb", photoId, key: rec.key, sha256 });
+        tx.onerror = () => { wallMem.delete(rec.key); res({ ok: false, error: tx.error ? tx.error.message : "Errore scrittura foto parete" }); };
+      } catch (err) { wallMem.delete(rec.key); res({ ok: false, error: String(err && err.message || err) }); }
+    });
+  }
+
+  async function listWallPhotos(projId, wallId = null) {
+    const pid = projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
+    const rows = await listProjectMediaRecords(pid);
+    const dbWall = rows.filter(r => r && (r.kind === "wall_photo" || String(r.key || "").includes("__wp__")));
+    const byKey = new Map(dbWall.map(r => [r.key, r]));
+    for (const [k, v] of wallMem.entries()) if (v.projectId === pid) byKey.set(k, v);
+    const all = [...byKey.values()];
+    return wallId ? all.filter(r => r.wallId === wallId) : all;
+  }
+
   async function exportProjectMediaBundle(projId, maxBytes = MAX_PORTABLE_BYTES) {
     const rows = await listProjectMediaRecords(projId);
+    const allWithWall = new Map(rows.map(r => [r.key, r]));
+    for (const [k, v] of wallMem.entries()) if (v.projectId === projId) allWithWall.set(k, v);
+    const validRows = [...allWithWall.values()].filter(r => r && typeof r.dataUrl === "string" && r.dataUrl.startsWith("data:image/"));
     const items = [];
     let totalBytes = 0, omitted = 0;
-    for (const r of rows) {
-      if (!r || typeof r.dataUrl !== "string") continue;
-      const sz = r.dataUrl.length;
-      if (totalBytes + sz > maxBytes) { omitted++; continue; }
+    for (const r of validRows) {
+      const sz = r.dataUrl.length + (r.originalDataUrl ? r.originalDataUrl.length : 0);
+      if (maxBytes > 0 && totalBytes + sz > maxBytes) { omitted++; continue; }
       totalBytes += sz;
+      const isWall = r.kind === "wall_photo" || String(r.key || "").includes("__wp__");
       items.push({
+        kind: isWall ? "wall_photo" : "photo360",
         floorId: r.floorId || "fl_0",
         roomId: r.roomId || "default",
-        legacy: String(r.key || "").split("__").length === 2,
+        wallId: r.wallId || null,
+        photoId: r.photoId || null,
+        linked360RoomId: r.linked360RoomId || null,
+        label: r.label || "",
+        annotations: Array.isArray(r.annotations) ? r.annotations : undefined,
+        legacy: !isWall && String(r.key || "").split("__").length === 2,
         bytes: sz,
         sha256: r.sha256 || Security.sha256Hex(r.dataUrl),
-        dataUrl: r.dataUrl
+        dataUrl: r.dataUrl,
+        originalDataUrl: r.originalDataUrl || undefined,
+        originalSha256: r.originalSha256 || undefined
       });
     }
-    return { format: "OpenRilievo_MediaBundle_v1", projectId: projId, maxBytes, totalBytes, omitted, count: items.length, items };
+    return {
+      format: "OpenRilievo_MediaBundle_v2",
+      projectId: projId, maxBytes, totalBytes,
+      expectedCount: validRows.length,
+      includedCount: items.length,
+      excludedCount: omitted,
+      omitted, isPartial: omitted > 0, count: items.length, items
+    };
   }
 
   async function importProjectMediaBundle(bundle, targetProjId) {
@@ -180,16 +248,24 @@ const MediaStore = (() => {
       if (totalBytes > MAX_PORTABLE_BYTES) { failed++; continue; }
       const calc = Security.sha256Hex(it.dataUrl);
       if (it.sha256 && it.sha256 !== calc) { failed++; continue; }
-      const sr = await savePhoto(Security.safeId(it.roomId, "rm"), it.dataUrl, {
-        projectId: targetProjId,
-        floorId: Security.safeId(it.floorId, "fl_0")
-      });
+      const sr = (it.kind === "wall_photo")
+        ? await saveWallPhoto({
+            projectId: targetProjId, floorId: Security.safeId(it.floorId, "fl_0"),
+            wallId: Security.safeId(it.wallId, "w"), photoId: it.photoId,
+            linked360RoomId: it.linked360RoomId, label: it.label,
+            cleanDataUrl: it.dataUrl, annotations: it.annotations,
+            includeOriginal: !!it.originalDataUrl, originalDataUrl: it.originalDataUrl
+          })
+        : await savePhoto(Security.safeId(it.roomId, "rm"), it.dataUrl, {
+            projectId: targetProjId,
+            floorId: Security.safeId(it.floorId, "fl_0")
+          });
       if (sr.ok) restored++; else failed++;
     }
     return { ok: failed === 0, restored, failed };
   }
 
-  function clearMemoryCache() { mem.clear(); }
+  function clearMemoryCache() { mem.clear(); wallMem.clear(); }
 
-  return { savePhoto, loadPhoto, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
+  return { savePhoto, loadPhoto, saveWallPhoto, listWallPhotos, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
 })();

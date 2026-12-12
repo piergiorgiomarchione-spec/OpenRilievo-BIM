@@ -97,7 +97,54 @@ const WallPhoto = (() => {
     document.getElementById("modalWallPhoto").classList.add("open");
     requestAnimationFrame(() => { resize(); render(); });
   }
-  function close() { document.getElementById("modalWallPhoto").classList.remove("open"); }
+  async function close(force = false) {
+    if (!force && rectCanvas && !photoSavedToStore && typeof UI !== "undefined" && UI.askConfirm) {
+      const wantSave = await UI.askConfirm(
+        "📷 Foto raddrizzata non salvata",
+        "Vuoi conservare la foto raddrizzata nell'archivio locale prima di chiudere? (Gli oggetti BIM confermati restano nel modello anche se scarti la foto.)",
+        "Salva e chiudi",
+        false
+      );
+      if (wantSave) await saveRectifiedToArchive();
+    }
+    document.getElementById("modalWallPhoto").classList.remove("open");
+  }
+  async function saveRectifiedToArchive() {
+    if (!rectCanvas || !activeWallId) return Utils.toast("⚠️ Raddrizza prima la parete!");
+    const cleanUrl = rectCanvas.toDataURL("image/jpeg", 0.90);
+    const incOrig = !!(document.getElementById("chkWpKeepOrig") && document.getElementById("chkWpKeepOrig").checked);
+    const w = ProjectStore.getWallById(activeWallId);
+    const lbl = w && w.wallCode ? `Prospetto Parete ${w.wallCode}` : "Prospetto Parete";
+    const res = await MediaStore.saveWallPhoto({
+      wallId: activeWallId, label: lbl, cleanDataUrl: cleanUrl,
+      annotations: items.map(it => ({ kind: it.kind, x0: it.x0, y0: it.y0, x1: it.x1, y1: it.y1 })),
+      includeOriginal: incOrig, originalDataUrl: incOrig ? origDataUrl : null
+    });
+    if (res && res.ok) {
+      photoSavedToStore = true;
+      Utils.toast(`💾 ${lbl} conservata (immagine di supporto, non misura certificata).`, 4000);
+      renderSavedWallPhotosBadge();
+    } else {
+      Utils.toast("⚠️ Impossibile salvare la foto raddrizzata: " + (res && res.error || "spazio insufficiente"), 4000);
+    }
+    return res;
+  }
+  function exportRectifiedJPG() {
+    if (!rectCanvas) return Utils.toast("⚠️ Raddrizza prima la parete!");
+    const w = ProjectStore.getWallById(activeWallId);
+    const tag = Security.sanitizeFileName((w && w.wallCode) ? `Parete_${w.wallCode}` : "Parete");
+    const a = document.createElement("a");
+    a.href = rectCanvas.toDataURL("image/jpeg", 0.92);
+    a.download = `OpenRilievo_${tag}_raddrizzata.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+    Utils.toast("⬇ Foto raddrizzata JPG scaricata (immagine di supporto, verifica sempre le misure).", 3600);
+  }
+  async function renderSavedWallPhotosBadge() {
+    const el = document.getElementById("wpSavedCount");
+    if (!el || !activeWallId || typeof MediaStore === "undefined" || !MediaStore.listWallPhotos) return;
+    const list = await MediaStore.listWallPhotos(ProjectStore.getActiveProjId(), activeWallId);
+    el.textContent = list.length ? `📎 ${list.length} prospett${list.length === 1 ? "o" : "i"} salvat${list.length === 1 ? "o" : "i"} su questa parete` : "";
+  }
   function resize() {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
@@ -1079,7 +1126,7 @@ const WallPhoto = (() => {
     requestAnimationFrame(() => { resize(); render(); });
   }
   function removeItem(idx) { items.splice(idx, 1); syncControls(); render(); }
-  return { init, open, openWithRectifiedCanvas, close, removeItem, changeItemKind };
+  return { init, open, openWithRectifiedCanvas, close, removeItem, changeItemKind, saveRectifiedToArchive, exportRectifiedJPG };
 })();
 
 /* ============================================================================

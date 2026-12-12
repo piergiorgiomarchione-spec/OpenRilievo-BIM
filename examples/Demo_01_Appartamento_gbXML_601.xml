@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.7 — Reference Demo_01_Appartamento gbXML 6.01 (7 heated spaces, 21 walls, 13 openings, 14 slabs — no synthetic surfaces) -->
+<!-- OpenRilievo BIM v1.0.8 — Reference Demo_01_Appartamento gbXML 6.01 (7 heated spaces, 21 walls, 13 openings, 14 slabs — no synthetic surfaces) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>

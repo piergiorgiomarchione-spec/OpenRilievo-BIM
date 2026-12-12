@@ -1,6 +1,6 @@
-# OpenRilievo BIM — v1.0.7 (12 dicembre 2026)
+# OpenRilievo BIM — v1.0.8 (12 dicembre 2026)
 
-> **Versione corrente:** `v1.0.7` · **Data:** `12 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Versione corrente:** `v1.0.8` · **Data:** `12 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
 > **Architettura:** Elaborazione 100% locale nel browser (`CSP connect-src 'none'`, zero cloud, zero AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
 
 ### Collegamenti rapidi per chi valuta oggi
@@ -8,12 +8,13 @@
 | :--- | :--- |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.7.html`](./OpenRilievo_BIM_v1.0.7.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.8.html`](./OpenRilievo_BIM_v1.0.8.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
 | **Test automatici riproducibili (`20/20`)** | [`tests/run-tests.mjs`](./tests/run-tests.mjs) · [`tests/playwright-e2e.mjs`](./tests/playwright-e2e.mjs) |
-| **Progetto campione IFC4X3_ADD2** | [`examples/Demo_01_Appartamento_Completo_IFC4X3.ifc`](./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc) |
+| **Campione storico IFC4X3 (`v1.0.0`)** | [`examples/Demo_01_Appartamento_Completo_IFC4X3.ifc`](./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc) |
+| **Campione sintetico RC2 (`v1.0.8`)** | [`examples/Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc`](./examples/Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc) · [`IFC4 Termico`](./examples/Demo_RC2_Appartamento_v1.0.8_IFC4_Termico.ifc) |
 | **Specifica tecnica Block C (bozza Expert)** | [`docs/SPEC_TERMOTECNICA_C.md`](./docs/SPEC_TERMOTECNICA_C.md) · [`docs/schema_termotecnico_c.json`](./docs/schema_termotecnico_c.json) |
 | **URL per Agenda Digitale 2026** | URL per Agenda Digitale 2026 https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> [OpenRilievo.it](https://openrilievo.it/) |
 
@@ -48,8 +49,8 @@ python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xm
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.7`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.7.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.8`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.8.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).

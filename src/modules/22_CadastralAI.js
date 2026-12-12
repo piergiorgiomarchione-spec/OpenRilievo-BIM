@@ -581,24 +581,86 @@ const CadastralAI = (() => {
     return out;
   }
 
-  function parsePdfTextAndImagePlacement(contentTxt, mediaBox, cmap) {
+  const ALLOWED_DOCFA_SCALES = new Set([50, 100, 200]);
+  const EXCLUDED_DOCFA_SCALES = new Set([500, 1000, 2000]);
+
+  function extractDocfaScaleStrict(text) {
+    const src = String(text || "");
+    const found = new Set();
+    const reExplicit = /scala\s*(?:di\s*|nom(?:inale)?\.?\s*)?(?:[:=]\s*)?1\s*[:/]\s*(\d+)\b/gi;
+    let m;
+    while ((m = reExplicit.exec(src))) {
+      const den = parseInt(m[1], 10);
+      if (Number.isFinite(den) && den >= 10 && den <= 100000) found.add(den);
+    }
+    const reRatio = /(?:^|[^\d/])1\s*[:/]\s*(\d+)(?![\d/])/g;
+    while ((m = reRatio.exec(src))) {
+      const den = parseInt(m[1], 10);
+      if (Number.isFinite(den) && [20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 4000, 5000, 10000].includes(den)) {
+        found.add(den);
+      }
+    }
+    const unique = [...found].sort((a, b) => a - b);
+    if (!unique.length) {
+      return { scaleDenom: null, status: "missing", detected: [], reason: "Scala non supportata o incerta. Calibra su due punti." };
+    }
+    if (unique.length > 1) {
+      return { scaleDenom: null, status: "conflict", detected: unique, reason: `Scala non supportata o incerta (${unique.map(d => "1:" + d).join(", ")}). Calibra su due punti.` };
+    }
+    const den = unique[0];
+    if (EXCLUDED_DOCFA_SCALES.has(den) || !ALLOWED_DOCFA_SCALES.has(den)) {
+      return { scaleDenom: null, status: "excluded", detected: [den], reason: `Scala 1:${den} non supportata o incerta. Calibra su due punti.` };
+    }
+    return { scaleDenom: den, status: "ok", detected: [den], reason: null };
+  }
+
+  function matMul2D(m1, m2) {
+    const [a1, b1, c1, d1, e1, f1] = m1;
+    const [a2, b2, c2, d2, e2, f2] = m2;
+    return [
+      a2 * a1 + b2 * c1,
+      a2 * b1 + b2 * d1,
+      c2 * a1 + d2 * c1,
+      c2 * b1 + d2 * d1,
+      e2 * a1 + f2 * c1 + e1,
+      e2 * b1 + f2 * d1 + f1
+    ];
+  }
+
+  function parsePdfTextAndImagePlacement(contentTxt, mediaBox, cmap, initCtm = [1, 0, 0, 1, 0, 0]) {
     const [mbX0, mbY0, mbX1, mbY1] = mediaBox;
     const pW = Math.max(1, mbX1 - mbX0), pH = Math.max(1, mbY1 - mbY0);
     const texts = [];
-    let bestImgBox = null;
+    const placements = [];
 
-    // 1. Detect Image placement matrix (a b c d e f cm ... /Im Do)
-    const imgPlaceRe = /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+cm[\s\S]{0,120}?\/(?:Im|I|X|Img|Obj)\w*\s+Do\b/gi;
-    let im;
-    while ((im = imgPlaceRe.exec(contentTxt))) {
-      const a = parseFloat(im[1]), b = parseFloat(im[2]), c = parseFloat(im[3]), d = parseFloat(im[4]);
-      const wPt = Math.hypot(a, b), hPt = Math.hypot(c, d);
-      if (wPt > 100 && hPt > 100 && (!bestImgBox || (wPt * hPt > bestImgBox.wPt * bestImgBox.hPt))) {
-        bestImgBox = { wPt, hPt, e: parseFloat(im[5]), f: parseFloat(im[6]) };
+    const cleanOps = String(contentTxt || "").replace(/%[^\r\n]*/g, " ");
+    const opRe = /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+cm\b|\bq\b|\bQ\b|\/([^\s\/<>\[\]()%{}]+)\s+Do\b/g;
+    const stack = [];
+    let ctm = [...initCtm];
+    let om;
+    while ((om = opRe.exec(cleanOps))) {
+      const tok = om[0];
+      if (tok === "q") {
+        stack.push([...ctm]);
+      } else if (tok === "Q") {
+        if (stack.length) ctm = stack.pop();
+      } else if (om[1] !== undefined) {
+        const m = [parseFloat(om[1]), parseFloat(om[2]), parseFloat(om[3]), parseFloat(om[4]), parseFloat(om[5]), parseFloat(om[6])];
+        if (m.every(Number.isFinite)) ctm = matMul2D(ctm, m);
+      } else if (om[7]) {
+        const wPt = Math.hypot(ctm[0], ctm[1]);
+        const hPt = Math.hypot(ctm[2], ctm[3]);
+        if (Number.isFinite(wPt) && Number.isFinite(hPt) && wPt > 2 && hPt > 2) {
+          placements.push({ name: om[7], wPt, hPt, e: ctm[4], f: ctm[5], ctm: [...ctm] });
+        }
       }
     }
 
-    // 2. Extract positioned BT ... ET text blocks
+    let bestImgBox = null;
+    for (const pl of placements) {
+      if (!bestImgBox || (pl.wPt * pl.hPt > bestImgBox.wPt * bestImgBox.hPt)) bestImgBox = pl;
+    }
+
     const btRe = /\bBT\b([\s\S]*?)\bET\b/g;
     let bt;
     while ((bt = btRe.exec(contentTxt))) {
@@ -633,7 +695,21 @@ const CadastralAI = (() => {
         }
       }
     }
-    return { texts, bestImgBox };
+    return { texts, bestImgBox, placements };
+  }
+
+  function parseXObjectMap(dictStr) {
+    const map = new Map();
+    const xIdx = dictStr.indexOf("/XObject");
+    if (xIdx < 0) return map;
+    const sub = dictStr.slice(xIdx, xIdx + 4000);
+    const open = sub.indexOf("<<");
+    const close = open >= 0 ? sub.indexOf(">>", open) : -1;
+    const body = (open >= 0 && close > open) ? sub.slice(open + 2, close) : sub;
+    const re = /\/([^\s\/<>\[\]()%{}]+)\s+(\d+)\s+\d+\s+R\b/g;
+    let m;
+    while ((m = re.exec(body))) map.set(m[1], parseInt(m[2], 10));
+    return map;
   }
 
   async function extractImageFromPDF(arrayBuffer) {
@@ -643,15 +719,43 @@ const CadastralAI = (() => {
     if (head !== "%PDF") throw new Error("Il file selezionato non è un PDF valido");
     const txt = bytesToLatin1(u8);
 
-    // 1. Read exact PDF /MediaBox (points -> meters: 1 pt = 0.0254 / 72 m)
+    const cbM = txt.match(/\/CropBox\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
     const mbM = txt.match(/\/MediaBox\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
-    const mediaBox = mbM ? [parseFloat(mbM[1]), parseFloat(mbM[2]), parseFloat(mbM[3]), parseFloat(mbM[4])] : [0, 0, 595.28, 841.89];
+    const boxM = cbM || mbM;
+    const mediaBox = boxM ? [parseFloat(boxM[1]), parseFloat(boxM[2]), parseFloat(boxM[3]), parseFloat(boxM[4])] : [0, 0, 595.28, 841.89];
+    const rotM = txt.match(/\/Rotate\s+(-?\d+)\b/);
+    const pageRotate = rotM ? (((parseInt(rotM[1], 10) % 360) + 360) % 360) : 0;
+    const pageCount = Math.max(1, (txt.match(/\/Type\s*\/Page\b(?!s)/g) || []).length);
     const PT_TO_M = 0.0254 / 72;
-    const pageW_m = +Math.max(0.10, (mediaBox[2] - mediaBox[0]) * PT_TO_M).toFixed(4);
-    const pageH_m = +Math.max(0.10, (mediaBox[3] - mediaBox[1]) * PT_TO_M).toFixed(4);
+    let rawPageW = Math.abs(mediaBox[2] - mediaBox[0]) * PT_TO_M;
+    let rawPageH = Math.abs(mediaBox[3] - mediaBox[1]) * PT_TO_M;
+    if (pageRotate === 90 || pageRotate === 270) { const tmp = rawPageW; rawPageW = rawPageH; rawPageH = tmp; }
+    const pageW_m = +Math.max(0.05, rawPageW).toFixed(5);
+    const pageH_m = +Math.max(0.05, rawPageH).toFixed(5);
 
-    // 2. Scan ALL streams: separate Image XObjects from Content/CMap streams!
+    const objNameMap = new Map();
+    const objRe = /(\d+)\s+\d+\s+obj\b/g;
+    let om0;
+    const objOffsets = [];
+    while ((om0 = objRe.exec(txt))) objOffsets.push({ num: parseInt(om0[1], 10), idx: om0.index });
+    for (let oi = 0; oi < objOffsets.length; oi++) {
+      const start = objOffsets[oi].idx;
+      const end = Math.min(start + 4500, oi + 1 < objOffsets.length ? objOffsets[oi + 1].idx : txt.length);
+      const xmap = parseXObjectMap(txt.slice(start, end));
+      xmap.forEach((v, k) => { if (!objNameMap.has(k)) objNameMap.set(k, v); });
+    }
+    const findObjNumBefore = (bytePos) => {
+      let lo = 0, hi = objOffsets.length - 1, ans = null;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (objOffsets[mid].idx <= bytePos) { ans = objOffsets[mid].num; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      return ans;
+    };
+
     const candidates = [];
+    const formObjects = new Map();
     const contentStreams = [];
     let mergedCMap = new Map();
     let pos = 0;
@@ -660,6 +764,7 @@ const CadastralAI = (() => {
       if (sIdx < 0) break;
       const dictStart = Math.max(0, txt.lastIndexOf("<<", sIdx));
       const dict = txt.slice(dictStart, sIdx);
+      const objNum = findObjNumBefore(dictStart);
       let dataStart = sIdx + 6;
       if (u8[dataStart] === 13 && u8[dataStart + 1] === 10) dataStart += 2;
       else if (u8[dataStart] === 10 || u8[dataStart] === 13) dataStart += 1;
@@ -670,28 +775,36 @@ const CadastralAI = (() => {
       while (dataEnd > dataStart && (u8[dataEnd - 1] === 10 || u8[dataEnd - 1] === 13)) dataEnd--;
       const slice = u8.subarray(dataStart, dataEnd);
       const isFlate = /\/FlateDecode\b/.test(dict);
-
+      const isDCT = /\/DCTDecode\b/.test(dict);
+      const isCCITT = /\/CCITTFaxDecode\b/.test(dict);
       if (/\/Subtype\s*\/Image\b/.test(dict)) {
-        const wM = dict.match(/\/Width\s+(\d+)/), htM = dict.match(/\/Height\s+(\d+)/);
-        const W = wM ? parseInt(wM[1], 10) : 0, H = htM ? parseInt(htM[1], 10) : 0;
-        if (W < 80 || H < 80 || W * H > 40000000) continue;
+        const wM = dict.match(/\/Width\s+(\d+)/);
+        const hM = dict.match(/\/Height\s+(\d+)/);
         const bpcM = dict.match(/\/BitsPerComponent\s+(\d+)/);
-        const bpc = bpcM ? parseInt(bpcM[1], 10) : 8;
-        const isDCT = /\/DCTDecode\b/.test(dict);
-        const isCCITT = /\/CCITTFaxDecode\b/.test(dict);
-        const isRGB = /\/DeviceRGB\b/.test(dict);
-        const blackIs1 = /\/BlackIs1\s+true\b/.test(dict);
-        const predM = dict.match(/\/Predictor\s+(\d+)/);
-        const predictor = predM ? parseInt(predM[1], 10) : 1;
-        candidates.push({ W, H, bpc, isDCT, isFlate, isCCITT, isRGB, blackIs1, predictor, slice, pixels: W * H });
+        const W = wM ? parseInt(wM[1], 10) : 0, H = hM ? parseInt(hM[1], 10) : 0;
+        if (W >= 80 && H >= 80 && W * H <= 36000000) {
+          const bpc = bpcM ? parseInt(bpcM[1], 10) : 8;
+          const isRGB = /\/DeviceRGB\b/.test(dict);
+          const blackIs1 = /\/BlackIs1\s+true\b/.test(dict);
+          const predM = dict.match(/\/Predictor\s+(\d+)/);
+          const predictor = predM ? parseInt(predM[1], 10) : 1;
+          candidates.push({ objNum, W, H, bpc, isDCT, isFlate, isCCITT, isRGB, blackIs1, predictor, slice, pixels: W * H });
+        }
+      } else if (/\/Subtype\s*\/Form\b/.test(dict) && objNum !== null) {
+        const matM = dict.match(/\/Matrix\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
+        const matrix = matM ? [parseFloat(matM[1]), parseFloat(matM[2]), parseFloat(matM[3]), parseFloat(matM[4]), parseFloat(matM[5]), parseFloat(matM[6])] : [1, 0, 0, 1, 0, 0];
+        formObjects.set(objNum, { objNum, matrix, xmap: parseXObjectMap(dict), isFlate, slice });
       } else if (slice.length > 10 && slice.length < 2500000 && !/\/Subtype\s*\/Type1C\b|\/Length1\b/.test(dict)) {
-        contentStreams.push({ isFlate, slice });
+        contentStreams.push({ objNum, isFlate, slice });
       }
     }
 
-    // 3. Inflate PDF text/page streams -> extract ToUnicode CMaps, Scale (1:100/1:200), Height (h=3,05) & DOCFA room labels!
+    if (!candidates.length) {
+      throw new Error("PDF vettoriale puro (nessuna immagine raster incorporata): esporta in DXF dal CAD oppure salva un'immagine della pianta e calibra su due punti.");
+    }
+
     const decodedChunks = [];
-    for (const cs of contentStreams.slice(0, 60)) {
+    for (const cs of contentStreams.slice(0, 80)) {
       try {
         const raw = cs.isFlate ? await inflateBytes(cs.slice) : cs.slice;
         const s = bytesToLatin1(raw);
@@ -704,19 +817,44 @@ const CadastralAI = (() => {
       } catch (_) {}
     }
 
+    const decodedForms = new Map();
+    for (const [fNum, fo] of formObjects.entries()) {
+      try {
+        const raw = fo.isFlate ? await inflateBytes(fo.slice) : fo.slice;
+        decodedForms.set(fNum, { ...fo, text: bytesToLatin1(raw) });
+      } catch (_) {}
+    }
+
     const pdfTexts = [];
-    let bestImgBox = null;
+    const imagePlacementsByObj = new Map();
+    const allImagePlacements = [];
+
+    const recordPlacements = (pls, localXMap, depth = 0) => {
+      if (depth > 4) return;
+      for (const pl of pls) {
+        const targetNum = (localXMap && localXMap.has(pl.name)) ? localXMap.get(pl.name) : objNameMap.get(pl.name);
+        if (targetNum !== undefined && decodedForms.has(targetNum)) {
+          const fo = decodedForms.get(targetNum);
+          const nestedCtm = matMul2D(pl.ctm, fo.matrix);
+          const sub = parsePdfTextAndImagePlacement(fo.text, mediaBox, mergedCMap, nestedCtm);
+          pdfTexts.push(...sub.texts);
+          recordPlacements(sub.placements, fo.xmap, depth + 1);
+        } else if (targetNum !== undefined && candidates.some(c => c.objNum === targetNum)) {
+          const prev = imagePlacementsByObj.get(targetNum);
+          if (!prev || (pl.wPt * pl.hPt > prev.wPt * prev.hPt)) imagePlacementsByObj.set(targetNum, pl);
+          allImagePlacements.push({ ...pl, objNum: targetNum });
+        } else {
+          allImagePlacements.push({ ...pl, objNum: null });
+        }
+      }
+    };
+
     for (const chunk of decodedChunks) {
       const parsed = parsePdfTextAndImagePlacement(chunk, mediaBox, mergedCMap);
       pdfTexts.push(...parsed.texts);
-      if (parsed.bestImgBox && (!bestImgBox || parsed.bestImgBox.wPt * parsed.bestImgBox.hPt > bestImgBox.wPt * bestImgBox.hPt)) {
-        bestImgBox = parsed.bestImgBox;
-      }
+      recordPlacements(parsed.placements, objNameMap, 0);
     }
-    const imgW_m = bestImgBox ? +(bestImgBox.wPt * PT_TO_M).toFixed(4) : null;
-    const imgH_m = bestImgBox ? +(bestImgBox.hPt * PT_TO_M).toFixed(4) : null;
 
-    // Group split PDF text tokens on the same horizontal baseline so "h" + "=" + "3,05" or "1" + ":" + "100" reassemble cleanly!
     const lineGroups = [];
     for (const pt of pdfTexts) {
       let g = lineGroups.find(gr => Math.abs(gr.ny - pt.ny) < 0.009);
@@ -724,10 +862,11 @@ const CadastralAI = (() => {
       g.items.push(pt);
     }
     const mergedLines = lineGroups.map(g => g.items.sort((a, b) => a.nx - b.nx).map(x => x.text).join(" "));
-    const allTextJoined = mergedLines.join(" | ") + " | " + pdfTexts.map(t => t.text).join(" | ") + " | " + txt.slice(0, 60000);
-    let scaleDenom = null, heightM = null;
-    const scM = allTextJoined.match(/scala\s*(?:di\s*)?1\s*[:/]\s*(50|100|200|500)/i) || allTextJoined.match(/\b1\s*[:/]\s*(50|100|200|500)\b/);
-    if (scM) scaleDenom = parseInt(scM[1], 10);
+    const allTextJoined = mergedLines.join(" | ") + " | " + pdfTexts.map(t => t.text).join(" | ");
+    const scaleInfo = extractDocfaScaleStrict(allTextJoined);
+    const scaleDenom = scaleInfo.scaleDenom;
+
+    let heightM = null;
     const hM = allTextJoined.match(/\b(?:h|alt(?:ezza)?(?:\s+interna|\s+utile|\s+media)?)\s*(?:[=:.]|m\.?)\s*(\d[.,]\d{1,2})\s*m?\b/i)
       || allTextJoined.match(/\bh\s*[=:]\s*(\d{3})\s*(?:cm)?\b/i);
     if (hM) {
@@ -737,7 +876,25 @@ const CadastralAI = (() => {
     }
 
     candidates.sort((a, b) => b.pixels - a.pixels);
-    const packMeta = { scaleDenom, heightM, pageW_m, pageH_m, imgW_m, imgH_m, pdfTexts };
+    const buildPackMetaFor = (cand) => {
+      let matchedPl = (cand.objNum !== null && imagePlacementsByObj.has(cand.objNum)) ? imagePlacementsByObj.get(cand.objNum) : null;
+      if (!matchedPl && candidates.length === 1 && allImagePlacements.length === 1) matchedPl = allImagePlacements[0];
+      const placementResolved = !!(matchedPl && matchedPl.wPt > 2 && matchedPl.hPt > 2);
+      const imgW_m = placementResolved ? +(matchedPl.wPt * PT_TO_M).toFixed(5) : null;
+      const imgH_m = placementResolved ? +(matchedPl.hPt * PT_TO_M).toFixed(5) : null;
+      return {
+        scaleDenom,
+        scaleStatus: scaleInfo.status,
+        scaleDetected: scaleInfo.detected,
+        scaleReason: scaleInfo.reason,
+        heightM,
+        pageW_m, pageH_m, pageRotate, pageCount,
+        imgW_m, imgH_m,
+        placementResolved,
+        placementName: matchedPl ? matchedPl.name : null,
+        pdfTexts
+      };
+    };
 
     for (const c of candidates) {
       if (c.isDCT) {
@@ -747,7 +904,7 @@ const CadastralAI = (() => {
         const dataUrl = Security.stripExifToDataUrl(img, 2400);
         URL.revokeObjectURL(url);
         const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-        return { img: outImg, dataUrl, ...packMeta };
+        return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
       }
       if (c.isCCITT) {
         const mono = decodeCCITTG4(c.slice, c.W, c.H, c.blackIs1);
@@ -769,7 +926,7 @@ const CadastralAI = (() => {
         outC.getContext("2d").drawImage(tmp, 0, 0, cw, ch);
         const dataUrl = outC.toDataURL("image/png");
         const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-        return { img: outImg, dataUrl, ...packMeta };
+        return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
       }
       if (c.isFlate) {
         try {
@@ -800,7 +957,7 @@ const CadastralAI = (() => {
           tctx.putImageData(id, 0, 0);
           const dataUrl = Security.stripExifToDataUrl(tmp, 2400);
           const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-          return { img: outImg, dataUrl, ...packMeta };
+          return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
         } catch (_) {}
       }
     }
@@ -818,7 +975,7 @@ const CadastralAI = (() => {
             const dataUrl = Security.stripExifToDataUrl(img, 2400);
             URL.revokeObjectURL(url);
             const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-            return { img: outImg, dataUrl, ...packMeta };
+            return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
           } catch (_) { URL.revokeObjectURL(url); }
         }
       }
@@ -1066,7 +1223,7 @@ const CadastralAI = (() => {
           const res = sub.map(classifyDigit);
           const num = parseInt(res.map(r => r.d).join(""), 10);
           const avgS = res.reduce((s, r) => s + r.s, 0) / nDig;
-          if ((num === 50 || num === 100 || num === 200 || num === 500) && avgS >= 0.42 && (!bestScale || avgS > bestScale.score)) {
+          if ((num === 50 || num === 100 || num === 200) && avgS >= 0.42 && (!bestScale || avgS > bestScale.score)) {
             bestScale = { val: num, score: avgS };
             break;
           }
@@ -3454,7 +3611,7 @@ const CadastralAI = (() => {
     return { rooms: detectedRooms.length, totalArea };
   }
 
-  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
+  return { decodeCCITTG4, extractDocfaScaleStrict, parsePdfTextAndImagePlacement, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
 })();
 
 /* ============================================================================

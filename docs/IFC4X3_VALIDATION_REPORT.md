@@ -1,27 +1,27 @@
-# Report Validazione buildingSMART — OpenRilievo BIM `v1.0.7`
+# Report Verifiche IFC — OpenRilievo BIM `v1.0.8 RC2`
 
-- **Data validazione ufficiale:** 10/12/2026 17:19 UTC *(precedente run v1.62 del 09/12/2026: `r331838529` e `r877962310`)*
-- **Servizio utilizzato:** [buildingSMART International Validation Service](https://validate.buildingsmart.org/)
-- **File campione validati:** `DEMO_Appartamento_Completo_v1.0.3_IFC4X3.ifc` e `DEMO_Appartamento_Completo_v1.0.3_IFC4_Termico.ifc` (8 vani, 22 pareti/parapetti, 13 aperture, pilastro, MEP e arredi)
-- **Nota metodologica:** il Validation Service verifica la conformità del singolo file IFC esportato rispetto a sintassi STEP, schema EXPRESS, regole normative e *Industry Practices* (non costituisce certificazione commerciale del prodotto o di idoneità progettuale).
+- **Nota metodologica e dichiarazioni `ReferenceView`:** i file `IFC4X3_ADD2` dichiarano nell'header STEP `ViewDefinition [ReferenceView]` e i file `IFC4 Termico` dichiarano `ViewDefinition [ReferenceView_V1.2]`. Nel modello completo `IFC4X3_ADD2` vengono mantenute intenzionalmente entità solide e termiche (`IfcExtrudedAreaSolid`, `IfcRectangleProfileDef`, `IfcMaterialLayerSetUsage`, `IfcRelSpaceBoundary`) per l'interoperabilità con strumenti BIM/energetici: ciò può produrre un warning informativo MVD (`IFC430`) sul servizio di validazione buildingSMART. Le verifiche descritte in questa pagina sono controlli tecnici su singoli file campione sintetici e **non costituiscono certificazione software né attestazione formale di conformità MVD**.
 
-## Tab. 1 — Esiti Ufficiali buildingSMART International (`v1.0.3`, 10/12/2026)
+## Tab. 1 — Esiti Storici buildingSMART Validation Service (riferiti ai soli campioni `v1.0.3`, 10/12/2026)
 
-| Layer di validazione | `IFC4X3_ADD2` (`r372554954`, 121,79 kB) | `IFC4 Termico` (`r918678735`, 39,41 kB) |
+| Layer di verifica | `DEMO_Appartamento_Completo_v1.0.3_IFC4X3.ifc` (`r372554954`) | `DEMO_Appartamento_Completo_v1.0.3_IFC4_Termico.ifc` (`r918678735`) |
 | :--- | :--- | :--- |
-| **Esito complessivo** | **0 errori su tutti i layer** *(1 warning MVD `IFC430`)* | **No issues recorded (0 errori, 0 warning)** |
-| **Header validation** | **Valid** (0 problemi — MVD `ReferenceView`) | **Valid** (0 problemi — MVD `ReferenceView_V1.2`) |
-| **STEP Syntax** | **Valid** (0 errori, 0 warning) | **Valid** (0 errori, 0 warning) |
-| **IFC Schema (EXPRESS)** | **Valid** (0 errori, 0 warning) | **Valid** (0 errori, 0 warning) |
-| **Normative IFC Rules** | **Valid** (0 errori, 0 warning — **25/25 superate**, 56 N/A) | **Valid** (0 errori, 0 warning — **21/21 superate**, 60 N/A) |
-| **Industry Practices** | **0 errori** — **7 regole superate** + 1 warning `IFC430` *(vedi nota sotto)* | **Valid** (0 errori, 0 warning — **6/6 superate**, 9 N/A) |
+| **Esito complessivo** | 0 errori (1 warning MVD `IFC430`) | No issues recorded (0 errori, 0 warning) |
+| **Header / STEP / Schema** | Valid (0 errori) | Valid (0 errori) |
+| **Normative IFC Rules** | Valid (**25/25 superate**, 56 N/A) | Valid (**21/21 superate**, 60 N/A) |
+| **Industry Practices** | 7 regole superate + 1 warning `IFC430` | Valid (**6/6 superate**, 9 N/A) |
 
-> **Nota tecnica sul warning `IFC430` (`r372554954`):** dichiarando l'MVD ufficiale `ReferenceView` in `IFC4X3_ADD2`, il validatore risolve il warning sull'header (`Header validation: Valid`) e attiva la regola informativa `IFC430`, che segnala 4 entità parametriche/termiche (`IfcExtrudedAreaSolid`, `IfcRectangleProfileDef`, `IfcMaterialLayerSetUsage`, `IfcRelSpaceBoundary`) come esterne al solo sottoinsieme tessellato di ReferenceView. Tali entità sono mantenute intenzionalmente per preservare geometria solida editabile e confini termici nei software BIM/energetici (Bonsai/BlenderBIM, Revit, Archicad, Edilclima).
+## Tab. 2 — Campioni Storici `v1.0.0` (conservati in `examples/` con link immutati)
 
-## Tab. 2 — 3 Modelli Completi `IFC4X3_ADD2` inclusi in `examples/` (`v1.0.7`)
+| File in `examples/` | Versione originale | Conteggi effettivi (`IfcSpace` / `IfcWall` / `IfcRailing` / `IfcDoor` / `IfcWindow`) | SHA-256 |
+| :--- | :---: | :--- | :--- |
+| `Demo_01_Appartamento_Completo_IFC4X3.ifc` | `v1.0.0` (storico) | `8` vani · `21` muri · `1` parapetto · `7` porte · `6` finestre · `2` solai | `a0d6c9571ee420ae439d3b86af61b21e1eb95b9937af9093fae201209f33fb7d` |
+| `Demo_02_Villetta_Bifamiliare_IFC4X3.ifc` | `v1.0.0` (storico) | `14` vani · `22` muri · `2` parapetti · `10` porte · `14` finestre · `3` solai | `5347b9eb79cecdf6e1816bb8ce39ffb2e07999b414f23de24aa3fd758f48e2db` |
+| `Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc` | `v1.0.0` (storico) | `23` vani · `32` muri · `3` parapetti · `19` porte · `18` finestre · `5` solai | `0db3489bbb4b3b3e799fdf5b2ed9f0a6349b139eb157de1ccf1ef4ac8700bd99` |
 
-| File in `examples/` | Piani (`IfcBuildingStorey`) | Muri / Porte / Finestre | Locali (`IfcSpace`) | Stato `validate-ifc.py` |
-| :--- | :--- | :--- | :--- | :--- |
-| `Demo_01_Appartamento_Completo_IFC4X3.ifc` | 1 (PT) | 21 muri (+1 parapetto) · 7 porte · 6 finestre | 8 vani (incl. balcone) | **✅ 0 errori (`ReferenceView`)** |
-| `Demo_02_Villetta_Bifamiliare_IFC4X3.ifc` | 2 (PT + P1) | 22 muri (+2 parapetti) · 10 porte · 14 finestre | 14 vani (Unità A + B) | **✅ 0 errori (`ReferenceView`)** |
-| `Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc` | 4 (PT Garage + P1–P3) | 32 muri (+3 parapetti) · 19 porte · 18 finestre | 23 vani (+ ascensore 4 piani) | **✅ 0 errori (`ReferenceView`)** |
+## Tab. 3 — Nuovi Campioni Sintetici `v1.0.8 RC2` (dati fittizi, 12/12/2026)
+
+| File in `examples/` | Schema | Conteggi ricalcolati | Verifica locale `validate-ifc.py` | SHA-256 |
+| :--- | :---: | :--- | :---: | :--- |
+| `Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc` | `IFC4X3_ADD2` | `8` `IfcSpace` · `21` `IfcWall` · `1` `IfcRailing` · `7` `IfcDoor` · `6` `IfcWindow` · `15` `IfcSlab` | **OK (0 errori)** *(buildingSMART/IfcOpenShell da rieseguire su RC2)* | `71af7614bb89bc99b4054bf3355b38c9801daf3788c1368a37b69a62a2f3a299` |
+| `Demo_RC2_Appartamento_v1.0.8_IFC4_Termico.ifc` | `IFC4` | `8` `IfcSpace` · `21` `IfcWall` · `1` `IfcDoor` · `6` `IfcWindow` | *(IfcOpenShell EXPRESS / buildingSMART da rieseguire su RC2)* | `bc69ca4ddfd357266b3009db61791b3c6232033e2d3314811fbb7b465c673397` |

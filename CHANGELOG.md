@@ -1,3 +1,30 @@
+## v1.0.8 RC2 (2026-12-12) — Candidata Completa (Correzioni RC2 + Vetrina Integrata)
+
+### Correzioni `v1.0.8 RC2` (12 dicembre 2026 — Revisione su 7 blocchi riprodotti in `RC1`)
+- **Blocco 1 — Archivio e Riprendi (`src/modules/17_UI.js`, `tests/playwright-e2e.mjs`):** estratta la funzione condivisa asincrona `UI.openProjectModal()`, aggiornato `openArchivePicker()` (Riprendi/Archivio), filtrati demo/temporanei in `renderProjectsList()` con ricerca live e pulsante `Apri` esplicito; aggiornato `playwright-e2e.mjs` per testare selezione `StressTest_c20` con verifica ID/geometria/0 `pageerror`, riga recente diretta, archivio vuoto, due progetti distinti e tour 6 passi.
+- **Blocco 2 — Copia ZIP con foto (`src/modules/16_Exporters.js`):** spostati `CRC_TABLE` e `crc32()` a livello di modulo condiviso tra `buildPortableZipBlob` e `buildSimpleZipBlob` (risolto `ReferenceError: crc32 is not defined`) e distinta la gestione di annullamento senza falso successo.
+- **Blocco 3 — Listener unificato `inputImportJSON` (`src/modules/17_UI.js`, `src/body.html`):** eliminato il listener duplicato fuori ambito alle righe 1–54; unificato un solo listener dentro `UI` che gestisce `.zip`, `.json`, `.orsec.json`, `.dxf`, `.pdf` e immagini, separando nettamente errori pre-salvataggio, rollback atomico verificato ed eventuali errori di sola UI post-salvataggio.
+- **Blocco 4 — Scale multiple PDF (`src/modules/22_CadastralAI.js`, `src/modules/17_UI.js`):** eliminata la precedenza di `explicitScala` che escludeva rapporti senza ripetizione della parola `Scala` (`multi0.pdf`: `Scala 1:100 e 1:200`); aggiunta guardia su `runBgWallsStep1` per sospendere vettorizzazione/quantità fino a calibrazione 2 punti.
+- **Blocco 5 — Test Node `20/20` (`src/body.html`, `tests/run-tests.mjs`):** aggiunto `for="chkWpKeepOrig"` alla label della checkbox in `WallPhoto`, incluso `src/modules/26_GuidedTour.js` in `coreFiles` / `__EXPORT` / destrutturazione e aggiunte regressioni su ordine inverso scale, scala ripetuta identica, `crc32` e header IFC.
+- **Blocco 6 — Header IFC & Campioni (`src/modules/16_Exporters.js`, `examples/`, `docs/IFC4X3_VALIDATION_REPORT.md`):** introdotte costanti uniche `APP_VERSION_NUM`/`APP_VERSION_TAG` eliminando il residuo `1.0.6` in `FILE_NAME`; identificati i 3 IFC storici `v1.0.0` e aggiunti i nuovi campioni sintetici `Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc` e `Demo_RC2_Appartamento_v1.0.8_IFC4_Termico.ifc`.
+- **Blocco 7 — Integrazione Vetrina (`src/landing.html`, `index.html`, `evidenze.html`, `docs/evidenze.md`):** integrati i 4 file aggiornati della vetrina (Hero mobile Soggiorno + *Guida & Micro-Video* in 2ª posizione + *OpenRilievo Test Lab* + nuovo *Chi sono*), uniformate date/esiti e rigenerati CSP `SHA-256` e `MANIFEST_SHA256.json`.
+
+- **PDF DOCFA e Scala Reale (`22_CadastralAI.js`, `12_Plan2D.js`, `src/body.html`):**
+  - Rimosso il bug prefisso denominatore (`1:500` non diventa più `1:50`, `1:1000` non diventa `1:100`, `1:2000` non diventa `1:200`); rifiuto esplicito delle scale fuori perimetro e delle scale multiple discordanti con richiesta obbligatoria di calibrazione su due punti.
+  - Risolto il bug ingombro immagini nei PDF (es. campioni `289`, `293`, `305`, `309`): `parsePdfTextAndImagePlacement` ora traccia lo stack completo `q/Q/cm`, gli XObject con punto nel nome (`/FormXob.*`), i Form XObject annidati, `/CropBox`/`/MediaBox` e `/Rotate`, eliminando le soglie arbitrarie `>100 pt` e `>0,08 m` che facevano ricadere sulla larghezza del foglio A4 (`20,99 m` / `41,98 m`).
+  - Nessuna applicazione silenziosa di `1:200`, nessuna sovrascrittura automatica dell'altezza piano su rilievi già attivi, rifiuto esplicito dei PDF vettoriali puri.
+- **Salvataggio, Ripristino Atomico e Allegati Fotografici (`01_Security.js`, `08_MediaStore.js`, `07_ProjectStore.js`, `16_Exporters.js`, `20_WallPhoto.js`, `17_UI.js`):**
+  - Risolta l'incoerenza `16 MiB` vs `25 MiB`: JSON puro resta limitato a `16 MiB`, mentre i backup portabili con `mediaBundle` sono ammessi fino a `48 MiB` (`MediaStore` fino a `40 MiB`) senza disattivare i controlli anti-pollution.
+  - Nuovo formato **Copia portabile `.ZIP` (dati + foto, senza HTML obbligatorio)** con `manifest.json`, `progetto.json`, `foto/360/*`, `foto/pareti/*`, verifica `SHA-256` per immagine, importatore ZIP con protezione path-traversal e rollback atomico su ripristino fallito.
+  - In `WallPhoto`: aggiunti *«Conserva foto raddrizzata»*, *«Esporta JPG»*, originale opzionale con avviso GPS/privacy e conferma alla chiusura senza perdita degli oggetti confermati.
+- **Launcher Bianco v3 & Product Tour 6 Passi (`src/body.html`, `src/styles.css`, `17_UI.js`, `26_GuidedTour.js`):**
+  - Nuovo launcher bianco fedele a `Avvio_OpenRilievo_v3.html`: `Riprendi rilievo` / `Nuovo` / `Importa`, riquadri Basic ed Expert che preservano il rilievo attivo, `APRI DEMO` e `Stanza guidata` separati, `Guida rapida · 6 passi`, archivio reale cliccabile (`Archivio: N rilievi` + fino a 4 righe `N - PROV - Indirizzo - GG/MM/AAAA` con mascheramento PA), nessun caricamento automatico della demo al primo avvio, `AeDES · Sviluppi futuri` discreto in fondo.
+  - Product Tour a 6 passi sulla stanza temporanea 4×3 con supporto tastiera (`Esc`, frecce), zero microfono automatico e suggerimenti contestuali per singola funzione (*«Rivedi suggerimenti»*).
+- **Workflow CI & Automazione (`.github/workflows/build-app.yml`, `.github/workflows/build-manual.yml`):**
+  - Allineati i gate di coerenza alla `v1.0.8`; consolidato `build-manual.yml` con `--force` sul solo branch dedicato `chore/showcase-media-sync` e gestione sicura PR + CI Artifact.
+
+---
+
 ## v1.0.7 (2026-12-12) — Preparazione Pubblicazione Developers Italia, Fix Test 18/20 & Automazione CI Sicura
 
 - **Suite Test Node (`tests/run-tests.mjs` — Test 18/20):** aggiornato il controllo sull'ordine dei pulsanti principali di vista all'ordine reale del markup accessibile (`plan2d -> view3d -> schedules -> photo360 -> btnRenderStyle`), verificando esplicitamente esistenza (`!== -1`) e sequenza senza alterare l'interfaccia.

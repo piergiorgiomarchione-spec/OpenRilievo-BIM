@@ -1,6 +1,6 @@
 const ProjectStore = (() => {
   const DB_NAME = "OpenRilievo_BIM_DB_v1_26", STORE_NAME = "projects";
-  let db = null, angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
+  let db = null, dbError = null, storageMode = "memory", angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
   let shadowsOn = false, shadowDirIdx = 0; // Shadows disabled by default
   const SHADOW_DIRS = [
     { dx: 1, dy: 1, lbl: "↘ 45°", name: "Sud-Est (NW→SE)" },
@@ -2068,8 +2068,10 @@ const ProjectStore = (() => {
   function initDB() {
     return new Promise((res) => {
       clearTimeout(saveT);
-      state = createDemoState();
-      activeProjId = "proj_demo";
+      state = createEmptyState(2.70);
+      state.name = "Nuovo rilievo";
+      state.isDemo = false;
+      activeProjId = state.projectId || Utils.uid("proj");
       state.projectId = activeProjId;
       switchHistoryBucket(activeProjId);
       ensureIdentityGuids(state);
@@ -2125,7 +2127,7 @@ const ProjectStore = (() => {
         if (!d.objectStoreNames.contains("project_revisions")) d.createObjectStore("project_revisions", { keyPath: "key" });
       };
       req.onsuccess = async e => {
-        db = e.target.result;
+        db = e.target.result; storageMode = "indexeddb"; dbError = null;
         await refreshProjectList();
         emit("init"); res();
       };
@@ -2397,54 +2399,91 @@ const ProjectStore = (() => {
   }
 
   async function importProjectJSON(rawText, opts = {}) {
-    ephemeralMode = false;
-    const mode = opts.mode === "replace" ? "replace" : "copy";
-    let plainText = String(rawText || "");
+    const prevSnapshot = {
+      state: JSON.parse(JSON.stringify(state)),
+      activeProjId,
+      ephemeralMode,
+      committedRev,
+      dirtyRev,
+      selected,
+      inspectorOpen
+    };
     try {
-      const probe = JSON.parse(plainText);
-      if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
-        const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
-        if (!pwd) throw new Error("Decifratura annullata");
-        plainText = await Security.decryptProjectPayload(plainText, pwd);
+      let plainText = String(rawText || "");
+      try {
+        const probe = JSON.parse(plainText);
+        if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
+          const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
+          if (!pwd) throw new Error("Decifratura annullata");
+          plainText = await Security.decryptProjectPayload(plainText, pwd);
+        }
+      } catch (e) {
+        if (e && /Passphrase|Decifratura|cifrato|SHA-256/i.test(String(e.message))) throw e;
       }
-    } catch (e) {
-      if (e && /Passphrase|Decifratura|cifrato|SHA-256/i.test(String(e.message))) throw e;
-    }
-    let mediaBundle = null;
-    try {
-      const rawObj = JSON.parse(plainText);
-      if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
-    } catch (_) {}
-    const clean = Security.validateAndSanitizeProjectJSON(plainText);
-    const origId = clean.projectId;
-    const existsConflict = projectList.some(p => p && p.id === origId);
-    clearTimeout(saveT);
-    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+      let mediaBundle = null;
+      try {
+        const rawObj = JSON.parse(plainText);
+        if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
+      } catch (_) {}
+      const clean = Security.validateAndSanitizeProjectJSON(plainText, { allowPortableMedia: !!mediaBundle });
+      const origId = clean.projectId;
+      const mode = opts.mode === "replace" ? "replace" : "copy";
+      const existsConflict = projectList.some(p => p && p.id === origId);
+      clearTimeout(saveT);
+      if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
 
-    let targetId = origId;
-    if (mode !== "replace") {
-      targetId = Utils.uid("proj");
-      clean.projectId = targetId;
-      if (existsConflict && !/\(Copia\)/i.test(clean.name || "")) clean.name = `${clean.name || "Rilievo Importato"} (Copia)`;
-      clean.revision = 1;
+      let targetId = origId;
+      if (mode !== "replace") {
+        targetId = Utils.uid("proj");
+        clean.projectId = targetId;
+        if (existsConflict && !/\(Copia\)/i.test(clean.name || "")) clean.name = `${clean.name || "Rilievo Importato"} (Copia)`;
+        clean.revision = 1;
+      }
+
+      let mediaReport = { ok: true, restored: 0, failed: 0 };
+      if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
+        mediaReport = await MediaStore.importProjectMediaBundle(mediaBundle, targetId);
+        if (!mediaReport.ok && opts.strictMedia) {
+          throw new Error(`Ripristino allegati fallito (${mediaReport.failed} immagini corrotte o oltre soglia)`);
+        }
+      }
+
+      ephemeralMode = false;
+      state = clean;
+      activeProjId = targetId;
+      state.projectId = targetId;
+      state.isDemo = false;
+      switchHistoryBucket(activeProjId);
+      clearHistoryBucket(activeProjId);
+      committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
+      dirtyRev = committedRev;
+      selected = null; inspectorOpen = false;
+      emit("imp");
+      const saveRes = await saveNow(false);
+      if (saveRes && saveRes.ok === false) {
+        throw new Error(saveRes.error || "Salvataggio nell'archivio locale fallito durante il ripristino");
+      }
+      return {
+        ok: true, projectId: activeProjId, mode, existsConflict,
+        report: clean.lastImportReport || null,
+        mediaRestored: mediaReport.restored,
+        mediaFailed: mediaReport.failed,
+        mediaExpected: mediaBundle ? (mediaBundle.expectedCount || mediaBundle.items.length) : 0,
+        mediaPartial: !!(mediaBundle && (mediaBundle.isPartial || mediaBundle.omitted > 0)),
+        saveRes
+      };
+    } catch (err) {
+      state = prevSnapshot.state;
+      activeProjId = prevSnapshot.activeProjId;
+      ephemeralMode = prevSnapshot.ephemeralMode;
+      committedRev = prevSnapshot.committedRev;
+      dirtyRev = prevSnapshot.dirtyRev;
+      selected = prevSnapshot.selected;
+      inspectorOpen = prevSnapshot.inspectorOpen;
+      emit("imp_rollback");
+      throw err;
     }
-    state = clean;
-    activeProjId = targetId;
-    state.projectId = targetId;
-    state.isDemo = false;
-    switchHistoryBucket(activeProjId);
-    clearHistoryBucket(activeProjId);
-    committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
-    dirtyRev = committedRev;
-    selected = null; inspectorOpen = false;
-    if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
-      await MediaStore.importProjectMediaBundle(mediaBundle, activeProjId);
-    }
-    emit("imp");
-    const saveRes = await saveNow(false);
-    return { ok: true, projectId: activeProjId, mode, existsConflict, report: clean.lastImportReport, saveRes };
   }
-
   async function saveAsNewProject() {
     const wasEphemeral = ephemeralMode;
     const prevId = activeProjId;

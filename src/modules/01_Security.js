@@ -353,10 +353,21 @@ const Security = (() => {
     }
     return { walls, columns, stairs, rooms, openings, electrical, furniture };
   }
-  function validateAndSanitizeProjectJSON(rawText) {
+  const MAX_PROJECT_JSON_CHARS = 16 * 1024 * 1024;
+  const MAX_PORTABLE_BACKUP_CHARS = 48 * 1024 * 1024;
+  function validateAndSanitizeProjectJSON(rawText, opts = {}) {
     if (typeof rawText !== "string" || rawText.length === 0) throw new Error("File JSON vuoto");
-    if (rawText.length > 16 * 1024 * 1024) throw new Error("File JSON superiore al limite di 16 MB");
-    const parsed = stripProtoKeys(JSON.parse(rawText));
+    const hasMediaMarker = rawText.includes('"mediaBundle"') || rawText.includes('"wallPhotosBundle"');
+    const maxAllowed = (opts.allowPortableMedia || hasMediaMarker) ? MAX_PORTABLE_BACKUP_CHARS : MAX_PROJECT_JSON_CHARS;
+    if (rawText.length > maxAllowed) {
+      throw new Error(`File JSON superiore al limite di sicurezza (${Math.round(maxAllowed / (1024 * 1024))} MiB)`);
+    }
+    const rawObj = JSON.parse(rawText);
+    if (rawObj && typeof rawObj === "object" && !Array.isArray(rawObj)) {
+      if (rawObj.mediaBundle) delete rawObj.mediaBundle;
+      if (rawObj.wallPhotosBundle) delete rawObj.wallPhotosBundle;
+    }
+    const parsed = stripProtoKeys(rawObj);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Struttura JSON non valida");
     const usedGuids = new Set(), migrationLog = [], warnings = [], geometryWarnings = [];
     const layers = {}, layerWeights = {};
@@ -414,7 +425,7 @@ const Security = (() => {
       northPos: (parsed.northPos && typeof parsed.northPos === "object" && Number.isFinite(Number(parsed.northPos.x)) && Number.isFinite(Number(parsed.northPos.y)))
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
       site: {
-        comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"),
+        comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"), indirizzo: safeStr(stSite.indirizzo, 96, ""),
         cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),
         lat: safeNum(stSite.lat, -90, 90, 45.464), lon: safeNum(stSite.lon, -180, 180, 9.190),
         alt: safeNum(stSite.alt, 0, 4500, 122), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "E",

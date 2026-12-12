@@ -1045,6 +1045,10 @@ const UI = (() => {
     });
     document.getElementById("mmMoveNorth").addEventListener("click", () => { Plan2D.toggleNorthPinMove(); positionMiniMenu(); });
     const runBgWallsStep1 = () => {
+      if (Plan2D.bgPlan && Plan2D.bgPlan.needsCalibration) {
+        Utils.toast("⚠️ Scala non supportata o incerta. Calibra su due punti prima di generare muri o quantità.", 4400);
+        return;
+      }
       try {
         const chkSym = document.getElementById("chkBgDetectSymbols");
         const res = CadastralAI.vectorizeFromBgPlan(Plan2D.bgPlan, {
@@ -1129,31 +1133,84 @@ const UI = (() => {
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
-    document.getElementById("btnProjectModal").addEventListener("click", async () => {
-      const st = ProjectStore.state;
-      document.getElementById("inputProjName").value = st.name || "";
-      document.getElementById("inputRoomHeight").value = st.roomHeight;
-      const elAuth = document.getElementById("inputModelAuthor"), elOrg = document.getElementById("inputModelOrg"), elBt = document.getElementById("inputBuildingType");
+    async function openProjectModal(opts = {}) {
+      const st = ProjectStore.state || {};
+      const elName = document.getElementById("inputProjName");
+      const elH = document.getElementById("inputRoomHeight");
+      const elAuth = document.getElementById("inputModelAuthor");
+      const elOrg = document.getElementById("inputModelOrg");
+      const elBt = document.getElementById("inputBuildingType");
+      if (elName) elName.value = st.name || "";
+      if (elH) elH.value = st.roomHeight;
       if (elAuth) elAuth.value = st.modelAuthor || "";
       if (elOrg) elOrg.value = st.modelOrg || "";
       if (elBt) elBt.value = st.buildingType || "SingleFamily";
-      await ProjectStore.refreshProjectList(); renderProjectsList(); openModal("modalProject");
-    });
+      const srch = document.getElementById("inputArchiveSearch");
+      if (srch && !srch._bound) {
+        srch._bound = true;
+        srch.addEventListener("input", () => renderProjectsList(srch.value, opts));
+      }
+      if (srch && opts.resetSearch !== false) srch.value = "";
+      await ProjectStore.refreshProjectList();
+      renderProjectsList(srch ? srch.value : "", opts);
+      openModal("modalProject");
+    }
+    UI.openProjectModal = openProjectModal;
+
+    document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
     document.getElementById("inputProjName").addEventListener("change", e => { ProjectStore.state.name=e.target.value; ProjectStore.emit("m"); });
     document.getElementById("inputModelAuthor")?.addEventListener("change", e => { ProjectStore.state.modelAuthor=e.target.value.trim(); ProjectStore.emit("m"); });
     document.getElementById("inputModelOrg")?.addEventListener("change", e => { ProjectStore.state.modelOrg=e.target.value.trim(); ProjectStore.emit("m"); });
     document.getElementById("inputBuildingType")?.addEventListener("change", e => { ProjectStore.state.buildingType=e.target.value; ProjectStore.emit("m"); });
     document.getElementById("inputRoomHeight").addEventListener("change", e => { const h=parseFloat(String(e.target.value).replace(",",".")); if(h>=1.8&&h<=6){ProjectStore.state.roomHeight=+h.toFixed(3);ProjectStore.emit("m");} });
-    document.getElementById("inputImportJSON").addEventListener("change", e => {
-      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-      if (f.size > 16 * 1024 * 1024) { Utils.toast("⚠️ JSON superiore al limite di 16 MB", 3000); return; }
-      const r = new FileReader();
-      r.onload = async ev => {
+
+    // UNIFIED single change listener for Importa (.zip, .json, .orsec.json, .dxf, .pdf, image)
+    document.getElementById("inputImportJSON").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      const fname = f.name || "";
+      const ftype = f.type || "";
+
+      if (/\.dxf$/i.test(fname) || ftype === "application/dxf") {
+        if (typeof DXFImporter !== "undefined" && DXFImporter.open && DXFImporter.handleFile) {
+          closeModals();
+          DXFImporter.open();
+          await DXFImporter.handleFile(f);
+        } else {
+          Utils.toast("⚠️ Modulo importazione DXF non disponibile.", 3400);
+        }
+        return;
+      }
+
+      if (/\.pdf$/i.test(fname) || ftype === "application/pdf" || ftype.startsWith("image/") || /\.(?:jpe?g|png|webp|bmp)$/i.test(fname)) {
+        closeModals();
+        await Plan2D.loadBgPlanFile(f);
+        openModal("modalBgPlan");
+        return;
+      }
+
+      const isZip = /\.zip$/i.test(fname) || ftype === "application/zip" || ftype === "application/x-zip-compressed";
+      if (isZip) {
+        if (f.size > 64 * 1024 * 1024) {
+          Utils.toast("❌ Importazione rifiutata prima del salvataggio: archivio ZIP superiore a 64 MiB.", 4000);
+          return;
+        }
+        let ab;
         try {
-          const rawTxt = ev.target.result;
-          const preview = Security.validateAndSanitizeProjectJSON(rawTxt);
-          const sameExists = ProjectStore.getProjectList().some(p => p && p.id === preview.projectId);
-          let mode = "copy";
+          ab = await f.arrayBuffer();
+        } catch (readErr) {
+          Utils.toast("❌ Errore lettura file ZIP (nessun dato modificato): " + (readErr && readErr.message || readErr), 4200);
+          return;
+        }
+        let mode = "copy";
+        try {
+          const parsedMap = await Exporters.parsePortableZip(ab);
+          if (!parsedMap.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
+          const pTxt = new TextDecoder().decode(parsedMap.get("progetto.json"));
+          const preview = Security.validateAndSanitizeProjectJSON(pTxt, { allowPortableMedia: true });
+          const realList = getRealSavedProjects();
+          const sameExists = preview.projectId !== "proj_demo" && realList.some(p => p.id === preview.projectId);
           if (sameExists) {
             const wantReplace = await askConfirm(
               "📂 Progetto già presente",
@@ -1163,19 +1220,93 @@ const UI = (() => {
             );
             mode = wantReplace ? "replace" : "copy";
           }
-          const res = await ProjectStore.importProjectJSON(rawTxt, { mode });
-          Plan2D.fitView(); closeModals();
-          const rep = res.report;
-          const warnTot = (rep ? (rep.warningsCount + (rep.geometryWarningsCount || 0)) : 0);
-          Utils.toast(
-            warnTot || (rep && rep.guidMigrationsCount)
-              ? `✅ JSON importato (${mode === "copy" ? "in copia" : "sostituito"} • ${warnTot} avvisi, ${rep.guidMigrationsCount} GUID migrati)`
-              : `✅ JSON verificato e importato (${mode === "copy" ? "nuova copia locale" : "sostituito"})!`,
-            3600
-          );
-        } catch (err) { Utils.toast("⚠️ Importazione rifiutata: " + err.message, 3400); }
-      };
-      r.readAsText(f);
+        } catch (preErr) {
+          Utils.toast("❌ Archivio ZIP rifiutato prima del salvataggio (nessun dato modificato): " + (preErr && preErr.message || preErr), 4600);
+          return;
+        }
+        let res;
+        try {
+          res = await Exporters.importPortableZip(ab, { mode });
+        } catch (impErr) {
+          Utils.toast("❌ Ripristino ZIP fallito — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+          return;
+        }
+        try {
+          Plan2D.fitView();
+          closeModals();
+          await ProjectStore.refreshProjectList();
+          refreshModeLauncherStatus();
+        } catch (uiErr) {
+          Utils.toast(`⚠️ Copia ZIP salvata (${res.mediaRestored || 0}/${res.mediaExpected || 0} foto), ma aggiornamento vista incompleto: ${uiErr && uiErr.message || uiErr}`, 4800);
+          return;
+        }
+        const partNote = res.missingPhotos ? ` (⚠️ ${res.missingPhotos} foto mancanti)` : "";
+        Utils.toast(`✅ Copia portabile ZIP ripristinata (${mode === "copy" ? "in copia sicura" : "sostituito"} · ${res.mediaRestored || 0}/${res.mediaExpected || 0} foto verificate SHA-256${partNote})`, 4600);
+        return;
+      }
+
+      if (f.size > 48 * 1024 * 1024) {
+        Utils.toast("❌ File rifiutato prima del salvataggio: dimensione superiore a 48 MiB.", 4000);
+        return;
+      }
+      let rawTxt;
+      try {
+        rawTxt = await f.text();
+      } catch (readErr) {
+        Utils.toast("❌ Errore lettura file (nessun dato modificato): " + (readErr && readErr.message || readErr), 4200);
+        return;
+      }
+      let mode = "copy";
+      let isEncrypted = false;
+      try {
+        const probe = JSON.parse(rawTxt);
+        isEncrypted = !!(probe && probe.format === "openrilievo-aes256-gcm-v1");
+        if (!isEncrypted) {
+          const hasMedia = rawTxt.includes('"mediaBundle"') || rawTxt.includes('"wallPhotosBundle"');
+          if (!hasMedia && f.size > 16 * 1024 * 1024) throw new Error("File JSON puro superiore al limite di 16 MiB");
+          const preview = Security.validateAndSanitizeProjectJSON(rawTxt, { allowPortableMedia: hasMedia });
+          const realList = getRealSavedProjects();
+          const sameExists = preview.projectId !== "proj_demo" && realList.some(p => p.id === preview.projectId);
+          if (sameExists) {
+            const wantReplace = await askConfirm(
+              "📂 Progetto già presente",
+              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Annulla per importare in COPIA sicura senza sovrascrivere)`,
+              "Sostituisci",
+              true
+            );
+            mode = wantReplace ? "replace" : "copy";
+          }
+        }
+      } catch (preErr) {
+        Utils.toast("❌ File rifiutato prima del salvataggio (nessun dato modificato): " + (preErr && preErr.message || preErr), 4600);
+        return;
+      }
+
+      let res;
+      try {
+        res = await ProjectStore.importProjectJSON(rawTxt, { mode });
+      } catch (impErr) {
+        Utils.toast("❌ Importazione annullata — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+        return;
+      }
+      try {
+        Plan2D.fitView();
+        closeModals();
+        await ProjectStore.refreshProjectList();
+        refreshModeLauncherStatus();
+      } catch (uiErr) {
+        Utils.toast(`⚠️ Progetto salvato nell'archivio, ma aggiornamento vista incompleto: ${uiErr && uiErr.message || uiErr}`, 4800);
+        return;
+      }
+      const rep = res.report;
+      const warnTot = (rep ? (rep.warningsCount + (rep.geometryWarningsCount || 0)) : 0);
+      const photoInfo = res.mediaExpected ? ` · Foto ${res.mediaRestored}/${res.mediaExpected}${res.mediaPartial ? " (copia parziale)" : ""}` : "";
+      Utils.toast(
+        warnTot || (rep && rep.guidMigrationsCount)
+          ? `✅ Copia importata (${mode === "copy" ? "in copia" : "sostituito"}${photoInfo}; ${warnTot} avvisi)`
+          : `✅ Copia importata (${mode === "copy" ? "in copia sicura" : "sostituito"}${photoInfo})`,
+        4200
+      );
     });
 
     document.getElementById("mmWallType").addEventListener("click", ProjectStore.toggleSelectedWallType);
@@ -1228,6 +1359,7 @@ const UI = (() => {
     document.getElementById("inputBgPlanFile").addEventListener("change", e => { Plan2D.loadBgPlanFile(e.target.files[0]); e.target.value = ""; });
     document.getElementById("btnBgScale200").addEventListener("click", () => Plan2D.applyCadastralA4Scale(200));
     document.getElementById("btnBgScale100").addEventListener("click", () => Plan2D.applyCadastralA4Scale(100));
+    document.getElementById("btnBgScale50")?.addEventListener("click", () => Plan2D.applyCadastralA4Scale(50));
     document.getElementById("btnBgCropRoi").addEventListener("click", Plan2D.startBgCropRoi);
     document.getElementById("btnBgRectify4Pt")?.addEventListener("click", Plan2D.startBgRectify);
     document.getElementById("btnBgRectifyApply")?.addEventListener("click", Plan2D.applyBgPerspectiveRectify);
@@ -1980,30 +2112,75 @@ const UI = (() => {
   });
 
   let appMode = "expert";
+  let mlPaRevealLocal = false;
+  function formatLauncherDate(ts) {
+    if (!ts) return "--/--/----";
+    try {
+      const d = new Date(ts);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = d.getFullYear();
+      return `${dd}/${mm}/${yy}`;
+    } catch (_) { return "--/--/----"; }
+  }
+  function getRealSavedProjects() {
+    const raw = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []);
+    return raw
+      .filter(p => p && p.data && !p.data.isDemo && p.id !== "proj_demo" && p.id !== "proj_guided_ephemeral")
+      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  }
   function refreshModeLauncherStatus() {
     const lbl = document.getElementById("mlStatusText");
-    const btnRes = document.getElementById("btnLauncherResume");
-    const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
-    const st = ProjectStore.state;
+    const archBtn = document.getElementById("btnLauncherArchive");
+    const rowsBox = document.getElementById("mlRecentRows");
+    const revWrap = document.getElementById("mlPaRevealWrap");
+    const revBtn = document.getElementById("btnMlPaReveal");
+    const list = getRealSavedProjects();
+    const n = list.length;
+    const stInfo = ProjectStore.getStorageStatus ? ProjectStore.getStorageStatus() : { mode: "indexeddb", error: null, persistent: true };
+
+    if (archBtn) {
+      archBtn.textContent = n === 1 ? "Archivio: 1 rilievo" : `Archivio: ${n} rilievi`;
+    }
     if (lbl) {
-      if (st && !st.isDemo && st.name) {
-        const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-        lbl.textContent = `Ultimo rilievo: ${st.name}${dt ? " (" + dt + ")" : ""}`;
-      } else if (list.length) {
-        const top = list[0];
-        const dt = top.updatedAt ? new Date(top.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-        lbl.textContent = `Archivio: ${list.length} rilievi • Ultimo: ${top.data.name || "Senza nome"} (${dt})`;
+      lbl.classList.toggle("err", !!stInfo.error);
+      if (stInfo.error) {
+        lbl.textContent = `⚠️ Errore archivio locale (${stInfo.error}) — modalità sola memoria temporanea`;
+      } else if (n === 0) {
+        lbl.textContent = stInfo.persistent
+          ? "Nessun rilievo salvato sul dispositivo. Inizia con Nuovo, Importa o Apri Demo."
+          : "Modalità sola memoria (archivio persistente non disponibile). Salva una copia portabile.";
       } else {
-        lbl.textContent = "Nessun rilievo locale salvato • DEMO pronta";
+        lbl.textContent = stInfo.persistent
+          ? "Sul dispositivo (archivio locale persistente) · Ultimi modificati"
+          : "⚠️ Archivio in sola memoria: salva una copia .ZIP prima di chiudere.";
       }
     }
-    if (btnRes) {
-      if (list.length) {
-        btnRes.style.display = "inline-flex";
-        btnRes.textContent = `▶ Riprendi: ${(list[0].data.name || "Rilievo").slice(0, 18)}`;
-      } else {
-        btnRes.style.display = "none";
-      }
+    if (revWrap) revWrap.style.display = (paModeActive && n > 0) ? "block" : "none";
+    if (revBtn) revBtn.textContent = mlPaRevealLocal ? "🙈 Nascondi indirizzi (PA)" : "👁️ Mostra indirizzi localmente";
+
+    if (rowsBox) {
+      rowsBox.innerHTML = "";
+      list.slice(0, 4).forEach((rec, idx) => {
+        const d = rec.data || {};
+        const prov = (d.site && d.site.prov && /^[A-Za-z]{2,4}$/.test(d.site.prov.trim())) ? d.site.prov.trim().toUpperCase() : "--";
+        const rawAddr = (d.site && d.site.indirizzo && d.site.indirizzo.trim()) ? d.site.indirizzo.trim() : (d.name || "Rilievo senza titolo");
+        const addrShown = (paModeActive && !mlPaRevealLocal) ? `[Riservato PA · ID ${String(rec.id || "").slice(-5)}]` : rawAddr;
+        const dtStr = formatLauncherDate(rec.updatedAt || d.updatedAt);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ml-v3-row";
+        btn.dataset.projId = rec.id;
+        const sp = document.createElement("span");
+        sp.textContent = `${idx + 1} - ${prov} - ${addrShown} - ${dtStr}`;
+        btn.appendChild(sp);
+        btn.addEventListener("click", async () => {
+          await ProjectStore.loadProjectById(rec.id);
+          setAppMode(appMode, { persist: false, notify: false });
+          Plan2D.fitView();
+        });
+        rowsBox.appendChild(btn);
+      });
     }
   }
   function setAppMode(mode, opts = {}) {
@@ -2095,10 +2272,26 @@ const UI = (() => {
     if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
     if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
     if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));
-    if (bResume) bResume.addEventListener("click", () => {
-      const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
-      if (list.length) ProjectStore.loadProjectById(list[0].id);
-      setAppMode(appMode, { persist: true, notify: false });
+    const openArchivePicker = async () => {
+      await ProjectStore.refreshProjectList();
+      refreshModeLauncherStatus();
+      const list = getRealSavedProjects();
+      if (!list.length) {
+        Utils.toast("ℹ️ Nessun rilievo presente nell'archivio del dispositivo. Crea un Nuovo rilievo o Importa una copia.", 3600);
+        return;
+      }
+      setAppMode(appMode, { persist: false, notify: false });
+      await openProjectModal({ realOnly: true });
+    };
+    if (bResume) bResume.addEventListener("click", openArchivePicker);
+    document.getElementById("btnLauncherArchive")?.addEventListener("click", openArchivePicker);
+    document.getElementById("btnLauncherQuickTour")?.addEventListener("click", () => {
+      setAppMode("basic", { persist: false, notify: false });
+      GuidedTour.start({ useGuidedSandbox: true });
+    });
+    document.getElementById("btnMlPaReveal")?.addEventListener("click", () => {
+      mlPaRevealLocal = !mlPaRevealLocal;
+      refreshModeLauncherStatus();
     });
     if (bNew) bNew.addEventListener("click", () => {
       setAppMode(appMode, { persist: true, notify: false });
@@ -2567,33 +2760,72 @@ const UI = (() => {
       });
     }
   }
-  function renderProjectsList() {
+  function renderProjectsList(filterQuery = "", opts = {}) {
     renderRecentFiles();
     const box = document.getElementById("projectsList"); if (!box) return;
-    const list = ProjectStore.getProjectList(), curId = ProjectStore.getActiveProjId();
+    const rawList = ProjectStore.getProjectList();
+    const curId = ProjectStore.getActiveProjId();
+    const q = String(filterQuery || "").trim().toLowerCase();
+    const list = rawList.filter(p => {
+      if (!p || !p.data) return false;
+      if (p.data.isDemo || p.id === "proj_demo" || p.id === "proj_guided_ephemeral") return false;
+      if (!q) return true;
+      const hay = [
+        p.data.name || "",
+        (p.data.site && p.data.site.prov) || "",
+        (p.data.site && p.data.site.comune) || "",
+        (p.data.site && p.data.site.indirizzo) || "",
+        p.id || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
     box.textContent = "";
     if (!list.length) {
       const d = document.createElement("div"); d.style.cssText = "font-size:11px;color:var(--text-dim);";
-      d.textContent = 'Nessun rilievo salvato ancora. Premi "💾 Salva Corrente".';
+      d.textContent = q
+        ? `Nessun rilievo corrisponde a "${filterQuery}".`
+        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva Corrente" o "📂 Importa Copia".';
       box.appendChild(d); return;
     }
     for (const p of list) {
       const isCur = p.id === curId;
-      const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
+      const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
       const nR = (p.data && p.data.rooms || []).length, nW = (p.data && p.data.walls || []).length;
       const row = document.createElement("div"); row.className = "layer-row";
+      row.dataset.projId = p.id;
+      row.dataset.projName = (p.data && p.data.name) || "Senza nome";
       if (isCur) row.style.cssText = "border-color:var(--accent);background:rgba(14,165,233,0.14);";
       const info = document.createElement("div");
       const b = document.createElement("b"); b.textContent = (p.data && p.data.name) || "Senza nome"; info.appendChild(b);
       if (isCur) { const sp = document.createElement("span"); sp.style.cssText="color:#38bdf8;font-size:9.5px;margin-left:4px;"; sp.textContent="(Attivo)"; info.appendChild(sp); }
       const sub = document.createElement("div"); sub.style.cssText="font-size:9.5px;color:var(--text-dim);"; sub.textContent=`${nR} vani • ${nW} muri • ${dt}`; info.appendChild(sub);
       const acts = document.createElement("div"); acts.style.cssText="display:flex;gap:4px;";
-      if (!isCur) { const bOpen = document.createElement("button"); bOpen.className="btn sm primary"; bOpen.textContent="Apri"; bOpen.addEventListener("click", ()=>ProjectStore.loadProjectById(p.id)); acts.appendChild(bOpen); }
-      const bDel = document.createElement("button"); bDel.className="btn sm danger"; bDel.textContent="🗑"; bDel.addEventListener("click", ()=>ProjectStore.deleteProjectById(p.id)); acts.appendChild(bDel);
+      const bOpen = document.createElement("button");
+      bOpen.type = "button";
+      bOpen.className = "btn sm primary btn-open-proj";
+      bOpen.dataset.projId = p.id;
+      bOpen.textContent = "Apri";
+      bOpen.addEventListener("click", async () => {
+        await ProjectStore.loadProjectById(p.id);
+        closeModals();
+        Plan2D.fitView();
+        refreshModeLauncherStatus();
+      });
+      acts.appendChild(bOpen);
+      const bDel = document.createElement("button");
+      bDel.type = "button";
+      bDel.className = "btn sm danger";
+      bDel.setAttribute("aria-label", `Elimina ${(p.data && p.data.name) || "rilievo"}`);
+      bDel.textContent = "🗑";
+      bDel.addEventListener("click", async () => {
+        await ProjectStore.deleteProjectById(p.id);
+        refreshModeLauncherStatus();
+      });
+      acts.appendChild(bDel);
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

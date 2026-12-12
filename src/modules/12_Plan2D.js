@@ -2302,7 +2302,7 @@ const Plan2D = (() => {
                 const realM = st.unit === "cm" ? raw / 100 : raw;
                 const factor = realM / curDist;
                 bgPlan.mPerPx = Utils.clamp(+(bgPlan.mPerPx * factor).toFixed(6), 0.0002, 2.0);
-                bgPlan.userCalibrated = true;
+                bgPlan.userCalibrated = true; bgPlan.needsCalibration = false;
                 bgPlan.x = +(pA.x + (bgPlan.x - pA.x) * factor).toFixed(3);
                 bgPlan.y = +(pA.y + (bgPlan.y - pA.y) * factor).toFixed(3);
                 syncBgUi();
@@ -2853,11 +2853,18 @@ const Plan2D = (() => {
         const dTxt = bgPlan.pdfTexts && bgPlan.pdfTexts.length ? ` • ${bgPlan.pdfTexts.length} testi DOCFA` : (bgPlan.isPdf ? " • PDF raster" : "");
         const hTxt = bgPlan.heightM ? ` • H=${bgPlan.heightM}m` : "";
         const sTxt = bgPlan.scaleDenom ? ` • 1:${bgPlan.scaleDenom}` : "";
-        info.textContent = `✅ ${bgPlan.fileName || "Pianta"} • ${wM}×${hM}m${sTxt}${hTxt}${dTxt}${roiTxt}`;
+        if (bgPlan.needsCalibration) {
+          info.textContent = `⚠️ ${bgPlan.fileName || "Pianta"} • Scala non supportata o incerta. Calibra su due punti${hTxt}${dTxt}`;
+        } else {
+          info.textContent = `✅ ${bgPlan.fileName || "Pianta"} • ${wM}×${hM}m${sTxt}${hTxt}${dTxt}${roiTxt}`;
+        }
       } else info.textContent = "Nessuna planimetria caricata (supporta PDF SISTER/DOCFA e JPG/PNG).";
     }
-    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgCropRoi", "btnBgRectify4Pt","btnBgAutoVectorize","btnBgDetectOpeningsModal"].forEach(id => {
+    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgScale50","btnBgCropRoi","btnBgRectify4Pt"].forEach(id => {
       const el = document.getElementById(id); if (el) el.disabled = !has;
+    });
+    ["btnBgAutoVectorize","btnBgDetectOpeningsModal","btnBgDetectSymbolsModal"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.disabled = (!has || !!bgPlan.needsCalibration);
     });
     const scIn = document.getElementById("inputBgScale"); if (scIn) scIn.value = bgPlan.mPerPx.toFixed(4);
     const hIn = document.getElementById("inputBgHeight");
@@ -2874,59 +2881,92 @@ const Plan2D = (() => {
   }
   function applyCadastralA4Scale(denom = 200) {
     if (!bgPlan.img) return;
+    const d = Number(denom);
+    if (d !== 50 && d !== 100 && d !== 200) {
+      return Utils.toast("⚠️ Scala non supportata o incerta. Calibra su due punti.", 4200);
+    }
     const iw = bgPlan.img.naturalWidth || bgPlan.img.width || 1;
-    const ih = bgPlan.img.naturalHeight || bgPlan.img.height || 1;
-    const paperW = (bgPlan.pageW_m && bgPlan.pageW_m > 0.12 && bgPlan.pageW_m < 1.2) ? bgPlan.pageW_m : (iw >= ih ? 0.297 : 0.210);
-    bgPlan.mPerPx = +((paperW * denom) / iw).toFixed(5);
-    bgPlan.scaleDenom = denom;
-    bgPlan.userCalibrated = true;
+    const paperW = bgPlan.pageW_m || 0.210;
+    bgPlan.mPerPx = +((paperW * d) / iw).toFixed(6);
+    bgPlan.scaleDenom = d;
+    bgPlan.scaleStatus = "ok";
+    bgPlan.userCalibrated = true; bgPlan.needsCalibration = false;
+    bgPlan.needsCalibration = false;
     bgPlan.roi = null;
     syncBgUi(); render();
-    Utils.toast(`📐 Applicata scala catastale 1:${denom} (${(iw*bgPlan.mPerPx).toFixed(1)}×${(ih*bgPlan.mPerPx).toFixed(1)} m)!`);
+    Utils.toast(`📐 Scala 1:${d} applicata (${(paperW * d).toFixed(2)} m). Verifica sempre una distanza nota con 📏 Calibra 2Pt.`, 3600);
   }
   function mountBgImage(cleanImg, cleanUrl, fileName, meta = {}) {
     bgPlan.img = cleanImg; bgPlan.dataUrl = cleanUrl; bgPlan.fileName = Security.safeStr(fileName, 48, "Planimetria");
     bgPlan.visible = true; bgPlan.rotDeg = 0; bgPlan.roi = null; bgPlan.isPdf = !!meta.isPdf;
     bgPlan.pdfTexts = Array.isArray(meta.pdfTexts) ? meta.pdfTexts : [];
-    bgPlan.scaleDenom = meta.scaleDenom || null;
+    bgPlan.scaleStatus = meta.scaleStatus || (meta.scaleDenom ? "ok" : "missing");
+    bgPlan.scaleDetected = Array.isArray(meta.scaleDetected) ? meta.scaleDetected : [];
+    bgPlan.scaleReason = meta.scaleReason || null;
+    bgPlan.placementResolved = !!meta.placementResolved;
+    bgPlan.scaleDenom = (meta.scaleDenom === 50 || meta.scaleDenom === 100 || meta.scaleDenom === 200) ? meta.scaleDenom : null;
     bgPlan.userCalibrated = false;
     bgPlan.heightM = meta.heightM || null;
     bgPlan.ocrMeta = { scale: false, height: false };
-    // Offline Micro-OCR fallback on raster PDFs (CCITT G4) & JPG/PNG when height or scale wasn't in vector text!
-    if ((!bgPlan.heightM || !bgPlan.scaleDenom) && typeof CadastralAI !== "undefined" && CadastralAI.scanCadastralMetadataFromImage) {
+    if ((!bgPlan.heightM || (!bgPlan.scaleDenom && bgPlan.scaleStatus === "missing")) && typeof CadastralAI !== "undefined" && CadastralAI.scanCadastralMetadataFromImage) {
       try {
         const ocr = CadastralAI.scanCadastralMetadataFromImage(cleanImg);
         if (!bgPlan.heightM && ocr.heightM) { bgPlan.heightM = ocr.heightM; bgPlan.ocrMeta.height = true; }
-        if (!bgPlan.scaleDenom && ocr.scaleDenom) { bgPlan.scaleDenom = ocr.scaleDenom; bgPlan.ocrMeta.scale = true; }
+        if (!bgPlan.scaleDenom && bgPlan.scaleStatus === "missing" && (ocr.scaleDenom === 50 || ocr.scaleDenom === 100 || ocr.scaleDenom === 200)) {
+          bgPlan.scaleDenom = ocr.scaleDenom; bgPlan.scaleStatus = "ok"; bgPlan.ocrMeta.scale = true;
+        }
       } catch (_) {}
     }
     const iw = cleanImg.naturalWidth || cleanImg.width || 1000;
     const ih = cleanImg.naturalHeight || cleanImg.height || 1000;
-    const paperW = (meta.imgW_m && meta.imgW_m > 0.08 && meta.imgW_m < 1.2) ? meta.imgW_m : ((meta.pageW_m && meta.pageW_m > 0.12 && meta.pageW_m < 1.2) ? meta.pageW_m : (iw >= ih ? 0.297 : 0.210));
-    const paperH = (meta.imgH_m && meta.imgH_m > 0.08 && meta.imgH_m < 1.2) ? meta.imgH_m : ((meta.pageH_m && meta.pageH_m > 0.12 && meta.pageH_m < 1.2) ? meta.pageH_m : (iw >= ih ? 0.210 : 0.297));
-    bgPlan.pageW_m = paperW; bgPlan.pageH_m = paperH;
-    if (bgPlan.scaleDenom) {
-      bgPlan.mPerPx = +((paperW * bgPlan.scaleDenom) / iw).toFixed(5);
-    } else if (meta.isPdf) {
-      bgPlan.mPerPx = +((paperW * 200) / iw).toFixed(5); // Default SISTER 1:200 (auto-verificato su scale/muri!)
+    const hasExactPlacement = !!(meta.placementResolved && meta.imgW_m && meta.imgW_m > 0.002 && meta.imgW_m < 3.0);
+    const paperW = hasExactPlacement ? meta.imgW_m : null;
+    const paperH = (hasExactPlacement && meta.imgH_m && meta.imgH_m > 0.002) ? meta.imgH_m : null;
+    bgPlan.pageW_m = paperW || (meta.pageW_m || (iw >= ih ? 0.297 : 0.210));
+    bgPlan.pageH_m = paperH || (meta.pageH_m || (iw >= ih ? 0.210 : 0.297));
+    bgPlan.needsCalibration = true;
+
+    if (bgPlan.isPdf && bgPlan.scaleDenom && hasExactPlacement) {
+      bgPlan.mPerPx = +((paperW * bgPlan.scaleDenom) / iw).toFixed(6);
+      bgPlan.needsCalibration = false;
     } else {
-      bgPlan.mPerPx = +(12.0 / Math.max(100, iw)).toFixed(5);
+      bgPlan.mPerPx = +(12.0 / Math.max(100, iw)).toFixed(6);
+      bgPlan.needsCalibration = true;
     }
+
     if (bgPlan.heightM && bgPlan.heightM >= 1.9 && bgPlan.heightM <= 5.5) {
-      ProjectStore.state.roomHeight = bgPlan.heightM;
-      ProjectStore.emit("pdf_height");
+      const hasExistingSurvey = !ProjectStore.state.isDemo && ((ProjectStore.state.walls || []).length > 0 || (ProjectStore.state.rooms || []).length > 0);
+      const srcH = bgPlan.ocrMeta.height ? "OCR immagine" : "testo PDF";
+      if (!hasExistingSurvey) {
+        ProjectStore.state.roomHeight = bgPlan.heightM;
+        ProjectStore.emit("pdf_height");
+      } else if (Math.abs(ProjectStore.state.roomHeight - bgPlan.heightM) > 0.01 && typeof UI !== "undefined" && UI.askConfirm) {
+        UI.askConfirm(
+          "↕ Altezza rilevata nel PDF",
+          `Trovata altezza H = ${bgPlan.heightM.toFixed(2)} m (fonte: ${srcH}). Il rilievo attuale usa H = ${ProjectStore.state.roomHeight.toFixed(2)} m. Vuoi aggiornarla?`,
+          "Applica H"
+        ).then(ok => {
+          if (ok) { ProjectStore.state.roomHeight = bgPlan.heightM; ProjectStore.emit("pdf_height"); }
+        });
+      }
     }
     bgPlan.x = +cam.x.toFixed(2); bgPlan.y = +cam.y.toFixed(2);
     syncBgUi(); render();
-    const parts = [];
-    if (bgPlan.scaleDenom) parts.push(`1:${bgPlan.scaleDenom}${bgPlan.ocrMeta.scale ? " OCR" : ""}`);
-    if (bgPlan.heightM) parts.push(`H=${bgPlan.heightM.toFixed(2)}m${bgPlan.ocrMeta.height ? " OCR" : ""}`);
-    if (bgPlan.pdfTexts.length) parts.push(`${bgPlan.pdfTexts.length} testi DOCFA`);
-    const extra = parts.length ? ` (${parts.join(" • ")})` : "";
     ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
-    Utils.toast(`🗺️ ${meta.isPdf ? "PDF catastale estratto" : "Planimetria caricata"}${extra}! Usa 📏 Calibra 2Pt e poi 🧱 Genera Muri.`, 4200);
+    if (bgPlan.needsCalibration) {
+      const why = (bgPlan.scaleStatus === "excluded" || bgPlan.scaleStatus === "conflict")
+        ? bgPlan.scaleReason
+        : (!hasExactPlacement && bgPlan.isPdf
+          ? "Dimensioni immagine nel PDF non determinabili con certezza. Calibra su due punti."
+          : "Scala non supportata o incerta. Calibra su due punti.");
+      Utils.toast(`⚠️ ${why}`, 5200);
+    } else {
+      const parts = [`1:${bgPlan.scaleDenom}${bgPlan.ocrMeta.scale ? " OCR" : ""}`, `${(paperW * bgPlan.scaleDenom).toFixed(2)}×${((paperH || (paperW * ih / iw)) * bgPlan.scaleDenom).toFixed(2)} m`];
+      if (bgPlan.heightM) parts.push(`H=${bgPlan.heightM.toFixed(2)}m`);
+      Utils.toast(`🗺️ PDF DOCFA estratto (${parts.join(" • ")}). Verifica una distanza nota.`, 4600);
+    }
   }
-  async function loadBgPlanFile(file) {
+    async function loadBgPlanFile(file) {
     if (!file) return;
     const isPdf = /\.pdf$/i.test(file.name || "") || file.type === "application/pdf";
     if (isPdf) {
@@ -2934,7 +2974,7 @@ const Plan2D = (() => {
         Utils.toast("📄 Decodifica PDF catastale & testi DOCFA offline...", 2000);
         const ab = await file.arrayBuffer();
         const res = await CadastralAI.extractImageFromPDF(ab);
-        mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
+        mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, scaleStatus: res.scaleStatus, scaleDetected: res.scaleDetected, scaleReason: res.scaleReason, placementResolved: res.placementResolved, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
       } catch (err) {
         Utils.toast("⚠️ " + (err.message || "PDF non decodificabile"), 4200);
       }

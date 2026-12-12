@@ -1,4 +1,20 @@
 const Exporters = (() => {
+  const APP_VERSION_NUM = "1.0.8";
+  const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(buf) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
   const save = (c, n, m = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], { type: m })); a.download = n; document.body.appendChild(a); a.click(); a.remove(); };
   const ifcStr = (s) => {
     const str = String(s === undefined || s === null ? "" : s);
@@ -76,7 +92,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.7")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr(APP_VERSION_TAG)},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -645,7 +661,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.7_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.7','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -696,7 +712,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.7")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr(APP_VERSION_TAG)},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -774,7 +790,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.7_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.7','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -968,7 +984,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.7 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.8 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -1300,11 +1316,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.7.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.8.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.0.7.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.0.8.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -1337,7 +1353,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.7`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.8`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -1375,14 +1391,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.7.html`) e questo documento (`OpenRilievo_BIM_v1.0.7_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.8.html`) e questo documento (`OpenRilievo_BIM_v1.0.8_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.7_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.8_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -1435,20 +1451,20 @@ const Exporters = (() => {
     });
     const files = {
       json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
-      ifc4x3: mk(`${safeName}_v1.0.7_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
-      ifc4Thermal: mk(`${safeName}_v1.0.7_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      ifc4x3: mk(`${safeName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(`${safeName}_${APP_VERSION_TAG}_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
       gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.7.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.8.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.0.7",
+      version: APP_VERSION_TAG,
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -1484,7 +1500,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.7 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.8 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -1496,7 +1512,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.7 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.8 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -1529,20 +1545,256 @@ const Exporters = (() => {
     save(p.content, p.name, "application/json");
     UI.closeModals(); Utils.toast(`📦 JSON di emergenza scaricato (SHA-256: ${p.sha256.slice(0, 12)}…)`);
   };
+  async function saveWithPickerOrDownload(blobOrText, filename, mimeType) {
+    const blob = (blobOrText instanceof Blob) ? blobOrText : new Blob([blobOrText], { type: mimeType || "application/octet-stream" });
+    const isPa = (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode());
+    if (typeof window !== "undefined" && typeof window.showSaveFilePicker === "function") {
+      try {
+        const ext = filename.includes(".") ? "." + filename.split(".").pop().toLowerCase() : ".json";
+        const fh = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: isPa ? "Destinazione autorizzata dall'ente (Modalità PA)" : "Copia portabile OpenRilievo BIM", accept: { [mimeType || "application/octet-stream"]: [ext] } }]
+        });
+        const wr = await fh.createWritable();
+        await wr.write(blob);
+        await wr.close();
+        return { status: "saved_verified", method: "file_picker", bytes: blob.size, filename };
+      } catch (err) {
+        if (err && err.name === "AbortError") return { status: "cancelled", method: "file_picker", bytes: blob.size, filename };
+      }
+    }
+    save(blob, filename, mimeType);
+    return { status: "download_started", method: "download", bytes: blob.size, filename };
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const comma = String(dataUrl || "").indexOf(",");
+    if (comma < 0) return new Uint8Array(0);
+    const bin = atob(dataUrl.slice(comma + 1));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function uint8ArrayToDataUrl(u8, mime = "image/jpeg") {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < u8.length; i += chunk) bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    return `data:${mime};base64,${btoa(bin)}`;
+  }
+
+  function buildPortableZipBlob(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    for (const e of entries) {
+      const nameB = enc.encode(e.name);
+      const dataB = (e.bytes instanceof Uint8Array) ? e.bytes : enc.encode(String(e.content || ""));
+      const crc = crc32(dataB);
+      const lh = new Uint8Array(30 + nameB.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true); lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataB.length, true); lv.setUint32(22, dataB.length, true);
+      lv.setUint16(26, nameB.length, true); lh.set(nameB, 30);
+      parts.push(lh, dataB);
+
+      const ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataB.length, true); cv.setUint32(24, dataB.length, true);
+      cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true); ch.set(nameB, 46);
+      central.push(ch);
+      offset += lh.length + dataB.length;
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+  }
+
+  async function parsePortableZip(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer);
+    const MAX_ENTRIES = 120, MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+    if (u8.length < 22 || u8.length > MAX_TOTAL_BYTES) throw new Error("Archivio ZIP non valido o oltre il limite di sicurezza (64 MiB)");
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let eocdPos = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error("Firma ZIP EOCD non trovata");
+    const totalEntries = dv.getUint16(eocdPos + 10, true);
+    const cdOffset = dv.getUint32(eocdPos + 16, true);
+    if (totalEntries > MAX_ENTRIES) throw new Error(`Troppi file nell'archivio ZIP (${totalEntries} > ${MAX_ENTRIES})`);
+    const dec = new TextDecoder();
+    const out = new Map();
+    let ptr = cdOffset, totalUncomp = 0;
+    for (let i = 0; i < totalEntries; i++) {
+      if (ptr + 46 > u8.length || dv.getUint32(ptr, true) !== 0x02014b50) throw new Error("Intestazione ZIP centrale corrotta");
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const uncompSize = dv.getUint32(ptr + 24, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commLen = dv.getUint16(ptr + 32, true);
+      const localOff = dv.getUint32(ptr + 42, true);
+      const rawName = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commLen;
+      if (!rawName || rawName.includes("\0") || rawName.startsWith("/") || rawName.startsWith("\\") || rawName.includes("..") || /^[A-Za-z]:/.test(rawName)) {
+        throw new Error(`Percorso ZIP non sicuro bloccato: ${rawName}`);
+      }
+      if (rawName.endsWith("/")) continue;
+      totalUncomp += uncompSize;
+      if (totalUncomp > MAX_TOTAL_BYTES) throw new Error("Dimensione decompressa ZIP oltre il limite di sicurezza (64 MiB)");
+      if (localOff + 30 > u8.length || dv.getUint32(localOff, true) !== 0x04034b50) throw new Error(`Header locale ZIP corrotto per ${rawName}`);
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const compSlice = u8.subarray(dataStart, dataStart + compSize);
+      let fileBytes;
+      if (method === 0) {
+        fileBytes = compSlice;
+      } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compSlice); writer.close();
+        fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else {
+        throw new Error(`Metodo compressione ZIP non supportato (${method}) per ${rawName}`);
+      }
+      out.set(rawName, fileBytes);
+    }
+    return out;
+  }
+
+  async function downloadPortableZipWithPhotos() {
+    const st = ProjectStore.state;
+    const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
+    const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
+    const rev = Number(st.revision || 1);
+    const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
+      ? await MediaStore.exportProjectMediaBundle(pid, 48 * 1024 * 1024)
+      : { expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, items: [] };
+
+    const projJson = JSON.stringify(st, null, 2);
+    const entries = [{ name: "progetto.json", content: projJson }];
+    const mediaManifest = [];
+    let pIdx = 0;
+    for (const it of mediaBundle.items) {
+      pIdx++;
+      const isPng = it.dataUrl.startsWith("data:image/png");
+      const ext = isPng ? "png" : "jpg";
+      const mime = isPng ? "image/png" : "image/jpeg";
+      const relPath = it.kind === "wall_photo"
+        ? `foto/pareti/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.wallId,"w")}_${Security.safeId(it.photoId || ("p"+pIdx),"wp")}.${ext}`
+        : `foto/360/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.roomId,"rm")}_${pIdx}.${ext}`;
+      const bin = dataUrlToUint8Array(it.dataUrl);
+      entries.push({ name: relPath, bytes: bin });
+      const metaRow = {
+        kind: it.kind, projectId: pid, floorId: it.floorId, roomId: it.roomId,
+        wallId: it.wallId || null, photoId: it.photoId || null,
+        linked360RoomId: it.linked360RoomId || null, label: it.label || "",
+        annotations: it.annotations || undefined,
+        path: relPath, mime, bytes: bin.length,
+        dataUrlSha256: it.sha256, binarySha256: Security.sha256Hex(bin)
+      };
+      if (it.originalDataUrl) {
+        const oBin = dataUrlToUint8Array(it.originalDataUrl);
+        const oPath = `foto/originali/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.wallId,"w")}_${Security.safeId(it.photoId || ("p"+pIdx),"wp")}.jpg`;
+        entries.push({ name: oPath, bytes: oBin });
+        metaRow.originalPath = oPath;
+        metaRow.originalBinarySha256 = Security.sha256Hex(oBin);
+      }
+      mediaManifest.push(metaRow);
+    }
+
+    const manifestObj = {
+      format: "OpenRilievo_PortableZip_v1", appVersion: APP_VERSION_TAG,
+      projectId: pid, projectName: st.name || "Rilievo", revision: rev,
+      createdAt: new Date().toISOString(),
+      projectJsonSha256: Security.sha256Hex(projJson),
+      photosExpected: mediaBundle.expectedCount, photosIncluded: mediaBundle.includedCount,
+      photosExcluded: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial,
+      media: mediaManifest
+    };
+    entries.unshift({ name: "manifest.json", content: JSON.stringify(manifestObj, null, 2) });
+
+    const zipBlob = buildPortableZipBlob(entries);
+    const outName = `${safeName}_rev${rev}_copia_portabile.zip`;
+    const res = await saveWithPickerOrDownload(zipBlob, outName, "application/zip");
+    UI.closeModals();
+    const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} escluse)` : " (copia completa)";
+    if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, ...res, manifest: manifestObj }; }
+    const actMsg = res.status === "saved_verified" ? "✅ Salvataggio verificato" : "⬇ Download avviato";
+    Utils.toast(`${actMsg}: ${outName} · ${(zipBlob.size / 1024).toFixed(0)} KB · Foto ${mediaBundle.includedCount}/${mediaBundle.expectedCount}${partLbl}`, 5200);
+    return { ok: res.status !== "cancelled", ...res, manifest: manifestObj };
+  }
+
+  async function importPortableZip(arrayBuffer, opts = {}) {
+    const files = await parsePortableZip(arrayBuffer);
+    const dec = new TextDecoder();
+    if (!files.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
+    const projTxt = dec.decode(files.get("progetto.json"));
+    const manifest = files.has("manifest.json") ? JSON.parse(dec.decode(files.get("manifest.json"))) : null;
+    if (manifest && manifest.projectJsonSha256 && Security.sha256Hex(projTxt) !== manifest.projectJsonSha256) {
+      throw new Error("Verifica SHA-256 di progetto.json fallita");
+    }
+    const items = [];
+    let missingPhotos = 0;
+    if (manifest && Array.isArray(manifest.media)) {
+      for (const m of manifest.media) {
+        const bin = files.get(m.path);
+        if (!bin) { missingPhotos++; continue; }
+        if (m.binarySha256 && Security.sha256Hex(bin) !== m.binarySha256) {
+          throw new Error(`Hash SHA-256 non valido per l'immagine ${m.path}`);
+        }
+        const dataUrl = uint8ArrayToDataUrl(bin, m.mime || "image/jpeg");
+        let originalDataUrl = undefined;
+        if (m.originalPath && files.has(m.originalPath)) {
+          const ob = files.get(m.originalPath);
+          if (!m.originalBinarySha256 || Security.sha256Hex(ob) === m.originalBinarySha256) {
+            originalDataUrl = uint8ArrayToDataUrl(ob, "image/jpeg");
+          }
+        }
+        items.push({
+          kind: m.kind || "photo360", floorId: m.floorId || "fl_0", roomId: m.roomId || "default",
+          wallId: m.wallId || null, photoId: m.photoId || null, linked360RoomId: m.linked360RoomId || null,
+          label: m.label || "", annotations: m.annotations,
+          sha256: Security.sha256Hex(dataUrl), dataUrl, originalDataUrl
+        });
+      }
+    }
+    const projObj = JSON.parse(projTxt);
+    if (items.length) {
+      projObj.mediaBundle = {
+        format: "OpenRilievo_MediaBundle_v2",
+        expectedCount: manifest ? (manifest.photosExpected || items.length) : items.length,
+        includedCount: items.length, excludedCount: missingPhotos,
+        isPartial: missingPhotos > 0 || !!(manifest && manifest.isPartial), items
+      };
+    }
+    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true });
+    return { ...res, missingPhotos, manifest };
+  }
+
   async function downloadPortableBackupWithPhotos() {
     const st = ProjectStore.state;
     const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
     const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
     const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
       ? await MediaStore.exportProjectMediaBundle(pid)
-      : { format: "OpenRilievo_MediaBundle_v1", projectId: pid, count: 0, items: [] };
+      : { format: "OpenRilievo_MediaBundle_v2", projectId: pid, expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, count: 0, items: [] };
     const payload = { ...JSON.parse(JSON.stringify(st)), mediaBundle };
     const content = JSON.stringify(payload, null, 2);
     const sha = Security.sha256Hex(content);
-    save(content, `${safeName}_backup_portabile_foto.json`, "application/json");
+    const outName = `${safeName}_backup_portabile_foto.json`;
+    const res = await saveWithPickerOrDownload(content, outName, "application/json");
     UI.closeModals();
-    Utils.toast(`📦 Backup portabile con ${mediaBundle.count} foto scaricato (SHA-256: ${sha.slice(0, 12)}…)`);
-    return { ok: true, mediaCount: mediaBundle.count, sha256: sha };
+    if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, status: "cancelled", mediaCount: 0, expectedCount: mediaBundle.expectedCount, excludedCount: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial, bytes: 0, sha256: sha }; }
+    const statusLbl = res.status === "saved_verified" ? "✅ Salvataggio verificato" : "⬇ Download avviato";
+    const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} foto escluse)` : " (completo)";
+    Utils.toast(`${statusLbl}: ${mediaBundle.includedCount}/${mediaBundle.expectedCount} foto${partLbl} · ${(content.length / 1024).toFixed(0)} KB · SHA-256 ${sha.slice(0, 10)}…`, 5000);
+    return { ok: res.status !== "cancelled", mediaCount: mediaBundle.includedCount, expectedCount: mediaBundle.expectedCount, excludedCount: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial, bytes: content.length, sha256: sha };
   }
   function getCleanSelfHTML() {
     if (typeof window !== "undefined" && typeof window.__OPENRILIEVO_CLEAN_HTML__ === "string" && window.__OPENRILIEVO_CLEAN_HTML__.includes("<!DOCTYPE html>")) {
@@ -1580,14 +1832,11 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.7.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.7.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.8.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.8.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
-    const crcTable = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
-    const crc32 = (buf) => { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
     const enc = new TextEncoder(), parts = [], central = [];
     let offset = 0;
     for (const f of entries) {
@@ -1620,7 +1869,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.7 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.8 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1639,13 +1888,13 @@ const Exporters = (() => {
             const pDir = await orDir.getDirectoryHandle(folderName, { create: true });
             await writeIn(pDir, `${folderName}_progetto.json`, JSON.stringify(rec.data, null, 2));
             if (rec.id === ProjectStore.getActiveProjId()) {
-              await writeIn(pDir, `${folderName}_v1.0.7_IFC4X3.ifc`, ifcContent);
+              await writeIn(pDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
               await writeIn(pDir, `${folderName}.dxf`, dxfContent);
               await writeIn(pDir, `${folderName}_abachi.csv`, csvStr);
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.7.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1662,9 +1911,9 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.7.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
-          await writeIn(subDir, `${folderName}_v1.0.7_IFC4X3.ifc`, ifcContent);
+          await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
           await writeIn(subDir, `${folderName}_abachi.csv`, csvStr);
           await writeIn(subDir, "LEGGIMI.txt", readmeStr);
@@ -1684,7 +1933,7 @@ const Exporters = (() => {
         const fn = `${pad2(i + 1)}_${pName}`;
         entries.push({ name: `OpenRilievo/${fn}/${fn}_progetto.json`, content: JSON.stringify(rec.data, null, 2) });
         if (rec.id === ProjectStore.getActiveProjId()) {
-          entries.push({ name: `OpenRilievo/${fn}/${fn}_v1.0.7_IFC4X3.ifc`, content: ifcContent });
+          entries.push({ name: `OpenRilievo/${fn}/${fn}_${APP_VERSION_TAG}_IFC4X3.ifc`, content: ifcContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}.dxf`, content: dxfContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}_abachi.csv`, content: csvStr });
         }
@@ -1703,7 +1952,7 @@ const Exporters = (() => {
     const folderName = `${pad2(nextIdx)}_${safeName}`;
     entries.push(
       { name: `OpenRilievo/${folderName}/${folderName}_progetto.json`, content: jsonStr },
-      { name: `OpenRilievo/${folderName}/${folderName}_v1.0.7_IFC4X3.ifc`, content: ifcContent },
+      { name: `OpenRilievo/${folderName}/${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, content: ifcContent },
       { name: `OpenRilievo/${folderName}/${folderName}.dxf`, content: dxfContent },
       { name: `OpenRilievo/${folderName}/${folderName}_abachi.csv`, content: csvStr },
       { name: `OpenRilievo/${folderName}/LEGGIMI.txt`, content: readmeStr }
@@ -1717,7 +1966,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.0.7";
+    const ver = APP_VERSION_TAG;
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -1798,7 +2047,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.7</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.8</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -1834,7 +2083,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     win.document.close();
   }
 
-  return { buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, downloadPortableBackupWithPhotos, downloadSelfHTML, saveProjectFolder };
+  return { buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, APP_VERSION_NUM, APP_VERSION_TAG, crc32, buildPortableZipBlob, downloadPortableBackupWithPhotos, downloadPortableZipWithPhotos, importPortableZip, parsePortableZip, downloadSelfHTML, saveProjectFolder };
 })();
 
 /* ============================================================================

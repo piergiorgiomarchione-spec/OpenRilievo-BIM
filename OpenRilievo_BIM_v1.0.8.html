@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-LZQrPJ8rms3e8i4iO4FSG762Ci5XaTgbdQVNZLEG174=' 'unsafe-inline'; script-src-elem 'self' 'sha256-LZQrPJ8rms3e8i4iO4FSG762Ci5XaTgbdQVNZLEG174='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-+Ndyq7GZITHW6NhvvoqM6OFCQ9eSn8ANf9uv888FtSM=' 'unsafe-inline'; script-src-elem 'self' 'sha256-+Ndyq7GZITHW6NhvvoqM6OFCQ9eSn8ANf9uv888FtSM='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.7 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.8 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -1475,6 +1475,123 @@ body.mode-basic #badge2D { top: 76px; }
   body.mode-basic #btnPassa3D { top: 78px; }
 }
 body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf7d0; }
+
+
+/* ============================================================================
+   v1.0.8: WHITE LAUNCHER (Avvio_OpenRilievo_v3.html / Avvio_390_v3.png)
+   Applied ONLY to #modeLauncher, #tourCard & save/archive dialogs!
+   ============================================================================ */
+#modeLauncher.mode-launcher-backdrop {
+  background: #ffffff !important;
+  color: #122c49 !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  justify-content: flex-start !important;
+}
+#modeLauncher .ml-shell {
+  max-width: 620px !important;
+  width: 100%;
+  margin: 0 auto !important;
+  gap: 0 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#modeLauncher .ml-v3-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+#modeLauncher .ml-v3-head h1 {
+  font-size: clamp(21px, 6.2vw, 30px); letter-spacing: -0.9px; line-height: 1.15;
+  margin: 3px 0 0; color: #122c49; font-weight: 800;
+}
+#modeLauncher .ml-v3-head small { font-size: 11px; color: #51667a; font-weight: 600; }
+#modeLauncher .ml-v3-head em { font: italic 19px Georgia, serif; color: #122c49; margin-left: 8px; }
+#modeLauncher .ml-v3-nav {
+  display: flex; align-items: stretch; gap: 8px; margin: 12px 0 11px;
+}
+#modeLauncher .ml-v3-nav button {
+  flex: 1; min-height: 67px; background: #ffffff; color: #122c49;
+  border: 1px solid #d5e0e9; border-radius: 11px; padding: 6px 8px;
+  font-size: 14px; font-weight: 650; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+#modeLauncher .ml-v3-nav button:first-child { flex: 1.55; }
+#modeLauncher .ml-v3-nav button:hover, #modeLauncher .ml-v3-nav button:focus-visible {
+  outline: 2px solid #159cab; outline-offset: 1px; background: #f8fbfe;
+}
+#modeLauncher .ml-v3-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#modeLauncher .ml-v3-pair {
+  display: flex; align-items: stretch; gap: 10px;
+}
+#modeLauncher .ml-v3-card {
+  flex: 1; min-width: 0; padding: 14px 8px 10px; border-radius: 17px;
+  border: 1px solid #b1dbd1; background: #effbf7; text-align: center; color: #006658;
+  display: flex; flex-direction: column; align-items: center;
+}
+#modeLauncher .ml-v3-card.expert {
+  background: #f1f6ff; border-color: #c3d6fd; color: #2156ae;
+}
+#modeLauncher .ml-v3-card svg { height: 39px; width: 39px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#modeLauncher .ml-v3-card b { margin: 7px 0 3px; font-size: 10px; letter-spacing: 1.8px; }
+#modeLauncher .ml-v3-card h2 { font-size: clamp(16px, 4.6vw, 21px); margin: 2px 0; letter-spacing: -0.6px; color: inherit; }
+#modeLauncher .ml-v3-card p { margin: 3px 0 10px; font-size: 13px; color: #41596b; flex: 1; line-height: 1.3; }
+#modeLauncher .ml-v3-card button {
+  width: 100%; min-height: 44px; border-radius: 11px; border: 0; font-size: 15px; font-weight: 700;
+  background: #057462; color: #ffffff; cursor: pointer;
+}
+#modeLauncher .ml-v3-card.expert button { background: #265bc1; }
+#modeLauncher .ml-v3-sub {
+  display: flex; align-items: stretch; gap: 10px; margin-top: 8px;
+}
+#modeLauncher .ml-v3-sub > * { flex: 1; min-width: 0; }
+#modeLauncher .ml-v3-sub button {
+  width: 100%; min-height: 44px; border-radius: 11px; border: 1px solid #a6d9cd;
+  background: #ffffff; color: #006658; font-size: 14px; font-weight: 650; cursor: pointer; padding: 6px 8px;
+}
+#modeLauncher .ml-v3-sub .ml-btn-demo {
+  font-size: 16px; background: #d6f7ed; margin-bottom: 6px; font-weight: 750;
+}
+#modeLauncher .ml-v3-sub .ml-btn-guide {
+  color: #2253a8; background: #f6f9ff; border: 1px dashed #97b6e4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#modeLauncher .ml-v3-sub .ml-btn-guide small {
+  display: block; font-weight: 450; margin-top: 6px; font-size: 13px; color: #41596b;
+}
+#modeLauncher .ml-v3-toggles {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 10px 0 8px; min-height: 36px; flex-wrap: wrap;
+}
+#modeLauncher .ml-v3-toggles label {
+  font-size: 13px; color: #122c49; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+#modeLauncher .ml-v3-toggles input { accent-color: #057462; width: 17px; height: 17px; }
+#modeLauncher .ml-v3-arch-btn {
+  width: 100%; min-height: 44px; border: 0; border-radius: 11px; background: #eff4f9;
+  color: #122c49; font-size: 14.5px; font-weight: 700; text-align: left; padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
+#modeLauncher .ml-v3-arch-btn::after { content: '›'; font-size: 21px; color: #487192; }
+#modeLauncher .ml-v3-status-note {
+  font-size: 11.5px; color: #51667a; padding: 4px 4px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+#modeLauncher .ml-v3-status-note.err { color: #991b1b; font-weight: 700; }
+#modeLauncher .ml-v3-row {
+  width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid #e3eaf0; border-radius: 0;
+  background: #ffffff; color: #122c49; text-align: left; font-size: 14px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 5px; line-height: 1.35; cursor: pointer;
+}
+#modeLauncher .ml-v3-row:hover { background: #f8fbfe; }
+#modeLauncher .ml-v3-row::after { content: '›'; font-size: 21px; color: #487192; flex-shrink: 0; }
+#modeLauncher .ml-v3-row span { overflow-wrap: anywhere; }
+#modeLauncher .ml-v3-aedes {
+  margin-top: 10px; text-align: center; font-size: 13px; color: #586b7f;
+  padding: 10px; border-top: 1px dashed #dbe5ed;
+}
+@media (max-width: 365px) {
+  #modeLauncher.mode-launcher-backdrop { padding: 10px 9px !important; }
+  #modeLauncher .ml-v3-nav button, #modeLauncher .ml-v3-row, #modeLauncher .ml-v3-toggles label { font-size: 12px; }
+  #modeLauncher .ml-v3-card p { font-size: 12px; }
+  #modeLauncher .ml-v3-sub .ml-btn-demo { font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -1514,7 +1631,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.7</span>
+      <span class="brand-badge">v1.0.8</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -1549,7 +1666,8 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
       <button class="btn sm" id="btnSiteCheckTop" style="border-color:#f59e0b;color:#fde68a;" onclick="UI.closeMorePopover();ControlManage.openSiteChecklist();" title="Prima di lasciare l'immobile: controlla dati mancanti e misure da verificare">✅ Sopralluogo</button>
       <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
       <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Segnalazione, Schermata o Proposta su GitHub">💬 Feedback</button>
-      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Tour interattivo passo-passo dell'app">👋 Tour</button>
+      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Guida rapida interattiva in 6 passi">👋 Guida 6 passi</button>
+      <button class="btn sm" id="btnResetHints" onclick="UI.closeMorePopover();GuidedTour.resetFeatureHints();" title="Riattiva i suggerimenti contestuali per funzione">💡 Rivedi suggerimenti</button>
       <button class="btn sm" id="btnGuideModal" title="Microguida rapida &amp; Licenza">❓ Guida</button>
     </div>
   </div>
@@ -2107,6 +2225,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
       <button class="card-opt" onclick="Exporters.downloadAIInstructions()"><strong>📝 Specifiche Markdown (.MD)</strong><span>Documentazione completa + Prompt Nuova Chat A.I.</span></button>
       <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>
+      <button class="card-opt" style="border-color:#057462;background:rgba(5,116,98,0.18);" onclick="Exporters.downloadPortableZipWithPhotos()"><strong>📦 Salva una copia… (.ZIP Dati + Foto)</strong><span>Scegli dove salvare (dispositivo o cartella cloud del sistema). Riapribile su profilo pulito.</span></button>
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>
       <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>
     </div>
@@ -2116,7 +2235,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Progetti Locali (Multi-Slot IndexedDB) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <h3>💾 Sul dispositivo &amp; Salva una copia… <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -2129,8 +2248,9 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
       <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.saveAsNewProject()">➕ Salva come Nuovo</button>
       <button class="btn primary" style="background:#0f766e;border-color:#14b8a6;" onclick="Exporters.saveProjectFolder(false)" title="Crea o aggiorna la cartella OpenRilievo numerando progressivamente 01_, 02_...">📁 Salva in OpenRilievo/01_...</button>
       <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.saveProjectFolder(true)" title="Salva TUTTI i progetti locali dentro la cartella OpenRilievo (01_, 02_, 03_...)">📦 Tutti in OpenRilievo/</button>
-      <label class="btn" style="cursor:pointer;">📂 Importa JSON / Cifrato<input type="file" id="inputImportJSON" aria-label="Importa progetto JSON o archivio cifrato AES-256" accept=".json,.orsec.json,application/json,text/plain" class="sr-file"></label>
-      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.downloadEncryptedJSON()">🔐 Esporta Cifrato AES-256</button>
+      <label class="btn" style="cursor:pointer;">📂 Importa Copia (.ZIP / .JSON)<input type="file" id="inputImportJSON" aria-label="Importa copia portabile ZIP, progetto JSON o archivio cifrato AES-256" accept=".zip,.json,.orsec.json,.dxf,.pdf,image/*,application/zip,application/json,application/pdf,application/dxf,text/plain" class="sr-file"></label>
+      <button class="btn primary" style="background:#057462;border-color:#10b981;" onclick="Exporters.downloadPortableZipWithPhotos()" title="Scegli dove salvare sul dispositivo o in una cartella cloud disponibile nel tuo sistema">📦 Salva una copia… (.ZIP + Foto)</button>
+      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.downloadEncryptedJSON()">🔐 Copia Cifrata AES-256 (solo dati)</button>
       <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.loadDemoVilletta();UI.closeModals();">🏡 Demo Villetta 2P</button>
       <button class="btn" style="border-color:#0ea5e9;color:#bae6fd;" onclick="UI.closeModals();DXFImporter.open();">📐 Importa DXF/DWG</button>
       <button class="btn danger" onclick="ProjectStore.resetDemo()">🔄 Demo</button>
@@ -2140,7 +2260,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
     <div style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.38);border-radius:7px;padding:6px 8px;margin-bottom:8px;line-height:1.35;">
       <b>ℹ️ Nota Persistenza &amp; Cartella OpenRilievo:</b> "Salva in OpenRilievo/01_..." crea la cartella <code>OpenRilievo</code> sul disco (o un archivio <code>.ZIP</code> strutturato su mobile) con tutti i progetti numerati progressivamente (<code>01_...</code>, <code>02_...</code>).
     </div>
-    <div style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:6px;">Archivio Completo Rilievi nel Browser:</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;">Archivio sul dispositivo:</span><input type="search" id="inputArchiveSearch" aria-label="Cerca rilievo nell'archivio" placeholder="🔎 Cerca per nome, provincia o indirizzo…" style="background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10.5px;min-width:170px;"></div>
     <div id="projectsList" style="display:flex;flex-direction:column;gap:5px;max-height:210px;overflow-y:auto;"></div>
   </div>
 </div>
@@ -2150,7 +2270,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.7 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.8 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -2421,9 +2541,13 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
     <div class="wp-chips" id="wpDetectedList"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;">
       <button class="btn sm danger" id="btnWpClearItems" style="display:none;">🗑 Svuota</button>
-      <div style="display:flex;gap:6px;margin-left:auto;">
-        <button class="btn sm" onclick="WallPhoto.close()">Chiudi</button>
-        <button class="btn sm primary" id="btnWpCommit" disabled="" style="background:#16a34a;border-color:#22c55e;">✅ Inserisci su Parete (2D/3D)</button>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-left:auto;">
+        <span id="wpSavedCount" style="font-size:10px;color:#7dd3fc;"></span>
+        <label for="chkWpKeepOrig" style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#cbd5e1;" title="Opzionale: conserva anche lo scatto originale (attenzione a metadati GPS o dati visibili)"><input type="checkbox" id="chkWpKeepOrig" style="margin:0;"> Originale</label>
+        <button type="button" class="btn sm" id="btnWpSaveRect" style="border-color:#38bdf8;color:#bae6fd;">💾 Conserva foto raddrizzata</button>
+        <button type="button" class="btn sm" id="btnWpExportJpg" style="border-color:#22c55e;color:#bbf7d0;">⬇ Esporta JPG</button>
+        <button type="button" class="btn sm" onclick="WallPhoto.close()">Chiudi</button>
+        <button type="button" class="btn sm primary" id="btnWpCommit" disabled="" style="background:#16a34a;border-color:#22c55e;">✅ Inserisci su Parete (2D/3D)</button>
       </div>
     </div>
   </div>
@@ -2459,15 +2583,16 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 <!-- MODAL: PLANIMETRIA CATASTALE (PDF SISTER/DOCFA & JPG/PNG -> MURI + APERTURE) -->
 <div class="modal-backdrop" id="modalBgPlan" role="dialog" aria-modal="true" aria-labelledby="bgPlanTitle">
   <div class="modal" style="max-width:480px;">
-    <h3 id="bgPlanTitle">🗺️ Planimetria Catastale (PDF / JPG → BIM) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <h3 id="bgPlanTitle">🗺️ Importa planimetria PDF DOCFA <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:10.4px;color:#cbd5e1;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.38;">
-      Supporta <b>PDF catastali italiani SISTER/DOCFA</b> (decodifica offline CCITT Group 4, Flate e JPEG) e <b>JPG/PNG</b>. Imposta la scala (<b>1:200</b>, <b>1:100</b> o <b>2 Punti</b>), poi premi <b>🤖 Crea Muri + Aperture</b>.
+      <b>Consigliate 1:100 e 1:200. Verifica sempre una distanza nota.</b> Supporta PDF raster DOCFA/SISTER (CCITT G4, Flate, JPEG) e immagini JPG/PNG; i PDF vettoriali puri vanno importati in DXF o immagine calibrata. Se la scala è esclusa o incerta, calibra su due punti prima di generare i muri.
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
       <label class="btn sm primary" for="inputBgPlanFile" style="cursor:pointer;">📂 Carica PDF / JPG</label>
       <input type="file" id="inputBgPlanFile" accept="image/*,.pdf,application/pdf" class="sr-file">
       <button class="btn sm" id="btnBgScale200" disabled="" title="Applica scala catastale A4 1:200 (SISTER)">📐 1:200 A4</button>
-      <button class="btn sm" id="btnBgScale100" disabled="" title="Applica scala catastale A4 1:100">📐 1:100 A4</button>
+      <button class="btn sm" id="btnBgScale100" disabled="" title="Applica scala 1:100">📐 1:100</button>
+      <button class="btn sm" id="btnBgScale50" disabled="" style="opacity:0.86;" title="Opzione secondaria 1:50 (verificare sempre una distanza nota)">1:50</button>
       <button class="btn sm" id="btnBgCalibrate2Pt" disabled="" style="border-color:#f59e0b;color:#fde68a;">📏 Calibra 2Pt</button>
       <button class="btn sm" id="btnBgCropRoi" disabled="" style="border-color:#22c55e;color:#bbf7d0;" title="Traccia un rettangolo sulla sola pianta escludendo cartiglio e scritte">✂️ Area Pianta</button>
       <button class="btn sm" id="btnBgRectify4Pt" disabled="" style="border-color:#c084fc;color:#f3e8ff;" title="Raddrizza prospettiva e inclinazione di una foto scattata sul campo (4 spigoli)">📐 Raddrizza 4Pt</button>
@@ -2653,65 +2778,90 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 <div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div class="tour-top">
     <span class="tour-step-badge" id="tourStepBadge">Passo 1 / 5</span>
-    <button class="btn sm" id="btnTourClose" style="padding:2px 7px;font-size:10px;">✕ Chiudi</button>
+    <button class="btn sm" id="btnTourClose" style="padding:2px 7px;font-size:10px;">Salta (Esc)</button>
   </div>
   <div class="tour-title" id="tourTitle">Benvenuto in OpenRilievo BIM</div>
   <div class="tour-body" id="tourBody"></div>
   <div class="tour-actions">
     <button class="btn sm" id="btnTourPrev">← Indietro</button>
-    <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="btn sm primary" id="btnTourStartReal" style="display:none;background:#057462;border-color:#10b981;">Inizia il mio rilievo</button>
+      <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
+    </div>
   </div>
 </div>
 <!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.6: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
-    <div class="ml-header">
-      <div class="ml-brand">
-        <span class="brand-badge">v1.0.7</span>
-        <div>
-          <div class="ml-brand-title" id="mlTitle">OpenRilievo BIM</div>
-          <div class="ml-brand-sub">by P. Marchione · 100% Locale · EUPL-1.2</div>
-        </div>
+    <header class="ml-v3-head">
+      <svg style="height:51px;width:51px;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 56 56" aria-hidden="true">
+        <path stroke="#2b8fe5" d="M5 15 28 3 51 15 51 41 28 53 5 41Z"/>
+        <path stroke="#6451da" d="M28 53 51 41V15"/>
+        <path stroke="#0cb2d1" d="M5 15 28 28 51 15 M28 28V53"/>
+        <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
+      </svg>
+      <div>
+        <small id="mlVersionText">v1.0.8</small><em>Benvenuto</em>
+        <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
-      <div class="ml-status-row">
-        <span class="ml-status-pill" id="mlStatusText">Stato archivio: pronto</span>
-        <button class="btn sm primary" id="btnLauncherResume" style="display:none;background:#16a34a;border-color:#22c55e;">▶ Riprendi</button>
-        <button class="btn sm" id="btnLauncherNew">🆕 Nuovo</button>
-        <button class="btn sm" id="btnLauncherImport">📂 Importa</button>
-      </div>
-    </div>
+    </header>
 
-    <div class="ml-cards">
-      <button type="button" class="ml-card ml-card-basic" id="btnLaunchBasic">
-        <span class="ml-tile-ico" aria-hidden="true">🏠</span>
-        <span class="ml-badge">BASIC</span>
-        <div class="ml-card-title">Misura Casa</div>
-        <div class="ml-card-desc">Stanze, arredi, pittura, foto parete e 3D.</div>
-        <span class="ml-card-cta">Avvia Basic →</span>
+    <nav class="ml-v3-nav" aria-label="Azioni rapide avvio">
+      <button type="button" id="btnLauncherResume" aria-label="Riprendi rilievo dall'archivio del dispositivo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v5l4 2"/></svg>
+        <span>Riprendi rilievo</span>
       </button>
+      <button type="button" id="btnLauncherNew" aria-label="Inizia nuovo rilievo su foglio vuoto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+        <span>Nuovo</span>
+      </button>
+      <button type="button" id="btnLauncherImport" aria-label="Importa progetto, ZIP portabile, DXF o planimetria">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+        <span>Importa</span>
+      </button>
+    </nav>
 
-      <button type="button" class="ml-card ml-card-expert" id="btnLaunchExpert">
-        <span class="ml-tile-ico" aria-hidden="true">⚙️</span>
-        <span class="ml-badge">EXPERT</span>
-        <div class="ml-card-title">CAD &amp; OpenBIM</div>
-        <div class="ml-card-desc">Layer, Catasto/DXF, RAI, U/Uw e IFC4X3.</div>
-        <span class="ml-card-cta">Avvia Expert →</span>
+    <div class="ml-v3-pair">
+      <article class="ml-v3-card">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14 16 3 30 14M6 12v16h20V12M13 28V17h6v11"/></svg>
+        <b>BASIC</b>
+        <h2>Misura Casa</h2>
+        <p>Stanze, superfici<br>e quantità</p>
+        <button type="button" id="btnLaunchBasic">Avvia Basic</button>
+      </article>
+      <article class="ml-v3-card expert">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 13 7v14l-13 7-13-7V9Zm0 28V16L3 9m13 7 13-7M10 5l13 7v6"/></svg>
+        <b>EXPERT</b>
+        <h2>CAD &amp; OpenBIM</h2>
+        <p>Layer, DXF<br>e modelli IFC</p>
+        <button type="button" id="btnLaunchExpert">Avvia Expert</button>
+      </article>
+    </div>
+
+    <div class="ml-v3-sub">
+      <div>
+        <button type="button" class="ml-btn-demo" id="btnLauncherDemo">APRI DEMO</button>
+        <button type="button" id="btnLauncherGuided4x3" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
+      </div>
+      <button type="button" class="ml-btn-guide" id="btnLauncherQuickTour">
+        <span>Guida rapida</span>
+        <small>6 passi per<br>iniziare</small>
       </button>
     </div>
 
-    <div class="ml-aedes-pill" aria-disabled="true" title="Modulo schede AeDES post-sisma in corso di sviluppo">
-      <span>🚧 <strong>AeDES</strong> (in corso)</span>
-      <span class="ml-aedes-tag">Roadmap v1.1</span>
+    <div class="ml-v3-toggles">
+      <label><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
+      <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label>
     </div>
 
-    <div class="ml-footer">
-      <label class="ml-remember"><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
-      <label class="ml-remember" title="Disattiva mappe online, voce cloud e invii esterni"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> 🏛️ Modalità PA (Zero Esterni)</label>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button class="btn sm primary" id="btnLauncherGuided4x3" style="background:#0f766e;border-color:#14b8a6;" onclick="ControlManage.startGuidedRoom4x3()">✨ Stanza 4×3 Guidata</button>
-        <button class="btn sm" id="btnLauncherDemo">👁️ Apri DEMO</button>
-      </div>
+    <button type="button" class="ml-v3-arch-btn" id="btnLauncherArchive">Archivio: 0 rilievi</button>
+    <div id="mlStatusText" class="ml-v3-status-note">Archivio sul dispositivo pronto.</div>
+    <div id="mlRecentRows" aria-label="Ultimi rilievi salvati sul dispositivo"></div>
+    <div style="text-align:right;margin-top:4px;display:none;" id="mlPaRevealWrap">
+      <button type="button" class="btn sm" id="btnMlPaReveal" style="background:#f8fafc;color:#122c49;border-color:#cbd5e1;font-size:11px;">👁️ Mostra indirizzi localmente</button>
     </div>
+
+    <footer class="ml-v3-aedes" aria-disabled="true"><strong>AeDES</strong> · Sviluppi futuri</footer>
   </div>
 </div>
 
@@ -3077,10 +3227,21 @@ const Security = (() => {
     }
     return { walls, columns, stairs, rooms, openings, electrical, furniture };
   }
-  function validateAndSanitizeProjectJSON(rawText) {
+  const MAX_PROJECT_JSON_CHARS = 16 * 1024 * 1024;
+  const MAX_PORTABLE_BACKUP_CHARS = 48 * 1024 * 1024;
+  function validateAndSanitizeProjectJSON(rawText, opts = {}) {
     if (typeof rawText !== "string" || rawText.length === 0) throw new Error("File JSON vuoto");
-    if (rawText.length > 16 * 1024 * 1024) throw new Error("File JSON superiore al limite di 16 MB");
-    const parsed = stripProtoKeys(JSON.parse(rawText));
+    const hasMediaMarker = rawText.includes('"mediaBundle"') || rawText.includes('"wallPhotosBundle"');
+    const maxAllowed = (opts.allowPortableMedia || hasMediaMarker) ? MAX_PORTABLE_BACKUP_CHARS : MAX_PROJECT_JSON_CHARS;
+    if (rawText.length > maxAllowed) {
+      throw new Error(`File JSON superiore al limite di sicurezza (${Math.round(maxAllowed / (1024 * 1024))} MiB)`);
+    }
+    const rawObj = JSON.parse(rawText);
+    if (rawObj && typeof rawObj === "object" && !Array.isArray(rawObj)) {
+      if (rawObj.mediaBundle) delete rawObj.mediaBundle;
+      if (rawObj.wallPhotosBundle) delete rawObj.wallPhotosBundle;
+    }
+    const parsed = stripProtoKeys(rawObj);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Struttura JSON non valida");
     const usedGuids = new Set(), migrationLog = [], warnings = [], geometryWarnings = [];
     const layers = {}, layerWeights = {};
@@ -3138,7 +3299,7 @@ const Security = (() => {
       northPos: (parsed.northPos && typeof parsed.northPos === "object" && Number.isFinite(Number(parsed.northPos.x)) && Number.isFinite(Number(parsed.northPos.y)))
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
       site: {
-        comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"),
+        comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"), indirizzo: safeStr(stSite.indirizzo, 96, ""),
         cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),
         lat: safeNum(stSite.lat, -90, 90, 45.464), lon: safeNum(stSite.lon, -180, 180, 9.190),
         alt: safeNum(stSite.alt, 0, 4500, 122), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "E",
@@ -5200,7 +5361,7 @@ const LAYERS_DEF = [
 
 const ProjectStore = (() => {
   const DB_NAME = "OpenRilievo_BIM_DB_v1_26", STORE_NAME = "projects";
-  let db = null, angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
+  let db = null, dbError = null, storageMode = "memory", angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
   let shadowsOn = false, shadowDirIdx = 0; // Shadows disabled by default
   const SHADOW_DIRS = [
     { dx: 1, dy: 1, lbl: "↘ 45°", name: "Sud-Est (NW→SE)" },
@@ -7268,8 +7429,10 @@ const ProjectStore = (() => {
   function initDB() {
     return new Promise((res) => {
       clearTimeout(saveT);
-      state = createDemoState();
-      activeProjId = "proj_demo";
+      state = createEmptyState(2.70);
+      state.name = "Nuovo rilievo";
+      state.isDemo = false;
+      activeProjId = state.projectId || Utils.uid("proj");
       state.projectId = activeProjId;
       switchHistoryBucket(activeProjId);
       ensureIdentityGuids(state);
@@ -7325,7 +7488,7 @@ const ProjectStore = (() => {
         if (!d.objectStoreNames.contains("project_revisions")) d.createObjectStore("project_revisions", { keyPath: "key" });
       };
       req.onsuccess = async e => {
-        db = e.target.result;
+        db = e.target.result; storageMode = "indexeddb"; dbError = null;
         await refreshProjectList();
         emit("init"); res();
       };
@@ -7597,54 +7760,91 @@ const ProjectStore = (() => {
   }
 
   async function importProjectJSON(rawText, opts = {}) {
-    ephemeralMode = false;
-    const mode = opts.mode === "replace" ? "replace" : "copy";
-    let plainText = String(rawText || "");
+    const prevSnapshot = {
+      state: JSON.parse(JSON.stringify(state)),
+      activeProjId,
+      ephemeralMode,
+      committedRev,
+      dirtyRev,
+      selected,
+      inspectorOpen
+    };
     try {
-      const probe = JSON.parse(plainText);
-      if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
-        const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
-        if (!pwd) throw new Error("Decifratura annullata");
-        plainText = await Security.decryptProjectPayload(plainText, pwd);
+      let plainText = String(rawText || "");
+      try {
+        const probe = JSON.parse(plainText);
+        if (probe && probe.format === "openrilievo-aes256-gcm-v1") {
+          const pwd = opts.passphrase || (typeof UI !== "undefined" && UI.askInput ? await UI.askInput("🔐 Archivio Cifrato AES-256-GCM", "Inserisci la passphrase di decifratura", "", "Passphrase...") : null);
+          if (!pwd) throw new Error("Decifratura annullata");
+          plainText = await Security.decryptProjectPayload(plainText, pwd);
+        }
+      } catch (e) {
+        if (e && /Passphrase|Decifratura|cifrato|SHA-256/i.test(String(e.message))) throw e;
       }
-    } catch (e) {
-      if (e && /Passphrase|Decifratura|cifrato|SHA-256/i.test(String(e.message))) throw e;
-    }
-    let mediaBundle = null;
-    try {
-      const rawObj = JSON.parse(plainText);
-      if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
-    } catch (_) {}
-    const clean = Security.validateAndSanitizeProjectJSON(plainText);
-    const origId = clean.projectId;
-    const existsConflict = projectList.some(p => p && p.id === origId);
-    clearTimeout(saveT);
-    if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
+      let mediaBundle = null;
+      try {
+        const rawObj = JSON.parse(plainText);
+        if (rawObj && rawObj.mediaBundle && Array.isArray(rawObj.mediaBundle.items)) mediaBundle = rawObj.mediaBundle;
+      } catch (_) {}
+      const clean = Security.validateAndSanitizeProjectJSON(plainText, { allowPortableMedia: !!mediaBundle });
+      const origId = clean.projectId;
+      const mode = opts.mode === "replace" ? "replace" : "copy";
+      const existsConflict = projectList.some(p => p && p.id === origId);
+      clearTimeout(saveT);
+      if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
 
-    let targetId = origId;
-    if (mode !== "replace") {
-      targetId = Utils.uid("proj");
-      clean.projectId = targetId;
-      if (existsConflict && !/\(Copia\)/i.test(clean.name || "")) clean.name = `${clean.name || "Rilievo Importato"} (Copia)`;
-      clean.revision = 1;
+      let targetId = origId;
+      if (mode !== "replace") {
+        targetId = Utils.uid("proj");
+        clean.projectId = targetId;
+        if (existsConflict && !/\(Copia\)/i.test(clean.name || "")) clean.name = `${clean.name || "Rilievo Importato"} (Copia)`;
+        clean.revision = 1;
+      }
+
+      let mediaReport = { ok: true, restored: 0, failed: 0 };
+      if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
+        mediaReport = await MediaStore.importProjectMediaBundle(mediaBundle, targetId);
+        if (!mediaReport.ok && opts.strictMedia) {
+          throw new Error(`Ripristino allegati fallito (${mediaReport.failed} immagini corrotte o oltre soglia)`);
+        }
+      }
+
+      ephemeralMode = false;
+      state = clean;
+      activeProjId = targetId;
+      state.projectId = targetId;
+      state.isDemo = false;
+      switchHistoryBucket(activeProjId);
+      clearHistoryBucket(activeProjId);
+      committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
+      dirtyRev = committedRev;
+      selected = null; inspectorOpen = false;
+      emit("imp");
+      const saveRes = await saveNow(false);
+      if (saveRes && saveRes.ok === false) {
+        throw new Error(saveRes.error || "Salvataggio nell'archivio locale fallito durante il ripristino");
+      }
+      return {
+        ok: true, projectId: activeProjId, mode, existsConflict,
+        report: clean.lastImportReport || null,
+        mediaRestored: mediaReport.restored,
+        mediaFailed: mediaReport.failed,
+        mediaExpected: mediaBundle ? (mediaBundle.expectedCount || mediaBundle.items.length) : 0,
+        mediaPartial: !!(mediaBundle && (mediaBundle.isPartial || mediaBundle.omitted > 0)),
+        saveRes
+      };
+    } catch (err) {
+      state = prevSnapshot.state;
+      activeProjId = prevSnapshot.activeProjId;
+      ephemeralMode = prevSnapshot.ephemeralMode;
+      committedRev = prevSnapshot.committedRev;
+      dirtyRev = prevSnapshot.dirtyRev;
+      selected = prevSnapshot.selected;
+      inspectorOpen = prevSnapshot.inspectorOpen;
+      emit("imp_rollback");
+      throw err;
     }
-    state = clean;
-    activeProjId = targetId;
-    state.projectId = targetId;
-    state.isDemo = false;
-    switchHistoryBucket(activeProjId);
-    clearHistoryBucket(activeProjId);
-    committedRev = mode === "replace" ? Number(clean.revision || 1) : 0;
-    dirtyRev = committedRev;
-    selected = null; inspectorOpen = false;
-    if (mediaBundle && typeof MediaStore !== "undefined" && MediaStore.importProjectMediaBundle) {
-      await MediaStore.importProjectMediaBundle(mediaBundle, activeProjId);
-    }
-    emit("imp");
-    const saveRes = await saveNow(false);
-    return { ok: true, projectId: activeProjId, mode, existsConflict, report: clean.lastImportReport, saveRes };
   }
-
   async function saveAsNewProject() {
     const wasEphemeral = ephemeralMode;
     const prevId = activeProjId;
@@ -8428,7 +8628,7 @@ const ProjectStore = (() => {
    ============================================================================ */
 const MediaStore = (() => {
   const mem = new Map();
-  const MAX_PORTABLE_BYTES = 25 * 1024 * 1024;
+  const MAX_PORTABLE_BYTES = 40 * 1024 * 1024;
   const keyFor = (roomId, projId = null, floorId = null) => {
     const pid = projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
     const fid = floorId || (ProjectStore.state && ProjectStore.state.activeFloorId) || "fl_0";
@@ -8578,25 +8778,93 @@ const MediaStore = (() => {
     return { ok: true, copied };
   }
 
+  const wallMem = new Map();
+  const wallKeyFor = (projId, floorId, wallId, photoId) => `${projId}__wp__${floorId || "fl_0"}__${wallId || "w"}__${photoId || Utils.uid("wp")}`;
+
+  async function saveWallPhoto(opts = {}) {
+    const pid = opts.projectId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
+    const fid = opts.floorId || (ProjectStore.state && ProjectStore.state.activeFloorId) || "fl_0";
+    const wid = Security.safeId(opts.wallId, "w");
+    const photoId = Security.safeId(opts.photoId || Utils.uid("wp"), "wp");
+    const cleanDataUrl = opts.cleanDataUrl;
+    if (typeof cleanDataUrl !== "string" || !cleanDataUrl.startsWith("data:image/")) {
+      return { ok: false, error: "Immagine raddrizzata non valida" };
+    }
+    const sha256 = Security.sha256Hex(cleanDataUrl);
+    const origUrl = (opts.includeOriginal && typeof opts.originalDataUrl === "string" && opts.originalDataUrl.startsWith("data:image/")) ? opts.originalDataUrl : null;
+    const rec = {
+      key: wallKeyFor(pid, fid, wid, photoId),
+      kind: "wall_photo",
+      projectId: pid, floorId: fid, wallId: wid, photoId,
+      linked360RoomId: opts.linked360RoomId ? Security.safeId(opts.linked360RoomId, "rm") : null,
+      revision: Number(opts.revision || (ProjectStore.state && ProjectStore.state.revision) || 1),
+      label: Security.safeStr(opts.label || "Prospetto parete", 64),
+      dataUrl: cleanDataUrl, sha256, bytes: cleanDataUrl.length,
+      annotations: Array.isArray(opts.annotations) ? JSON.parse(JSON.stringify(opts.annotations)) : [],
+      originalDataUrl: origUrl,
+      originalSha256: origUrl ? Security.sha256Hex(origUrl) : null,
+      updatedAt: Date.now()
+    };
+    wallMem.set(rec.key, rec);
+    const db = ProjectStore.getDB && ProjectStore.getDB();
+    if (!db || !db.objectStoreNames.contains("media360")) return { ok: true, mode: "memory", photoId, key: rec.key, sha256 };
+    return new Promise((res) => {
+      try {
+        const tx = db.transaction("media360", "readwrite");
+        tx.objectStore("media360").put(rec);
+        tx.oncomplete = () => res({ ok: true, mode: "indexeddb", photoId, key: rec.key, sha256 });
+        tx.onerror = () => { wallMem.delete(rec.key); res({ ok: false, error: tx.error ? tx.error.message : "Errore scrittura foto parete" }); };
+      } catch (err) { wallMem.delete(rec.key); res({ ok: false, error: String(err && err.message || err) }); }
+    });
+  }
+
+  async function listWallPhotos(projId, wallId = null) {
+    const pid = projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
+    const rows = await listProjectMediaRecords(pid);
+    const dbWall = rows.filter(r => r && (r.kind === "wall_photo" || String(r.key || "").includes("__wp__")));
+    const byKey = new Map(dbWall.map(r => [r.key, r]));
+    for (const [k, v] of wallMem.entries()) if (v.projectId === pid) byKey.set(k, v);
+    const all = [...byKey.values()];
+    return wallId ? all.filter(r => r.wallId === wallId) : all;
+  }
+
   async function exportProjectMediaBundle(projId, maxBytes = MAX_PORTABLE_BYTES) {
     const rows = await listProjectMediaRecords(projId);
+    const allWithWall = new Map(rows.map(r => [r.key, r]));
+    for (const [k, v] of wallMem.entries()) if (v.projectId === projId) allWithWall.set(k, v);
+    const validRows = [...allWithWall.values()].filter(r => r && typeof r.dataUrl === "string" && r.dataUrl.startsWith("data:image/"));
     const items = [];
     let totalBytes = 0, omitted = 0;
-    for (const r of rows) {
-      if (!r || typeof r.dataUrl !== "string") continue;
-      const sz = r.dataUrl.length;
-      if (totalBytes + sz > maxBytes) { omitted++; continue; }
+    for (const r of validRows) {
+      const sz = r.dataUrl.length + (r.originalDataUrl ? r.originalDataUrl.length : 0);
+      if (maxBytes > 0 && totalBytes + sz > maxBytes) { omitted++; continue; }
       totalBytes += sz;
+      const isWall = r.kind === "wall_photo" || String(r.key || "").includes("__wp__");
       items.push({
+        kind: isWall ? "wall_photo" : "photo360",
         floorId: r.floorId || "fl_0",
         roomId: r.roomId || "default",
-        legacy: String(r.key || "").split("__").length === 2,
+        wallId: r.wallId || null,
+        photoId: r.photoId || null,
+        linked360RoomId: r.linked360RoomId || null,
+        label: r.label || "",
+        annotations: Array.isArray(r.annotations) ? r.annotations : undefined,
+        legacy: !isWall && String(r.key || "").split("__").length === 2,
         bytes: sz,
         sha256: r.sha256 || Security.sha256Hex(r.dataUrl),
-        dataUrl: r.dataUrl
+        dataUrl: r.dataUrl,
+        originalDataUrl: r.originalDataUrl || undefined,
+        originalSha256: r.originalSha256 || undefined
       });
     }
-    return { format: "OpenRilievo_MediaBundle_v1", projectId: projId, maxBytes, totalBytes, omitted, count: items.length, items };
+    return {
+      format: "OpenRilievo_MediaBundle_v2",
+      projectId: projId, maxBytes, totalBytes,
+      expectedCount: validRows.length,
+      includedCount: items.length,
+      excludedCount: omitted,
+      omitted, isPartial: omitted > 0, count: items.length, items
+    };
   }
 
   async function importProjectMediaBundle(bundle, targetProjId) {
@@ -8608,18 +8876,26 @@ const MediaStore = (() => {
       if (totalBytes > MAX_PORTABLE_BYTES) { failed++; continue; }
       const calc = Security.sha256Hex(it.dataUrl);
       if (it.sha256 && it.sha256 !== calc) { failed++; continue; }
-      const sr = await savePhoto(Security.safeId(it.roomId, "rm"), it.dataUrl, {
-        projectId: targetProjId,
-        floorId: Security.safeId(it.floorId, "fl_0")
-      });
+      const sr = (it.kind === "wall_photo")
+        ? await saveWallPhoto({
+            projectId: targetProjId, floorId: Security.safeId(it.floorId, "fl_0"),
+            wallId: Security.safeId(it.wallId, "w"), photoId: it.photoId,
+            linked360RoomId: it.linked360RoomId, label: it.label,
+            cleanDataUrl: it.dataUrl, annotations: it.annotations,
+            includeOriginal: !!it.originalDataUrl, originalDataUrl: it.originalDataUrl
+          })
+        : await savePhoto(Security.safeId(it.roomId, "rm"), it.dataUrl, {
+            projectId: targetProjId,
+            floorId: Security.safeId(it.floorId, "fl_0")
+          });
       if (sr.ok) restored++; else failed++;
     }
     return { ok: failed === 0, restored, failed };
   }
 
-  function clearMemoryCache() { mem.clear(); }
+  function clearMemoryCache() { mem.clear(); wallMem.clear(); }
 
-  return { savePhoto, loadPhoto, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
+  return { savePhoto, loadPhoto, saveWallPhoto, listWallPhotos, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
 })();
 const CV360 = (() => {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
@@ -11222,7 +11498,7 @@ const Plan2D = (() => {
                 const realM = st.unit === "cm" ? raw / 100 : raw;
                 const factor = realM / curDist;
                 bgPlan.mPerPx = Utils.clamp(+(bgPlan.mPerPx * factor).toFixed(6), 0.0002, 2.0);
-                bgPlan.userCalibrated = true;
+                bgPlan.userCalibrated = true; bgPlan.needsCalibration = false;
                 bgPlan.x = +(pA.x + (bgPlan.x - pA.x) * factor).toFixed(3);
                 bgPlan.y = +(pA.y + (bgPlan.y - pA.y) * factor).toFixed(3);
                 syncBgUi();
@@ -11773,11 +12049,18 @@ const Plan2D = (() => {
         const dTxt = bgPlan.pdfTexts && bgPlan.pdfTexts.length ? ` • ${bgPlan.pdfTexts.length} testi DOCFA` : (bgPlan.isPdf ? " • PDF raster" : "");
         const hTxt = bgPlan.heightM ? ` • H=${bgPlan.heightM}m` : "";
         const sTxt = bgPlan.scaleDenom ? ` • 1:${bgPlan.scaleDenom}` : "";
-        info.textContent = `✅ ${bgPlan.fileName || "Pianta"} • ${wM}×${hM}m${sTxt}${hTxt}${dTxt}${roiTxt}`;
+        if (bgPlan.needsCalibration) {
+          info.textContent = `⚠️ ${bgPlan.fileName || "Pianta"} • Scala non supportata o incerta. Calibra su due punti${hTxt}${dTxt}`;
+        } else {
+          info.textContent = `✅ ${bgPlan.fileName || "Pianta"} • ${wM}×${hM}m${sTxt}${hTxt}${dTxt}${roiTxt}`;
+        }
       } else info.textContent = "Nessuna planimetria caricata (supporta PDF SISTER/DOCFA e JPG/PNG).";
     }
-    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgCropRoi", "btnBgRectify4Pt","btnBgAutoVectorize","btnBgDetectOpeningsModal"].forEach(id => {
+    ["btnBgCalibrate2Pt","btnBgMoveMode","btnBgClear","btnBgRot90","btnBgRot0","btnBgScale200","btnBgScale100","btnBgScale50","btnBgCropRoi","btnBgRectify4Pt"].forEach(id => {
       const el = document.getElementById(id); if (el) el.disabled = !has;
+    });
+    ["btnBgAutoVectorize","btnBgDetectOpeningsModal","btnBgDetectSymbolsModal"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.disabled = (!has || !!bgPlan.needsCalibration);
     });
     const scIn = document.getElementById("inputBgScale"); if (scIn) scIn.value = bgPlan.mPerPx.toFixed(4);
     const hIn = document.getElementById("inputBgHeight");
@@ -11794,59 +12077,92 @@ const Plan2D = (() => {
   }
   function applyCadastralA4Scale(denom = 200) {
     if (!bgPlan.img) return;
+    const d = Number(denom);
+    if (d !== 50 && d !== 100 && d !== 200) {
+      return Utils.toast("⚠️ Scala non supportata o incerta. Calibra su due punti.", 4200);
+    }
     const iw = bgPlan.img.naturalWidth || bgPlan.img.width || 1;
-    const ih = bgPlan.img.naturalHeight || bgPlan.img.height || 1;
-    const paperW = (bgPlan.pageW_m && bgPlan.pageW_m > 0.12 && bgPlan.pageW_m < 1.2) ? bgPlan.pageW_m : (iw >= ih ? 0.297 : 0.210);
-    bgPlan.mPerPx = +((paperW * denom) / iw).toFixed(5);
-    bgPlan.scaleDenom = denom;
-    bgPlan.userCalibrated = true;
+    const paperW = bgPlan.pageW_m || 0.210;
+    bgPlan.mPerPx = +((paperW * d) / iw).toFixed(6);
+    bgPlan.scaleDenom = d;
+    bgPlan.scaleStatus = "ok";
+    bgPlan.userCalibrated = true; bgPlan.needsCalibration = false;
+    bgPlan.needsCalibration = false;
     bgPlan.roi = null;
     syncBgUi(); render();
-    Utils.toast(`📐 Applicata scala catastale 1:${denom} (${(iw*bgPlan.mPerPx).toFixed(1)}×${(ih*bgPlan.mPerPx).toFixed(1)} m)!`);
+    Utils.toast(`📐 Scala 1:${d} applicata (${(paperW * d).toFixed(2)} m). Verifica sempre una distanza nota con 📏 Calibra 2Pt.`, 3600);
   }
   function mountBgImage(cleanImg, cleanUrl, fileName, meta = {}) {
     bgPlan.img = cleanImg; bgPlan.dataUrl = cleanUrl; bgPlan.fileName = Security.safeStr(fileName, 48, "Planimetria");
     bgPlan.visible = true; bgPlan.rotDeg = 0; bgPlan.roi = null; bgPlan.isPdf = !!meta.isPdf;
     bgPlan.pdfTexts = Array.isArray(meta.pdfTexts) ? meta.pdfTexts : [];
-    bgPlan.scaleDenom = meta.scaleDenom || null;
+    bgPlan.scaleStatus = meta.scaleStatus || (meta.scaleDenom ? "ok" : "missing");
+    bgPlan.scaleDetected = Array.isArray(meta.scaleDetected) ? meta.scaleDetected : [];
+    bgPlan.scaleReason = meta.scaleReason || null;
+    bgPlan.placementResolved = !!meta.placementResolved;
+    bgPlan.scaleDenom = (meta.scaleDenom === 50 || meta.scaleDenom === 100 || meta.scaleDenom === 200) ? meta.scaleDenom : null;
     bgPlan.userCalibrated = false;
     bgPlan.heightM = meta.heightM || null;
     bgPlan.ocrMeta = { scale: false, height: false };
-    // Offline Micro-OCR fallback on raster PDFs (CCITT G4) & JPG/PNG when height or scale wasn't in vector text!
-    if ((!bgPlan.heightM || !bgPlan.scaleDenom) && typeof CadastralAI !== "undefined" && CadastralAI.scanCadastralMetadataFromImage) {
+    if ((!bgPlan.heightM || (!bgPlan.scaleDenom && bgPlan.scaleStatus === "missing")) && typeof CadastralAI !== "undefined" && CadastralAI.scanCadastralMetadataFromImage) {
       try {
         const ocr = CadastralAI.scanCadastralMetadataFromImage(cleanImg);
         if (!bgPlan.heightM && ocr.heightM) { bgPlan.heightM = ocr.heightM; bgPlan.ocrMeta.height = true; }
-        if (!bgPlan.scaleDenom && ocr.scaleDenom) { bgPlan.scaleDenom = ocr.scaleDenom; bgPlan.ocrMeta.scale = true; }
+        if (!bgPlan.scaleDenom && bgPlan.scaleStatus === "missing" && (ocr.scaleDenom === 50 || ocr.scaleDenom === 100 || ocr.scaleDenom === 200)) {
+          bgPlan.scaleDenom = ocr.scaleDenom; bgPlan.scaleStatus = "ok"; bgPlan.ocrMeta.scale = true;
+        }
       } catch (_) {}
     }
     const iw = cleanImg.naturalWidth || cleanImg.width || 1000;
     const ih = cleanImg.naturalHeight || cleanImg.height || 1000;
-    const paperW = (meta.imgW_m && meta.imgW_m > 0.08 && meta.imgW_m < 1.2) ? meta.imgW_m : ((meta.pageW_m && meta.pageW_m > 0.12 && meta.pageW_m < 1.2) ? meta.pageW_m : (iw >= ih ? 0.297 : 0.210));
-    const paperH = (meta.imgH_m && meta.imgH_m > 0.08 && meta.imgH_m < 1.2) ? meta.imgH_m : ((meta.pageH_m && meta.pageH_m > 0.12 && meta.pageH_m < 1.2) ? meta.pageH_m : (iw >= ih ? 0.210 : 0.297));
-    bgPlan.pageW_m = paperW; bgPlan.pageH_m = paperH;
-    if (bgPlan.scaleDenom) {
-      bgPlan.mPerPx = +((paperW * bgPlan.scaleDenom) / iw).toFixed(5);
-    } else if (meta.isPdf) {
-      bgPlan.mPerPx = +((paperW * 200) / iw).toFixed(5); // Default SISTER 1:200 (auto-verificato su scale/muri!)
+    const hasExactPlacement = !!(meta.placementResolved && meta.imgW_m && meta.imgW_m > 0.002 && meta.imgW_m < 3.0);
+    const paperW = hasExactPlacement ? meta.imgW_m : null;
+    const paperH = (hasExactPlacement && meta.imgH_m && meta.imgH_m > 0.002) ? meta.imgH_m : null;
+    bgPlan.pageW_m = paperW || (meta.pageW_m || (iw >= ih ? 0.297 : 0.210));
+    bgPlan.pageH_m = paperH || (meta.pageH_m || (iw >= ih ? 0.210 : 0.297));
+    bgPlan.needsCalibration = true;
+
+    if (bgPlan.isPdf && bgPlan.scaleDenom && hasExactPlacement) {
+      bgPlan.mPerPx = +((paperW * bgPlan.scaleDenom) / iw).toFixed(6);
+      bgPlan.needsCalibration = false;
     } else {
-      bgPlan.mPerPx = +(12.0 / Math.max(100, iw)).toFixed(5);
+      bgPlan.mPerPx = +(12.0 / Math.max(100, iw)).toFixed(6);
+      bgPlan.needsCalibration = true;
     }
+
     if (bgPlan.heightM && bgPlan.heightM >= 1.9 && bgPlan.heightM <= 5.5) {
-      ProjectStore.state.roomHeight = bgPlan.heightM;
-      ProjectStore.emit("pdf_height");
+      const hasExistingSurvey = !ProjectStore.state.isDemo && ((ProjectStore.state.walls || []).length > 0 || (ProjectStore.state.rooms || []).length > 0);
+      const srcH = bgPlan.ocrMeta.height ? "OCR immagine" : "testo PDF";
+      if (!hasExistingSurvey) {
+        ProjectStore.state.roomHeight = bgPlan.heightM;
+        ProjectStore.emit("pdf_height");
+      } else if (Math.abs(ProjectStore.state.roomHeight - bgPlan.heightM) > 0.01 && typeof UI !== "undefined" && UI.askConfirm) {
+        UI.askConfirm(
+          "↕ Altezza rilevata nel PDF",
+          `Trovata altezza H = ${bgPlan.heightM.toFixed(2)} m (fonte: ${srcH}). Il rilievo attuale usa H = ${ProjectStore.state.roomHeight.toFixed(2)} m. Vuoi aggiornarla?`,
+          "Applica H"
+        ).then(ok => {
+          if (ok) { ProjectStore.state.roomHeight = bgPlan.heightM; ProjectStore.emit("pdf_height"); }
+        });
+      }
     }
     bgPlan.x = +cam.x.toFixed(2); bgPlan.y = +cam.y.toFixed(2);
     syncBgUi(); render();
-    const parts = [];
-    if (bgPlan.scaleDenom) parts.push(`1:${bgPlan.scaleDenom}${bgPlan.ocrMeta.scale ? " OCR" : ""}`);
-    if (bgPlan.heightM) parts.push(`H=${bgPlan.heightM.toFixed(2)}m${bgPlan.ocrMeta.height ? " OCR" : ""}`);
-    if (bgPlan.pdfTexts.length) parts.push(`${bgPlan.pdfTexts.length} testi DOCFA`);
-    const extra = parts.length ? ` (${parts.join(" • ")})` : "";
     ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
-    Utils.toast(`🗺️ ${meta.isPdf ? "PDF catastale estratto" : "Planimetria caricata"}${extra}! Usa 📏 Calibra 2Pt e poi 🧱 Genera Muri.`, 4200);
+    if (bgPlan.needsCalibration) {
+      const why = (bgPlan.scaleStatus === "excluded" || bgPlan.scaleStatus === "conflict")
+        ? bgPlan.scaleReason
+        : (!hasExactPlacement && bgPlan.isPdf
+          ? "Dimensioni immagine nel PDF non determinabili con certezza. Calibra su due punti."
+          : "Scala non supportata o incerta. Calibra su due punti.");
+      Utils.toast(`⚠️ ${why}`, 5200);
+    } else {
+      const parts = [`1:${bgPlan.scaleDenom}${bgPlan.ocrMeta.scale ? " OCR" : ""}`, `${(paperW * bgPlan.scaleDenom).toFixed(2)}×${((paperH || (paperW * ih / iw)) * bgPlan.scaleDenom).toFixed(2)} m`];
+      if (bgPlan.heightM) parts.push(`H=${bgPlan.heightM.toFixed(2)}m`);
+      Utils.toast(`🗺️ PDF DOCFA estratto (${parts.join(" • ")}). Verifica una distanza nota.`, 4600);
+    }
   }
-  async function loadBgPlanFile(file) {
+    async function loadBgPlanFile(file) {
     if (!file) return;
     const isPdf = /\.pdf$/i.test(file.name || "") || file.type === "application/pdf";
     if (isPdf) {
@@ -11854,7 +12170,7 @@ const Plan2D = (() => {
         Utils.toast("📄 Decodifica PDF catastale & testi DOCFA offline...", 2000);
         const ab = await file.arrayBuffer();
         const res = await CadastralAI.extractImageFromPDF(ab);
-        mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
+        mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, scaleStatus: res.scaleStatus, scaleDetected: res.scaleDetected, scaleReason: res.scaleReason, placementResolved: res.placementResolved, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
       } catch (err) {
         Utils.toast("⚠️ " + (err.message || "PDF non decodificabile"), 4200);
       }
@@ -14449,6 +14765,22 @@ const Schedules = (() => {
 })();
 
 const Exporters = (() => {
+  const APP_VERSION_NUM = "1.0.8";
+  const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(buf) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
   const save = (c, n, m = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c], { type: m })); a.download = n; document.body.appendChild(a); a.click(); a.remove(); };
   const ifcStr = (s) => {
     const str = String(s === undefined || s === null ? "" : s);
@@ -14526,7 +14858,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.7")},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr(APP_VERSION_TAG)},${ifcStr("OpenRilievo BIM")},${ifcStr("ORBIM")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
 
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`);
@@ -15095,7 +15427,7 @@ const Exporters = (() => {
       "ISO-10303-21;",
       "HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.7_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.7','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4X3.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4X3_ADD2'));",
       "ENDSEC;",
       "DATA;",
@@ -15146,7 +15478,7 @@ const Exporters = (() => {
     const authorOrg = add(`IFCORGANIZATION($,${ifcStr(modelOrgRaw)},$,$,$)`);
     const person = add(`IFCPERSON($,${ifcStr(authorFamily)},${authorGiven === "$" ? "$" : ifcStr(authorGiven)},$,$,$,$,$)`);
     const pOrg = add(`IFCPERSONANDORGANIZATION(${person},${authorOrg},$)`);
-    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr("v1.0.7")},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
+    const app = add(`IFCAPPLICATION(${devOrg},${ifcStr(APP_VERSION_TAG)},${ifcStr("OpenRilievo BIM Thermal")},${ifcStr("ORBIMT")})`);
     const owner = add(`IFCOWNERHISTORY(${pOrg},${app},$,.NOCHANGE.,$,$,$,${stampSec})`);
     const pt0 = add(`IFCCARTESIANPOINT((0.,0.,0.))`), dirZ = add(`IFCDIRECTION((0.,0.,1.))`), dirX = add(`IFCDIRECTION((1.,0.,0.))`);
     const axis0 = add(`IFCAXIS2PLACEMENT3D(${pt0},${dirZ},${dirX})`);
@@ -15224,7 +15556,7 @@ const Exporters = (() => {
     return [
       "ISO-10303-21;","HEADER;",
       "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_v1.0.7_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM v1.0.7','OpenRilievo - OpenRilievo BIM - 1.0.6','EUPL-1.2');`,
+      `FILE_NAME(${ifcStr(Security.sanitizeFileName(st.name || "Rilievo", "Rilievo") + "_${APP_VERSION_TAG}_IFC4_Termico.ifc")},'${stampIso}',(${ifcStr(modelAuthorRaw)}),(${ifcStr(modelOrgRaw)}),'OpenRilievo BIM ${APP_VERSION_TAG}','OpenRilievo - OpenRilievo BIM - ${APP_VERSION_NUM}','EUPL-1.2');`,
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
@@ -15418,7 +15750,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.7 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.8 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -15750,11 +16082,11 @@ const Exporters = (() => {
       "# OPENRILIEVO BIM — DOSSIER STORICO, ARCHITETTURA E SUPERPROMPT PER NUOVA CHAT",
       "",
       "## 1. SUPERPROMPT OPERATIVO PRONTO DA INCOLLARE NELLA NUOVA CHAT",
-      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.7.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
+      "Copia e incolla questo blocco all'avvio della nuova chat allegando il file `OpenRilievo_BIM_v1.0.8.html` (e, se vuoi riprendere un rilievo salvato, anche il relativo `*_progetto.json`):",
       "",
       "```text",
       "Agisci come Senior Software Architect, Ingegnere BIM (IFC4X3 / CAD UNI-CEI) e WebGL/Canvas Graphics Engineer.",
-      "Ti allego `OpenRilievo_BIM_v1.0.7.html` e il relativo Dossier di Continuita' storica e tecnica.",
+      "Ti allego `OpenRilievo_BIM_v1.0.8.html` e il relativo Dossier di Continuita' storica e tecnica.",
       "",
       "CONTESTO E MISSIONE DEL PROGETTO:",
       "- OpenRilievo BIM (autore: P. Marchione) e' una web app open source single-file 100% offline nata per colmare il divario tra il rilievo speditivo in cantiere/sopralluogo (su smartphone Android/iOS, tablet o PC senza rete) e la modellazione OpenBIM/CAD professionale (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavole PDF, Abachi RAI 1/8 e CME), eliminando il lock-in proprietario e i costi di licenza.",
@@ -15787,7 +16119,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.7`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.8`):* avvio sempre su planimetria `DEMO` plausibile (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -15825,14 +16157,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.7.html`) e questo documento (`OpenRilievo_BIM_v1.0.7_Specifiche_AI.md`).",
+      "1. Scarica l'ultima build HTML (`OpenRilievo_BIM_v1.0.8.html`) e questo documento (`OpenRilievo_BIM_v1.0.8_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega il file `.html` (e il `.md`) e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.7_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.8_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -15885,20 +16217,20 @@ const Exporters = (() => {
     });
     const files = {
       json: mk(`${safeName}_progetto.json`, jsonStr, "Edificio completo (tutti i piani)"),
-      ifc4x3: mk(`${safeName}_v1.0.7_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
-      ifc4Thermal: mk(`${safeName}_v1.0.7_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
+      ifc4x3: mk(`${safeName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifc4x3Str, "Edificio completo (tutti i piani)"),
+      ifc4Thermal: mk(`${safeName}_${APP_VERSION_TAG}_IFC4_Termico.ifc`, ifcThermStr, "Piano attivo (involucro termico)"),
       gbxml: mk(`${safeName}_gbXML.xml`, gbXmlStr, "Piano attivo (involucro termico)"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.7.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.8.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
     const manifest = {
       format: "OpenRilievo_BIM_Package",
       title: "OpenRilievo BIM — Rilievo Speditivo e Modellazione OpenBIM IFC4X3",
-      version: "v1.0.7",
+      version: APP_VERSION_TAG,
       license: "EUPL-1.2",
       softwareDeveloper: "P. Marchione",
       modelAuthor: (st.modelAuthor && st.modelAuthor.trim()) ? st.modelAuthor.trim() : "Non specificato",
@@ -15934,7 +16266,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.7 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.8 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -15946,7 +16278,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.7 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.8 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -15979,20 +16311,256 @@ const Exporters = (() => {
     save(p.content, p.name, "application/json");
     UI.closeModals(); Utils.toast(`📦 JSON di emergenza scaricato (SHA-256: ${p.sha256.slice(0, 12)}…)`);
   };
+  async function saveWithPickerOrDownload(blobOrText, filename, mimeType) {
+    const blob = (blobOrText instanceof Blob) ? blobOrText : new Blob([blobOrText], { type: mimeType || "application/octet-stream" });
+    const isPa = (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode());
+    if (typeof window !== "undefined" && typeof window.showSaveFilePicker === "function") {
+      try {
+        const ext = filename.includes(".") ? "." + filename.split(".").pop().toLowerCase() : ".json";
+        const fh = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: isPa ? "Destinazione autorizzata dall'ente (Modalità PA)" : "Copia portabile OpenRilievo BIM", accept: { [mimeType || "application/octet-stream"]: [ext] } }]
+        });
+        const wr = await fh.createWritable();
+        await wr.write(blob);
+        await wr.close();
+        return { status: "saved_verified", method: "file_picker", bytes: blob.size, filename };
+      } catch (err) {
+        if (err && err.name === "AbortError") return { status: "cancelled", method: "file_picker", bytes: blob.size, filename };
+      }
+    }
+    save(blob, filename, mimeType);
+    return { status: "download_started", method: "download", bytes: blob.size, filename };
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const comma = String(dataUrl || "").indexOf(",");
+    if (comma < 0) return new Uint8Array(0);
+    const bin = atob(dataUrl.slice(comma + 1));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function uint8ArrayToDataUrl(u8, mime = "image/jpeg") {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < u8.length; i += chunk) bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    return `data:${mime};base64,${btoa(bin)}`;
+  }
+
+  function buildPortableZipBlob(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    for (const e of entries) {
+      const nameB = enc.encode(e.name);
+      const dataB = (e.bytes instanceof Uint8Array) ? e.bytes : enc.encode(String(e.content || ""));
+      const crc = crc32(dataB);
+      const lh = new Uint8Array(30 + nameB.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true); lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataB.length, true); lv.setUint32(22, dataB.length, true);
+      lv.setUint16(26, nameB.length, true); lh.set(nameB, 30);
+      parts.push(lh, dataB);
+
+      const ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataB.length, true); cv.setUint32(24, dataB.length, true);
+      cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true); ch.set(nameB, 46);
+      central.push(ch);
+      offset += lh.length + dataB.length;
+    }
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+  }
+
+  async function parsePortableZip(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer);
+    const MAX_ENTRIES = 120, MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+    if (u8.length < 22 || u8.length > MAX_TOTAL_BYTES) throw new Error("Archivio ZIP non valido o oltre il limite di sicurezza (64 MiB)");
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let eocdPos = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error("Firma ZIP EOCD non trovata");
+    const totalEntries = dv.getUint16(eocdPos + 10, true);
+    const cdOffset = dv.getUint32(eocdPos + 16, true);
+    if (totalEntries > MAX_ENTRIES) throw new Error(`Troppi file nell'archivio ZIP (${totalEntries} > ${MAX_ENTRIES})`);
+    const dec = new TextDecoder();
+    const out = new Map();
+    let ptr = cdOffset, totalUncomp = 0;
+    for (let i = 0; i < totalEntries; i++) {
+      if (ptr + 46 > u8.length || dv.getUint32(ptr, true) !== 0x02014b50) throw new Error("Intestazione ZIP centrale corrotta");
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const uncompSize = dv.getUint32(ptr + 24, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commLen = dv.getUint16(ptr + 32, true);
+      const localOff = dv.getUint32(ptr + 42, true);
+      const rawName = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commLen;
+      if (!rawName || rawName.includes("\0") || rawName.startsWith("/") || rawName.startsWith("\\") || rawName.includes("..") || /^[A-Za-z]:/.test(rawName)) {
+        throw new Error(`Percorso ZIP non sicuro bloccato: ${rawName}`);
+      }
+      if (rawName.endsWith("/")) continue;
+      totalUncomp += uncompSize;
+      if (totalUncomp > MAX_TOTAL_BYTES) throw new Error("Dimensione decompressa ZIP oltre il limite di sicurezza (64 MiB)");
+      if (localOff + 30 > u8.length || dv.getUint32(localOff, true) !== 0x04034b50) throw new Error(`Header locale ZIP corrotto per ${rawName}`);
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const compSlice = u8.subarray(dataStart, dataStart + compSize);
+      let fileBytes;
+      if (method === 0) {
+        fileBytes = compSlice;
+      } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compSlice); writer.close();
+        fileBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else {
+        throw new Error(`Metodo compressione ZIP non supportato (${method}) per ${rawName}`);
+      }
+      out.set(rawName, fileBytes);
+    }
+    return out;
+  }
+
+  async function downloadPortableZipWithPhotos() {
+    const st = ProjectStore.state;
+    const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
+    const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
+    const rev = Number(st.revision || 1);
+    const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
+      ? await MediaStore.exportProjectMediaBundle(pid, 48 * 1024 * 1024)
+      : { expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, items: [] };
+
+    const projJson = JSON.stringify(st, null, 2);
+    const entries = [{ name: "progetto.json", content: projJson }];
+    const mediaManifest = [];
+    let pIdx = 0;
+    for (const it of mediaBundle.items) {
+      pIdx++;
+      const isPng = it.dataUrl.startsWith("data:image/png");
+      const ext = isPng ? "png" : "jpg";
+      const mime = isPng ? "image/png" : "image/jpeg";
+      const relPath = it.kind === "wall_photo"
+        ? `foto/pareti/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.wallId,"w")}_${Security.safeId(it.photoId || ("p"+pIdx),"wp")}.${ext}`
+        : `foto/360/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.roomId,"rm")}_${pIdx}.${ext}`;
+      const bin = dataUrlToUint8Array(it.dataUrl);
+      entries.push({ name: relPath, bytes: bin });
+      const metaRow = {
+        kind: it.kind, projectId: pid, floorId: it.floorId, roomId: it.roomId,
+        wallId: it.wallId || null, photoId: it.photoId || null,
+        linked360RoomId: it.linked360RoomId || null, label: it.label || "",
+        annotations: it.annotations || undefined,
+        path: relPath, mime, bytes: bin.length,
+        dataUrlSha256: it.sha256, binarySha256: Security.sha256Hex(bin)
+      };
+      if (it.originalDataUrl) {
+        const oBin = dataUrlToUint8Array(it.originalDataUrl);
+        const oPath = `foto/originali/${Security.safeId(it.floorId,"fl")}_${Security.safeId(it.wallId,"w")}_${Security.safeId(it.photoId || ("p"+pIdx),"wp")}.jpg`;
+        entries.push({ name: oPath, bytes: oBin });
+        metaRow.originalPath = oPath;
+        metaRow.originalBinarySha256 = Security.sha256Hex(oBin);
+      }
+      mediaManifest.push(metaRow);
+    }
+
+    const manifestObj = {
+      format: "OpenRilievo_PortableZip_v1", appVersion: APP_VERSION_TAG,
+      projectId: pid, projectName: st.name || "Rilievo", revision: rev,
+      createdAt: new Date().toISOString(),
+      projectJsonSha256: Security.sha256Hex(projJson),
+      photosExpected: mediaBundle.expectedCount, photosIncluded: mediaBundle.includedCount,
+      photosExcluded: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial,
+      media: mediaManifest
+    };
+    entries.unshift({ name: "manifest.json", content: JSON.stringify(manifestObj, null, 2) });
+
+    const zipBlob = buildPortableZipBlob(entries);
+    const outName = `${safeName}_rev${rev}_copia_portabile.zip`;
+    const res = await saveWithPickerOrDownload(zipBlob, outName, "application/zip");
+    UI.closeModals();
+    const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} escluse)` : " (copia completa)";
+    if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, ...res, manifest: manifestObj }; }
+    const actMsg = res.status === "saved_verified" ? "✅ Salvataggio verificato" : "⬇ Download avviato";
+    Utils.toast(`${actMsg}: ${outName} · ${(zipBlob.size / 1024).toFixed(0)} KB · Foto ${mediaBundle.includedCount}/${mediaBundle.expectedCount}${partLbl}`, 5200);
+    return { ok: res.status !== "cancelled", ...res, manifest: manifestObj };
+  }
+
+  async function importPortableZip(arrayBuffer, opts = {}) {
+    const files = await parsePortableZip(arrayBuffer);
+    const dec = new TextDecoder();
+    if (!files.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
+    const projTxt = dec.decode(files.get("progetto.json"));
+    const manifest = files.has("manifest.json") ? JSON.parse(dec.decode(files.get("manifest.json"))) : null;
+    if (manifest && manifest.projectJsonSha256 && Security.sha256Hex(projTxt) !== manifest.projectJsonSha256) {
+      throw new Error("Verifica SHA-256 di progetto.json fallita");
+    }
+    const items = [];
+    let missingPhotos = 0;
+    if (manifest && Array.isArray(manifest.media)) {
+      for (const m of manifest.media) {
+        const bin = files.get(m.path);
+        if (!bin) { missingPhotos++; continue; }
+        if (m.binarySha256 && Security.sha256Hex(bin) !== m.binarySha256) {
+          throw new Error(`Hash SHA-256 non valido per l'immagine ${m.path}`);
+        }
+        const dataUrl = uint8ArrayToDataUrl(bin, m.mime || "image/jpeg");
+        let originalDataUrl = undefined;
+        if (m.originalPath && files.has(m.originalPath)) {
+          const ob = files.get(m.originalPath);
+          if (!m.originalBinarySha256 || Security.sha256Hex(ob) === m.originalBinarySha256) {
+            originalDataUrl = uint8ArrayToDataUrl(ob, "image/jpeg");
+          }
+        }
+        items.push({
+          kind: m.kind || "photo360", floorId: m.floorId || "fl_0", roomId: m.roomId || "default",
+          wallId: m.wallId || null, photoId: m.photoId || null, linked360RoomId: m.linked360RoomId || null,
+          label: m.label || "", annotations: m.annotations,
+          sha256: Security.sha256Hex(dataUrl), dataUrl, originalDataUrl
+        });
+      }
+    }
+    const projObj = JSON.parse(projTxt);
+    if (items.length) {
+      projObj.mediaBundle = {
+        format: "OpenRilievo_MediaBundle_v2",
+        expectedCount: manifest ? (manifest.photosExpected || items.length) : items.length,
+        includedCount: items.length, excludedCount: missingPhotos,
+        isPartial: missingPhotos > 0 || !!(manifest && manifest.isPartial), items
+      };
+    }
+    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true });
+    return { ...res, missingPhotos, manifest };
+  }
+
   async function downloadPortableBackupWithPhotos() {
     const st = ProjectStore.state;
     const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
     const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
     const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
       ? await MediaStore.exportProjectMediaBundle(pid)
-      : { format: "OpenRilievo_MediaBundle_v1", projectId: pid, count: 0, items: [] };
+      : { format: "OpenRilievo_MediaBundle_v2", projectId: pid, expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, count: 0, items: [] };
     const payload = { ...JSON.parse(JSON.stringify(st)), mediaBundle };
     const content = JSON.stringify(payload, null, 2);
     const sha = Security.sha256Hex(content);
-    save(content, `${safeName}_backup_portabile_foto.json`, "application/json");
+    const outName = `${safeName}_backup_portabile_foto.json`;
+    const res = await saveWithPickerOrDownload(content, outName, "application/json");
     UI.closeModals();
-    Utils.toast(`📦 Backup portabile con ${mediaBundle.count} foto scaricato (SHA-256: ${sha.slice(0, 12)}…)`);
-    return { ok: true, mediaCount: mediaBundle.count, sha256: sha };
+    if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, status: "cancelled", mediaCount: 0, expectedCount: mediaBundle.expectedCount, excludedCount: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial, bytes: 0, sha256: sha }; }
+    const statusLbl = res.status === "saved_verified" ? "✅ Salvataggio verificato" : "⬇ Download avviato";
+    const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} foto escluse)` : " (completo)";
+    Utils.toast(`${statusLbl}: ${mediaBundle.includedCount}/${mediaBundle.expectedCount} foto${partLbl} · ${(content.length / 1024).toFixed(0)} KB · SHA-256 ${sha.slice(0, 10)}…`, 5000);
+    return { ok: res.status !== "cancelled", mediaCount: mediaBundle.includedCount, expectedCount: mediaBundle.expectedCount, excludedCount: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial, bytes: content.length, sha256: sha };
   }
   function getCleanSelfHTML() {
     if (typeof window !== "undefined" && typeof window.__OPENRILIEVO_CLEAN_HTML__ === "string" && window.__OPENRILIEVO_CLEAN_HTML__.includes("<!DOCTYPE html>")) {
@@ -16030,14 +16598,11 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.7.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.7.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.8.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.8.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
-    const crcTable = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
-    const crc32 = (buf) => { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
     const enc = new TextEncoder(), parts = [], central = [];
     let offset = 0;
     for (const f of entries) {
@@ -16070,7 +16635,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.7 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.8 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -16089,13 +16654,13 @@ const Exporters = (() => {
             const pDir = await orDir.getDirectoryHandle(folderName, { create: true });
             await writeIn(pDir, `${folderName}_progetto.json`, JSON.stringify(rec.data, null, 2));
             if (rec.id === ProjectStore.getActiveProjId()) {
-              await writeIn(pDir, `${folderName}_v1.0.7_IFC4X3.ifc`, ifcContent);
+              await writeIn(pDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
               await writeIn(pDir, `${folderName}.dxf`, dxfContent);
               await writeIn(pDir, `${folderName}_abachi.csv`, csvStr);
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.7.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -16112,9 +16677,9 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.7.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.8.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
-          await writeIn(subDir, `${folderName}_v1.0.7_IFC4X3.ifc`, ifcContent);
+          await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
           await writeIn(subDir, `${folderName}_abachi.csv`, csvStr);
           await writeIn(subDir, "LEGGIMI.txt", readmeStr);
@@ -16134,7 +16699,7 @@ const Exporters = (() => {
         const fn = `${pad2(i + 1)}_${pName}`;
         entries.push({ name: `OpenRilievo/${fn}/${fn}_progetto.json`, content: JSON.stringify(rec.data, null, 2) });
         if (rec.id === ProjectStore.getActiveProjId()) {
-          entries.push({ name: `OpenRilievo/${fn}/${fn}_v1.0.7_IFC4X3.ifc`, content: ifcContent });
+          entries.push({ name: `OpenRilievo/${fn}/${fn}_${APP_VERSION_TAG}_IFC4X3.ifc`, content: ifcContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}.dxf`, content: dxfContent });
           entries.push({ name: `OpenRilievo/${fn}/${fn}_abachi.csv`, content: csvStr });
         }
@@ -16153,7 +16718,7 @@ const Exporters = (() => {
     const folderName = `${pad2(nextIdx)}_${safeName}`;
     entries.push(
       { name: `OpenRilievo/${folderName}/${folderName}_progetto.json`, content: jsonStr },
-      { name: `OpenRilievo/${folderName}/${folderName}_v1.0.7_IFC4X3.ifc`, content: ifcContent },
+      { name: `OpenRilievo/${folderName}/${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, content: ifcContent },
       { name: `OpenRilievo/${folderName}/${folderName}.dxf`, content: dxfContent },
       { name: `OpenRilievo/${folderName}/${folderName}_abachi.csv`, content: csvStr },
       { name: `OpenRilievo/${folderName}/LEGGIMI.txt`, content: readmeStr }
@@ -16167,7 +16732,7 @@ const Exporters = (() => {
   function printManualPDF() {
     const win = window.open("", "_blank");
     if (!win) return Utils.toast("Consenti i popup per generare il Manuale PDF");
-    const ver = "v1.0.7";
+    const ver = APP_VERSION_TAG;
     const famCount = Object.values(BIM_CATALOG).reduce((s, arr) => s + arr.length, 0);
     win.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Manuale Utente OpenRilievo BIM ${ver}</title>
 <style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.45;font-size:12px}
@@ -16248,7 +16813,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.7</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.8</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -16284,7 +16849,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     win.document.close();
   }
 
-  return { buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, downloadPortableBackupWithPhotos, downloadSelfHTML, saveProjectFolder };
+  return { buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, APP_VERSION_NUM, APP_VERSION_TAG, crc32, buildPortableZipBlob, downloadPortableBackupWithPhotos, downloadPortableZipWithPhotos, importPortableZip, parsePortableZip, downloadSelfHTML, saveProjectFolder };
 })();
 
 /* ============================================================================
@@ -17337,6 +17902,10 @@ const UI = (() => {
     });
     document.getElementById("mmMoveNorth").addEventListener("click", () => { Plan2D.toggleNorthPinMove(); positionMiniMenu(); });
     const runBgWallsStep1 = () => {
+      if (Plan2D.bgPlan && Plan2D.bgPlan.needsCalibration) {
+        Utils.toast("⚠️ Scala non supportata o incerta. Calibra su due punti prima di generare muri o quantità.", 4400);
+        return;
+      }
       try {
         const chkSym = document.getElementById("chkBgDetectSymbols");
         const res = CadastralAI.vectorizeFromBgPlan(Plan2D.bgPlan, {
@@ -17421,31 +17990,84 @@ const UI = (() => {
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
-    document.getElementById("btnProjectModal").addEventListener("click", async () => {
-      const st = ProjectStore.state;
-      document.getElementById("inputProjName").value = st.name || "";
-      document.getElementById("inputRoomHeight").value = st.roomHeight;
-      const elAuth = document.getElementById("inputModelAuthor"), elOrg = document.getElementById("inputModelOrg"), elBt = document.getElementById("inputBuildingType");
+    async function openProjectModal(opts = {}) {
+      const st = ProjectStore.state || {};
+      const elName = document.getElementById("inputProjName");
+      const elH = document.getElementById("inputRoomHeight");
+      const elAuth = document.getElementById("inputModelAuthor");
+      const elOrg = document.getElementById("inputModelOrg");
+      const elBt = document.getElementById("inputBuildingType");
+      if (elName) elName.value = st.name || "";
+      if (elH) elH.value = st.roomHeight;
       if (elAuth) elAuth.value = st.modelAuthor || "";
       if (elOrg) elOrg.value = st.modelOrg || "";
       if (elBt) elBt.value = st.buildingType || "SingleFamily";
-      await ProjectStore.refreshProjectList(); renderProjectsList(); openModal("modalProject");
-    });
+      const srch = document.getElementById("inputArchiveSearch");
+      if (srch && !srch._bound) {
+        srch._bound = true;
+        srch.addEventListener("input", () => renderProjectsList(srch.value, opts));
+      }
+      if (srch && opts.resetSearch !== false) srch.value = "";
+      await ProjectStore.refreshProjectList();
+      renderProjectsList(srch ? srch.value : "", opts);
+      openModal("modalProject");
+    }
+    UI.openProjectModal = openProjectModal;
+
+    document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
     document.getElementById("inputProjName").addEventListener("change", e => { ProjectStore.state.name=e.target.value; ProjectStore.emit("m"); });
     document.getElementById("inputModelAuthor")?.addEventListener("change", e => { ProjectStore.state.modelAuthor=e.target.value.trim(); ProjectStore.emit("m"); });
     document.getElementById("inputModelOrg")?.addEventListener("change", e => { ProjectStore.state.modelOrg=e.target.value.trim(); ProjectStore.emit("m"); });
     document.getElementById("inputBuildingType")?.addEventListener("change", e => { ProjectStore.state.buildingType=e.target.value; ProjectStore.emit("m"); });
     document.getElementById("inputRoomHeight").addEventListener("change", e => { const h=parseFloat(String(e.target.value).replace(",",".")); if(h>=1.8&&h<=6){ProjectStore.state.roomHeight=+h.toFixed(3);ProjectStore.emit("m");} });
-    document.getElementById("inputImportJSON").addEventListener("change", e => {
-      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-      if (f.size > 16 * 1024 * 1024) { Utils.toast("⚠️ JSON superiore al limite di 16 MB", 3000); return; }
-      const r = new FileReader();
-      r.onload = async ev => {
+
+    // UNIFIED single change listener for Importa (.zip, .json, .orsec.json, .dxf, .pdf, image)
+    document.getElementById("inputImportJSON").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      const fname = f.name || "";
+      const ftype = f.type || "";
+
+      if (/\.dxf$/i.test(fname) || ftype === "application/dxf") {
+        if (typeof DXFImporter !== "undefined" && DXFImporter.open && DXFImporter.handleFile) {
+          closeModals();
+          DXFImporter.open();
+          await DXFImporter.handleFile(f);
+        } else {
+          Utils.toast("⚠️ Modulo importazione DXF non disponibile.", 3400);
+        }
+        return;
+      }
+
+      if (/\.pdf$/i.test(fname) || ftype === "application/pdf" || ftype.startsWith("image/") || /\.(?:jpe?g|png|webp|bmp)$/i.test(fname)) {
+        closeModals();
+        await Plan2D.loadBgPlanFile(f);
+        openModal("modalBgPlan");
+        return;
+      }
+
+      const isZip = /\.zip$/i.test(fname) || ftype === "application/zip" || ftype === "application/x-zip-compressed";
+      if (isZip) {
+        if (f.size > 64 * 1024 * 1024) {
+          Utils.toast("❌ Importazione rifiutata prima del salvataggio: archivio ZIP superiore a 64 MiB.", 4000);
+          return;
+        }
+        let ab;
         try {
-          const rawTxt = ev.target.result;
-          const preview = Security.validateAndSanitizeProjectJSON(rawTxt);
-          const sameExists = ProjectStore.getProjectList().some(p => p && p.id === preview.projectId);
-          let mode = "copy";
+          ab = await f.arrayBuffer();
+        } catch (readErr) {
+          Utils.toast("❌ Errore lettura file ZIP (nessun dato modificato): " + (readErr && readErr.message || readErr), 4200);
+          return;
+        }
+        let mode = "copy";
+        try {
+          const parsedMap = await Exporters.parsePortableZip(ab);
+          if (!parsedMap.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
+          const pTxt = new TextDecoder().decode(parsedMap.get("progetto.json"));
+          const preview = Security.validateAndSanitizeProjectJSON(pTxt, { allowPortableMedia: true });
+          const realList = getRealSavedProjects();
+          const sameExists = preview.projectId !== "proj_demo" && realList.some(p => p.id === preview.projectId);
           if (sameExists) {
             const wantReplace = await askConfirm(
               "📂 Progetto già presente",
@@ -17455,19 +18077,93 @@ const UI = (() => {
             );
             mode = wantReplace ? "replace" : "copy";
           }
-          const res = await ProjectStore.importProjectJSON(rawTxt, { mode });
-          Plan2D.fitView(); closeModals();
-          const rep = res.report;
-          const warnTot = (rep ? (rep.warningsCount + (rep.geometryWarningsCount || 0)) : 0);
-          Utils.toast(
-            warnTot || (rep && rep.guidMigrationsCount)
-              ? `✅ JSON importato (${mode === "copy" ? "in copia" : "sostituito"} • ${warnTot} avvisi, ${rep.guidMigrationsCount} GUID migrati)`
-              : `✅ JSON verificato e importato (${mode === "copy" ? "nuova copia locale" : "sostituito"})!`,
-            3600
-          );
-        } catch (err) { Utils.toast("⚠️ Importazione rifiutata: " + err.message, 3400); }
-      };
-      r.readAsText(f);
+        } catch (preErr) {
+          Utils.toast("❌ Archivio ZIP rifiutato prima del salvataggio (nessun dato modificato): " + (preErr && preErr.message || preErr), 4600);
+          return;
+        }
+        let res;
+        try {
+          res = await Exporters.importPortableZip(ab, { mode });
+        } catch (impErr) {
+          Utils.toast("❌ Ripristino ZIP fallito — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+          return;
+        }
+        try {
+          Plan2D.fitView();
+          closeModals();
+          await ProjectStore.refreshProjectList();
+          refreshModeLauncherStatus();
+        } catch (uiErr) {
+          Utils.toast(`⚠️ Copia ZIP salvata (${res.mediaRestored || 0}/${res.mediaExpected || 0} foto), ma aggiornamento vista incompleto: ${uiErr && uiErr.message || uiErr}`, 4800);
+          return;
+        }
+        const partNote = res.missingPhotos ? ` (⚠️ ${res.missingPhotos} foto mancanti)` : "";
+        Utils.toast(`✅ Copia portabile ZIP ripristinata (${mode === "copy" ? "in copia sicura" : "sostituito"} · ${res.mediaRestored || 0}/${res.mediaExpected || 0} foto verificate SHA-256${partNote})`, 4600);
+        return;
+      }
+
+      if (f.size > 48 * 1024 * 1024) {
+        Utils.toast("❌ File rifiutato prima del salvataggio: dimensione superiore a 48 MiB.", 4000);
+        return;
+      }
+      let rawTxt;
+      try {
+        rawTxt = await f.text();
+      } catch (readErr) {
+        Utils.toast("❌ Errore lettura file (nessun dato modificato): " + (readErr && readErr.message || readErr), 4200);
+        return;
+      }
+      let mode = "copy";
+      let isEncrypted = false;
+      try {
+        const probe = JSON.parse(rawTxt);
+        isEncrypted = !!(probe && probe.format === "openrilievo-aes256-gcm-v1");
+        if (!isEncrypted) {
+          const hasMedia = rawTxt.includes('"mediaBundle"') || rawTxt.includes('"wallPhotosBundle"');
+          if (!hasMedia && f.size > 16 * 1024 * 1024) throw new Error("File JSON puro superiore al limite di 16 MiB");
+          const preview = Security.validateAndSanitizeProjectJSON(rawTxt, { allowPortableMedia: hasMedia });
+          const realList = getRealSavedProjects();
+          const sameExists = preview.projectId !== "proj_demo" && realList.some(p => p.id === preview.projectId);
+          if (sameExists) {
+            const wantReplace = await askConfirm(
+              "📂 Progetto già presente",
+              `Esiste già un rilievo con ID "${preview.projectId}". Vuoi SOSTITUIRLO? (Premi Annulla per importare in COPIA sicura senza sovrascrivere)`,
+              "Sostituisci",
+              true
+            );
+            mode = wantReplace ? "replace" : "copy";
+          }
+        }
+      } catch (preErr) {
+        Utils.toast("❌ File rifiutato prima del salvataggio (nessun dato modificato): " + (preErr && preErr.message || preErr), 4600);
+        return;
+      }
+
+      let res;
+      try {
+        res = await ProjectStore.importProjectJSON(rawTxt, { mode });
+      } catch (impErr) {
+        Utils.toast("❌ Importazione annullata — rollback verificato (nessun dato sovrascritto): " + (impErr && impErr.message || impErr), 4800);
+        return;
+      }
+      try {
+        Plan2D.fitView();
+        closeModals();
+        await ProjectStore.refreshProjectList();
+        refreshModeLauncherStatus();
+      } catch (uiErr) {
+        Utils.toast(`⚠️ Progetto salvato nell'archivio, ma aggiornamento vista incompleto: ${uiErr && uiErr.message || uiErr}`, 4800);
+        return;
+      }
+      const rep = res.report;
+      const warnTot = (rep ? (rep.warningsCount + (rep.geometryWarningsCount || 0)) : 0);
+      const photoInfo = res.mediaExpected ? ` · Foto ${res.mediaRestored}/${res.mediaExpected}${res.mediaPartial ? " (copia parziale)" : ""}` : "";
+      Utils.toast(
+        warnTot || (rep && rep.guidMigrationsCount)
+          ? `✅ Copia importata (${mode === "copy" ? "in copia" : "sostituito"}${photoInfo}; ${warnTot} avvisi)`
+          : `✅ Copia importata (${mode === "copy" ? "in copia sicura" : "sostituito"}${photoInfo})`,
+        4200
+      );
     });
 
     document.getElementById("mmWallType").addEventListener("click", ProjectStore.toggleSelectedWallType);
@@ -17520,6 +18216,7 @@ const UI = (() => {
     document.getElementById("inputBgPlanFile").addEventListener("change", e => { Plan2D.loadBgPlanFile(e.target.files[0]); e.target.value = ""; });
     document.getElementById("btnBgScale200").addEventListener("click", () => Plan2D.applyCadastralA4Scale(200));
     document.getElementById("btnBgScale100").addEventListener("click", () => Plan2D.applyCadastralA4Scale(100));
+    document.getElementById("btnBgScale50")?.addEventListener("click", () => Plan2D.applyCadastralA4Scale(50));
     document.getElementById("btnBgCropRoi").addEventListener("click", Plan2D.startBgCropRoi);
     document.getElementById("btnBgRectify4Pt")?.addEventListener("click", Plan2D.startBgRectify);
     document.getElementById("btnBgRectifyApply")?.addEventListener("click", Plan2D.applyBgPerspectiveRectify);
@@ -18272,30 +18969,75 @@ const UI = (() => {
   });
 
   let appMode = "expert";
+  let mlPaRevealLocal = false;
+  function formatLauncherDate(ts) {
+    if (!ts) return "--/--/----";
+    try {
+      const d = new Date(ts);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = d.getFullYear();
+      return `${dd}/${mm}/${yy}`;
+    } catch (_) { return "--/--/----"; }
+  }
+  function getRealSavedProjects() {
+    const raw = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []);
+    return raw
+      .filter(p => p && p.data && !p.data.isDemo && p.id !== "proj_demo" && p.id !== "proj_guided_ephemeral")
+      .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  }
   function refreshModeLauncherStatus() {
     const lbl = document.getElementById("mlStatusText");
-    const btnRes = document.getElementById("btnLauncherResume");
-    const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
-    const st = ProjectStore.state;
+    const archBtn = document.getElementById("btnLauncherArchive");
+    const rowsBox = document.getElementById("mlRecentRows");
+    const revWrap = document.getElementById("mlPaRevealWrap");
+    const revBtn = document.getElementById("btnMlPaReveal");
+    const list = getRealSavedProjects();
+    const n = list.length;
+    const stInfo = ProjectStore.getStorageStatus ? ProjectStore.getStorageStatus() : { mode: "indexeddb", error: null, persistent: true };
+
+    if (archBtn) {
+      archBtn.textContent = n === 1 ? "Archivio: 1 rilievo" : `Archivio: ${n} rilievi`;
+    }
     if (lbl) {
-      if (st && !st.isDemo && st.name) {
-        const dt = st.updatedAt ? new Date(st.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-        lbl.textContent = `Ultimo rilievo: ${st.name}${dt ? " (" + dt + ")" : ""}`;
-      } else if (list.length) {
-        const top = list[0];
-        const dt = top.updatedAt ? new Date(top.updatedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-        lbl.textContent = `Archivio: ${list.length} rilievi • Ultimo: ${top.data.name || "Senza nome"} (${dt})`;
+      lbl.classList.toggle("err", !!stInfo.error);
+      if (stInfo.error) {
+        lbl.textContent = `⚠️ Errore archivio locale (${stInfo.error}) — modalità sola memoria temporanea`;
+      } else if (n === 0) {
+        lbl.textContent = stInfo.persistent
+          ? "Nessun rilievo salvato sul dispositivo. Inizia con Nuovo, Importa o Apri Demo."
+          : "Modalità sola memoria (archivio persistente non disponibile). Salva una copia portabile.";
       } else {
-        lbl.textContent = "Nessun rilievo locale salvato • DEMO pronta";
+        lbl.textContent = stInfo.persistent
+          ? "Sul dispositivo (archivio locale persistente) · Ultimi modificati"
+          : "⚠️ Archivio in sola memoria: salva una copia .ZIP prima di chiudere.";
       }
     }
-    if (btnRes) {
-      if (list.length) {
-        btnRes.style.display = "inline-flex";
-        btnRes.textContent = `▶ Riprendi: ${(list[0].data.name || "Rilievo").slice(0, 18)}`;
-      } else {
-        btnRes.style.display = "none";
-      }
+    if (revWrap) revWrap.style.display = (paModeActive && n > 0) ? "block" : "none";
+    if (revBtn) revBtn.textContent = mlPaRevealLocal ? "🙈 Nascondi indirizzi (PA)" : "👁️ Mostra indirizzi localmente";
+
+    if (rowsBox) {
+      rowsBox.innerHTML = "";
+      list.slice(0, 4).forEach((rec, idx) => {
+        const d = rec.data || {};
+        const prov = (d.site && d.site.prov && /^[A-Za-z]{2,4}$/.test(d.site.prov.trim())) ? d.site.prov.trim().toUpperCase() : "--";
+        const rawAddr = (d.site && d.site.indirizzo && d.site.indirizzo.trim()) ? d.site.indirizzo.trim() : (d.name || "Rilievo senza titolo");
+        const addrShown = (paModeActive && !mlPaRevealLocal) ? `[Riservato PA · ID ${String(rec.id || "").slice(-5)}]` : rawAddr;
+        const dtStr = formatLauncherDate(rec.updatedAt || d.updatedAt);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ml-v3-row";
+        btn.dataset.projId = rec.id;
+        const sp = document.createElement("span");
+        sp.textContent = `${idx + 1} - ${prov} - ${addrShown} - ${dtStr}`;
+        btn.appendChild(sp);
+        btn.addEventListener("click", async () => {
+          await ProjectStore.loadProjectById(rec.id);
+          setAppMode(appMode, { persist: false, notify: false });
+          Plan2D.fitView();
+        });
+        rowsBox.appendChild(btn);
+      });
     }
   }
   function setAppMode(mode, opts = {}) {
@@ -18387,10 +19129,26 @@ const UI = (() => {
     if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
     if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
     if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));
-    if (bResume) bResume.addEventListener("click", () => {
-      const list = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []).filter(p => p && p.data && !p.data.isDemo);
-      if (list.length) ProjectStore.loadProjectById(list[0].id);
-      setAppMode(appMode, { persist: true, notify: false });
+    const openArchivePicker = async () => {
+      await ProjectStore.refreshProjectList();
+      refreshModeLauncherStatus();
+      const list = getRealSavedProjects();
+      if (!list.length) {
+        Utils.toast("ℹ️ Nessun rilievo presente nell'archivio del dispositivo. Crea un Nuovo rilievo o Importa una copia.", 3600);
+        return;
+      }
+      setAppMode(appMode, { persist: false, notify: false });
+      await openProjectModal({ realOnly: true });
+    };
+    if (bResume) bResume.addEventListener("click", openArchivePicker);
+    document.getElementById("btnLauncherArchive")?.addEventListener("click", openArchivePicker);
+    document.getElementById("btnLauncherQuickTour")?.addEventListener("click", () => {
+      setAppMode("basic", { persist: false, notify: false });
+      GuidedTour.start({ useGuidedSandbox: true });
+    });
+    document.getElementById("btnMlPaReveal")?.addEventListener("click", () => {
+      mlPaRevealLocal = !mlPaRevealLocal;
+      refreshModeLauncherStatus();
     });
     if (bNew) bNew.addEventListener("click", () => {
       setAppMode(appMode, { persist: true, notify: false });
@@ -18859,33 +19617,72 @@ const UI = (() => {
       });
     }
   }
-  function renderProjectsList() {
+  function renderProjectsList(filterQuery = "", opts = {}) {
     renderRecentFiles();
     const box = document.getElementById("projectsList"); if (!box) return;
-    const list = ProjectStore.getProjectList(), curId = ProjectStore.getActiveProjId();
+    const rawList = ProjectStore.getProjectList();
+    const curId = ProjectStore.getActiveProjId();
+    const q = String(filterQuery || "").trim().toLowerCase();
+    const list = rawList.filter(p => {
+      if (!p || !p.data) return false;
+      if (p.data.isDemo || p.id === "proj_demo" || p.id === "proj_guided_ephemeral") return false;
+      if (!q) return true;
+      const hay = [
+        p.data.name || "",
+        (p.data.site && p.data.site.prov) || "",
+        (p.data.site && p.data.site.comune) || "",
+        (p.data.site && p.data.site.indirizzo) || "",
+        p.id || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
     box.textContent = "";
     if (!list.length) {
       const d = document.createElement("div"); d.style.cssText = "font-size:11px;color:var(--text-dim);";
-      d.textContent = 'Nessun rilievo salvato ancora. Premi "💾 Salva Corrente".';
+      d.textContent = q
+        ? `Nessun rilievo corrisponde a "${filterQuery}".`
+        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva Corrente" o "📂 Importa Copia".';
       box.appendChild(d); return;
     }
     for (const p of list) {
       const isCur = p.id === curId;
-      const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "";
+      const dt = p.updatedAt ? new Date(p.updatedAt).toLocaleString("it-IT", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
       const nR = (p.data && p.data.rooms || []).length, nW = (p.data && p.data.walls || []).length;
       const row = document.createElement("div"); row.className = "layer-row";
+      row.dataset.projId = p.id;
+      row.dataset.projName = (p.data && p.data.name) || "Senza nome";
       if (isCur) row.style.cssText = "border-color:var(--accent);background:rgba(14,165,233,0.14);";
       const info = document.createElement("div");
       const b = document.createElement("b"); b.textContent = (p.data && p.data.name) || "Senza nome"; info.appendChild(b);
       if (isCur) { const sp = document.createElement("span"); sp.style.cssText="color:#38bdf8;font-size:9.5px;margin-left:4px;"; sp.textContent="(Attivo)"; info.appendChild(sp); }
       const sub = document.createElement("div"); sub.style.cssText="font-size:9.5px;color:var(--text-dim);"; sub.textContent=`${nR} vani • ${nW} muri • ${dt}`; info.appendChild(sub);
       const acts = document.createElement("div"); acts.style.cssText="display:flex;gap:4px;";
-      if (!isCur) { const bOpen = document.createElement("button"); bOpen.className="btn sm primary"; bOpen.textContent="Apri"; bOpen.addEventListener("click", ()=>ProjectStore.loadProjectById(p.id)); acts.appendChild(bOpen); }
-      const bDel = document.createElement("button"); bDel.className="btn sm danger"; bDel.textContent="🗑"; bDel.addEventListener("click", ()=>ProjectStore.deleteProjectById(p.id)); acts.appendChild(bDel);
+      const bOpen = document.createElement("button");
+      bOpen.type = "button";
+      bOpen.className = "btn sm primary btn-open-proj";
+      bOpen.dataset.projId = p.id;
+      bOpen.textContent = "Apri";
+      bOpen.addEventListener("click", async () => {
+        await ProjectStore.loadProjectById(p.id);
+        closeModals();
+        Plan2D.fitView();
+        refreshModeLauncherStatus();
+      });
+      acts.appendChild(bOpen);
+      const bDel = document.createElement("button");
+      bDel.type = "button";
+      bDel.className = "btn sm danger";
+      bDel.setAttribute("aria-label", `Elimina ${(p.data && p.data.name) || "rilievo"}`);
+      bDel.textContent = "🗑";
+      bDel.addEventListener("click", async () => {
+        await ProjectStore.deleteProjectById(p.id);
+        refreshModeLauncherStatus();
+      });
+      acts.appendChild(bDel);
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 
@@ -20089,7 +20886,54 @@ const WallPhoto = (() => {
     document.getElementById("modalWallPhoto").classList.add("open");
     requestAnimationFrame(() => { resize(); render(); });
   }
-  function close() { document.getElementById("modalWallPhoto").classList.remove("open"); }
+  async function close(force = false) {
+    if (!force && rectCanvas && !photoSavedToStore && typeof UI !== "undefined" && UI.askConfirm) {
+      const wantSave = await UI.askConfirm(
+        "📷 Foto raddrizzata non salvata",
+        "Vuoi conservare la foto raddrizzata nell'archivio locale prima di chiudere? (Gli oggetti BIM confermati restano nel modello anche se scarti la foto.)",
+        "Salva e chiudi",
+        false
+      );
+      if (wantSave) await saveRectifiedToArchive();
+    }
+    document.getElementById("modalWallPhoto").classList.remove("open");
+  }
+  async function saveRectifiedToArchive() {
+    if (!rectCanvas || !activeWallId) return Utils.toast("⚠️ Raddrizza prima la parete!");
+    const cleanUrl = rectCanvas.toDataURL("image/jpeg", 0.90);
+    const incOrig = !!(document.getElementById("chkWpKeepOrig") && document.getElementById("chkWpKeepOrig").checked);
+    const w = ProjectStore.getWallById(activeWallId);
+    const lbl = w && w.wallCode ? `Prospetto Parete ${w.wallCode}` : "Prospetto Parete";
+    const res = await MediaStore.saveWallPhoto({
+      wallId: activeWallId, label: lbl, cleanDataUrl: cleanUrl,
+      annotations: items.map(it => ({ kind: it.kind, x0: it.x0, y0: it.y0, x1: it.x1, y1: it.y1 })),
+      includeOriginal: incOrig, originalDataUrl: incOrig ? origDataUrl : null
+    });
+    if (res && res.ok) {
+      photoSavedToStore = true;
+      Utils.toast(`💾 ${lbl} conservata (immagine di supporto, non misura certificata).`, 4000);
+      renderSavedWallPhotosBadge();
+    } else {
+      Utils.toast("⚠️ Impossibile salvare la foto raddrizzata: " + (res && res.error || "spazio insufficiente"), 4000);
+    }
+    return res;
+  }
+  function exportRectifiedJPG() {
+    if (!rectCanvas) return Utils.toast("⚠️ Raddrizza prima la parete!");
+    const w = ProjectStore.getWallById(activeWallId);
+    const tag = Security.sanitizeFileName((w && w.wallCode) ? `Parete_${w.wallCode}` : "Parete");
+    const a = document.createElement("a");
+    a.href = rectCanvas.toDataURL("image/jpeg", 0.92);
+    a.download = `OpenRilievo_${tag}_raddrizzata.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+    Utils.toast("⬇ Foto raddrizzata JPG scaricata (immagine di supporto, verifica sempre le misure).", 3600);
+  }
+  async function renderSavedWallPhotosBadge() {
+    const el = document.getElementById("wpSavedCount");
+    if (!el || !activeWallId || typeof MediaStore === "undefined" || !MediaStore.listWallPhotos) return;
+    const list = await MediaStore.listWallPhotos(ProjectStore.getActiveProjId(), activeWallId);
+    el.textContent = list.length ? `📎 ${list.length} prospett${list.length === 1 ? "o" : "i"} salvat${list.length === 1 ? "o" : "i"} su questa parete` : "";
+  }
   function resize() {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
@@ -21071,7 +21915,7 @@ const WallPhoto = (() => {
     requestAnimationFrame(() => { resize(); render(); });
   }
   function removeItem(idx) { items.splice(idx, 1); syncControls(); render(); }
-  return { init, open, openWithRectifiedCanvas, close, removeItem, changeItemKind };
+  return { init, open, openWithRectifiedCanvas, close, removeItem, changeItemKind, saveRectifiedToArchive, exportRectifiedJPG };
 })();
 
 /* ============================================================================
@@ -21873,24 +22717,86 @@ const CadastralAI = (() => {
     return out;
   }
 
-  function parsePdfTextAndImagePlacement(contentTxt, mediaBox, cmap) {
+  const ALLOWED_DOCFA_SCALES = new Set([50, 100, 200]);
+  const EXCLUDED_DOCFA_SCALES = new Set([500, 1000, 2000]);
+
+  function extractDocfaScaleStrict(text) {
+    const src = String(text || "");
+    const found = new Set();
+    const reExplicit = /scala\s*(?:di\s*|nom(?:inale)?\.?\s*)?(?:[:=]\s*)?1\s*[:/]\s*(\d+)\b/gi;
+    let m;
+    while ((m = reExplicit.exec(src))) {
+      const den = parseInt(m[1], 10);
+      if (Number.isFinite(den) && den >= 10 && den <= 100000) found.add(den);
+    }
+    const reRatio = /(?:^|[^\d/])1\s*[:/]\s*(\d+)(?![\d/])/g;
+    while ((m = reRatio.exec(src))) {
+      const den = parseInt(m[1], 10);
+      if (Number.isFinite(den) && [20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 4000, 5000, 10000].includes(den)) {
+        found.add(den);
+      }
+    }
+    const unique = [...found].sort((a, b) => a - b);
+    if (!unique.length) {
+      return { scaleDenom: null, status: "missing", detected: [], reason: "Scala non supportata o incerta. Calibra su due punti." };
+    }
+    if (unique.length > 1) {
+      return { scaleDenom: null, status: "conflict", detected: unique, reason: `Scala non supportata o incerta (${unique.map(d => "1:" + d).join(", ")}). Calibra su due punti.` };
+    }
+    const den = unique[0];
+    if (EXCLUDED_DOCFA_SCALES.has(den) || !ALLOWED_DOCFA_SCALES.has(den)) {
+      return { scaleDenom: null, status: "excluded", detected: [den], reason: `Scala 1:${den} non supportata o incerta. Calibra su due punti.` };
+    }
+    return { scaleDenom: den, status: "ok", detected: [den], reason: null };
+  }
+
+  function matMul2D(m1, m2) {
+    const [a1, b1, c1, d1, e1, f1] = m1;
+    const [a2, b2, c2, d2, e2, f2] = m2;
+    return [
+      a2 * a1 + b2 * c1,
+      a2 * b1 + b2 * d1,
+      c2 * a1 + d2 * c1,
+      c2 * b1 + d2 * d1,
+      e2 * a1 + f2 * c1 + e1,
+      e2 * b1 + f2 * d1 + f1
+    ];
+  }
+
+  function parsePdfTextAndImagePlacement(contentTxt, mediaBox, cmap, initCtm = [1, 0, 0, 1, 0, 0]) {
     const [mbX0, mbY0, mbX1, mbY1] = mediaBox;
     const pW = Math.max(1, mbX1 - mbX0), pH = Math.max(1, mbY1 - mbY0);
     const texts = [];
-    let bestImgBox = null;
+    const placements = [];
 
-    // 1. Detect Image placement matrix (a b c d e f cm ... /Im Do)
-    const imgPlaceRe = /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+cm[\s\S]{0,120}?\/(?:Im|I|X|Img|Obj)\w*\s+Do\b/gi;
-    let im;
-    while ((im = imgPlaceRe.exec(contentTxt))) {
-      const a = parseFloat(im[1]), b = parseFloat(im[2]), c = parseFloat(im[3]), d = parseFloat(im[4]);
-      const wPt = Math.hypot(a, b), hPt = Math.hypot(c, d);
-      if (wPt > 100 && hPt > 100 && (!bestImgBox || (wPt * hPt > bestImgBox.wPt * bestImgBox.hPt))) {
-        bestImgBox = { wPt, hPt, e: parseFloat(im[5]), f: parseFloat(im[6]) };
+    const cleanOps = String(contentTxt || "").replace(/%[^\r\n]*/g, " ");
+    const opRe = /(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+cm\b|\bq\b|\bQ\b|\/([^\s\/<>\[\]()%{}]+)\s+Do\b/g;
+    const stack = [];
+    let ctm = [...initCtm];
+    let om;
+    while ((om = opRe.exec(cleanOps))) {
+      const tok = om[0];
+      if (tok === "q") {
+        stack.push([...ctm]);
+      } else if (tok === "Q") {
+        if (stack.length) ctm = stack.pop();
+      } else if (om[1] !== undefined) {
+        const m = [parseFloat(om[1]), parseFloat(om[2]), parseFloat(om[3]), parseFloat(om[4]), parseFloat(om[5]), parseFloat(om[6])];
+        if (m.every(Number.isFinite)) ctm = matMul2D(ctm, m);
+      } else if (om[7]) {
+        const wPt = Math.hypot(ctm[0], ctm[1]);
+        const hPt = Math.hypot(ctm[2], ctm[3]);
+        if (Number.isFinite(wPt) && Number.isFinite(hPt) && wPt > 2 && hPt > 2) {
+          placements.push({ name: om[7], wPt, hPt, e: ctm[4], f: ctm[5], ctm: [...ctm] });
+        }
       }
     }
 
-    // 2. Extract positioned BT ... ET text blocks
+    let bestImgBox = null;
+    for (const pl of placements) {
+      if (!bestImgBox || (pl.wPt * pl.hPt > bestImgBox.wPt * bestImgBox.hPt)) bestImgBox = pl;
+    }
+
     const btRe = /\bBT\b([\s\S]*?)\bET\b/g;
     let bt;
     while ((bt = btRe.exec(contentTxt))) {
@@ -21925,7 +22831,21 @@ const CadastralAI = (() => {
         }
       }
     }
-    return { texts, bestImgBox };
+    return { texts, bestImgBox, placements };
+  }
+
+  function parseXObjectMap(dictStr) {
+    const map = new Map();
+    const xIdx = dictStr.indexOf("/XObject");
+    if (xIdx < 0) return map;
+    const sub = dictStr.slice(xIdx, xIdx + 4000);
+    const open = sub.indexOf("<<");
+    const close = open >= 0 ? sub.indexOf(">>", open) : -1;
+    const body = (open >= 0 && close > open) ? sub.slice(open + 2, close) : sub;
+    const re = /\/([^\s\/<>\[\]()%{}]+)\s+(\d+)\s+\d+\s+R\b/g;
+    let m;
+    while ((m = re.exec(body))) map.set(m[1], parseInt(m[2], 10));
+    return map;
   }
 
   async function extractImageFromPDF(arrayBuffer) {
@@ -21935,15 +22855,43 @@ const CadastralAI = (() => {
     if (head !== "%PDF") throw new Error("Il file selezionato non è un PDF valido");
     const txt = bytesToLatin1(u8);
 
-    // 1. Read exact PDF /MediaBox (points -> meters: 1 pt = 0.0254 / 72 m)
+    const cbM = txt.match(/\/CropBox\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
     const mbM = txt.match(/\/MediaBox\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
-    const mediaBox = mbM ? [parseFloat(mbM[1]), parseFloat(mbM[2]), parseFloat(mbM[3]), parseFloat(mbM[4])] : [0, 0, 595.28, 841.89];
+    const boxM = cbM || mbM;
+    const mediaBox = boxM ? [parseFloat(boxM[1]), parseFloat(boxM[2]), parseFloat(boxM[3]), parseFloat(boxM[4])] : [0, 0, 595.28, 841.89];
+    const rotM = txt.match(/\/Rotate\s+(-?\d+)\b/);
+    const pageRotate = rotM ? (((parseInt(rotM[1], 10) % 360) + 360) % 360) : 0;
+    const pageCount = Math.max(1, (txt.match(/\/Type\s*\/Page\b(?!s)/g) || []).length);
     const PT_TO_M = 0.0254 / 72;
-    const pageW_m = +Math.max(0.10, (mediaBox[2] - mediaBox[0]) * PT_TO_M).toFixed(4);
-    const pageH_m = +Math.max(0.10, (mediaBox[3] - mediaBox[1]) * PT_TO_M).toFixed(4);
+    let rawPageW = Math.abs(mediaBox[2] - mediaBox[0]) * PT_TO_M;
+    let rawPageH = Math.abs(mediaBox[3] - mediaBox[1]) * PT_TO_M;
+    if (pageRotate === 90 || pageRotate === 270) { const tmp = rawPageW; rawPageW = rawPageH; rawPageH = tmp; }
+    const pageW_m = +Math.max(0.05, rawPageW).toFixed(5);
+    const pageH_m = +Math.max(0.05, rawPageH).toFixed(5);
 
-    // 2. Scan ALL streams: separate Image XObjects from Content/CMap streams!
+    const objNameMap = new Map();
+    const objRe = /(\d+)\s+\d+\s+obj\b/g;
+    let om0;
+    const objOffsets = [];
+    while ((om0 = objRe.exec(txt))) objOffsets.push({ num: parseInt(om0[1], 10), idx: om0.index });
+    for (let oi = 0; oi < objOffsets.length; oi++) {
+      const start = objOffsets[oi].idx;
+      const end = Math.min(start + 4500, oi + 1 < objOffsets.length ? objOffsets[oi + 1].idx : txt.length);
+      const xmap = parseXObjectMap(txt.slice(start, end));
+      xmap.forEach((v, k) => { if (!objNameMap.has(k)) objNameMap.set(k, v); });
+    }
+    const findObjNumBefore = (bytePos) => {
+      let lo = 0, hi = objOffsets.length - 1, ans = null;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (objOffsets[mid].idx <= bytePos) { ans = objOffsets[mid].num; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      return ans;
+    };
+
     const candidates = [];
+    const formObjects = new Map();
     const contentStreams = [];
     let mergedCMap = new Map();
     let pos = 0;
@@ -21952,6 +22900,7 @@ const CadastralAI = (() => {
       if (sIdx < 0) break;
       const dictStart = Math.max(0, txt.lastIndexOf("<<", sIdx));
       const dict = txt.slice(dictStart, sIdx);
+      const objNum = findObjNumBefore(dictStart);
       let dataStart = sIdx + 6;
       if (u8[dataStart] === 13 && u8[dataStart + 1] === 10) dataStart += 2;
       else if (u8[dataStart] === 10 || u8[dataStart] === 13) dataStart += 1;
@@ -21962,28 +22911,36 @@ const CadastralAI = (() => {
       while (dataEnd > dataStart && (u8[dataEnd - 1] === 10 || u8[dataEnd - 1] === 13)) dataEnd--;
       const slice = u8.subarray(dataStart, dataEnd);
       const isFlate = /\/FlateDecode\b/.test(dict);
-
+      const isDCT = /\/DCTDecode\b/.test(dict);
+      const isCCITT = /\/CCITTFaxDecode\b/.test(dict);
       if (/\/Subtype\s*\/Image\b/.test(dict)) {
-        const wM = dict.match(/\/Width\s+(\d+)/), htM = dict.match(/\/Height\s+(\d+)/);
-        const W = wM ? parseInt(wM[1], 10) : 0, H = htM ? parseInt(htM[1], 10) : 0;
-        if (W < 80 || H < 80 || W * H > 40000000) continue;
+        const wM = dict.match(/\/Width\s+(\d+)/);
+        const hM = dict.match(/\/Height\s+(\d+)/);
         const bpcM = dict.match(/\/BitsPerComponent\s+(\d+)/);
-        const bpc = bpcM ? parseInt(bpcM[1], 10) : 8;
-        const isDCT = /\/DCTDecode\b/.test(dict);
-        const isCCITT = /\/CCITTFaxDecode\b/.test(dict);
-        const isRGB = /\/DeviceRGB\b/.test(dict);
-        const blackIs1 = /\/BlackIs1\s+true\b/.test(dict);
-        const predM = dict.match(/\/Predictor\s+(\d+)/);
-        const predictor = predM ? parseInt(predM[1], 10) : 1;
-        candidates.push({ W, H, bpc, isDCT, isFlate, isCCITT, isRGB, blackIs1, predictor, slice, pixels: W * H });
+        const W = wM ? parseInt(wM[1], 10) : 0, H = hM ? parseInt(hM[1], 10) : 0;
+        if (W >= 80 && H >= 80 && W * H <= 36000000) {
+          const bpc = bpcM ? parseInt(bpcM[1], 10) : 8;
+          const isRGB = /\/DeviceRGB\b/.test(dict);
+          const blackIs1 = /\/BlackIs1\s+true\b/.test(dict);
+          const predM = dict.match(/\/Predictor\s+(\d+)/);
+          const predictor = predM ? parseInt(predM[1], 10) : 1;
+          candidates.push({ objNum, W, H, bpc, isDCT, isFlate, isCCITT, isRGB, blackIs1, predictor, slice, pixels: W * H });
+        }
+      } else if (/\/Subtype\s*\/Form\b/.test(dict) && objNum !== null) {
+        const matM = dict.match(/\/Matrix\s*\[\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*\]/);
+        const matrix = matM ? [parseFloat(matM[1]), parseFloat(matM[2]), parseFloat(matM[3]), parseFloat(matM[4]), parseFloat(matM[5]), parseFloat(matM[6])] : [1, 0, 0, 1, 0, 0];
+        formObjects.set(objNum, { objNum, matrix, xmap: parseXObjectMap(dict), isFlate, slice });
       } else if (slice.length > 10 && slice.length < 2500000 && !/\/Subtype\s*\/Type1C\b|\/Length1\b/.test(dict)) {
-        contentStreams.push({ isFlate, slice });
+        contentStreams.push({ objNum, isFlate, slice });
       }
     }
 
-    // 3. Inflate PDF text/page streams -> extract ToUnicode CMaps, Scale (1:100/1:200), Height (h=3,05) & DOCFA room labels!
+    if (!candidates.length) {
+      throw new Error("PDF vettoriale puro (nessuna immagine raster incorporata): esporta in DXF dal CAD oppure salva un'immagine della pianta e calibra su due punti.");
+    }
+
     const decodedChunks = [];
-    for (const cs of contentStreams.slice(0, 60)) {
+    for (const cs of contentStreams.slice(0, 80)) {
       try {
         const raw = cs.isFlate ? await inflateBytes(cs.slice) : cs.slice;
         const s = bytesToLatin1(raw);
@@ -21996,19 +22953,44 @@ const CadastralAI = (() => {
       } catch (_) {}
     }
 
+    const decodedForms = new Map();
+    for (const [fNum, fo] of formObjects.entries()) {
+      try {
+        const raw = fo.isFlate ? await inflateBytes(fo.slice) : fo.slice;
+        decodedForms.set(fNum, { ...fo, text: bytesToLatin1(raw) });
+      } catch (_) {}
+    }
+
     const pdfTexts = [];
-    let bestImgBox = null;
+    const imagePlacementsByObj = new Map();
+    const allImagePlacements = [];
+
+    const recordPlacements = (pls, localXMap, depth = 0) => {
+      if (depth > 4) return;
+      for (const pl of pls) {
+        const targetNum = (localXMap && localXMap.has(pl.name)) ? localXMap.get(pl.name) : objNameMap.get(pl.name);
+        if (targetNum !== undefined && decodedForms.has(targetNum)) {
+          const fo = decodedForms.get(targetNum);
+          const nestedCtm = matMul2D(pl.ctm, fo.matrix);
+          const sub = parsePdfTextAndImagePlacement(fo.text, mediaBox, mergedCMap, nestedCtm);
+          pdfTexts.push(...sub.texts);
+          recordPlacements(sub.placements, fo.xmap, depth + 1);
+        } else if (targetNum !== undefined && candidates.some(c => c.objNum === targetNum)) {
+          const prev = imagePlacementsByObj.get(targetNum);
+          if (!prev || (pl.wPt * pl.hPt > prev.wPt * prev.hPt)) imagePlacementsByObj.set(targetNum, pl);
+          allImagePlacements.push({ ...pl, objNum: targetNum });
+        } else {
+          allImagePlacements.push({ ...pl, objNum: null });
+        }
+      }
+    };
+
     for (const chunk of decodedChunks) {
       const parsed = parsePdfTextAndImagePlacement(chunk, mediaBox, mergedCMap);
       pdfTexts.push(...parsed.texts);
-      if (parsed.bestImgBox && (!bestImgBox || parsed.bestImgBox.wPt * parsed.bestImgBox.hPt > bestImgBox.wPt * bestImgBox.hPt)) {
-        bestImgBox = parsed.bestImgBox;
-      }
+      recordPlacements(parsed.placements, objNameMap, 0);
     }
-    const imgW_m = bestImgBox ? +(bestImgBox.wPt * PT_TO_M).toFixed(4) : null;
-    const imgH_m = bestImgBox ? +(bestImgBox.hPt * PT_TO_M).toFixed(4) : null;
 
-    // Group split PDF text tokens on the same horizontal baseline so "h" + "=" + "3,05" or "1" + ":" + "100" reassemble cleanly!
     const lineGroups = [];
     for (const pt of pdfTexts) {
       let g = lineGroups.find(gr => Math.abs(gr.ny - pt.ny) < 0.009);
@@ -22016,10 +22998,11 @@ const CadastralAI = (() => {
       g.items.push(pt);
     }
     const mergedLines = lineGroups.map(g => g.items.sort((a, b) => a.nx - b.nx).map(x => x.text).join(" "));
-    const allTextJoined = mergedLines.join(" | ") + " | " + pdfTexts.map(t => t.text).join(" | ") + " | " + txt.slice(0, 60000);
-    let scaleDenom = null, heightM = null;
-    const scM = allTextJoined.match(/scala\s*(?:di\s*)?1\s*[:/]\s*(50|100|200|500)/i) || allTextJoined.match(/\b1\s*[:/]\s*(50|100|200|500)\b/);
-    if (scM) scaleDenom = parseInt(scM[1], 10);
+    const allTextJoined = mergedLines.join(" | ") + " | " + pdfTexts.map(t => t.text).join(" | ");
+    const scaleInfo = extractDocfaScaleStrict(allTextJoined);
+    const scaleDenom = scaleInfo.scaleDenom;
+
+    let heightM = null;
     const hM = allTextJoined.match(/\b(?:h|alt(?:ezza)?(?:\s+interna|\s+utile|\s+media)?)\s*(?:[=:.]|m\.?)\s*(\d[.,]\d{1,2})\s*m?\b/i)
       || allTextJoined.match(/\bh\s*[=:]\s*(\d{3})\s*(?:cm)?\b/i);
     if (hM) {
@@ -22029,7 +23012,25 @@ const CadastralAI = (() => {
     }
 
     candidates.sort((a, b) => b.pixels - a.pixels);
-    const packMeta = { scaleDenom, heightM, pageW_m, pageH_m, imgW_m, imgH_m, pdfTexts };
+    const buildPackMetaFor = (cand) => {
+      let matchedPl = (cand.objNum !== null && imagePlacementsByObj.has(cand.objNum)) ? imagePlacementsByObj.get(cand.objNum) : null;
+      if (!matchedPl && candidates.length === 1 && allImagePlacements.length === 1) matchedPl = allImagePlacements[0];
+      const placementResolved = !!(matchedPl && matchedPl.wPt > 2 && matchedPl.hPt > 2);
+      const imgW_m = placementResolved ? +(matchedPl.wPt * PT_TO_M).toFixed(5) : null;
+      const imgH_m = placementResolved ? +(matchedPl.hPt * PT_TO_M).toFixed(5) : null;
+      return {
+        scaleDenom,
+        scaleStatus: scaleInfo.status,
+        scaleDetected: scaleInfo.detected,
+        scaleReason: scaleInfo.reason,
+        heightM,
+        pageW_m, pageH_m, pageRotate, pageCount,
+        imgW_m, imgH_m,
+        placementResolved,
+        placementName: matchedPl ? matchedPl.name : null,
+        pdfTexts
+      };
+    };
 
     for (const c of candidates) {
       if (c.isDCT) {
@@ -22039,7 +23040,7 @@ const CadastralAI = (() => {
         const dataUrl = Security.stripExifToDataUrl(img, 2400);
         URL.revokeObjectURL(url);
         const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-        return { img: outImg, dataUrl, ...packMeta };
+        return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
       }
       if (c.isCCITT) {
         const mono = decodeCCITTG4(c.slice, c.W, c.H, c.blackIs1);
@@ -22061,7 +23062,7 @@ const CadastralAI = (() => {
         outC.getContext("2d").drawImage(tmp, 0, 0, cw, ch);
         const dataUrl = outC.toDataURL("image/png");
         const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-        return { img: outImg, dataUrl, ...packMeta };
+        return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
       }
       if (c.isFlate) {
         try {
@@ -22092,7 +23093,7 @@ const CadastralAI = (() => {
           tctx.putImageData(id, 0, 0);
           const dataUrl = Security.stripExifToDataUrl(tmp, 2400);
           const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-          return { img: outImg, dataUrl, ...packMeta };
+          return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
         } catch (_) {}
       }
     }
@@ -22110,7 +23111,7 @@ const CadastralAI = (() => {
             const dataUrl = Security.stripExifToDataUrl(img, 2400);
             URL.revokeObjectURL(url);
             const outImg = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
-            return { img: outImg, dataUrl, ...packMeta };
+            return { img: outImg, dataUrl, ...buildPackMetaFor(c) };
           } catch (_) { URL.revokeObjectURL(url); }
         }
       }
@@ -22358,7 +23359,7 @@ const CadastralAI = (() => {
           const res = sub.map(classifyDigit);
           const num = parseInt(res.map(r => r.d).join(""), 10);
           const avgS = res.reduce((s, r) => s + r.s, 0) / nDig;
-          if ((num === 50 || num === 100 || num === 200 || num === 500) && avgS >= 0.42 && (!bestScale || avgS > bestScale.score)) {
+          if ((num === 50 || num === 100 || num === 200) && avgS >= 0.42 && (!bestScale || avgS > bestScale.score)) {
             bestScale = { val: num, score: avgS };
             break;
           }
@@ -24746,7 +25747,7 @@ const CadastralAI = (() => {
     return { rooms: detectedRooms.length, totalArea };
   }
 
-  return { decodeCCITTG4, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
+  return { decodeCCITTG4, extractDocfaScaleStrict, parsePdfTextAndImagePlacement, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
 })();
 
 /* ============================================================================
@@ -26060,7 +27061,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.7",
+      appVersion: "v1.0.8",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -26119,9 +27120,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.7 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.8 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.7",
+      "Segnalazione utente — OpenRilievo BIM v1.0.8",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -26146,7 +27147,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.7)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.8)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -26195,93 +27196,91 @@ const FeedbackHub = (() => {
   return { open, init, analyzeFeedback, toggleDictation, sendFeedbackEmail };
 })();
 const GuidedTour = (() => {
+  const HINTS_KEY = "openrilievo_seen_hints_v108";
   const STEPS = [
-    {
-      sel: ".tabs",
-      title: "1. Vista DEMO in 2D e 3D",
-      body: "Benvenuto! Questa è la planimetria <b>DEMO</b> completa (Soggiorno, Studio, Camera, Cucina, Bagno e Balcone). Usa i tab in alto per passare tra <b>Plan 2D</b>, <b>🧊 3D</b>, <b>📷 +Foto 360</b> e <b>📊 Abachi</b>."
-    },
-    {
-      sel: ".left-dock",
-      title: "2. Disegna Muri, Infissi, Cucina e Impianti",
-      body: "Dalla barra laterale puoi tracciare <b>Muri</b> (anche a polilinea chiusa) o inserire <b>Infissi</b>, <b>Arredi</b> (inclusa la Cucina), <b>Impianti</b> e <b>Sicurezza Antincendio</b>. Tocca qualsiasi oggetto sul disegno per ruotarlo o cambiarne lo <b>Stile</b>."
-    },
-    {
-      sel: "#btnBgPlanModal",
-      title: "3. Importa PDF Catastale o DXF",
-      body: "Hai già una planimetria? Tocca <b>🗺️ PDF/Sfondo</b> (o <b>📐 +DXF</b>), calibra con <b>📏 Calibra 2Pt</b> e usa i pulsanti in sequenza: <b>🧱 Genera Muri</b> → <b>🚪 Genera Aperture</b> → <b>🏷️ Rileva Vani</b>."
-    },
-    {
-      sel: "#btnNewSurvey",
-      title: "4. Inizia un Rilievo da Zero",
-      body: "Quando sei pronto per il tuo rilievo reale, premi <b>🆕 Nuovo</b> per azzerare il foglio oppure <b>⚡ Vano Rapido</b> per creare stanze inserendo larghezza, profondità e altezza."
-    },
-    {
-      sel: "#btnExportModal",
-      title: "5. Verifica RAI ed Esporta in OpenBIM",
-      body: "Controlla superfici, volumi e <b>RAI 1/8</b> in <b>📊 Abachi</b>, poi premi <b>⬇ Esporta</b> per scaricare <b>IFC4X3</b>, <b>gbXML</b>, <b>DXF</b> o la <b>Tavola PDF</b> — tutto 100% offline."
-    }
+    { sel: "#btnBasicActRoom, #btnQuickRoom, #bbRoom", title: "1. Crea il vano (stanza 4 × 3 m)", body: "Parti dalla stanza temporanea <b>4,00 × 3,00 m</b> (H = 2,70 m). Il tour usa una prova temporanea: nessun rilievo personale viene modificato." },
+    { sel: "#canvas2D", title: "2. Misura una parete", body: "Tocca una parete o la sua quota in 2D per leggere e regolare la lunghezza reale (<b>4,00 m</b> / <b>3,00 m</b>)." },
+    { sel: "#cmdBar, #btnVoiceBar, #btnBasicActOpening", title: "3. Aggiungi una finestra (120 × 150 cm)", body: "Esegui il comando già predisposto per aggiungere una finestra <b>120 × 150 cm</b> sulla parete <b>1.2</b>. Nessun microfono viene attivato automaticamente." },
+    { sel: "#btnBasicActQty, [data-tab='schedules']", title: "4. Leggi le quantità", body: "Il pavimento resta di <b>12,00 m²</b>, il foro finestra misura <b>1,80 m²</b> e le pareti nette scendono a <b>36,00 m²</b>." },
+    { sel: "#btnPassa3D, [data-tab='view3d']", title: "5. Controlla in 3D", body: "Passa alla vista 3D per verificare volumi, aperture e quote, poi torna alla pianta 2D." },
+    { sel: "#btnProjectModal, #btnExportModal", title: "6. Salva e ritrova una copia", body: "Usa <b>💾 Progetti</b> → <b>Salva una copia… (.ZIP)</b> per conservare dati e foto in un file portabile riapribile sul dispositivo o in una cartella scelta da te." }
   ];
-  let idx = 0, active = false;
-
+  let idx = 0, active = false, lastFocused = null;
   function renderStep() {
-    const ov = document.getElementById("tourOverlay");
-    const sp = document.getElementById("tourSpotlight");
-    const cd = document.getElementById("tourCard");
+    const ov = document.getElementById("tourOverlay"), sp = document.getElementById("tourSpotlight"), cd = document.getElementById("tourCard");
     if (!active) {
       if (ov) ov.classList.remove("open");
       if (cd) cd.classList.remove("open");
       if (sp) sp.style.display = "none";
-      return;
+      if (lastFocused && typeof lastFocused.focus === "function" && document.contains(lastFocused)) { try { lastFocused.focus(); } catch (_) {} }
+      lastFocused = null; return;
     }
     const step = STEPS[idx];
     if (ov) ov.classList.add("open");
     if (cd) cd.classList.add("open");
-    document.getElementById("tourStepBadge").textContent = `Passo ${idx + 1} / ${STEPS.length}`;
-    document.getElementById("tourTitle").textContent = step.title;
-    document.getElementById("tourBody").innerHTML = step.body;
-    document.getElementById("btnTourPrev").disabled = (idx === 0);
-    document.getElementById("btnTourNext").textContent = (idx === STEPS.length - 1) ? "✅ Fine Tour" : "Avanti →";
-
-    const target = document.querySelector(step.sel);
+    const bdg = document.getElementById("tourStepBadge"); if (bdg) bdg.textContent = `Guida rapida · ${idx + 1} / ${STEPS.length}`;
+    const ttl = document.getElementById("tourTitle"); if (ttl) ttl.textContent = step.title;
+    const bdy = document.getElementById("tourBody"); if (bdy) bdy.innerHTML = step.body;
+    const bPrev = document.getElementById("btnTourPrev"), bNext = document.getElementById("btnTourNext"), bReal = document.getElementById("btnTourStartReal");
+    if (bPrev) bPrev.disabled = (idx === 0);
+    if (bNext) bNext.textContent = (idx === STEPS.length - 1) ? "Resta nella prova" : "Avanti →";
+    if (bReal) bReal.style.display = (idx === STEPS.length - 1) ? "inline-flex" : "none";
+    let target = null;
+    for (const s of String(step.sel || "").split(",").map(x => x.trim())) {
+      const el = document.querySelector(s);
+      if (el) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { target = el; break; } }
+    }
     if (target && sp) {
       const r = target.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        sp.style.display = "block";
-        sp.style.left = Math.max(2, r.left - 4) + "px";
-        sp.style.top = Math.max(2, r.top - 4) + "px";
-        sp.style.width = (r.width + 8) + "px";
-        sp.style.height = (r.height + 8) + "px";
-      } else {
-        sp.style.display = "none";
-      }
-    } else if (sp) {
-      sp.style.display = "none";
+      sp.style.display = "block"; sp.style.left = Math.max(2, r.left - 4) + "px"; sp.style.top = Math.max(2, r.top - 4) + "px";
+      sp.style.width = (r.width + 8) + "px"; sp.style.height = (r.height + 8) + "px";
+    } else if (sp) sp.style.display = "none";
+  }
+  function start(opts = {}) {
+    lastFocused = document.activeElement;
+    if (opts.useGuidedSandbox !== false && typeof ControlManage !== "undefined" && ControlManage.startGuidedRoom4x3) ControlManage.startGuidedRoom4x3();
+    idx = 0; active = true; renderStep();
+  }
+  function close() { active = false; renderStep(); }
+  function finishAndStartOwnSurvey() {
+    close();
+    if (typeof ProjectStore !== "undefined" && ProjectStore.resetEmptyImmediate) {
+      ProjectStore.resetEmptyImmediate({ roomHeight: 2.70, northDeg: 0 });
+      if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
+      Utils.toast("✨ Foglio vuoto pronto per il tuo rilievo.", 3200);
     }
   }
-
-  function start() {
-    idx = 0; active = true;
-    renderStep();
+  function getSeenHints() { try { return JSON.parse(localStorage.getItem(HINTS_KEY) || "{}"); } catch (_) { return {}; } }
+  function showFeatureHint(featureKey, message) {
+    if (!featureKey || !message) return false;
+    const seen = getSeenHints();
+    if (seen[featureKey]) return false;
+    seen[featureKey] = Date.now();
+    try { localStorage.setItem(HINTS_KEY, JSON.stringify(seen)); } catch (_) {}
+    Utils.toast(`💡 ${message}`, 4200);
+    return true;
   }
-  function close() {
-    active = false;
-    renderStep();
+  function resetFeatureHints() {
+    try { localStorage.removeItem(HINTS_KEY); } catch (_) {}
+    Utils.toast("💡 Suggerimenti contestuali riattivati per ogni funzione.", 3400);
   }
   function init() {
-    const bPrev = document.getElementById("btnTourPrev");
-    const bNext = document.getElementById("btnTourNext");
-    const bClose = document.getElementById("btnTourClose");
-    const ov = document.getElementById("tourOverlay");
+    const bPrev = document.getElementById("btnTourPrev"), bNext = document.getElementById("btnTourNext"), bClose = document.getElementById("btnTourClose"), bReal = document.getElementById("btnTourStartReal"), ov = document.getElementById("tourOverlay");
     if (bPrev) bPrev.addEventListener("click", () => { if (idx > 0) { idx--; renderStep(); } });
     if (bNext) bNext.addEventListener("click", () => { if (idx < STEPS.length - 1) { idx++; renderStep(); } else close(); });
     if (bClose) bClose.addEventListener("click", close);
+    if (bReal) bReal.addEventListener("click", finishAndStartOwnSurvey);
     if (ov) ov.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => {
+      if (!active) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight" && idx < STEPS.length - 1) { idx++; renderStep(); }
+      else if (e.key === "ArrowLeft" && idx > 0) { idx--; renderStep(); }
+    });
     window.addEventListener("resize", () => { if (active) renderStep(); });
   }
-  return { init, start, close };
+  return { init, start, close, finishAndStartOwnSurvey, showFeatureHint, resetFeatureHints, getStepCount: () => STEPS.length };
 })();
-
 const ControlManage = (() => {
   const EXPERT_THERMAL_UI_ENABLED = false;
 
@@ -26365,7 +27364,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.7",
+      version: "v1.0.8",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -26390,7 +27389,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.7 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.8 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -26491,7 +27490,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.7",
+      version: "v1.0.8",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -26535,7 +27534,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.7_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.8_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");

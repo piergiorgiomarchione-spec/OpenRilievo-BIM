@@ -1,4 +1,4 @@
-name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.7)
+name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.8)
 
 on:
   push:
@@ -32,10 +32,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.7.html (with SHA-256 CSP)
+      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.8.html (with SHA-256 CSP)
         run: node scripts/build-singlefile.mjs
       - name: Verify committed HTMLs match fresh build (blocking gate)
-        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.7.html
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.8.html
       - name: Run full 20/20 QA, Numerical Accuracy, WCAG, P0 VoiceCmd & Crypto test suite
         run: node tests/run-tests.mjs
       - name: Install strict Python OpenBIM & YAML validators (pyyaml, lxml, ezdxf, ifcopenshell)
@@ -57,12 +57,12 @@ jobs:
           ms = json.load(open('MANIFEST_SHA256.json', encoding='utf-8'))
           rm = open('README.md', encoding='utf-8').read()
           cl = open('CHANGELOG.md', encoding='utf-8').read()
-          assert pc['softwareVersion'] == '1.0.7'
-          assert sm['version'] == 'v1.0.7'
-          assert 'v1.0.7' in pm['name']
-          assert ms['package'] == 'OpenRilievo_BIM_v1.0.7'
-          assert 'v1.0.7' in rm and 'OpenRilievo_BIM_v1.0.7.html' in rm
-          assert '## v1.0.7' in cl
+          assert pc['softwareVersion'] == '1.0.8'
+          assert sm['version'] == 'v1.0.8'
+          assert 'v1.0.8' in pm['name']
+          assert ms['package'] == 'OpenRilievo_BIM_v1.0.8'
+          assert 'v1.0.8' in rm and 'OpenRilievo_BIM_v1.0.8.html' in rm
+          assert '## v1.0.8' in cl
           assert pc['legal']['license'] == 'EUPL-1.2'
           assert pc['developmentStatus'] == 'stable'
           assert pc['categories'] == ['cad', 'facility-management']
@@ -72,7 +72,7 @@ jobs:
           assert all(v is False for v in pc['it']['conforme'].values())
           assert isinstance(pc['description']['it']['features'][2], str)
           assert pc['landingURL'] == 'https://openrilievo.it/'
-          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.7')
+          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.8')
           PY
       - name: Blocking gbXML 6.01 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
