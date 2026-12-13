@@ -1335,7 +1335,7 @@ const UI = (() => {
     document.getElementById("mmWallType").addEventListener("click", ProjectStore.toggleSelectedWallType);
     document.getElementById("btnFloatUndo").addEventListener("click", ProjectStore.undo);
     document.getElementById("btnFloatRedo").addEventListener("click", ProjectStore.redo);
-    document.getElementById("btnFloatMic").addEventListener("click", () => { VoiceCmd.toggleBar(true); document.getElementById("cmdInput").focus(); });
+    document.getElementById("btnFloatMic").addEventListener("click", VoiceCmd.toggleMic);
     document.getElementById("btnEnableCloudVoice").addEventListener("click", () => VoiceCmd.enableCloudVoice());
     document.getElementById("btnPickRectRoom").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("rect-room"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Trascina 2 angoli opposti per creare un Vano Rettangolare (4 pareti esterne)"); });
         document.getElementById("mmRot").addEventListener("click", () => {

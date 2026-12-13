@@ -1,3 +1,9 @@
+## v1.0.10-rc6 (2026-12-14) — Comandi vocali e testuali
+
+- Le coppie di misure con asterisco, ×, x o «per» e unità in italiano sono lette prima del numero di vano.
+- Le finestre fuori parete vengono segnalate senza sostituire le misure con quelle standard.
+- Nuova dettatura con campo pulito e scorrimento alla fine della trascrizione.
+
 ## v1.0.10-rc5 (2026-12-13) — Pareti adiacenti e navigazione mobile
 
 - Ridimensionamento ortogonale anche in presenza di pareti suddivise. Preferenza per il lato libero e controllo degli ingombri delle aperture.

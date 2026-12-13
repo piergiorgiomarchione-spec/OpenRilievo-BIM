@@ -1,5 +1,5 @@
 {
-  "package": "OpenRilievo_BIM_v1.0.10-rc5",
+  "package": "OpenRilievo_BIM_v1.0.10-rc6",
   "status": "local_release_candidate",
   "license": "EUPL-1.2",
   "author": {
@@ -16,9 +16,9 @@
   "cspLandingScriptHash": "sha256-HVAO2OM4YI29HhbQpANkGGrzc37niYEvY1DwoGFaq6U=",
   "cspSperimentaScriptHash": "sha256-tjGUR9ChtavmZ0JM7HHwYTa9eMV27791JZd2EbvWRsA=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
-  "cspAppScriptHash": "sha256-NaS8raw5aMco7GkrZhWbX+qoOdv9rK/pR92+2cY6nPU=",
-  "generatedAt": "2026-12-13T20:23:19.347412+00:00",
-  "fileCount": 212,
+  "cspAppScriptHash": "sha256-lVLpBt1rpPzuFAIzAP3MZF5Cm3xpp2ez9xA+oXU+KmU=",
+  "generatedAt": "2026-12-13T23:19:18.813361+00:00",
+  "fileCount": 214,
   "files": [
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
@@ -27,13 +27,13 @@
     },
     {
       "file": ".github/workflows/build-app.yml",
-      "bytes": 5388,
-      "sha256": "f7b8a3b4a677723b706013e625f83913aa0612b21fe7eeadf2b5b360dde72039"
+      "bytes": 5423,
+      "sha256": "12dc845b4cc6dc8460eeaa863846afdf4aceb163202191d7115f4d5f5074064d"
     },
     {
       "file": ".github/workflows/build-manual.yml",
       "bytes": 3671,
-      "sha256": "099e700e15fc7c4aaaf07c71628a702e8fdefa4306f0197905a58582eeb5257a"
+      "sha256": "ee81353482bdc1d8acae3c3c081d92c81c661e7d80e84988bc659ca5f62667fd"
     },
     {
       "file": ".github/workflows/feedback-triage.yml",
@@ -47,8 +47,8 @@
     },
     {
       "file": "CHANGELOG.md",
-      "bytes": 62078,
-      "sha256": "e53a508ad29634c67e0e2d9b2101018c79ff5181adbe162f93055d631ce196ce"
+      "bytes": 62421,
+      "sha256": "cfa04be918ef00a6c9577b9f5dd42448eef64d0d172255f63d4fd9a72815b30e"
     },
     {
       "file": "CNAME",
@@ -76,14 +76,19 @@
       "sha256": "6190863b9463f3031dc2157b9c8a50307263dbd2833160691bda2f795874c053"
     },
     {
+      "file": "OpenRilievo_BIM_v1.0.10-rc6.html",
+      "bytes": 2187253,
+      "sha256": "5303c6ccdd9017652925af7e6fe81a20fef85af37bb226455e0aa3dede4980b5"
+    },
+    {
       "file": "OpenRilievo_BIM_v1.0.9.html",
       "bytes": 2150633,
       "sha256": "5e74f6cc629d83302443ea449dbba3e2fa655b6411dabbf236efd095b8131bcb"
     },
     {
       "file": "README.md",
-      "bytes": 7113,
-      "sha256": "85f3d8a72dee8732de58ea0e15fbb851c589148e9b835183a5623efeba755da2"
+      "bytes": 7195,
+      "sha256": "fc7a3ea0af821bfae16ca5047c8d34282a2279d49e8f7064d7b54d0d75dbeada"
     },
     {
       "file": "ROADMAP.md",
@@ -97,18 +102,18 @@
     },
     {
       "file": "app.html",
-      "bytes": 2186177,
-      "sha256": "6190863b9463f3031dc2157b9c8a50307263dbd2833160691bda2f795874c053"
+      "bytes": 2187253,
+      "sha256": "5303c6ccdd9017652925af7e6fe81a20fef85af37bb226455e0aa3dede4980b5"
     },
     {
       "file": "controllo-gestione-lavori.html",
       "bytes": 11230,
-      "sha256": "baf307ef228ee2057b8933b526a38376a5c81cfa42aecadaaa5ad1a9add885ce"
+      "sha256": "9dcd9355580f9fea102aa44c0cc530c95c1b0cc961c576d1f4009f54cbd26890"
     },
     {
       "file": "costs-en.html",
       "bytes": 12675,
-      "sha256": "ac2d8d2cb073ab2b819eb7dde34278d077c32a12f274705a53cb1e498a407b43"
+      "sha256": "b8fa6af000e4bc5089050488aae29578c11c4c3b90dc4a82b5f98d80818605e4"
     },
     {
       "file": "docs/ACCESSIBILITA_WCAG.md",
@@ -623,12 +628,12 @@
     {
       "file": "en.html",
       "bytes": 17190,
-      "sha256": "cad59365af78a6e47657cf296f29cfa500228547daf9ef67fd68da336c79240b"
+      "sha256": "a1c35f04e4d3165f76abe5fca4103186585a05ec50815e0f6bee47ec1ceb60d7"
     },
     {
       "file": "evidenze.html",
       "bytes": 37396,
-      "sha256": "29adfc9fe376dc002d6018a30c2002e4872c786f9bf73b4d99ef6a6773e208bc"
+      "sha256": "ae620d0f43ef672d9f855e5c65afa3c5f3707118c74474da0468fcdef7f325c9"
     },
     {
       "file": "examples/DemoCameraReale.jpg",
@@ -703,17 +708,17 @@
     {
       "file": "guida-offline.html",
       "bytes": 5924,
-      "sha256": "c9bef657ff2639f4aee0b6d578d79977aceb46da6758c4ef8da741709298885b"
+      "sha256": "200f559e1284e14a2af3ac687fc86b04b0804ab734fbc9072fe5a2c38915b74c"
     },
     {
       "file": "guida-strumenti.html",
       "bytes": 20608,
-      "sha256": "8319369458ef8d78fb4223401c4c0dadac6ad2f3287843faf28a70a35e7e059c"
+      "sha256": "cbb80b80622850e8140a548c37fff34f2dbed71303d8cfc982a9d5b8e646b4da"
     },
     {
       "file": "guide-en.html",
       "bytes": 13169,
-      "sha256": "9abde768ef5b84b50d5613587083420593f8660a0d55cadabf0c6497eb24405a"
+      "sha256": "746acc94f2e5e644c0e4cc927a2ed998c370b4a9d05e632c95cf5e6b640a126e"
     },
     {
       "file": "icons/icon.svg",
@@ -723,62 +728,62 @@
     {
       "file": "ifc-en.html",
       "bytes": 12818,
-      "sha256": "41bb9ceb390fc8da1c7c7ee45ee751c97dda47f931f767e11bd5a483e316bf43"
+      "sha256": "8875302637baebff9b8417c78a492e7a249d2cd2dc3e0c098fb5a21f55ccc9cf"
     },
     {
       "file": "index.html",
       "bytes": 117631,
-      "sha256": "81b7259ab1a063aa02addb5b4978a05fdf3bd78fbf9e9ab42a55efd48584f067"
+      "sha256": "9c9c4b4b42fb398763f135cdb2889dace0e39dfa702ba895422266e278f3368c"
     },
     {
       "file": "manifest.webmanifest",
       "bytes": 714,
-      "sha256": "d585ed760702468851d9038a79a0f9c81db0509a6943e25437e6291d053539af"
+      "sha256": "7a856ae0767fa5e5c956fbdceca9d9a7e010dba40bd65f54ffc09dbcdeb5f406"
     },
     {
       "file": "offline-en.html",
       "bytes": 12657,
-      "sha256": "c42f8fa5fee61c2f94ba0a541e08a75b36bd5c595ff844b7a6126d14e954e861"
+      "sha256": "0d63ae43db913a1748632c8ea1b894b5c75da1c8182a3318a8b015aafdb06e89"
     },
     {
       "file": "pilot-en.html",
       "bytes": 12757,
-      "sha256": "8f3aeba198e89f2e246261f4a901d14e95cbdcc2b0fc00df1a4738d077f94f93"
+      "sha256": "b79d134cbd07bd48c845d5bd8471a765f93dda452257907b7af055c73ac9fe69"
     },
     {
       "file": "public-en.html",
       "bytes": 12682,
-      "sha256": "221a755a12bbae9dbaeb1fbe971df048e63ec3876b25e17327565c04c0bbda82"
+      "sha256": "6c3405a128f47b3e89b9e1606b6242a67d90bae1683dfff73d9a8c12240c3b39"
     },
     {
       "file": "publiccode.yml",
       "bytes": 3833,
-      "sha256": "dfd69bcbb5d2be850b340db54afba7475613c3ecca7f1720e2006f64c4523c2d"
+      "sha256": "a99d2f67782fbc0e2757cab1e96d9bb44d027ba2d328ce9855ff0019cd109f00"
     },
     {
       "file": "rilievo-ifc-offline.html",
       "bytes": 10625,
-      "sha256": "f53e683bf1f84b5cd43239c5941b1570a50dd5cfa66bf116cd71a0c1ef825a5d"
+      "sha256": "5b2ea9d795deb3f6f3f06e31b64a8c0c9c74a41d988b60af940707cb16466463"
     },
     {
       "file": "rilievo-patrimoniale-comuni.html",
       "bytes": 10554,
-      "sha256": "1058899822be3b7fda9f3d63295bd847db152f78e36815eeffa764f9104fb503"
+      "sha256": "f309516094ea2b24c1a1346f0e87f9fdf95b600ea3247ff8afbfca7d21f6cfad"
     },
     {
       "file": "scripts/build-singlefile.mjs",
       "bytes": 1987,
-      "sha256": "6194907f799387b103640c1414a7335b527e3a08440a7ad27051e18741f3138a"
+      "sha256": "c7945ca439bf3e8d40eb5890265647d9429e5ee7b7f128ad25d3c43828c752a4"
     },
     {
       "file": "scripts/capture-manual.mjs",
       "bytes": 17289,
-      "sha256": "3f1a7e52607630f9897f197223344922059cbb91438cc56731c013aa8f404188"
+      "sha256": "11ace0994328538d569d5b643752eb65d1d9ae04463923a09c923a5a01a89dcd"
     },
     {
       "file": "scripts/capture-microvideos.mjs",
       "bytes": 4983,
-      "sha256": "c74c478e365260037a16fe679c3017b39a36781667748a7f13ffef6d0d819867"
+      "sha256": "0d4e327cf78f1dedc6825823c72d29f04e12b83cf9c7749549cd934c0b7410ce"
     },
     {
       "file": "scripts/run-publiccode-parser-ci.py",
@@ -813,12 +818,12 @@
     {
       "file": "sperimenta-ente.html",
       "bytes": 33653,
-      "sha256": "4005c9bc27e380e0381f62230311cd269a247c459a08caf1b1fd6e2157bfbcbf"
+      "sha256": "127054997df3e4743a47186b1fc0b79280d027bfbb2272652cf011566727ca8f"
     },
     {
       "file": "src/body.html",
       "bytes": 133125,
-      "sha256": "487c08223074a64a1011a1974f7b7d3f73c1adb47d83b5c0bd3f273a48c5a098"
+      "sha256": "cd991e3a4ec4bd3d00c4a858aafd6251daaa88df0db2d754d2b356df4e69d84b"
     },
     {
       "file": "src/boot.js",
@@ -828,17 +833,17 @@
     {
       "file": "src/head.html",
       "bytes": 914,
-      "sha256": "884912d5cb4b4c4e811f6c66f93ededc1f269eb803bb4f87b5cd7213403bb401"
+      "sha256": "1d6824af4de96b81b1c66ea6ac01c77d279bfca634315bf5fa57a29796664fb9"
     },
     {
       "file": "src/landing.html",
       "bytes": 117631,
-      "sha256": "81b7259ab1a063aa02addb5b4978a05fdf3bd78fbf9e9ab42a55efd48584f067"
+      "sha256": "9c9c4b4b42fb398763f135cdb2889dace0e39dfa702ba895422266e278f3368c"
     },
     {
       "file": "src/manifest.json",
       "bytes": 1041,
-      "sha256": "c7cbe4a77f5094fe32b84880d38385b6c98e4e5cc8d4c0881eb6cfa9d9e62062"
+      "sha256": "dbbc7f36e9bb273c9b3315a7edf25a4063275d14473580a2350befa0024a9700"
     },
     {
       "file": "src/modules/00_header.js",
@@ -923,12 +928,12 @@
     {
       "file": "src/modules/16_Exporters.js",
       "bytes": 154269,
-      "sha256": "f2c958b495ad425e8a8056367a24e2563131219e98b20951da304baf2d70c711"
+      "sha256": "52349e436ca2cbbdf3c3a712ffc6a7f7b1754752ad9ea53c279cf5d809bdb2f9"
     },
     {
       "file": "src/modules/17_UI.js",
-      "bytes": 202116,
-      "sha256": "01ea7202ff669d3afeaf00d5fb6c08a1894466c1767c69f44fc8557810e089a9"
+      "bytes": 202054,
+      "sha256": "57b551e680f2ff1789d66d5752601187ab69dba0b4c3ee2b6d4c3106586e54ad"
     },
     {
       "file": "src/modules/18_WalkScanner.js",
@@ -937,8 +942,8 @@
     },
     {
       "file": "src/modules/19_VoiceCmd.js",
-      "bytes": 60480,
-      "sha256": "28441e45a49d1a19083b9bb4ac5f12e078033922fba9c1521986bfc89f40d4ef"
+      "bytes": 61618,
+      "sha256": "01f3ea43d8306937a90cc33236b85378ebf442810fbc590395f2403010fc62ba"
     },
     {
       "file": "src/modules/20_WallPhoto.js",
@@ -968,7 +973,7 @@
     {
       "file": "src/modules/25_FeedbackHub.js",
       "bytes": 13643,
-      "sha256": "d6e6982418f8c11a900897824faa089f57ceeef60621ca426d88ea0f384aa8ea"
+      "sha256": "dc41b2844c3c16933d5b5f3071d8f572c77709c461f0e4e1d5bc8f2bd361fe5e"
     },
     {
       "file": "src/modules/26_GuidedTour.js",
@@ -978,7 +983,7 @@
     {
       "file": "src/modules/27_ControlManage.js",
       "bytes": 27778,
-      "sha256": "f1cd8ed5b63b937b9d7c63a6b3b94a246e9bd892fb1ea4c912e1a86ff5001142"
+      "sha256": "d4b2920f5c66cd4b50c21f8c2a9c119aa138b22ddb103201549e53bd4f61beb8"
     },
     {
       "file": "src/styles.css",
@@ -993,7 +998,7 @@
     {
       "file": "sw.js",
       "bytes": 2786,
-      "sha256": "5ea49c51f002e78e4147866f0d360408d7f680b8a0167ec07efa51822ecfa990"
+      "sha256": "7c63b751a0d9c7d8ca133a246bf46afe716a7b3f6f89fd433ab779405ba5ab16"
     },
     {
       "file": "test-en.html",
@@ -1048,7 +1053,7 @@
     {
       "file": "tests/playwright-e2e.mjs",
       "bytes": 6905,
-      "sha256": "e8ba290fbe650d36dd4e514b8e60a0f80c40d5a44909887c15196e19bc92a80c"
+      "sha256": "2c7e18530fba7554252cf4947d468cbf45aafd0aac42662205840462eb9b5c86"
     },
     {
       "file": "tests/portable.mjs",
@@ -1073,12 +1078,17 @@
     {
       "file": "tests/run-tests.mjs",
       "bytes": 62001,
-      "sha256": "da23343d7558d6c6a3f1394112d580f51a88439413223258709d78a02349e322"
+      "sha256": "8dcb3241061564e0f12a260d0579abdd280bc6be9b83450500c64effb218c828"
     },
     {
       "file": "tests/standard-openings.mjs",
       "bytes": 2297,
       "sha256": "7ce85f44c3bfee75cb2ba1ef02a7048ad337d3a40b821e1ae7319026618bddae"
+    },
+    {
+      "file": "tests/voice-rc6.mjs",
+      "bytes": 2435,
+      "sha256": "b5df5053d3ae6f2dd73688ca51cac4c523be9b98ab4a58dc878b6c4ac1dc51c1"
     }
   ],
   "cspManualeScriptHash": "sha256-ECaDtemx1JhfQxJPgyu0yC0TKr1IYAA4rclAXlEAN1U="

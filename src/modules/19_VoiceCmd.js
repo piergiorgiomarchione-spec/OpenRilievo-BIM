@@ -82,7 +82,7 @@ const VoiceCmd = (() => {
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s*(?:e\s*)?(\d{1,2})\s*(?:cm|centimetr[io])\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b(?!\s*(?:cm|centimetr[io]|metr[io]|m)\b)/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
-    s = s.replace(/\bper\b/g, "x").replace(/×/g, "x");
+    s = s.replace(/\bper\b/g, "x").replace(/[×*∗]/g, "x");
     return s;
   }
 
@@ -92,6 +92,22 @@ const VoiceCmd = (() => {
     if (explicitUnit === "cm") return +(n / 100).toFixed(3);
     if (explicitUnit === "m") return +n.toFixed(3);
     return n >= forceCmThreshold ? +(n / 100).toFixed(3) : +n.toFixed(3);
+  }
+
+  // Extract the pair before interpreting an optional room number.
+  function dimensionPair(s, threshold) {
+    const m = s.match(/(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\s*x\s*(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\b/);
+    if (!m) return null;
+    const unit = u => u ? (u.startsWith("c") ? "cm" : "m") : "";
+    const a = unit(m[2]), b = unit(m[4]);
+    return { text: m[0], width: toMeters(m[1], threshold, a || b), height: toMeters(m[3], threshold, b) };
+  }
+
+  function showCommand(input, text) {
+    if (!input) return;
+    input.value = text;
+    if (typeof input.setSelectionRange === "function") input.setSelectionRange(text.length, text.length);
+    input.scrollLeft = input.scrollWidth;
   }
 
   function parseStrictMeasure(segment, forceCmThreshold = 25) {
@@ -125,7 +141,7 @@ const VoiceCmd = (() => {
 
   function rejectUnresolvedPreview(rawTxt, detail) {
     const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
-    if (input) input.value = rawTxt;
+    showCommand(input, rawTxt);
     Utils.toast(`⚠️ Misura incompleta o ambigua («${rawTxt}»): nessuna modifica applicata. Correggi l'anteprima e premi ▶`, 4200);
     return { ok: false, reason: "unresolved_measure", detail, preview: rawTxt };
   }
@@ -219,7 +235,7 @@ const VoiceCmd = (() => {
     const input = (typeof document !== "undefined") ? document.getElementById("cmdInput") : null;
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
     if (!txt) return { ok: false, reason: "empty" };
-    if (input) input.value = txt;
+    showCommand(input, txt);
     const s = normalizeSpokenItalian(txt);
     const st = ProjectStore.state;
 
@@ -608,13 +624,12 @@ const VoiceCmd = (() => {
     }
 
     if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)\b/.test(s)) {
-      const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*(?:m|cm)?\s*x\s*(\d+(?:[\.,]\d+)?)\s*(m|cm)?/);
-      const sNoDim = mDim ? s.replace(mDim[0], " ") : s;
+      const mDim = dimensionPair(s, 50);
+      const sNoDim = mDim ? s.replace(mDim.text, " ") : s;
       const mRoomNum = sNoDim.match(/(?:stanza|vano|locale)\s+0*(\d+)\b/);
-      const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ((st.rooms || []).length + 1));
-      const dimUnit = (mDim && mDim[3]) ? mDim[3] : "";
-      const L = mDim ? Utils.clamp(toMeters(mDim[1], 50, dimUnit), 0.30, 100) : 4.00;
-      const P = mDim ? Utils.clamp(toMeters(mDim[2], 50, dimUnit), 0.30, 100) : 3.50;
+      const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ProjectStore.nextRoomNumber());
+      const L = mDim ? Utils.clamp(mDim.width, 0.30, 100) : 4.00;
+      const P = mDim ? Utils.clamp(mDim.height, 0.30, 100) : 3.50;
       const mH = sNoDim.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
       const H = mH ? Utils.clamp(toMeters(mH[1], 10, (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "")), 1.80, 6.00) : st.roomHeight;
       const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso)\b/);
@@ -679,23 +694,34 @@ const VoiceCmd = (() => {
 
       let width = kind === "door" ? (isEntrance ? 0.90 : 0.80) : (kind === "window" ? 1.20 : 1.20);
       let height = kind === "door" ? 2.10 : (kind === "window" ? 1.40 : 2.20);
-      const mDim = s.match(/(\d+(?:[\.,]\d+)?)\s*x\s*(\d+(?:[\.,]\d+)?)/);
+      const mDim = dimensionPair(s, 15);
       const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const explicitDim = !!(mDim || mW || mH);
-      if (mDim) { width = toMeters(mDim[1], 15); height = toMeters(mDim[2], 15); }
+      if (mDim) { width = mDim.width; height = mDim.height; }
       if (mW) width = toMeters(mW[1], 15, mW[2] || "");
       if (mH) height = toMeters(mH[1], 15, mH[2] || "");
       const singleLeaf=/\b(?:1|una|un)\s*(?:ant|battent)/.test(s);
       if(!mDim&&!mW && (kind==='window'||kind==='french_door') && (singleLeaf||isVas)) width=kind==='window' ? .80 : .90;
       if(!mDim&&!mH && isVas&&kind==='window') height=.70;
-      width = Utils.clamp(width, 0.40, Math.max(0.50, Utils.wallVec(w).len - 0.10));
-      height = Utils.clamp(height, 0.40, w.height - 0.05);
+      if (kind !== "window") {
+        width = Utils.clamp(width, 0.40, Math.max(0.50, Utils.wallVec(w).len - 0.10));
+        height = Utils.clamp(height, 0.40, w.height - 0.05);
+      }
 
       const mLeaves = s.match(/(\d+)\s*(?:battent|ant)/);
       const leaves = mLeaves ? (parseInt(mLeaves[1], 10) >= 2 ? 2 : 1) : (width >= 1.15 ? 2 : 1);
       const mHp = s.match(/(?:parapetto|hp|da terra|da pavimento)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const zElev = kind === "window" ? (mHp ? toMeters(mHp[1], 15, mHp[2] || "") : (isVas ? 1.60 : 1.00)) : 0;
+
+      if (kind === "window") {
+        const wallH = w.height || st.roomHeight, wallL = Utils.wallVec(w).len;
+        if (width < 0.40 || height < 0.40 || width > wallL - 0.10 + 1e-6 || zElev + height > wallH + 1e-6) {
+          Utils.toast("⚠️ Finestra " + width + " × " + height + " m con parapetto " + zElev +
+            " m incompatibile con la parete " + wallL.toFixed(2) + " × " + wallH.toFixed(2) + " m. Correggi le misure.", 5800);
+          return { ok: false, reason: "window_outside_wall", width, height, zElev };
+        }
+      }
 
       ProjectStore.snapshot();
       const pref = kind === "door" ? "P" : (kind === "french_door" ? "PF" : (kind === "aperture" ? "A" : "F"));
@@ -869,7 +895,7 @@ const VoiceCmd = (() => {
       const live = (finalStr || interimStr).trim();
       if (live) {
         lastInterim = live;
-        if (ci) ci.value = live;
+        showCommand(ci, live);
       }
       if (finalStr && !committed && !abortedOrErrored) {
         const cleanFinal = finalStr.trim();
@@ -936,6 +962,7 @@ const VoiceCmd = (() => {
       recog.maxAlternatives = 1;
       createSpeechSession(recog, { inputEl: ci, confirmGlobal: true });
       recog.start();
+      showCommand(ci, "");
     } catch (_) {
       Utils.toast("ℹ️ Avvio microfono non disponibile: digita il comando qui sotto.", 3400);
       if (ci && typeof ci.focus === "function") ci.focus();
