@@ -400,8 +400,8 @@ const UI = (() => {
       const code = (k==="door"?"P":(k==="window"?"F":(k==="aperture"?"AP":"PF"))) + (st.openings.filter(o=>o.kind===k).length+1);
       const dType = fam.hasSlideToggle ? (catSlideMode[k] || "battente") : "battente";
       const opW = v.width || (k==="door"?0.80:1.20), opH = v.height || (k==="window"?1.40:2.10), opZ = v.zElevation !== undefined ? v.zElevation : (k==="window"?1.00:0);
-      const obj = { id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k==="door"?"IfcDoor":(k==="aperture"?"IfcOpeningElement":"IfcWindow"), kind: k, code, hostWallId: wid, distanceFromStart: +Math.max(0.15,(len-opW)/2).toFixed(2), width: opW, height: opH, zElevation: opZ, side: 1, doorType: dType, openMode: v.openMode || "battente", hasShutterBox: false, archStyle: v.archStyle || "rect", swingDir: "SX", swingSense: "spingere", leaves: v.leaves || 2, isEntrance: !!v.isEntrance };
-      st.openings.push(obj); ProjectStore.setSelected({ type: "opening", id: obj.id }, false);
+      const obj = { id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k==="door"?"IfcDoor":(k==="aperture"?"IfcOpeningElement":"IfcWindow"), kind: k, code, hostWallId: wid, distanceFromStart: +Math.max(0.15,(len-opW)/2).toFixed(2), width: opW, height: opH, zElevation: opZ, side: 1, doorType: dType, openMode: v.openMode || "battente", hasShutterBox: false, archStyle: v.archStyle || "rect", swingDir: "SX", swingSense: "spingere", leaves: v.leaves || (k==="door"?1:2), isEntrance: !!v.isEntrance };
+      obj.origin="catalog_default";obj.verifiedState="default";st.openings.push(obj); ProjectStore.setSelected({ type: "opening", id: obj.id }, false);
     } else if (cat === "impianti" || cat === "antincendio") {
       const sel = ProjectStore.selected, wid = (sel && sel.type==="wall") ? sel.id : (st.walls[0] && st.walls[0].id);
       const isCeil = !!v.ceiling;
@@ -556,7 +556,7 @@ const UI = (() => {
       addC("Vano Esterno (Terrazzo/Balcone)", isExt, v => obj.isExternal = v);
       const hEff = Utils.getRoomEffectiveHeight(obj, st.roomHeight);
       const raiDiv = document.createElement("div"); raiDiv.className = "field"; raiDiv.style.gridColumn = "1 / -1";
-      const cls = rai.status === "ok" ? "rai-ok" : (rai.status === "ko" ? "rai-ko" : "rai-na");
+      const cls = rai.status==="pending"?"rai-pending":rai.status === "ok" ? "rai-ok" : (rai.status === "ko" ? "rai-ko" : "rai-na");
       const atticBadge = hEff.isAttic ? `<div class="rai-badge ${hEff.dmOk ? 'rai-ok' : 'rai-ko'}" style="padding:4px 9px;border-radius:8px;margin-bottom:4px;white-space:normal;">📐 <b>Altezza Media Ponderata:</b> Hm = ${hEff.hm.toFixed(2)} m (h<sub>min</sub>=${hEff.hMin.toFixed(2)} • h<sub>max</sub>=${hEff.hMax.toFixed(2)}) — ${Security.escHtml(hEff.note)}</div>` : "";
       const balcBtn = isExt ? `<div style="margin-top:5px;"><button class="btn sm primary" style="background:#0284c7;" onclick="ProjectStore.closeBalconyParapets('${obj.id}')">⊞ Chiudi Balcone (Genera Parapetti 1-Tap)</button></div>` : "";
       raiDiv.innerHTML = `${atticBadge}<div class="rai-badge ${cls}" style="padding:5px 9px;border-radius:8px;white-space:normal;line-height:1.35;">☀️ <b>Verifica RAI (1/${rai.ratio}):</b> ${Security.escHtml(rai.label)} • S<sub>fin</sub>=${rai.glazedArea.toFixed(2)} m² (min. ${rai.reqArea.toFixed(2)} m²${rai.winCodes.length ? " • " + Security.escHtml(rai.winCodes.join(", ")) : ""})${rai.minAreaNote ? " • " + Security.escHtml(rai.minAreaNote) : ""}</div>${balcBtn}`;
@@ -621,8 +621,24 @@ const UI = (() => {
       addT("Codice",obj.code,v=>obj.code=v);
       addN("Dist. SX (m)",obj.distanceFromStart,0.05,v=>{ obj.distanceFromStart=Utils.clamp(v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
       addN("Dist. DX (m)",distDX,0.05,v=>{ obj.distanceFromStart=Utils.clamp(wLen-obj.width-v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
-      addN("Larghezza (m)",obj.width,0.05,v=>obj.width=Utils.clamp(v,0.4,Math.max(0.45,wLen-0.10)));
-      addN("Altezza (m)",obj.height,0.05,v=>obj.height=Utils.clamp(v,0.4,3));
+      const source={photo:"Foto parete",catalog_default:"Catalogo",voice_text:"Comando",dxf:"DXF",cadastral:"Planimetria",demo:"Demo",manual:"Manuale"};
+      const srcNote=document.createElement("small");
+      srcNote.textContent="Origine · "+(source[obj.origin]||"Non registrata")+". Conferma dopo aver controllato misure e apertura.";
+      body.append(srcNote);
+      addS("Stato misure",obj.verifiedState||"to_verify",[["to_verify","Da verificare"],["default","Predefinito · da verificare"],["demo","Demo"],["measured","Misurato / Verificato"]],v=>{obj.verifiedState=v;delete obj.checkedOpening});
+      const nominal=OpeningSizes.options(obj);
+      const setDimension=(key,caption,limit)=>{
+        addN(caption,obj[key],nominal ? .01 : .05,v=>{
+          obj[key]=Utils.clamp(v,.4,Math.max(.4,limit));
+          if(key==='width')obj.distanceFromStart=Math.min(obj.distanceFromStart,Math.max(.05,wLen-obj.width-.05));
+        });
+        if(nominal){
+          const field=body.lastElementChild;
+          field.after(OpeningSizes.choices(obj,key,field.querySelector('input'),limit));
+        }
+      };
+      setDimension('width','Larghezza (m)',wLen-.10);
+      setDimension('height','Altezza (m)',nominal?(hostW?.height||ProjectStore.state.roomHeight||3)-(obj.zElevation||0):3);
       if (obj.kind==="door") {
         addC("Porta di ingresso (≥ 90 cm)", !!obj.isEntrance, v => {
           obj.isEntrance = v;
@@ -630,6 +646,7 @@ const UI = (() => {
           else if (!v && obj.width === 0.90) obj.width = 0.80;
         });
       }
+      if (obj.kind==="french_door") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=Number(v));
       if (obj.kind==="door" || obj.kind==="french_door") {
         addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
       }
@@ -656,7 +673,7 @@ const UI = (() => {
         if (obj.openMode === "parziale") {
           addN("Quota apribile (0–1)", obj.openableRatio !== undefined ? obj.openableRatio : 0.5, 0.05, v => { obj.openableRatio = Utils.clamp(+Number(v).toFixed(2), 0, 1); });
         }
-        addS("Stato misure", obj.verifiedState || "default", [["measured","Misurato / Verificato"],["default","Predefinito (da verificare)"],["to_verify","Da verificare"]], v => { obj.verifiedState = v; });
+
         if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
       }
       if (obj.kind==="window" || obj.kind==="french_door") {
@@ -1353,6 +1370,7 @@ const UI = (() => {
     document.getElementById("btn360CeilingMode").addEventListener("click", Viewer360.toggleCeilingPick);
     document.getElementById("btn360UndoPt").addEventListener("click", Viewer360.undoPt);
     document.getElementById("btn360BuildRoom").addEventListener("click", Viewer360.buildRoomFrom360);
+    document.getElementById('layout360').onclick=async()=>{if(await UI.askConfirm('Schema indicativo','Aggiungere lo schema della versione precedente con arredi, luci e possibili aperture in posizioni convenzionali? Controlla ogni elemento prima di usarlo.','Applica schema'))Viewer360.templateLayout()};
     document.getElementById("btn360AutoFurnish").addEventListener("click", () => Viewer360.autoFurnishActiveRoom());
     document.getElementById("btn360ResetPts").addEventListener("click", Viewer360.resetPts);
     document.getElementById("btn360CalibScale").addEventListener("click", Viewer360.calibrateFromKnownSide);

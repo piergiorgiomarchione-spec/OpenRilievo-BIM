@@ -2,11 +2,13 @@ const WallPhoto = (() => {
   const canvas = document.getElementById("wallPhotoCanvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   let wallId = null, wallL = 4.0, wallH = 2.70;
+  const cm=x=>Math.round(x*100)/100;
+  let detector=null,seeking=false;
   let srcImg = null, rectCanvas = null, stage = "empty";
   let photoSavedToStore = false, origDataUrl = null, loadSeq = 0;
   function resetPhoto() {
     loadSeq++; photoSavedToStore = false; origDataUrl = null;
-    srcImg = null; rectCanvas = null; stage = "empty"; items = [];
+    srcImg = null; rectCanvas = null; detector=null; seeking=false; stage = "empty"; items = [];
     document.getElementById("chkWpKeepOrig").checked = false;
     document.getElementById("wpSavedCount").textContent = "";
   }
@@ -62,7 +64,6 @@ const WallPhoto = (() => {
       { id: "wardrobe",       lbl: "Armadio",              mode: "box", col: "#22c55e", fill: "rgba(34,197,94,0.24)",  defW: 1.10, defH: 2.20, defZ: 0.00, cat: "furniture", P: 0.60 },
       { id: "kitchen",        lbl: "Cucina Lineare",       mode: "box", col: "#10b981", fill: "rgba(16,185,129,0.24)", defW: 1.80, defH: 0.90, defZ: 0.00, cat: "furniture", P: 0.60 },
       { id: "tv_unit",        lbl: "Mobile TV",            mode: "box", col: "#14b8a6", fill: "rgba(20,184,166,0.24)", defW: 1.60, defH: 1.25, defZ: 0.00, cat: "furniture", P: 0.45 },
-      { id: "sofa",           lbl: "Divano",               mode: "box", col: "#4ade80", fill: "rgba(74,222,128,0.24)", defW: 2.15, defH: 0.82, defZ: 0.00, cat: "furniture", P: 0.92 },
       { id: "bed",            lbl: "Letto",                mode: "box", col: "#34d399", fill: "rgba(52,211,153,0.24)", defW: 1.70, defH: 0.55, defZ: 0.00, cat: "furniture", P: 2.05 },
       { id: "table",          lbl: "Tavolo a Parete",      mode: "box", col: "#86efac", fill: "rgba(134,239,172,0.24)",defW: 1.40, defH: 0.75, defZ: 0.00, cat: "furniture", P: 0.90 },
       { id: "wc",             lbl: "W.C.",                 mode: "box", col: "#06b6d4", fill: "rgba(6,182,212,0.26)",  defW: 0.38, defH: 0.45, defZ: 0.00, cat: "furniture", P: 0.54 },
@@ -189,6 +190,11 @@ const WallPhoto = (() => {
   }
   function rectifyWall() {
     if (!srcImg) return;
+    if(!corners.every((a,i)=>{
+      const b=corners[(i+1)%4],c=corners[(i+2)%4];
+      return (b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x)>.003;
+    })||corners[0].x>=corners[1].x||corners[0].y>=corners[3].y)
+      return Utils.toast('Controlla gli spigoli. Parti in alto a sinistra e segui il senso orario.');
     const outW = 640, outH = Utils.clamp(Math.round(outW * (wallH / Math.max(0.5, wallL))), 200, 520);
     const tmp = document.createElement("canvas"); tmp.width = srcImg.naturalWidth || srcImg.width; tmp.height = srcImg.naturalHeight || srcImg.height;
     const tctx = tmp.getContext("2d"); tctx.drawImage(srcImg, 0, 0, tmp.width, tmp.height);
@@ -212,6 +218,19 @@ const WallPhoto = (() => {
       }
     }
     rctx.putImageData(dstData, 0, 0);
+    detector=rectCanvas;
+    const scale=Math.min(2048/Math.max(wallL,wallH),Math.max(640,sw)/wallL);
+    const nx=Math.max(2,Math.round(wallL*scale)),ny=Math.max(2,Math.round(wallH*scale));
+    rectCanvas=document.createElement('canvas');rectCanvas.width=nx;rectCanvas.height=ny;
+    const hd=rectCanvas.getContext('2d'),buf=hd.createImageData(nx,ny),pix=buf.data;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+      const u=i/(nx-1),v=j/(ny-1),q=H[6]*u+H[7]*v+H[8];
+      const x=Utils.clamp((H[0]*u+H[1]*v+H[2])/q,0,sw-1.001),y=Utils.clamp((H[3]*u+H[4]*v+H[5])/q,0,sh-1.001);
+      const a=x%1,b=y%1,k=4*((y|0)*sw+(x|0)),l=k+4*sw,t=4*(j*nx+i);
+      for(let c=0;c<3;c++)pix[t+c]=(1-b)*((1-a)*sd[k+c]+a*sd[k+c+4])+b*((1-a)*sd[l+c]+a*sd[l+c+4]);
+      pix[t+3]=255;
+    }
+    hd.putImageData(buf,0,0);
     const topW = Math.hypot((corners[1].x - corners[0].x) * sw, (corners[1].y - corners[0].y) * sh);
     const botW = Math.hypot((corners[2].x - corners[3].x) * sw, (corners[2].y - corners[3].y) * sh);
     const lftH = Math.hypot((corners[3].x - corners[0].x) * sw, (corners[3].y - corners[0].y) * sh);
@@ -235,9 +254,10 @@ const WallPhoto = (() => {
   //  CH5: High-Res Small Wall Devices on clean plaster (Punto Presa 503, Interruttore, Quadro, Punto Luce, Clima Split)
   //  Non-censused objects (frames, coat racks, crosses, misc clutter) are explicitly ignored & discarded!
   function autoDetectOpenings() {
+    seeking=false;
     if (stage !== "rectified") return;
-    const W = rectCanvas.width, H = rectCanvas.height;
-    const imgData = rectCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    const input=detector||rectCanvas,W=input.width,H=input.height;
+    const imgData = input.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
     const N = W * H;
     const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N), L = new Float32Array(N);
     for (let i = 0; i < N; i++) {
@@ -381,8 +401,8 @@ const WallPhoto = (() => {
       }
       const isRealKitchen = upperCabCols >= Math.floor((eI - sI + 1) * 0.45);
       const u0 = sI / gx, u1 = (eI + 1) / gx;
-      const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 1.20, wallL));
-      const distM = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0, Math.max(0, wallL - wM)));
+      const wM = cm(Utils.clamp((u1 - u0) * wallL, 1.20, wallL));
+      const distM = cm(Utils.clamp(u0 * wallL, 0, Math.max(0, wallL - wM)));
       if (isRealKitchen) {
         hasKitchenWall = true;
         foundList.push({ kind: "kitchen", label: "Cucina Lineare (Auto)", dist: distM, z: 0, width: wM, height: 0.90, isAuto: true });
@@ -394,13 +414,60 @@ const WallPhoto = (() => {
             if (cn && (cs / cn) > 35) markOcc(jU0, jU1, i, i);
           }
         }
-      } else if (wM >= 1.40) {
-        foundList.push({ kind: "sofa", label: "Divano (Auto)", dist: distM, z: 0, width: Math.min(2.80, wM), height: 0.85, isAuto: true });
-        markOcc(cj - 1, gy - 1, sI, eI);
       }
     }
 
     // CH1: GLAZED OPENINGS (Finestra & Porta-Finestra: daylight, outdoor greenery foliage OR blue sky!)
+    // Opposing jambs, lintel and glass cues, independent of wood colour.
+    if(!hasKitchenWall && wallH>1.82){
+      const px=W/wallL,py=H/wallH,edges=[],dx=Math.max(2,Math.round(px*.018));
+      for(let x=dx;x<W-dx;x++){
+        let votes=0,upper=0;
+        for(let t=0;t<27;t++){
+          const k=Math.floor(H-(.13+t*.061)*py)*W+x;
+          if(Math.abs(L[k-dx]-L[k+dx])>20){votes++;if(t>=9)upper++}
+        }
+        if(votes>=21||upper>=16){
+          const last=edges.at(-1);
+          if(last && x-last.end<px*.05){last.end=x;if(votes>last.v){last.x=x;last.v=votes}}
+          else edges.push({x,end:x,v:votes});
+        }
+      }
+      for(const {x:a,v:va} of edges.slice(0,60)) for(const {x:b,v:vb} of edges.slice(0,60)){
+        const width=(b-a)/px;
+        if(width<.48||width>1.55||foundDoors.some(o=>o.dist<b/px&&o.dist+o.width>a/px))continue;
+        let top=0,score=0,glass=0,handle=0,divider=0;
+        for(let j=Math.max(dx,Math.floor(H-2.42*py));j<H-1.8*py;j+=2){
+          let n=0;
+          for(let t=2;t<29;t++){
+            let k=j*W+Math.round(a+(b-a)*t/30);
+            n+=Math.abs(L[k-dx*W]-L[k+dx*W])>23;
+          }
+          if(n>score){top=j;score=n}
+        }
+        const typical=width>=.60&&width<=1,partial=Math.min(va,vb)<21;
+        if(score<(typical?17:19))continue;
+        for(let j=2;j<29;j++)for(let i=3;i<27;i++){
+          let k=Math.round(top+(H-top)*j/30)*W+Math.round(a+(b-a)*i/30);
+          glass+=B[k]-R[k]>12||G[k]-Math.max(R[k],B[k])>8;
+          if((i<=8||i>=22)&&j>=12&&j<=18&&L[k]<95&&L[k+Math.round(.075*py)*W]>L[k]+30)handle++;
+        }
+        for(let x=Math.round(a+.43*(b-a));x<a+.57*(b-a);x++){
+          let hits=0;
+          for(let t=2;t<18;t++){
+            const k=Math.round(top+(H-top)*t/20)*W+x,side=dx*5;
+            if(Math.abs(L[k+side]-L[k])>24&&Math.abs(L[k-side]-L[k])>24)hits++;
+          }
+          divider=Math.max(divider,hits);
+        }
+        if(glass>62)continue;
+        const kind=divider>=13&&!handle?'french_door':'door';
+        if(kind==='door'&&!handle&&(partial||width>1.19||width<.54))continue;
+        const door={kind,partial,label:KIND_META[kind].lbl+' (Auto)',dist:cm(a/px),width:cm(width),height:cm((H-top)/py),z:0,isAuto:true};
+        foundList.push(door);foundDoors.push(door);
+        markOcc(Math.floor(top/ch),gy-1,Math.floor(a/cw),Math.floor(b/cw));
+      }
+    }
     const outMask = new Uint8Array(gx * gy);
     for (let j = 1; j < gy; j++) {
       for (let i = 0; i < gx; i++) {
@@ -408,7 +475,7 @@ const WallPhoto = (() => {
         if (occupied[k]) continue;
         const isBright = dLLoc[k] > 28 && dL[k] > 22;
         const isFoliage = greenS[k] > 6.5 && mL[k] > 65;
-        const isSky = (mB[k] - mR[k] > 8) && mL[k] > 115;
+        const isSky = (mB[k] - mR[k] > Math.max(8,Bw-Rw+5)) && mL[k] > 115;
         if (isBright || isFoliage || isSky) outMask[k] = 1;
       }
     }
@@ -425,10 +492,10 @@ const WallPhoto = (() => {
     for (const b of connectedBoxes(outClosed, gx, gy, 1)) {
       if (b.cells < 12) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-      const rawW = WalkScanner.round5cm((u1 - u0) * wallL);
-      const topH = WalkScanner.round5cm((1 - v0) * wallH);
-      const botZ = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
-      const rawH = WalkScanner.round5cm(topH - botZ);
+      const rawW = cm((u1 - u0) * wallL);
+      const topH = cm((1 - v0) * wallH);
+      const botZ = cm(Math.max(0, (1 - v1) * wallH));
+      const rawH = cm(topH - botZ);
       let maxG = -99, maxB = -99, maxDL = -99;
       for (let j = b.mnJ; j <= b.mxJ; j++) for (let i = b.mnI; i <= b.mxI; i++) {
         const k = j * gx + i;
@@ -438,10 +505,10 @@ const WallPhoto = (() => {
       }
       if (!(maxG > 9 || maxB > 12 || maxDL > 42)) continue;
       if (rawW < 0.45 || rawH < 0.55) continue;
-      const wM = WalkScanner.round5cm(Utils.clamp(rawW, 0.50, Math.min(2.60, wallL - 0.10)));
-      const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+      const wM = cm(Utils.clamp(rawW, 0.50, Math.min(2.60, wallL - 0.10)));
+      const dist = cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
       if (botZ <= 0.30 && rawH >= 1.65) {
-        const itPf = { kind: "french_door", label: KIND_META.french_door.lbl + " (Auto)", dist, z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+        const itPf = { kind: "french_door", label: KIND_META.french_door.lbl + " (Auto)", dist, z: 0, width: wM, height: cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
         foundList.push(itPf); foundDoors.push(itPf);
         markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
       } else if (botZ >= 0.45 && rawH >= 0.55) {
@@ -461,8 +528,8 @@ const WallPhoto = (() => {
       const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
       if (fill < 0.48) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-      const wM = WalkScanner.round5cm((u1 - u0) * wallL), hM = WalkScanner.round5cm((v1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
-      const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL), czM = WalkScanner.round5cm(zM + hM / 2);
+      const wM = cm((u1 - u0) * wallL), hM = cm((v1 - v0) * wallH), zM = cm(Math.max(0, (1 - v1) * wallH));
+      const cxM = cm((u0 + u1) / 2 * wallL), czM = cm(zM + hM / 2);
       if (b.cells >= 2 && wM >= 0.08 && wM <= 0.24 && hM >= 0.08 && hM <= 0.24 && zM >= 0.95 && zM <= 1.55) {
         foundList.push({ kind: "pulsante_em", label: "Pulsante Emergenza (Auto)", dist: cxM, z: czM, width: 0.14, height: 0.14, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
@@ -470,7 +537,7 @@ const WallPhoto = (() => {
         foundList.push({ kind: "ext_polv", label: "Estintore (Auto)", dist: cxM, z: czM, width: 0.22, height: 0.58, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
       } else if (b.cells >= 10 && wM >= 0.42 && wM <= 0.78 && hM >= 0.42 && hM <= 0.80 && zM >= 0.55 && zM <= 1.50) {
-        foundList.push({ kind: "idrante_45", label: "Idrante UNI 45 (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: zM, width: wM, height: hM, isAuto: true });
+        foundList.push({ kind: "idrante_45", label: "Idrante UNI 45 (Auto)", dist: cm(u0 * wallL), z: zM, width: wM, height: hM, isAuto: true });
         markOcc(b.mnJ, b.mxJ, b.mnI, b.mxI);
       }
     }
@@ -481,17 +548,17 @@ const WallPhoto = (() => {
     for (const b of connectedBoxes(darkMask, gx, gy, 1)) {
       if (b.cells < 14) continue;
       const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-      const distM = WalkScanner.round5cm(u0 * wallL), endM = WalkScanner.round5cm(u1 * wallL);
-      const wM = WalkScanner.round5cm(endM - distM);
-      const topH = WalkScanner.round5cm((1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+      const distM = cm(u0 * wallL), endM = cm(u1 * wallL);
+      const wM = cm(endM - distM);
+      const topH = cm((1 - v0) * wallH), zM = cm(Math.max(0, (1 - v1) * wallH));
       const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
       if (zM <= 0.25 && fill >= 0.55) {
         if (wM >= 0.62 && wM <= 1.25 && topH >= 1.75 && topH <= 2.45) {
-          const itDr = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+          const itDr = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
           foundList.push(itDr); foundDoors.push(itDr);
           markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
-        } else if (wM > 1.25 && topH >= 1.45) {
-          foundList.push({ kind: "wardrobe", label: "Armadio (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.50, wallH - 0.05)), isAuto: true });
+        } else if (wM > 1.25 && topH >= 1.45 && b.mnJ>1 && b.mnI>0 && b.mxI<gx-1 && wM<.85*wallL) {
+          foundList.push({ kind: "wardrobe", label: "Armadio (Auto)", dist: Utils.clamp(distM, 0, Math.max(0, wallL - wM)), z: 0, width: wM, height: cm(Utils.clamp(topH, 1.50, wallH - 0.05)), isAuto: true });
           markOcc(b.mnJ - 1, gy - 1, b.mnI, b.mxI);
         }
       }
@@ -510,11 +577,11 @@ const WallPhoto = (() => {
       for (const b of connectedBoxes(openMask, gx, gy, 1)) {
         if (b.cells < 24) continue;
         const u0 = b.mnI / gx, u1 = (b.mxI + 1) / gx, v0 = b.mnJ / gy, v1 = (b.mxJ + 1) / gy;
-        const distM = WalkScanner.round5cm(u0 * wallL), wM = WalkScanner.round5cm((u1 - u0) * wallL);
-        const topH = WalkScanner.round5cm((1 - v0) * wallH), zM = WalkScanner.round5cm(Math.max(0, (1 - v1) * wallH));
+        const distM = cm(u0 * wallL), wM = cm((u1 - u0) * wallL);
+        const topH = cm((1 - v0) * wallH), zM = cm(Math.max(0, (1 - v1) * wallH));
         const fill = b.cells / Math.max(1, (b.mxI - b.mnI + 1) * (b.mxJ - b.mnJ + 1));
         if (zM <= 0.18 && wM >= 0.65 && wM <= 1.22 && topH >= 1.82 && topH <= 2.40 && fill >= 0.50) {
-          const itOp = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: WalkScanner.round5cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
+          const itOp = { kind: "door", label: KIND_META.door.lbl + " (Auto)", dist: Utils.clamp(distM, 0.05, Math.max(0.05, wallL - wM - 0.05)), z: 0, width: wM, height: cm(Utils.clamp(topH, 1.95, wallH - 0.05)), isAuto: true };
           foundList.push(itOp); foundDoors.push(itOp);
           markOcc(b.mnJ - 1, gy - 1, b.mnI - 1, b.mxI + 1);
         }
@@ -548,7 +615,18 @@ const WallPhoto = (() => {
               }
               const bev = cnt ? (evSum / cnt) : 0, beh = ehSum / Math.max(1, eI - sI + 1);
               const bdl = cnt ? (dlSum / cnt) : -99, bsat = cnt ? (satSum / cnt) : 99;
-              const isRad = bev > 14.8 && bev > beh * 1.40 && bdl > -26 && bsat < 26;
+              let ribRows=0;
+              for(let row=1;row<=5;row++){
+                const y=Math.min(H-1,Math.floor(j*ch+row*.085*H/wallH));
+                let peaks=0,last=-W;
+                const dx=Math.max(1,Math.round(.022*W/wallL));
+                for(let x=Math.max(dx,Math.floor(sI*cw));x<Math.min(W-dx,(eI+1)*cw);x++){
+                  const k=y*W+x;
+                  if(x-last>.043*W/wallL && Math.min(L[k-dx],L[k+dx])-L[k]>13){peaks++;last=x}
+                }
+                if(peaks>=4)ribRows++;
+              }
+              const isRad = (ribRows>=3 || (bev > 14.8 && bev > beh * 1.40)) && bdl > -36 && bsat < 30;
               const isFc  = beh > 11.8 && bev > 7.0 && bdl > -16 && bsat < 22 && runW >= 0.65 && runW <= 1.35;
               if (isRad || isFc) {
                 const score = (bev * 1.3 + beh) * (eI - sI + 1);
@@ -558,11 +636,26 @@ const WallPhoto = (() => {
           } else i++;
         }
       }
+      if(!bestHvac){
+        for(let j=jL0;j<=jL1 && !bestHvac;j++){
+          let first=-1;
+          for(let i=0;i<gx;i++){
+            const k=j*gx+i, below=k+Math.round(.28/ch*H/wallH)*gx;
+            if(!occupied[k] && edgeH[k]>18 && mL[below]>140 && Math.abs(mR[below]-mB[below])<30 && mL[below]-mL[k]>34){
+              if(first<0)first=i;
+            }else if(first>=0){
+              const span=(i-first)*wallL/gx;
+              if(span>=.62 && span<=1.50){bestHvac={j,sI:first,eI:i-1,kind:'fancoil'};break}
+              first=-1;
+            }
+          }
+        }
+      }
       if (bestHvac) {
         const u0 = bestHvac.sI / gx, u1 = (bestHvac.eI + 1) / gx;
-        const wM = WalkScanner.round5cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.55, wallL - 0.10)));
-        const hM = WalkScanner.round5cm(Utils.clamp((1 - bestHvac.j / gy) * wallH, 0.45, 0.85));
-        const dist = WalkScanner.round5cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
+        const wM = cm(Utils.clamp((u1 - u0) * wallL, 0.45, Math.min(1.55, wallL - 0.10)));
+        const hM = cm(Utils.clamp((1 - bestHvac.j / gy) * wallH, 0.45, 0.85));
+        const dist = cm(Utils.clamp(u0 * wallL, 0.05, Math.max(0.05, wallL - wM - 0.05)));
         foundList.push({ kind: bestHvac.kind, label: KIND_META[bestHvac.kind].lbl + " (Auto)", dist, z: 0.12, width: wM, height: hM, isAuto: true });
         markOcc(bestHvac.j - 1, gy - 1, bestHvac.sI, bestHvac.eI);
       }
@@ -603,8 +696,8 @@ const WallPhoto = (() => {
       const wM = (u1 - u0) * wallL, hM = (v1 - v0) * wallH;
       const ar = wM / Math.max(0.01, hM);
       if (ar < 0.50 || ar > 3.6) continue;
-      const cxM = WalkScanner.round5cm((u0 + u1) / 2 * wallL);
-      const czM = WalkScanner.round5cm((1 - (v0 + v1) / 2) * wallH);
+      const cxM = cm((u0 + u1) / 2 * wallL);
+      const czM = cm((1 - (v0 + v1) / 2) * wallH);
       let sumDL = 0, sumSat = 0, nC = 0, haloMax = -999, ringAbsDL = 0, ringEdge = 0, ringCnt = 0;
       for (let jj = b.mnJ; jj <= b.mxJ; jj++) for (let ii = b.mnI; ii <= b.mxI; ii++) { const kk = jj * fx + ii; sumDL += fDL[kk]; sumSat += fSat[kk]; nC++; }
       const meanDL = sumDL / Math.max(1, nC), meanSat = sumSat / Math.max(1, nC);
@@ -618,22 +711,185 @@ const WallPhoto = (() => {
         }
       }
       const cleanPlasterRing = ringCnt > 0 && (ringAbsDL / ringCnt) < 16 && (ringEdge / ringCnt) < 12;
-      if (!cleanPlasterRing) continue;
+      const lampShape = !hasKitchenWall && czM>=1.68 && czM<=2.38 && wM>=.12 && wM<=.42 && hM>=.06 && hM<=.24 && ar>=1.15 && meanDL< -49 && meanSat<52 && fill>.62 && ringEdge/Math.max(1,ringCnt)<18;
+      if (!cleanPlasterRing && !lampShape) continue;
       if (wM >= 0.65 && wM <= 1.20 && hM >= 0.20 && hM <= 0.38 && czM >= 2.00 && meanDL > -14 && meanSat < 22) {
-        foundList.push({ kind: "ac_split", label: "Clima Split (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
-      } else if (!hasKitchenWall && wM >= 0.08 && wM <= 0.30 && hM >= 0.06 && hM <= 0.26 && czM >= 1.72 && czM <= 2.30 && haloMax > 15 && meanDL > -28) {
+        foundList.push({ kind: "ac_split", label: "Clima Split (Auto)", dist: cm(u0 * wallL), z: cm((1 - v1) * wallH), width: cm(wM), height: cm(hM), isAuto: true });
+      } else if (lampShape || !hasKitchenWall && wM >= 0.08 && wM <= 0.30 && hM >= 0.06 && hM <= 0.26 && czM >= 1.72 && czM <= 2.30 && haloMax > 15 && meanDL > -28) {
         foundList.push({ kind: "wall_sconce", label: "Punto Luce Parete (Auto)", dist: cxM, z: czM, width: 0.16, height: 0.16, isAuto: true });
       } else if (wM >= 0.05 && wM <= 0.18 && hM >= 0.04 && hM <= 0.13 && czM >= 0.18 && czM <= 0.50 && meanSat < 26 && ar >= 0.80 && ar <= 2.30) {
         foundList.push({ kind: "outlet_503", label: "Punto Presa 503 (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
       } else if (wM >= 0.05 && wM <= 0.16 && hM >= 0.04 && hM <= 0.12 && czM >= 0.96 && czM <= 1.28 && meanSat < 24 && ar >= 0.80 && ar <= 2.20) {
         foundList.push({ kind: hasKitchenWall ? "outlet_503" : "switch", label: hasKitchenWall ? "Punto Presa 503 (Auto)" : "Interruttore (Auto)", dist: cxM, z: czM, width: 0.12, height: 0.08, isAuto: true });
       } else if (wM >= 0.20 && wM <= 0.42 && hM >= 0.16 && hM <= 0.34 && czM >= 1.40 && czM <= 1.80 && Math.abs(meanDL) < 38 && meanSat < 20) {
-        foundList.push({ kind: "panel", label: "Quadro Elettrico (Auto)", dist: WalkScanner.round5cm(u0 * wallL), z: WalkScanner.round5cm((1 - v1) * wallH), width: WalkScanner.round5cm(wM), height: WalkScanner.round5cm(hM), isAuto: true });
+        foundList.push({ kind: "panel", label: "Quadro Elettrico (Auto)", dist: cm(u0 * wallL), z: cm((1 - v1) * wallH), width: cm(wM), height: cm(hM), isAuto: true });
       }
     }
 
+    if(!hasKitchenWall){
+      const fw=W/wallL,fh=H/wallH,local=new Uint8Array(fx*fy);
+      for(let j=4;j<fy-4;j++)for(let i=4;i<fx-4;i++){
+        const k=j*fx+i,delta=fDL[k]-(fDL[k-4]+fDL[k+4])/2;
+        if(!occupied[(j>>1)*gx+(i>>1)] && Math.abs(delta)>17)local[k]=1;
+      }
+      for(const b of connectedBoxes(local,fx,fy,3)){
+        const w=(b.mxI-b.mnI+1)*wallL/fx,h=(b.mxJ-b.mnJ+1)*wallH/fy;
+        const x=(b.mxI+b.mnI+1)*wallL/(2*fx),z=wallH*(1-(b.mxJ+b.mnJ+1)/(2*fy));
+        if(w<.075||w>.22||h<.13||h>.37||w/h>1.04||z<1.65||z>2.42||b.cells<6)continue;
+        if(foundList.some(it=>it.kind==='wall_sconce'&&Math.abs(it.dist-x)<.25))continue;
+        const k=Math.round((b.mnJ+b.mxJ)/2)*fx+Math.round((b.mnI+b.mxI)/2);
+        if(Math.min(Math.abs(fDL[k]-fDL[k-4]),Math.abs(fDL[k]-fDL[k+4]))<21)continue;
+        foundList.push({kind:'wall_sconce',label:'Applique (Auto)',dist:cm(x),z:cm(z),width:.16,height:.2,isAuto:true});
+      }
+      if(!foundList.some(it=>['radiator','fancoil'].includes(it.kind))){
+        const dx=Math.max(2,Math.round(.022*fw)),ribs=[];
+        for(let x=dx;x<W-dx;x++){
+          let votes=0;
+          for(let t=0;t<10;t++){
+            let k=Math.floor(H-(.16+t*.043)*fh)*W+x;
+            if(Math.min(L[k-dx],L[k+dx])-L[k]>6)votes++;
+          }
+          if(votes>=6 && (!ribs.length||x-ribs.at(-1)>.038*fw))ribs.push(x);
+        }
+        let run=[];
+        for(const x of [...ribs,Infinity]){
+          if(run.length&&x-run.at(-1)>.16*fw){
+            const width=(run.at(-1)-run[0])/fw;
+            if(width>.44&&width<1.65&&run.length>=6){
+              const d=run[0]/fw;
+              if(!foundList.some(it=>['door','french_door'].includes(it.kind)&&it.dist<d+width&&it.dist+it.width>d)){
+                foundList.push({kind:'radiator',label:'Radiatore (Auto)',dist:cm(d),width:cm(width),height:.55,z:.12,isAuto:true});break
+              }
+            }
+            run=[];
+          }
+          run.push(x);
+        }
+      }
+    }
+    // Additional evidence from continuous edge pairs, evaluated in wall coordinates.
+    if(!hasKitchenWall && W>=200 && H>=160){
+      const sx=W/wallL, sy=H/wallH;
+      if(!foundList.some(o=>['door','window','french_door'].includes(o.kind))){
+        const lines=[];
+        for(let x=4;x<W-4;x++){
+          let hits=0;
+          for(let y=Math.floor(.26*H);y<.52*H;y+=2)
+            if(Math.abs(L[y*W+x-4]-L[y*W+x+4])>14) hits++;
+          if(hits<.108*H)continue;
+          const prev=lines.at(-1);
+          if(prev&&x-prev.end<.045*sx){prev.end=x;if(hits>prev.hits)Object.assign(prev,{hits,x})}
+          else lines.push({x,end:x,hits});
+        }
+        const cross=(a,b,y)=>{
+          let n=0;
+          for(let t=1;t<21;t++){
+            let k=y*W+Math.round(a+(b-a)*t/21);
+            if(Math.abs(L[k-W*4]-L[k+W*4])>13)n++;
+          }
+          return n;
+        };
+        const candidates=[];
+        if(lines.length<30)for(const {x:a} of lines)for(const {x:b} of lines){
+          const width=(b-a)/sx;
+          if(width<.55||width>2.5)continue;
+          let middle=false;
+          for(let x=Math.round(a+.44*(b-a));x<a+.56*(b-a);x++){
+            let n=0,offset=Math.round(.15*(b-a));
+            for(let i=0;i<16;i++){
+              const k=Math.floor((.28+i*.014)*H)*W+x;
+              if(Math.min(Math.abs(L[k]-L[k-offset]),Math.abs(L[k]-L[k+offset]))>12)n++;
+            }
+            if(n>=14){middle=true;break}
+          }
+          if(!middle)continue;
+          let top=0,base=0;
+          for(let y=5;y<.26*H;y++)if(cross(a,b,y)>=16)top=y;
+          for(let y=Math.floor(.52*H);y<.87*H;y++)if(cross(a,b,y)>=16){base=y;break}
+          if(!top)continue;
+          if(!base){
+            let hits=0;
+            for(let j=0;j<16;j++)for(let x of [a,b]){
+              const k=Math.floor((.68+j*.018)*H)*W+x;
+              if(Math.abs(L[k-4]-L[k+4])>12)hits++;
+            }
+            if(hits<25)continue;
+            base=H;
+          }
+          const kind=base===H?'french_door':'window';
+          candidates.push({kind,dist:cm(a/sx),width:cm(width),height:cm((base-top)/sy),z:cm((H-base)/sy),label:KIND_META[kind].lbl,isAuto:true,weak:true});
+        }
+        if(candidates.length)foundList.push(candidates.sort((a,b)=>b.width-a.width)[0]);
+      }
+      // Light directed above and below a short dark wall fixture.
+      // Compact vertical fixture against a locally smooth background.
+      if(!foundList.some(o=>o.kind==='wall_sconce')){
+        const mask=new Uint8Array(fx*fy);
+        for(let y=4;y<fy-4;y++)for(let x=5;x<fx-5;x++){
+          const k=y*fx+x,dl=fDL[k]-fDL[k-4],dr=fDL[k]-fDL[k+4];
+          if(dl*dr>0&&Math.min(Math.abs(dl),Math.abs(dr))>8&&Math.abs(dl-dr)<17)mask[k]=1;
+        }
+        for(const b of connectedBoxes(mask,fx,fy,3)){
+          const w=b.mxI-b.mnI+1,h=b.mxJ-b.mnJ+1,x=(b.mxI+b.mnI)>>1,y=(b.mxJ+b.mnJ)>>1;
+          const dist=(x+.5)*wallL/fx,z=wallH*(1-(y+.5)/fy);
+          if(z<1.64||z>2.44||w*wallL/fx<.06||w*wallL/fx>.21||h*wallH/fy<.13||h*wallH/fy>.38||h<w*1.28||b.cells<w*h*.65||foundList.some(o=>dist>o.dist-.08&&dist<o.dist+o.width+.08&&z<o.z+o.height+.08))continue;
+          const sides=[fDL[y*fx+x-5],fDL[y*fx+x+5],fDL[(b.mnJ-2)*fx+x],fDL[(b.mxJ+2)*fx+x]];
+          if(Math.max(...sides)-Math.min(...sides)>18||Math.abs(fDL[y*fx+x]-med(sides))<12)continue;
+          foundList.push({kind:'wall_sconce',label:'Applique',dist:cm(dist),z:cm(z),width:.14,height:.2,isAuto:true,weak:true});break
+        }
+      }
+      if(!foundList.some(o=>o.kind==='wall_sconce')){
+        const lum=(x,y)=>L[Math.round(y)*W+Math.round(x)];
+        outer:for(let y=Math.max(10,Math.round(.22*sy));y<Math.min(.5*H,H-1.55*sy);y+=2)
+        for(let x=Math.ceil(.23*sx);x<W-.23*sx;x+=2){
+          if(lum(x,y)>92||foundList.some(o=>o.width&&x/sx>o.dist-.05&&x/sx<o.dist+o.width+.05&&wallH-y/sy<o.z+o.height))continue;
+          let n=0;
+          for(let t=-4;t<=4;t++){
+            const xx=x+t*.022*sx;
+            if(lum(xx,y)<110&&lum(xx,y-.14*sy)>153&&lum(xx,y+.14*sy)>153)n++;
+          }
+          if(n>=7&&Math.min(lum(x-.2*sx,y),lum(x+.2*sx,y))>135){
+            foundList.push({kind:'wall_sconce',label:'Applique',dist:cm(x/sx),z:cm(wallH-y/sy),width:.18,height:.12,isAuto:true,weak:true});break outer
+          }
+        }
+      }
+      if(!foundList.some(o=>['radiator','fancoil'].includes(o.kind))){
+        // Paired horizontal grilles with a light front panel.
+        let best=null;
+        for(let y=Math.max(5,Math.floor(H-.85*sy));y<H-.32*sy;y+=2){
+          for(let z=Math.ceil(Math.max(y+.43*sy,H-.20*sy));z<H-2;z+=3){
+            let start=0;
+            for(let x=1;x<W;x+=2){
+              const mid=L[Math.floor((y+z)/2)*W+x];
+              if(mid>132&&mid-Math.max(L[y*W+x],L[z*W+x])>52){
+                if(!start)start=x;
+                if(x-start>.49*sx&&x-start<1.65*sx&&(!best||x-start>best.span))best={start,y,z,span:x-start};
+              }else start=0;
+            }
+          }
+        }
+        if(best&&!foundList.some(o=>['door','french_door'].includes(o.kind)&&o.dist<(best.start+best.span)/sx&&o.dist+o.width>best.start/sx))
+          foundList.push({kind:'fancoil',label:'Ventilconvettore',dist:cm(best.start/sx),z:cm((H-best.z)/sy),height:cm((best.z-best.y)/sy),width:cm(best.span/sx),isAuto:true,weak:true});
+      }
+    }
+    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind))){
+      let best=0;
+      const dx=Math.max(2,Math.round(.085*W/wallL));
+      for(let x=Math.floor((it.dist+it.width*.36)*W/wallL);x<(it.dist+it.width*.64)*W/wallL;x++){
+        if(x<dx||x+dx>=W)continue;
+        let votes=0;
+        for(let n=2;n<19;n++){
+          const y=Math.floor(H*(1-(it.z+it.height*n/20)/wallH)),k=y*W+x;
+          const contrast=p=>Math.max(Math.abs(R[p]-R[k]),Math.abs(B[p]-B[k]),Math.abs(G[p]-G[k]));
+          if(contrast(k-dx)>19 && contrast(k+dx)>19)votes++;
+        }
+        best=Math.max(votes,best);
+      }
+      it.leaves=best>=11?2:1;
+    }
+    for(const it of foundList)OpeningSizes.propose(it,wallL,wallH);
     foundList.sort((a, b) => a.dist - b.dist);
-    items.push(...foundList);
+    items.push(...foundList.filter(o=>!items.some(m=>m.kind===o.kind&&Math.abs(m.dist-o.dist)<Math.max(.16,o.width*.55)&&Math.abs(m.z-o.z)<.38)));
     syncControls(); render();
     Utils.toast(foundList.length
       ? `🔍 Rilevati ${foundList.length} elementi censiti (non censiti ignorati). Verifica e premi ✓ Inserisci.`
@@ -668,16 +924,16 @@ const WallPhoto = (() => {
       outZ = Utils.clamp(outZ, 1.80, Math.max(1.80, wallH - outH - 0.05));
     }
     return {
-      width: WalkScanner.round5cm(outW),
-      height: WalkScanner.round5cm(outH),
-      z: WalkScanner.round5cm(Utils.clamp(outZ, 0, Math.max(0, wallH - outH)))
+      width: cm(outW),
+      height: cm(outH),
+      z: cm(Utils.clamp(outZ, 0, Math.max(0, wallH - outH)))
     };
   }
   function changeItemKind(idx, newKind) {
     const it = items[idx], meta = KIND_META[newKind];
     if (!it || !meta) return;
     const oldMeta = KIND_META[it.kind] || KIND_META.door;
-    it.kind = newKind;
+    it.isAuto=false;it.kind = newKind; delete it.leaves;
     it.label = meta.lbl;
     if (meta.mode === "pt") {
       it.width = meta.defW; it.height = meta.defH;
@@ -692,10 +948,101 @@ const WallPhoto = (() => {
       it.width = clamped.width; it.height = clamped.height; it.z = clamped.z;
       if (meta.defZ === 0 && it.z < 0.35) it.z = 0;
     }
+    if(oldMeta.cat!==meta.cat||!OpeningSizes.options(it)){delete it.rawSize;delete it.standard;delete it.ties;it.edited=false}
+    OpeningSizes.propose(it,wallL,wallH);
     syncControls(); render();
   }
 
+  function assistAt(pt){
+    const kind=document.getElementById('wpObjKind').value,m=KIND_META[kind];
+    const u=(pt.x-viewRect.x)/viewRect.w,v=(pt.y-viewRect.y)/viewRect.h;
+    if(!m||u<0||v<0||u>1||v>1)return;
+    const W=rectCanvas.width,H=rectCanvas.height,sx=W/wallL,sy=H/wallH;
+    const pixels=rectCanvas.getContext('2d').getImageData(0,0,W,H).data;
+    function edge(axis,dir){
+      const len=axis?H:W,scale=axis?sy:sx,origin=Math.round(axis?v*H:u*W),center=Math.round(axis?u*W:v*H);
+      const delta=Math.max(2,Math.round(.014*scale)),span=Math.max(2,Math.round((axis?sx:sy)*Math.min(.14,(axis?m.defW:m.defH)*.24)));
+      let best=0,pos=null;
+      for(let r=delta;r<scale*(axis?m.defH:m.defW)*1.65;r++){
+        const t=origin+r*dir;if(t<delta||t>=len-delta)break;
+        let value=0,n=0;
+        for(let j=-6;j<=6;j++){
+          const p=center+Math.round(span*j/6);
+          if(p<0||p>=(axis?W:H))continue;
+          const k=4*(axis?t*W+p:p*W+t),step=delta*4*(axis?W:1);
+          let contrast=0;
+          for(let c=0;c<3;c++)contrast+=Math.abs(pixels[k-step+c]-pixels[k+step+c])/3;
+          value+=Math.min(70,contrast);n+=contrast>12;
+        }
+        const score=value/(1+r/scale);
+        if(n>=9&&score>best){best=score;pos=t/scale}
+      }
+      return pos;
+    }
+    const floor=['door','door_slide','door_entrance','aperture','aperture_arch','french_door'].includes(kind);
+    const a=edge(0,-1),b=edge(0,1),t=edge(1,-1),d=floor?wallH:edge(1,1);
+    if([a,b,t,d].includes(null)||b-a<.035||d-t<.035||floor&&(wallH-t<1.5||b-a<.36))
+      return Utils.toast('Bordi incerti. Tocca al centro o disegna a mano.');
+    const box=m.mode==='box';
+    const it={kind,label:m.lbl,isAuto:false,weak:true,dist:cm(box?a:(a+b)/2),z:cm(wallH-(box?d:(t+d)/2)),width:box?cm(b-a):m.defW,height:box?cm(d-t):m.defH};
+    OpeningSizes.propose(it,wallL,wallH);
+    const idx=items.findIndex(o=>o.kind===kind&&Math.abs(o.dist-it.dist)<Math.max(.1,it.width*.5)&&Math.abs(o.z-it.z)<.25);
+    if(idx<0)items.push(it);
+    else if(items[idx].isAuto)items[idx]=it;
+    else return Utils.toast('Elemento già presente. Usa il pulsante Quote.');
+    syncControls();render();
+  }
+  function editDims(it){
+    const box=KIND_META[it.kind].mode==='box',dlg=document.createElement('dialog');
+    dlg.style.cssText='color:#f8fafc;background:#13233a;border:1px solid #527ca1;border-radius:16px;padding:18px;max-width:92vw';
+    const form=document.createElement('form');dlg.append(form);
+    form.textContent=KIND_META[it.kind].lbl+' · Quote in metri';
+    if(OpeningSizes.options(it)){
+      dlg.style.width='375px';dlg.style.maxHeight='85dvh';dlg.style.overflowY='auto';
+      const tip=document.createElement('p');tip.style.fontSize='13px';
+      tip.textContent='Scegli uno standard in cm o scrivi il valore esatto in metri.';
+      form.append(tip);
+    }
+    const fields={dist:'Distanza da sinistra',z:'Quota da pavimento'};
+    if(box)Object.assign(fields,{width:'Larghezza',height:'Altezza'});
+    if(['door','door_entrance','door_slide','french_door','aperture','aperture_arch'].includes(it.kind))delete fields.z;
+    for(const [key,text] of Object.entries(fields)){
+      const label=document.createElement('label'),input=document.createElement('input');
+      label.textContent=text;label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0';
+      input.name=key;input.value=it[key].toFixed(2);input.inputMode='decimal';input.required=true;
+      input.style.cssText='width:85px;padding:8px;background:white;color:#12243e;font-size:16px';
+      label.append(input);form.append(label);
+      if(key==='width'||key==='height'){
+        const buttons=OpeningSizes.choices(it,key,input,key==='width'?wallL-.1:wallH);
+        if(buttons)form.append(buttons);
+      }
+    }
+    const cancel=document.createElement('button'),ok=document.createElement('button'),err=document.createElement('p');
+    cancel.textContent='Annulla';cancel.type='button';cancel.onclick=()=>dlg.close();
+    ok.textContent='Applica';ok.type='submit';ok.className=cancel.className='btn';
+    form.append(err,cancel,ok);dlg.onclose=()=>dlg.remove();
+    form.onsubmit=e=>{
+      e.preventDefault();const val={...it};
+      for(const [key,raw] of new FormData(form)){
+        const value=raw.trim().replace(',','.');
+        if(!/^\d+(\.\d{1,2})?$/.test(value)){err.textContent='Usa metri con massimo due decimali.';return}
+        val[key]=Number(value);
+      }
+      if(!fields.z)val.z=0;
+      if(val.dist+(box?val.width:0)>wallL+.00001||val.z+(box?val.height:0)>wallH+.00001||box&&(val.width<=0||val.height<=0)){
+        err.textContent='Verifica le quote e i limiti della parete.';return
+      }
+      Object.assign(it,val,{isAuto:false,weak:false,partial:false,edited:true});dlg.close();syncControls();render();
+    };
+    document.body.append(dlg);dlg.showModal();
+  }
+
   function syncControls() {
+    const seek=document.getElementById('btnWpSeek');
+    if(stage!=='rectified')seeking=false;
+    seek.hidden=stage!=='rectified';seek.style.display=seek.hidden?'none':'inline-flex';
+    seek.textContent=seeking?'Annulla ricerca':'Tocca e cerca';seek.setAttribute('aria-pressed',String(seeking));
+
     document.getElementById("btnWpSaveRect").disabled = !rectCanvas || stage !== "rectified";
     document.getElementById("btnWpExportJpg").disabled = !rectCanvas || stage !== "rectified";
     document.getElementById("chkWpKeepOrig").disabled = !origDataUrl;
@@ -708,6 +1055,7 @@ const WallPhoto = (() => {
     const hint = document.getElementById("wpHint");
     if (stage === "corners") hint.innerHTML = "📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da angolo ad angolo, usa anche il <b>grandangolo 0,5×</b>). Trascina i <b>4 angoli</b> sugli spigoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
     else if (stage === "rectified") hint.innerHTML = (aspectWarnMsg ? `<div style="color:#fde68a;margin-bottom:4px;"><b>${aspectWarnMsg}</b></div>` : "") + `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b>: premi <b>🔍 Rileva Censiti</b>, oppure tocca/trascina per disegnare. Puoi <b>trascinare i 4 angoli di ogni riquadro</b> per adattarlo con precisione!`;
+    if(stage==='rectified')hint.textContent=seeking?'Scegli il tipo e tocca il centro dell’oggetto.':(aspectWarnMsg+' Parete '+wallL.toFixed(2)+' × '+wallH.toFixed(2)+' m · Infissi standard. Rileva, tocca o trascina. Modifica con Quote prima di inserire.');
     const list = document.getElementById("wpDetectedList");
     list.textContent = "";
     items.forEach((it, idx) => {
@@ -728,7 +1076,32 @@ const WallPhoto = (() => {
       del.style.cssText = "background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;padding:0 2px;";
       del.textContent = "✕";
       del.addEventListener("click", () => removeItem(idx));
-      chip.append(sel, info, del);
+      if(it.leaves && ['window','french_door'].includes(it.kind)){
+        info.textContent+=' · '+it.leaves+(it.leaves===1?' anta':' ante');
+        const flip=document.createElement('button');flip.textContent='1↔2';flip.type='button';flip.title='Cambia numero di ante';
+        flip.onclick=()=>{it.isAuto=false;it.leaves=3-it.leaves;OpeningSizes.propose(it,wallL,wallH);syncControls();render()};
+        chip.append(sel,info,flip,del);
+      }else chip.append(sel, info, del);
+      const badge=document.createElement('span'),edit=document.createElement('button');
+      badge.textContent=it.edited?'Modificato':it.partial?'Parziale':it.kind==='door'&&(it.width<.6||it.width>1)?'Larghezza atipica':it.weak?'Da verificare':'Stima';
+      if(!it.edited&&it.standard){
+        const tie=it.ties.width.length>1||it.ties.height.length>1;
+        badge.textContent=tie?'Standard · scegli in Quote':it.partial?'Standard · parziale':it.weak?'Standard · verifica':'Standard';
+      }
+      badge.style.color=it.edited?'#86efac':'#fde68a';
+      edit.textContent='Quote';edit.type='button';edit.onclick=()=>editDims(it);
+      if(!it.edited&&it.standard){
+        for(const key of ['width','height'])if(it.ties[key].length>1){
+          for(const n of it.ties[key]){
+            const pick=document.createElement('button');pick.type='button';pick.textContent=(key==='width'?'L ':'H ')+n;
+            pick.onclick=()=>{it[key]=n/100;it.isAuto=false;it.ties[key]=[n];
+              if(key==='width')it.dist=cm(Utils.clamp(it.rawSize.dist+(it.rawSize.width-it.width)/2,.05,wallL-it.width-.05));
+              syncControls();render()};
+            chip.insertBefore(pick,del);
+          }
+        }
+      }
+      chip.insertBefore(badge,del);chip.insertBefore(edit,del);
       list.appendChild(chip);
     });
   }
@@ -769,6 +1142,12 @@ const WallPhoto = (() => {
         ctx.fillStyle = "#0f172a"; ctx.font = "800 8px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(lbls[i], px, py + 0.5);
       });
+      if(dragCornerIdx>=0){
+        const c=corners[dragCornerIdx],xx=c.x>.5?10:W-100,yy=10;
+        ctx.fillStyle='#0f172a';ctx.fillRect(xx,yy,90,90);
+        ctx.drawImage(img,c.x*iw-15/sc,c.y*ih-15/sc,30/sc,30/sc,xx,yy,90,90);
+        ctx.fillStyle='#22d3ee';ctx.fillRect(xx+44,yy,2,90);ctx.fillRect(xx,yy+44,90,2);
+      }
       ctx.restore();
     } else if (stage === "rectified") {
       ctx.save(); ctx.strokeStyle = "rgba(56,189,248,0.28)"; ctx.lineWidth = 0.8;
@@ -850,15 +1229,15 @@ const WallPhoto = (() => {
         st.openings.push({
           id: Utils.uid("op"), globalId: Utils.ifcGuid(),
           ifcClass: baseKind === "door" ? "IfcDoor" : "IfcWindow",
-          kind: baseKind, code, isEntrance: it.kind === "door_entrance", hostWallId: w.id,
+          kind: baseKind, code, origin:"photo", verifiedState:"to_verify", isEntrance: it.kind === "door_entrance", hostWallId: w.id,
           distanceFromStart: +Utils.clamp(wallStart, 0.05, Math.max(0.05, v.len - opW - 0.05)).toFixed(3),
           width: +opW.toFixed(2), height: +opH.toFixed(2),
-          zElevation: baseKind === "window" ? +(it.z || meta.defZ).toFixed(2) : 0, side: 1,
+          zElevation: baseKind === "window" ? +(it.z ?? meta.defZ).toFixed(2) : 0, side: 1,
           doorType: it.kind === "door_slide" ? "scorrevole" : "battente",
           openMode: it.kind === "window_vas" ? "vasistas" : "battente",
           archStyle: it.kind === "aperture_arch" ? "arch" : "rect",
           hasShutterBox: false, swingDir: "SX", swingSense: "spingere",
-          leaves: opW >= 1.15 ? 2 : 1
+          leaves: it.leaves || (opW >= 1.15 ? 2 : 1)
         });
         cOp++;
       } else if (meta.cat === "furniture") {
@@ -987,7 +1366,7 @@ const WallPhoto = (() => {
           cleanIm.onload = () => {
             if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (_) {}
             if (seq !== loadSeq) return;
-            origDataUrl = cleanUrl; rectCanvas = null; photoSavedToStore = false;
+            origDataUrl = cleanUrl; rectCanvas = null; detector=null; seeking=false; photoSavedToStore = false;
             srcImg = cleanIm; stage = "corners"; items = [];
             corners = [{x:0.12,y:0.12},{x:0.88,y:0.12},{x:0.88,y:0.88},{x:0.12,y:0.88}];
             syncControls(); resize(); render(); requestAnimationFrame(() => { resize(); render(); });
@@ -1035,6 +1414,7 @@ const WallPhoto = (() => {
     document.getElementById("btnWpExportJpg").addEventListener("click", exportRectifiedJPG);
     document.getElementById("btnWpRectify").addEventListener("click", rectifyWall);
     document.getElementById("btnWpEditCorners").addEventListener("click", () => { stage = "corners"; syncControls(); render(); });
+    document.getElementById('btnWpSeek').onclick=()=>{seeking=!seeking;syncControls()};
     document.getElementById("btnWpAutoDetect").addEventListener("click", autoDetectOpenings);
     document.getElementById("btnWpClearItems").addEventListener("click", () => { items = []; syncControls(); render(); });
     document.getElementById("btnWpCommit").addEventListener("click", commitItems);
@@ -1054,6 +1434,7 @@ const WallPhoto = (() => {
           if (Math.hypot(pt.x - px, pt.y - py) < 22) dragCornerIdx = i;
         });
       } else if (stage === "rectified") {
+        if(seeking){seeking=false;boxStart=boxCur=null;syncControls();assistAt(pt);return}
         dragItem = null;
         for (let i = items.length - 1; i >= 0; i--) {
           const it = items[i], meta = KIND_META[it.kind] || KIND_META.door;
@@ -1080,9 +1461,9 @@ const WallPhoto = (() => {
         corners[dragCornerIdx] = { x: Utils.clamp((pt.x - viewRect.x) / viewRect.w, 0.01, 0.99), y: Utils.clamp((pt.y - viewRect.y) / viewRect.h, 0.01, 0.99) };
         render();
       } else if (stage === "rectified" && dragItem) {
-        const it = items[dragItem.idx];
-        const xm = WalkScanner.round5cm(Utils.clamp(((pt.x - viewRect.x) / viewRect.w) * wallL, 0, wallL));
-        const zm = WalkScanner.round5cm(Utils.clamp((1 - (pt.y - viewRect.y) / viewRect.h) * wallH, 0, wallH));
+        const it = items[dragItem.idx];it.isAuto=false;it.edited=true;delete it.ties;delete it.rawSize;
+        const xm = cm(Utils.clamp(((pt.x - viewRect.x) / viewRect.w) * wallL, 0, wallL));
+        const zm = cm(Utils.clamp((1 - (pt.y - viewRect.y) / viewRect.h) * wallH, 0, wallH));
         let x0 = dragItem.x0, x1 = dragItem.x1, z0 = dragItem.z0, z1 = dragItem.z1;
         if (dragItem.role === "tl" || dragItem.role === "bl") x0 = Math.min(xm, x1 - 0.25);
         if (dragItem.role === "tr" || dragItem.role === "br") x1 = Math.max(xm, x0 + 0.25);
@@ -1096,7 +1477,7 @@ const WallPhoto = (() => {
       }
     });
     canvas.addEventListener("pointerup", () => {
-      if (stage === "corners") { dragCornerIdx = -1; return; }
+      if (stage === "corners") { dragCornerIdx = -1; render(); return; }
       if (stage === "rectified" && dragItem) { dragItem = null; syncControls(); render(); return; }
       if (stage === "rectified" && boxStart && boxCur) {
         const kind = document.getElementById("wpObjKind").value;
@@ -1108,18 +1489,18 @@ const WallPhoto = (() => {
         const dragPx = Math.hypot(boxCur.x - boxStart.x, boxCur.y - boxStart.y);
         if (meta.mode === "box") {
           const minW = Math.min(0.25, meta.defW * 0.6), minH = Math.min(0.20, meta.defH * 0.6);
-          const wM = dragPx > 14 ? WalkScanner.round5cm(Utils.clamp((x1 - x0) * wallL, minW, wallL - 0.05)) : meta.defW;
-          const hM = dragPx > 14 ? WalkScanner.round5cm(Utils.clamp((y1 - y0) * wallH, minH, wallH - 0.05)) : meta.defH;
-          const dM = WalkScanner.round5cm(Utils.clamp((dragPx > 14 ? x0 : Math.max(0, x0 - (wM / wallL) / 2)) * wallL, 0.0, Math.max(0.0, wallL - wM)));
-          const zRaw = WalkScanner.round5cm(Utils.clamp((1 - y1) * wallH, 0, Math.max(0, wallH - hM)));
+          const wM = dragPx > 14 ? cm(Utils.clamp((x1 - x0) * wallL, minW, wallL - 0.05)) : meta.defW;
+          const hM = dragPx > 14 ? cm(Utils.clamp((y1 - y0) * wallH, minH, wallH - 0.05)) : meta.defH;
+          const dM = cm(Utils.clamp((dragPx > 14 ? x0 : Math.max(0, x0 - (wM / wallL) / 2)) * wallL, 0.0, Math.max(0.0, wallL - wM)));
+          const zRaw = cm(Utils.clamp((1 - y1) * wallH, 0, Math.max(0, wallH - hM)));
           const floorPinned = (meta.cat === "furniture" || meta.cat === "column" || kind === "door" || kind === "door_entrance" || kind === "door_slide" || kind === "french_door" || kind === "aperture" || kind === "aperture_arch");
           const zM = floorPinned ? 0 : (dragPx > 14 ? zRaw : meta.defZ);
           const physB = clampPhysicalBox(kind, wM, hM, zM);
-          items.push({ kind, label: meta.lbl, dist: dM, z: physB.z, width: physB.width, height: physB.height, isAuto: false });
+          items.push(OpeningSizes.propose({ kind, label: meta.lbl, dist: dM, z: physB.z, width: physB.width, height: physB.height, isAuto: false },wallL,wallH));
         } else {
           const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-          const dM = WalkScanner.round5cm(Utils.clamp(cx * wallL, 0.06, wallL - 0.06));
-          const zM = WalkScanner.round5cm(Utils.clamp((1 - cy) * wallH, 0.15, wallH - 0.12));
+          const dM = cm(Utils.clamp(cx * wallL, 0.06, wallL - 0.06));
+          const zM = cm(Utils.clamp((1 - cy) * wallH, 0.15, wallH - 0.12));
           items.push({ kind, label: meta.lbl, dist: dM, z: zM, width: meta.defW, height: meta.defH, isAuto: false });
         }
         boxStart = null; boxCur = null;
@@ -1135,7 +1516,7 @@ const WallPhoto = (() => {
     wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
     items = [];
     srcImg = preRectCanvas;
-    rectCanvas = preRectCanvas;
+    rectCanvas = preRectCanvas; detector=null;seeking=false;
     stage = "rectified";
     document.getElementById("wpModalTitle").innerHTML = `📷 Parete ${Security.escHtml(w.wallCode || "")} da 360° (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
     document.getElementById("modalWallPhoto").classList.add("open");

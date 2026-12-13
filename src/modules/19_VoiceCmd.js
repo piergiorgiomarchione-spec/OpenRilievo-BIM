@@ -447,10 +447,13 @@ const VoiceCmd = (() => {
         return { ok: true, intent: "room_rename" };
       }
     }
-    if (/pavimento\b/.test(s)) {
+    if (/\b(paviment[oi]|pavimentazione|pavimenta)\b/.test(s)) {
       const rRes = findRoomByQuery(s, true);
-      const mat = /ceram|gres|piastrell/.test(s) ? "ceramica" : (/marm/.test(s) ? "marmo" : (/cott|estern/.test(s) ? "cotto" : (/parquet|legno/.test(s) ? "parquet" : null)));
+      const mat = /ceram|gres|piastrell/.test(s) ? "ceramica" : (/marm/.test(s) ? "marmo" : (/\bcotto\b|terracotta/.test(s) ? "cotto" : (/parquet|legno/.test(s) ? "parquet" : null)));
       if (rRes.explicit && !rRes.room) { Utils.toast(`⚠️ ${rRes.missingLabel || "Vano non trovato"}`); return { ok: false, reason: "room_missing" }; }
+      if(mat && !rRes.explicit && ProjectStore.state.rooms.length>1 && ProjectStore.selected?.type!=="room"){
+        Utils.toast("Indica il vano, ad esempio: pavimento in cotto vano 2");return {ok:false,reason:"room_ambiguous"};
+      }
       if (rRes.room && mat) {
         ProjectStore.snapshot();
         rRes.room.floorMat = mat;
@@ -481,7 +484,7 @@ const VoiceCmd = (() => {
       else if (/doppi/.test(s)) op.glassType = "doppio";
       if (/fisso/.test(s)) { op.isFixed = true; op.openMode = "fisso"; }
       else if (/scorrev/.test(s)) { op.isFixed = false; op.openMode = "scorrevole"; }
-      op.verifiedState = "measured";
+      if(op.verifiedState!=="measured")op.verifiedState="to_verify";
       const uw = Utils.estimateOpeningUw(op);
       ProjectStore.emit("voice_win_spec");
       Utils.toast(`🪟 ${op.code}: ${uw.note} (Uw≈${uw.uw.toFixed(2)} W/m²K)`, 2800);
@@ -683,6 +686,9 @@ const VoiceCmd = (() => {
       if (mDim) { width = toMeters(mDim[1], 15); height = toMeters(mDim[2], 15); }
       if (mW) width = toMeters(mW[1], 15, mW[2] || "");
       if (mH) height = toMeters(mH[1], 15, mH[2] || "");
+      const singleLeaf=/\b(?:1|una|un)\s*(?:ant|battent)/.test(s);
+      if(!mDim&&!mW && (kind==='window'||kind==='french_door') && (singleLeaf||isVas)) width=kind==='window' ? .80 : .90;
+      if(!mDim&&!mH && isVas&&kind==='window') height=.70;
       width = Utils.clamp(width, 0.40, Math.max(0.50, Utils.wallVec(w).len - 0.10));
       height = Utils.clamp(height, 0.40, w.height - 0.05);
 
@@ -704,7 +710,7 @@ const VoiceCmd = (() => {
         openMode: isFixed ? "fisso" : (isSlide ? "scorrevole" : (isVas ? "vasistas" : "battente")),
         isFixed, leaves, swingDir: /destra|dx/.test(s) ? "DX" : "SX", swingSense: "spingere",
         hasShutterBox: /cassonett/.test(s),
-        origin: "voice_text", verifiedState: explicitDim ? "measured" : "default"
+        origin: "voice_text", verifiedState: explicitDim ? "to_verify" : "default"
       };
       st.openings.push(op);
       ProjectStore.setSelected({ type: "opening", id: op.id }, false);

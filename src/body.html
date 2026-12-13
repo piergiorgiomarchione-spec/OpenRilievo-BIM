@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.9</span>
+      <span class="brand-badge">v1.0.10-rc4</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -118,7 +118,8 @@
         <button class="btn sm" id="btn360CeilingMode" title="Passa a selezione punto soffitto">⬆ Soffitto</button>
         <button class="btn sm" id="btn360UndoPt" title="Annulla ultimo punto" aria-label="Annulla ultimo punto">↶</button>
         <button class="btn sm primary" id="btn360BuildRoom" style="background:#16a34a;border-color:#22c55e;">✅ Ricostruisci Vano + 3D</button>
-        <button class="btn sm" id="btn360AutoFurnish" style="border-color:#4ade80;color:#bbf7d0;" title="Inserisce automaticamente gli arredi rilevati nella stanza">🤖 Auto-Arredi 360°</button>
+        <button class="btn sm" id="btn360AutoFurnish" style="border-color:#4ade80;color:#bbf7d0;" title="Verifica le proposte prima di inserirle">Arredi e pavimento 360°</button>
+        <button class="btn sm" id="layout360">Schema indicativo</button>
         <button class="btn sm danger" id="btn360ResetPts" aria-label="Chiudi">✕</button>
       </div>
       <div class="hud-pill" id="hud360Hint">📷 <b>Consiglio scatto 360°:</b> piazza la camera al <b>centro stanza</b> su treppiede in bolla (H<sub>cam</sub> 1,40–1,60 m, lontano da ostacoli) • Trascina = Ruota • Usa 📐 Rileva o 🖼️ Parete→Foto</div>
@@ -416,6 +417,10 @@
     <button class="cmd-chip" onclick="VoiceCmd.run('Aggiungi 2 interruttori su parete 1.3')">⏻ 2 Interruttori su 1.3</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Aggiungi 2 punti luce distanti 50 cm a soffitto')">💡 2 Luci 50cm soffitto</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Altezza appartamento 3 metri')">↕ Altezza 3m</button>
+    <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in parquet')">Pavimento in parquet</button>
+    <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in ceramica')">Pavimento in ceramica</button>
+    <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in cotto')">Pavimento in cotto</button>
+    <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in marmo')">Pavimento in marmo</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Imposta comune Roma')">📍 Comune Roma</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Inserisci divano 3 posti')">🛋️ Divano 3P</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Aggiungi split 12000 btu caldo freddo su parete 1.2')">❄️ Split 12k BTU</button>
@@ -676,11 +681,11 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.9 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.10-rc4 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
-    <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>🤖 Auto-Arredi 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
+    <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
       <b>🏆 Validazione file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
@@ -936,6 +941,7 @@
       <button class="btn sm" id="btnWpRectify" disabled="">✨ 1. Raddrizza Parete</button>
       <button class="btn sm" id="btnWpEditCorners" style="display:none;">↺ Spigoli</button>
       <button class="btn sm" id="btnWpAutoDetect" style="display:none;border-color:#22c55e;color:#bbf7d0;">🔍 Rileva Censiti</button>
+      <button id="btnWpSeek" type="button" class="btn sm" style="display:none">Tocca e cerca</button>
       <select id="wpObjKind" aria-label="Tipologia oggetto da posizionare su foto parete" style="display:none;background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:700;max-width:210px;"></select>
     </div>
     <div id="wpHint" style="font-size:10.5px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);border-radius:7px;padding:5px 8px;">
@@ -1207,7 +1213,7 @@
         <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
       </svg>
       <div>
-        <small id="mlVersionText">v1.0.9</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.10-rc4</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>

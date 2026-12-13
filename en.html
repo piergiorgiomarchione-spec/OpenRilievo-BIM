@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From field measurements to a 3D model · OpenRilievo BIM</title><meta name="description" content="Open-source building surveys on your phone. From field measurements to a 3D model. Explore the workflow, test data and offline edition."><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'"><link rel="canonical" href="https://openrilievo.it/en.html"><link rel="alternate" hreflang="it" href="https://openrilievo.it/index.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/en.html"><style>
+  :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+  a { color:var(--blue); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 5%; }
+  header { background:#fff; border-bottom:1px solid var(--border); padding:14px 0; }
+  .hdr { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .brand { font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; }
+  nav { display:flex; flex-wrap:wrap; gap:12px; font-size:14px; font-weight:600; }
+  nav a { text-decoration:none; color:var(--muted); }
+  nav a:hover { color:var(--blue); }
+  .cta { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff !important; padding:9px 15px; border-radius:11px; text-decoration:none; font-weight:700; font-size:14px; }
+  .btn-out { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ink) !important; border:1.5px solid #b9d0de; padding:8px 14px; border-radius:11px; text-decoration:none; font-weight:650; font-size:14px; }
+  main { padding:30px 0 48px; }
+  .badge { display:inline-block; background:var(--aqua-bg); color:#0b4f47; border:1px solid #9ae3c8; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:750; }
+  h1 { font-size:clamp(26px,4vw,42px); line-height:1.12; margin:12px 0 14px; letter-spacing:-0.03em; }
+  h2 { font-size:23px; margin:28px 0 10px; border-top:1px solid var(--border); padding-top:18px; }
+  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:18px; margin:14px 0; }
+  .note { background:#fff8e6; border:1px solid #f59e0b; border-radius:12px; padding:12px 14px; font-size:14px; color:#5b3b06; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; }
+  th, td { border-bottom:1px solid var(--border); padding:8px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:var(--aqua); font-size:12px; text-transform:uppercase; }
+  figure { margin:14px 0; background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px; }
+  figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
+  figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
+  footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+
+  html, body { max-width: 100%; overflow-x: hidden; }
+  code, pre, a, p, li, h1, h2, td, th, figcaption { overflow-wrap: anywhere; word-break: break-word; }
+  img { max-width: 100%; height: auto; }
+  .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .card { overflow-wrap: anywhere; max-width: 100%; }
+  .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
+
+.lab-demo{padding:18px 0;margin:20px 0;border-block:1px solid var(--border)}
+.lab-demo .how{font-size:clamp(23px,3vw,32px);line-height:1.16;letter-spacing:-.03em;margin:8px 0 16px}
+.lab-demo .figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lab-demo .figures div{background:#e8f6f1;padding:13px;border-radius:12px;color:#0a504a;font-size:15px}
+.lab-demo .figures b{font-size:29px;display:block;line-height:1.3}
+.lab-demo details{margin:10px 0;padding:12px 15px;border-radius:12px;border:1px solid var(--border)}
+.lab-demo summary{font-weight:700;cursor:pointer}
+.lab-demo img{display:block;width:100%;height:auto;border-radius:10px}
+.lab-demo .flag{font-size:13px;font-weight:700;color:#01645a;letter-spacing:.035em}
+.lab-demo .notes{font-size:15px;color:#41546a}
+.lab-demo .lab-link{display:inline-block;margin:4px 14px 0 0}
+@media(max-width:600px){.lab-demo .figures{grid-template-columns:1fr}.lab-demo .figures b{display:inline;font-size:20px;margin-right:8px}}
+ 
+.nine label{cursor:pointer;font-size:14px;font-weight:600}
+.nine input{accent-color:#006e63;vertical-align:middle;margin:0 6px 0 0}
+.tiles{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tiles a{background:white;border:1px solid #d5e4ed;border-radius:14px;overflow:hidden;text-decoration:none;color:#10273f;display:block}
+.tiles a:hover,.tiles a:focus-visible{border-color:#124ef2;box-shadow:0 4px 14px #14304316}
+.tiles span,.tiles b,.tiles small{display:block;padding:9px 11px;line-height:1.25}
+.tiles span{font-size:12px;letter-spacing:.04em;font-weight:750;color:#405f77}
+.tiles b{font-size:17px;padding-bottom:0}
+.tiles small{font-size:14px;padding-top:4px;padding-bottom:13px}
+.tiles .ok{color:#006556}.tiles .err{color:#994116}
+.tiles img{border-radius:0;aspect-ratio:424/316}
+.tiles .still,#stop9:checked~.tiles .motion{display:none}
+#stop9:checked~.tiles .still{display:block}
+@media(prefers-reduced-motion:reduce){.tiles .motion,.nine input,.nine label{display:none}.tiles .still{display:block}}
+@media(max-width:640px){.tiles{gap:5px}.tiles a{border-radius:7px}.tiles span,.tiles b,.tiles small{padding:5px 4px;overflow-wrap:anywhere;hyphens:auto}.tiles span{font-size:9px;letter-spacing:0}.tiles b{font-size:12px}.tiles small{font-size:11px;padding-top:0}#test-lab{padding:10px}}
+
+.field10{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,24px);margin:18px auto}
+.field10 figure{margin:0}.field10 img{width:100%;height:auto;border-radius:16px;display:block}
+.field10 figcaption{font-size:clamp(12px,1.4vw,18px);font-weight:750;margin:10px 0;line-height:1.28}
+.field10 figcaption span{color:#085acc;display:block;font:700 12px system-ui}
+.labstats{margin-block:20px;line-height:1.55}.labstats h3{margin:25px 0 8px;line-height:1.25}
+.labstats table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:clamp(12px,1.4vw,16px);font-variant-numeric:tabular-nums}
+.labstats th,.labstats td{white-space:normal;text-align:right;padding:9px 5px;border-bottom:1px solid #d5e4ed;overflow-wrap:anywhere;vertical-align:middle}
+.labstats th:first-child{text-align:left;width:32%}.labstats thead th{color:white;background:#143454}
+.labstats td:last-child{background:#e2f6ef;color:#006155;font-weight:700}.labstats small{font-size:14px;color:#425870}
+.labstats .important{background:#fff5e0;color:#6b3b0d;padding:14px;border-left:4px solid #dfa042;border-radius:5px}
+.labstats a{color:#104cbd;text-decoration:underline}
+.labstats td span{display:block;font-size:.86em}
+@media(max-width:600px){.field10 img{border-radius:8px}.labstats table{font-size:12px}.labstats th,.labstats td{padding:7px 3px}}
+
+body{margin:0;color:#142d44;background:#fafcfb;font:16px/1.6 system-ui,sans-serif}
+.enwrap{width:min(1100px,92%);margin:auto}.enbar,.enlinks{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.enbar{padding-block:15px}.enlinks a,.enbar a{font-size:14px;font-weight:700;color:#133963}
+.enhero,.enpair,.engrid{display:grid;grid-template-columns:1.04fr 1fr;gap:24px;align-items:center}
+.enhero{padding:42px 0}.enhero img,.enwrap video,.engrid img,.enpair img{width:100%;height:auto;display:block;border-radius:18px}
+.enhero h1,.enwrap h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.05em;line-height:1.04;margin:17px 0}
+.enhero h1 em{color:#124ef2;font-style:normal}.enwrap h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
+.enwrap section{margin:30px 0;padding-top:18px;border-top:1px solid #d5e4ed}
+.enwrap .tag10{color:#006758;font-size:13px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+.enwrap .action{display:inline-block;background:#124ef2;color:white;border-radius:10px;font-weight:700;padding:10px 16px;margin:6px 6px 6px 0}
+.engrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:15px}
+.engrid article,.enpair article{background:#fff;border:1px solid #d5e4ed;padding:17px;border-radius:18px}
+.enwrap article h3{margin:10px 0 6px}.enwrap p{color:#40566c}
+.enwrap code{display:inline-block;background:#e8f4f4;color:#005c56;padding:4px 8px;border-radius:6px;margin:4px 0}
+.enwrap .enlinks{justify-content:flex-start}.enwrap .enlinks a{text-decoration:underline}
+.enwrap a{overflow-wrap:anywhere}.enwrap footer{margin-top:42px}.enwrap summary{cursor:pointer}
+@media(max-width:720px){.enhero,.enpair,.engrid{grid-template-columns:1fr}.enhero{padding:16px 0}.enbar{gap:9px}.enlinks{gap:10px}.enbar a{font-size:13px}}
+</style></head>
+<body><div class="enwrap"><div class="enbar"><a href="./en.html"><img width="23" height="23" style="vertical-align:middle" src="./icons/icon.svg" alt=""> OpenRilievo BIM</a><nav class="enlinks"><a href="./guide-en.html">Guide</a><a href="./test-en.html">Test Lab</a><a href="./pilot-en.html">Pilot</a><a href="./index.html" lang="it">IT</a><a href="./app.html">Open app (IT) ↗</a></nav></div><main>
+<div class="enhero"><div><span class="tag10">Open source · Release candidate</span><h1>Measure the room.<br><em>See it in 3D.</em></h1>
+<p>Enter the distances you measure on site. Draw walls, check openings against photos and take a dimensioned plan back to your CAD or BIM software.</p>
+<a class="action" href="./app.html">Open the free app ↗</a> <a href="#videos">Watch both demos ↓</a><p><small>No account required. The interface and commands are in Italian. Type commands for fully local processing. Your device may use external services for dictation.</small></p></div><div><img src="./examples/DemoSoggiornoFronte.jpg" alt="Living room with a timber door, sofa and wall lights"><a href="./guide-en.html">Take the first six steps →</a></div></div>
+<section><span class="tag10">On site</span><h2>One survey, from the first measurement to the final check</h2><div class="field10"><figure><a href="./docs/home/field0.jpg"><img loading="lazy" src="./docs/home/field0.jpg" width="1229" height="1536" alt="Start a survey"></a><figcaption><span>01</span>Start a survey</figcaption></figure><figure><a href="./docs/home/field1.jpg"><img loading="lazy" src="./docs/home/field1.jpg" width="1229" height="1536" alt="Draw the plan"></a><figcaption><span>02</span>Draw the plan</figcaption></figure><figure><a href="./docs/home/field2.jpg"><img loading="lazy" src="./docs/home/field2.jpg" width="1229" height="1536" alt="Check the 3D model"></a><figcaption><span>03</span>Check the 3D model</figcaption></figure></div><small>Illustrations from v1.0.9. Dimensions are illustrative.</small></section>
+<section id="videos"><span class="tag10">Videos · Italian and English subtitles</span><h2>Watch a survey take shape</h2><div class="enpair"><article><video controls playsinline muted preload="none" width="1280" height="720" poster="./docs/video/OpenRilievo_Comandi_IT_EN_v5.jpg" src="./docs/video/OpenRilievo_Comandi_IT_EN_v5.mp4" aria-label="From measurements to 3D · 24 s"></video><h3>From measurements to 3D · 24 s</h3><p>Follow two rooms, a window and a sofa as the surveyor types commands.</p></article><article><video controls playsinline muted preload="none" width="1280" height="720" poster="./docs/video/OpenRilievo_Foto_IT_EN_v1.jpg" src="./docs/video/OpenRilievo_Foto_IT_EN_v1.mp4" aria-label="From a photo to a wall elevation · 21 s"></video><h3>From a photo to a wall elevation · 21 s</h3><p>Version 1.0.9 demonstration. In the candidate, use the panorama or floor plan for sofas.</p></article></div></section>
+<section><h2>What do you need to measure?</h2><div class="engrid">
+<article style="background:#edf4ff"><h3>Public buildings</h3><p>Document existing rooms and assets before scheduling maintenance.</p><a href="./public-en.html">Plan a field survey →</a></article>
+<article style="background:#e5f7ef"><h3>Home renovation</h3><p>Use room areas and perimeter lengths to compare contractor estimates.</p><a href="./costs-en.html">Compare quantities →</a></article>
+<article><h3>Professional practice</h3><p>Check dimensions, open the 3D model and review exported IFC or DXF files.</p><a href="./ifc-en.html">Check interoperability →</a></article></div></section>
+<section><span class="tag10">OpenRilievo Test Lab</span><h2>How often does the app find the right object?</h2><p>We ran two versions on 1,400 synthetic images. Compare the results for clear walls and partially hidden doors, watch nine recorded examples and download the data.</p><a class="action" href="./test-en.html#benchmark">Compare the versions</a> <a href="./pilot-en.html">Run a field trial →</a></section>
+<section><h2>Try the same rooms</h2><div class="engrid"><article><a href="./examples/DemoFinestraFronte.jpg" download><img loading="lazy" src="./examples/DemoFinestraFronte.jpg" alt="Window and radiator">Window and radiator ↓</a></article><article><a href="./examples/DemoTerrazzoFronte.jpg" download><img loading="lazy" src="./examples/DemoTerrazzoFronte.jpg" alt="Balcony door and fan coil">Balcony door and fan coil ↓</a></article><article><a href="./examples/DemoCucinaFronte.jpg" download><img loading="lazy" src="./examples/DemoCucinaFronte.jpg" alt="Kitchen wall">Kitchen wall ↓</a></article><article><a href="./examples/DemoSoggiornoFronte.jpg" download><img loading="lazy" src="./examples/DemoSoggiornoFronte.jpg" alt="Living room wall">Living room wall ↓</a></article><article><a href="./examples/DemoCucina360.jpg" download><img loading="lazy" src="./examples/DemoCucina360.jpg" alt="Kitchen panorama">Kitchen panorama ↓</a></article><article><a href="./examples/DemoSoggiorno360.jpg" download><img loading="lazy" src="./examples/DemoSoggiorno360.jpg" alt="Living room panorama">Living room panorama ↓</a></article></div></section>
+<section><h2>About the project</h2><p>Created by <a href="https://phd.uniroma1.it/web/PIERGIORGIO-MARCHIONE_nT1778280_IT.aspx">Piergiorgio Marchione</a>, a building engineer with experience in post-earthquake surveys in Italy and a PhD in Energy and Environment. OpenRilievo helps people document existing buildings with the equipment they already have.</p><a href="./offline-en.html">Download the offline edition →</a></section></main><footer><div class="enlinks"><a href="./en.html">Home</a><a href="./ifc-en.html">IFC</a><a href="./public-en.html">Public buildings</a><a href="./costs-en.html">Estimates</a><a href="./offline-en.html">Offline</a><a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM">GitHub</a></div><p>Piergiorgio Marchione · v1.0.10-rc4 · EUPL-1.2 · App and voice commands in Italian</p></footer></div></body></html>

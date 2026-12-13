@@ -284,6 +284,15 @@ const ProjectStore = (() => {
   }
   function emit(reason = "update") {
     enforceConstraints();
+    for(const o of state.openings||[]){
+      if(!o.verifiedState)o.verifiedState="to_verify";
+      if(o.verifiedState==="measured"){
+        const key=JSON.stringify([o.kind,o.hostWallId,o.width,o.height,o.zElevation||0,o.leaves||1,o.openMode,o.doorType,o.isFixed||false,o.openableRatio??null,o.glassFactor??null]);
+        if(o.checkedOpening && o.checkedOpening!==key)o.verifiedState="to_verify";
+        if(o.verifiedState==="measured")o.checkedOpening=key;
+      }
+      if(o.verifiedState!=="measured")delete o.checkedOpening;
+    }
     if (!["init", "load_proj", "reset", "select", "style", "insp", "fire", "shadow", "lock", "multiwall", "wall_preview", "microgap", "uncovered", "diag_clear"].includes(reason)) {
       dirtyRev++;
       state.revision = (Number(state.revision) || 1) + 1;
