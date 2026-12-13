@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>Guida Strumenti, Icone e Micro-Video — OpenRilievo BIM v1.0.10-rc4</title>
-<meta name="description" content="Guida visuale completa a tutte le icone e gli strumenti di OpenRilievo BIM v1.0.10-rc4 con micro-video dimostrativi: Crea Vano vs Muro, Catasto automatico, Foto Parete, Infissi, Voce e 3D.">
+<title>Guida Strumenti, Icone e Micro-Video — OpenRilievo BIM v1.0.10-rc5</title>
+<meta name="description" content="Guida visuale completa a tutte le icone e gli strumenti di OpenRilievo BIM v1.0.10-rc5 con micro-video dimostrativi: Crea Vano vs Muro, Catasto automatico, Foto Parete, Infissi, Voce e 3D.">
 <style>
   :root { --ink:#0d1726; --soft:#46556b; --blue:#124ef2; --teal:#0b7a69; --bg:#ffffff; --tint:#f4f8fc; --border:#dde5f0; }
   * { box-sizing:border-box; }
@@ -59,37 +59,24 @@
   .tip-box { background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:14px 16px; font-size:13.5px; color:#78350f; margin-top:16px; }
   footer { border-top:1px solid var(--border); padding:24px 0 36px; font-size:13px; color:var(--soft); }
 </style>
-<link rel="alternate" hreflang="it" href="https://openrilievo.it/guida-strumenti.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/guide-en.html"></head>
-<body><div style="text-align:right;padding:5px 5%;background:#eaf3fb"><a style="color:#124ab2;font-weight:700" lang="en" href="./guide-en.html">English ↗</a></div>
-<header>
-  <div class="wrap hdr-inner">
-    <a class="brand" href="./index.html">
-      <span>OpenRilievo BIM</span>
-      <span class="ver-pill">v1.0.10-rc4</span>
-    </a>
-    <nav class="top-nav" aria-label="Navigazione guida">
-      <a href="./index.html">Home</a>
-      <a href="#differenza-vano-muro">Vano vs Muro</a>
-      <a href="#micro-video">Micro-Video</a>
-      <a href="#dizionario-icone">Tutte le Icone</a>
-      <a href="./docs/manuale.html">Manuale completo</a>
-      <a class="cta" href="./app.html">Apri App Gratis ↗</a>
-    </nav>
-    <div class="mob-actions">
-      <a class="cta" href="./app.html">Apri App ↗</a>
-      <button type="button" class="mob-toggle" id="btnNavMob" aria-label="Apri menu" aria-expanded="false">☰</button>
-    </div>
-  </div>
-  <div class="mob-drawer" id="mobNavDrawer">
-    <a href="./index.html">🏠 Home OpenRilievo</a>
-    <a href="#differenza-vano-muro">⚡ Differenza Crea Vano vs Muro</a>
-    <a href="#micro-video">🎬 Micro-Video d'uso</a>
-    <a href="#dizionario-icone">🧭 Tutte le Icone e Strumenti</a>
-    <a href="./docs/manuale.html">📖 Manuale completo</a>
-    <a href="./evidenze.html">📊 Risultati e sperimentazioni</a>
-    <a href="./app.html" style="color:var(--blue);">🚀 Apri OpenRilievo BIM v1.0.10-rc4 ↗</a>
-  </div>
-</header>
+<link rel="alternate" hreflang="it" href="https://openrilievo.it/guida-strumenti.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/guide-en.html"><style>
+.orbar{position:relative;z-index:90;background:white;border-bottom:1px solid #dfe7ef;margin:0 auto 22px;padding:0 12px;color:#112d43}
+.orbar>div{display:flex;align-items:center;gap:12px;min-height:60px;max-width:1120px;margin:auto}
+.orbar a,.orbar summary{font:650 14px/1.3 system-ui;text-decoration:none;color:#173b5a;cursor:pointer}
+.orbar .orname{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:17px;font-weight:800;letter-spacing:-.7px;white-space:nowrap}
+.orbar img{width:24px;height:24px;margin:0}
+.orbar .orlaunch{background:#154fe3;color:white;padding:11px 14px;border-radius:10px}
+.orbar details{margin:0;padding:0;border:none;background:none;position:relative}
+.orbar summary{list-style:none;padding:9px 11px;background:#eef4fa;border-radius:9px;font-size:18px}
+.orbar summary::-webkit-details-marker{display:none}
+.orbar nav{position:absolute;top:48px;right:0;display:grid;grid-template-columns:1fr;gap:0;max-height:70vh;overflow:auto;width:min(83vw,300px);padding:8px;background:white;border:1px solid #dbe5ed;border-radius:14px;box-shadow:0 14px 36px #0f304d29}
+.orbar nav a{padding:12px;display:block;text-align:left;border-radius:8px}
+.orbar nav a:hover,.orbar nav a:focus-visible{background:#ebf3ff}
+@media(max-width:480px){.orbar>div{gap:9px}.orbar .orname{font-size:15px}.orbar .orlaunch{font-size:13px;padding:10px}.orbar summary{padding:7px 10px}.orbar{margin-bottom:14px}}
+@media(max-width:360px){.orbar .orname{font-size:14px}.orbar img{display:none}.orbar>div{gap:6px}}
+@media print{.orbar{display:none}}
+</style></head>
+<body><div class="orbar" role="banner"><div><a class="orname" href="./index.html"><img src="./icons/icon.svg" alt="">OpenRilievo BIM</a><a href="./guide-en.html">EN</a><a class="orlaunch" href="./app.html">Apri app ↗</a><details><summary aria-label="Menu">☰</summary><nav><a href="./index.html">Home</a><a href="./sperimenta-ente.html">Sperimenta nel tuo ente</a><a href="./rilievo-patrimoniale-comuni.html">Comuni e PA</a><a href="./controllo-gestione-lavori.html">Controllo e gestione</a><a href="./rilievo-ifc-offline.html">IFC e OpenBIM</a><a href="./guida-offline.html">Uso offline</a><a href="./evidenze.html">Risultati e sperimentazioni</a><a href="#differenza-vano-muro">Vano vs Muro</a><a href="#micro-video">Micro-Video</a><a href="#dizionario-icone">Tutte le Icone</a><a href="./docs/manuale.html">Manuale completo</a></nav></details></div></div>
 
 <section class="hero" id="differenza-vano-muro">
   <div class="wrap">
@@ -218,7 +205,7 @@
 
 <footer>
   <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <span><b>OpenRilievo BIM v1.0.10-rc4</b> · © P. Marchione · Licenza EUPL-1.2 (Codice) / CC BY-SA 4.0 (Guide)</span>
+    <span><b>OpenRilievo BIM v1.0.10-rc5</b> · © P. Marchione · Licenza EUPL-1.2 (Codice) / CC BY-SA 4.0 (Guide)</span>
     <span><a href="./index.html">Home</a> · <a href="./app.html">Apri App</a> · <a href="./docs/manuale.html">Manuale</a></span>
   </div>
 </footer>

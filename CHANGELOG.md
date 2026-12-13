@@ -1,3 +1,9 @@
+## v1.0.10-rc5 (2026-12-13) — Pareti adiacenti e navigazione mobile
+
+- Ridimensionamento ortogonale anche in presenza di pareti suddivise. Preferenza per il lato libero e controllo degli ingombri delle aperture.
+- Comandi per il pavimento, intestazioni compatte, nuova planimetria catastale con dati identificativi rimossi.
+- I risultati storici del laboratorio restano attribuiti alle versioni provate.
+
 ## v1.0.10-rc4 (2026-12-13) — Collaudo indipendente
 
 - Stato beta. Il RAI resta un confronto geometrico. Un infisso interessato senza conferma mantiene l'esito preliminare, anche quando il rapporto supera la soglia. Abachi, riepilogo, proprietà, 3D e relazioni leggono lo stesso stato.

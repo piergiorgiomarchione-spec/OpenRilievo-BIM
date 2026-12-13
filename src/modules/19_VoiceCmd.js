@@ -402,7 +402,7 @@ const VoiceCmd = (() => {
         if (pmL.found) {
           const newLen = Utils.clamp(pmL.value, 0.25, 60);
           ProjectStore.snapshot();
-          ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
+          if (!ProjectStore.setWallLengthTopology(wRes.wall.id, newLen)) return {ok:false,reason:"wall_constraints"};
           wRes.wall.dimSource = "observed";
           wRes.wall.verifiedState = "measured";
           ProjectStore.emit("voice_wall_len");
