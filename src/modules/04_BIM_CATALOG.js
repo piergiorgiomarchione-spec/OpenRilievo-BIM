@@ -184,6 +184,7 @@ const BIM_CATALOG = {
       variants: [
         { id: "door_80", label: "Int. 80×210", svg: "dr_80", width: 0.80, height: 2.10, zElevation: 0, isEntrance: false },
         { id: "door_90", label: "Ingr. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: true },
+        { id: "door_int90", label: "Int. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: false },
         { id: "door_70", label: "70×210", svg: "dr_70", width: 0.70, height: 2.10, zElevation: 0, isEntrance: false }
       ]
     },
@@ -256,3 +257,62 @@ const BIM_CATALOG = {
 /* ============================================================================
    MODULE 3: UTILS, WALL MITERING, POLYGON METRICS & 3D MATH
    ============================================================================ */
+
+// Nominal catalogue in cm. Used ONLY for new proposals or explicit preset clicks.
+const OpeningSizes = (() => {
+  function options(o){
+    const two=(o.leaves || (o.width>=1.15?2:1))===2;
+    let w,h;
+    switch(o.kind){
+      case 'door':case 'door_slide':case 'door_entrance':
+        w=o.isEntrance||o.kind==='door_entrance'?[80,90,100,110,120]:[60,70,80,90,100];h=[200,210,220];break;
+      case 'window':case 'window_vas':
+        if(o.kind==='window_vas'||o.openMode==='vasistas'){w=[40,50,60,70,80,100];h=[40,50,60,70,80];}
+        else if(two){w=[100,110,120,130,140,150,160,180];h=[100,120,130,140,150,160];}
+        else {w=[50,60,70,80,90,100];h=[60,80,100,120,140,150];}
+        break;
+      case 'french_door':w=two?[120,140,150,160,180,200]:[70,80,90,100];h=[210,220,230,240];break;
+      default:return null;
+    }
+    return {width:w,height:h};
+  }
+  function nearest(list,m,max){
+    const target=Math.round(m*100),valid=list.filter(x=>x<=max*100+1e-6);
+    const diff=Math.min(...valid.map(x=>Math.abs(x-target)));
+    return valid.filter(x=>Math.abs(x-target)===diff);
+  }
+  function propose(it,length,height){
+    if(it.edited)return it;
+    const sizes=options(it);if(!sizes)return it;
+    if(['window','french_door'].includes(it.kind)&&!it.leaves)it.leaves=it.width>=1.15?2:1;
+    const raw=it.rawSize||{width:it.width,height:it.height,dist:it.dist};
+    it.rawSize=raw;
+    if(!it.kind.startsWith('window'))it.z=0;
+    const w=nearest(sizes.width,raw.width,length-.10),h=nearest(sizes.height,raw.height,height-it.z);
+    it.standard=!!(w.length&&h.length);
+    it.ties={width:w,height:h};
+    it.width=w.length?w[0]/100:raw.width;
+    it.height=h.length?h[0]/100:raw.height;
+    if(!it.standard||Math.abs(it.width-raw.width)>.101||Math.abs(it.height-raw.height)>.101)it.weak=true;
+    it.dist=+(Math.max(.05,Math.min(length-.05-it.width,raw.dist+(raw.width-it.width)/2))).toFixed(2);
+    return it;
+  }
+  function choices(o,key,input,limit){
+    const sizes=options(o);if(!sizes)return null;
+    const group=document.createElement('div');group.className='nominal-sizes';
+    const title=document.createElement('span');title.textContent=(key==='width'?'L':'H')+' · cm';
+    group.append(title);
+    function update(){
+      const current=Number(input.value.replace(',','.'));
+      for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Math.abs(+b.value-current)<.00001));
+    }
+    for(const n of sizes[key]){
+      const b=document.createElement('button');b.type='button';b.value=String(n/100);b.textContent=n;
+      b.disabled=n/100>limit+.00001;
+      b.setAttribute('aria-label',(key==='width'?'Larghezza ':'Altezza ')+n+' cm');
+      b.onclick=()=>{input.value=(n/100).toFixed(2);update();input.dispatchEvent(new Event('change',{bubbles:true}))};group.append(b);
+    }
+    input.addEventListener('input',update);update();return group;
+  }
+  return {options,propose,choices};
+})();

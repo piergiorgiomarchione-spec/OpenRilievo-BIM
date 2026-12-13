@@ -1583,3 +1583,14 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   #modeLauncher .ml-v3-card p { font-size: 12px; }
   #modeLauncher .ml-v3-sub .ml-btn-demo { font-size: 14px; }
 }
+.wp-chips{max-height:clamp(85px,17vh,155px)}
+.wp-chip{border-radius:10px;flex-wrap:wrap;max-width:100%;padding:4px 6px}
+.wp-chip button{border:0;border-radius:6px;color:#fff;background:#244666;padding:5px;min-height:28px}
+#btnWpSeek[aria-pressed=true]{background:#075985;color:white}
+
+.nominal-sizes{display:flex;align-items:center;gap:4px;flex-wrap:wrap;grid-column:1/-1;margin:3px 0 8px;font:600 12px system-ui}
+.nominal-sizes button{color:#e0f2fe;background:#203952;border:1px solid #57718b;border-radius:7px;min-width:36px;min-height:34px;font:600 13px system-ui;cursor:pointer}
+.nominal-sizes button[aria-pressed=true]{background:#075985;border-color:#67e8f9;color:white;box-shadow:inset 0 0 0 1px #67e8f9}
+.nominal-sizes button:disabled{opacity:.4}
+
+.rai-pending,#pane-schedules .rai-pending{background:#fff3cc;color:#784307;border:1px solid #d99a18}

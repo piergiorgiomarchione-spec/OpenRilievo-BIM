@@ -1,3 +1,29 @@
+## v1.0.10-rc4 (2026-12-13) — Collaudo indipendente
+
+- Stato beta. Il RAI resta un confronto geometrico. Un infisso interessato senza conferma mantiene l'esito preliminare, anche quando il rapporto supera la soglia. Abachi, riepilogo, proprietà, 3D e relazioni leggono lo stesso stato.
+- Catalogo, foto e comandi non costituiscono una misura verificata. Dopo il riscontro sul posto, selezionare l'infisso e impostare Stato misure in Proprietà. Una variazione delle quote o della modalità di apertura invalida la conferma. Ricontrollare anche le vecchie conferme provenienti da versioni precedenti.
+- Verifiche aggiuntive con node tests/rai-rc4.mjs e node tests/standard-openings.mjs. Dati del Test Lab conservati con la versione originaria. Nessun risultato del pilota reale è stato anticipato.
+- I confronti riguardano il modello geometrico e non attestano conformità. Restano necessari i controlli del tecnico su ambiente, superficie netta, effettiva parte vetrata e apribile, fattori e criteri applicabili.
+
+## v1.0.10-rc3 (2026-12-13) — Candidata combinata RC2 e RC3
+
+- Nuovi infissi con misure standard iniziali, modificabili da Proprietà o con Quote in Foto Parete. I tasti in cm affiancano i campi in metri. Per una porta da 75 cm scrivi 0,75 m. A parità di distanza tra due standard il prospetto preseleziona il minore e permette di scegliere entrambi.
+- Le misure standard sono proposte da controllare. Non si applicano ai valori già salvati o digitati esplicitamente. Verifica con node tests/standard-openings.mjs.
+- Foto Parete usa lunghezza e altezza del modello. Verifica la selezione degli spigoli con la lente e controlla le dimensioni effettive della parete prima del raddrizzamento.
+- Anteprima e JPEG rettificati con interpolazione bilineare fino a 2048 px sul lato maggiore. Riconoscimento automatico separato a risoluzione ridotta per le foto piane.
+- Per le porte singole la fascia 60–100 cm rafforza la ricerca degli stipiti. Alcune aperture parziali e fuori fascia richiedono conferma. Dopo il riconoscimento vengono proposte dimensioni nominali per tipo e numero di ante.
+- Scegli il tipo, premi Tocca e cerca, poi tocca il centro. Se i bordi sono incerti disegna il riquadro. Usa Quote per correggere la proposta prima di Inserisci. Il centimetro è il passo di visualizzazione, senza garanzia di precisione. Larghezza della luce, telaio e foro murario possono differire.
+- Nuove verifiche locali per applique, finestre a due ante, radiatori e ventilconvettori. La pagina Test confronta gli esiti con RC1. Quattro proposte in eccesso in più sui primi mille casi. Le nove GIF documentano prove precedenti.
+- Candidata per collaudo. La RC2 è confluita direttamente nella RC3.
+
+## v1.0.10-rc1 (2026-12-13) — Candidata locale
+
+- Proposte per stipiti, ante, applique, radiatori e ventilconvettori. Divani esclusi da Foto Parete.
+- Foto 360° con verifica di arredi, luce e finitura prima della conferma. Lo schema precedente resta disponibile a parte.
+- Esempi di comandi per pavimenti e richiesta di un vano esplicito in caso di ambiguità.
+- Vetrina IT/EN, nove GIF storiche e 1.400 scene sintetiche confrontate. App in italiano.
+- Installare separatamente per il collaudo. Nessun aggiornamento automatico della versione pubblicata.
+
 ## v1.0.9 (2026-12-12) — Stabilizzazione
 
 - Ripristinato l’avvio di Basic ed Expert. Archivio e Riprendi usano la stessa finestra di selezione.

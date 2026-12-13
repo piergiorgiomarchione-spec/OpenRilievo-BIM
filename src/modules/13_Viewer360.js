@@ -269,7 +269,7 @@ const Viewer360 = (() => {
     ProjectStore.emit("reconstruct_360");
     updateHudStatus();
     Utils.toast(`✅ ${rm.code} ricostruito da Foto 360° (${m.area.toFixed(2)} m², H=${H.toFixed(2)}m)!`, 3200);
-    autoFurnishActiveRoom(rm.id);
+    // Confirm proposals separately.
     document.querySelector('[data-tab="plan2d"]').click();
     Plan2D.fitView();
   }
@@ -313,7 +313,115 @@ const Viewer360 = (() => {
     return { hasKitchenSig, hasTvSig, hasOutdoorOpening: outCols.length >= 2, hasWoodDoor: doorCols.length >= 2, outAzFrac: outCols.length ? outCols[Math.floor(outCols.length / 2)].frac : 0.15, doorAzFrac: doorCols.length ? doorCols[Math.floor(doorCols.length / 2)].frac : 0.85 };
   }
 
-  async function autoFurnishActiveRoom(targetRoomId = null) {
+  function sceneHints(){
+    const c=CV360.canvas,w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;
+    const lum=k=>(d[k]*3+d[k+1]*6+d[k+2])/10;
+    const med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+    let sofa=0,table=0,legs=0,lamp=0,rug=0,floor=[];
+    for(let s=0;s<32;s++){
+      let row=[],vert=0,flat=0,line=0,glow=0,grain=0;
+      for(let y=Math.floor(h*.12);y<h*.95;y+=2){
+        let sum=0;
+        for(let x=s*w/32+4;x<(s+1)*w/32-4;x+=2){
+          const k=4*(y*w+x),l=lum(k),vx=Math.abs(l-lum(k-12)),vy=Math.abs(l-lum(k-12*w));
+          sum+=l;
+          if(y<h*.39&&l>228&&vy>12)glow++;
+          if(y>h*.51&&y<h*.72){
+            if(vy>27)line++;
+            if(vx>34&&l<116)vert++;
+            if(l>74&&l<225&&vx+vy<14)flat++;
+          }
+          if(y>h*.81){
+            if(vx+vy>14)grain++;
+            if(l>50&&l<241)floor.push([d[k]-d[k+2],d[k]-d[k+1]]);
+          }
+        }
+        row.push(sum/12);
+      }
+      if(glow>3)lamp++;
+      if(flat>280&&line>10)sofa++;
+      if(line>23&&flat>120)table++;
+      if(vert>15)legs++;
+      if(Math.abs(row.at(-5)-row.at(-39))>26&&grain>8)rug++;
+    }
+    let mat='';
+    if(floor.length>120){
+      const warm=med(floor.map(p=>p[0])),red=med(floor.map(p=>p[1]));
+      mat=red>47&&warm>63?'cotto':warm>31?'parquet':warm<22?'ceramica':'';
+    }
+    return {mat,sofa:sofa>=3,table:table>=2,chairs:legs>=2,light:lamp>0,rug:rug>=3};
+  }
+  async function autoFurnishActiveRoom(targetRoomId=null){
+    if(document.getElementById('sceneReview'))return;
+    if(!CV360.getSavedDataUrl())return Utils.toast('Carica prima una panoramica 360°');
+    const st=ProjectStore.state,rid=targetRoomId||document.getElementById('selRoom360')?.value||(st.rooms.length===1?st.rooms[0].id:null);
+    const rm=st.rooms.find(r=>r.id===rid);
+    if(!rm?.poly?.length)return Utils.toast('Seleziona il vano associato alla foto');
+    const token=CV360.getLoadToken(),hints=sceneHints();
+    const pick=await new Promise(resolve=>{
+      const dlg=document.createElement('dialog');
+      dlg.id='sceneReview';dlg.style.cssText='color:#f0f9ff;background:#11243a;border:1px solid #47718c;border-radius:18px;width:min(94vw,420px);max-height:86dvh;overflow:auto;padding:18px;margin:auto;font:15px/1.45 system-ui';
+      dlg.setAttribute('aria-label','Proposte da panorama');
+      const el=(tag,txt,parent=dlg)=>{const a=document.createElement(tag);a.textContent=txt;parent.append(a);return a};
+      el('strong','Foto 360° · '+rm.code);
+      el('p','Seleziona ciò che vedi. Le ipotesi derivano da colori e contorni. Posizioni, dimensioni e numero di sedie sono indicativi.');
+      const preview=el('canvas','');preview.width=512;preview.height=256;preview.style.width='100%';preview.getContext('2d').drawImage(CV360.canvas,0,0,512,256);
+      const opts={};
+      for(const [key,name] of Object.entries({table:'Tavolo da pranzo',sofa:'Divano',rug:'Tappeto',light:'Punto luce a soffitto'})){
+        const label=el('label','');label.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 0';
+        const c=opts[key]=el('input','',label);c.type='checkbox';c.name=key;c.style.cssText='width:20px;height:20px';
+        el('span',name,label);
+        if(hints[key])el('small','Possibile',label).style.color='#72eed3';
+      }
+      function select(key,label,values,def){
+        const l=el('label',label+' ');l.style.display='block';const s=opts[key]=el('select','',l);s.name=key;s.style.cssText='margin:5px 0;padding:7px;background:white;color:#142639;border-radius:6px';
+        for(const [k,v] of values)s.add(new Option(v,k));
+        s.value=def;return s;
+      }
+      const chairs=select('chairs','Sedie al tavolo',[0,1,2,3,4].map(n=>[n,String(n)]),hints.chairs?'4':'0');
+      chairs.onchange=()=>{if(+chairs.value)opts.table.checked=true};
+      opts.table.onchange=()=>{if(!opts.table.checked)chairs.value='0'};
+      select('mat','Pavimento',[['','Lascia invariato'],['parquet','Parquet'],['cotto','Cotto'],['ceramica','Ceramica'],['marmo','Marmo'],['altro','Altro']],'');
+      el('p',hints.mat?'Ipotesi dal colore del pavimento: '+hints.mat+'. Controlla la superficie visibile.':'Materiale incerto. Sceglilo manualmente.');
+      const cancel=el('button','Annulla'),apply=el('button','Inserisci selezione');
+      cancel.className='btn';apply.className='btn primary';apply.style.marginLeft='8px';
+      const finish=r=>{dlg.close();dlg.remove();resolve(r)};
+      cancel.onclick=()=>finish(null);dlg.oncancel=e=>{e.preventDefault();finish(null)};
+      apply.onclick=()=>finish(Object.fromEntries(Object.entries(opts).map(([k,v])=>[k,v.type==='checkbox'?v.checked:v.value])));
+      document.body.append(dlg);dlg.showModal();
+    });
+    if(!pick||st!==ProjectStore.state||!st.rooms.includes(rm)||token!==CV360.getLoadToken())return;
+    const xs=rm.poly.map(p=>p.x),ys=rm.poly.map(p=>p.y);
+    const x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,inside=(x,y)=>Utils.pointInPoly(x,y,rm.poly);
+    const add=[],skipped=[];
+    function place(kind,family,variant,label,L,P,H,extra={}){
+      if(!pick[kind])return;
+      if(st.furniture.some(f=>f.kind===kind&&inside(f.x,f.y))){skipped.push(label);return}
+      const pad=extra.hasChairs ? .42 : 0;
+      for(const v of (kind==='sofa'?[.82,.18,.5]:[.5,.32,.68,.2,.8]))for(const u of [.5,.32,.68,.2,.8]){
+        const x=x0+(x1-x0)*u,y=y0+(y1-y0)*v;
+        const a=L/2+pad,b=P/2+pad;
+        if(![-a,0,a].every(dx=>[-b,0,b].every(dy=>inside(x+dx,y+dy))))continue;
+        if(kind!=='rug'&&[...st.furniture,...add].some(f=>f.kind!=='rug'&&Math.abs(f.x-x)<a+f.L/2+(f.hasChairs ? .42 : 0)&&Math.abs(f.y-y)<b+f.P/2+(f.hasChairs ? .42 : 0)))continue;
+        add.push({id:Utils.uid('fu'),globalId:Utils.ifcGuid(),ifcClass:'IfcFurnishingElement',family,variant,kind,label:label+' (360°)',x,y,z:0,L,P,H,rotDeg:0,origin:'photo360',...extra});return;
+      }
+      skipped.push(label);
+    }
+    place('sofa','sofa','3p','Divano',2.15,.92,.82);
+    place('table','table','rect_160','Tavolo da pranzo',1.6,.9,.75,{hasChairs:+pick.chairs>0,chairCount:+pick.chairs});
+    place('rug','other_fu','rug','Tappeto',2.4,1.6,.02);
+    const light=pick.light&&inside(cx,cy)&&!st.electrical.some(e=>e.kind==='ceiling_light'&&inside(e.x,e.y));
+    if(pick.light&&!light)skipped.push('Luce');
+    if(add.length||light||pick.mat){
+      ProjectStore.snapshot();st.furniture.push(...add);
+      if(pick.mat)rm.floorMat=pick.mat;
+      if(light)st.electrical.push({id:Utils.uid('el'),globalId:Utils.ifcGuid(),ifcClass:'IfcLightFixture',predefinedType:'POINTSOURCE',family:'elec_base',variant:'ceiling_light',kind:'ceiling_light',layer:'IMPIANTI_LUCE',label:'Luce soffitto (360°)',hostWallId:null,x:cx,y:cy,zElevation:rm.height||st.roomHeight});
+      ProjectStore.emit('auto_furnish_360');
+    }
+    Utils.toast('Arredi e luci inseriti: '+(add.length+Number(!!light))+(pick.mat?' · '+pick.mat:'')+(skipped.length?' · Già presenti o spazio insufficiente: '+skipped.join(', '):''),4300);
+  }
+  async function templateLayout(targetRoomId = null) {
     const st = ProjectStore.state;
     const s360 = document.getElementById("selRoom360");
     const rid = targetRoomId || (s360 && s360.value) || (st.rooms[0] && st.rooms[0].id);
@@ -345,12 +453,12 @@ const Viewer360 = (() => {
       const wEast = roomWalls.find(w => Math.abs((w.x1+w.x2)/2 - maxX) < 0.35) || roomWalls[roomWalls.length - 1];
       if (scan360.hasOutdoorOpening && !hasAnyPF && wWest && Utils.wallVec(wWest).len >= 1.8) {
         const wl = Utils.wallVec(wWest).len;
-        st.openings.push({ id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: `PF${st.openings.filter(o=>o.kind==="french_door").length+1}`, hostWallId: wWest.id, distanceFromStart: +(wl*0.32).toFixed(2), width: 1.40, height: 2.20, zElevation: 0.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "SX" });
+        st.openings.push({origin:"photo",verifiedState:"to_verify", id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: `PF${st.openings.filter(o=>o.kind==="french_door").length+1}`, hostWallId: wWest.id, distanceFromStart: +(wl*0.32).toFixed(2), width: 1.40, height: 2.20, zElevation: 0.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "SX" });
         opAdded++;
       }
       if (scan360.hasWoodDoor && !hasAnyDr && wEast && wEast.id !== wWest.id && Utils.wallVec(wEast).len >= 1.4) {
         const wl = Utils.wallVec(wEast).len;
-        st.openings.push({ id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: `P${st.openings.filter(o=>o.kind==="door").length+1}`, hostWallId: wEast.id, distanceFromStart: +(wl*0.35).toFixed(2), width: 0.85, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" });
+        st.openings.push({origin:"photo",verifiedState:"to_verify", id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: `P${st.openings.filter(o=>o.kind==="door").length+1}`, hostWallId: wEast.id, distanceFromStart: +(wl*0.35).toFixed(2), width: 0.85, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" });
         opAdded++;
       }
     }
@@ -468,7 +576,7 @@ const Viewer360 = (() => {
             const prefix = k === "window" ? "F" : (k === "french_door" ? "PF" : "P");
             const code = prefix + (st.openings.filter(o => o.kind === k).length + 1);
             ProjectStore.snapshot();
-            st.openings.push({
+            st.openings.push({origin:"photo",verifiedState:"to_verify",
               id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k === "door" ? "IfcDoor" : "IfcWindow",
               kind: k, code, hostWallId: w.id, distanceFromStart: distStart,
               width: wEst, height: hEst, zElevation: isWin ? zBot : 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere", leaves: wEst >= 1.10 ? 2 : 1
@@ -492,7 +600,7 @@ const Viewer360 = (() => {
     undoPt() { if (ceilingPt) ceilingPt = null; else floorPts.pop(); updateHudStatus(); render(); },
     resetPts() { floorPts = []; ceilingPt = null; openingPts = []; pickingCeiling = false; updateHudStatus(); render(); },
     buildRoomFrom360,
-    autoFurnishActiveRoom
+    autoFurnishActiveRoom, templateLayout
   };
 })();
 

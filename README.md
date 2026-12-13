@@ -1,14 +1,15 @@
-# OpenRilievo BIM — v1.0.9 (12 dicembre 2026)
+# OpenRilievo BIM — v1.0.10-rc4 (13 dicembre 2026)
 
-> **Versione corrente:** `v1.0.9` · **Data:** `12 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
-> **Architettura:** Elaborazione 100% locale nel browser (`CSP connect-src 'none'`, zero cloud, zero AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
+> **Candidata locale:** `v1.0.10-rc4` · **Data:** `13 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Architettura:** Geometria e riconoscimento fotografico elaborati nel browser (`CSP connect-src 'none'`, senza invio delle foto a un servizio AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
 
 ### Collegamenti rapidi per chi valuta oggi
 | Risorsa | Link stabile |
 | :--- | :--- |
+| **Sito OpenRilievo** | https://openrilievo.it/ |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.9.html`](./OpenRilievo_BIM_v1.0.9.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.10-rc4.html`](./OpenRilievo_BIM_v1.0.10-rc4.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
@@ -49,9 +50,16 @@ python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xm
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.9`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.9.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.10-rc4`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.10-rc4.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).
 - **Validazioni e collaudi:** i report buildingSMART (`r918678735`, `r372554954`) si riferiscono esclusivamente ai singoli file campione della `v1.0.3`. Vedi [`docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md`](docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md), [`docs/PROTOCOLLO_TEST_5_UTENTI.md`](docs/PROTOCOLLO_TEST_5_UTENTI.md) e [`docs/GBXML_SCHEMA_PROVENIENZA.md`](docs/GBXML_SCHEMA_PROVENIENZA.md).
+## v1.0.10-rc4 (2026-12-13) — Collaudo indipendente
+
+- Stato beta. Il RAI resta un confronto geometrico. Un infisso interessato senza conferma mantiene l'esito preliminare, anche quando il rapporto supera la soglia. Abachi, riepilogo, proprietà, 3D e relazioni leggono lo stesso stato.
+- Catalogo, foto e comandi non costituiscono una misura verificata. Dopo il riscontro sul posto, selezionare l'infisso e impostare Stato misure in Proprietà. Una variazione delle quote o della modalità di apertura invalida la conferma. Ricontrollare anche le vecchie conferme provenienti da versioni precedenti.
+- Verifiche aggiuntive con node tests/rai-rc4.mjs e node tests/standard-openings.mjs. Dati del Test Lab conservati con la versione originaria. Nessun risultato del pilota reale è stato anticipato.
+- I confronti riguardano il modello geometrico e non attestano conformità. Restano necessari i controlli del tecnico su ambiente, superficie netta, effettiva parte vetrata e apribile, fattori e criteri applicabili.
+

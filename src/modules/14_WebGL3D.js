@@ -1219,7 +1219,7 @@ const WebGL3D = (() => {
         if (!rm.poly || rm.poly.length < 3) continue;
         const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
         const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, Schedules.getRaiRatio(), Schedules.getGlassFactor());
-        const dotCol = rai.status === "ok" ? "#22c55e" : (rai.status === "ko" ? "#ef4444" : "#94a3b8");
+        const dotCol = rai.status==="pending" ? "#f59e0b" : rai.status === "ok" ? "#22c55e" : (rai.status === "ko" ? "#ef4444" : "#94a3b8");
         const spR = projectToScreen3D(m.cx, m.cy, thermalMode3D ? (rm.height || st.roomHeight) * 0.55 : 0.45, mvp);
         if (spR) {
           const volLine = thermalMode3D && !Utils.isRoomExternal(rm) ? ` • ${(m.netArea*(rm.height||st.roomHeight)).toFixed(1)}m³` : "";

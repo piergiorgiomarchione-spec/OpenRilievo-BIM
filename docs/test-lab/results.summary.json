@@ -1,0 +1,120 @@
+{
+  "all": {
+    "n": 1000,
+    "exact": 156,
+    "tp": 1482,
+    "fp": 368,
+    "fn": 1568,
+    "empty": 50,
+    "falseAlarm": 11,
+    "precision": 80.11,
+    "recall": 48.59
+  },
+  "360": {
+    "n": 250,
+    "exact": 50,
+    "tp": 403,
+    "fp": 76,
+    "fn": 358,
+    "empty": 13,
+    "falseAlarm": 3,
+    "precision": 84.13,
+    "recall": 52.96
+  },
+  "dev": {
+    "n": 800,
+    "exact": 120,
+    "tp": 1174,
+    "fp": 301,
+    "fn": 1266,
+    "empty": 40,
+    "falseAlarm": 10,
+    "precision": 79.59,
+    "recall": 48.11
+  },
+  "wall": {
+    "n": 750,
+    "exact": 106,
+    "tp": 1079,
+    "fp": 292,
+    "fn": 1210,
+    "empty": 37,
+    "falseAlarm": 8,
+    "precision": 78.7,
+    "recall": 47.14
+  },
+  "class_sofa": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 200,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "class_outlet_503": {
+    "tp": 396,
+    "fp": 0,
+    "fn": 104,
+    "precision": 100.0,
+    "recall": 79.2
+  },
+  "class_radiator": {
+    "tp": 236,
+    "fp": 0,
+    "fn": 264,
+    "precision": 100.0,
+    "recall": 47.2
+  },
+  "class_fancoil": {
+    "tp": 0,
+    "fp": 173,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "class_window": {
+    "tp": 615,
+    "fp": 0,
+    "fn": 135,
+    "precision": 100.0,
+    "recall": 82.0
+  },
+  "class_wall_sconce": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 400,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "class_french_door": {
+    "tp": 0,
+    "fp": 183,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "class_door": {
+    "tp": 235,
+    "fp": 0,
+    "fn": 465,
+    "precision": 100.0,
+    "recall": 33.57
+  },
+  "class_wardrobe": {
+    "tp": 0,
+    "fp": 12,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "holdout": {
+    "n": 200,
+    "exact": 36,
+    "tp": 308,
+    "fp": 67,
+    "fn": 302,
+    "empty": 10,
+    "falseAlarm": 1,
+    "precision": 82.13,
+    "recall": 50.49
+  }
+}

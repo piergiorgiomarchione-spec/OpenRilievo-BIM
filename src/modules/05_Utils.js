@@ -465,7 +465,7 @@ const Utils = (() => {
       else if (isSliding || isPartial) openRatio = 0.5;
       const openA = grossOpArea * opGlassFactor * openRatio;
 
-      if (op.verifiedState === "to_verify" || op.verifiedState === "default" || isOpenUnspecified) hasMissingOpenData = true;
+      if (op.verifiedState !== "measured" || isOpenUnspecified || !op.openMode) hasMissingOpenData = true;
       if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
       if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
       if (isPartial) extraChecks.push(`${op.code}: apertura parziale (${Math.round(openRatio * 100)}%)`);
@@ -492,8 +492,8 @@ const Utils = (() => {
     else if (/soggiorn|pranzo/.test(uLow)) minAreaNote = m.netArea >= 14 ? "Soggiorno ≥14 m²" : "Sotto soglia 14 m²";
     if (rm && rm.derogaNote) extraChecks.push(`Deroga/nota: ${rm.derogaNote}`);
 
-    const status = isAcc ? "acc" : (bothOk ? "ok" : "ko");
-    const criteriaStatus = isAcc ? "not_applicable" : (bothOk ? (hasMissingOpenData ? "needs_verification" : "ok") : "ko");
+    const status = isAcc ? "acc" : hasMissingOpenData ? "pending" : (bothOk ? "ok" : "ko");
+    const criteriaStatus = isAcc ? "not_applicable" : (hasMissingOpenData ? "needs_verification" : status);
     let label;
     if (isAcc) label = "Accessorio (criterio 1/8 N/A)";
     else if (bothOk) label = `Geom. ≥ 1/${ratio} (1/${effDenom})`;
@@ -501,6 +501,7 @@ const Utils = (() => {
     else if (!illuminatingOk && openableOk) label = `NO Luce (−${illuminatingDeficit.toFixed(2)} m²)`;
     else label = `NO Luce/Aria (−${Math.max(illuminatingDeficit, openableDeficit).toFixed(2)} m²)`;
 
+    if(status==="pending")label="Preliminare · infissi da verificare · "+label;
     return {
       status, criteriaStatus, label,
       glazedArea: +illuminatingArea.toFixed(3),

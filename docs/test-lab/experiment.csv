@@ -1,0 +1,1001 @@
+﻿id;input;gruppo;attesi;proposti;mancanti;extra;corrispondenza;sha256
+0;360;dev;;;;;1;de40a9f32ca26cdec06eaa0746e749cecb075ed9b20b29c612a9ac2b7d1fc46a
+1;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;89704ed734196b017200ada9945f3c69403afe8fd1fbfc4f6cf88f10c91409d9
+2;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;radiator;fancoil;0;19fbf238290d079cfc9b470e5c3c1132a67823269f17d53ee163c49be10e30fd
+3;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;ed37e32a103b2967b437d8e641c9889a61bf28591b828d4b1500c61e04e1aabb
+4;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;6fcaacbbe4fba4ef01bbdca885aada4960743216c510e21304d4b46006a9dfc2
+5;360;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;500347bf1eb7911fc99433b55c14173a53e301ca08c501d7e32455438837eee4
+6;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;9ae31a09c9321ec605ce2f888887f0982733dbce36e7362ca2cec258195d700f
+7;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;bddf6f9eff2ee04cf493e9aa4422a6a3bee4749f303f24ff84826f71c99a96bd
+8;wall;dev;door wall_sconce;wall_sconce;door;;0;45a704e5642aa6e54fe5a692185090a3e26321c8a1fdb203b23dc33f66685b60
+9;wall;dev;door window outlet_503;outlet_503 window;door;;0;4a8d20b01907b22f183ed84641e0e94c1a39b2b286d04a55dd9e3fabb0b93d96
+10;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;a0eb725971e46d7ee9883dad525d807fa372d97764d30a83dac35e9bfccbaee8
+11;wall;dev;door window radiator;fancoil window;door radiator;fancoil;0;085c8f844af61c0752c156e112ae4eb5695d910a7e7332e2cfcb4e0e17f25fa4
+12;wall;dev;door window wall_sconce;door wall_sconce window;;;1;a6e55e1c4766519c02991a6f136324d764545dd34464ce4c152bf0054e420578
+13;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window fancoil;radiator;fancoil;0;32b58f77585c1a43615fd828631b52b891aec9fa2d36771e0ccab65580bb104d
+14;wall;dev;door window radiator outlet_503;door outlet_503 window fancoil;radiator;fancoil;0;26f798f58230aa640a11943fffedcc6d503a60c735a7559d794458e524d9954b
+15;360;dev;door window;window;door;;0;fc4e44a59cc23515a912f5e76350b630278142685b95d0d612cedefdf569a5af
+16;360;dev;door window radiator;window radiator;door;;0;e353284e3b4cd6067438396be662424514fb124f6e5b96a6ed3d0dd18a1d11b3
+17;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;2c6e07a992b53ce517878324c1528f3ac4977863f4ff5f074d496d9b89617f72
+18;wall;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;24aa27884597a02611aa625be5a7bea66353b277e4b8410a161b9f16f1d687af
+19;wall;dev;door window radiator;french_door;door window radiator;french_door;0;f303f3898a2ffe7576bb0efc4fab5ccef730325470929ad86165edd3643e1f66
+20;wall;dev;;french_door;;french_door;0;a007f2924ec913d5a7606a7baf595b300731d5ac786c199a60c77e3fb5c4f7e1
+21;360;dev;outlet_503 sofa;outlet_503;sofa;;0;e230f9bf2016c6e17cf2d3c38bb08daa6f71850efba43686714cddcff5431016
+22;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;ba1000511926047993b4ba4b00d189eb81be55e369dc955b128f914af45f3a81
+23;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;5961d841ba0ceab8cf87296a6714ae98d2d47814a02b0391beb9f0003c68d7cd
+24;wall;dev;window sofa;window;sofa;;0;8d323de75c1b0fa0765272ac0d1bddadfcd8e3c5fcd412d367d0f90eed9eab0b
+25;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;f3ac2612585657d71d309988bdd9573573e45d669a25b3c5b29d1cf580d5563b
+26;360;dev;door outlet_503;door outlet_503;;;1;ba48cdc4f16f21e3766c936b135f3f70303101098940e0b21bf47979ca9334d5
+27;wall;dev;door wall_sconce;wall_sconce;door;;0;e1f36ebe760ed00584c85e537fa3f5650768c414087df31e20fa2ded7edc8a19
+28;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;72bd690f45d83b64b8e9d557afd9ab61df5f9a93fb25ab3defb92946794d574f
+29;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;3d9b090ad9a7f99825d6c04e4f4757d4f18232aeb410d341075a19a982a3b981
+30;wall;dev;door window outlet_503;outlet_503 window;door;;0;13da959ad333b7527f854fb6b4f803e0b39547b55d3fdc18e22eb896773a1c4b
+31;360;dev;door window radiator;door window radiator;;;1;c27bbdf4976f89f09fad7e0da7afdb51488a8670096b41fd3d919fdaa1b30244
+32;360;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;36421f4a100802b8dc0c97cb804cec80476de164a951f824eacd5525eb00a9c9
+33;wall;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;c84a957e7c7faa97e51eb0aef6cd07d9fc7fec61e1a8fc6c74c70d3db3bbcbc5
+34;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;89fc0b2704ba54a048487ffc926a11921fa232856ad005f04e2ac6bec9044286
+35;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;ad39b3788a9fd4c684259fd2b89898bf5850397ff9cf6a416f9d903bd1dcbbee
+36;wall;dev;door window;window;door;;0;e7fe6083c6ea59496b4fd09fb0f368ba539dd09dc3a823f80711f0ce7b39a36e
+37;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;ceb3f3430f3264b4950406cb47dfba2998d3d31c451944c466866629fe042c89
+38;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 fancoil window;door radiator;fancoil;0;c353bc5331e476a140bee4007b073a8173501fa11a578e23b38f712a93c9b0b8
+39;wall;dev;door window;window;door;;0;22491fa93a59a1f656f569611a0090eacbcb1da849e5e48109408ab64e86463e
+40;wall;dev;;french_door;;french_door;0;b4c7ca3f5d156f3373704f63118d93c4b810c4f043ad2f58db8bac3b461635e0
+41;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;e649d31e9f26bec271ccc47f9893164a98880eb9eabef290e972f5c7b25b33da
+42;360;dev;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;863d22b370bf9e2a475a60e376881e10f684e167e41d05f518e418bd30ef325d
+43;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;9a9fbc5896144485777cca17cc12a0f56a7bed445a59dfa0e937e398f9d7e5b0
+44;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;86596bdc90ea8b7120caebec3eed5031bfdd4056cadf6fa069c346da7c57630c
+45;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;049d2ad05141a80d5770e4ec61ffa461a1984cb7be0ab40bba918733dcded36a
+46;wall;dev;door outlet_503;door outlet_503;;;1;f69cc8b14a282f609dd15d748e225f7a709796561115edba3f36cdc499bdb44f
+47;360;dev;door wall_sconce;wardrobe;door wall_sconce;wardrobe;0;3f9ea349ffb6bbd52755e12af376545c74be8fe953c3be55d09a6b37f7248435
+48;360;dev;door wall_sconce;door wall_sconce;;;1;acea40bc024da25fd154b1b3569d914fe4d3ec37a91ceae4c00a4baf0313930f
+49;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;15ded338af104392c70222ec624edd858e337864c2b0b51667cf305074fac7fe
+50;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;4e5a468cb0d899bb85da02ceb2f923bdc18e1ef4ef5e5b2aa2e2a28f0e58c529
+51;wall;dev;door window;window;door;;0;81e3eec71e47976d61c349238091d615d436f4b43d41454535512021fc4a21cb
+52;wall;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;2cc48cf4529f61fc6367975097f9f44a072e34fd5c75142052d4b1a7c70c2e92
+53;360;dev;door window radiator outlet_503 wall_sconce;outlet_503 fancoil window;door radiator wall_sconce;fancoil;0;ea5722de11676cef4f30b27559a58e2efdc74605dd159cfbcb66fdce676958aa
+54;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;8058a0c7d08d202aa0e8149648063157c02bd2d6c91f0f59a8ae4fb2f507a7bf
+55;wall;dev;door window radiator;french_door;door window radiator;french_door;0;3e4b57a789ca07afe542210be77cdce67087b7e21c7add52530c3ce3ea5277c9
+56;wall;dev;door window radiator;window radiator;door;;0;50eee95f7d735dea52987b917a80c71d9ee6fbf87885e655614d31b46798a57a
+57;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;eb7dacacc8a143f5b06157ca6b8476a24216558260d50fbad72184c5e5d088a3
+58;360;dev;door window radiator outlet_503 wall_sconce;outlet_503 fancoil window;door radiator wall_sconce;fancoil;0;75fd878f73e785d90eb63f17bba0450207b24015965d91aebc2fc91557819f02
+59;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;13af800f46d13dedda6fac115ea38481e70d23bb2a5a6e62fc6a05bc62b67d31
+60;wall;dev;;;;;1;e26e770b0199996c6563ce9d90a8607a791fef3b6e579770775e89071a4905b9
+61;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;3df7023d296ef46931db75c089e97557bb0cb12b674a0d2ff23681d3376f841a
+62;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;;;1;53632cec0755094456bc2c265a7651fb0139d404e5e9aeeb4d12a3e099055df5
+63;360;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;745b542c99db92583d904e554178f70406b5b11abef275c938bfb700b34994cf
+64;360;dev;window radiator sofa;window radiator;sofa;;0;5b1950e04f829ebb971fe48e5c634054fa23fc481496163f986d7101f1491056
+65;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;37fd3c2ddbf5142800894721d4c98303f0f6f771837ed5717dce1ec8f7d0649e
+66;wall;dev;door outlet_503;door outlet_503;;;1;dbd38147f9f3ecad50ecf3dab59032a23d7287a318907620bae1e0fcf75ef549
+67;wall;dev;door wall_sconce;door wall_sconce;;;1;ac5de848557787660ceab31eda4e989b84b535f9036b87abfa56f461c96e0081
+68;wall;dev;door wall_sconce;wall_sconce;door;;0;b4105d9e88c130abb989b00e98bc81c751a7c20c8e22d8f7a67d4665d3f0af6f
+69;360;dev;door window outlet_503;outlet_503 window;door;;0;1a6d91b35c0f7a098572b5072e1a2e32c1db4cb1db1ad935c7b1b4a11c7fb97c
+70;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;9b41807e09c297c83a3f8d4eba678424e44eb9ba00e5cb3d57beed9acc849724
+71;wall;dev;door window radiator;radiator window;door;;0;695960a5b6812108b9949185a06e13391ce1990ea17d439b21e173f6ed669e61
+72;wall;dev;door window wall_sconce;door wall_sconce window;;;1;57a35e8964a5b60488dae0cb277d6d90e23472b98dd9ab5628ae75992fcd1870
+73;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;d35c2bec82929de4a1dcedb639ecc3ec09118bad34127d3fb54c92220b3ba684
+74;360;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;d8125dd631b9ccb9eda5d8f9b871bfab7482eb7b46519b7db78ebebf701b49cc
+75;wall;dev;door window;door window;;;1;410f640efbb995ef5666660f631f053021cebb51ce936859d197d1e32499bd8e
+76;wall;dev;door window radiator;door window radiator;;;1;5f8b02520a0031c5ce84c7053efa3c88a2266ad5a447a973df1a70e47acdfbda
+77;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;208f6f7aaa6e60ca3936421502d4e50c3df034ad7f8e4b95881d756eee6ca476
+78;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;9e580bfe746bc9d5c829d5bbf7f16521edd5da2d0e51692f47d340111367caba
+79;360;dev;door window radiator;window radiator;door;;0;7821e14bfc106eaac624cc769ee304ba221743919c96ca1622303453370ce98e
+80;360;dev;;;;;1;af405af510e6dc5405cacdec1e87819d2390f1e004a97985296895e1ff7494df
+81;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;0046677cc239177033fc23e639ea3eb2d843afdca8edbb5c09ab1e188c9ada0f
+82;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;radiator;fancoil;0;a1210d96e43076bcd94704f57ec7e480430d15443a171f4b20354ff2161cc353
+83;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;71bbe3e232fd0e58791387907099b927d24d8af773d510b7321b310c8a584974
+84;wall;dev;window sofa;window;sofa;;0;fe0f73568f58df874c981df06d8e25148a6e0493c320a4afcc38b1a7bcbefa33
+85;360;dev;window radiator outlet_503 sofa;window radiator;outlet_503 sofa;;0;55ebd6db27aaee20077a14ef677c4003e71c53244decbad3939df6d438e73a18
+86;wall;dev;door outlet_503;door outlet_503;;;1;eaec4d8af263cd3e092ab7768d641d31572d40a4043d1e1aab43493ceecce75d
+87;wall;dev;door wall_sconce;door wall_sconce;;;1;40f8aa1c0f9057291ff91b5bf34784354345d0732e073d73c78909217dec4c26
+88;wall;dev;door wall_sconce;wall_sconce;door;;0;c5f3cd145fc16eed95f3e1909c32cef76b728bff62b1df193740ad20ae48ffad
+89;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;ee9e5fb626a650dc1e9c4950f3cadca35d9a384b20d3915bebbac90a25804ab9
+90;360;dev;door window outlet_503;door outlet_503 window;;;1;34d4b838e1efa3fdfa00d0bdeed926aefb7896c9490e58c0d057ac55453d86bd
+91;wall;dev;door window radiator;window radiator;door;;0;9cbcd3ae27f3afd32b04c3accdea1dba36a787586bfd15858bda2f0e2971cb9c
+92;wall;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;2ccfa30d4a811b968be87898aec57f643adb1f43826373a32b7edff1f3a491bc
+93;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;2c495c0532e7bf236be34e700d8b2fdb4fac3a75ace9efed7436479d3a8076e9
+94;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;5b9fb554d91e6da41a75d24cceacb81ef3d0679929a4e36ee7a01df84ec27659
+95;360;dev;door window radiator;window radiator;door;;0;aa47b6fd8603b9260e96b60fcb0f60939ae2db6e2bf15c8a8264adee3a279a0b
+96;360;dev;door window;window;door;;0;25137e7807b1af74b2c28968635e95e68a92695f938dcebfcbe79193e01afaca
+97;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;370b53b104f8861e5bf8be2331f13ef97152b21c6c8dfccf59522300c5ea6f0a
+98;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce fancoil window;door radiator;fancoil;0;1aa4f075b94171b0a23723949f3542620990e1eaba8fd425b5faca1367f5aa0f
+99;wall;dev;door window;window;door;;0;8731afd91e316137891e2cf5e5553b6522bba32f0bba334c187cc5fd014eb4d1
+100;wall;dev;;;;;1;55f38d241d955f6985a91d931ae8ca08c2d9508c5a35a1aea995031e5cbbe2bc
+101;360;dev;outlet_503 sofa;outlet_503;sofa;;0;8dfdf079c947b0df02e9f507c7d756296da394243b26a047de9ffffa8d177c91
+102;wall;dev;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;ffdb16d57c4236c7c2ecc802a2155f81d7000986dbdc18a1cd04a98a74958fd2
+103;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;5fd4d3831c770c39a71d0bcf649a9904d2b394102103fa85e572b9a091fffade
+104;wall;dev;window radiator sofa;radiator window;sofa;;0;81d0da6978097a526956f297a9bd005bd6ab14178be7cb4ce0dfebd7384a3d63
+105;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;4ad850cd390177d4ecec4064451523d505d79e691591080b36efa3492702ea07
+106;360;dev;door outlet_503;door outlet_503;;;1;a7723ed0f8431046ec733d8bcf955afe20a71bb997ebfa511b8d23370cce09f1
+107;wall;dev;door wall_sconce;wall_sconce;door;;0;aec8d7d1b09b9a2fb13e68ab9fd934803887002abf844690604fb040505aacd8
+108;wall;dev;door wall_sconce;wall_sconce;door;;0;0fb96e0baf15d4d4e04170e25f20e8dd691aed58c3b465ed0d25f495c1765c8b
+109;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;4b4d37c9bcd407d652a80ed62c92dfac019f7365560e56b8728c2e75af211736
+110;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;d0a9db552659ec913641352e2e80b45ebed131d9e79cc886cc8db45646edc626
+111;360;dev;door window;door window;;;1;c64f7c6f889f45b8a25816cbbacd4919b4348a2cffb6f7ea9d16fa143a246ae3
+112;360;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;e20146f17048cd36a7b8cadb525e9338ee10e7bc182221c7b12656e344c35146
+113;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;d4319922f2dd9dd2a8344004c9e3c4c70b08800394413599975368f8588a8d34
+114;wall;dev;door window outlet_503;outlet_503 window;door;;0;3917870e9226b3c297594cd2a527e23a4891abe9f4a6528efd4b572f54dd60a5
+115;wall;dev;door window radiator;fancoil window;door radiator;fancoil;0;d4c9231d0acdce02081723f60b446c03265aaa72d5213fb2455e6de73c6d8f48
+116;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;6625e5125be635347a80c280dbaef125ca32f86ff3b0eeeef0e268878e20b3e7
+117;360;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;1511cbfaa4f681e3c5b9986450fcceea0971af68156ec8ee3f2de65bc5ac5910
+118;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window fancoil;radiator;fancoil;0;9819c820de9f7e488d5bb4ee91ed35bfcd623feea8a2f4861b4aaaeadc59a0a8
+119;wall;dev;door window radiator;door window radiator;;;1;fc57dec6950ad11ab16b5b047d18baa3d030055c0f0b094e747bf485db0eb5a5
+120;wall;dev;;;;;1;f1ac477c0f4c322d9a563bf12d367a0128b46da87e0e2e779dcd30e0d53a4f17
+121;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;b1741eb2e497a880a256e254ca85b2ea08495996e82e4c0da1ace541d4074eed
+122;360;dev;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;84deb737d399afd222f96224fb1a3885a1be36c0e6a120eecd363be3688cd41f
+123;wall;dev;window wall_sconce sofa;french_door;window wall_sconce sofa;french_door;0;d3709ea0289a0618a99fbca3c067098d637f3782c1aab50dce8d66d0cd0990a6
+124;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;1fb6e1def310b11b65195bea4502e300a89e27717e040fa5d15ecd48ca2cb878
+125;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;3b9a3018ca9f3714da93641bbbebaf02634bab6cd4efa63a6164f44b3404593b
+126;wall;dev;door outlet_503;door outlet_503;;;1;5e640ae5945b8f393fadbc8380bbb3625f41a5227a2441f3ce33e8b5230d3987
+127;360;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;a3f2cd788ce6cd19286ad913a5b6898dcc658f1f8c7bc9202afa7b1eabdc1e3a
+128;360;dev;door wall_sconce;door wall_sconce;;;1;00d433a6c2c032c9f3afa10e47c5cc3d6b4699fab2f51edc7aca468f0490c9fd
+129;wall;dev;door window outlet_503;door outlet_503 window;;;1;57f45bbb10a00b437d1350ae8999d36d3842a4e2f8b7c9a6cb0fd70fa26f029e
+130;wall;dev;door window radiator outlet_503;door outlet_503 window fancoil;radiator;fancoil;0;14808c1f55528b77775f284e33db872184ffec2acb4a24ad8ab38624237184b2
+131;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;cd5094379425c3bd5d30de709de1b8f7720aaed0fcb22e27de0e32f9cd70b53f
+132;wall;dev;door window wall_sconce;wall_sconce window;door;;0;689714c52ae9f9f5d1aa243dd15acdc20e1d3ac5a4045147039a7042ebb90d00
+133;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;173dab589a6a1d1cbf6a572d5839cc4e20c9c7f63721feae3c5d8c941505718f
+134;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;f51e591a692a4f7bbc73ecd322e6a19b933a21f7325135b5f6c5f3bc7148c057
+135;wall;dev;door window;window;door;;0;84c580699ff7b86fd35fa8f5aa5ece781325de27c726625f0a60725e749a6fa1
+136;wall;dev;door window radiator;window radiator;door;;0;641e6f17f5b0d69ad7fadd1236a51eb51c24568a1e10b1df50b353b920ccc20c
+137;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce radiator window;door;;0;36f581e0c10b9d7ffc1eda34fc17adec55bbee0a486f6c5aea3da1bb450ed17b
+138;360;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;3c4db40c44a0eaebe0df208f13ed023f9a67e063cd46cfb4b5ed0366c552a40f
+139;wall;dev;door window radiator;french_door;door window radiator;french_door;0;1959b447eb04387173bbd41fcd6e871d1b85af85a8ed91b224d686e74fd20068
+140;wall;dev;;;;;1;1a57fa54132f06d287c16b349414fa2011880daa518aec257b6137714266a4f6
+141;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;bc04326bd1519c8e0b847075825df36463b23abeb2c61e819727b7bdec8c61ab
+142;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;radiator;fancoil;0;28159b545c1dda2565bff93be242420831c847c116b5a867b803630bb376c7c3
+143;360;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;e4896cb6dd3912b05c255a36fd91dd4683c30523a95b776c148536b63046c8b7
+144;360;dev;window sofa;window;sofa;;0;ae0fef747c8417246d5209225ae8b62b3c18ee42ba1c40c78b068f35046f6b83
+145;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;33a73b1d2daff6251b97b641e65a45478c8333ac35919c317cb5cc5e9dc7046f
+146;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;184e420bf884e84820306209d0eb58f7e90726648b03b98247a49cd0dfb6afaa
+147;wall;dev;door wall_sconce;door wall_sconce;;;1;b13d6973b724b32d2944c9d086ae65a4665ae9af3c0e248782c1f9aa6df7cafb
+148;wall;dev;door wall_sconce;wall_sconce;door;;0;a3206fc9ae00ec9b605b631e0a9ec61673f72ef5e5c67edd29b92342954b4bd2
+149;360;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;69364dfe071943700fc277dddd1151f1b2f487ba4c60f49296e73e7551da57e1
+150;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;075207d03db472257fcf6d3d37b89c4a218c9a893f1c96d61982dffea04999dc
+151;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;765ccfeb1f47a5b6b48c3c5ed46bd849f96540e3c418573373abf7e8e4d3f2c6
+152;wall;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;cc7ac9ff1297be5618eda356493b94231d5c5b2a6c9641cca07161e34fa44f9b
+153;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;c08fcde49960ba4656b21e205fd33fbe1992deccf46da39b9d8ed734a6ff07bf
+154;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;dd8f0e8c6cfe63b627f1345ec7823437ff6ffe7657ad8ca4ae3deed05c8e54b4
+155;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;6fb04fb3406570f8d4c44847bdf66446c9152108f05b7c95c4aecac51ead2343
+156;wall;dev;door window;door window;;;1;2bb3bff78e3404529e1cc6d6c8f7b05b3605d49f393cae237bbcaa1644c8fe50
+157;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;bc38fcb20202453bc6d27d0b9333e028d989ad37c2bdb77353eef9e58ca6e531
+158;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;c73ccfef0f966f5cb902816d5473452e141db3e9682b5bf475cbaf678bfee13b
+159;360;dev;door window;door window;;;1;0ecdc8d946a4077491eb51949bffcd463e7c38f067018549c4a9b04bcadf3637
+160;360;dev;;;;;1;97de7c4dc97b9d99083fbed1f6f21167e149d228e231c581ea7bc0e9aa605627
+161;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;58792bd62b0d09b116477b63aa078adb6fba4cd59f602b91333bb702383e27ba
+162;wall;dev;window outlet_503 wall_sconce;french_door;window outlet_503 wall_sconce;french_door;0;69d3a4a0796d161b90905147ceb8c0a12ef9359a08b66c79da9acd91274a9cfa
+163;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;8cb80cebb70241355dd754a52dc279ae12fa7fe572322c0b6089a043be9767c9
+164;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;9a712e3a513c52199d16d718f836ce2e826e8f2fca1288e29091be2cee0ad06f
+165;360;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;d44f2f32ee7dd78f481b873bdabeb0d2c44f19aeb77c1aba540d03a1338393ab
+166;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;3b062bd8a17b3a5d2b9e656a046a63b1a27c1354626b4e5e842557c649233485
+167;wall;dev;door wall_sconce;wall_sconce;door;;0;a350dfee57b81faccccb135d35e8ecd4b261293a46cfc5bea9281aa6a8784c61
+168;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;f70aa454f307b29f689d22b54414b40672e4267d13295df0bc3bdb36fa0b8f84
+169;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;bb550ac3d1a94dc6fbd748231730df84412acbc215067c80beea89de46203eca
+170;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;9f17fe4de4add00eba0a7d8ee6b1d2d5ac408b7f60b7b6a5a48aa29087f2e209
+171;wall;dev;door window;window;door;;0;ee5cce38a3a1a04bcb9e4bd702cd438c646a4ba87d60757b6dbb107657a15911
+172;wall;dev;door window radiator wall_sconce;french_door;door window radiator wall_sconce;french_door;0;5311a166ddf75e0fac34a542938d12ed1c493bc5908ed4f05172144bdf43cfb2
+173;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;fea91254d30c08e281a57b2a0516cdc8e14d6f2b9e2f47d6da6d11ed65f3eedd
+174;wall;dev;door window outlet_503;outlet_503 window;door;;0;30b10ddb4447332069a2d29cb1bcffe675b69f8d355193aac7aef8d096096d94
+175;360;dev;door window radiator;door window radiator;;;1;13b3e7f6b134e9c0821d593237fcae5b9b05a0e96e9f82a87eb6d69f1efc13f2
+176;360;dev;door window radiator;window fancoil;door radiator;fancoil;0;9da08f40be1d756e5fa052283680e836bb1c5701098da92923412cadd96ad0ee
+177;wall;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;d5cbe12793c5ce93d074e4cdc7b2ec17cdc1a157a56bc5919d452086701de8b3
+178;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;151db89ac1820f6dbf336a16bf7ba0a1d76f4c6d5d29f255cce188099f77f38c
+179;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;772171effbb77bd059bd1a7367dbc89bd254963625bf8e6f58727009c55399ab
+180;wall;dev;;;;;1;b7429d669082c51374b6bb03d2b237d1b3acd17216c0f941b1f285ef1da0f7c8
+181;360;dev;outlet_503 sofa;outlet_503;sofa;;0;e3866589b9d41900c7db4e6abf4b1caa7f24cac30e4f5dbdab23b92bd2373f39
+182;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;radiator;fancoil;0;ce55eebfea650e4e4dc208ffe6fe8e24db52781508d740f4ce4f1bb909820386
+183;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;61cb72e86f30c95c1acd5feb5359cf3daf98293225ac0bfb6ede297a22cb28ff
+184;wall;dev;window radiator sofa;window radiator;sofa;;0;413154e309ee51a6f1cbfd56a107330887dbdfc65d0206d4621f498e7c263239
+185;wall;dev;window radiator outlet_503 sofa;outlet_503 fancoil window;radiator sofa;fancoil;0;10a67ffa0d1ad1d413102af06b4e0654868e085e46ae7447405577d5ef588aba
+186;360;dev;door outlet_503;door outlet_503;;;1;30c88072322ec9c1da281dfc0ae602f74679abdea2b10c24533d25c9960e2269
+187;wall;dev;door wall_sconce;door wall_sconce;;;1;5b1de9176bdf4929c983a0e43e8c0b418fc8c9403b994c772db492559c4dcc47
+188;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;1d6c493f24d6aa120e04bdb76a4c183f8a04e1d0e7e13c4768d5c5cad28e4e6f
+189;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;116f56992f89cad9371be459e4840f1d2e0993faa726c5ea96899ecdd567ec9f
+190;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;31ead734467c0567a8de3f41adcc097cf9366c46e63e997cfa53b85ae948db71
+191;360;dev;door window radiator;window radiator;door;;0;bd5c39dd18333c07e84607521d36c0b635cf165660a18e6367de42edbdb97cfe
+192;360;dev;door window wall_sconce;door wall_sconce window;;;1;d3d8f1632e275101b00970fa366388b3000e262f2eb646c034badf326dfea218
+193;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;380bccb15d4ae3812c8d385e79509cd21e5edeb350ad67be885b53e01aabc26d
+194;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;2a8b15839e39e931393260fadf5db2f141e2fed724cfe6580cbbc1af71660920
+195;wall;dev;door window;door window;;;1;bc1a8f329b8636f28e2daef72a115228324a01da76d0c8f523d4fd57e140c7f3
+196;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;f81f334b223a13cdee96d2fb370a7b069efe895d99fabfada1aebebf5233b69e
+197;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;02b268607a4d0408a2636f5392fea24f54f7fb6a6fbfb77ddc37e24b9ac7f443
+198;wall;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;9263ba2ad0d6788b2c760c5a4724574eca90b9098f869bc3856987ada1422d60
+199;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;11b496e5098c06a32a2f0aecff2e82271f6937302bdaa3d658e670e5e1f218cc
+200;wall;dev;;;;;1;6a285469408ffef026eba3890b6b4f6209619d7c29e796b7bc4103a63cd574e9
+201;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;7bd2c40431358fbb7304df7b8014acf684198d4cb1e07cacd55f9f9f92ddefd6
+202;360;dev;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;ac503a9a73a122b79295e529cb02f1c1d69de3d60e67249dff0c314e7a09b405
+203;wall;dev;window radiator wall_sconce sofa;wall_sconce fancoil window;radiator sofa;fancoil;0;b99d4c42182fbeda3b1e9aa311a7783df197d6ef155ce86663453d516e23cb05
+204;wall;dev;window sofa;window;sofa;;0;544df0ce99490ab0c0a4bc8de023fa2a6f1f7bc1ef5340a09f424d30bccbcb2d
+205;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;a31900faeeccb862a08790f24ac4da2776e2740008802a6a90e8f00462e8ac0b
+206;wall;dev;door outlet_503;outlet_503;door;;0;9aadc64f0faf3f3e757d69e9821d867d1e7e8b21d1c9c9fdc626f68409560acc
+207;360;dev;door wall_sconce;door wall_sconce;;;1;11af167d56deb18857a0c3df3679447ccd49f9841087cf6a8c7d70fce4d7103d
+208;360;dev;door wall_sconce;wall_sconce;door;;0;a20e81f398466bc289cd7de12d5be099c0e84df070f2149833ece69a55a046a9
+209;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;71077e4fd3d43192c9ec6c3e5c7361b2a618d7e73b0920190158d0c0b71f4048
+210;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;9ec9f9cd563105b2142df0db06368c8607799bfc8241a2373c341bfce086f158
+211;wall;dev;door window radiator;window radiator;door;;0;eb4c565c361a9ad574cfe9f9fd456d4fd4271bc754be1a33b9f31ed2c0d7fd7b
+212;wall;dev;door window radiator wall_sconce;wall_sconce window radiator;door;;0;5cd8154fa9b603c0f7f318a10cccda616b7806403344400fed754a29c7bd17be
+213;360;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;a61f86932adedd776a554173740f2062f7f3c8cf4700d67b9d101ef43463e3cd
+214;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;3e404e198d01127d7d072e4b37c45c6e01398cfbcb66b21be84f9264cabce636
+215;wall;dev;door window radiator;door radiator window;;;1;cf2d5cdfefc5875ae7bdd2a304b409442b476d2f59501f80f4299882df6a5d1e
+216;wall;dev;door window;door window;;;1;34801da4d23e95ce34437aee1f2eb5a28c7e11fedb82120d3c2fc97c654ba3ee
+217;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;e83bdc206c6bff9af24ebed6df320e9c8207c6fa12ed4f7b92c338fec13b9fa5
+218;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;d59ba0246639c134add45959a475aafe1332b8e279d2ca5ffd221250f42fb157
+219;wall;dev;door window;window;door;;0;68f1ed875a713f39eafbd0e314a81db8c23a262e4180087e9266d9453fc6aba5
+220;wall;dev;;;;;1;12ec477e5cb9baf958f6784526558e40ae72a2224e4aabc40b4f2125d1138fec
+221;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;96675b582b3508ee622e6de59d997c92be6f36270b8e1f54d7928d91d91eea21
+222;wall;dev;window outlet_503 wall_sconce;french_door;window outlet_503 wall_sconce;french_door;0;f7cca45573b1b5e9579df385a6dceb50e8c9616b59c0c28d6488d00fe8790ee8
+223;360;dev;window radiator wall_sconce sofa;window radiator;wall_sconce sofa;;0;175c4bdd1d9a9fcc735d0a74e6c2c3d61250c4a2a9e89a08e18818ea82c5e9b0
+224;360;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;0c9ab1b746286242ca46ce93118bae5968ad681cb5209f700be477b8746dcba9
+225;wall;dev;window outlet_503 sofa;french_door;window outlet_503 sofa;french_door;0;bdaf2bb45cd3961a9d883fc976a2ac5638fa1ca3cafc3fa0266fc43afb6e8b24
+226;wall;dev;door outlet_503;outlet_503;door;;0;5d7b5e3979949b60b0f411406e163d2ac1a51d289185f90c18482dc44c92ab2d
+227;wall;dev;door wall_sconce;door wall_sconce;;;1;c561b4a2a9bf66091b073259f8bb6523334873db5e85905bf9de2b742fae868d
+228;wall;dev;door wall_sconce;wall_sconce;door;;0;c198609d32f1ad6263036b6274c10f78db5d7d534272661fc071284a55265aa8
+229;360;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;10492f03b2acd2f83052471e28b6a199e39bed241f1de5140fc24b82cd8620b2
+230;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;d74c39c555aeefb6c10e0f29a32f95619c408268fbb62c5db5b3fba16c683879
+231;wall;dev;door window;door window;;;1;29627ec76b84d2857304a55ddcfb60070e808796454809aa730f7084ce91f266
+232;wall;dev;door window radiator wall_sconce;wall_sconce window radiator;door;;0;84fbcf19e0a6669c46c1abea3157df59ee7aec11675128b4decfcecee85ffb24
+233;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;c635e78274debb810c234350f30836147b564c7707857ba32041d660eaf39e18
+234;360;dev;door window outlet_503;door outlet_503 window;;;1;80080b2ec61b5ef9fd687eda3efb2506450705ead9b00bbce0d23be308b5d702
+235;wall;dev;door window radiator;french_door;door window radiator;french_door;0;b2b906a8d0100338ae16ed174f55b9f538ec2c5053940b4eb318d03df4105b0e
+236;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;acbc6b9dabebac2fabe1f7d71e2af493328818111c484cb95d63d336b099c9a0
+237;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;95bd784b4eb88099d644d8871feaec68c75295d0ac9221346b2390d6217b1986
+238;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;3775c30cdcb4ab4b6e4b0099e7ac46ea9d4ac883fe305527a22d4ce03d50ea01
+239;360;dev;door window radiator;door window radiator;;;1;1818ed2e9a15516a1f27ba8bd61dd4446ace49680fd19f42245a328d68e579be
+240;360;dev;;french_door;;french_door;0;2743e4b3a1a5bea8f2e4c6f954e208b91b921136356564fbd72e1bffadf80bc3
+241;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;a0f34ceb5f5e40d876695be6921b9fd2eefb473a492cfc099f921c09e84d22bd
+242;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;c341519d1f22befa448219ed65fec68b82693f8f432e31d8613ecbd8c80b2023
+243;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;0fb536b933d3784dd25cf88756553c04f18cbe6c4d01863026e714a8e3a39f45
+244;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;a2b11c7ed637a7c944d894865532a3658532aaf0595f160a630436d126b7fb72
+245;360;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;41b68bcf129552195f1e8aa1c6b608d0a992336643af8d5504d6e2f457a2c32a
+246;wall;dev;door outlet_503;door outlet_503;;;1;ae7aec8102fcbc2c9d831808dc29009daad86f813a01446911b06703dbfe644e
+247;wall;dev;door wall_sconce;door wall_sconce;;;1;83634e0f77bbf0cab3a019c48f8d77f7a6304b7f9027684c28cc6e9440f9d115
+248;wall;dev;door wall_sconce;wall_sconce;door;;0;7d4e2295ca7252201b4002787708a7047cfb194105e8c68f5a2a13c58e6b3b2a
+249;wall;dev;door window outlet_503;door outlet_503 window;;;1;77e03c57d3e8fc1444247befbf7d36084590cac9a4e4fe2019f1cca3c1950947
+250;360;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;45b5b84ff2e294ce9ac9a650fc82e84ef13712e955f65d9e034532569326232f
+251;wall;dev;door window radiator;french_door;door window radiator;french_door;0;e5e43c952e5efcf765f6f82dcfc0037bb6c2799426d1fd9cf65c58553125fa72
+252;wall;dev;door window wall_sconce;door wall_sconce window;;;1;f4a3a3aa5ba226b75e4cab85f9080f70a8d8ab8ed52f37053e89ba153e843390
+253;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;door;;0;ab2ad0108a13536753b9b1d6a3d26d2e879d33fae88663fe1f7c4b56de83b410
+254;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;b8bdec0e4bd4ef449558ce93ac8f03ff43e94bffd8578e5a8c5823ba3ccefec0
+255;360;dev;door window;window;door;;0;07fca1a24423e96f9293c07f46226028f42f14de0b0857a100cd5b09ac12974b
+256;360;dev;door window radiator;window radiator;door;;0;6ff816539070b87b444690e3bbc9875f1d500def22346229bd0c1841575f351b
+257;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;5764c0241384c7567630d8e2798551b2f74743b5f888973dfc5747af4a473749
+258;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;a5059207b360df88c78d128f2317c76c91029bb94c72c1810a3ac97ac9249613
+259;wall;dev;door window radiator;door fancoil window;radiator;fancoil;0;fd8faa8da1238ef3e2f313bc303605cfc847e1a53388a1b08860af397852483d
+260;wall;dev;;;;;1;c34486d3cb72cd0a98f73cb3b9cf6916691f487f30a6b1869afe4a5a34952247
+261;360;dev;outlet_503 sofa;outlet_503;sofa;;0;41038b0f5c23441f53d69290edc1cced641d96170b145c2d5bc3b184200274c8
+262;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;a7571cfc410bd424488cf62760b5ab72cf9d480837f7d963c7bc0760ce20c7fe
+263;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;616044d043fa13f80d6735994e7681015d4828320d4c3d59698db134d9c0e9b6
+264;wall;dev;window sofa;window;sofa;;0;19e74758c60b8a57579a565dc7a2670e17181f8b26d6665c65af8f5122ac9015
+265;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;e788ae1eee2596089f20ded02674f7e4b73ef529648a589f233728d24c767410
+266;360;dev;door outlet_503;french_door;door outlet_503;french_door;0;2330c14b8c827b061583581df601864737b35a23cb8f2db185c9e10ed3189f18
+267;wall;dev;door wall_sconce;door wall_sconce;;;1;d157619c7b524f960dddd35d5281b2bbdcf696f52c89af6033ea73343a0f8d27
+268;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;d30035c432e974a88df80d37da9c911834f8a657389276fa4a44c545192b0a9d
+269;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;eb53e516c0339ee1136178a6f9a76838207c6290699030a422dad7ad95f1a4b0
+270;wall;dev;door window outlet_503;door outlet_503 window;;;1;46f99d5eb35bd891311bb8e79de49e96abadc1f2974bff8f72753f1067178f5e
+271;360;dev;door window radiator;window radiator;door;;0;bbd8bed9a1ba6c7e19861ddd0539470f619c0bf9f75e61bd08e34eaee3216b2d
+272;360;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;456f27d80d42e29b03898e16a4ea14c24786b5843991d4e990e27250df2640cb
+273;wall;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;0761804c56c20349415ab560103e0d8e07ea84b09ff180e52f88b94657b35bee
+274;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;c49b096029bec9b58072fd1f616ab420f5cc1b8509f0b422e46fb67ffae6ff5b
+275;wall;dev;door window radiator;window radiator;door;;0;03bb583e1ab2abdd8a9e24307c595d18362449e1e84be7f7c8916839e85c016c
+276;wall;dev;door window;door window;;;1;68badec232a0ce367eb2abde36b60f41d9627cc5e1702719beefe866bd3a6fd8
+277;360;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;ec3673181b8002a435d39f788055137d629ef1c2516178abc796d815d8afc980
+278;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;door;;0;94588cd41daf10bd4576267e98a08614af121605de7af60d56566f624c3df4e5
+279;wall;dev;door window;window;door;;0;733167b8f0384a59319a5ea38162f729a9714cafe042cd2b3b00f33d56622fd1
+280;wall;dev;;;;;1;5697f0c0ef072db05bc5b36d54eeb77e9f5404b2665eb0d08bbb4db33d772846
+281;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;ff538fc644af50095fc0b220772465d4dd71b58e6cf83ad659d5b1525a8a39c9
+282;360;dev;window outlet_503 wall_sconce;french_door;window outlet_503 wall_sconce;french_door;0;b96ce406d43cee704729cd7157dc6922a7fce86c17ae9855b2c52a2403746d88
+283;wall;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;219aaf0bf9c63588553af674493d82e0738d1a4d6fc339e4af0dddf75ebac33a
+284;wall;dev;window radiator sofa;window radiator;sofa;;0;c2c6b7d917dda96988f1484d79c4ada86ddbe4be1810f4c22c5501f3a768d8a3
+285;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;90964e8834fb5f06dd17d37fd4bc39294ddd6320c9710449de1f18eb32f8cf99
+286;wall;dev;door outlet_503;outlet_503;door;;0;1a129920a6905dbfa2e6e3ee3c64c1048b0ba33a48ef29621f5ece77db88a0cd
+287;360;dev;door wall_sconce;wall_sconce;door;;0;8370ddd36d4163bea6c6367034deabb2e3e463aac7a1bbc6a5e367c88f10c64e
+288;360;dev;door wall_sconce;wall_sconce;door;;0;0c7be06826c38bc05fc2b0f18bdbcc6c95ec56cd627e9997f6b4b5c7efa53885
+289;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;efcca1e1163cbce995f723599540294bd442668ee93707c5b89469a1eb1e5634
+290;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;886fb286abc1511129a0814c7f0fb20f2dcada162c12f4dbb7c410287ae3c716
+291;wall;dev;door window;window;door;;0;b0231b00b2f215091a2033059c24eec59c1488828dd6dab0b5118a3b9d725c34
+292;wall;dev;door window radiator wall_sconce;door wall_sconce window fancoil;radiator;fancoil;0;839e30ee7792f3a3a9e7ad90d5974e3e9af4286d460a1cccecd2dd314680e28e
+293;360;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;9184eabf58affa1ae37c4cbf0e73177777800f411d81ef50c9c452f3f23ecccd
+294;wall;dev;door window outlet_503;outlet_503 window;door;;0;549418540ebcf88ebdf9cb0a69aa399bada4f4a967d159a2e07480831145978e
+295;wall;dev;door window radiator;fancoil window;door radiator;fancoil;0;578a4ac7a75b0124a27c1906814ba02650ef8691eb2f8451c7bb9dee42e9a7be
+296;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;0b9921b3a021fb7edb332977fcce1194747dc714c2375673ab06781ba8aaf894
+297;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;c9d7a331741f330c3c273b78c6c7a61ba801609f04d0980a94e85a8650373a78
+298;360;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;e4a8c2e17e628cc2fde926256e4a8b17af7bc9e7861e47ee1c96cea4c755dfb4
+299;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;d561fce404ad8430a9e85cccc626f172decd63a4663cd3c5a461ffd2e136e880
+300;wall;dev;;;;;1;7407e1bf02af0b46e06a90755bde9bc3687b5c7c5d61a97cba3aa7d2b12e1273
+301;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;e91938a8427c856c9e6e2c14b7b32554b1d72bfa845998a708241c1b3935a84e
+302;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;radiator;fancoil;0;3ea4eee6c885a9ffc63c4e2b50bc6007330a4822ca167ebdeeb39dddbd999ac5
+303;360;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;c1e65a699e51916d326f0ff47dac6bc1ffe72a38cc4e17a07bfdd21078671cca
+304;360;dev;window radiator sofa;window radiator;sofa;;0;85fd86d63901101fbf49d5361f7a5212874bae3b64146da6f715b087aa82fc40
+305;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;edc9a43680c34e4d12d31192fb220553714cc03793996d4b41b4340d6e6ae547
+306;wall;dev;door outlet_503;outlet_503;door;;0;7b2eadc24cb1035334a5a203b4467f3c5b6c87b70edb46f5760c002f53f0db60
+307;wall;dev;door wall_sconce;door wall_sconce;;;1;6c1d041d1cd3a26abfcb2ba4203693a7301a7dcfb06b718dd3542e26a142a10b
+308;wall;dev;door wall_sconce;door wall_sconce;;;1;a0345b526baf8c9b57c789541397288a41f7a6a69010221d76004eef2995f47b
+309;360;dev;door window outlet_503;door outlet_503 window;;;1;bc361579f0350e875fc36c863d22971b74fba8398b0f0865865d516be8cd692e
+310;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;2dbb58138cc5e0b8ed7af6b48a7ab7c2465a105351a2f15548f6cdeb5086abf7
+311;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;6ea426d9690a6e6e0459289dbd95d6cf62cee4c826283b9e4df712090db49188
+312;wall;dev;door window wall_sconce;door wall_sconce window;;;1;7d95e4d0e3b12e4cf22a72b1245a27cc907395de92c66892c93c0a46e9d67dc0
+313;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;45a3a11a9bed4b34cb8bb6a18a0b1f9e3a66ac28ebc1c20a8f7fd375c1c992ca
+314;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;09e0c3a8cfa7486e553405fb89b723dca3415f518c5932d60238c4d58a6874b3
+315;wall;dev;door window;french_door;door window;french_door;0;1ac3b297664ad40bf23673df1961ede464713f718fcf6fd389a8c965df4735d9
+316;wall;dev;door window radiator;door window radiator;;;1;8acdb35011ef2e38728c5f764fd2c360fb4c3d7a16874a89b189145c32322297
+317;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;587a1088ca525e5d6cf46a33e42d9947836e730a6c392b82e6923e6943d586d9
+318;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;b40f0284ecae9e3fed92eeea5166aeb95d48bc75362b8b02fc0f6a8e52d878c2
+319;360;dev;door window radiator;window fancoil;door radiator;fancoil;0;e6033b6081580660c5ac894a5169c1729d8790cb4a67658445911fa53fa7c531
+320;360;dev;;;;;1;cd946afeceaca0097915c7135c77571238e51f2ec68317dca09e9bf8dd960048
+321;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;8b3ae6e9c01ba9007ec65600bdd1a6214b80414d4734d75193cdd71cf90fb9bf
+322;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;c9275f5f0cee7f8eb25cdc1a950ca13f3a9b8bca777c16066669dfde978b2c75
+323;wall;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;2cf3231476cf46cf8d967f1d93bf72874d95a933a0e55b6d9f30639d2d215b3d
+324;wall;dev;window sofa;window;sofa;;0;b5b9421c67af32642b6044c6a062b68cb0a4de0f043cadcd2c4dddab570eddc6
+325;360;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;18d0fadc5f69ce380ae0c7992281a92a9be647cd16458a268818620e4cef1ada
+326;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;65ce050d8cce5f1a0656912ee9914a093c2b0db533eb4247fc4311cd988c542f
+327;wall;dev;door wall_sconce;wall_sconce;door;;0;9ba1f7b3619ad5ac52cbc4f1fb0eae59bf65300a88a5e4874d8cbd8a54029945
+328;wall;dev;door wall_sconce;wall_sconce;door;;0;e2dcd6a3f6836583349aa82c9b81516471c42706e1095a6d3c7086a41acc1496
+329;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;e01f86df8da97ac986a679651fd36a6a9d70d0e8b233f4754f234f9841cda391
+330;360;dev;door window outlet_503;outlet_503 window;door;;0;d75044670b1c6baa64d2a223eede3469f23beb89a9e9e93d21bd6797605f7906
+331;wall;dev;door window radiator;door window radiator;;;1;669aeb71c52ace7484e90ededcdf01f57720d39ad9043e8e4de4144d86622b5c
+332;wall;dev;door window radiator wall_sconce;wall_sconce fancoil window;door radiator;fancoil;0;36ba2d61e07bfe172493cedc34ae29a7a3b5c52b5005b02906c9bece23f6acf7
+333;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;33ff809037b3d717b80f3aba7e97b18504e382f854b6b28afdb39fdf9810bc04
+334;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;5d1be6b182049cd2bf39dc903460cfb60bbe48075de5efbc52c15d8575a8f7e2
+335;360;dev;door window radiator;window radiator;door;;0;14a70f13eaadb74dce44fb9416ce83b16469590ce95bebcdb732a47bc12de43a
+336;360;dev;door window;door window;;;1;735c020e68fdd40f512159da3721cf98a25c05a3d72baf898092f526732af902
+337;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window fancoil;radiator;fancoil;0;f8b1389427ea01f3bee85d20b709c81426f64bb385d3c702a87bd5682db5f71d
+338;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window fancoil;radiator;fancoil;0;6e0084ce18469f2d7de6280689774c06a1ff7231db1feb537f3bdeb3e84eb2e1
+339;wall;dev;door window;door window;;;1;0f0e7228ed96ea9dacbefdb0178b3f30eaf0fe72aa1bf0d4a9d8ba62bf6feb03
+340;wall;dev;;;;;1;54fbd15a630173fe10593a852759ed5910de50a71bef7f1ab147fd5558163db9
+341;360;dev;outlet_503 sofa;outlet_503;sofa;;0;9a5e3a9cf39ad5814c2bb0ac84a6e7ffeda521e5ae7f5f52314aa05867a92fd9
+342;wall;dev;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;a21ef93c2a41b95d5d7a877e6ff4e604add58485be1324d877c0cabdef642040
+343;wall;dev;window radiator wall_sconce sofa;wall_sconce radiator window;sofa;;0;25da2fe3208deae6ac7849aff461b6ed3e002db161364d39434de608d9b6e378
+344;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;9a59b296c54d7333e8d27c8f81dd44d20586c5ab3b156a7e6c8f31dc0ee98d66
+345;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;26407ebb251c506b2fc222a09500bcd157977d8271fc816d5df6af62b8c752f3
+346;360;dev;door outlet_503;outlet_503;door;;0;f8b30ab9bc9fbcceb94fdb534d5cc5709ce34e28f2ec4a0e3d24a51a5d1c1de8
+347;wall;dev;door wall_sconce;;door wall_sconce;;0;d95c804ec9ccdedc0e21b602f15be99f16fec44348bc09ad9d9dd87016437f1c
+348;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;e79e3501a8e786abe563a9eddce3639c1bfad2207522f638c31719f01d9e3b69
+349;wall;dev;door window radiator outlet_503;outlet_503 radiator window;door;;0;5aac0c75839b2afefbe0591fa79ccd20b2aeedd3d43866184b276ff18acdb6c6
+350;wall;dev;door window radiator outlet_503;door outlet_503 window fancoil;radiator;fancoil;0;9d485f042e09dc2ce84363c9c26184148600b7553b784362e405dddc9fef319c
+351;360;dev;door window;door window;;;1;1b0a48e13b83e3307b410c38c96de18836cafef2e0c6aebc21f424e12f6088f3
+352;360;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;525edd93b1dff102e8a936c05cfc7a260bb6206359521a4874600039b75ac9cb
+353;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;door;;0;638dc288824ff78ed5dea6f3c37c9df521291b9c2ceeea0b774513f0916edcd9
+354;wall;dev;door window outlet_503;outlet_503 window;door;;0;2c7a6a1e194a3103cdd1f5709c20f35840a85485b22d79ff5c99bfb42a196c91
+355;wall;dev;door window radiator;french_door;door window radiator;french_door;0;d71c9d6bfdc0f013e7c3b015375ee92c5540f08fc887fb984015dafad314fc2b
+356;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;39a575bfe63cba608c9608f55d9dc9c14f6df0dd0a497bbafea40330bdd5b115
+357;360;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;f299cfe27e323d9ddfad987dd3c7497931fe78622fa58c73112bc7be3e955e93
+358;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;ba2c7cb157507b8abc6592526ac62aeb90569c21add38679f3ecd07ef4f69b34
+359;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;2b297cbe17a8a9b35bc8f9ddb00b1506575dc7b83c3ede3f7d690c12126de631
+360;wall;dev;;;;;1;2cb18a25a3d529641b97afcc67d6e2145ea8323c04c178bcd9d04531f1fc53e0
+361;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;e4f3e50b61c7fe4e7e012112b8f33435515e02415e49db17cc5317a7d44af7f0
+362;360;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;9c141ec408ef72ae20b551ad619483864a196c06c57dcb6d1fbed25e9de5718f
+363;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;859e48dcb2a4850c8cf367ddfddc2a93fc06b883cd99309312901e8a9026d7d5
+364;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;5927cca6b13cd077e2b8a9a9a4eabdc597e8eb5178e76396743bf1a30a820fb1
+365;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;8e439db34b05ee1937ae1659c2a551760966f5e7a7ce5c837abaa030a1c5b362
+366;wall;dev;door outlet_503;door outlet_503;;;1;5df1a9f658e5e9df114d82d17489dc46bc5d99427b3752e08f0dc85cf31ae306
+367;360;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;8fce67ec7834115c9957caf3e32e299ebdde735e6bcea904f4814aeecc8439e3
+368;360;dev;door wall_sconce;wardrobe wall_sconce;door;wardrobe;0;3f9ec412b13ca13ff6de0e22354c0771970db8b9f8f161665876095a904b324c
+369;wall;dev;door window outlet_503;outlet_503 window;door;;0;581774f89ddff0e6df4cf2558756bb1d14faaa30eb72a0e3752f15862026a2fd
+370;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;a2ab5f3a6bd997af6122f49c0a069068672a5e53f358b3e4cfcd23a097cd098c
+371;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;2b1e4f3e613e3ece032578a3f4a52362573630198612e2e146c18fdbd2bf8b76
+372;wall;dev;door window wall_sconce;french_door;door window wall_sconce;french_door;0;ed149942e4bd7fec696df0a9d19d072021f7c09040c1987577fa788609b65d4e
+373;360;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;5819d8d498a1ab5f0c8f2bf3aa89a00860c212f2911bd53140904bb5f1da8b81
+374;wall;dev;door window radiator outlet_503;outlet_503 fancoil window;door radiator;fancoil;0;277acf2431ecfe009c9d6c47c12f0250e53ad8f64ddd0bed6c0fecffe837a095
+375;wall;dev;door window;window;door;;0;c557ffb80272b4ae91d46ab033b61744ce52c5719ad0496a23b5a151797d4eec
+376;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;fa0a63d878f79b636046611c5072fb7b2ec3a8866cee194b40c2654e24132aca
+377;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;c88e65382ef975d7e472375f781ac3729a8f1962104f9d06a5ef92f2a95e5e4c
+378;360;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;6541817896df2b0af901ee8844a30d3cc0f226e862ec4f0cec5e384493d77e3e
+379;wall;dev;door window radiator;window radiator;door;;0;4309968b207d67530960405c0c747de9e151103e12f85c65979bf975932f74eb
+380;wall;dev;;french_door;;french_door;0;c330392defdb523a495a35d866919764ee45c9f89046b16e11abd9fe070c6e52
+381;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;751ac0c9b73bcf4bc3a5d1b41c149761e58e2f7967864db9d241b757d040c82d
+382;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;10a7b4e5ce1e3aee1985de66bd69f3bf38648d46617f457b1e0efb441cf5d0e6
+383;360;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;5f70e64a8940c0433ee715f98b9bcdb4c1e5c392e887c70b8b668971f8d2e75f
+384;360;dev;window sofa;french_door;window sofa;french_door;0;3a7145492d670e031a415a96266cee667cc33d47baa93c55c76ad51ccf4c60c4
+385;wall;dev;window radiator outlet_503 sofa;french_door;window radiator outlet_503 sofa;french_door;0;473bc597721b2919994b50b8670bee176140d5beeabcb2a9df609f0f70cc3690
+386;wall;dev;door outlet_503;door outlet_503;;;1;9d0e4ec1726efe1497f8854f2a77e78ad6e3c2bf7c1c97b6e30cbe51b37b1b94
+387;wall;dev;door wall_sconce;door wall_sconce;;;1;2e0f886ccb4c6eb738e66c3ddc2f65f8e7e539a55a896fd994ad94a5be7d238a
+388;wall;dev;door wall_sconce;wall_sconce;door;;0;e3fb7d49aadfead402abd7725d85a041e8d66b880330832fd70ee9ce8e6a094b
+389;360;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;e2fca588f20e131f86d6c775383fc61d6cd3f95d0bbb92d3f72ad61f53fadba6
+390;wall;dev;door window outlet_503;outlet_503 window;door;;0;7095ec55b05bad14806a7ccd794a5cacd4c2062adedd61e10d00f7829dbf36f7
+391;wall;dev;door window radiator;door radiator window;;;1;89b1937c9e805d18a4c45ec48c7d0e48c11b8c817fb43b5811e43b690257e6c4
+392;wall;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;f7241381c655795975fd2e071124a4727547ec100995735b6055128561d9a9fc
+393;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;b3774359883f2f736807bee2e70f7e5030f7df0efa18f82336bf9bf2faa65b14
+394;360;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;59156f961217bb5745615dab4f1370ded4d961231420e041647729f61afe99d6
+395;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;94287ecccdb260122df1917dab7d9ebd1f428af07e78a4525043ad68f6b71f83
+396;wall;dev;door window;french_door;door window;french_door;0;95979f68b1eef7e4a0dcc24fb5749dca51c8195c1b6b180525be325b6dd5ddfd
+397;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;e6f4d4a3e1e509bffbd1203fe263afe6d7bf77edaa776c6deefb0ce239f1c2e9
+398;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;0eca311669afd6550c4b0a467d16b8e3b47cd806518569ae3c86630bdb12217f
+399;360;dev;door window;door window;;;1;23dbacf71c088373d0263e9a2c57ba42937684e60907fec554219408ddc9c545
+400;360;dev;;;;;1;284bfe0d3962054e0b44036d09e3561c80b378a5245768062e931d2c97f20c21
+401;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;cd14842169365eb3a2d48221ef8038c51eabe23626b7a564e4bad2efe7c6f8f5
+402;wall;dev;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;742dad7d1ab34e180e6f0a3ec1512545bd39b6b536b0573310a8cb9a05b80cdb
+403;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;6151c898175ae6d9ded066243a6eb9ea480e7042c85e1da9b52bb113d6b18895
+404;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;c13562b100f8d4ad6b8954235e9ba75ae5073c77ff1178ee9b486d2a3a9d4c1e
+405;360;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;1a61ccecb80cc0b3c9f21fc2f46e4c9fe9d5e27f1872b081444dd922ef26d57b
+406;wall;dev;door outlet_503;outlet_503;door;;0;8c84a7dee0e1ddae68f9d578ebebc66d9992f6c4058915157e4f531c57cca042
+407;wall;dev;door wall_sconce;door wall_sconce;;;1;66bc22d839cf04538ee0cebb6e5a34b2b4826f9bcfb1467a7ecab3a036be5902
+408;wall;dev;door wall_sconce;wall_sconce;door;;0;86264b1bd3881ce7fbe6956823a9fce05e26771feec5212679935a11f84a3582
+409;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;37185e5e8097d9b8af9ad9d3164c23d83123cf4e876bd7e41ab3657cf220697a
+410;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;b79b43ceb7bd942458cce4e9c5aa09ac6bbbe32798ff14ab752f9898964b6429
+411;wall;dev;door window;window;door;;0;2e6b3d3003a9fe25b64af9ae99751b7eb860c921d3d4e4da2d19b6ed6bfba6c6
+412;wall;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;c147a1db59ab9f9f18c91166b34ae69f2610608237012ab85b19ebe97be9eb08
+413;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 radiator window;;;1;44c7df38b3fb05743ca8fe3d5defd2a460a9fd410db44700f512bf4c4661538e
+414;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;1d4f5721fe14fc0d7f2747d5b485cd73f43f75039665b57002a1ad09a3fea7f1
+415;360;dev;door window radiator;door window radiator;;;1;8eddb848f391fe0d4909fede2f26917bf7b6746f3e319ef4c81c636074765b8f
+416;360;dev;door window radiator;wardrobe window fancoil;door radiator;wardrobe fancoil;0;9f54481bcc3ee49988a06b8388b876db442891c42e11c32a380446b127d20ba2
+417;wall;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;a4966eb8cd04478c58eca12d8edbd1137321c52b4896fa8ad44593e7ce4b2d8e
+418;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;ecb3debe70dad3700435e1f11e8d95f12d2567e1570fd2a388b47c45503f4ef7
+419;wall;dev;door window radiator;door window radiator;;;1;9e035411b08156d808b9632d73063c8fed1d2c4e954fa9e3ec735212bfc11c93
+420;wall;dev;;french_door;;french_door;0;9d65bc88321e130617a004c11138099a735dfcde3ff2aa62a38da4ab2561b8b8
+421;360;dev;outlet_503 sofa;outlet_503;sofa;;0;02a135d7aaa34e36b1adc2e568107752990cb082966eb6e1f2a93cea0c056a9e
+422;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;radiator;fancoil;0;57274de186d8d52fb333cba97a704b94f6baf0896127806a00e6dda5ca848042
+423;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;c2039a107485a763936ca8a03f8f1c9ba24de9a72bcc2d1268fee3f047c54c15
+424;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;0b0a4eaa50beb5cb754ec34088367c069c3944d8837308a2522828113bf464ac
+425;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;dd6a9e8eef28384600ae3257a3bc81800e3f87fd2e47eb260bcf6c7de12ea397
+426;360;dev;door outlet_503;french_door;door outlet_503;french_door;0;eabbcfc7b45393be1c3767cf9b4ef0413549835dbc17ce2f0ee9099e3a321273
+427;wall;dev;door wall_sconce;wall_sconce;door;;0;ddd2ed904e77082d47b9ededf9229bf274dc50c6ae181cbcc88154ba1afe3735
+428;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;cc423c6925f3e684f93967c740398116aa22429fb73b6f32488b8785fb42c60e
+429;wall;dev;door window outlet_503;door outlet_503 window;;;1;aad7cb46289b41daf089c813e4f31d216f26f7364b55a5eda5ea4562696a82bf
+430;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;1ac7c3194822faf3714169a1b02e7d2aca41213d58a46e79ba66f0d4a6c99265
+431;360;dev;door window radiator;door window radiator;;;1;34121c65907d75d3e241a3bc9f00c9c178272c59977c58deb378613c73a0cec6
+432;360;dev;door window wall_sconce;wall_sconce window;door;;0;105c9ccb30dc2c77e847e4fc619b0f9f461ec6fc221124afde84ec757465ce77
+433;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;1af8d8cbed7c0a69b068eb1e5628d5b440f459657dc7b8e6345857a01c3dcf62
+434;wall;dev;door window radiator outlet_503;door outlet_503 window fancoil;radiator;fancoil;0;05b22aafb55b727e85e3e521d3f336c30b5a5378ac75de178ebc6f2f854b8385
+435;wall;dev;door window;window;door;;0;29c14dc5ee96a8bda847f21aa4de97491b013f9d6e298a8d066b3264d857d5e4
+436;wall;dev;door window radiator;window radiator;door;;0;7d5d61f95c9cb868ce5ff7a97e473eb8648563511214f00e6dbb192d536b5126
+437;360;dev;door window radiator outlet_503 wall_sconce;wardrobe wall_sconce outlet_503 window fancoil;door radiator;wardrobe fancoil;0;39e8f254c55f932ca7fbe74f2f2805031e64bbbc6982a19d5057b7bb731b0f47
+438;wall;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;48c8c7b227b78149b44fd4b59d441ea19136a2dfe69a070161d50c063d09c7b5
+439;wall;dev;door window radiator;door window radiator;;;1;fb6fe59a12328cdaba6c7b3195a158b41e93d4f4d4803d7a180d052724040290
+440;wall;dev;;;;;1;fcb804ef489d7e6403151d050ca8455c4271639164cabcc3220ba9ca3f505ad9
+441;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;022789efb4c6be669f4b0fe23c10c2b7ead3e6c902cd027111df587d8a31b7f6
+442;360;dev;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;fbaad726e9640c427a831021c62f5e156ca2371e53c621781f41b0793154c102
+443;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;43a0df8b17fa156e5ce7fd46642877958b6966537cf8f44b1078346b9baf71dd
+444;wall;dev;window sofa;window;sofa;;0;0411b94125e65512a244df8be29f81ed0ed987b7136b7cca6c3a0615a6212403
+445;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;6d18eacd319150537967d5fa95e92fd64de22001ff5b8cce1637b949cf23c05f
+446;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;5345f3822ae12968c871211aac978939328c8206db263dc080f40af4fc84314c
+447;360;dev;door wall_sconce;door wall_sconce;;;1;354725ebffdc2e212c67d6f094c17bd65b5c09cd24a58560e8788d830d1df7b1
+448;360;dev;door wall_sconce;door wall_sconce;;;1;25124f603976fc8b459e63a8a1822e1b46cfb31f9a2d251a6e7632f962f189f6
+449;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;92cd66fccc4590c0820831f0c9e8f9ac6534d6244ed6367ae3f993762e41c3a1
+450;wall;dev;door window outlet_503;door outlet_503 window;;;1;99bc89ab0fad2b23c98734dfc3f4409fedbadea8ecd9f211f46956d8591bf35b
+451;wall;dev;door window radiator;french_door;door window radiator;french_door;0;75b62c1373471e5e9d19811b9ac2c66b843bc368b24abeb67d4aab33ec3a23ca
+452;wall;dev;door window radiator wall_sconce;wall_sconce window radiator;door;;0;961dd3718c4bbe7f8a5e2132fd4c6c91243817190a19633b4f192664aed79510
+453;360;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;42193f0500573430a6edb426eb867c6a2390bccdcaafd371f08ca8abf942108f
+454;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;974292eba0ec22162430c7f4a3b48316490aea77ca8759915bd3d437944848f7
+455;wall;dev;door window radiator;window radiator;door;;0;9aea9e1341ac097f61d6d052a5fb81ee5a190433d1bef90b3eca34a3b2f5864c
+456;wall;dev;door window;window;door;;0;a66ed608366dc8c0bb62519d9757720cd6652040976655ba6638f1c82e7c0394
+457;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;4805d683be569955c73e9027e224d2d6e7f842fd96d3944c4ebe8786b529f777
+458;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;97d4e309adf3d7b9ca75f89194ed97dc76cedb6afdf6891c673fc7dfb5e763f3
+459;wall;dev;door window;door window;;;1;a5fee40e0de679e5882d67e6fdfd5d8103e025e548a34b9ffb3f3519c5d98b17
+460;wall;dev;;;;;1;b5d065c57f87e508a28f5ca453d159ad761edbcc801aed5bb4fc78a15e9096da
+461;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;181870996e2b09eea1b6bb9b933b8cfadf4fe227ba876cec920c95c690fd5e4f
+462;wall;dev;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;85ecb4a0daf0a6f9e50f91a3dd3b442332da4bab7804d03e260c715b33fa1edc
+463;360;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;28977e67ea99091d20be8cf46f1aa0828226f3638a4aae377c7e2073ff6618c6
+464;360;dev;window radiator sofa;window radiator;sofa;;0;c7f4142c06d2611a387fcd2c0dc8fcba2bb452515dd6c9be6ac7b4ffeac8426c
+465;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;2ca786eea28ed406caa117f41c46348efa283f9adbcedef344c015ce6b34a9f4
+466;wall;dev;door outlet_503;door outlet_503;;;1;4ef9d9b2745c4ae09c343470f5be9d4b89e3aa91b60ee112b3af3950c65df82d
+467;wall;dev;door wall_sconce;door wall_sconce;;;1;e75245b790094a4c2516116ae88af5e62ea0416cb10511ad226b2b2561072f36
+468;wall;dev;door wall_sconce;wall_sconce;door;;0;5e592ef8c8316acc3eb77e71d4913adebb584919d4dc2842dd6571d55043221c
+469;360;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;36f08cb2c013beaa55aa534c2a566fe04e7c38b02fa91576ca4658b25d352fff
+470;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;b68a0964d2995a0d149195c28f393ae6d57a29d0d83fe205a3ad0593dac54695
+471;wall;dev;door window;door window;;;1;7761f322ade95897b7edbc0f67265f37e9828dd21721960e459d8ca8e765d4b1
+472;wall;dev;door window radiator wall_sconce;wall_sconce fancoil window;door radiator;fancoil;0;a14d8b077a7786e620bc4c97c9f07b908c595d7476ec063fc7bbcaebcd2988bf
+473;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;13a6309b55d115feb66a88435f8da994867d3f253dd6420fbdeac1fd866bc317
+474;360;dev;door window outlet_503;wardrobe outlet_503 window;door;wardrobe;0;a069e4a5db1fa8e50425741233bf2c1f467fed41f6bbb99b79e634e779d14f09
+475;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;f3a88904d18aaf71ee7d0462a2f1ff84e6562abd7be447f994781df0df3d2924
+476;wall;dev;door window radiator;door window radiator;;;1;9f3924752dbf38aff2c55d714e01e739a4d0e546905835a84fb24ad042564287
+477;wall;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;1be7952262bb5a2d0aa925196af6d96bc2153683c2775267ce3e632d07363295
+478;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;dbecafaa21c8fcccf7b728a74a6ff1ae80e6955cfb6fe90147b97e0051fa6e84
+479;360;dev;door window radiator;window radiator;door;;0;ac4b1f049d5cf99d28160f9415a8a4ff34f871349aa51d12accf8fb0e6ecb246
+480;360;dev;;;;;1;22ad5d3508bb09a6be4796c0e7aae6cde51920a026dbcda7cd4be92fafeac47f
+481;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;66e2553465ab8479f4c01fd09144305e4617d642fef1931b08155aa140336cee
+482;wall;dev;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;0f90c4ad98294749b344b0fd1e944bf5aedea0eca21851c843f7bf184173817b
+483;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;b3ecc2bb512f3f5e0dbf59aab32f476ff2ba8727fc8d90cb70f57202b3d13482
+484;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;5f5ae390ba76f3c527cb72563ae632ae684ba54555d32fc4ea2f42399fa64de1
+485;360;dev;window radiator outlet_503 sofa;outlet_503 radiator window;sofa;;0;e1c94ee64d0834eb29a440502c2c173cb819d6b46bdbf51110e777683b2525a8
+486;wall;dev;door outlet_503;outlet_503;door;;0;9a95e8eace4e8b3374239f93f2ca48a9ca00c4705ea86c8430aa97191b2c9118
+487;wall;dev;door wall_sconce;door wall_sconce;;;1;3eb098aec52de71d1727c686b035099193defa69f191de914192e76d39254457
+488;wall;dev;door wall_sconce;wall_sconce;door;;0;dc63d8866347d82939640054dbe8c06374736d9c7c464426d2521a99af7e0f97
+489;wall;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;9567431911b22837aa10872c38ef0ef5ffec1723692de482765f5a7081efd07c
+490;360;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;bbac92bc0b2661851152af940d21eeea58b33281cd16656c1e6d060febe2d851
+491;wall;dev;door window radiator;radiator window;door;;0;35c988f30f571ae49690c86b9cc3389d130966e404c6a599bbba313c66ecec86
+492;wall;dev;door window wall_sconce;door wall_sconce window;;;1;e6184fe0dd623d8d533b226f5bb49e90c4b33005a8fbac0704a02f34b59b3c07
+493;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window fancoil;radiator;fancoil;0;d3098a684ecd2305b82b4903864d16a7b47ef4a5bca976c8b31e4e70aa729f54
+494;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;859ee8ad8f41c3a5323146a37e7a5ea21e1f9e6b9a615a579db006baf797bbb6
+495;360;dev;door window;door window;;;1;694f31d06d2839ec15f90f50953e2a30a26177fdbfe4b99b7c1bebd37b070a3b
+496;360;dev;door window radiator;door window radiator;;;1;0281906c4ed4780404d841b2df5304b42b4a21fdccab50ff142772f7a2112182
+497;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce window radiator;door outlet_503;;0;8c25e32d2236531324e9763b90166895c8c46bb4928964ab3dfbea7cf08b18b8
+498;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;8e14694a68c240801c491267e5203e6e7db4739a866db154e99ce74e02156c54
+499;wall;dev;door window radiator;french_door;door window radiator;french_door;0;781be284339131293727a584f4d728a37edb19e2aaf9d8da8fee677137cd2c65
+500;wall;dev;;;;;1;f9152f2c1cd62b326cf24049a1bc8c8151c96444b43133f65d86b70ec00f4b8b
+501;360;dev;outlet_503 sofa;outlet_503;sofa;;0;371218f37b65c1c8d70ef9467ba61bba15f6814b42ac15cf5936daa533984790
+502;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;;;1;a47dffb0ac01bd57c13a607b67cf3d8e7929e33d186a4255c56070ac3ca79c13
+503;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;ee15b116ee9a8d928cf4b3074b53591f196c26d48450ad5265feec0d137e8dcc
+504;wall;dev;window sofa;window;sofa;;0;46c0cd786c23808b3cb6be94a4fb8cfa2c4b928893db12f470e19f83d032e2b8
+505;wall;dev;window radiator outlet_503 sofa;french_door;window radiator outlet_503 sofa;french_door;0;05fbaacd56cf638bc004fd61ab9bd52bcddb1f6a0499bbe5721ef88906aafa74
+506;360;dev;door outlet_503;wardrobe outlet_503;door;wardrobe;0;ed14dd5b8cf7996659fff35f8c528fee786d288843efc4fc7a4f7dfea1b825d6
+507;wall;dev;door wall_sconce;wall_sconce;door;;0;407d54045978db3195f84d49f55e831037d9cf33f8869a198e5bda33b00d966d
+508;wall;dev;door wall_sconce;wall_sconce;door;;0;3792e81ada3061cc714d202795b8ea47ea5151640e92fe43e7f9de9b13e00bb6
+509;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;49230e3ef6fb04f0d49250ea6fe06b56520e67918c629a8beb3786a092dc9d03
+510;wall;dev;door window outlet_503;outlet_503 window;door;;0;9d4bc799bbc6958d296f24118d2d827f905d9682ad01e60404f218b8da886e94
+511;360;dev;door window radiator;door window radiator;;;1;1d6d785551e3c1e373b462e44e4b8e475d35e9c5d1b991e4f021324c3e9809b2
+512;360;dev;door window radiator wall_sconce;wardrobe wall_sconce window radiator;door;wardrobe;0;464dce01756987b1981ede080e75ea70ecd6ee8d2e362d0406b2faa84fc7512b
+513;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;ec43219c2370936a9893d555832c60a79fc1957b631439db1d8c1cd5a80cbb03
+514;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;cc392b4c80c5c818956845cb666c9a1e0b6dd23476d7ac772ecb2bef1ff4bcf1
+515;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;0438903bb750854ec6bd410977ce9834a018a78a8e5a74c3587c79c3ec4398ea
+516;wall;dev;door window;window;door;;0;f2d0b5be2426798d4b45f57c118b154876d5d1f5989c4990107032e7510e80ec
+517;360;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;door;;0;0a472310be890e8d7b4445eaac31a6c3750e074c3a4a6802dffab3877a642316
+518;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 fancoil window;door radiator;fancoil;0;2562b9c665cf19025064f4e7aea2148d27ccc89552887e7b62990f0e3bc76d21
+519;wall;dev;door window;window;door;;0;f90704c000280fd0fb29bdb38a93e02ed9f819754e628b477e92ea2517b312dd
+520;wall;dev;;;;;1;a74ce6a6ae6d48ec93d886cab6d9f95010a6cdc4edcaa7e9414326bb379b8d86
+521;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;87a91927bed476d8cbd515465606b7452cdd188b5f2db821e60ba2dbf94501c2
+522;360;dev;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;6b861d763a656d17a988cb165e3ad78a11e38b93d7c1fcf979cb86c4222e048f
+523;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;40cd70e3d39174d4ace30b95fdebaaadff90fc5269a9c7e65bd75067430f8b84
+524;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;0e5e2bd52ca05426662605442ed4200a48f584cb50c3009458001b59c18e61c8
+525;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;f01b1a3d067ec067ee5a13ac17a49d7a07f31e5d796557202e3f0a286b0bba51
+526;wall;dev;door outlet_503;outlet_503;door;;0;88e5b8e020926d00925e1a6da88f2ef45a3bd2991a9acb9a93a115117b29c4e5
+527;360;dev;door wall_sconce;door wall_sconce;;;1;7a282875b0aeb5e68175fc723a402087da5029c2eef4940d1bc5af1b3185d70b
+528;360;dev;door wall_sconce;wall_sconce;door;;0;d152f51f5b58dc073a4acd55bb7b34bce27b6c2eb3194329b83ed9ea56ef743c
+529;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;bdef156b3a29fa357d3f5d9ae844ec73a1f074e9fb27f17716194f37e164954c
+530;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;73fe2a52d6f5f5808edadf53e42013d34c95dc90280d29ee030f5fbcb2e77ec4
+531;wall;dev;door window;window;door;;0;c208f672cd8a7b498a0f6b352225262a380b0a1c3336faf8d7609a890b304689
+532;wall;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;6b68540a207266285ab3bfc0e0de0193fc84432a9b65679fb42c97599a04f8e2
+533;360;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;33937ad37b83e668c1436d22729f70ef2ada1e07441c76ad38f9b613b2ec12b0
+534;wall;dev;door window outlet_503;door outlet_503 window;;;1;4fc9dcc0e67554273d73218e0b343c7dcbbfddfb945a3c2f87fd3dad28bc7303
+535;wall;dev;door window radiator;window radiator;door;;0;2703ccf57ead31be4f7c3fea4a91903b3487bebf1edf7d78dd9c16eaf8b6a491
+536;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;5cc5ecafcc6cdee71285505917c915928ede75557e8a42ce9c2f3226ea6e0a77
+537;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;ae91a1160943eb59e1c17d37a8c72cf61128c20a7a85f0659356eabd61536e04
+538;360;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;1c3a41e019e9e00be61bdae788370d85f7605fe3f3cf402901afa0f91ee60246
+539;wall;dev;door window radiator;window radiator;door;;0;23b79332c7644c96197dc19668e79c9b743bccdf728279f8935ccc452c70e725
+540;wall;dev;;french_door;;french_door;0;b0d5fb3dd4056e33e3249a2db7d66859f50f3e2f44040d949c2a337c805c0c28
+541;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;b828f20ec2701e85bd931bf5737b4e9f6346945988e596e27eb1b2719a1b7b50
+542;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;radiator;fancoil;0;a31367e4bbc429a4a711922dc1e6d9562757c7de154ef9cb196fd50444dbfab9
+543;360;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;f43b35f4a9f24984f67ffb9335aac2c9860a579258ca486d974886bf2d918996
+544;360;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;cb67440c098a669f883021fd3fe98f81aebcf62339df66461c2734699d72e171
+545;wall;dev;window radiator outlet_503 sofa;french_door;window radiator outlet_503 sofa;french_door;0;5585a129edf6cccdeca55684b83a60cb0791046eec0e63b5f9cae0b11a27584b
+546;wall;dev;door outlet_503;outlet_503;door;;0;2be96eb03965e591fcdbf642d979c146ea3a523b46971e73fbb1485c3ed0fa2a
+547;wall;dev;door wall_sconce;wall_sconce;door;;0;3f3187da257bb23a4df177e70fa9ddc2c285031f00ce39ccb79d081397dc7c6e
+548;wall;dev;door wall_sconce;door wall_sconce;;;1;165ba3152d54af20dbdbf5a057dd065cd376236ced4eac6d57dd977a289bdd4c
+549;360;dev;door window outlet_503;french_door;door window outlet_503;french_door;0;6bde2224fa40c308adbeaddb306b4d266ee7c07ec17789a6b681d0867ba14dd5
+550;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;00aa18487e14a48a0f580f21176c080ae81b6401f14c7d9148a18fa3bc582da4
+551;wall;dev;door window radiator;window radiator;door;;0;0b77aac58c6045364d85e224a0ee122890ec5cc250f34407fe071f2c919f2633
+552;wall;dev;door window wall_sconce;wall_sconce window;door;;0;b7da1ce95ae4ce8e90507d8702fcaed98fee3d38692e012b7aa1cd4a91e8091f
+553;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;ed2b7cd7b584807cdd0d842f50317e8a967dd15e5f6a68e7587d156df14c1116
+554;360;dev;door window radiator outlet_503;wardrobe outlet_503 window fancoil;door radiator;wardrobe fancoil;0;16a5dca76dfc8946c388b06cf2359dc2324db2bd7d2f4217a196d81b628590bf
+555;wall;dev;door window;window;door;;0;94e74060afa4035ea8a171887931e001779a57e55e3459073b3538d94be7f174
+556;wall;dev;door window radiator;window radiator;door;;0;7f68c1d9de620a4db240d2b12b9f0b641320d7615873238df5b4f3c46d68a286
+557;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;8f8648b255b8503023c5b7dda8802db6a88a0cffee985b9dc0b4d23e6e2d840b
+558;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;d4754006b3d0c2d36aa9343a2a13b2b190ac8b8e6f24020a51bb4eeb8dd6be7b
+559;360;dev;door window radiator;french_door;door window radiator;french_door;0;e966ad48feb888eeaf120375366c7cdfa1968befceb60ed4c279f60b63825d83
+560;360;dev;;french_door;;french_door;0;28418b74c40dc3d172c2f921174607430280cc47836c172b7402bc512727b094
+561;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;122e6651fec2cce9800d490512d09b0b724aa3d7413bd8b13a73b6ad1cb425a8
+562;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;radiator;fancoil;0;b2ffc54f87746e5afb2690f373bf6f650190f4714c34a675aca601f0b0596239
+563;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;698cebef3507dbcf23c9078b38b0ed8354adbb918a9f8dfb3be2f07a9fd80ccb
+564;wall;dev;window sofa;window;sofa;;0;222c64cb1b2b8b31528348929f4183d75bf82e2788a5f2c52f5372904d6c83f5
+565;360;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;75d08ccf0054470060a03eebf8fe39e295eaf0bdf67e20759b11760c45943693
+566;wall;dev;door outlet_503;outlet_503;door;;0;0d56d0762549fd859852e6dfa4b8f16e8f99e7094a33b93538403a9b2daa029d
+567;wall;dev;door wall_sconce;door wall_sconce;;;1;6466c2ba9cb584e7242e4dea94a0e43cb0a0a890144bb543ba4ab947b0cf2b23
+568;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;f08232d31f7203e8d939cc31551a9a4ce58c710ffb5ce29e8a7de32c3a50929f
+569;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;0d709b6edf6008e7513cbf8b0223b8805db81bcac23720b92a1f69f163817862
+570;360;dev;door window outlet_503;outlet_503 window;door;;0;086238f9b1114c791470b056c4e3990b15319d6a6c4788a42301c53ec59691e3
+571;wall;dev;door window radiator;french_door;door window radiator;french_door;0;5ac01ad505645a876601a725f6c46c692cb56499d31a91c5ed8fca87bac4e556
+572;wall;dev;door window radiator wall_sconce;wall_sconce radiator window;door;;0;39235c96ff24982dd7117bb8f2fa65e4b7699f7828900b65c4ce0e9312440230
+573;wall;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;e3afe988017e59205b88cbb48c67c2d9a8f92e9a1ebb7b8e5f09fb9ce9080bfc
+574;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;8049d038afa7af782ee5f046a650590b230de549554b672f6cf50ffa2af79215
+575;360;dev;door window radiator;french_door;door window radiator;french_door;0;bbf51f7b538703a480cd1fe38d6be97fcbf03b55fe58ffe573d87a7e8a0db9e5
+576;360;dev;door window;french_door;door window;french_door;0;331ca3bb61876f432a4e0558874a4191361537b113a098746d3e2d96dffeaaac
+577;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce radiator window;door;;0;e634689d516012e166b50c374a6631d302ae871ad9dbd276235633f1d2b175b0
+578;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;7056c6ba98050778ca1c98d30be233cf33397ad99f75f6e6a2e266f0878122b3
+579;wall;dev;door window;door window;;;1;0b3ff1816dbe4499a311a1810c3e2984bfcc2a2ed926e76caafe1016df9efbb2
+580;wall;dev;;;;;1;7462ca46117d439dff13a0ea56e784b7d27e074d2c56a26f1cb7fe615cfc41df
+581;360;dev;outlet_503 sofa;outlet_503;sofa;;0;3367c914462470a3877ac53205231c88d84f26202e10810be6db64b904e0725a
+582;wall;dev;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;fc8d99b06c6d3ccaf9fbcdbe45e8cefcb7a0d373182c4d1976b714af44299905
+583;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;33b9ca71d4511c70962a52d00b31e651f0c954bbffad128dd4e5b8350cd0305a
+584;wall;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;c7b3006ff54bdc2a94e31932cf407ac4b33700ea925ac40a86c412ef4f42e4b2
+585;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;7d5956492b4113c937802cbf85736b86d9b532e0af68af97c5aadceaf7f01855
+586;360;dev;door outlet_503;french_door;door outlet_503;french_door;0;56e1acc7749ee1f4b11683e927ecf5438d66e407f1b21a1bf38c290ea8a041d8
+587;wall;dev;door wall_sconce;wall_sconce;door;;0;736a018fd2190d3da2cb4bc8ba2f380db79b2969739e8d1822a1149b70a87dce
+588;wall;dev;door wall_sconce;door wall_sconce;;;1;610324f675b3201553dfc00e435ad82f1684a9cc8f1387dd1e63db176056685a
+589;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;016252e720730a75fba32b9d9804d89d3c78fcb10d7e092d11acf2002d8adafc
+590;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;4318a8d4fa173a131444947b773250600f47d25a78926274fded979d94f9ac0d
+591;360;dev;door window;door window;;;1;d4fb0d92894b1ae59bb85af949efca52a3cdbbeb678f6be4476caa16b2e5d8e7
+592;360;dev;door window radiator wall_sconce;french_door;door window radiator wall_sconce;french_door;0;09c18ca6725493a76477f7beaab366edc887cd443ec05ae2d8d7ee6824842920
+593;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;7f069d3e6ffc4ad0efdd29dbc37409d1e88c3e35ed329f05fb486e3d15ba0830
+594;wall;dev;door window outlet_503;door outlet_503 window;;;1;d51e9b96a19b1d5b5a15f87c2b760bc3bb47b0e5573b40fa87c0953b94fcd65e
+595;wall;dev;door window radiator;window radiator;door;;0;c6a050c2a3792c3a4e54c59d4b21c3965eca56ab627ab0f491212d1ffc13db42
+596;wall;dev;door window radiator;door window radiator;;;1;068b83d52e3f87d709b246b7c02a351fe22b68ac292eb583d7ee4c108d68dbc1
+597;360;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;b972adf07b594cbf465641e6cf2a99c817217215cffc97ec8f42b20cc93a6da1
+598;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;24fe6fde856bbcaeada24e5dc5791027d199ff99aaa79169065fd64929a649b3
+599;wall;dev;door window radiator;radiator window;door;;0;05f20e624c26402ae4aab6c95ad19c9e76f9030a7891cbca9a28573eec735f10
+600;wall;dev;;;;;1;bc090108a81904e8c8f56f46ddc9c479b8698723dc72840b867ce05a390ac91b
+601;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;2e95911a7eaa20f1a71cd49e2c0db64f51b2a526a8331c9375d5b8e23c5ffc87
+602;360;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;;;1;d6707175efc42836042c2aa3dfba88ff260e4598016e0d876be5b4b13eae0976
+603;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;b0fd5cb01750bfdabdb0a5e5726bd555490d363c2afcbaefba9773912db427c4
+604;wall;dev;window radiator sofa;window fancoil;radiator sofa;fancoil;0;c37cb6bc0871b10211a1777f5afbd43c21306072854ba6c13144fffc33584f2d
+605;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;644b3b09d85f9cbb5329017635cad575dc08b0966ab98050188c5aee68636b36
+606;wall;dev;door outlet_503;door outlet_503;;;1;f3515f5799d37f4b40be937a6bac96e0b52163781fea69e1ea3cc0260d82e64d
+607;360;dev;door wall_sconce;door wall_sconce;;;1;f70fa2e9eed741af4b440b791121e3f8695166a03b4a9c0261865ab85ad43769
+608;360;dev;door wall_sconce;door wall_sconce;;;1;77308d7cd485fed9e66bf2b6d131ff33eb44078b1d016ef2f7ceb3a262a94f29
+609;wall;dev;door window outlet_503;outlet_503 window;door;;0;b2af9198f80b94382232d06599d163e84279eeaf760df1105f2b8b2c7cf216d1
+610;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;933bcb18e17843685b7033b33d36dea8d68d6c1571faeac694fa32782c7a5047
+611;wall;dev;door window radiator;french_door;door window radiator;french_door;0;6a95cc1b676c6a624348d0868fc379f43532cf20d585d24994fe78bbea088ef8
+612;wall;dev;door window wall_sconce;wall_sconce window;door;;0;82d69c0808cae885e6e93d0c15ea49ddbc2647f36d26dd96fdc3b19186fae3be
+613;360;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;53626e4d835c95cef69885eefb4bb7def826a54d7d359eeed56e6d0fd52de88d
+614;wall;dev;door window radiator outlet_503;door outlet_503 window fancoil;radiator;fancoil;0;0c9e10b03df5dfad6090dcfa3e8c492a3456d44f1b3cff7f7ceb7539db963b38
+615;wall;dev;door window;door window;;;1;4369c9be12ee567379eb18bc6cd81a4b47c97bddbc7ac57e4e89a01d5ce353b2
+616;wall;dev;door window radiator;door window radiator;;;1;623c092a0904a6b3a58b8d5f638c7b4bffc9a92ce4a80df83cf15accf45f0b36
+617;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;5872dee1b93b6427a70383a3d4a4e32fb9d4b4b0da56909be1ce8ed6f1782332
+618;360;dev;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;aae9230774c0114c2f3fe9688ad5895c769f98b82500ce94a20f16d87d1bd4c7
+619;wall;dev;door window radiator;door window radiator;;;1;39d23049060282462215fd48583cc97d3b18f804f9982d50e30035668d5fe15b
+620;wall;dev;;french_door;;french_door;0;30b2b4fa96472b9ce73d1e56252d561e8dddbc0500d93d6286808bde995a9424
+621;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;4dfabee909bfe051584990fe34ae25a66b276a6d47a286fbaf32d1517b546a60
+622;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;697a1079f9ea0152aece270f272421a318eeee897f994351d29fc6f7f1b2b68a
+623;360;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;4678da40d4df4d32a82d41e0de4facb9b11b2ce55a63c2764088d43aefa064d5
+624;360;dev;window sofa;window;sofa;;0;d1e2050b0f6620ba1b2306f7447887dcd9afade3f5e93f279b8251b53fc079c5
+625;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;1133cc42ced1b768aa9ae232846c2bd53ceb810166f44faf74dbdcc2c78d815a
+626;wall;dev;door outlet_503;door outlet_503;;;1;9903c240082ab11dba118c7241041e3bba3f8eb756399eb39c3af7091dbf9bca
+627;wall;dev;door wall_sconce;door wall_sconce;;;1;eecb15c5260f40927d695aaaebd5467aac7a6f3b3a242b953d7dbed534d98baf
+628;wall;dev;door wall_sconce;wall_sconce;door;;0;99a3f25f5bb10bbf2a9781a69327315c86e2d21379e8214091862b1d4a8fc7f3
+629;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;1cdef81e036d68b9643c64e25149993c243879a53f376e0314595fc8cae12c9c
+630;wall;dev;door window outlet_503;outlet_503 window;door;;0;2396f9224a6efa016846459cc1afe87efffa09323693c71bfd719f0e3246b42e
+631;wall;dev;door window radiator;french_door;door window radiator;french_door;0;c36bcdcc508d3c0cb2072586bb78880cc9d575a22b3addce7c316d1d2eb5eab4
+632;wall;dev;door window radiator wall_sconce;wall_sconce fancoil window;door radiator;fancoil;0;e04784d7b378a850fcc40ff0222d8dcd26bc07dcb5789eacce1f4ff8b72d9120
+633;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;dc6feed2de00d59e169751a0a31b725b6f75c7a2531b9b271ad19e9597257be7
+634;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;ca97a938f05f53b781e56917dc68636bb9da6cafce9bb6c5046b15df3b726c95
+635;wall;dev;door window radiator;door window radiator;;;1;c47c25faae8756b447682b7e6a6cf61dc7e34061de45c5e8c8519e8e4091735d
+636;wall;dev;door window;window;door;;0;e405eeaf1304454b8a6a18453eb0273a633cb7f8608ca2712e4984d34188ae03
+637;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;f5984e2e249d0ed5d32a8dc91fed71f87a9044eaa22f601a7123e5f27218763d
+638;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;d5cd4753fb56a18e31e158da938ba20e84632ed71388fb0cf98f28e16c45dd42
+639;360;dev;door window;door window;;;1;271f936e907b405db4ddf821f77054b52431ff2feb02016f39c177137fe55a1e
+640;360;dev;;;;;1;53edc8617c9189b31981ac1d93a1dfb3c8a41bbae52f27f1673b9eda9feae733
+641;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;ce4e2aa335f3e319de4ca85dfb80a3299b82c2cba4f22b90bf3d3a91fa11a9fe
+642;wall;dev;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;2bd021ee0be18d2bf48105f0aac6124478c774a1039ac43e4127bfc80494d4cf
+643;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;0a3a7f363d6d6ce2a38ac208020eaa1a5a60a736e6bfe5d0bd30c6ed8ae2d529
+644;wall;dev;window radiator sofa;radiator window;sofa;;0;98f4194668a37a28f7052f992b9c6239404d98642d3d9909ee0dfe9d21722165
+645;360;dev;window outlet_503 sofa;french_door;window outlet_503 sofa;french_door;0;9cac7a1c629bec3d6a604dc0f8c86782771abdf6fc484a5e76b4ff8b31547090
+646;wall;dev;door outlet_503;door outlet_503;;;1;d7a848957634e010dad916f80ce1c59b1f6b2bd9b9c543aa5545a9d1bf8cffda
+647;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;6a102dcc884f786e8789ba0d114e8e3310b2da24c47a186ddb35f192173b83f0
+648;wall;dev;door wall_sconce;door wall_sconce;;;1;2ba0ffefa3167538dfc27147520a17b0a4c6917bae16684b688ebfebf18fc3f9
+649;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;36995a75e6b36a62df678a3d163e63300ca21bc927011d99b62f11a4445b5975
+650;360;dev;door window radiator outlet_503;wardrobe outlet_503 window radiator;door;wardrobe;0;18a93a6fee5bf44aed161f4600b82a87c2e5eae0ee1b986d4f7e153bb6fbd97f
+651;wall;dev;door window;door window;;;1;be4cfa327cf06b9d6425703ed584ae58efb6c997da21c8b2a72532a70b39dae6
+652;wall;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;85f502275312cc2c196ebda785eafbdf823d71969b045385dc5f8887f21bae4b
+653;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;6f1e814a72c29d1bdefb3a71d9e42290bcafff37b3265ecced9b08e986339023
+654;wall;dev;door window outlet_503;outlet_503 window;door;;0;d17afdabfaa47e78ee94ca295c2a448562c7e257e957bcd40bb46d228dd608c3
+655;360;dev;door window radiator;french_door;door window radiator;french_door;0;b25d2da65c7cd2eb2ad7dd92d3ff5533f674ecf7c5baccd8971f53f4421d790d
+656;360;dev;door window radiator;french_door;door window radiator;french_door;0;692be3f8b6e6fd1e80ae8805a2ebf88178d15ca9c2bab2897dae38fcb9311ef9
+657;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;4ea3f739dae98b2abe6613f7931e6a6391effaf4028e7c984b70003e039095bc
+658;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;f8fd3057f13d7d41143ef2cc39734d306a05d5e4b446675cc6e66968b24c2e60
+659;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;dc952ea9e676da6eb89351356a7ba5b57da810f7e540079130ff4b42793269b7
+660;wall;dev;;;;;1;141f193c48baf948e3a6c4fdadc12a01af908675de45ee4083c9de6bffdf921b
+661;360;dev;outlet_503 sofa;outlet_503;sofa;;0;9cc61cbd17cb3f5353bd184d2f3a0d13da8daa389faf985c01ce70c9e6387fb6
+662;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;894a47655801ba7515b1f94b34e2e3a44feca7a56464215c1a9dd980b1d9f102
+663;wall;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;20aed266018c547de24df64ec7445b2b2b28bfe449a51193194216d3cee8737b
+664;wall;dev;window radiator sofa;window radiator;sofa;;0;3b3b6df20c615a0ed488f6a8866bb218f8cd6818646d054fb91061fb0264797f
+665;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;e2007f08d1c85f6c3c2ec699371f3de65ad4ba493446fcccb5987416c3ce30ab
+666;360;dev;door outlet_503;door outlet_503;;;1;e60961b4180a89628d93c1169dc2737c1d98111fed8f82a7f99bd2561af32de1
+667;wall;dev;door wall_sconce;wall_sconce;door;;0;fa1524c6d1c42f9793cc9bc852de29009923b963866e432e288fbf78147ce00f
+668;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;8a8d1a3f92c1e448d32b8dec1bdfeaa7a4eec957c144bed2b2c56b65336e6d41
+669;wall;dev;door window outlet_503;door outlet_503 window;;;1;efeb5861453de97189515c9ba21ddb0e02af5a3bf33d2b84f2ab1dd55cf71c95
+670;wall;dev;door window radiator outlet_503;outlet_503 fancoil window;door radiator;fancoil;0;b594e76a93940c9a15adb31dca1b1fb75984aa07bf81c4652aeb7b269ecac4ad
+671;360;dev;door window radiator;door window;radiator;;0;5fffbfd6caac832bac07672cdc755a1d15007f98a63b61b1aa48d91f68c2ef2f
+672;360;dev;door window wall_sconce;door wall_sconce window;;;1;28b64058c098d2f92bffd12b3b7884be968bcb67dbc6ed2f7fe7123ca247ed4c
+673;wall;dev;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;899a1538e4517236962117a7efd6df897916820abd8dcb5f8a44d51065a83c5d
+674;wall;dev;door window radiator outlet_503;outlet_503 radiator window;door;;0;e602deac07547b2b9f9f1dd2de388b4f72940e31a15debc1d4e8be96e762fa93
+675;wall;dev;door window;window;door;;0;2c3b51ae108e47d63798e88b7754c3f80ca2233c49be57fec690f304bc2899ff
+676;wall;dev;door window radiator;window radiator;door;;0;1764f18632a34b998614390489f8f335b0ba66959452506d235ce18874f1539c
+677;360;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;9f41c52426a02b338a2f797ff3735219291bb7bfa3b25600dc79da6af4f3f0a1
+678;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;39064721eeffd7d5d56c2e98cea85f4aba123cea65f0ff8fd3bbad54316780dc
+679;wall;dev;door window radiator;radiator window;door;;0;36f5485c8e9fa8d41e2f12c0123e09fa87bd366699f45108f64dbaad14511749
+680;wall;dev;;;;;1;5bf685053e24369f04419c63678cd0821dcd1fbf810113fe48db8bd4e5822d96
+681;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;faa1a20488161cdd024a9089122c4d03c1a004803180d7e5a026318a3ea9560e
+682;360;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;5c647db0e2b019a5125b87f381439b89a72558500278aa25a714e3b6cc16c882
+683;wall;dev;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;03fd5f632d1fb62042837c32711a85e2c897b5d455f5f0b6bb061aa104bb3480
+684;wall;dev;window sofa;window;sofa;;0;f46860f59af7e84f740e5afd3ffb05bc0ed163b26331e8bd0555fefeb31ffbc6
+685;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;63e6c10daf5f4a6230e825026df83fbc82195a9cdb93ee0b17d5b1a14142a0af
+686;wall;dev;door outlet_503;outlet_503;door;;0;aca537e2572b7a4908ccd9169d11fdea66151808606f3aa5b3462a26b5c9fe82
+687;360;dev;door wall_sconce;wall_sconce;door;;0;23d85bad950383e3b8f11514d05c32557aa778819b4217f3082bdb4ffc68d56b
+688;360;dev;door wall_sconce;wardrobe wall_sconce;door;wardrobe;0;03ab9e365ca800c0c4e767044acb91bfb7f9c1d4d5f6a191d6c6575fa7278db8
+689;wall;dev;door window radiator outlet_503;outlet_503 fancoil window;door radiator;fancoil;0;8a65f55433cd2f0825212e6a6299421f0f5e520da77ad0e79914691a99133ba5
+690;wall;dev;door window outlet_503;door outlet_503 window;;;1;fc25b07e72e3246402ba9e371b23814acecc93cf1c167edec7e0ee186f4e14ab
+691;wall;dev;door window radiator;french_door;door window radiator;french_door;0;463966ef9e04f1f1752bfcbb3194e4ca15d875180da69e446b149becce114c33
+692;wall;dev;door window radiator wall_sconce;door wall_sconce window radiator;;;1;7020e5c1dd278c0db0bf2d36477311c6afc0607b4ffd859365922d7b8242853b
+693;360;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;c7470ca78d92f38aeabc5803d268b88ba3fc0e68f288ad7191b457b605322900
+694;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;a2ed4aa35e2aa46c79752b2dadd5dd6a3f0d6c475c1bed973338a115f818149a
+695;wall;dev;door window radiator;window radiator;door;;0;e920d372236f7cea6d456fbc8f7a7153c2e0f28e976c2d51677df080c5a0bb56
+696;wall;dev;door window;french_door;door window;french_door;0;e3d9f8f640f49a15c4198439bee8484f5cc2320a0794ce443b70e34b4be10018
+697;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;5940884ef85cb7ad774b8daf92b4b5f9f44e895f25e13aea5b7143e71d985df2
+698;360;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;a745567bf11cb38c780b2574568274e928a1155e5524ecba58c8e68910f8b530
+699;wall;dev;door window;door window;;;1;4947d03e9363288511dcc62197d0380ebbfc54a3577c86bb78bc26b07ddc64ed
+700;wall;dev;;;;;1;b438c7450dd3962c85c77d3d41be9b44e399c31456b9e2a7c46afbd33be53934
+701;wall;dev;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;45ca4fb3bb4629c06810b74383aca9ab553331b6f1403e55d7438e2b6e4207f1
+702;wall;dev;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;bc75fa1609054499716ab07825e07cb832c6fbfd2d966ce8ab360ea4c75897dd
+703;360;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;f78634f431ab34e978ca74e454190c0f1383b81edcfdb9f3b2b01ff3aadb417c
+704;360;dev;window radiator sofa;french_door;window radiator sofa;french_door;0;3ee27a52773cf766021d34ccced67b32547c23bd3a02c82afeaa9a6a2fa2b0f2
+705;wall;dev;window outlet_503 sofa;french_door;window outlet_503 sofa;french_door;0;a6d80a82498c12d29de989e8d9af40348022566005bba70622082bc86ff74a56
+706;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;a5af37b44ffebb0f68a11702dd545632b5943e899ed914737e967d962973a86d
+707;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;1654bbbce117f93a49e9ff65754ac8ac1d324b338e9db89c282318498905704f
+708;wall;dev;door wall_sconce;wall_sconce;door;;0;4cfb6de0f5365f2be59c7da9e7d6e11f0231f333bfffa5133e85a6213bed8204
+709;360;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;a1a5e27097cbab0d6cf78bece15b6b8a4e8dd3268d9950be36d96ee70e2e7467
+710;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;4acd399a80c1402a08c9b32a1fc79961d6653e7d60c591de3383e5c9b80318de
+711;wall;dev;door window;window;door;;0;8aef72c8d3d596aca9f55f47f169a73012970e74c0b563b5d13c37f0f46f1c1e
+712;wall;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;cdfb855384fc27580675fc320f5a6f4d108e371dd8a4d318ed4838c30d5685be
+713;wall;dev;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;eb3e7623d25a7fb0b40bd40a914c010118d23c3fd5114cf4fc1fa496f98de5d0
+714;360;dev;door window outlet_503;outlet_503 window;door;;0;f5494795354afd96561a172718afcf8293f34e44aa3b82f2fb436fc89a6b6b66
+715;wall;dev;door window radiator;radiator window;door;;0;130c0285b92e8275d511dbba67689457e96dae1133f61ebfc1ccaa515f8811f2
+716;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;a8e867279a5cc20c8db10f775812de31128a98c4fc1374eacbcd8de7106356e7
+717;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;b739a8c05c0dcc46be74478ab6303e5e637214388ea66dc10a3deb6e063b0668
+718;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;f5a3d645ec399ee77d59541b9d1ac100ba8cca64aee6c6eb6b4c28b7d80e6b6b
+719;360;dev;door window radiator;radiator window;door;;0;31bbbe380a6ddc4f2307ce0cca7e2b29e9768e97c649f8ed1a63316fc9085f43
+720;360;dev;;french_door;;french_door;0;4c88142221973846d236549293f372f538efe0429901c4d0ad48a9ed3c9dc8da
+721;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;18fe7ae4d527cefb3f1f36cfc281449eb10e814916866d51f6873f6b84d24f7a
+722;wall;dev;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;radiator;fancoil;0;d2339b44d1031e7dd6fe5ebb751f923947de8d6c810e664f1f7dab137067a306
+723;wall;dev;window wall_sconce sofa;french_door;window wall_sconce sofa;french_door;0;b5d29ee4bd814d9e9d4775b31186508f228664e60cb14304fb2c010a698591ae
+724;wall;dev;window radiator sofa;window radiator;sofa;;0;49b8e04eed8fbf322d6de4ce47e18a057c239349d1c42189f49c759610fba3f7
+725;360;dev;window radiator outlet_503 sofa;french_door;window radiator outlet_503 sofa;french_door;0;e2d6a095d6f90448cf20930b21e24f3081feea6c5d8723dea5e2a63a9d1dcc2b
+726;wall;dev;door outlet_503;outlet_503;door;;0;9ce328b542dcc3c456eb66f166766597e1c51e7856aab5d2062601a9276fe421
+727;wall;dev;door wall_sconce;door wall_sconce;;;1;f760c1bfb0b7cae902745686a3e6ac72fa453b8a98f8f6fb2849f20c4ec437fa
+728;wall;dev;door wall_sconce;door wall_sconce;;;1;0727732cb1dec0db97eb9e5c652c6260351c5f1361de0bd50f65994c0bc08fcc
+729;wall;dev;door window outlet_503;window;door outlet_503;;0;f7c4e291f43e6b55c00017708dfc8747505df61c6b34bc8d467344804401410a
+730;360;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;308c5b96411c920899d096af222860ab79aaa503432ebe35299fa63cfbaaf222
+731;wall;dev;door window radiator;door window radiator;;;1;660735f1c00afb05b1e2bfc3943879bbe6767a89b11e8c2b32081f4c8e20e4f9
+732;wall;dev;door window wall_sconce;door wall_sconce window;;;1;a3187b97a68d376b0565ac6294c38d63e79aa18e9b55194caba90d765202c54c
+733;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 radiator window;;;1;9f4428cc60754791b7ab53a9c7ac0588a5b24ed49614f08cdf31edf0d2afe9f7
+734;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;bc0b674d6b064635dd22c001adb731374d696dc5643ec366f1955af81ae8e143
+735;360;dev;door window;window;door;;0;67e62b023635cc86f0006a9db5a3af231b1897c50fe19d11f936503da3306bdd
+736;360;dev;door window radiator;window radiator;door;;0;6e068aec040c274ca3ba40c1477e7f9731daac595e205c710900402f7642fbbc
+737;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;b7bc2fcfa64e494a9a1d31cc3fe0699fb404be51d4b08c95f22f57c4cb632ee8
+738;wall;dev;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;5f80adf2ddeaf05cc1a4eaa05bc74c82390d94ce21da6f4f0a83af50c4c323c9
+739;wall;dev;door window radiator;french_door;door window radiator;french_door;0;e704480ea921a46c975af5a4fbcbb14ad92a4f877f5cc07f239330c3c5dad2b8
+740;wall;dev;;french_door;;french_door;0;6235694d743391e34834576585294018c8deb4bad7ee789917972383cf9b5835
+741;360;dev;outlet_503 sofa;outlet_503;sofa;;0;92364f19e3c025938452e42688098e1e1be6db5c31480b38bd8b42f5f63b5143
+742;wall;dev;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 fancoil window;radiator;fancoil;0;0c1ca037d3b9e75c4041969eb4fe965f1f531ea95170a6222b1851eba6d2c2eb
+743;wall;dev;window radiator wall_sconce sofa;wall_sconce window fancoil;radiator sofa;fancoil;0;f30a3e07871fe93c7b6342ef66277b38948a3c469f298d3284b122e3ff154a5a
+744;wall;dev;window sofa;french_door;window sofa;french_door;0;d40b6778bb254999bee42a1a9681a55a671fce78b3ec11e2206d5643e9b92935
+745;wall;dev;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;409456a70d1fbe0a89b584862a5d2788c3d9589e38c76e77123fe6ef4d9a92ab
+746;360;dev;door outlet_503;outlet_503;door;;0;083ef4509534aa9d0a45ad637ae6ff2601816302a61a440c0d301959e0e2b063
+747;wall;dev;door wall_sconce;door wall_sconce;;;1;080f0670dce26db9165bd5174d035aec614725cd86635289a97f36afcc3617c0
+748;wall;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;c02ad556b08296babec0a4e7a0952cf3149901650845cdaa0ec1eb772db0ebf7
+749;wall;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;88647a11f94f9906d6f474c1614dff9a5f6b79197f8de86e64d5bf29e8c739b1
+750;wall;dev;door window outlet_503;door outlet_503 window;;;1;92551d1fb4a837fbb7416983dc00801a70efad30f3d8fa2716394a6224f26699
+751;360;dev;door window radiator;door window radiator;;;1;3e776ea6472464da1dfcdf86552a74bd21155720bb55ef8986a5a2e11869aa36
+752;360;dev;door window radiator wall_sconce;wall_sconce window radiator;door;;0;097fd93ce4cc18bc38eb59779f75b33e47341c0b285fdaeeb88ec669681a9b82
+753;wall;dev;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;8d0825b6eafd272603f57836fe975f5a540b588bb94593119f78e398c7566185
+754;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;e99acc8e1b4a251984f695282d2fe441c1a5aabc3604b1c023f52f60443d061f
+755;wall;dev;door window radiator;door window fancoil;radiator;fancoil;0;8136b4090514e2bd2941cd1d9ed69ba1fd777ae21b24956a51187b079e0f05f6
+756;wall;dev;door window;window;door;;0;c35acf7ab32b777af0a60a3f808cdc4b2cdc4ae849b68a9f4269f8c9cc36254d
+757;360;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window fancoil;radiator;fancoil;0;e2f607ca47e847ba2fd0d61cbd449f504a540aab00b0604c0b10602b07767bf9
+758;wall;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window fancoil;radiator;fancoil;0;c473175e2fbac7f5c555d91cc2d25bbdad64ea05afcd913d676066e1d14b08df
+759;wall;dev;door window;window;door;;0;5d635c03afe8c83eb46d892977e41194a0733fd547c4754d6b0408958f299a0a
+760;wall;dev;;;;;1;67f60370ef7c12ee6226aaf77998c11e02db9142ebe4c50048a9d0c926e89a35
+761;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;0fc04f8e926a2d47e01f1486b26c29a3f90b1f778e312c93797aed0d3b59a84a
+762;360;dev;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;0a13a658a970c41bc3255f00b8debe0205f64a2e76edbfc2316f7727a69e8e47
+763;wall;dev;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;a893939401da7f177538a3c568a579fc57986bd41bcf0a13e9f82939e443930b
+764;wall;dev;window radiator sofa;window radiator;sofa;;0;d77c2c2ca346005a2bfc67047c0833f1dde6133d20270025caefa444ed900ed9
+765;wall;dev;window outlet_503 sofa;outlet_503 window;sofa;;0;92e8e35b6519491f5e45b8ec75dee171c14c7d3f25afe59b62e0cf0878dd6d17
+766;wall;dev;door outlet_503;french_door;door outlet_503;french_door;0;e531b16f93c1347efb09d87658b95b51b5ceb17a78a77e5f2043ded4e3b68e5b
+767;360;dev;door wall_sconce;french_door;door wall_sconce;french_door;0;e37d083c1deae5dfd4478070d672af9edc7541b722d0bbbf18e2901563016671
+768;360;dev;door wall_sconce;door wall_sconce;;;1;4c282fdb77c609ba6f755d4f2cf8d744c2a943135385bd1c06e20e2bbb83b9cc
+769;wall;dev;door window radiator outlet_503;door outlet_503 window radiator;;;1;13c5a828b73d04e7fcda8fe8a19085c438e0109725876dcf2fc84a4e775a260c
+770;wall;dev;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;e555fc6ca88b3048529fd1b5170ec8256dfbd36331955aafda594a567167ea7f
+771;wall;dev;door window;window;door;;0;b0f4e9759e6949e118ed188bbdd932fa0c3753afebc12f0d036c4b819c3e4e64
+772;wall;dev;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;b62123c0faa530d7e7487e7fbf2e6db24de3cfc57fbaf9ebd308a8e206509a33
+773;360;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;432b706f1ea14bde79606c5f713397b6db8a31ee1e7110fbdc0bb655e8ab14b2
+774;wall;dev;door window outlet_503;outlet_503 window;door;;0;0d15ceb182aed03614bbf33655ae9fc20bf64ffbb39ca2ddcd183a53d2dea60a
+775;wall;dev;door window radiator;door window radiator;;;1;96a9935a1020aeb56bdf0d047a7ce173d1f95ea8a7f7a0d33c2b167929a8a154
+776;wall;dev;door window radiator;fancoil window;door radiator;fancoil;0;f2172809e3a7a06c3b537255b18854ba1e50d7d9e29330f461671e61d2e771b3
+777;wall;dev;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;92fd9bdea050c48b50274bcea58b7b151f9555549c7d69fa3100c181624e7edd
+778;360;dev;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;4e06c5dfb8d4241bd60254cc0969e505ff1c1f6d57f760be974e7a294c1a9513
+779;wall;dev;door window radiator;window fancoil;door radiator;fancoil;0;7f9fc7f0b969e5db2d3002618aef05f51a1dde3fb71645c304225cc71ae33dee
+780;wall;dev;;;;;1;815dd10769204532cf3ab1b455bc13e6f428a61c7f820717905b248735c3e632
+781;wall;dev;outlet_503 sofa;outlet_503;sofa;;0;e1379b086592f98216b169dd949cb82dc48d1af09a74db31bbe6de58b046d08c
+782;wall;dev;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;820e0fd0c13e35acb45a512153edfacf036faf81a6f18636fd1f82a375a46248
+783;360;dev;window wall_sconce sofa;wall_sconce window;sofa;;0;68dda19e062acd51f05d096e3601323ddb7d6214cabdeba8f87c02106d64205d
+784;360;dev;window radiator sofa;window radiator;sofa;;0;e5445d82c0f14414f1946c36e8cb9f918365daa6f1a09e956032b1d26f2d5553
+785;wall;dev;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;b699a8cddba6670623ec626c35835931ce5ea17c0bc8ba5d250aabe2417dc13d
+786;wall;dev;door outlet_503;door outlet_503;;;1;5c89d8b0f10939756ef6d290d44ef9502b776c708d0f325a852316f551ddcc91
+787;wall;dev;door wall_sconce;door wall_sconce;;;1;e7949c02c9d7de347ae8eb0a2a9d5847211381b816a074af6d7a671873872cbb
+788;wall;dev;door wall_sconce;wall_sconce;door;;0;a18985d252172ebaf154ab68dd810c7a692643aa9b9ae5524efd4d38a68349ff
+789;360;dev;door window outlet_503;outlet_503 window;door;;0;ce84e9b94ebdfa7e792df2400f9ed21bdbfcbbbca63372e5cd7bf4dedc4e074c
+790;wall;dev;door window radiator outlet_503;outlet_503 window radiator;door;;0;ee41574b30f590ecfb4ecd78cedc6aae1704ab8818acd74195651c2ad5924e3c
+791;wall;dev;door window radiator;fancoil window;door radiator;fancoil;0;b0d063bf6ac5d63d588dac794f05809a4e137f7ff734679b8d3144021ac11b4a
+792;wall;dev;door window wall_sconce;door wall_sconce window;;;1;287b6fda55b5f97edac9aced09bae23f344667079193dac4a271ccd4a9207561
+793;wall;dev;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;7fbf00ec45aca84548ecdfda2b281119c7273f08139b48e39ab96c71aadac5b8
+794;360;dev;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;79d96d2ec7ecb9a971732e49bc65abba6073162ffa3a832ce216d9322b38fd88
+795;wall;dev;door window;door window;;;1;62caf9fd45bb844849215e90ac48a137cad97fbaa73793d228e0a58bb7f07f7b
+796;wall;dev;door window radiator;window radiator;door;;0;cb3e0cc8c7876e71d843bd6ddbf3c3cebbff9037bc738163ca72261c68c91f61
+797;wall;dev;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;f9ed35e6e61b84f92244f5d73751dbe0c828b34bd66ca5eabe6e3f1ade904e7e
+798;wall;dev;door window outlet_503 wall_sconce;door wall_sconce outlet_503 window;;;1;e3c21aea1addd29ea223b2f913bbc9716e035d9b964c6caae5ce1499ad3f9de3
+799;360;dev;door window radiator;window radiator;door;;0;a017906607be65219957b14b54fde20c9fabecd99e5da3e1e3f42f104617e0b3
+800;360;holdout;;;;;1;5076af735b0188f2d4a40fbcc9385e5652e3df294547bffd3defec000ef747e4
+801;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;a9821e56895147529c0a6d49d25dd6fb3f21aaf210557fb12286edd1df270dbb
+802;wall;holdout;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;;;1;cc3acce509972e74faa09f187136f4d37dfa80a29f7d78cb0990e053499b35c7
+803;wall;holdout;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;f46e69d7d91391f2ba56bc31056dbdf236e76f1666de16bb00213a1e43dd6aef
+804;wall;holdout;window sofa;window;sofa;;0;5a5f9f2d3000df7eb619d5ed0f696c8e1d12944feb4d5571b88f5330444ff202
+805;360;holdout;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;c65d5f7984fac916593f86004d692d932cd97d4b278725ad031dfc9b2723a9dc
+806;wall;holdout;door outlet_503;door outlet_503;;;1;f8befab63134859078db5c3183baada4c7a18ade2c25da3114a600e9da4dcb2c
+807;wall;holdout;door wall_sconce;wall_sconce;door;;0;70cdac45eb8d4a5d9c3526e9e820857540c4c8c15d17d6d4fb97fa38c89452ca
+808;wall;holdout;door wall_sconce;wall_sconce;door;;0;732947c87650b8a00cba4ef6b726ae6923cfd8bac8c397214d6bda808da491e1
+809;wall;holdout;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;e510fc579699fb42321a50f89d2f597a05ac342b8bd5c608dc03bf4c8d6f1ce4
+810;360;holdout;door window outlet_503;french_door;door window outlet_503;french_door;0;3d419a077221200ffb65064496d790f5542955b80d39e6083c2a6072cde7f3b0
+811;wall;holdout;door window radiator;door window radiator;;;1;8b9768473bcd7c0b67fffdb5a01bf4ae149121def8673939adaa2b0e1640f202
+812;wall;holdout;door window radiator wall_sconce;door wall_sconce window radiator;;;1;a32907aa7034d6d9419a8773bd1e78a58bf22a6c189b9d00268d00ecb752d786
+813;wall;holdout;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;c0f65c0171196c72e4f740e989d24648e67741f8c20b445600aec4c00ead2510
+814;wall;holdout;door window radiator outlet_503;door outlet_503 window radiator;;;1;b98fcb4616aa71046f7d728a58b5392a26aedffda99cfde26767d3ba5328aa56
+815;360;holdout;door window radiator;door window radiator;;;1;dfaf1561c8f2277d2d74316668239c7148bfb10349d8d35bc06ae212b898df1a
+816;360;holdout;door window;window;door;;0;a44113fa145e0eeac7b9792015d571dc44385c60a7080620c70e2538c3a73dde
+817;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;6893816d30c42223a381d64924419d66255e267033c086d94f41afdfa8f8a81f
+818;wall;holdout;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;door;;0;be463bda873cb71b04d1c94b2edb52c8f91137d2accc560c8f89f8d3b902ba63
+819;wall;holdout;door window;french_door;door window;french_door;0;3d4fdee2cbb47f7f30249ee9fe598e50bd64312eefb3dda875451afd2c05c189
+820;wall;holdout;;;;;1;be0b35525b2793b041b96e0dd8dbd01338f961a759a72ef31be1497c19e0cd0d
+821;360;holdout;outlet_503 sofa;outlet_503;sofa;;0;1b156f9bb1677b9a4853510857692cd772316ed76d533cce83f742b9a38bd998
+822;wall;holdout;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;ad9fdb3675eecfc1e18e62f9064acb07fd68193ef8813a297031e04724b6c064
+823;wall;holdout;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;34cbe24ea2863fafd1c17b98dee489cd908e914ced45b5373bfee643576a4c8e
+824;wall;holdout;window radiator sofa;fancoil window;radiator sofa;fancoil;0;b54d735db21705959bb30bde26e59a7a47af34a001246830712b6828dc747a55
+825;wall;holdout;window outlet_503 sofa;outlet_503 window;sofa;;0;cb8ce860721d7015beb0c4432f010f2d87508ea0c854228aa5a8470b59c368ea
+826;360;holdout;door outlet_503;door outlet_503;;;1;2c5ecd80c95b684432dbcff242bf23c93cdf21e365df41832b77b28a93945c61
+827;wall;holdout;door wall_sconce;wall_sconce;door;;0;a34c59f54598ea99ae4ea748fc5432c0d1b34962243d8374a24e117c2c8b9e62
+828;wall;holdout;door wall_sconce;door wall_sconce;;;1;6aac54fc6f5025a0293fc111273e67249a661af88f1a6c477c21099806d1ed0f
+829;wall;holdout;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;3dcac7580e7fa410dc2eb7be789c69220d62ea7149db3d2716bf5e3cc16ccc71
+830;wall;holdout;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;f079cbc1e550217c9ac0087e1dbc43c432926c5e9e7217aa4746c063ba3743ab
+831;360;holdout;door window;wardrobe window;door;wardrobe;0;55d25771d715c320ff98ff047d5e959fff4dbc7173c449cfeb971caa4bc2a0f9
+832;360;holdout;door window radiator wall_sconce;wardrobe wall_sconce fancoil window;door radiator;wardrobe fancoil;0;1d38d8198a219decca664d3b4b253fed23b721a8cc9892a9ed00baae0411b084
+833;wall;holdout;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 fancoil window;door radiator;fancoil;0;78b330ee7d2b951a8f3de98fec2d9504b5054f40d0931b6331b4e19f418d1d55
+834;wall;holdout;door window outlet_503;french_door;door window outlet_503;french_door;0;a4a60cfb6535c9e139172bd437b0af91f196a70d0405e569240ffeceb4632348
+835;wall;holdout;door window radiator;fancoil window;door radiator;fancoil;0;0a412af2c17f8b429658b336f2e74094dafd8a80926df421304b183a0a457981
+836;wall;holdout;door window radiator;fancoil window;door radiator;fancoil;0;eb6dd5645a8c426b9af5a3cc30599dc5edbd93976c42423fbc320c5722a93d26
+837;360;holdout;door window outlet_503 wall_sconce;wall_sconce outlet_503 window;door;;0;868e3710278546a38c11f3e12a07b14281b070cfc648faf036f77cf34ea2d69e
+838;wall;holdout;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window fancoil;door radiator;fancoil;0;436b9c1c88c6c770296b5e6da38b6040aac8e15c4f9b312d75a2b2d8f50864c4
+839;wall;holdout;door window radiator;door window radiator;;;1;e5bbad0731ffbff311dc1da84504b1881834135c45570cf2329a9f499bf3330d
+840;wall;holdout;;;;;1;5fdd9e6d4724e2430a28c17377063abdc385e03e94ada387e4016c609f367bfb
+841;wall;holdout;outlet_503 sofa;french_door;outlet_503 sofa;french_door;0;673d05112b88df65a1cff8911f4a66135e211d4bf595918e1314019f722d6811
+842;360;holdout;window radiator outlet_503 wall_sconce;french_door;window radiator outlet_503 wall_sconce;french_door;0;fb347601592c0f8580e755597a07b3bdbf1a2ca4218b0316ab0600db8198f59d
+843;wall;holdout;window wall_sconce sofa;wall_sconce window;sofa;;0;324f48374b10abe2b8007b3872c721166d155b254b04cbe31e08f66c7ff95fe5
+844;wall;holdout;window radiator sofa;window fancoil;radiator sofa;fancoil;0;62ecf7efb7e780085b416b8665aa7d47bda7213470d05a58ffcc039d121c7298
+845;wall;holdout;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;2e692ddb6828922d8b0818e268bc055bfbd5221dc608756950b9a8cc97f3b0f6
+846;wall;holdout;door outlet_503;outlet_503;door;;0;a6081d07c949428a948279121a1bec0acc11d01bd72cab36fe76e44685de9008
+847;360;holdout;door wall_sconce;french_door;door wall_sconce;french_door;0;68bda8fb464e2e57b58e3f453060d31f8535863b407ff9733db28afb4a495bd7
+848;360;holdout;door wall_sconce;wall_sconce;door;;0;f9b48de8717f5ecd1d56f2039c84627eb7f26c6a40cd79d1d0e45f782984d70b
+849;wall;holdout;door window outlet_503;outlet_503 window;door;;0;40ddbdacbde06ae7f5a3dbaee83efed1172b014c304b34a67877cd53b6c669d3
+850;wall;holdout;door window radiator outlet_503;door outlet_503 window radiator;;;1;64c2c39d4fc25bf427395253cf830cb0a32e1925549e9c316366b715b122aa2d
+851;wall;holdout;door window radiator;window radiator;door;;0;ad7dd713ab82426d0ccd7e1d973f54882679496ddb34d2f068a5bf921bd176bd
+852;wall;holdout;door window wall_sconce;door wall_sconce window;;;1;f13c3c0967222ba340cade0a82dc6f68ff6bae9a4362cdb2569e694f8b647cdf
+853;360;holdout;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;703fcc5c836bed735585d3f05d4681ef946460b083da35e03b5a68dcc5cb4076
+854;wall;holdout;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;2d9577f231ff377415fc8e1fe8d4982800a3a31db85456d9ac96df3169439236
+855;wall;holdout;door window;window;door;;0;c3a80c2983ea62d93579118dd216a2e8cb71339e45b6b1d803d35f7b854df638
+856;wall;holdout;door window radiator;window radiator;door;;0;20d370d6ecd793979de7219bb611804735e0de679abfb1bfb0e8225da0854643
+857;wall;holdout;door window radiator outlet_503 wall_sconce;french_door;door window radiator outlet_503 wall_sconce;french_door;0;b7c3b647fab3b91c880ab0605d13f5995cd573fbe5bb4c344df91dabb6b7fb52
+858;360;holdout;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;6c5d993542045f384fb450042dbc3a7575f83de98370e9aaa88278d0c3b67527
+859;wall;holdout;door window radiator;french_door;door window radiator;french_door;0;7a49333867ba358ba146fb929bcb1e2fbe6fd71603481680bff320546d9a5877
+860;wall;holdout;;;;;1;2a9c2c8a09d02d73f5524165b8dd76df8b3ecbf8080844c33ae0b248d9f6c1b4
+861;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;1ebe1874fe6f82d5095147ef7be367615ca80b71a682e07cc3e9e2f3895bc19e
+862;wall;holdout;window radiator outlet_503 wall_sconce;wall_sconce window fancoil;radiator outlet_503;fancoil;0;2024c9170cc8c8304e7ab63ca4b842d8902de125b1e996b5d2f19c78d7440b54
+863;360;holdout;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;7bc14e5f5e750516c4c37d144d7df78c9117aab9157766de854893ead8ea5b19
+864;360;holdout;window sofa;window;sofa;;0;e4f3cf7643bbf0f211b136aaed2196b782d1de4e16fc37cc09ed9788031a35a4
+865;wall;holdout;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;8e99610f785bb0d82cf9fd019be9c38b816a91073ed500ec34ade47337371652
+866;wall;holdout;door outlet_503;outlet_503;door;;0;9070fcc4fe474909497dac60fd66f6248143334227ef5e183745bb25c3412ab1
+867;wall;holdout;door wall_sconce;wall_sconce;door;;0;a3a0fb9421cea1d04bc995d0d40cfbec0279302b19afffee455967831a22c00b
+868;wall;holdout;door wall_sconce;wall_sconce;door;;0;0ae94c6e4de4dbcbaf9cce8879b028433bcf7f79eea69258e2b3ae4c6bcface5
+869;360;holdout;door window radiator outlet_503;outlet_503 window radiator;door;;0;127cdbdb454299c2a68c041863e4ebabebb4e1a7ae1b99ac648bcf7129827acc
+870;wall;holdout;door window outlet_503;french_door;door window outlet_503;french_door;0;ca194b8321d14b489656231907cc220f576ed6d9717d8d33b2ec543fedc3b759
+871;wall;holdout;door window radiator;window radiator;door;;0;86a1ea545ae51e7eda070a88cca6ee49991d81bd9ee6456fdf938d9764575c11
+872;wall;holdout;door window radiator wall_sconce;wall_sconce window fancoil;door radiator;fancoil;0;87e3ef14fe4f0b330c5dbcb36fad67b92fffc139934a29645871c99ee5981da4
+873;wall;holdout;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;9b3ab4a24b144ec794ed88c021100cdcb3ecda39bc7c186b1aa2ab27a201332c
+874;360;holdout;door window radiator outlet_503;door outlet_503 window radiator;;;1;00495c1b5d92cc6a99263e0b8155b4289a35b5a9450013100ac2756f7582c100
+875;wall;holdout;door window radiator;window fancoil;door radiator;fancoil;0;8252516d757e7758e886d63c80463fed989818b91213adddc0144f2ee8d0fe4a
+876;wall;holdout;door window;window;door;;0;8da8483d8fefc461ab13c44d11cc4481707ee636b3d0cf0e3b2ff81a4f2ccbbb
+877;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce radiator window;door;;0;be39e6ac89d0476214d9e94625e4a6869c265c7ecd1c0938e8ed785273ec7236
+878;wall;holdout;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;3fb59dcc0cc8c13da65e30f9527bc36200083d33194ef980cd3e93eacf13e5c7
+879;360;holdout;door window;french_door;door window;french_door;0;4125fc07847a330429855fcadc23509270e79ba1fe36d4f552bee9436332c4c1
+880;360;holdout;;;;;1;eb309baafe3770aed5bd1be5ab6c74b29708e9a32bc2e2b2e34d9b8ac8c4a844
+881;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;d4acb7fb955b7e91d090532e056da80895991d897d81ec040c3849c88bbc33d6
+882;wall;holdout;window outlet_503 wall_sconce;wall_sconce outlet_503 window;;;1;ba2612cafebed0c5882345c61828da96b7906753f7d04614c2606fe4b2d96b9d
+883;wall;holdout;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;7ef6094f521fee321e6ec45483116c9b74cf9ec6938e177fbd0423ef353457e9
+884;wall;holdout;window radiator sofa;window radiator;sofa;;0;1cb6c86a80772703f12b36e1d14e4aa2d76242087bbd9a5b845390c507c17a7a
+885;360;holdout;window outlet_503 sofa;outlet_503 window;sofa;;0;0922cb601af907044b5731b8f1edab27a6b4d088c4cca6483c98caf5790eb795
+886;wall;holdout;door outlet_503;outlet_503;door;;0;f2e7587feea3125ab3dd67139c2e6bd36dfadbae3c53504f7d310dee6e5cf59b
+887;wall;holdout;door wall_sconce;wall_sconce;door;;0;ec91f728a2509ea8258082640c3d3bb1a3ab92beb471ab7dc81663d92d567dde
+888;wall;holdout;door wall_sconce;wall_sconce;door;;0;2785356bc17c1887896eefdde0185552f14a4c5932d9ab0e1bcb54f6705a9554
+889;wall;holdout;door window radiator outlet_503;outlet_503 fancoil window;door radiator;fancoil;0;a2ffb3987f57f57ca918b63c1a4e11ded75646c97140779fc1af61987445369d
+890;360;holdout;door window radiator outlet_503;door outlet_503 window radiator;;;1;f08e38ca9842f1727415acae5065b9da657098667413793ac486f4bcc2564dba
+891;wall;holdout;door window;french_door;door window;french_door;0;134e4890e50c9c932c24e7b0aa4c959455d2ef41cafa9a6cf54ce0110afb349a
+892;wall;holdout;door window radiator wall_sconce;door wall_sconce window fancoil;radiator;fancoil;0;8ef85f67ecbc3ef37a6d075904b29f254b1fb7bfd27029a42f32a43b4d38e70e
+893;wall;holdout;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;227aecb8b8d5f3b332c2a89b338a374ee1d844af10f469ad49dde09c18566d2d
+894;wall;holdout;door window outlet_503;outlet_503 window;door;;0;553df452523ee960436c7d8a3f3986750d2f5395b4b3d7cb0b9773ad612be487
+895;360;holdout;door window radiator;door window radiator;;;1;8b20334feaddd897c8ac5263b3526eedd2859353589ab08b2b000802fe9a9478
+896;360;holdout;door window radiator;door window radiator;;;1;857151a5767593b716563ac5223073c2167c62d617bef17c7cea902d688f1ccb
+897;wall;holdout;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;859f6fb9b3c774f660c9786db06d2d27c32d1d8efd7c0a79e27c936f588914a1
+898;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;8d0ea3bf179d3e85135659d8214f8d68eab7c980bc2fd33ef6a970b8263261a9
+899;wall;holdout;door window radiator;door window radiator;;;1;c00774a390c252012b84c2f0a749efb73fa3b6ed176899d96d388ea35c91eda4
+900;wall;holdout;;;;;1;727603e89a0aabd95c5cca0802204e89cc8c38770269d950a67124cf848a23ef
+901;360;holdout;outlet_503 sofa;outlet_503;sofa;;0;be59b022af6925bc85159980752f2899b1903b9482f7814a7a9510ce0401d20b
+902;wall;holdout;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;;;1;f7faf94f7428b80541e2a35bf27bc97f87b3e5c5c20dd12a171f598915e20308
+903;wall;holdout;window wall_sconce sofa;wall_sconce window;sofa;;0;5df27710f7c478d92bd1ec6b63d94a30e691dbcd08b047f06d36f88493af2738
+904;wall;holdout;window radiator sofa;french_door;window radiator sofa;french_door;0;c27f7e2044a9858c37453e1cf11efae6fc67b3c33ee8f200dff6279bde9ddb5d
+905;wall;holdout;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;71ad47433a24ce498e46f7afad5dce50175e38fac6466ac51194bd5cec1921a7
+906;360;holdout;door outlet_503;door outlet_503;;;1;f69c631e50914cb6eccd1c8297ba030856288195ffb38e98691df06de5160771
+907;wall;holdout;door wall_sconce;door wall_sconce;;;1;5a7226fffde5e7be09c5241458e57c4be37aec7c73e561304ef60b2542dd4ab7
+908;wall;holdout;door wall_sconce;door wall_sconce;;;1;d258927e347d347ee335c590a1a6ae386980a6b354c686ba80ba0536af3b24c0
+909;wall;holdout;door window outlet_503;door outlet_503 window;;;1;1dbdeff58f8350fa389f8d6696365ea55991871e55f4d8b4c592617f9b285958
+910;wall;holdout;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;18a7339ac41aaa5ed749d2c1ae034a3255cbe544e651806acbfc6edb2f62a6c8
+911;360;holdout;door window radiator;fancoil window;door radiator;fancoil;0;36435d5c33d1442b8028961e6b560825e4d7745ee2e2e1668c3d26961eb111e3
+912;360;holdout;door window wall_sconce;wall_sconce window;door;;0;cc6760f8df8893e3d4da7e883e235305fd99d61eac3b19e5cac21d29690c1a30
+913;wall;holdout;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window radiator;;;1;79f11c73bc8ced729e99271244ad33af70558c8e723027c6b252bd84d953f7b1
+914;wall;holdout;door window radiator outlet_503;outlet_503 window radiator;door;;0;61d334078f708004568f7b061f647d060e110debc2b389cda7532b23a9a67c68
+915;wall;holdout;door window;window;door;;0;e99e3612cbb6b7f4905b15b91d899ec996691e97e41ee27a5682fbe1511dd17b
+916;wall;holdout;door window radiator;window fancoil;door radiator;fancoil;0;513520420099643f6c2f6e946dd67385449cf8ed3c3a258eb71a4baf5ba42d8d
+917;360;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;door;;0;60d4c63e604226ed256655de55418eed94a98605c52121c9bb1f79bdda2ad0e2
+918;wall;holdout;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;cfaceac84657971921ce95f632c7dbd0487e546133b901250ceafc761c4ecc43
+919;wall;holdout;door window radiator;window radiator;door;;0;e3edc51b107e5bdcc7de3acea499a8bf6a071d1ef7a1c609e172ed0fd0b5fdcb
+920;wall;holdout;;;;;1;c9191127779570084d72cd4c5e25320e34be57771b55b6b64a569106c29ab61e
+921;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;5da50ffd2085920f3a6a015b41a107c82ef7c15e063027d3bdf1d9afd3187342
+922;360;holdout;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;;;1;5ed2b25d8716c61550a6d0c0304917f7a086c1d24f7b48913461ee902d3ad872
+923;wall;holdout;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;1fd2dd15f2fc4058ea15176d0cafb0f115e8a97b1b81da07c8c487f859e31fce
+924;wall;holdout;window sofa;window;sofa;;0;17e6104588032ea2ea721e829e146bb50e4c934ea6a2b607ed25ca6f3c82483b
+925;wall;holdout;window radiator outlet_503 sofa;outlet_503 window fancoil;radiator sofa;fancoil;0;6c41b0aa04f91145fde603f47295e507c3c182eba15dc91fe498d2ed16f7d87f
+926;wall;holdout;door outlet_503;door outlet_503;;;1;b10d58069eaecb8fe32e17052e9774c751892737f9b653b4616121f6381be208
+927;360;holdout;door wall_sconce;wall_sconce;door;;0;bcfa5e267d6574c09dbfcbd7deddcf8eabe00630b872b00d1cf88969c2b07b6b
+928;360;holdout;door wall_sconce;french_door;door wall_sconce;french_door;0;39f30531c00f2c886dda09e9e631739a3bf0ea5919556ae5d1b555a9abcc2fdb
+929;wall;holdout;door window radiator outlet_503;outlet_503 window fancoil;door radiator;fancoil;0;e6ff8b15e99c0352de1a0ae0ed7d3c0974a45d59e863bd4401bfd2763a34258f
+930;wall;holdout;door window outlet_503;door outlet_503 window;;;1;bd8df4093fa93de4ea1b0c379847f95f6850984a5fe6e8e9a9ae36968137a834
+931;wall;holdout;door window radiator;window radiator;door;;0;2ed9a4576bddda442af9cfb05aa27d6727cc36ca8de46ba4228c3e73079f348f
+932;wall;holdout;door window radiator wall_sconce;french_door;door window radiator wall_sconce;french_door;0;4b61cf3e2b6a5cc82890457a98a5dfbed0b4e41f9614b4a790530718038f50d4
+933;360;holdout;door window outlet_503 wall_sconce;door outlet_503 wall_sconce window;;;1;3a33360e0aad08bf9aa222d666ccb5e0fca0c99ea37283c22e6ca33610af60d4
+934;wall;holdout;door window radiator outlet_503;outlet_503 fancoil window;door radiator;fancoil;0;968aab87adc5d5d5f727738734683317d9194d0256906015a7d557ce9f9b2fc7
+935;wall;holdout;door window radiator;window radiator;door;;0;a10f2eb651487e3e45459a671c605977ee6b25294c1ea3d725cb238a455d3096
+936;wall;holdout;door window;door window;;;1;b82a14f280f0b7b82f5fb1efb58a7ef8f7b4fa8c8f964bddaf8c2f8a064e0255
+937;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;door radiator;fancoil;0;9ec753f37f0af675b5549f4bc6d50e59e5ff096a18b97241dc317a051be58790
+938;360;holdout;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;9773c169dc2b78159ff7c0f090d80b74343e3b3879668014f58ccca34e1e4184
+939;wall;holdout;door window;door window;;;1;9dae4a0fbba45fe5f6d2906c475470861fa64bbafa97efc18a7d3054fbfd95f1
+940;wall;holdout;;;;;1;76c034c44363ba5f7665c8d1e24d4db3ad275eae9648eddcbc4a0ee28ff88a1f
+941;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;e562d470c6894be6e8d8632db59c12d456d07c82b858d99c3a3c53133c6a67de
+942;wall;holdout;window outlet_503 wall_sconce;outlet_503 wall_sconce window;;;1;f27e91b3830d7ad1bb1494a1b97dbefa586c3191c1d2fc5e7ed52eedbb9319b3
+943;360;holdout;window radiator wall_sconce sofa;french_door;window radiator wall_sconce sofa;french_door;0;054e0a5e7399de72916533631ff082c5aa469b51cef430fbb86dd10b69f7c0b5
+944;360;holdout;window radiator sofa;window radiator;sofa;;0;81e7fc32f99f62eb11e2183a77d288bf816b10186568fc8d5e32c93e42aead10
+945;wall;holdout;window outlet_503 sofa;french_door;window outlet_503 sofa;french_door;0;b025a2d243cf3f61b5808430f8dbb6f9e57b0800b577b407d8a9841e016957f3
+946;wall;holdout;door outlet_503;outlet_503;door;;0;dd277693f883479654e42799892ce80a48e27b17fadf487d5f59aa5647d9ba25
+947;wall;holdout;door wall_sconce;french_door;door wall_sconce;french_door;0;428c397a259d2f08199dd504b01eca16f0b80de4db0178362b3c954fd04e43b6
+948;wall;holdout;door wall_sconce;french_door;door wall_sconce;french_door;0;508494c6923cf8bba64a60e54e701cd2eb1be9eb6d505905d4d0e1d145a7daa9
+949;360;holdout;door window radiator outlet_503;outlet_503 window radiator;door;;0;687013a3ee78f852a5dfbc8f994d412b1c3e628fc8a899b42f78c040e8111350
+950;wall;holdout;door window radiator outlet_503;door outlet_503 radiator window;;;1;d6e885c35cdea285538f36178a7add1d74c24d94c04d115fbfdc9763c3f5803a
+951;wall;holdout;door window;french_door;door window;french_door;0;94cb7f2a422c1338dc50d0893c68e9922604c9970b0b4fb8a1cd8efbca60d17c
+952;wall;holdout;door window radiator wall_sconce;french_door;door window radiator wall_sconce;french_door;0;73810d3c7eceba81d21a5231eb40e309893f170704add7239f27439f4ce875d2
+953;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce fancoil window;door radiator;fancoil;0;57576a51cb0f752ad5685dfcfe1f65a7bd713780581a5058462fcc87c8291865
+954;360;holdout;door window outlet_503;french_door;door window outlet_503;french_door;0;98155b9a798ef8be976d33ea7e6ac28edc79d6c0c753d03ebe7e2edfaf042e42
+955;wall;holdout;door window radiator;window fancoil;door radiator;fancoil;0;d7932cbc86b27844d1ac7012eb337079ad734d47cfc89cebeb6aa7fea840aa28
+956;wall;holdout;door window radiator;door window radiator;;;1;ee3050975f7bee90c31f8c5c06ff37b361121de978e9a50ba939bd6b21368de5
+957;wall;holdout;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;2c923f22cc70ef759a2885ca818c431b84f1ccb64939424c944248de3238b073
+958;wall;holdout;door window radiator outlet_503 wall_sconce;door wall_sconce outlet_503 window radiator;;;1;df7e8dd9e06226f69244c0bb2f4f341bb9d809ec11441fb8c0882a3e12e9ab28
+959;360;holdout;door window radiator;fancoil window;door radiator;fancoil;0;5322546d1ee18828e6d895bc3d1b0bfe976eec36f179004912c5718bef96e3c3
+960;360;holdout;;;;;1;26e1b2eda6e8d1abc93ff66483e40ddcfac09f5d9cf3a586115f2070f9669786
+961;wall;holdout;outlet_503 sofa;outlet_503;sofa;;0;393057cfd8c4a8e3c38eaf08cc2c729966a4138580199ed14781f8bb5a2ba594
+962;wall;holdout;window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window fancoil;radiator;fancoil;0;885c85bf8cf83c2345f9a832fc28323b0e4493258bb76e91c6959148a5852861
+963;wall;holdout;window wall_sconce sofa;wall_sconce window;sofa;;0;f8ba69bd793eef1d2b82ac2e1d60ae8315505038bfcf21b75842fd9fd04e1b0d
+964;wall;holdout;window radiator sofa;window radiator;sofa;;0;6fbe99b7b824d7e2af6abb09b08847c48b4386926cab127c8dda3ff78b2acfeb
+965;360;holdout;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;7c542b3841ac70e4ab3d00ff83d68e38247278b677804ea2488d8c914660c737
+966;wall;holdout;door outlet_503;door outlet_503;;;1;eb151285758f890ff29b46241245130a379fd366b9b3cc1bb3bfecddb7b29b3c
+967;wall;holdout;door wall_sconce;door wall_sconce;;;1;ca90d2516b57f07ebe15379614de28d8717244e5cf15b4e573a399dab0bbb6b4
+968;wall;holdout;door wall_sconce;wall_sconce;door;;0;1b899d4321e9d16502fe54f4425c545801c617905ac26f46b339f048a782a02c
+969;wall;holdout;door window outlet_503;french_door;door window outlet_503;french_door;0;6b1b1295c472a79c36bee1af3c8c914015b6ba23ca77eeefa8a08869273db9ea
+970;360;holdout;door window radiator outlet_503;outlet_503 window radiator;door;;0;6e33f9719b54790200f1676ec1e0a990662eeaee39f28a468c3435f2d9e46319
+971;wall;holdout;door window radiator;door window radiator;;;1;3fac2f8c32493dc989d523a61366e8d8a01435db588fc277134854f3efecc9cf
+972;wall;holdout;door window wall_sconce;wall_sconce window;door;;0;5c244c114e2aec51f8d27c46270bb11372ac0bb7b58c258132bc657f4d4df565
+973;wall;holdout;door window radiator outlet_503 wall_sconce;door outlet_503 wall_sconce window fancoil;radiator;fancoil;0;840fe3eb6557f77a44dcf4bb0f5baadb5c868c8451d9165d98fde14962ce695b
+974;wall;holdout;door window radiator outlet_503;french_door;door window radiator outlet_503;french_door;0;bf771c4ecd5ea595a035159257d637d609b98101822f1e2cfe68e4cdb9fa841a
+975;360;holdout;door window;door window;;;1;29d6e307aa302262e130d01739b2ae6e823b418c0a6b7463314eb1be76260a0c
+976;360;holdout;door window radiator;window radiator;door;;0;75ce992494568b03d1c6d23613a5b4ea8cf3bf97dd04ff1b4d48e887114155ca
+977;wall;holdout;door window radiator outlet_503 wall_sconce;wall_sconce outlet_503 window radiator;door;;0;6a5e94b202fc0ec0ee971a97d5b3a4e0e438cf94c90bd82ce03e30e92ceadd86
+978;wall;holdout;door window outlet_503 wall_sconce;french_door;door window outlet_503 wall_sconce;french_door;0;848cfec9278e8c1d1dfb65410c3673050a1d49aae397cb2ba237b5068a68fa86
+979;wall;holdout;door window radiator;door window radiator;;;1;108294f9757f90459069ed59eb4640712597881a20051fb455adea5ca8334353
+980;wall;holdout;;french_door;;french_door;0;c9f83a0a8beda0dc5a7fc6e95ccf145c33c0aeb5925d91d8107e20c9e98fc8e8
+981;360;holdout;outlet_503 sofa;outlet_503;sofa;;0;117f8182c417ec88e97e560083f9844a41a9e983a6a6ac4f4950c2827cc04347
+982;wall;holdout;window radiator outlet_503 wall_sconce;wall_sconce outlet_503 radiator window;;;1;d653c2adad6d145e26bd6f42bf5f61f36340065e6562410b7b56869702d01ad3
+983;wall;holdout;window radiator wall_sconce sofa;wall_sconce window radiator;sofa;;0;fbc89e690fce4c822085f15a66db34bde2b1d6878cc5dcc8989a56b07b39d193
+984;wall;holdout;window sofa;window;sofa;;0;932063744700cad8cfa58d41adc8a283fda6bcb0e7ae19fb6a9977c9442e8116
+985;wall;holdout;window radiator outlet_503 sofa;outlet_503 window radiator;sofa;;0;6d49d6f0f5d811a3735b50ea1027427d26a8cb099ea28c236df262c5e4714a49
+986;360;holdout;door outlet_503;outlet_503;door;;0;3e38ce62d86cbe8ece5df60382da1bf173b6d4a686f820edecc02e2469171628
+987;wall;holdout;door wall_sconce;door wall_sconce;;;1;2efaac691f404e6cc6cc3c0794d42d54a3e97570fe9d195a1446aaf820b9de7d
+988;wall;holdout;door wall_sconce;french_door;door wall_sconce;french_door;0;aca37d0144ad2c7b309f7dc92970c71447f0deba9050640d2abe5adfc7d3161c
+989;wall;holdout;door window radiator outlet_503;door outlet_503 window radiator;;;1;6eccd50ce808e2ae3fa4092d8b5f053209d5d6381f1169344e57c3dadee1462a
+990;wall;holdout;door window outlet_503;outlet_503 window;door;;0;a11384bc05a151bd05d897ac1f9639f458b5b68b56a59df57834c3afd2e4794d
+991;360;holdout;door window radiator;door window radiator;;;1;0b4f43b8e92069a81e5e40535ea8fbb52cc491e49c6aeae8a9c663aa89c71912
+992;360;holdout;door window radiator wall_sconce;door wall_sconce window radiator;;;1;8322c3b10bf4ae9f89240a98bbbcf776a3112e66a5c9c1358b608ec7ab9f8949
+993;wall;holdout;door window outlet_503 wall_sconce;outlet_503 wall_sconce window;door;;0;40870ed4c60b10b58bd8cfb278231496022434dea6d04fce0d3a55853074472a
+994;wall;holdout;door window radiator outlet_503;outlet_503 radiator window;door;;0;7f7a750f14df2c8083f75ab9754f7196e1ed232785ac5f6db854fca24be260be
+995;wall;holdout;door window radiator;door window fancoil;radiator;fancoil;0;ebbfde985ef01ab98d672e445c68e5a74b5a2cd231f48d8dc692b271fbf79798
+996;wall;holdout;door window;window;door;;0;3c88424b62342992b04f923e5b0e4a1818da61bc476d2666ad187dbb64781a0a
+997;360;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;door;;0;3877a4669c670bb388f45b1f15e527bdc4fcdaf118e7277448b0206d04c87b6b
+998;wall;holdout;door window radiator outlet_503 wall_sconce;outlet_503 wall_sconce window radiator;door;;0;bfd31e200b88752320b5d7e0b090abf8c76d17b513786a24be91e02136e42825
+999;wall;holdout;door window;door window;;;1;204c1584dcf20473d0d0b0fb1db79d82a33f24b6545eebd06f04653445cd5e44

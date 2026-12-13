@@ -51,6 +51,8 @@ const Schedules = (() => {
     const extWallArea = walls.filter(w => w.isExtWall).reduce((s, x) => s + x.g, 0);
     const sDisp = +(extWallArea + totInt * 2).toFixed(2);
     const svRatio = totV > 0.1 ? +(sDisp / totV).toFixed(2) : 0;
+    const raiPending=rooms.filter(r=>r.rai.status==="pending").length;
+    const raiOk=rooms.filter(r=>r.rai.status==="ok").length;
     const raiKoCount = rooms.filter(r => r.rai.status === "ko").length;
     return {
       rooms, walls, cmeThreshold, raiRatioGlobal, glassFactor,
@@ -59,7 +61,7 @@ const Schedules = (() => {
       totN: walls.reduce((s, x) => s + x.net, 0),
       totNCME: walls.reduce((s, x) => s + x.netCME, 0),
       totP: walls.reduce((s, x) => s + x.len, 0),
-      totF: totInt, totExt, totV, sDisp, svRatio, raiKoCount
+      totF: totInt, totExt, totV, sDisp, svRatio, raiKoCount, raiPending, raiOk
     };
   }
   function render() {
@@ -70,7 +72,7 @@ const Schedules = (() => {
       <div class="kpi-card"><div class="k-lbl">Sup. Esterna</div><div class="k-val" style="color:#f59e0b;">${d.totExt.toFixed(2)} m²</div></div>
       <div class="kpi-card"><div class="k-lbl">Vol. Netto Risc.</div><div class="k-val">${d.totV.toFixed(2)} m³</div></div>
       <div class="kpi-card"><div class="k-lbl">S/V • Clima</div><div class="k-val" style="font-size:11.5px;">${d.svRatio.toFixed(2)} • Z.${E(site.zona||"E")} ${E(site.gg||2404)}GG</div></div>
-      <div class="kpi-card"><div class="k-lbl">Verifica RAI (1/${d.raiRatioGlobal})</div><div class="k-val" style="color:${d.raiKoCount ? '#ef4444' : '#22c55e'};">${d.raiKoCount ? (d.raiKoCount + ' NON OK') : 'TUTTI OK'}</div></div>
+      <div class="kpi-card"><div class="k-lbl">Verifica RAI (1/${d.raiRatioGlobal})</div><div class="k-val" style="color:${d.raiKoCount ? '#ef4444' : d.raiPending ? '#f59e0b' : d.raiOk ? '#22c55e' : '#94a3b8'};">${[d.raiKoCount && (d.raiKoCount+' sotto soglia'), d.raiPending && (d.raiPending+' da verificare')].filter(Boolean).join(' · ') || (d.raiOk?'Geometria OK':'N/D')}</div></div>
     `;
     const cardMS = document.getElementById("cardMultiStorey");
     const tblMS = document.getElementById("tblStoreys");
@@ -114,7 +116,7 @@ const Schedules = (() => {
     document.getElementById("tblRooms").innerHTML = `
       <thead><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>Luce / Aria (m²)</th><th>Confronto Geom. RAI (no agibilità)</th></tr></thead><tbody>` +
       d.rooms.map(r => {
-        const cls = r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
+        const cls = r.rai.status==="pending"?"rai-pending":r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
         const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
         const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";
         const hCell = r.isExt ? "—" : (r.isAttic ? `<b>Hm ${r.h.toFixed(2)}</b>` : r.h.toFixed(2));
