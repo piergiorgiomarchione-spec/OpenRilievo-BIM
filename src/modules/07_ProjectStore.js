@@ -1197,52 +1197,55 @@ const ProjectStore = (() => {
 
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
-    if (!w || newLen < 0.25) return;
-    bindRoomVerticesToWalls(false);
+    if (!w || !Number.isFinite(newLen) || newLen < 0.25) return false;
     const v = Utils.wallVec(w);
-    const oldX2 = w.x2, oldY2 = w.y2;
-    const newX2 = +(w.x1 + v.ux * newLen).toFixed(3);
-    const newY2 = +(w.y1 + v.uy * newLen).toFixed(3);
-    const dx = +(newX2 - oldX2).toFixed(4), dy = +(newY2 - oldY2).toFixed(4);
-    const eps = 0.08;
-
-    const movedParallelEnds = new Set();
-    for (const o of state.walls) {
-      if (o.id === w.id) continue;
-      const ov = Utils.wallVec(o);
-      const isPerp = Math.abs(v.ux * ov.ux + v.uy * ov.uy) < 0.15;
-      const hit1 = Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps;
-      const hit2 = Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps;
-      if (hit1 || hit2) {
-        if (isPerp) {
-          const farX = hit1 ? o.x2 : o.x1, farY = hit1 ? o.y2 : o.y1;
-          const hasParallelAtFar = state.walls.some(p => {
-            if (p.id === w.id || p.id === o.id) return false;
-            const pv = Utils.wallVec(p);
-            if (Math.abs(v.ux * pv.ux + v.uy * pv.uy) < 0.95) return false;
-            return Math.hypot(p.x1 - farX, p.y1 - farY) < eps || Math.hypot(p.x2 - farX, p.y2 - farY) < eps;
-          });
-          if (hasParallelAtFar) {
-            o.x1 = +(o.x1 + dx).toFixed(3); o.y1 = +(o.y1 + dy).toFixed(3);
-            o.x2 = +(o.x2 + dx).toFixed(3); o.y2 = +(o.y2 + dy).toFixed(3);
-            const newFarX = +(farX + dx).toFixed(3), newFarY = +(farY + dy).toFixed(3);
-            for (const p of state.walls) {
-              if (p.id === w.id || p.id === o.id) continue;
-              if (Math.hypot(p.x1 - farX, p.y1 - farY) < eps && !movedParallelEnds.has(p.id + ":1")) {
-                p.x1 = newFarX; p.y1 = newFarY; movedParallelEnds.add(p.id + ":1");
-              } else if (Math.hypot(p.x2 - farX, p.y2 - farY) < eps && !movedParallelEnds.has(p.id + ":2")) {
-                p.x2 = newFarX; p.y2 = newFarY; movedParallelEnds.add(p.id + ":2");
-              }
-            }
-            continue;
-          }
+    if (v.len < 0.001) return false;
+    // Follow every collinear piece of the return wall, including T junctions.
+    // Evaluate both anchors from the same immutable geometry. Prefer the side
+    // that changes fewer neighbouring walls. Preserve start on equal cost.
+    function proposal(end) {
+      const dx = (end===2?1:-1)*(newLen-v.len)*v.ux;
+      const dy = (end===2?1:-1)*(newLen-v.len)*v.uy;
+      const nodes = [{x:w['x'+end],y:w['y'+end]}];
+      const touches = (o,k) => nodes.some(p=>Math.hypot(o['x'+k]-p.x,o['y'+k]-p.y)<0.002);
+      let grew;
+      do {
+        grew=false;
+        for (const o of state.walls) {
+          if (o===w) continue;
+          const u=Utils.wallVec(o);
+          if (Math.abs(u.ux*v.ux+u.uy*v.uy)>0.0001) continue;
+          const a=touches(o,1),b=touches(o,2);
+          if (a===b) continue;
+          nodes.push(a?{x:o.x2,y:o.y2}:{x:o.x1,y:o.y1});
+          grew=true;
         }
-        if (hit1) { o.x1 = newX2; o.y1 = newY2; }
-        else { o.x2 = newX2; o.y2 = newY2; }
+      } while(grew);
+      if(touches(w,3-end)) return null;
+      const changes=[];
+      for(const o of state.walls){
+        const a=touches(o,1),b=touches(o,2);
+        if(!a&&!b) continue;
+        const next={};
+        for(const k of [1,2]){
+          const move=k===1?a:b;
+          next['x'+k]=+(o['x'+k]+(move?dx:0)).toFixed(3);
+          next['y'+k]=+(o['y'+k]+(move?dy:0)).toFixed(3);
+        }
+        const u=Utils.wallVec(o), nv=Utils.wallVec(next);
+        if(nv.len<Math.min(0.05,u.len)-0.001 || nv.ux*u.ux+nv.uy*u.uy<=0) return null;
+        if(nv.len<u.len-0.001 && state.openings.some(op=>op.hostWallId===o.id && op.distanceFromStart+op.width>nv.len+0.001)) return null;
+        changes.push({o,next});
       }
+      return changes;
     }
-    w.x2 = newX2; w.y2 = newY2;
+    const a=proposal(2), b=proposal(1);
+    const chosen=(!a || (b && b.length<a.length))?b:a;
+    if(!chosen){Utils.toast("Misura incompatibile con pareti o infissi. Controlla la pianta.");return false;}
+    bindRoomVerticesToWalls(false);
+    for(const {o,next} of chosen) Object.assign(o,next);
     syncRoomsFromWalls();
+    return true;
   }
 
   let wallDragCluster = null;

@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#fcfdfc">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://openrilievo.it/">
-<meta property="og:title" content="OpenRilievo BIM v1.0.10-rc4 — Dalle misure al 3D, anche con la voce.">
+<meta property="og:title" content="OpenRilievo BIM v1.0.10-rc5 — Dalle misure al 3D, anche con la voce.">
 <meta property="og:description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-CBbDmcYw0ip1Y0KAM8i73AqwRVF1VWwlS+QcU6RAA0w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-HVAO2OM4YI29HhbQpANkGGrzc37niYEvY1DwoGFaq6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>OpenRilievo BIM v1.0.10-rc4 — Semplice da usare, professionale, elaborazione locale</title>
+<title>OpenRilievo BIM v1.0.10-rc5 — Semplice da usare, professionale, elaborazione locale</title>
 <style>
   :root {
     --bg: #fcfdfc;
@@ -418,7 +418,7 @@
 #say{font-size:23px;margin-top:18px}#realShot{border:1px solid #c8d6dd}
 .fp-box>*,.fp-slider-row input,.grid-2>*,.white-card{min-width:0}.pill-btn{white-space:normal;max-width:100%}.grid-2>*,.white-card{min-width:0;overflow-wrap:anywhere}.white-card{overflow-x:auto}.cmd-table code{white-space:normal;overflow-wrap:anywhere}#points button{display:grid;place-items:center}section[id]{scroll-margin-top:156px}
 @media(max-width:880px){.orShow{grid-template-columns:1fr}#choose{grid-template-columns:repeat(3,minmax(0,1fr))}#points button{width:29px;height:29px}.hero .demo-card{padding:9px}}
-  /* v1.0.10-rc4 Mobile Hero: show Soggiorno interactive photo + CTAs immediately on smartphone! */
+  /* v1.0.10-rc5 Mobile Hero: show Soggiorno interactive photo + CTAs immediately on smartphone! */
   .hero-copy { display: flex; flex-direction: column; }
   .hero-cta-mob-wrap { margin-top: 2px; }
   @media (max-width: 900px) {
@@ -436,7 +436,7 @@
   }
   @media (max-width: 390px) {
     .hero #choose { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hero .cta-row { grid-template-columns: 1fr; }
+    .hero .cta-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
   }
   .testlab-callout {
     background: linear-gradient(135deg, #f0f9ff 0%, #effbf7 100%);
@@ -456,7 +456,7 @@
 .doc-look{display:block;position:relative;text-decoration:none}.doc-look img.path-thumb{object-fit:contain;background:#fff;padding:6px}
 .doc-look span{position:absolute;bottom:6px;right:6px;color:white;background:#143357;font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px}
 .doc-look:hover span,.doc-look:focus-visible span{background:#124fe2}
-#sixBtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:330px}
+#sixBtns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:330px}
 #sixBtns button{width:100%;min-width:0}#sei .orShow>div{min-width:0}
 #say{line-height:1.22;min-height:2.5em;margin-bottom:8px}#effect{min-height:3.2em}
 #realShot{aspect-ratio:1458/1229;height:auto}
@@ -516,17 +516,33 @@
 @media(max-width:1190px){.site-header .top-nav{display:none}.site-header .hdr-mob-actions{display:flex}}
 @media(max-width:620px){.site-header .ver-pill{display:none}}.lang10{padding:5px;color:#124ef2;font-weight:750;font-size:14px}
 </style>
-<link rel="alternate" hreflang="it" href="https://openrilievo.it/"><link rel="alternate" hreflang="en" href="https://openrilievo.it/en.html"></head>
+<link rel="alternate" hreflang="it" href="https://openrilievo.it/"><link rel="alternate" hreflang="en" href="https://openrilievo.it/en.html"><style>
+.hero>.ril-intro{grid-column:1/-1;grid-row:2;margin:0}
+.hero>.demo-card{grid-column:2;grid-row:1}
+@media(max-width:900px){
+ .hero{display:flex!important;flex-direction:column;gap:14px!important;padding-top:12px!important}
+ .hero>*{width:100%;order:initial!important}
+ .hero-copy h1{margin:6px 0 10px;font-size:clamp(26px,7vw,36px)}
+ .hero .cta-row{gap:7px;margin:9px 0}
+ .hero .cta-row a{min-height:42px;padding:9px 4px;font-size:clamp(11px,3.05vw,14px)}
+ .hero .cta-row .cta{font-size:16px}
+ .hero .small-note{font-size:13px;line-height:1.4;margin-top:8px}
+ .hero .ril-intro{padding:16px;gap:8px}
+ .hero .ril-intro h2{font-size:22px;margin-top:6px}
+ .hero .ril-intro p{font-size:14px;line-height:1.4}
+ .field10 figcaption{overflow-wrap:anywhere}
+}
+</style></head>
 <body>
   <header class="site-header">
     <div class="wrap hdr-inner">
-      <a class="brand" href="./index.html" aria-label="OpenRilievo BIM v1.0.10-rc4 — Home">
+      <a class="brand" href="./index.html" aria-label="OpenRilievo BIM v1.0.10-rc5 — Home">
         <svg width="28" height="30" viewBox="0 0 34 36" fill="none" stroke="#124ef2" stroke-width="3" aria-hidden="true">
           <path d="M17 2 32 10v16L17 34 2 26V10zM2 10l15 8 15-8M17 18v16"/>
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
         <span>OpenRilievo BIM</span>
-        <span class="ver-pill">v1.0.10-rc4</span>
+        <span class="ver-pill">v1.0.10-rc5</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale"><a class="lang10" lang="en" href="./en.html" aria-label="English">EN</a>
         <a href="./guida-strumenti.html">🎬 Guida &amp; Video</a>
@@ -556,30 +572,31 @@
       <a href="#aggiornamenti">✨ Aggiornamenti</a>
       <a href="#chi-sono">👤 Chi sono</a>
       <a href="./docs/manuale.html">📖 Manuale completo</a>
-      <a href="./OpenRilievo_BIM_v1.0.10-rc4.html" download="OpenRilievo_BIM_v1.0.10-rc4.html">⬇ Scarica copia offline (.html)</a>
+      <a href="./OpenRilievo_BIM_v1.0.10-rc5.html" download="OpenRilievo_BIM_v1.0.10-rc5.html">⬇ Scarica copia offline (.html)</a>
     </nav>
   </header>
   <main class="wrap">
 <div class="hero">
-<div class="hero-copy"><span class="tag">Anteprima v1.0.10-rc4 · Open source</span>
+<div class="hero-copy"><span class="tag">Anteprima v1.0.10-rc5 · Open source</span>
 <h1>Parti da ciò che vedi.<br><em>Detta le misure.</em></h1>
-<p class="lead"><strong>Il progetto parte dal rilievo.</strong> Scrivi o detta le misure in italiano, disegna i muri e usa le foto per aggiungere porte, finestre e impianti. Controlla il risultato in pianta e in 3D.</p>
+
 <div class="local-badge">Elaborazione locale · nessuna AI per disegno e calcoli</div>
-<div class="cta-row"><a class="cta" href="./app.html">Utilizzala, è gratuita →</a><a class="btn-out" href="#video-demo">▶ Guarda i video</a><a class="btn-out" href="./guida-strumenti.html">🎬 Guida &amp; Micro-Video</a><a class="btn-out" href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a><a class="btn-out" href="./app.html?guided=1">✨ Stanza 4×3 guidata</a><a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni</a></div>
-<small class="small-note">Senza registrazione. <a href="./OpenRilievo_BIM_v1.0.10-rc4.html" download><u>Scarica la copia offline</u></a>. Per lavorare interamente in locale digita i comandi. La dettatura può usare servizi esterni.</small></div>
+<div class="cta-row"><a class="cta" href="./app.html">Utilizzala, è gratuita →</a><a class="btn-out" href="#video-demo">▶ Guarda i video</a><a class="btn-out" href="./guida-strumenti.html">🎬 Guida &amp; Micro-Video</a><a class="btn-out" href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a><a class="btn-out" href="./app.html?guided=1">✨ Stanza 4×3 guidata</a></div>
+<small class="small-note">Senza registrazione, <a href="./OpenRilievo_BIM_v1.0.10-rc5.html" download><u>scarica la copia offline</u></a>, utilizza la tua voce o digita i comandi.</small></div>
+<section class="ril-intro" aria-labelledby="ril-tit">
+<div><span class="tag">IL RILIEVO DELL’ESISTENTE</span>
+<h2 id="ril-tit">Un buon progetto comincia da un rilievo fatto bene.</h2></div>
+<div><p>In ingegneria, in architettura e in edilizia, l’importanza di un rilievo sull’esistente è fondamentale.</p>
+<p><strong>Basta misure sul blocco note, foto sparse e appunti da ricopiare.</strong> Con una sola app colleghi ogni foto alla sua parete, controlli le quote sul posto e porti in studio un disegno su cui lavorare.</p></div></section>
 <article class="demo-card"><div class="demo-row"><b id="roomTitle">Soggiorno</b><small>Tocca i numeri</small></div>
 <div id="picture"><img id="scenePhoto" src="./examples/DemoSoggiornoFronte.jpg" alt="Soggiorno con divano e porta"><div id="points"></div></div>
 <div id="pointNote" aria-live="polite"></div><div id="choose"></div>
 <small class="small-note">Tocca un numero per esplorare gli elementi della parete. Nell’app puoi controllare le proposte e correggerle prima di inserirle nel rilievo. <a id="openScene" href="#foto-parete"><u>Esplora il confronto</u></a></small></article></div>
-<section class="ril-intro" aria-labelledby="ril-tit">
-<div><span class="tag">IL RILIEVO DELL’ESISTENTE</span>
-<h2 id="ril-tit">Un buon progetto comincia da un rilievo fatto bene.</h2></div>
-<div><p>In ingegneria, in architettura e in edilizia, una misura sbagliata può cambiare un progetto o un preventivo.</p>
-<p><strong>Basta misure sul blocco note, foto sparse e appunti da ricopiare.</strong> Con una sola app colleghi ogni foto alla sua parete, controlli le quote sul posto e porti in studio un disegno su cui lavorare.</p></div></section>
-<section class="block" id="sul-campo"><span class="tag">SUL CAMPO</span><h2>Dal distanziometro al modello 3D</h2><div class="field10"><figure><a href="./docs/home/field0.jpg"><img loading="lazy" src="./docs/home/field0.jpg" width="1229" height="1536" alt="Avvia il rilievo"></a><figcaption><span>01</span>Avvia il rilievo</figcaption></figure><figure><a href="./docs/home/field1.jpg"><img loading="lazy" src="./docs/home/field1.jpg" width="1229" height="1536" alt="Disegna la pianta"></a><figcaption><span>02</span>Disegna la pianta</figcaption></figure><figure><a href="./docs/home/field2.jpg"><img loading="lazy" src="./docs/home/field2.jpg" width="1229" height="1536" alt="Controlla il 3D"></a><figcaption><span>03</span>Controlla il 3D</figcaption></figure></div><small>Immagini illustrative della v1.0.9. Le quote nelle foto sono dimostrative.</small></section><section class="block" id="video-demo" aria-labelledby="tit-video"><span class="tag">VIDEO · IT / EN</span><h2 id="tit-video">Guarda OpenRilievo in azione</h2><div class="films"><article><video controls playsinline muted preload="none" width="1280" height="720" aria-label="Dalle misure al 3D, video muto con sottotitoli italiani e inglesi" poster="./docs/video/OpenRilievo_Comandi_IT_EN_v5.jpg" src="./docs/video/OpenRilievo_Comandi_IT_EN_v5.mp4"></video>
-<div class="filmtext"><span class="filmmeta">24 s · SOTTOTITOLI IT / EN</span><h3>Dalle misure al 3D</h3><p>Segui i comandi sul telefono. Disegna due stanze, inserisci una finestra e un divano, poi passa al 3D.</p><details><summary>Descrizione del video</summary><p>Un architetto misura una parete. Sul telefono i comandi sono inseriti come testo. Si forma una stanza di 4 × 3 metri. Sulla parete 1.1 viene aggiunto un secondo vano. Una finestra compare sulla parete 1.2. Dopo il divano a tre posti, la vista passa al modello 3D.</p></details><a href="./docs/video/OpenRilievo_Comandi_IT_EN_v5.mp4" download>Scarica MP4 · 7,7 MB</a></div></article><article><video controls playsinline muted preload="none" width="1280" height="720" aria-label="Dalla foto al prospetto, video muto con sottotitoli italiani e inglesi" poster="./docs/video/OpenRilievo_Foto_IT_EN_v1.jpg" src="./docs/video/OpenRilievo_Foto_IT_EN_v1.mp4"></video>
-<div class="filmtext"><span class="filmmeta">21 s · SOTTOTITOLI IT / EN</span><h3>Dalla foto al prospetto</h3><p>Video storico v1.0.9. Nella candidata i divani si inseriscono da Foto 360° o in pianta.</p><details><summary>Descrizione del video</summary><p>I numeri animati illustrano i punti da controllare. Il divano viene tracciato a mano. Sulla seconda foto, dopo la scelta degli spigoli, l’app propone porta, finestra, radiatore e presa. Il punto luce viene aggiunto manualmente. Le misure della demo sono indicative.</p></details><a href="./docs/video/OpenRilievo_Foto_IT_EN_v1.mp4" download>Scarica MP4 · 1,0 MB</a></div></article></div></section>
-<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.9</span><h2>Due stanze in sei comandi</h2>
+
+<section class="block" id="sul-campo"><span class="tag">SUL CAMPO</span><h2>Dal distanziometro al modello 3D</h2><div class="field10"><figure><a href="./docs/home/field0.jpg"><img loading="lazy" src="./docs/home/field0.jpg" width="1229" height="1536" alt="Avvia il rilievo"></a><figcaption><span>01</span>Avvia il rilievo e prendi le misure</figcaption></figure><figure><a href="./docs/home/field1.jpg"><img loading="lazy" src="./docs/home/field1.jpg" width="1229" height="1536" alt="Disegna la pianta"></a><figcaption><span>02</span>Dettale o inseriscile facilmente per la tua planimetria immediata</figcaption></figure><figure><a href="./docs/home/field2.jpg"><img loading="lazy" src="./docs/home/field2.jpg" width="1229" height="1536" alt="Controlla il 3D"></a><figcaption><span>03</span>Controlla facilmente il risultato in 3D</figcaption></figure></div></section><section class="block" id="video-demo" aria-labelledby="tit-video"><span class="tag">VIDEO · IT / EN</span><h2 id="tit-video">Guarda OpenRilievo in azione</h2><div class="films"><article><video controls controlslist="nodownload" playsinline muted preload="none" width="1280" height="720" aria-label="Dalle misure al 3D, video muto con sottotitoli italiani e inglesi" poster="./docs/video/OpenRilievo_Comandi_IT_EN_v5.jpg" src="./docs/video/OpenRilievo_Comandi_IT_EN_v5.mp4"></video>
+<div class="filmtext"><h3>Dalle misure al 3D</h3><p>Segui i comandi sul telefono. Disegna due stanze, inserisci una finestra e un divano, poi passa al 3D.</p><details><summary>Descrizione del video</summary><p>Un architetto misura una parete. Sul telefono i comandi sono inseriti come testo. Si forma una stanza di 4 × 3 metri. Sulla parete 1.1 viene aggiunto un secondo vano. Una finestra compare sulla parete 1.2. Dopo il divano a tre posti, la vista passa al modello 3D.</p></details></div></article><article><video controls controlslist="nodownload" playsinline muted preload="none" width="1280" height="720" aria-label="Dalla foto al prospetto, video muto con sottotitoli italiani e inglesi" poster="./docs/video/OpenRilievo_Foto_IT_EN_v1.jpg" src="./docs/video/OpenRilievo_Foto_IT_EN_v1.mp4"></video>
+<div class="filmtext"><h3>Dalla foto al prospetto</h3><p>Scatta una foto della parete per il riconoscimento degli oggetti semiautomatizzato.</p><details><summary>Descrizione del video</summary><p>I numeri animati illustrano i punti da controllare. Il divano viene tracciato a mano. Sulla seconda foto, dopo la scelta degli spigoli, l’app propone porta, finestra, radiatore e presa. Il punto luce viene aggiunto manualmente.</p></details></div></article></div></section>
+<section class="block" id="sei"><span class="tag">Schermate dell’app · v1.0.10-rc5</span><h2>Due stanze in sette comandi</h2>
 <div class="orShow"><div><p>Tocca un numero o avvia la sequenza. Per provare nell’app, scegli Expert e apri Comandi.</p><div id="sixBtns"></div><h3 id="say" aria-live="polite"></h3><p id="effect"></p><button id="sequence">Avvia sequenza</button> <a class="btn-out" href="#voce">Altri comandi</a></div><div><a id="zoomOR" href="./docs/home/rilievo/vano0.jpg"><img id="realShot" loading="lazy" src="./docs/home/rilievo/vano0.jpg" alt="Pianta della stanza"></a><small>Apri la schermata per ingrandirla. Schermate reali ottenute con comandi digitati e vista 3D orientata dall’alto.</small></div></div>
 </section>
     <section class="block" id="percorsi">
@@ -594,7 +611,7 @@
           <div class="path-cmd">Nell'app: <code>⚡ Vano Rapido</code> · <code>🎤 Comandi</code> · <code>🏠 Controllo Casa</code></div>
         </div>
         <div class="path-card amber">
-          <a class="doc-look" href="./docs/home/rilievo/planimetria.pdf" target="_blank" rel="noopener"><img class="path-thumb" loading="lazy" src="./docs/home/rilievo/planimetria.png" alt="Planimetria catastale dimostrativa in scala 1:100, dati di fantasia"><span>Apri il facsimile PDF ↗</span></a>
+          <a class="doc-look" href="./docs/home/rilievo/planimetria.pdf" target="_blank" rel="noopener"><img class="path-thumb" loading="lazy" src="./docs/home/rilievo/planimetria.png" alt="Planimetria catastale in scala 1:100 con identificativi rimossi"><span>Apri il catastale in PDF ↗</span></a>
           <h3>Ho un PDF catastale o un DXF</h3>
           <p>Importa la planimetria. Per un PDF DOCFA usa preferibilmente la scala 1:100 o 1:200. Verifica una distanza nota e, se serve, calibra su due punti.</p>
           <div class="path-cmd">Nell’app · PDF/Sfondo oppure +DXF</div>
@@ -665,8 +682,9 @@
               <tr><td><code>Aggiungi termosifone 10 elementi alluminio su parete 1.3</code></td><td>Posiziona termosifone 10 el. su parete <code>1.3</code></td></tr>
               <tr><td><code>Aggiungi 2 punti luce distanti 50 cm a soffitto</code></td><td>Centra 2 luci a soffitto spaziate 50 cm</td></tr>
               <tr><td><code>Altezza appartamento 3 metri</code> · <code>Altezza vano 1 2,40</code></td><td>Aggiorna altezza dell'intero piano o del singolo vano</td></tr>
+              <tr><td><code>Pavimento in cotto vano 2</code><br><code>Pavimento in parquet vano 1</code></td><td>Cambia la finitura del vano. Puoi scegliere anche ceramica o marmo.</td></tr>
               <tr><td><code>Cambia parete 1.3 a 5,20</code> · <code>Spessore parete 1.2 10 cm</code></td><td>Modifica lunghezza o spessore mantenendo il Filo Fisso</td></tr>
-              <tr><td><code>Pavimento in parquet</code> · <code>Pavimento in cotto vano 2</code></td><td>Imposta la finitura del vano. Puoi usare anche ceramica, gres e marmo.</td></tr><tr><td><code>Inserisci divano 3 posti</code> · <code>Inserisci cucina su parete 1.2</code></td><td>Posiziona arredi, cucine e armadi modulari in 2D/3D</td></tr>
+              <tr><td><code>Inserisci divano 3 posti</code> · <code>Inserisci cucina su parete 1.2</code></td><td>Posiziona arredi, cucine e armadi modulari in 2D/3D</td></tr>
               <tr><td><code>Aggiungi split 12000 btu caldo freddo su parete 1.4</code></td><td>Inserisce climatizzatore con frecce 3D e verifica BTU</td></tr>
               <tr><td><code>Imposta comune Roma</code> · <code>Imposta nord 45 gradi</code></td><td>Compila zona climatica/GG offline e orienta il Nord</td></tr>
               <tr><td><code>Apri foto parete 1.2</code> · <code>Calcola casa</code> · <code>Esporta IFC</code></td><td>Apre Foto Parete, riepilogo materiali o esporta subito</td></tr>
@@ -876,7 +894,7 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
               <tr><td><strong>AutoCAD®</strong><br><small style="color:var(--ink-muted);">Autodesk® (listino IT)</small></td><td>CAD 2D/3D (senza abachi RAI/BTU né Foto Parete integrata)</td><td><strong>€ 2.264 / anno</strong><br><small>(solo abbonamento)</small></td></tr>
               <tr><td><strong>ZWCAD® Standard</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D DWG compatibile</td><td><strong>€ 799 perpetua</strong><br><small>(oppure € 306–360 / 12 mesi)</small></td></tr>
               <tr><td><strong>ZWCAD® Professional</strong><br><small style="color:var(--ink-muted);">ZWSOFT® / ZWCAD® Italia</small></td><td>CAD 2D/3D DWG</td><td><strong>€ 1.299 perpetua</strong><br><small>(oppure € 497–585 / 12 mesi)</small></td></tr>
-              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.10-rc4</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Layer UNI/CEI + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / IFC Termico / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
+              <tr style="background:#def6ec;"><td><strong>OpenRilievo BIM v1.0.10-rc5</strong><br><small style="color:#0b4f47;">EUPL-1.2 · Elaborazione locale</small></td><td><strong>2D parametrico + 3D + Layer UNI/CEI + Abachi RAI/CME/BTU + Foto Parete + IFC4X3 / IFC Termico / gbXML / DXF</strong></td><td><strong style="color:#006e63;font-size:16px;">€ 0</strong><br><small>Nessun abbonamento · Nessun cloud</small></td></tr>
             </tbody>
           </table></div>
           <p class="tm-note">
@@ -925,7 +943,7 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
       </details>
       <details class="faq">
         <summary>Come lo uso offline su PC, Android o iPhone in cantiere?</summary>
-        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.10-rc4.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.10-rc4.html</a>.</p>
+        <p>Apri <code>https://openrilievo.it/app.html</code> una prima volta (su iPhone usa sempre Safari o Chrome via HTTPS e aggiungi alla schermata Home come PWA). Su PC o Android puoi anche scaricare il singolo file <a href="./OpenRilievo_BIM_v1.0.10-rc5.html" download style="color:var(--blue);font-weight:700;">OpenRilievo_BIM_v1.0.10-rc5.html</a>.</p>
       </details>
       <details class="faq">
         <summary>I miei rilievi precedenti vengono persi quando aggiorno?</summary>
@@ -1049,11 +1067,11 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
           </div>
         </div>
         <div class="ex-card">
-          <img class="ex-thumb" src="./examples/DemoCatastoAnonimo.png" alt="DemoCatastoAnonimo.png">
+          <img class="ex-thumb" src="./docs/home/rilievo/planimetria.png" alt="Planimetria catastale 1:100">
           <div class="ex-body">
-            <strong>DemoCatastoAnonimo.png</strong>
-            <span>Planimetria catastale demo anonima 1:100 per provare Scala e Genera Muri in locale.</span>
-            <a class="btn-out btn-sm" href="./examples/DemoCatastoAnonimo.png" download>⬇ Scarica PNG</a>
+            <strong>Planimetria catastale 1:100</strong>
+            <span>Identificativi rimossi. Verifica la scala prima di generare i muri.</span>
+            <a class="btn-out btn-sm" href="./docs/home/rilievo/planimetria.pdf" download>⬇ Scarica PDF</a>
           </div>
         </div>
         <div class="ex-card">
@@ -1097,17 +1115,18 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
+<div style="text-align:center;margin:24px auto"><a class="btn-out" href="./evidenze.html">📊 Risultati e sperimentazioni</a></div>
   </main>
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.10-rc4</strong> — Autore: P. Marchione<br>
+        <strong style="color:var(--ink);">OpenRilievo BIM v1.0.10-rc5</strong> — Autore: P. Marchione<br>
 Codice EUPL-1.2 · Documentazione CC BY-SA 4.0 · Elaborazione locale del rilievo.<br>
         La dettatura vocale dipende dal browser/dispositivo e può usare servizi esterni del sistema; la digitazione resta 100% offline.
       </div>
       <div class="foot-links">
         <a href="./app.html">Apri l'App</a>
-        <a href="./OpenRilievo_BIM_v1.0.10-rc4.html" download="OpenRilievo_BIM_v1.0.10-rc4.html">Scarica HTML Offline</a>
+        <a href="./OpenRilievo_BIM_v1.0.10-rc5.html" download="OpenRilievo_BIM_v1.0.10-rc5.html">Scarica HTML Offline</a>
         <a href="./docs/manuale.html">Manuale Operativo</a>
         <a href="./docs/IFC4X3_VALIDATION_REPORT.md">Report buildingSMART</a>
         <a href="#chi-sono">Chi sono</a>
@@ -1142,11 +1161,11 @@ function mark(id,n){[...el(id).children].forEach((b,j)=>b.setAttribute('aria-pre
 const src=k=>'./examples/Demo'+k+'.jpg';
 function show(i){const [name,k,fp,pins]=scenes[i];el('roomTitle').textContent=name;el('scenePhoto').src=src(k);el('scenePhoto').alt=name;mark('choose',i);el('openScene').onclick=()=>document.querySelector('[data-fp="'+fp+'"]')?.click();el('points').replaceChildren();pins.forEach(([x,y,a],j)=>{const b=btn('points',j+1,()=>{mark('points',j);el('pointNote').textContent=a});b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',(j+1)+' '+a)});el('points').firstChild.click()}
 scenes.forEach(([name,k],i)=>{const b=btn('choose',name,()=>show(i)),img=new Image();img.src=src(k);img.alt='';b.prepend(img)});show(0);
-const seq=[['Disegna una stanza quattro per tre','Si forma il primo vano di 4 × 3 m, con superficie di 12 m².'],['Aggiungi una stanza sulla parete 1.1','Compare un secondo vano. Le due stanze condividono la parete 1.1.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
+const seq=[['Disegna una stanza quattro per tre','Si forma il primo vano di 4 × 3 m, con superficie di 12 m².'],['Aggiungi una stanza sulla parete 1.1','Compare un secondo vano. Le due stanze condividono la parete 1.1.'],['Aggiungi una finestra sulla parete 1.2','Compare una finestra sul lato destro.'],['Aggiungi un termosifone sulla parete 1.3','Il radiatore viene associato alla parete.'],['Inserisci divano 3 posti','Puoi spostare e ruotare il divano.'],['Pavimento in cotto vano 2','Il secondo vano passa dal parquet al cotto. Il primo resta invariato.'],['Passa al 3D','Esplora gli ingombri da diverse angolazioni.']];
 let i=0,t;function step(n){i=n;mark('sixBtns',n);el('say').textContent='«'+seq[n][0]+'»';el('effect').textContent=seq[n][1];el('realShot').alt=seq[n][1];el('realShot').src=el('zoomOR').href='./docs/home/rilievo/vano'+n+'.jpg'}
 function stop(){clearInterval(t);t=null;el('sequence').textContent='Avvia sequenza'}
 seq.forEach(([txt],j)=>btn('sixBtns',j+1,()=>{stop();step(j)}).setAttribute('aria-label',(j+1)+' '+txt));step(0);
-el('sequence').onclick=()=>{if(t)return stop();if(i===5)step(0);el('sequence').textContent='Pausa';t=setInterval(()=>{step(i+1);if(i===5)stop()},3400)};
+el('sequence').onclick=()=>{if(t)return stop();if(i===seq.length-1)step(0);el('sequence').textContent='Pausa';t=setInterval(()=>{step(i+1);if(i===seq.length-1)stop()},3400)};
 })();
   (function () {
     const $ = id => document.getElementById(id);

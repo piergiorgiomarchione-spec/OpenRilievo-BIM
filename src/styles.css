@@ -1594,3 +1594,12 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 .nominal-sizes button:disabled{opacity:.4}
 
 .rai-pending,#pane-schedules .rai-pending{background:#fff3cc;color:#784307;border:1px solid #d99a18}
+
+@media(max-width:900px){
+ #pane-plan2d .demo-bar{top:5px;height:40px}
+ #pane-plan2d .demo-bar>button{height:36px;min-height:36px;flex-shrink:0}
+ body.mode-basic #basicQuickActions{top:48px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ #basicQuickActions .btn{min-height:32px;flex-shrink:0;white-space:nowrap;padding:4px 7px;font-size:11px}
+ body.mode-basic #pane-plan2d :is(#btnPassa3D,#badge2D){top:86px}
+ body:not(.mode-basic) #pane-plan2d :is(#btnPassa3D,#badge2D){top:48px}
+}

@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-5iCv8Pd9l2QadhAbCRdstlNcWvxc32Ss4OWTV9kDZI8=' 'unsafe-inline'; script-src-elem 'self' 'sha256-5iCv8Pd9l2QadhAbCRdstlNcWvxc32Ss4OWTV9kDZI8='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-NaS8raw5aMco7GkrZhWbX+qoOdv9rK/pR92+2cY6nPU=' 'unsafe-inline'; script-src-elem 'self' 'sha256-NaS8raw5aMco7GkrZhWbX+qoOdv9rK/pR92+2cY6nPU='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.10-rc4 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.10-rc5 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -1603,6 +1603,15 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 .nominal-sizes button:disabled{opacity:.4}
 
 .rai-pending,#pane-schedules .rai-pending{background:#fff3cc;color:#784307;border:1px solid #d99a18}
+
+@media(max-width:900px){
+ #pane-plan2d .demo-bar{top:5px;height:40px}
+ #pane-plan2d .demo-bar>button{height:36px;min-height:36px;flex-shrink:0}
+ body.mode-basic #basicQuickActions{top:48px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ #basicQuickActions .btn{min-height:32px;flex-shrink:0;white-space:nowrap;padding:4px 7px;font-size:11px}
+ body.mode-basic #pane-plan2d :is(#btnPassa3D,#badge2D){top:86px}
+ body:not(.mode-basic) #pane-plan2d :is(#btnPassa3D,#badge2D){top:48px}
+}
 </style>
 </head>
 <body>
@@ -1642,7 +1651,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.10-rc4</span>
+      <span class="brand-badge">v1.0.10-rc5</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -2286,7 +2295,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.10-rc4 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.10-rc5 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -2818,7 +2827,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
         <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
       </svg>
       <div>
-        <small id="mlVersionText">v1.0.10-rc4</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.10-rc5</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>
@@ -6637,52 +6646,55 @@ const ProjectStore = (() => {
 
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
-    if (!w || newLen < 0.25) return;
-    bindRoomVerticesToWalls(false);
+    if (!w || !Number.isFinite(newLen) || newLen < 0.25) return false;
     const v = Utils.wallVec(w);
-    const oldX2 = w.x2, oldY2 = w.y2;
-    const newX2 = +(w.x1 + v.ux * newLen).toFixed(3);
-    const newY2 = +(w.y1 + v.uy * newLen).toFixed(3);
-    const dx = +(newX2 - oldX2).toFixed(4), dy = +(newY2 - oldY2).toFixed(4);
-    const eps = 0.08;
-
-    const movedParallelEnds = new Set();
-    for (const o of state.walls) {
-      if (o.id === w.id) continue;
-      const ov = Utils.wallVec(o);
-      const isPerp = Math.abs(v.ux * ov.ux + v.uy * ov.uy) < 0.15;
-      const hit1 = Math.hypot(o.x1 - oldX2, o.y1 - oldY2) < eps;
-      const hit2 = Math.hypot(o.x2 - oldX2, o.y2 - oldY2) < eps;
-      if (hit1 || hit2) {
-        if (isPerp) {
-          const farX = hit1 ? o.x2 : o.x1, farY = hit1 ? o.y2 : o.y1;
-          const hasParallelAtFar = state.walls.some(p => {
-            if (p.id === w.id || p.id === o.id) return false;
-            const pv = Utils.wallVec(p);
-            if (Math.abs(v.ux * pv.ux + v.uy * pv.uy) < 0.95) return false;
-            return Math.hypot(p.x1 - farX, p.y1 - farY) < eps || Math.hypot(p.x2 - farX, p.y2 - farY) < eps;
-          });
-          if (hasParallelAtFar) {
-            o.x1 = +(o.x1 + dx).toFixed(3); o.y1 = +(o.y1 + dy).toFixed(3);
-            o.x2 = +(o.x2 + dx).toFixed(3); o.y2 = +(o.y2 + dy).toFixed(3);
-            const newFarX = +(farX + dx).toFixed(3), newFarY = +(farY + dy).toFixed(3);
-            for (const p of state.walls) {
-              if (p.id === w.id || p.id === o.id) continue;
-              if (Math.hypot(p.x1 - farX, p.y1 - farY) < eps && !movedParallelEnds.has(p.id + ":1")) {
-                p.x1 = newFarX; p.y1 = newFarY; movedParallelEnds.add(p.id + ":1");
-              } else if (Math.hypot(p.x2 - farX, p.y2 - farY) < eps && !movedParallelEnds.has(p.id + ":2")) {
-                p.x2 = newFarX; p.y2 = newFarY; movedParallelEnds.add(p.id + ":2");
-              }
-            }
-            continue;
-          }
+    if (v.len < 0.001) return false;
+    // Follow every collinear piece of the return wall, including T junctions.
+    // Evaluate both anchors from the same immutable geometry. Prefer the side
+    // that changes fewer neighbouring walls. Preserve start on equal cost.
+    function proposal(end) {
+      const dx = (end===2?1:-1)*(newLen-v.len)*v.ux;
+      const dy = (end===2?1:-1)*(newLen-v.len)*v.uy;
+      const nodes = [{x:w['x'+end],y:w['y'+end]}];
+      const touches = (o,k) => nodes.some(p=>Math.hypot(o['x'+k]-p.x,o['y'+k]-p.y)<0.002);
+      let grew;
+      do {
+        grew=false;
+        for (const o of state.walls) {
+          if (o===w) continue;
+          const u=Utils.wallVec(o);
+          if (Math.abs(u.ux*v.ux+u.uy*v.uy)>0.0001) continue;
+          const a=touches(o,1),b=touches(o,2);
+          if (a===b) continue;
+          nodes.push(a?{x:o.x2,y:o.y2}:{x:o.x1,y:o.y1});
+          grew=true;
         }
-        if (hit1) { o.x1 = newX2; o.y1 = newY2; }
-        else { o.x2 = newX2; o.y2 = newY2; }
+      } while(grew);
+      if(touches(w,3-end)) return null;
+      const changes=[];
+      for(const o of state.walls){
+        const a=touches(o,1),b=touches(o,2);
+        if(!a&&!b) continue;
+        const next={};
+        for(const k of [1,2]){
+          const move=k===1?a:b;
+          next['x'+k]=+(o['x'+k]+(move?dx:0)).toFixed(3);
+          next['y'+k]=+(o['y'+k]+(move?dy:0)).toFixed(3);
+        }
+        const u=Utils.wallVec(o), nv=Utils.wallVec(next);
+        if(nv.len<Math.min(0.05,u.len)-0.001 || nv.ux*u.ux+nv.uy*u.uy<=0) return null;
+        if(nv.len<u.len-0.001 && state.openings.some(op=>op.hostWallId===o.id && op.distanceFromStart+op.width>nv.len+0.001)) return null;
+        changes.push({o,next});
       }
+      return changes;
     }
-    w.x2 = newX2; w.y2 = newY2;
+    const a=proposal(2), b=proposal(1);
+    const chosen=(!a || (b && b.length<a.length))?b:a;
+    if(!chosen){Utils.toast("Misura incompatibile con pareti o infissi. Controlla la pianta.");return false;}
+    bindRoomVerticesToWalls(false);
+    for(const {o,next} of chosen) Object.assign(o,next);
     syncRoomsFromWalls();
+    return true;
   }
 
   let wallDragCluster = null;
@@ -15015,7 +15027,7 @@ const Schedules = (() => {
 })();
 
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.10-rc4";
+  const APP_VERSION_NUM = "1.0.10-rc5";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -16001,7 +16013,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.10-rc4 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.10-rc5 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     <Location>
@@ -16370,7 +16382,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.10-rc4`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.10-rc5`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -16408,14 +16420,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.10-rc4_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.10-rc5_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.10-rc4_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.10-rc5_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -16474,7 +16486,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.10-rc4.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.10-rc5.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -16517,7 +16529,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.10-rc4 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.10-rc5 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -16529,7 +16541,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.10-rc4 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.10-rc5 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -16870,8 +16882,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.10-rc4.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.10-rc4.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.10-rc5.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.10-rc5.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -16907,7 +16919,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.10-rc4 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.10-rc5 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -16932,7 +16944,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.10-rc4.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.10-rc5.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -16949,7 +16961,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.10-rc4.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.10-rc5.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -17085,7 +17097,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.10-rc4</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.10-rc5</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -20522,7 +20534,7 @@ const VoiceCmd = (() => {
         if (pmL.found) {
           const newLen = Utils.clamp(pmL.value, 0.25, 60);
           ProjectStore.snapshot();
-          ProjectStore.setWallLengthTopology(wRes.wall.id, newLen);
+          if (!ProjectStore.setWallLengthTopology(wRes.wall.id, newLen)) return {ok:false,reason:"wall_constraints"};
           wRes.wall.dimSource = "observed";
           wRes.wall.verifiedState = "measured";
           ProjectStore.emit("voice_wall_len");
@@ -27762,7 +27774,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.10-rc4",
+      appVersion: "v1.0.10-rc5",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -27821,9 +27833,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.10-rc4 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.10-rc5 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.10-rc4",
+      "Segnalazione utente — OpenRilievo BIM v1.0.10-rc5",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -27848,7 +27860,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.10-rc4)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.10-rc5)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -28065,7 +28077,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.10-rc4",
+      version: "v1.0.10-rc5",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -28090,7 +28102,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.10-rc4 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.10-rc5 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -28191,7 +28203,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.10-rc4",
+      version: "v1.0.10-rc5",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -28235,7 +28247,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.10-rc4_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.10-rc5_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
