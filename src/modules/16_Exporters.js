@@ -1,5 +1,5 @@
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.10-rc6";
+  const APP_VERSION_NUM = "1.0.10-rc7";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -110,17 +110,20 @@ const Exporters = (() => {
     const uVol = add(`IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)`);
     const uAng = add(`IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)`);
     const unitAssign = add(`IFCUNITASSIGNMENT((${uLen},${uArea},${uVol},${uAng}))`);
-    const siteObj = st.site || { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+    const siteObj = st.site || {};
+    const geoKnown = [siteObj.lat,siteObj.lon,siteObj.alt].every(Number.isFinite);
+    if (geoKnown) {
     const utm = latLonToUtmWgs84(siteObj.lat, siteObj.lon);
     const projCrs = add(`IFCPROJECTEDCRS(${ifcStr("EPSG:" + utm.epsg)},${ifcStr("WGS 84 / UTM zone " + utm.zone + utm.hemi)},$,$,${ifcStr("Transverse Mercator")},${ifcStr(utm.zone + utm.hemi)},${uLen})`);
-    add(`IFCMAPCONVERSION(${ctx3D},${projCrs},${fNum(utm.easting)},${fNum(utm.northing)},${fNum(siteObj.alt || 122)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    add(`IFCMAPCONVERSION(${ctx3D},${projCrs},${fNum(utm.easting)},${fNum(utm.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    }
 
     const proj = add(`IFCPROJECT('${ensureGuid(st.projectGuid, "project")}',${owner},${ifcStr(st.name)},$,$,$,$,(${ctx3D}),${unitAssign})`);
 
     // Complete Spatial Hierarchy: IfcProject -> IfcSite -> IfcBuilding -> [IfcBuildingStorey...]
     const sitePl = add(`IFCLOCALPLACEMENT($,${axis0})`);
     const toDMS = (deg) => { const sg = deg < 0 ? -1 : 1, a = Math.abs(deg); let d = Math.floor(a), m = Math.floor((a-d)*60), s = Math.round(((a-d)*60-m)*60); if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; d++; } return `(${sg*d},${sg*m},${sg*s})`; };
-    const site = add(`IFCSITE('${ensureGuid(st.siteGuid, "site")}',${owner},${ifcStr(siteObj.comune || "Sito Rilievo")},${ifcStr("Zona " + (siteObj.zona||"E") + " - " + (siteObj.gg||2404) + " GG")},$,${sitePl},$,$,.ELEMENT.,${toDMS(siteObj.lat||45.464)},${toDMS(siteObj.lon||9.19)},${fNum(siteObj.alt||122)},$,$)`);
+    const site = add(`IFCSITE('${ensureGuid(st.siteGuid, "site")}',${owner},${ifcStr(siteObj.comune || "Sito Rilievo")},${ifcStr("Zona " + (siteObj.zona||"ND") + " - " + (siteObj.gg??"ND") + " GG")},$,${sitePl},$,$,.ELEMENT.,${geoKnown ? toDMS(siteObj.lat) : "$"},${geoKnown ? toDMS(siteObj.lon) : "$"},${geoKnown ? fNum(siteObj.alt) : "$"},$,$)`);
     const bldgPl = add(`IFCLOCALPLACEMENT(${sitePl},${axis0})`);
     const bldg = add(`IFCBUILDING('${ensureGuid(st.buildingGuid, "building")}',${owner},${ifcStr(st.name)},$,$,${bldgPl},$,$,.ELEMENT.,$,$,$)`);
 
@@ -334,8 +337,8 @@ const Exporters = (() => {
               bindMaterial("Legno / Infisso Porta (conv.)", fillRef);
               bindClassification(isPart ? "3.1.2" : "2.1.2", isPart ? "Infissi interni - Porte" : "Chiusure verticali - Porte esterne", fillRef);
             } else {
-              const winPart = op.leaves === 1 ? ".SINGLE_PANEL." : ".DOUBLE_PANEL_VERTICAL.";
-              fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr(op.kind==="french_door"?"Porta-Finestra":"Finestra")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${winPart},$)`);
+              const winPart = op.leaves === 1 ? ".SINGLE_PANEL." : op.leaves === 2 ? ".DOUBLE_PANEL_VERTICAL." : ".NOTDEFINED.";
+              fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr((op.kind==="french_door"?"Porta-Finestra":"Finestra") + (op.leaves ? " - Ante: " + op.leaves : ""))},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${winPart},$)`);
               const pUw = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfo.uw)}),$)`);
               const pExtW = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
               add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relp:" + opKey)}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${dGuid("pset:" + opKey)}',${owner},${ifcStr("Pset_WindowCommon")},$,(${pExtW},${pUw}))`)})`);
@@ -723,13 +726,16 @@ const Exporters = (() => {
     const subBody = add(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT(${ifcStr("Body")},${ifcStr("Model")},*,*,*,*,${ctx3D},$,.MODEL_VIEW.,$)`);
     const uLenT = add(`IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)`);
     const unitAssign = add(`IFCUNITASSIGNMENT((${uLenT},${add(`IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)`)},${add(`IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)`)},${add(`IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)`)}))`);
+    const geoKnown = [siteObj.lat,siteObj.lon,siteObj.alt].every(Number.isFinite);
+    if (geoKnown) {
     const utmT = latLonToUtmWgs84(siteObj.lat, siteObj.lon);
     const projCrsT = add(`IFCPROJECTEDCRS(${ifcStr("EPSG:" + utmT.epsg)},${ifcStr("WGS 84 / UTM zone " + utmT.zone + utmT.hemi)},$,$,${ifcStr("Transverse Mercator")},${ifcStr(utmT.zone + utmT.hemi)},${uLenT})`);
-    add(`IFCMAPCONVERSION(${ctx3D},${projCrsT},${fNum(utmT.easting)},${fNum(utmT.northing)},${fNum(siteObj.alt || 122)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    add(`IFCMAPCONVERSION(${ctx3D},${projCrsT},${fNum(utmT.easting)},${fNum(utmT.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    }
     const proj = add(`IFCPROJECT('${ensureGuid(st.projectGuid, "project")}',${owner},${ifcStr(st.name + " (Termico)")},$,$,$,$,(${ctx3D}),${unitAssign})`);
     const toDMS = (deg) => { const sg = deg < 0 ? -1 : 1, a = Math.abs(deg); let d = Math.floor(a), m = Math.floor((a-d)*60), s = Math.round(((a-d)*60-m)*60); if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; d++; } return `(${sg*d},${sg*m},${sg*s})`; };
     const sitePl = add(`IFCLOCALPLACEMENT($,${axis0})`);
-    const site = add(`IFCSITE('${ensureGuid(st.siteGuid, "site")}',${owner},${ifcStr(siteObj.comune||"Sito")},$,$,${sitePl},$,$,.ELEMENT.,${toDMS(siteObj.lat||45.464)},${toDMS(siteObj.lon||9.19)},${fNum(siteObj.alt||122)},$,$)`);
+    const site = add(`IFCSITE('${ensureGuid(st.siteGuid, "site")}',${owner},${ifcStr(siteObj.comune||"Sito")},$,$,${sitePl},$,$,.ELEMENT.,${geoKnown ? toDMS(siteObj.lat) : "$"},${geoKnown ? toDMS(siteObj.lon) : "$"},${geoKnown ? fNum(siteObj.alt) : "$"},$,$)`);
     const bldgPl = add(`IFCLOCALPLACEMENT(${sitePl},${axis0})`);
     const bldg = add(`IFCBUILDING('${ensureGuid(st.buildingGuid, "building")}',${owner},${ifcStr(st.name)},$,$,${bldgPl},$,$,.ELEMENT.,$,$,$)`);
     const storeyPl = add(`IFCLOCALPLACEMENT(${bldgPl},${axis0})`);
@@ -761,7 +767,7 @@ const Exporters = (() => {
         if (op.kind === "window" || op.kind === "french_door") {
           const uwInfoT = Utils.estimateOpeningUw(op);
           const wDescT = [op.frameMat ? op.frameMat.toUpperCase() : "PVC", op.glassType || "doppio", op.hasShutterBox ? ("cassonetto_" + (op.shutterBoxType || "sporgente")) : ""].filter(Boolean).join(" / ");
-          const fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr(wDescT)},$,${mkPl(opPl,0,0,0,1,0)},${mkRect(op.width,0.06,op.height)},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${op.leaves===1?".SINGLE_PANEL.":".DOUBLE_PANEL_VERTICAL."},$)`);
+          const fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr(wDescT + (op.leaves ? " - Ante: " + op.leaves : ""))},$,${mkPl(opPl,0,0,0,1,0)},${mkRect(op.width,0.06,op.height)},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${op.leaves===1?".SINGLE_PANEL.":op.leaves===2?".DOUBLE_PANEL_VERTICAL.":".NOTDEFINED."},$)`);
           const pExtWT = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
           const pUwWT = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfoT.uw)}),$)`);
           add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relpw_t:" + opKey)}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${dGuid("psetw_t:" + opKey)}',${owner},${ifcStr("Pset_WindowCommon")},$,(${pExtWT},${pUwWT}))`)})`);
@@ -811,7 +817,7 @@ const Exporters = (() => {
   function buildGbXMLString() {
     const st = ProjectStore.state, sched = Schedules.computeData(), site = st.site || {}, E = Security.escXml;
     const bldgType = ["SingleFamily", "MultiFamily", "Office", "SchoolOrUniversity", "Retail", "Hospital", "Hotel", "Warehouse", "Unknown"].includes(st.buildingType) ? st.buildingType : "SingleFamily";
-    const capVal = (typeof SiteClimate !== "undefined" && SiteClimate.getCapForProv) ? (SiteClimate.getCapForProv(site.prov || "MI", site.cap) || "20121") : (site.cap || "20121");
+    const capVal = site.cap || "";
     const ptXml = (x, y, z) => `<CartesianPoint><Coordinate>${Number(x).toFixed(3)}</Coordinate><Coordinate>${Number(y).toFixed(3)}</Coordinate><Coordinate>${Number(z).toFixed(3)}</Coordinate></CartesianPoint>`;
 
     const internalRooms = (st.rooms || []).map((rm, idx) => ({
@@ -985,17 +991,17 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.10-rc6 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.10-rc7 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
-    <Location>
+    ${[site.lat,site.lon,site.alt].every(Number.isFinite) ? `<Location>
       <ZipcodeOrPostalCode>${E(capVal)}</ZipcodeOrPostalCode>
-      <Name>${E((site.comune||"Milano") + " (" + (site.prov||"MI") + ") — Zona " + (site.zona||"E") + " " + (site.gg||2404) + " GG")}</Name>
-      <Latitude>${Number(site.lat||45.464).toFixed(4)}</Latitude>
-      <Longitude>${Number(site.lon||9.190).toFixed(4)}</Longitude>
-      <Elevation>${Number(site.alt||122).toFixed(1)}</Elevation>
+      <Name>${E((site.comune||"ND") + " (" + (site.prov||"ND") + ") — Zona " + (site.zona||"ND") + " " + (site.gg??"ND") + " GG")}</Name>
+      <Latitude>${Number(site.lat).toFixed(4)}</Latitude>
+      <Longitude>${Number(site.lon).toFixed(4)}</Longitude>
+      <Elevation>${Number(site.alt).toFixed(1)}</Elevation>
       <CADModelAzimuth>${Math.round(st.northDeg||0)}</CADModelAzimuth>
-    </Location>
+    </Location>` : "<!-- Località non impostata -->"}
     <Building id="bldg_1" buildingType="${E(bldgType)}">
       <Name>${E(st.name)}</Name>
       <Area>${sched.totF.toFixed(2)}</Area>${spacesXml}
@@ -1007,6 +1013,7 @@ const Exporters = (() => {
   function downloadGbXML() {
     try {
       const st = ProjectStore.state;
+      if (![st.site?.lat,st.site?.lon,st.site?.alt].every(Number.isFinite)) { UI.closeModals(); UI.openSiteClimateModal(); Utils.toast("Imposta la località prima di esportare il gbXML."); return; }
       if (!st.northConfirmed) { UI.closeModals(); UI.openNorthAlert("gbxml"); return; }
       const snap = buildReleaseSnapshot();
       save(snap.files.gbxml.content, snap.files.gbxml.name, "application/xml;charset=utf-8");
@@ -1354,7 +1361,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.10-rc6`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.10-rc7`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -1392,14 +1399,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.10-rc6_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.10-rc7_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.10-rc6_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.10-rc7_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -1458,7 +1465,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.10-rc6.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.10-rc7.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -1501,7 +1508,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.10-rc6 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"E")}</b> (${E(site.gg||2404)} GG, T<sub>est</sub>=${E(site.tEst||-5)}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.10-rc7 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -1513,7 +1520,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.10-rc6 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.10-rc7 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -1854,8 +1861,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.10-rc6.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.10-rc6.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.10-rc7.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.10-rc7.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -1891,7 +1898,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.10-rc6 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.10-rc7 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1916,7 +1923,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.10-rc6.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.10-rc7.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1933,7 +1940,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.10-rc6.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.10-rc7.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -2066,10 +2073,10 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
         <div>
           <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO (OpenBIM)</h1>
           <div><b>Intervento / Immobile:</b> ${E(st.name)} (rev.${snap.rev}) • <b>Autore modello:</b> ${E(st.modelAuthor||"Non specificato")} (${E(st.modelOrg||"Organizzazione n.d.")}) • <b>Comune:</b> ${E(site.comune||"")} (${E(site.prov||"")})</div>
-          <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"E")} • ${E(site.gg||2404)} GG • T<sub>est</sub>=${E(site.tEst??-5)}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
+          <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"ND")} • ${E(site.gg??"ND")} GG • T<sub>est</sub>=${E(site.tEst??"ND")}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.10-rc6</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.10-rc7</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">

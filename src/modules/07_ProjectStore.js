@@ -219,7 +219,7 @@ const ProjectStore = (() => {
       revision: 1, updatedAt: Date.now(),
       name: "Nuovo Rilievo", modelAuthor: "", modelOrg: "", reviewer: "", buildingType: "SingleFamily", unit: "m", roomHeight: 2.70,
       northDeg: 0, northConfirmed: false, northPos: null,
-      site: { comune: "Milano", prov: "MI", cap: "20121", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 },
+      site: { comune:"", prov:"", cap:"", zona:"", gg:null, tEst:null, lat:null, lon:null, alt:null },
       station360: { x: 2.00, y: 2.00, z: 1.50 },
       layers, layerWeights, walls: [], columns: [], stairs: [], rooms: [], openings: [], electrical: [], furniture: []
     };
@@ -374,7 +374,7 @@ const ProjectStore = (() => {
     for (const l of LAYERS_DEF) { if (typeof state.layerWeights[l.id] !== "number") state.layerWeights[l.id] = l.lineWidthMm; }
 
     if (typeof state.northDeg !== "number" || !Number.isFinite(state.northDeg)) state.northDeg = 0;
-    if (!state.site || typeof state.site !== "object") state.site = { comune: "Milano", prov: "MI", lat: 45.464, lon: 9.190, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+    if (!state.site || typeof state.site !== "object") state.site = { comune:"", prov:"", cap:"", zona:"", gg:null, tEst:null, lat:null, lon:null, alt:null };
     Utils.autoNumberDuplicateRooms(state.rooms);
     // 0. Ensure every wall has a readable sequential wallCode starting from 1.1 (never 0.1!)
     const defaultPrefix = Math.max(1, (state.rooms && state.rooms.length) ? state.rooms.length : 1);
@@ -1214,7 +1214,7 @@ const ProjectStore = (() => {
         for (const o of state.walls) {
           if (o===w) continue;
           const u=Utils.wallVec(o);
-          if (Math.abs(u.ux*v.ux+u.uy*v.uy)>0.0001) continue;
+          if (Math.abs(u.ux*v.ux+u.uy*v.uy)>Math.min(.005,.0001+.002/Math.min(v.len,u.len))) continue;
           const a=touches(o,1),b=touches(o,2);
           if (a===b) continue;
           nodes.push(a?{x:o.x2,y:o.y2}:{x:o.x1,y:o.y1});
@@ -1234,16 +1234,27 @@ const ProjectStore = (() => {
         }
         const u=Utils.wallVec(o), nv=Utils.wallVec(next);
         if(nv.len<Math.min(0.05,u.len)-0.001 || nv.ux*u.ux+nv.uy*u.uy<=0) return null;
-        if(nv.len<u.len-0.001 && state.openings.some(op=>op.hostWallId===o.id && op.distanceFromStart+op.width>nv.len+0.001)) return null;
-        changes.push({o,next});
+        // Project the original jamb onto the new wall. Pure translation keeps its offset.
+        const offsets=[];
+        for(const op of state.openings.filter(x=>x.hostWallId===o.id)){
+          const d=a&&!b ? (o.x1+u.ux*op.distanceFromStart-next.x1)*nv.ux+
+                           (o.y1+u.uy*op.distanceFromStart-next.y1)*nv.uy : op.distanceFromStart;
+          if(!Number.isFinite(d)||d<.05-1e-6||d+op.width>nv.len-.05+1e-6)return null;
+          offsets.push({op,d});
+        }
+        changes.push({o,next,offsets});
       }
       return changes;
     }
     const a=proposal(2), b=proposal(1);
     const chosen=(!a || (b && b.length<a.length))?b:a;
     if(!chosen){Utils.toast("Misura incompatibile con pareti o infissi. Controlla la pianta.");return false;}
+    snapshot();
     bindRoomVerticesToWalls(false);
-    for(const {o,next} of chosen) Object.assign(o,next);
+    for(const {o,next,offsets} of chosen){
+      Object.assign(o,next);
+      for(const {op,d} of offsets)op.distanceFromStart=d;
+    }
     syncRoomsFromWalls();
     return true;
   }

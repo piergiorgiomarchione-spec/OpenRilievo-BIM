@@ -518,7 +518,7 @@ const UI = (() => {
     if (!sel || !obj || !ProjectStore.inspectorOpen) { panel.classList.remove("open"); return; }
     panel.classList.add("open"); body.innerHTML = "";
     let inspFid = 0;
-    const addN=(l,v,s,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="number";inp.step=String(s);inp.value=Number(v).toFixed(s<1?2:0);let snapped=false;inp.addEventListener("input",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped){ProjectStore.snapshot();snapped=true;}fn(x);ProjectStore.emit("live_input");}});inp.addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped)ProjectStore.snapshot();snapped=false;fn(x);ProjectStore.emit("p");}});d.append(lb,inp);body.appendChild(d);};
+    const addN=(l,v,s,fn,atomic=false)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="number";inp.step=String(s);inp.value=Number(v).toFixed(s<1?2:0);let snapped=false;inp.addEventListener("input",e=>{if(atomic)return;const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped){ProjectStore.snapshot();snapped=true;}fn(x);ProjectStore.emit("live_input");}});inp.addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped&&!atomic)ProjectStore.snapshot();snapped=false;if(fn(x)===false&&atomic){inp.value=v;return;}ProjectStore.emit("p");}});d.append(lb,inp);body.appendChild(d);};
     const addT=(l,v,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="text";inp.value=String(v||"");inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,inp);body.appendChild(d);};
     const addS=(l,v,opts,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const selEl=document.createElement("select");selEl.id=fid;for(const [k,t] of opts){const o=document.createElement("option");o.value=String(k);o.textContent=String(t);if(String(k)==String(v))o.selected=true;selEl.appendChild(o);}selEl.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,selEl);body.appendChild(d);};
     const addC=(l,v,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field field-check";const inp=document.createElement("input");inp.id=fid;inp.type="checkbox";inp.checked=!!v;const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.checked);ProjectStore.emit("p");});d.append(inp,lb);body.appendChild(d);};
@@ -563,7 +563,7 @@ const UI = (() => {
       body.appendChild(raiDiv);
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
-      addN("Lunghezza (m)",v.len,0.05,nl=>{ ProjectStore.setWallLengthTopology(obj.id, nl); });
+      addN("Lunghezza (m)",v.len,0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
       addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
@@ -624,7 +624,7 @@ const UI = (() => {
       const source={photo:"Foto parete",catalog_default:"Catalogo",voice_text:"Comando",dxf:"DXF",cadastral:"Planimetria",demo:"Demo",manual:"Manuale"};
       const srcNote=document.createElement("small");
       srcNote.textContent="Origine · "+(source[obj.origin]||"Non registrata")+". Conferma dopo aver controllato misure e apertura.";
-      body.append(srcNote);
+      srcNote.style.cssText="grid-column:1/-1;overflow-wrap:anywhere;min-width:0";body.append(srcNote);
       addS("Stato misure",obj.verifiedState||"to_verify",[["to_verify","Da verificare"],["default","Predefinito · da verificare"],["demo","Demo"],["measured","Misurato / Verificato"]],v=>{obj.verifiedState=v;delete obj.checkedOpening});
       const nominal=OpeningSizes.options(obj);
       const setDimension=(key,caption,limit)=>{
@@ -646,14 +646,14 @@ const UI = (() => {
           else if (!v && obj.width === 0.90) obj.width = 0.80;
         });
       }
-      if (obj.kind==="french_door") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=Number(v));
-      if (obj.kind==="door" || obj.kind==="french_door") {
+      if (obj.kind==="french_door") addS("Ante",obj.leaves||2,Array.from({length:6},(_,i)=>[i+1,i===0?"1 Anta":(i+1)+" Ante"]),v=>obj.leaves=Number(v));
+      if (obj.kind==="door") {
         addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
       }
       if (obj.kind==="door" && obj.doorType!=="scorrevole") { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
-      else if (obj.kind==="window") {
-        addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
-        const curOm = obj.isFixed ? "fisso" : (obj.openMode || "battente");
+      else if (obj.kind==="window"||obj.kind==="french_door") {
+        if(obj.kind==="window")addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
+        const curOm = Utils.openingMode(obj);
         addS("Apertura / Apribilità", curOm, [
           ["battente","Battente (100% aprib.)"],
           ["vasistas","Vasistas (Ribalta)"],
@@ -663,6 +663,7 @@ const UI = (() => {
           ["non_specificato","Non specificato (ND)"]
         ], v => {
           obj.openMode = v;
+          if(obj.kind==="french_door")obj.doorType=v==="scorrevole"?"scorrevole":"battente";
           obj.isFixed = (v === "fisso");
           if (v === "fisso") obj.openableRatio = 0;
           else if (v === "scorrevole") obj.openableRatio = 0.5;
@@ -674,7 +675,7 @@ const UI = (() => {
           addN("Quota apribile (0–1)", obj.openableRatio !== undefined ? obj.openableRatio : 0.5, 0.05, v => { obj.openableRatio = Utils.clamp(+Number(v).toFixed(2), 0, 1); });
         }
 
-        if (obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,[[1,"1 Anta"],[2,"2 Ante"]],v=>obj.leaves=parseInt(v,10));
+        if (obj.kind==="window"&&obj.openMode !== "vasistas") addS("Ante",obj.leaves||2,Array.from({length:6},(_,i)=>[i+1,i===0?"1 Anta":(i+1)+" Ante"]),v=>obj.leaves=parseInt(v,10));
       }
       if (obj.kind==="window" || obj.kind==="french_door") {
         addS("Materiale Telaio", obj.frameMat || "pvc", [["pvc","PVC (Uf 1.3)"],["legno","Legno (Uf 1.8)"],["alluminio","Alluminio TT (Uf 2.2)"]], v => { obj.frameMat = v; });
@@ -1589,19 +1590,20 @@ const UI = (() => {
       document.getElementById("scComune").value = s.comune || "";
       document.getElementById("scProv").value = s.prov || "";
       const capEl = document.getElementById("scCap"), belEl = document.getElementById("scBelfiore");
-      if (capEl) capEl.value = s.cap || SiteClimate.getCapForProv(s.prov, "");
+      if (capEl) capEl.value = s.cap || "";
       if (belEl) belEl.value = s.belfiore || "";
-      document.getElementById("scZona").value = s.zona || "E";
-      document.getElementById("scGG").value = s.gg || 2404;
-      document.getElementById("scTest").value = s.tEst !== undefined ? s.tEst : -5;
-      document.getElementById("scAlt").value = s.alt !== undefined ? s.alt : 122;
-      const lat = Number(s.lat || 45.464), lon = Number(s.lon || 9.190);
-      document.getElementById("scLat").value = lat.toFixed(5);
-      document.getElementById("scLon").value = lon.toFixed(5);
-      document.getElementById("scHeatingInfo").textContent = "🔥 Periodo riscaldamento (D.P.R. 74/2013): " + SiteClimate.getHeatingText(s.zona || "E");
+      document.getElementById("scZona").value = s.zona || "";
+      document.getElementById("scGG").value = s.gg ?? "";
+      document.getElementById("scTest").value = s.tEst ?? "";
+      document.getElementById("scAlt").value = s.alt ?? "";
+      const lat = s.lat ?? 42, lon = s.lon ?? 12;
+      document.getElementById("scLat").value = s.lat ?? "";
+      document.getElementById("scLon").value = s.lon ?? "";
+      document.getElementById("scHeatingInfo").textContent = s.zona ? "Periodo riscaldamento · " + SiteClimate.getHeatingText(s.zona) : "Seleziona un comune e verifica i dati prima del salvataggio.";
       scMapState.lat = lat; scMapState.lon = lon;
       if (zoomOpt) scMapState.zoom = zoomOpt;
       updateOfflineRadar(lat, lon, s.comune, s.prov);
+      if (!s.comune) document.getElementById("scOfflineSummary").textContent="Località da impostare";
       if (scMapState.active) renderSiteMap();
     };
     const applyComuneRow = (c, zoomOpt = 15) => {
@@ -1615,13 +1617,11 @@ const UI = (() => {
       const q = filter.trim();
       sel.textContent = "";
       if (!q) {
-        _scSelectRows = SiteClimate.CAPITALS.map(cap => {
-          const full = SiteClimate.findComune ? SiteClimate.findComune(cap[0]) : null;
-          return full || [cap[0], cap[1], SiteClimate.getCapForProv(cap[1], ""), "", cap[2], cap[3], cap[4], cap[5], cap[6], cap[7]];
-        });
+        _scSelectRows = SiteClimate.capitalRows;
         if (lbl) lbl.textContent = `Comuni italiani (${SiteClimate.COMUNI_COUNT} offline — 107 capoluoghi rapidi; scrivi sopra per tutti)`;
       } else {
-        _scSelectRows = SiteClimate.searchComuni(q, 80);
+        const exact = SiteClimate.matchedComuni(q);
+        _scSelectRows = exact.length ? exact : SiteClimate.searchComuni(q, 80);
         if (lbl) lbl.textContent = `Risultati tra ${SiteClimate.COMUNI_COUNT} Comuni offline: ${_scSelectRows.length}${_scSelectRows.length >= 80 ? "+" : ""}`;
       }
       _scSelectRows.forEach((c, idx) => {
@@ -1629,7 +1629,8 @@ const UI = (() => {
         o.textContent = `${c[0]} (${c[1]}) — Zona ${c[7]} • ${c[8]} GG • CAP ${c[2] || "—"}`;
         sel.appendChild(o);
       });
-      if (autoApply && q && _scSelectRows.length > 0) {
+      sel.selectedIndex = -1;
+      if (autoApply && q && _scSelectRows.length === 1) {
         sel.value = "0";
         applyComuneRow(_scSelectRows[0], 15);
       }
@@ -1637,14 +1638,14 @@ const UI = (() => {
     const openSiteClimateModal = () => {
       setSiteMapActive(false);
       const srch = document.getElementById("scSearchCap"); if (srch) srch.value = "";
-      const s = ProjectStore.state.site || { comune: "Milano", prov: "MI", cap: "20121", belfiore: "F205", lat: 45.464, lon: 9.19, alt: 122, zona: "E", gg: 2404, tEst: -5 };
+      const s = ProjectStore.state.site || {};
       populateComuniSelect("", false);
       const idx = _scSelectRows.findIndex(c => c[0].toLowerCase() === String(s.comune || "").toLowerCase());
       if (idx >= 0) {
         document.getElementById("scSelectCap").value = String(idx);
       } else if (s.comune) {
         populateComuniSelect(s.comune, false);
-        if (_scSelectRows.length) document.getElementById("scSelectCap").value = "0";
+        document.getElementById("scSelectCap").selectedIndex = _scSelectRows.findIndex(c=>c[1]===s.prov && c[0]===s.comune);
       }
       fillSiteFields(s, 16);
       openModal("modalSiteClimate");
@@ -1758,14 +1759,14 @@ const UI = (() => {
         Utils.toast("ℹ️ GPS disponibile solo da link HTTPS (bloccato su file locale): cerca il Comune qui sotto!", 3600);
         return;
       }
-      Utils.toast("🛰️ Lettura GNSS/GPS in corso (0 dati inviati in rete)...", 2400);
+      Utils.toast("🛰️ Lettura GNSS/GPS in corso (localizzazione del dispositivo)...", 2400);
       navigator.geolocation.getCurrentPosition(pos => {
         const lat = pos.coords.latitude, lon = pos.coords.longitude;
-        const alt = pos.coords.altitude ? Math.round(pos.coords.altitude) : null;
+        const alt = Number.isFinite(pos.coords.altitude) ? Math.round(pos.coords.altitude) : null;
         const res = SiteClimate.nearestComune(lat, lon), c = res.comune;
         fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat, lon, alt: alt !== null ? alt : c[6], zona: c[7], gg: c[8], tEst: c[9] }, 18);
         populateComuniSelect(c[0], false);
-        if (_scSelectRows.length) document.getElementById("scSelectCap").value = "0";
+        document.getElementById("scSelectCap").selectedIndex = _scSelectRows.findIndex(r=>r[3]===c[3]);
         Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) • CAP ${c[2]} • Zona ${c[7]} (${c[8]} GG)`, 3600);
       }, () => {
         Utils.toast("⚠️ Permesso GPS negato o non disponibile: cerca uno dei 7.904 Comuni offline.", 3200);
@@ -1773,10 +1774,22 @@ const UI = (() => {
     });
     document.getElementById("btnSaveSiteClimate").addEventListener("click", () => {
       const st = ProjectStore.state;
+      const field = id => document.getElementById(id).value.trim();
+      const needed = ["scComune","scProv","scZona","scGG","scTest","scLat","scLon","scAlt"];
+      if (needed.some(id => !field(id)) || !/^[A-Za-z]{2}$/.test(field("scProv")) ||
+          !Number.isInteger(+field("scGG")) || +field("scGG")<=0 || +field("scGG")>6500 ||
+          Math.abs(+field("scLat"))>90 || Math.abs(+field("scLon"))>180 ||
+          SiteClimate.zoneFromGG(+field("scGG"))!==field("scZona")) {
+        Utils.toast("Verifica comune, provincia, coordinate, zona e gradi giorno.",4000); return;
+      }
+      const matches = SiteClimate.matchedComuni(field("scComune"));
+      if (matches.length && !matches.some(c=>c[1]===field("scProv").toUpperCase() && (!field("scBelfiore")||field("scBelfiore").toUpperCase()===c[3]))) {
+        Utils.toast("Provincia o codice catastale non coerenti. Seleziona il comune dall’elenco.",4000); return;
+      }
       ProjectStore.snapshot();
       const alt = Security.safeNum(document.getElementById("scAlt").value, 0, 4500, 122);
       const prov = Security.safeStr(document.getElementById("scProv").value, 6, "MI").toUpperCase();
-      const cap = SiteClimate.getCapForProv(prov, Security.safeStr(document.getElementById("scCap")?.value || "", 12, ""));
+      const cap = Security.safeStr(field("scCap"), 12, "");
       const belfiore = Security.safeStr(document.getElementById("scBelfiore")?.value || "", 8, "").toUpperCase();
       st.site = {
         comune: Security.safeStr(document.getElementById("scComune").value, 64, "Milano"),
@@ -1788,8 +1801,8 @@ const UI = (() => {
         lon: Security.safeNum(document.getElementById("scLon").value, -180, 180, 9.190)
       };
       if (alt >= 1000 && Schedules.getRaiRatio() === 8) {
-        Schedules.setRaiRatio(12);
-        Utils.toast(`📍 ${st.site.comune} (>1000m): salvato e suggerita soglia RAI 1/12!`, 3400);
+        Utils.toast("Località salvata. Verifica la soglia RAI applicabile prima di modificarla.", 4200);
+
       } else {
         Utils.toast(`📍 Località salvata: ${st.site.comune} (${st.site.prov}) — Zona ${st.site.zona} • ${st.site.gg} GG`);
       }
@@ -1963,10 +1976,10 @@ const UI = (() => {
     const b3 = document.getElementById("badge3DMetrics");
     const site = st.site || {};
     if (b3) b3.innerHTML = WebGL3D.thermalMode3D
-      ? `Sup.Netta: <b>${d.totF.toFixed(2)} m²</b> • Vol.Netto Risc: <b>${d.totV.toFixed(2)} m³</b><br>S/V: <b>${d.svRatio.toFixed(2)} m⁻¹</b> • ${Security.escHtml(site.comune||"")} Z.${Security.escHtml(site.zona||"E")} • N:${Math.round(st.northDeg||0)}°`
+      ? `Sup.Netta: <b>${d.totF.toFixed(2)} m²</b> • Vol.Netto Risc: <b>${d.totV.toFixed(2)} m³</b><br>S/V: <b>${d.svRatio.toFixed(2)} m⁻¹</b> • ${Security.escHtml(site.comune||"")} Z.${Security.escHtml(site.zona||"ND")} • N:${Math.round(st.northDeg||0)}°`
       : `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol.Risc: <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Est: ${d.totExt.toFixed(2)} m²`;
     const scBtn = document.getElementById("btnSiteClimate");
-    if (scBtn) scBtn.textContent = `📍 ${site.comune || "Comune"} (Z.${site.zona || "E"})`;
+    if (scBtn) scBtn.textContent = `📍 ${site.comune || "Comune"} (Z.${site.zona || "ND"})`;
     const qhBtn = document.getElementById("btnQuickHeight");
     if (qhBtn) qhBtn.textContent = `↕ H ${st.roomHeight.toFixed(2)}m`;
     const flSel = document.getElementById("selFloor2D");
@@ -2061,8 +2074,7 @@ const UI = (() => {
     const num = parseFloat(ans.replace(",", "."));
     if (!isNaN(num) && num > 0) {
       const meters = u === "cm" ? num / 100 : num;
-      ProjectStore.snapshot();
-      ProjectStore.setWallLengthTopology(wallId, meters);
+      if(!ProjectStore.setWallLengthTopology(wallId, meters))return;
       ProjectStore.emit("wall_inline");
     }
   }
@@ -2620,9 +2632,9 @@ const UI = (() => {
         return {
           title: "🚪 Stile Porta-Finestra",
           items: [
-            { id: "pf1", label: "1 Anta", svg: tileSVG("pf_1", "battente"), active: (obj.leaves || 2) === 1 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 1; o.doorType = "battente"; } },
-            { id: "pf2", label: "2 Ante", svg: tileSVG("pf_2", "battente"), active: (obj.leaves || 2) === 2 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = "battente"; } },
-            { id: "pf_s", label: "Scorrevole", svg: tileSVG("pf_2", "scorrevole"), active: obj.doorType === "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = "scorrevole"; } }
+            { id: "pf1", label: "1 Anta", svg: tileSVG("pf_1", "battente"), active: (obj.leaves || 2) === 1 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 1; o.doorType = o.openMode = "battente"; o.isFixed=false; delete o.openableRatio; } },
+            { id: "pf2", label: "2 Ante", svg: tileSVG("pf_2", "battente"), active: (obj.leaves || 2) === 2 && obj.doorType !== "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = o.openMode = "battente"; o.isFixed=false; delete o.openableRatio; } },
+            { id: "pf_s", label: "Scorrevole", svg: tileSVG("pf_2", "scorrevole"), active: obj.doorType === "scorrevole", apply: (o) => { o.leaves = 2; o.doorType = o.openMode = "scorrevole"; o.isFixed=false; delete o.openableRatio; } }
           ]
         };
       }

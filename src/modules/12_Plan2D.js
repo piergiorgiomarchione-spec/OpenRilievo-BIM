@@ -1233,11 +1233,17 @@ const Plan2D = (() => {
         ctx.strokeStyle = isSel ? "#0284c7" : "#1e293b"; ctx.lineWidth = 1.0;
         drawFrameRect(d0, d0 + latW, latD);
         drawFrameRect(d1 - latW, d1, latD);
+        if (op.leaves > 2) {
+          for (let k=1; k<op.leaves; k++) {
+            const pos = d0 + (d1-d0)*k/op.leaves;
+            drawFrameRect(pos-cenW/2,pos+cenW/2,cenD);
+          }
+        }
         if ((op.leaves || 2) === 2 && !(op.kind === "french_door" && op.doorType === "scorrevole")) {
           const midD = (d0 + d1) / 2;
           drawFrameRect(midD - cenW / 2, midD + cenW / 2, cenD);
         }
-        if (op.kind === "french_door" && op.doorType !== "scorrevole") {
+        if (op.kind === "french_door" && op.doorType !== "scorrevole" && !(op.leaves>2)) {
           const inSign = w.innerSide, nLeaves = (op.leaves || 2) === 2 ? 2 : 1;
           const swX = v.nx * inSign, swY = v.ny * inSign;
           const drawPfLeaf = (hingeD, openDir, leafW) => {
@@ -1274,7 +1280,7 @@ const Plan2D = (() => {
           ctx.beginPath(); ctx.moveTo(va.x,va.y); ctx.lineTo(vm.x,vm.y); ctx.lineTo(vb.x,vb.y); ctx.stroke();
           ctx.setLineDash([]);
         }
-        if (op.kind === "window" && op.openMode !== "vasistas") {
+        if (op.kind === "window" && op.openMode !== "vasistas" && !(op.leaves>2)) {
           const inX = v.nx * wOff.sIn, inY = v.ny * wOff.sIn;
           const nL = op.leaves === 1 ? 1 : 2;
           const leafW = op.width / nL;

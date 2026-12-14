@@ -519,7 +519,10 @@ const WebGL3D = (() => {
           }
         } else {
           pushBox(tris,cx,cy,op.zElevation+0.025,op.width+0.04,w.thickness+0.05,0.05,v.angle,fCol);
-          if (op.leaves === 2) pushBox(tris,cx,cy,cz,0.08,0.05,op.height-0.08,v.angle,fCol);
+          for(let k=1;k<op.leaves;k++){
+            const along=op.width*(k/op.leaves-0.5);
+            pushBox(tris,cx+v.ux*along,cy+v.uy*along,cz,0.08,0.05,op.height-0.08,v.angle,fCol);
+          }
           pushBox(tris,cx,cy,cz,op.width-0.10,0.02,op.height-0.08,v.angle,isSel?[0.2,0.8,1,0.55]:[0.65,0.85,0.98,0.38]);
           if (op.openMode === "vasistas") {
             const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;

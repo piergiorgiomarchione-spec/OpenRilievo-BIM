@@ -1,7 +1,7 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
-- **Data aggiornamento:** 10 dicembre 2026
-- **Versione corrente:** `v1.0.9`
+- **Data aggiornamento:** 14 dicembre 2026
+- **Versione corrente:** `v1.0.10-rc7`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)
@@ -16,7 +16,7 @@
 | Indicatore | Pubblica Amministrazione (PA) | Professionisti | Cittadini / Imprese non tecniche | Note di misura |
 | :--- | :---: | :---: | :---: | :--- |
 | Persone coinvolte (deduplicate) | — *(in raccolta)* | — *(in raccolta)* | — *(in raccolta)* | Esclusi test interni dell'autore |
-| Enti / Studi / Imprese distinti | **1** | — | — | Comune di Roseto degli Abruzzi (TE) — Ufficio Tecnico (sperimentazione in corso) |
+| Enti / Studi / Imprese distinti | **1** | — | — | Ufficio tecnico comunale in Abruzzo (prova qualitativa) |
 | Immobili reali provati | **3** | — | — | 3 immobili con differenti configurazioni planimetriche (sperimentazione qualitativa PA) |
 | Rilievi completati | — | — | — | Distinti dalle sessioni demo |
 | Sessioni demo / prova | — | — | — | Tenute separate dalle prove reali |
@@ -25,7 +25,7 @@
 | Adozioni formali (atti/delibere) | 0 | 0 | 0 | Dichiarate solo con atto documentato |
 
 
-### Parere tecnico di sperimentazione — Comune di Roseto degli Abruzzi (TE), Ufficio Tecnico (10 dicembre 2026)
+### Parere tecnico di sperimentazione — Ufficio tecnico comunale in Abruzzo (10 dicembre 2026)
 > Sintesi delle note principali del parere tecnico ricevuto dall'Ufficio Tecnico (Servizi Tecnici), senza nominativi o recapiti personali. Valutazione qualitativa: non costituisce atto di adozione formale né misura cronometrata.
 
 - **Prova effettuata:** sperimentazione su **3 immobili** con differenti configurazioni planimetriche rispetto alle modalità operative tradizionali.

@@ -1,3 +1,9 @@
+## v1.0.10-rc7 (2026-12-14) — Integrità del rilievo
+
+- Correzioni per unità miste, infissi fuori parete, posizione degli infissi, Annulla e aperture RAI. Prove aggiuntive per i calcolatori PA.
+- Importazione delle ante, gestione località non impostata e comuni omonimi. Dati climatici interni uniformati alla tabella comunale, da verificare prima dell'uso professionale.
+- Controlli del pacchetto, correzioni guida, moduli e copertine. Le prove e le immagini storiche mantengono la versione originaria.
+
 ## v1.0.10-rc6 (2026-12-14) — Comandi vocali e testuali
 
 - Le coppie di misure con asterisco, ×, x o «per» e unità in italiano sono lette prima del numero di vano.

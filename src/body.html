@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.10-rc6</span>
+      <span class="brand-badge">v1.0.10-rc7</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -602,7 +602,7 @@
   <div class="modal">
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <b>🏆 Validazione file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
+      <b>🏆 Validazione storica dei file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
       ✅ <b>IFC4 Termico</b> (<code>r918678735</code>): <b>No issues recorded</b> (<b>0 errori, 0 warning</b> — Header, STEP, Schema, <b>21/21 Normative</b>, <b>6/6 Industry</b>).<br>
       ✅ <b>IFC4X3_ADD2</b> (<code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP, Schema, <b>25/25 Normative</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).
     </div>
@@ -633,7 +633,6 @@
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.printFascicoloPA()"><strong>🏛️ Fascicolo SUE / Patrimonio PA</strong><span>Verbale tecnico Multi-Piano + RAI + U + Impronta SHA-256</span></button>
       <button class="card-opt" onclick="Exporters.downloadOBJ()"><strong>🧊 Modello 3D (.OBJ)</strong><span>Geometria raggruppata</span></button>
       <button class="card-opt" onclick="Exporters.downloadProjectZIP()"><strong>🗜️ Pacchetto Completo (.ZIP)</strong><span>App HTML + Istruzioni AI + IFC4X3 + DXF + CSV + JSON</span></button>
-      <button class="card-opt" onclick="Exporters.downloadAIInstructions()"><strong>📝 Specifiche Markdown (.MD)</strong><span>Documentazione completa + Prompt Nuova Chat A.I.</span></button>
       <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>
       <button class="card-opt" style="border-color:#057462;background:rgba(5,116,98,0.18);" onclick="Exporters.downloadPortableZipWithPhotos()"><strong>📦 Salva una copia… (.ZIP Dati + Foto)</strong><span>Scegli dove salvare (dispositivo o cartella cloud del sistema). Riapribile su profilo pulito.</span></button>
@@ -681,14 +680,14 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.10-rc6 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.10-rc7 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
-    <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Vano Rapido</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
+    <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <b>🏆 Validazione file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
+      <b>🏆 Validazione storica dei file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
       • <b>IFC4 Termico</b> (report <code>r918678735</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
       • <b>IFC4X3_ADD2</b> (report <code>r372554954</code>): <b>0 errori</b> — Header <code>ReferenceView</code> Valid, STEP Syntax, IFC Schema EXPRESS, <b>25/25 Normative IFC Rules</b> (1 warning MVD <code>IFC430</code> sulle entità solide/termiche mantenute per interoperabilità BIM).<br>
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
@@ -699,7 +698,6 @@
         <a class="btn sm" href="https://bonsaibim.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🏗️ Bonsai / BlenderBIM (IFC4X3)</a>
         <a class="btn sm" href="https://librecad.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📐 LibreCAD (DXF Gratis)</a>
         <a class="btn sm" href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📏 QCAD Community</a>
-        <a class="btn sm" href="https://github.com/LibreCAD/LibreCAD" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧭 OpenCADStudio / OSS CAD</a>
         <a class="btn sm" href="https://www.blender.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧊 Blender 3D (.OBJ)</a>
         <a class="btn sm" href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM" target="_blank" rel="noopener" style="text-decoration:none;border-color:#a855f7;">💻 Repository GitHub</a>
         <a class="btn sm" href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener" style="text-decoration:none;border-color:#0a66c2;">👤 LinkedIn Autore</a>
@@ -711,27 +709,25 @@
       <b>📱 Nota per colleghi su iPhone (iOS):</b> Non aprire il file <code>.html</code> dall'anteprima di WhatsApp/File (iOS QuickLook blocca JavaScript). Usa direttamente la versione web HTTPS ufficiale <a href="https://openrilievo.it/app.html" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:700;">OpenRilievo BIM Online</a> in <b>Safari</b> o <b>Chrome</b> (1 tap, compatibile con GPS e offline dopo il caricamento).
     </div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.12);">
-      <b>🤖 Continuità Sviluppo in Nuova Chat / Nuova A.I.:</b>
+      <b>📖 Guide e copie del progetto</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
         <a class="btn sm primary" href="./guida-strumenti.html" target="_blank" rel="noopener" style="text-decoration:none;background:#0f766e;border-color:#2dd4bf;">🎬 Micro-Video &amp; Guida Icone ↗</a>
         <button class="btn sm primary" onclick="UI.closeModals();GuidedTour.start();">👋 Avvia Tour Interattivo</button>
         <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" onclick="Exporters.printManualPDF()">📖 Manuale PDF Versione</button>
-        <button class="btn sm primary" onclick="Exporters.copyAIInstructions()">📋 Copia Prompt Nuova Chat A.I.</button>
-        <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.downloadAIInstructions()">⬇ Scarica Istruzioni (.MD)</button>
         <button class="btn sm" style="border-color:#38bdf8;color:#e0f2fe;" onclick="Exporters.downloadProjectZIP()">🗜️ Scarica Pacchetto Completo (.ZIP)</button>
       </div>
     </div>
     <div class="license-box">
       <b>📜 Licenza Open Source Europea (EUPL-1.2 — Codice) &amp; CC BY-SA 4.0 (Documentazione):</b><br>
       <i>OpenRilievo BIM</i> © P. Marchione è rilasciato con <b>Licenza Pubblica dell'Unione Europea v. 1.2 (EUPL-1.2)</b>, riconosciuta da Commissione Europea, OSI e Linee Guida AgID (art. 69 CAD). È utilizzabile gratuitamente da cittadini, professionisti, studi tecnici e Pubbliche Amministrazioni. Chiunque modifichi o ridistribuisca il software (anche come servizio online) è obbligato a mantenere l'attribuzione all'autore e a rilasciare il codice derivato aperto sotto <b>EUPL-1.2</b> (copyleft forte — nessuna chiusura proprietaria).<br>
-      <b>🔒 Sicurezza &amp; Privacy:</b> CSP <code>connect-src 'none'</code> attiva (zero traffico dati verso server esterni), elaborazione 100% locale offline.<br>
+      <b>🔒 Sicurezza &amp; Privacy:</b> Disegno e calcoli avvengono sul dispositivo. Le mappe online e la dettatura possono contattare servizi esterni. Per lavorare offline usa i comandi scritti e la mappa locale.<br>
       <b>⚖️ Disclaimer:</b> Strumento di supporto al rilievo; la verifica metrica, strutturale e normativa resta a carico del professionista abilitato.
     </div>
   </div>
 </div>
 
 <!-- MODAL: GENERA VANO RAPIDO DA MISURE -->
-<div class="modal-backdrop" id="modalQuickRoom" role="dialog" aria-modal="true" aria-label="Genera Vano Rapido">
+<div class="modal-backdrop" id="modalQuickRoom" role="dialog" aria-modal="true" aria-label="Crea Vano">
   <div class="modal">
     <h3>⚡ Genera Vano da Misure (Precisione 1 mm) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="insp-grid" style="margin-bottom:10px;">
@@ -848,7 +844,7 @@
       <div class="field"><label for="scCap">CAP</label><input type="text" id="scCap" value="20121" maxlength="5"></div>
       <div class="field"><label for="scBelfiore">Cod. Catastale</label><input type="text" id="scBelfiore" value="F205" maxlength="4" style="text-transform:uppercase;"></div>
       <div class="field"><label for="scZona">Zona Climatica</label>
-        <select id="scZona">
+        <select id="scZona"><option value="">Da verificare</option>
           <option value="A">Zona A (≤ 600 GG)</option>
           <option value="B">Zona B (601–900 GG)</option>
           <option value="C">Zona C (901–1400 GG)</option>
@@ -874,7 +870,7 @@
 </div>
 
 <!-- MODAL: ALERT IMPOSTAZIONE NORD PER VOLUMI IFC / TERMICO -->
-<div class="modal-backdrop" id="modalNorthAlert" role="dialog" aria-modal="true">
+<div class="modal-backdrop" id="modalNorthAlert" aria-label="Conferma orientamento nord" role="dialog" aria-modal="true">
   <div class="modal" style="max-width:380px;">
     <h3>🧭 Imposta il Nord di Progetto <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:11.5px;color:#e2e8f0;line-height:1.45;margin-bottom:10px;">
@@ -891,7 +887,7 @@
 </div>
 
 <!-- MODAL: CONSENSO ESPLICITO MICROFONO WEB SPEECH (PROFILO PA / OFFLINE) -->
-<div class="modal-backdrop" id="modalVoiceConsent" role="dialog" aria-modal="true">
+<div class="modal-backdrop" id="modalVoiceConsent" aria-label="Consenso alla dettatura vocale" role="dialog" aria-modal="true">
   <div class="modal" style="max-width:400px;">
     <h3>🔒 Profilo PA / Offline — Riconoscimento Vocale <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:11.5px;color:#fde68a;line-height:1.45;margin-bottom:10px;">
@@ -941,7 +937,7 @@
       <button class="btn sm" id="btnWpRectify" disabled="">✨ 1. Raddrizza Parete</button>
       <button class="btn sm" id="btnWpEditCorners" style="display:none;">↺ Spigoli</button>
       <button class="btn sm" id="btnWpAutoDetect" style="display:none;border-color:#22c55e;color:#bbf7d0;">🔍 Rileva Censiti</button>
-      <button id="btnWpSeek" type="button" class="btn sm" style="display:none">Tocca e cerca</button>
+      <button id="btnWpSeek" aria-pressed="false" type="button" class="btn sm" style="display:none">Tocca e cerca</button>
       <select id="wpObjKind" aria-label="Tipologia oggetto da posizionare su foto parete" style="display:none;background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:700;max-width:210px;"></select>
     </div>
     <div id="wpHint" style="font-size:10.5px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);border-radius:7px;padding:5px 8px;">
@@ -1189,7 +1185,7 @@
 <div id="tourSpotlight"></div>
 <div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div class="tour-top">
-    <span class="tour-step-badge" id="tourStepBadge">Passo 1 / 5</span>
+    <span class="tour-step-badge" id="tourStepBadge">Passo 1 / 6</span>
     <button class="btn sm" id="btnTourClose" style="padding:2px 7px;font-size:10px;">Salta (Esc)</button>
   </div>
   <div class="tour-title" id="tourTitle">Benvenuto in OpenRilievo BIM</div>
@@ -1213,7 +1209,7 @@
         <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
       </svg>
       <div>
-        <small id="mlVersionText">v1.0.10-rc6</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.10-rc7</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>
