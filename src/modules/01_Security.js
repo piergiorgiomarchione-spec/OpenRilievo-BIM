@@ -179,7 +179,7 @@ const Security = (() => {
         width: safeNum(o.width, 0.25, 10, 0.90), height: safeNum(o.height, 0.30, 5, 2.10),
         zElevation: safeNum(o.zElevation, 0, 5, 0), side: o.side === -1 ? -1 : 1,
         doorType: o.doorType === "scorrevole" ? "scorrevole" : "battente",
-        openMode: ["battente", "vasistas", "fisso", "scorrevole", "parziale", "non_specificato"].includes(o.openMode) ? o.openMode : (o.isFixed === true ? "fisso" : "battente"),
+        openMode: ["battente", "vasistas", "fisso", "scorrevole", "parziale", "non_specificato"].includes(o.openMode) ? o.openMode : (o.isFixed === true ? "fisso" : o.kind==="french_door" && ["battente","scorrevole"].includes(o.doorType) ? o.doorType : "non_specificato"),
         isFixed: typeof o.isFixed === "boolean" ? o.isFixed : (o.openMode === "fisso" ? true : undefined),
         openableRatio: (o.openableRatio !== undefined && o.openableRatio !== null && o.openableRatio !== "" && Number.isFinite(Number(o.openableRatio))) ? safeNum(o.openableRatio, 0, 1, 0) : undefined,
         glassFactor: (o.glassFactor !== undefined && o.glassFactor !== null && Number(o.glassFactor) > 0) ? safeNum(o.glassFactor, 0.2, 1.0, 1.0) : undefined,
@@ -195,7 +195,7 @@ const Security = (() => {
         glassType: ["singolo", "doppio", "triplo"].includes(o.glassType) ? o.glassType : undefined,
         swingDir: o.swingDir === "DX" ? "DX" : "SX",
         swingSense: o.swingSense === "tirare" ? "tirare" : "spingere",
-        leaves: o.leaves === 1 ? 1 : 2, archStyle: o.archStyle === "arch" ? "arch" : "rect",
+        leaves: Number.isInteger(Number(o.leaves)) && Number(o.leaves) >= 1 && Number(o.leaves) <= 6 ? Number(o.leaves) : (o.kind === "door" || o.openMode === "vasistas" || Number(o.width) < 1.15 ? 1 : 2), archStyle: o.archStyle === "arch" ? "arch" : "rect",
         uwDeclared: (o.uwDeclared !== undefined && Number(o.uwDeclared) > 0) ? safeNum(o.uwDeclared, 0.3, 8.0, 0) : undefined,
         ug: (o.ug !== undefined && Number(o.ug) > 0) ? safeNum(o.ug, 0.3, 8.0, 0) : undefined,
         uf: (o.uf !== undefined && Number(o.uf) > 0) ? safeNum(o.uf, 0.4, 8.0, 0) : undefined,
@@ -404,6 +404,7 @@ const Security = (() => {
         };
       });
     }
+    const siteNumber = (x, min, max) => x == null || String(x).trim() === "" || !Number.isFinite(Number(x)) || Number(x)<min || Number(x)>max ? null : Number(x);
     const stSite = parsed.site && typeof parsed.site === "object" ? parsed.site : {};
     const prevMig = Array.isArray(parsed.guidMigrationMap) ? parsed.guidMigrationMap.slice(-100) : [];
     const mergedMig = [...prevMig, ...migrationLog].slice(-200);
@@ -426,11 +427,11 @@ const Security = (() => {
       northPos: (parsed.northPos && typeof parsed.northPos === "object" && Number.isFinite(Number(parsed.northPos.x)) && Number.isFinite(Number(parsed.northPos.y)))
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
       site: {
-        comune: safeStr(stSite.comune, 64, "Milano"), prov: safeStr(stSite.prov, 6, "MI"), indirizzo: safeStr(stSite.indirizzo, 96, ""),
+        comune: safeStr(stSite.comune, 64, ""), prov: safeStr(stSite.prov, 6, ""), indirizzo: safeStr(stSite.indirizzo, 96, ""),
         cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),
-        lat: safeNum(stSite.lat, -90, 90, 45.464), lon: safeNum(stSite.lon, -180, 180, 9.190),
-        alt: safeNum(stSite.alt, 0, 4500, 122), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "E",
-        gg: safeNum(stSite.gg, 0, 6500, 2404), tEst: safeNum(stSite.tEst, -30, 15, -5)
+        lat: siteNumber(stSite.lat, -90, 90), lon: siteNumber(stSite.lon, -180, 180),
+        alt: siteNumber(stSite.alt, 0, 4500), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "",
+        gg: siteNumber(stSite.gg, 0, 6500), tEst: siteNumber(stSite.tEst, -30, 15)
       },
       station360: {
         x: safeNum(parsed.station360 && parsed.station360.x, -2000, 2000, 2),

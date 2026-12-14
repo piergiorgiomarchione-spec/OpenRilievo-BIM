@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.10-rc6)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.10-rc7)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.0.10-rc6 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.0.10-rc7 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -51,7 +51,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.10-rc6.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.10-rc6.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.10-rc7.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.10-rc7.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/20] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -421,13 +421,13 @@ assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraRea
 console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
 
 // [19/20] v1.0.6 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
-assert.ok(markup.includes('class="ml-shell"') && markup.includes('<strong>AeDES</strong>') && markup.includes('Sviluppi futuri'), "v1.0.10-rc6 white launcher must preserve ml-shell and non-operational AeDES footer");
+assert.ok(markup.includes('class="ml-shell"') && markup.includes('<strong>AeDES</strong>') && markup.includes('Sviluppi futuri'), "v1.0.10-rc7 white launcher must preserve ml-shell and non-operational AeDES footer");
 assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") && html.includes("clampPhysicalBox"), "3D entrance arrow must use triangular prism and WallPhoto must enforce physical fancoil height limits");
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");
 const snapVer = Exporters.buildReleaseSnapshot();
-assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.10-rc6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.10-rc6_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.10-rc6");
-assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.10-rc6_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.10-rc6_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.10-rc6");
+assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.10-rc7_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.10-rc7_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.10-rc7");
+assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.10-rc7_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.10-rc7_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.10-rc7");
 console.log("✔ [19/20] v1.0.6 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
 
 // [20/20] v1.0.6 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
@@ -586,14 +586,14 @@ for (const sp of ["evidenze.html", "rilievo-ifc-offline.html", "sperimenta-ente.
   assert.ok(sTxt.includes("overflow-wrap: anywhere") && (!sTxt.includes("<table") || sTxt.includes('class="tbl-wrap"')), `${sp} must enforce 390px anti-overflow rules`);
 }
 const sperHtml = fs.readFileSync("sperimenta-ente.html", "utf8");
-assert.ok(landingHtml.includes("Utilizzala, è gratuita") && landingHtml.includes("Confronto costi e tempi") && landingHtml.includes("Costo indicativo delle licenze considerate") && landingHtml.includes("Rilievo manuale su carta") && landingHtml.includes("Prendo le misure") && landingHtml.includes("Esporta in PDF Abachi") && landingHtml.includes("Misure delle pareti sempre visibili") && landingHtml.includes("Posizione e dati climatici sito"));
+assert.ok(landingHtml.includes("Utilizzala, è gratuita") && landingHtml.includes("Tempi medi stimati") && landingHtml.includes("Sono in corso verifiche indipendenti") && !landingHtml.includes("precisione speditiva centimetrica") && landingHtml.includes("indirizzo IP") && landingHtml.includes("Rilievo manuale su carta") && landingHtml.includes("Prendo le misure") && landingHtml.includes("Esporta in PDF Abachi") && landingHtml.includes("Misure delle pareti sempre visibili") && landingHtml.includes("Posizione e dati climatici sito"));
 assert.ok(sperHtml.includes("Quanto lavoro si può risparmiare?") && sperHtml.includes("FONTE: SIMULAZIONE") && /script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/.test(sperHtml), "sperimenta-ente.html must host #quanto-lavoro with strict SHA-256 CSP");
 assert.ok(landingHtml.indexOf('id="modalita"') < landingHtml.indexOf('id="foto-parete"') && landingHtml.indexOf('id="voce"') < landingHtml.indexOf('id="esempi"') && landingHtml.indexOf('id="esempi"') < landingHtml.indexOf('id="locale"'), "Landing section order must follow modalita->foto-parete and esempi(penultimate)->locale(last)");
 assert.ok(landingHtml.includes("https://www.linkedin.com/in/piergiorgiomarchione") && landingHtml.includes('id="chi-sono"') && landingHtml.includes('id="aggiornamenti"') && landingHtml.includes("r372554954") && landingHtml.includes("r918678735"), "Landing must include Chi sono + LinkedIn + Aggiornamenti + v1.0.3 buildingSMART reports");
 assert.ok(html.includes('id="btnFeedbackQuick"') && html.includes('id="btnFbDictate"') && html.includes('id="btnFbEmail"'), "App must expose 1-tap Feedback button, voice dictation & email export");
 assert.ok(fs.existsSync(".github/ISSUE_TEMPLATE/feedback_utente.yml") && fs.existsSync(".github/workflows/feedback-triage.yml"), "Semiautomatic GitHub feedback template & triage workflow must exist");
 const evHtml = fs.readFileSync("evidenze.html", "utf8");
-assert.ok(evHtml.includes("URL per Agenda Digitale 2026") && evHtml.includes("Comune di Roseto degli Abruzzi (TE)") && !evHtml.includes("v1.29_26") && !evHtml.includes("DA_CONFERMARE"), "evidenze.html must show clean Agenda Digitale URL and Roseto PA notes");
+assert.ok(evHtml.includes("URL per Agenda Digitale 2026") && evHtml.includes("ufficio tecnico comunale in Abruzzo") && !evHtml.includes("Roseto degli Abruzzi") && !evHtml.includes("v1.29_26") && !evHtml.includes("DA_CONFERMARE"), "evidenze.html must show clean Agenda Digitale URL and anonymous PA notes");
 for (const fPub of ["index.html", "evidenze.html", "sperimenta-ente.html", "README.md", "docs/evidenze.md"]) {
   const txtPub = fs.readFileSync(fPub, "utf8");
   assert.ok(!/di\s+ventura|diventura|894533555/i.test(txtPub), `Privacy check: no personal names/contacts allowed in ${fPub}`);
@@ -687,7 +687,7 @@ assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8"
 assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="btnBasicActRoom"') && html.includes("Crea stanza") && html.includes("Aggiungi apertura") && html.includes("Controlla quantità"), "Items 8/9: PA Mode & 3 Basic contextual actions must exist");
 
 
-// 20k. v1.0.10-rc6 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 6-step tour, white launcher
+// 20k. v1.0.10-rc7 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 6-step tour, white launcher
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:500 H=2.70 m").scaleDenom, null, "1:500 MUST NOT match 1:50");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:1000 H=2.70 m").scaleDenom, null, "1:1000 MUST NOT match 1:100");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:2000 H=2.70 m").scaleDenom, null, "1:2000 MUST NOT match 1:200");
@@ -703,8 +703,8 @@ assert.equal(Exporters.crc32(new TextEncoder().encode("123456789")), 0xCBF43926,
   assert.ok(zipBlob && zipBlob.size > 40, "buildPortableZipBlob must build valid ZIP blob using shared crc32");
   const ifcFull = Exporters.buildIFC4X3String();
   const ifcTh = Exporters.buildIFC4ThermalString();
-  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - 1.0.10 rc6"), "IFC4X3 FILE_NAME must use single-source version 1.0.10-rc6 with no 1.0.6 residue");
-  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - 1.0.10 rc6"), "IFC4 Thermal FILE_NAME must use single-source version 1.0.10-rc6 with no 1.0.6 residue");
+  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - 1.0.10 rc7"), "IFC4X3 FILE_NAME must use single-source version 1.0.10-rc7 with no 1.0.6 residue");
+  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - 1.0.10 rc7"), "IFC4 Thermal FILE_NAME must use single-source version 1.0.10-rc7 with no 1.0.6 residue");
 }
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:100 H=2.70 m").scaleDenom, 100);
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:200 H=3.15 m").scaleDenom, 200);
@@ -723,6 +723,6 @@ assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:200 H=3.15 m").s
   assert.equal(blockedPure, true, "Pure JSON > 16 MiB without mediaBundle must still be blocked");
 }
 assert.equal(GuidedTour.getStepCount(), 6, "Product Tour must have exactly 6 steps");
-assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.10-rc6 launcher archive, WallPhoto save/export & portable ZIP must exist");
+assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.10-rc7 launcher archive, WallPhoto save/export & portable ZIP must exist");
 
-console.log("✔ [20/20] v1.0.10-rc6 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
+console.log("✔ [20/20] v1.0.10-rc7 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

@@ -413,6 +413,12 @@ const Utils = (() => {
     const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
     return { code: dirs[Math.round(az / 45) % 8], azimutDeg: Math.round(az) };
   }
+  function openingMode(o){
+    if(o.isFixed)return "fisso";
+    if(o.openMode)return o.openMode;
+    if(o.kind==="french_door"&&["battente","scorrevole"].includes(o.doorType))return o.doorType;
+    return "non_specificato";
+  }
   function computeRoomRAI(rm, walls, openings, rooms, globalRatio = 8, glassFactor = 1.0, opts = {}) {
     const m = computeRoomNetArea(rm, walls, []);
     const isExt = isRoomExternal(rm);
@@ -454,18 +460,12 @@ const Utils = (() => {
       const grossOpArea = (Number(op.width) || 0) * (Number(op.height) || 0);
       const opGlassFactor = (Number.isFinite(Number(op.glassFactor)) && Number(op.glassFactor) > 0) ? Number(op.glassFactor) : (glassFactor || 1.0);
       const illumA = grossOpArea * opGlassFactor;
-      const isFixed = !!(op.isFixed || op.openMode === "fisso");
-      const isSliding = (op.openMode === "scorrevole" || op.doorType === "scorrevole");
-      const isPartial = (op.openMode === "parziale");
-      const isOpenUnspecified = (op.openMode === "non_specificato");
-      let openRatio = 1.0;
-      if (isFixed) openRatio = 0.0;
-      else if (op.openableRatio !== undefined && op.openableRatio !== null && op.openableRatio !== "" && Number.isFinite(Number(op.openableRatio))) openRatio = Utils.clamp(Number(op.openableRatio), 0, 1);
-      else if (isOpenUnspecified) { openRatio = 0.0; hasMissingOpenData = true; }
-      else if (isSliding || isPartial) openRatio = 0.5;
-      const openA = grossOpArea * opGlassFactor * openRatio;
-
-      if (op.verifiedState !== "measured" || isOpenUnspecified || !op.openMode) hasMissingOpenData = true;
+      const mode=openingMode(op), isFixed=mode==="fisso", isSliding=mode==="scorrevole", isPartial=mode==="parziale";
+      const isOpenUnspecified=mode==="non_specificato";
+      const explicitRatio=op.openableRatio!=null&&op.openableRatio!==""&&Number.isFinite(Number(op.openableRatio));
+      const openRatio=isFixed||isOpenUnspecified?0:explicitRatio?Utils.clamp(Number(op.openableRatio),0,1):(isSliding||isPartial) ? .5 : 1;
+      const openA=grossOpArea*opGlassFactor*openRatio;
+      if(op.verifiedState!=="measured"||isOpenUnspecified||(isPartial&&!explicitRatio))hasMissingOpenData=true;
       if (isFixed) extraChecks.push(`${op.code}: vetro fisso (illumina, non ventila)`);
       if (isSliding) extraChecks.push(`${op.code}: scorrevole (apribile 50%)`);
       if (isPartial) extraChecks.push(`${op.code}: apertura parziale (${Math.round(openRatio * 100)}%)`);
@@ -723,6 +723,12 @@ const Utils = (() => {
         }
       }
     }
+    if (!site || !/^[A-F]$/.test(site.zona || "")) return {
+      status:"missing_site", label:"Imposta la località", basisNote:"Zona climatica non impostata", vol, units,
+      reqBtuCool:null, reqKwCool:null, reqBtuHeat:null, reqKwHeat:null,
+      instBtuCool, instKwCool, instBtuHeat, instKwHeat, hasMissingPowerData,
+      ratedKwCool:instKwCool, ratedKwHeat:instKwHeat, availableKwCool:instKwCool, availableKwHeat:instKwHeat
+    };
     return {
       status, vol, zona, kCoolBtu, kHeatW,
       reqBtuCool, reqKwCool, reqBtuHeat, reqKwHeat,
@@ -1376,7 +1382,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

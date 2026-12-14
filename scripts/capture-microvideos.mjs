@@ -1,4 +1,4 @@
-// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.10-rc6)
+// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.10-rc7)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";

@@ -51,6 +51,7 @@ const Schedules = (() => {
     const extWallArea = walls.filter(w => w.isExtWall).reduce((s, x) => s + x.g, 0);
     const sDisp = +(extWallArea + totInt * 2).toFixed(2);
     const svRatio = totV > 0.1 ? +(sDisp / totV).toFixed(2) : 0;
+    const raiRisk=rooms.filter(r=>r.rai.status==="pending"&&(!r.rai.illuminatingOk||!r.rai.openableOk)).length;
     const raiPending=rooms.filter(r=>r.rai.status==="pending").length;
     const raiOk=rooms.filter(r=>r.rai.status==="ok").length;
     const raiKoCount = rooms.filter(r => r.rai.status === "ko").length;
@@ -61,7 +62,7 @@ const Schedules = (() => {
       totN: walls.reduce((s, x) => s + x.net, 0),
       totNCME: walls.reduce((s, x) => s + x.netCME, 0),
       totP: walls.reduce((s, x) => s + x.len, 0),
-      totF: totInt, totExt, totV, sDisp, svRatio, raiKoCount, raiPending, raiOk
+      totF: totInt, totExt, totV, sDisp, svRatio, raiKoCount, raiRisk, raiPending, raiOk
     };
   }
   function render() {
@@ -71,8 +72,8 @@ const Schedules = (() => {
       <div class="kpi-card"><div class="k-lbl">Sup. Interna Netta</div><div class="k-val">${d.totF.toFixed(2)} m²</div></div>
       <div class="kpi-card"><div class="k-lbl">Sup. Esterna</div><div class="k-val" style="color:#f59e0b;">${d.totExt.toFixed(2)} m²</div></div>
       <div class="kpi-card"><div class="k-lbl">Vol. Netto Risc.</div><div class="k-val">${d.totV.toFixed(2)} m³</div></div>
-      <div class="kpi-card"><div class="k-lbl">S/V • Clima</div><div class="k-val" style="font-size:11.5px;">${d.svRatio.toFixed(2)} • Z.${E(site.zona||"E")} ${E(site.gg||2404)}GG</div></div>
-      <div class="kpi-card"><div class="k-lbl">Verifica RAI (1/${d.raiRatioGlobal})</div><div class="k-val" style="color:${d.raiKoCount ? '#ef4444' : d.raiPending ? '#f59e0b' : d.raiOk ? '#22c55e' : '#94a3b8'};">${[d.raiKoCount && (d.raiKoCount+' sotto soglia'), d.raiPending && (d.raiPending+' da verificare')].filter(Boolean).join(' · ') || (d.raiOk?'Geometria OK':'N/D')}</div></div>
+      <div class="kpi-card"><div class="k-lbl">S/V • Clima</div><div class="k-val" style="font-size:11.5px;">${d.svRatio.toFixed(2)} • Z.${E(site.zona||"ND")} ${E(site.gg??"ND")}GG</div></div>
+      <div class="kpi-card"><div class="k-lbl">Verifica RAI (1/${d.raiRatioGlobal})</div><div class="k-val" style="color:${d.raiKoCount ? '#ef4444' : d.raiPending ? '#f59e0b' : d.raiOk ? '#22c55e' : '#94a3b8'};">${[d.raiKoCount && (d.raiKoCount+' sotto soglia'), d.raiPending && (d.raiPending+' da verificare'+(d.raiRisk?' ('+d.raiRisk+' con possibile deficit)':''))].filter(Boolean).join(' · ') || (d.raiOk?'Geometria OK':'N/D')}</div></div>
     `;
     const cardMS = document.getElementById("cardMultiStorey");
     const tblMS = document.getElementById("tblStoreys");
@@ -152,7 +153,9 @@ const Schedules = (() => {
         }).join("") + `</tbody>`;
     }
     const tblH = document.getElementById("tblHVAC");
-    if (tblH) {
+    if (tblH && !site.zona) {
+      tblH.innerHTML = "<tbody><tr><td>Imposta la località per le stime di riscaldamento e raffrescamento.</td></tr></tbody>";
+    } else if (tblH) {
       const intRooms = d.rooms.filter(r => !r.isExt);
       const fmtKw = (kw, btu, suffix) => (kw === null || kw === undefined) ? "ND" : `${kw.toFixed(2)} ${suffix} (${btu} BTU/h)`;
       const rowsH = intRooms.map(r => {
@@ -168,14 +171,14 @@ const Schedules = (() => {
       const knownHeat = intRooms.filter(r => r.hvac.instKwHeat !== null).reduce((s, r) => s + r.hvac.instKwHeat, 0);
       const anyCool = intRooms.some(r => r.hvac.instKwCool !== null);
       const anyHeat = intRooms.some(r => r.hvac.instKwHeat !== null);
-      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Ipotesi Vol. Raffr.</th><th>Ipotesi Vol. Risc. (Z.${E(site.zona||"E")})</th><th>Potenza Dichiarata (kW_f / kW_t)</th><th>Esito Orientativo (no L.10)</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${(totReqBtu/3412).toFixed(2)} kW_f (${totReqBtu} BTU/h)</td><td>${totReqKwH.toFixed(2)} kW_t</td><td>Raffr: ${anyCool ? knownCool.toFixed(2) + " kW_f" : "ND"} · Risc: ${anyHeat ? knownHeat.toFixed(2) + " kW_t" : "ND"}</td><td>Ipotesi orientativa (verifica termotecnica richiesta)</td></tr></tbody>`;
+      tblH.innerHTML = `<thead><tr><th>Vano</th><th>Vol. Netto</th><th>Ipotesi Vol. Raffr.</th><th>Ipotesi Vol. Risc. (Z.${E(site.zona||"ND")})</th><th>Potenza Dichiarata (kW_f / kW_t)</th><th>Esito Orientativo (no L.10)</th></tr></thead><tbody>${rowsH}<tr class="tot-row"><td>TOTALE ABITAZIONE</td><td>${d.totV.toFixed(2)} m³</td><td>${(totReqBtu/3412).toFixed(2)} kW_f (${totReqBtu} BTU/h)</td><td>${totReqKwH.toFixed(2)} kW_t</td><td>Raffr: ${anyCool ? knownCool.toFixed(2) + " kW_f" : "ND"} · Risc: ${anyHeat ? knownHeat.toFixed(2) + " kW_t" : "ND"}</td><td>Ipotesi orientativa (verifica termotecnica richiesta)</td></tr></tbody>`;
     }
   }
   function buildCSVString() {
     const d = computeData(), st = ProjectStore.state, site = st.site || {};
     const rows = [
       ["Comune","Provincia","Zona_Climatica","Gradi_Giorno","T_Est_C","Nord_Deg","S_Disp_mq","Rapporto_SV"],
-      [site.comune||"", site.prov||"", site.zona||"", site.gg||"", site.tEst||"", Math.round(st.northDeg||0), d.sDisp.toFixed(2), d.svRatio.toFixed(2)],
+      [site.comune||"", site.prov||"", site.zona||"", site.gg||"", site.tEst??"", Math.round(st.northDeg||0), d.sDisp.toFixed(2), d.svRatio.toFixed(2)],
       [],
       ["Vano","Destinazione","Ambito","Materiale","Sup_Lorda_mq","Sup_Netta_mq","Perimetro_m","Altezza_m","Vol_Netto_Risc_mc","S_Finestrata_mq","Soglia_RAI","Esito_RAI"],
       ...d.rooms.map(r=>[r.code,r.use,r.isExt?"Esterno":"Interno",r.mat,r.grossFloor.toFixed(2),r.floor.toFixed(2),r.perim.toFixed(2),r.isExt?"0":r.h.toFixed(2),r.vol.toFixed(2),r.rai.glazedArea.toFixed(2),`1/${r.rai.ratio}`,r.rai.label]),

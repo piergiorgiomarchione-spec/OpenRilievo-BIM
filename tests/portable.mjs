@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const url = pathToFileURL('app.html').href;
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true});
 const errors=[];
 async function tab() {
   const page=await browser.newPage();

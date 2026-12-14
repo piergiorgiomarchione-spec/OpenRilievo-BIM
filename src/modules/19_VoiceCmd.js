@@ -100,7 +100,7 @@ const VoiceCmd = (() => {
     if (!m) return null;
     const unit = u => u ? (u.startsWith("c") ? "cm" : "m") : "";
     const a = unit(m[2]), b = unit(m[4]);
-    return { text: m[0], width: toMeters(m[1], threshold, a || b), height: toMeters(m[3], threshold, b) };
+    return { text: m[0], width: toMeters(m[1], threshold, a || b), height: toMeters(m[3], threshold, b || a) };
   }
 
   function showCommand(input, text) {
@@ -294,6 +294,11 @@ const VoiceCmd = (() => {
     if (/(imposta|cambia|seleziona)?\s*(comune|citta|città|localita|località)\s+([a-zàèéìòù'\s]{2,})/.test(s)) {
       const mC = s.match(/(?:comune|citta|città|localita|località)\s+(?:di\s+)?([a-zàèéìòù'\s]{2,})/);
       const q = mC ? mC[1].trim() : "";
+      const choices = SiteClimate.matchedComuni(q);
+      if (choices.length > 1) {
+        Utils.toast("Comune omonimo. Specifica anche la provincia (" + choices.map(c=>c[1]).join(", ") + ").", 4500);
+        return {ok:false, reason:"ambiguous_site"};
+      }
       const hit = SiteClimate.findComune ? SiteClimate.findComune(q) : null;
       if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nei ${SiteClimate.COMUNI_COUNT || 7904} Comuni italiani offline.`); return { ok: false, reason: "site_missing" }; }
       ProjectStore.snapshot();
@@ -417,7 +422,6 @@ const VoiceCmd = (() => {
         if (!pmL.ok) return rejectUnresolvedPreview(txt, pmL.reason);
         if (pmL.found) {
           const newLen = Utils.clamp(pmL.value, 0.25, 60);
-          ProjectStore.snapshot();
           if (!ProjectStore.setWallLengthTopology(wRes.wall.id, newLen)) return {ok:false,reason:"wall_constraints"};
           wRes.wall.dimSource = "observed";
           wRes.wall.verifiedState = "measured";
@@ -625,6 +629,10 @@ const VoiceCmd = (() => {
 
     if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)\b/.test(s)) {
       const mDim = dimensionPair(s, 50);
+      if(mDim && [mDim.width,mDim.height].some(x=>x<.3||x>100)){
+        Utils.toast("Dimensioni del vano fuori intervallo. Specifica entrambe le unità.");
+        return {ok:false,reason:"room_range"};
+      }
       const sNoDim = mDim ? s.replace(mDim.text, " ") : s;
       const mRoomNum = sNoDim.match(/(?:stanza|vano|locale)\s+0*(\d+)\b/);
       const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ProjectStore.nextRoomNumber());
@@ -704,29 +712,25 @@ const VoiceCmd = (() => {
       const singleLeaf=/\b(?:1|una|un)\s*(?:ant|battent)/.test(s);
       if(!mDim&&!mW && (kind==='window'||kind==='french_door') && (singleLeaf||isVas)) width=kind==='window' ? .80 : .90;
       if(!mDim&&!mH && isVas&&kind==='window') height=.70;
-      if (kind !== "window") {
-        width = Utils.clamp(width, 0.40, Math.max(0.50, Utils.wallVec(w).len - 0.10));
-        height = Utils.clamp(height, 0.40, w.height - 0.05);
-      }
-
       const mLeaves = s.match(/(\d+)\s*(?:battent|ant)/);
-      const leaves = mLeaves ? (parseInt(mLeaves[1], 10) >= 2 ? 2 : 1) : (width >= 1.15 ? 2 : 1);
+      const leaves = mLeaves ? parseInt(mLeaves[1], 10) : (width >= 1.15 ? 2 : 1);
+      if (leaves < 1 || leaves > 6) { Utils.toast("Indica da 1 a 6 ante."); return {ok:false, reason:"leaves_range"}; }
       const mHp = s.match(/(?:parapetto|hp|da terra|da pavimento)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const zElev = kind === "window" ? (mHp ? toMeters(mHp[1], 15, mHp[2] || "") : (isVas ? 1.60 : 1.00)) : 0;
 
-      if (kind === "window") {
+      {
         const wallH = w.height || st.roomHeight, wallL = Utils.wallVec(w).len;
-        if (width < 0.40 || height < 0.40 || width > wallL - 0.10 + 1e-6 || zElev + height > wallH + 1e-6) {
-          Utils.toast("⚠️ Finestra " + width + " × " + height + " m con parapetto " + zElev +
+        if (width < 0.40 || height < 0.40 || width > wallL - 0.10 + 1e-6 || zElev + height > wallH - (kind==="window"?0:.05) + 1e-6) {
+          Utils.toast("⚠️ Apertura " + width + " × " + height + " m con parapetto " + zElev +
             " m incompatibile con la parete " + wallL.toFixed(2) + " × " + wallH.toFixed(2) + " m. Correggi le misure.", 5800);
-          return { ok: false, reason: "window_outside_wall", width, height, zElev };
+          return { ok: false, reason: kind==="window"?"window_outside_wall":kind+"_outside_wall", width, height, zElev };
         }
       }
 
       ProjectStore.snapshot();
       const pref = kind === "door" ? "P" : (kind === "french_door" ? "PF" : (kind === "aperture" ? "A" : "F"));
       const cnt = st.openings.filter(o => o.kind === kind).length + 1;
-      const dist = Math.max(0.08, +((Utils.wallVec(w).len - width) / 2).toFixed(2));
+      const dist = Math.max(0.05, +((Utils.wallVec(w).len - width) / 2).toFixed(2));
       const op = {
         id: Utils.uid("op"), globalId: Utils.ifcGuid(),
         ifcClass: kind === "door" ? "IfcDoor" : "IfcWindow",
