@@ -17,7 +17,7 @@
   "cspSperimentaScriptHash": "sha256-mCS9Ps4YONS602WxrdgRYit3f2r1WnxhKoZjd7Pn41I=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-N98w+nh47XgCCjXeKnFuBlCMm2nn2mqTcE1qnNQvDVE=",
-  "generatedAt": "2026-12-14T06:56:33.371985+00:00",
+  "generatedAt": "2026-12-14T07:05:43.463601+00:00",
   "fileCount": 218,
   "files": [
     {
@@ -187,98 +187,98 @@
     },
     {
       "file": "docs/assets/shots/00_landing_vetrina.png",
-      "bytes": 436874,
-      "sha256": "269d4c207459833b72ee6c19bc33b0b5b7cdd9961f1c168b6f45ae3dd11608bb"
+      "bytes": 436763,
+      "sha256": "2976ed30fb412fd0b11033a41b2f6569c4b4be8a213728f1ec6d0321deb435d4"
     },
     {
       "file": "docs/assets/shots/00_launcher_basic_expert.png",
-      "bytes": 64027,
-      "sha256": "0553ab3d8cfcbf3d23381a8c4093ab0a038096c49f7abb7d7769a24c9f61430f"
+      "bytes": 63987,
+      "sha256": "188dbec400662e4050b86fb6df8b72ae82a7c8da67b0b309effd9826af07ed5a"
     },
     {
       "file": "docs/assets/shots/01_plan2d_materiali.png",
-      "bytes": 337651,
-      "sha256": "6f24d7ed3cc4f7800d948672f96a60796020a95d8bf69d104b2530ff5b51ec13"
+      "bytes": 337626,
+      "sha256": "ec948cd869e86f86a7021508de34cfe721de812de338aedc50a88a12d781b518"
     },
     {
       "file": "docs/assets/shots/02_plan2d_cad_uni.png",
-      "bytes": 275707,
-      "sha256": "c620cc23cd4d452d91ecb93ae031062ff5f824c3ddcaaa159c945a50efd8cc29"
+      "bytes": 275494,
+      "sha256": "3eade989b65613a802d668aa04c44d7f99bc864041af172779248fd58ad9d0f9"
     },
     {
       "file": "docs/assets/shots/03_view3d_dollhouse.png",
-      "bytes": 209499,
-      "sha256": "d8af6fadc21ac02ec1fa41c79c23bba427fdf047d5073734ea925fd94e224f1d"
+      "bytes": 209476,
+      "sha256": "c067b8fe0ffaba7ec1e1797a8feb3bb3ec0b35e2cc903003784d16769027bb40"
     },
     {
       "file": "docs/assets/shots/04_view3d_ifc_spaziale.png",
-      "bytes": 257445,
-      "sha256": "94b1695fcbfba354aa0b7802ed207acdf30c3ac12053fa2787268714f0231e4e"
+      "bytes": 257462,
+      "sha256": "08ea35018e0c85688664831ec1c882813ff4084c900aacc9a78412874b315aca"
     },
     {
       "file": "docs/assets/shots/05_abachi_rai_cme.png",
-      "bytes": 167118,
-      "sha256": "cdd89c17c922422198a4b2d2448a91f7766d5597317d033d89e754be4f17d59e"
+      "bytes": 167832,
+      "sha256": "827c14600dc6b85dc62b0a8c03c28996b6d35488c043fdb0c5c91063ed5cb067"
     },
     {
       "file": "docs/assets/shots/06_export_buildingsmart.png",
-      "bytes": 246857,
-      "sha256": "4bb226d25af5d1cc21a33585bd430453102bfa4eb30efd1766093ea03abf1f81"
+      "bytes": 251525,
+      "sha256": "cee530f1bd41ce5ea784698b9008bf24b3ccd0caff9be113d88fc6c0b7884a79"
     },
     {
       "file": "docs/assets/shots/07_foto_parete_auto.png",
-      "bytes": 342129,
-      "sha256": "6e2b67b2750109f48d8e63aab41318767c9333fcb73c81d698e8d0e5748739b3"
+      "bytes": 342144,
+      "sha256": "1ce5d192c2eb12f6450d97b110240ff37a5750833aa4fd61f8a2de47b67896ef"
     },
     {
       "file": "docs/assets/shots/08_comandi_vocali.png",
-      "bytes": 352293,
-      "sha256": "298f3bbd9715a6e1bfa1191455510e565d39adfa904d3f11f1186739e7d6e558"
+      "bytes": 352302,
+      "sha256": "893c291f8ca9472d4882ea906695d29bc0f00b870698bc753cda961ce9438e34"
     },
     {
       "file": "docs/assets/videos/01_crea_vano.webm",
-      "bytes": 302101,
-      "sha256": "cf4ebdbb72ff356c4991262aa282c50f132bbe4a1fcb4b64daf59d03f50c356f"
+      "bytes": 311381,
+      "sha256": "72a3f687a6b22f91c65ef8a5c634d5cba756ca7e41a661442626fccbca600f84"
     },
     {
       "file": "docs/assets/videos/02_muro_singolo_arco.webm",
-      "bytes": 342242,
-      "sha256": "b63feee7ea3bca005fc1ad7bf36f8bcb84c004e0c697aa4fec0ce5004e320284"
+      "bytes": 341761,
+      "sha256": "648788ad1c209f87267d65ebbddf069f85223184beb0d0d2a0a0c7073dfbef52"
     },
     {
       "file": "docs/assets/videos/03_catasto_auto.webm",
-      "bytes": 441182,
-      "sha256": "71d2a6a6786b9d70eed3bb9c618a1614ec9a8438588c70c8fcc5b19b0ca5b9ea"
+      "bytes": 526201,
+      "sha256": "e51d8dc6aee7b0f09d95d9f9a2ff199ef650cb26b9f4ccfca6cb08be97300385"
     },
     {
       "file": "docs/assets/videos/04_infissi_arredi.webm",
-      "bytes": 279330,
-      "sha256": "6605733c4e6e8ccead83291814a3b9002a4ecce0c0eddf2f43499b4182dbcb56"
+      "bytes": 267861,
+      "sha256": "256fa3d8443535425cfce76d5e87807b47537be35a1f1e62b426d52530cceb17"
     },
     {
       "file": "docs/assets/videos/05_foto_parete.webm",
-      "bytes": 375753,
-      "sha256": "808e588560054e40c3b0ddab1df2654b9e46cb9f99d9267fd65fa0cb48a4e711"
+      "bytes": 395720,
+      "sha256": "1d71e5c6a0cd81e552d98994a7e3b476bf3bb818006f22433950144eb8eee40d"
     },
     {
       "file": "docs/assets/videos/06_voce_3d.webm",
-      "bytes": 500354,
-      "sha256": "a454ce81b18ad38074db38f44262d787868a9fd81c56adb00906f8a40f016fab"
+      "bytes": 563692,
+      "sha256": "4ef33d523088473dad53099894ba74b9fc285eadeb4eb29b070e50093ea67598"
     },
     {
       "file": "docs/assets/videos/gesto_cucina_colonne.webm",
-      "bytes": 1134321,
-      "sha256": "adfc8dcdfac1667ef012deb42b735686b561f15af44f57ed29a6909212e7866b"
+      "bytes": 1135965,
+      "sha256": "bbb660866d440800c1c2eadbe75f0f34a5b84fed54e21331b2fce1f2eb9235dc"
     },
     {
       "file": "docs/assets/videos/gesto_diagnostica_muri_vani.webm",
-      "bytes": 1643715,
-      "sha256": "873dc6234798af913f352b87b8494a2232e083f5cee0d9b345ba0ea556007bd7"
+      "bytes": 1657274,
+      "sha256": "72c6900bb46e8c73921047b9583b8774c13e61e8fb695e314e8c9d3e653294ff"
     },
     {
       "file": "docs/assets/videos/gesto_switch_2d_3d.webm",
-      "bytes": 2038092,
-      "sha256": "9b518c3bc7cc8bab0c9ea9c4c34260002f1e103ae62a92748ffc54808ae05777"
+      "bytes": 2108263,
+      "sha256": "92b588fa6ff0a775afacbbe9b46434484a55d2ac1d1b04702737e55b97a20e62"
     },
     {
       "file": "docs/assets/videos/posters/01_crea_vano.svg",
@@ -312,8 +312,8 @@
     },
     {
       "file": "docs/assets/videos/workflow_showcase.webm",
-      "bytes": 14453233,
-      "sha256": "a9d55b03855dfb0fc07265658c7d18fa6a030aa79d141469331b39620b3cb7e4"
+      "bytes": 14799613,
+      "sha256": "f186157b14534f3b933430d49fe0210e50e397d8bb5bb923e05e53a9b17da688"
     },
     {
       "file": "docs/evidenze.md",
