@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.10-rc7",
+  "version": "v1.0.11",
   "modules": [
     "src/modules/00_header.js",
     "src/modules/01_Security.js",
@@ -28,6 +28,8 @@
     "src/modules/24_OpeningReview.js",
     "src/modules/25_FeedbackHub.js",
     "src/modules/26_GuidedTour.js",
-    "src/modules/27_ControlManage.js"
+    "src/modules/27_ControlManage.js",
+    "src/modules/28_SurveyFlow.js",
+    "src/modules/29_PdfReader.js"
   ]
 }

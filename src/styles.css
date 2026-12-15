@@ -1276,7 +1276,7 @@ body.theme-light .tabs .tab-btn.active { color: #0369a1; background: rgba(2, 132
 
 
 /* ============================================================================
-   v1.0.5: DUAL-PROFILE ZERO-LIBRARY SITE MAP (7.904 Comuni Offline + On-Demand OSM/Satellite/Catasto AdE)
+   v1.0.5: DUAL-PROFILE ZERO-LIBRARY SITE MAP (7.894 Comuni Offline + On-Demand OSM/Satellite/Catasto AdE)
    ============================================================================ */
 .sc-map-box {
   background: #08111e; border: 1px solid var(--border); border-radius: 10px;
@@ -1603,3 +1603,15 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
  body.mode-basic #pane-plan2d :is(#btnPassa3D,#badge2D){top:86px}
  body:not(.mode-basic) #pane-plan2d :is(#btnPassa3D,#badge2D){top:48px}
 }
+
+#surveyFlow{box-sizing:border-box;width:min(94vw,480px);max-height:88dvh;margin:auto;overflow:auto;background:#f8fafc;color:#122942;border:none;border-radius:20px;padding:22px;box-shadow:0 12px 50px #06163044;font:15px/1.45 system-ui;color-scheme:light}
+#surveyFlow::backdrop{background:#03193199}
+#surveyFlow header{position:static;display:block;width:auto;height:auto;background:none;color:#04746a;font-size:12px;font-weight:800;letter-spacing:1px}
+#surveyFlow h2{color:#112743;font-size:22px;margin:6px 0 16px}
+#surveyFlow label,#surveyFlow strong,#surveyFlow small{display:block;color:#193850;margin:10px 0;font-weight:600}
+#surveyFlow input:not([type=checkbox]),#surveyFlow select,#surveyFlow button{box-sizing:border-box;width:100%;margin:4px 0;border:1px solid #bacbd8;background:white;color:#1b344c;padding:10px;border-radius:10px;font:16px system-ui;height:auto;min-height:44px}
+#surveyFlow button{color:#1258a0;font-weight:600;cursor:pointer}
+#surveyFlow button.go{background:#124ed5;color:white}#surveyFlow button:disabled{opacity:.45}
+#surveyFlow canvas{display:block;position:static;width:100%;height:auto}
+#surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
+#surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}

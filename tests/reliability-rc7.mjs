@@ -9,7 +9,7 @@ try{
   const errors=[];
   p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(pathToFileURL('app.html').href);
-  await p.click('#btnLaunchBasic',{timeout:10000});
+  await p.click('#btnLaunchBasic',{timeout:10000}); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
   const data=await p.evaluate(()=>{
    const run=t=>VoiceCmd.run(t), sc=SiteClimate, db=sc.getAllComuni(), opt=id=>document.getElementById(id);
    ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});
@@ -45,7 +45,7 @@ try{
    const chosen=st.site.cap;
    const known=Exporters.buildIFC4X3String().includes('IFCMAPCONVERSION')&&Exporters.buildGbXMLString().includes('73030');
    return {leaves,blank,fake,ambiguous,unchanged,castro,calliano,quick,pick,chosen,known,
-    db:[db.length,new Set(db.map(x=>x[3])).size,db.filter(c=>!/^\d{5}$/.test(c[2])||c[8]<=0||c[7]!==sc.zoneFromGG(c[8])||!Number.isFinite(c[4]+c[5])).length],
+    missing:db.filter(c=>c[8]===null).map(c=>c[3]).sort(),db:[db.length,new Set(db.map(x=>x[3])).size,db.filter(c=>!/^\d{5}$/.test(c[2])||(c[8]===null?c[7]!==""||c[6]!==null:c[8]<=0)||c[7]!==sc.zoneFromGG(c[8])||!Number.isFinite(c[4]+c[5])).length],
     capitals:sc.CAPITALS.filter((c,i)=>c[5]===sc.capitalRows[i][7]&&c[6]===sc.capitalRows[i][8]).length,
     unlabeled:['modalVoiceConsent','modalNorthAlert'].filter(id=>!opt(id).getAttribute('aria-label'))};
   });
@@ -55,7 +55,7 @@ try{
   assert.equal(data.ambiguous,'ambiguous_site');assert.equal(data.unchanged,'');
   assert.equal(data.castro,'73030');assert.equal(data.calliano,'38060');
   assert.match(data.quick,/Calliano.*TN/);assert.deepEqual(data.pick,[2,-1]);assert.equal(data.chosen,'73030');
-  assert.equal(data.known,true);assert.deepEqual(data.db,[7904,7904,0]);assert.equal(data.capitals,107);
+  assert.deepEqual(data.missing,["B567", "M433", "M434", "M435", "M436", "M437", "M438", "M439"]);assert.equal(data.known,true);assert.deepEqual(data.db,[7894,7894,0]);assert.equal(data.capitals,107);
   assert.deepEqual(data.unlabeled,[]);assert.deepEqual(errors,[]);await p.close();
  }
 }finally{await browser.close()}

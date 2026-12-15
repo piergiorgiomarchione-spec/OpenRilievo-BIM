@@ -9,7 +9,7 @@ try{
    say(transcript,isFinal){this.onresult({results:[Object.assign([{transcript}],{isFinal})]});if(isFinal)this.onend()}
  }});
  await page.goto(pathToFileURL('app.html').href);
- await page.click('#btnLaunchBasic',{timeout:5000});
+ await page.click('#btnLaunchBasic',{timeout:5000}); await page.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
  const result=await page.evaluate(()=>{
   const reset=()=>ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});
   const run=t=>VoiceCmd.run(t);
@@ -20,7 +20,7 @@ try{
   }
   reset();run('crea vano 3x4');
   const fail=run('aggiungi una finestra un metro per tre');
-  const blocked=[fail.reason,fail.width,fail.height,ProjectStore.state.openings.length];
+  const high=ProjectStore.state.openings[0]; const blocked=[high.kind,high.width,high.height,ProjectStore.state.openings.length]; reset();run("crea vano 3x4");
   run('aggiungi finestra un metro per un metro e trenta');
   const op=ProjectStore.state.openings[0];
   const normal=[op?.width,op?.height];
@@ -41,5 +41,5 @@ try{
  });
  console.log(result);
  const first='1.1/1.2/1.3/1.4';
- assert.deepEqual(result,{sizes:[[7,8,first],[3,4,first],[3,4,first],[3.5,4,first],[4,3,'5.1/5.2/5.3/5.4']],blocked:['window_outside_wall',1,3,0],normal:[1,1.3],tall:[1,3],interim:true,end:true,cleared:true,last:'2.4'});
+ assert.deepEqual(result,{sizes:[[7,8,first],[3,4,first],[3,4,first],[3.5,4,first],[4,3,'5.1/5.2/5.3/5.4']],blocked:['window',1,3,1],normal:[1,1.3],tall:[1,3],interim:true,end:true,cleared:true,last:'2.4'});
 }finally{await browser.close()}

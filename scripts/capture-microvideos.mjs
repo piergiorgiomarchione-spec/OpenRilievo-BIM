@@ -1,4 +1,4 @@
-// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.10-rc7)
+// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.11)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -42,7 +42,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
   const VP = { width: 960, height: 540 };
   try {
     await recordClip(browser, "01_crea_vano", VP, async (p) => {
-      await p.click("#btnLaunchBasic");
+      await p.click("#btnLaunchBasic"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(600);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
       await p.click("#btnQuickRoom");
@@ -54,7 +54,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.waitForTimeout(1400);
     });
     await recordClip(browser, "02_muro_singolo_arco", VP, async (p) => {
-      await p.click("#btnLaunchExpert");
+      await p.click("#btnLaunchExpert"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(500);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
       await p.click("#btnToolWall");
@@ -67,7 +67,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.waitForTimeout(1000);
     });
     await recordClip(browser, "03_catasto_auto", VP, async (p) => {
-      await p.click("#btnLaunchExpert");
+      await p.click("#btnLaunchExpert"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(500);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
       await p.click("#btnBgPlanModal");

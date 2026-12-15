@@ -250,6 +250,7 @@ const UI = (() => {
       shw_box: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/><polyline points="6,21 26,21 26,3" stroke="#38bdf8" stroke-width="2.6" fill="none"/>`,
       shw_tray: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/>`,
       dr_70: mode==="scorrevole" ? `<line x1="4" y1="12" x2="28" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="10" y1="12" x2="26" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="7" y1="20" x2="7" y2="5" stroke="#fbbf24" stroke-width="2"/><path d="M7 5 A15 15 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
+      tilt: '<rect x="3" y="3" width="26" height="18" stroke="#38bdf8" fill="none"/><path d="M3 7H29 M3 11H29 M3 15H29 M13 18H19" stroke="#7dd3fc"/>',
       dr_80: mode==="scorrevole" ? `<line x1="3" y1="12" x2="29" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="9" y1="12" x2="27" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="6" y1="20" x2="6" y2="4" stroke="#fbbf24" stroke-width="2"/><path d="M6 4 A16 16 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
       dr_90: mode==="scorrevole" ? `<line x1="2" y1="12" x2="30" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="8" y1="12" x2="28" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="5" y1="20" x2="5" y2="3" stroke="#fbbf24" stroke-width="2"/><path d="M5 3 A17 17 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
       win_1: `<rect x="7" y="4" width="18" height="16" ${sf}/><line x1="16" y1="4" x2="16" y2="20" ${sc}/>`,
@@ -398,7 +399,8 @@ const UI = (() => {
       if (!wid) return Utils.toast("Disegna prima un muro!");
       const len = Utils.wallVec(ProjectStore.getWallById(wid)).len, k = fam.family;
       const code = (k==="door"?"P":(k==="window"?"F":(k==="aperture"?"AP":"PF"))) + (st.openings.filter(o=>o.kind===k).length+1);
-      const dType = fam.hasSlideToggle ? (catSlideMode[k] || "battente") : "battente";
+      if(v.id==="tilt" && (len<2.5||ProjectStore.getWallById(wid).height<2.25))return Utils.toast("Parete insufficiente per la basculante.");
+      const dType = v.id==="tilt"?"basculante":fam.hasSlideToggle ? (catSlideMode[k] || "battente") : "battente";
       const opW = v.width || (k==="door"?0.80:1.20), opH = v.height || (k==="window"?1.40:2.10), opZ = v.zElevation !== undefined ? v.zElevation : (k==="window"?1.00:0);
       const obj = { id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: k==="door"?"IfcDoor":(k==="aperture"?"IfcOpeningElement":"IfcWindow"), kind: k, code, hostWallId: wid, distanceFromStart: +Math.max(0.15,(len-opW)/2).toFixed(2), width: opW, height: opH, zElevation: opZ, side: 1, doorType: dType, openMode: v.openMode || "battente", hasShutterBox: false, archStyle: v.archStyle || "rect", swingDir: "SX", swingSense: "spingere", leaves: v.leaves || (k==="door"?1:2), isEntrance: !!v.isEntrance };
       obj.origin="catalog_default";obj.verifiedState="default";st.openings.push(obj); ProjectStore.setSelected({ type: "opening", id: obj.id }, false);
@@ -563,7 +565,7 @@ const UI = (() => {
       body.appendChild(raiDiv);
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
-      addN("Lunghezza (m)",v.len,0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
+      addN("Lunghezza (m)",ProjectStore.clearWallLength(obj),0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
       addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
@@ -638,7 +640,9 @@ const UI = (() => {
         }
       };
       setDimension('width','Larghezza (m)',wLen-.10);
-      setDimension('height','Altezza (m)',nominal?(hostW?.height||ProjectStore.state.roomHeight||3)-(obj.zElevation||0):3);
+      if(obj.kind==="window" && obj.height+obj.zElevation>(hostW?.height||ProjectStore.state.roomHeight)+1e-6){
+const note=document.createElement("p");note.textContent="🔴 Finestra oltre la parete. Controlla altezza e parapetto.";body.append(note);}
+      setDimension('height','Altezza (m)',obj.kind==="window"?Math.max(20,obj.height):nominal?(hostW?.height||ProjectStore.state.roomHeight||3)-(obj.zElevation||0):3);
       if (obj.kind==="door") {
         addC("Porta di ingresso (≥ 90 cm)", !!obj.isEntrance, v => {
           obj.isEntrance = v;
@@ -648,9 +652,9 @@ const UI = (() => {
       }
       if (obj.kind==="french_door") addS("Ante",obj.leaves||2,Array.from({length:6},(_,i)=>[i+1,i===0?"1 Anta":(i+1)+" Ante"]),v=>obj.leaves=Number(v));
       if (obj.kind==="door") {
-        addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
+        addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["basculante","Basculante"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
       }
-      if (obj.kind==="door" && obj.doorType!=="scorrevole") { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
+      if (obj.kind==="door" && !["basculante","scorrevole"].includes(obj.doorType)) { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
       else if (obj.kind==="window"||obj.kind==="french_door") {
         if(obj.kind==="window")addN("Parapetto Hp (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0,2.2));
         const curOm = Utils.openingMode(obj);
@@ -1049,8 +1053,8 @@ const UI = (() => {
     document.getElementById("btnRenderStyle").addEventListener("click", e => {
       ProjectStore.renderStyle = ProjectStore.renderStyle === "render" ? "cad" : "render";
       const isMat = ProjectStore.renderStyle === "render";
-      e.target.textContent = isMat ? "🎨 Materiali" : "📐 2D Geom.";
-      e.target.classList.toggle("active", isMat);
+      e.target.textContent = isMat ? "🎨 Materiali" : "📐 Tecnica";
+      e.currentTarget.setAttribute("aria-pressed",String(isMat));Plan2D.render();e.target.classList.toggle("active", isMat);
     });
     document.getElementById("btnPassa3D").addEventListener("click", () => switchTab("view3d"));
     document.getElementById("btnPassa2D").addEventListener("click", () => switchTab("plan2d"));
@@ -1090,20 +1094,21 @@ const UI = (() => {
       ProjectStore.startJoinPickMode();
     });
     document.getElementById("mmMoveNorth").addEventListener("click", () => { Plan2D.toggleNorthPinMove(); positionMiniMenu(); });
-    const runBgWallsStep1 = () => {
+    const runBgWallsStep1 = async () => {
       if (Plan2D.bgPlan && Plan2D.bgPlan.needsCalibration) {
         Utils.toast("⚠️ Scala non supportata o incerta. Calibra su due punti prima di generare muri o quantità.", 4400);
         return;
       }
       try {
         const chkSym = document.getElementById("chkBgDetectSymbols");
-        const res = CadastralAI.vectorizeFromBgPlan(Plan2D.bgPlan, {
+        const res = await CadastralAI.vectorizeFromBgPlan(Plan2D.bgPlan, {
           wallsOnly: true,
           doubleOnly: document.getElementById("chkBgDoubleOnly").checked,
           skipCartiglio: document.getElementById("chkBgSkipCartiglio").checked,
           replaceAll: document.getElementById("chkBgReplaceAll").checked,
           detectSymbols: !!(chkSym && chkSym.checked)
         });
+        if(!res)return;
         closeModals();
         ProjectStore.setSelected({ type: "bgplan", id: "bgplan" }, false);
         const stTxt = res.stairs ? `, ${res.stairs} scale` : "";
@@ -1487,7 +1492,7 @@ const UI = (() => {
       else if (act === "gbxml") Exporters.downloadGbXML();
     });
 
-    // SITE CLIMATE / 7.904 COMUNI / GPS / ZERO-LIBRARY ON-DEMAND MAP (OSM + Satellite + Catasto AdE WMS)
+    // SITE CLIMATE / 7.894 COMUNI / GPS / ZERO-LIBRARY ON-DEMAND MAP (OSM + Satellite + Catasto AdE WMS)
     const scMapState = { active: false, layer: "osm", catasto: false, lat: 45.464, lon: 9.190, zoom: 16, tileErrs: 0 };
     const _mercX = (lon) => (lon + 180) / 360;
     const _mercY = (lat) => {
@@ -1535,7 +1540,7 @@ const UI = (() => {
         img.onerror = () => {
           scMapState.tileErrs++;
           if (scMapState.tileErrs >= 3 && hudS) {
-            hudS.textContent = "⚠️ Offline / rete bloccata: usa 7.904 Comuni & GPS offline";
+            hudS.textContent = "⚠️ Offline / rete bloccata: usa 7.894 Comuni & GPS offline";
             hudS.style.borderColor = "#f59e0b"; hudS.style.color = "#fde68a";
           }
         };
@@ -1608,7 +1613,7 @@ const UI = (() => {
     };
     const applyComuneRow = (c, zoomOpt = 15) => {
       if (!c) return false;
-      fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat: c[4], lon: c[5], alt: c[6], zona: c[7], gg: c[8], tEst: c[9] }, zoomOpt);
+      fillSiteFields({ comune: c[0], prov: c[1], cap: c[13].length===1?c[2]:"", belfiore: c[3], lat: c[4], lon: c[5], alt: c[6], zona: c[7], gg: c[8], tEst: c[9] }, zoomOpt);
       return true;
     };
     const populateComuniSelect = (filter = "", autoApply = false) => {
@@ -1618,7 +1623,7 @@ const UI = (() => {
       sel.textContent = "";
       if (!q) {
         _scSelectRows = SiteClimate.capitalRows;
-        if (lbl) lbl.textContent = `Comuni italiani (${SiteClimate.COMUNI_COUNT} offline — 107 capoluoghi rapidi; scrivi sopra per tutti)`;
+        if (lbl) lbl.textContent = `Comuni italiani (${SiteClimate.COMUNI_COUNT} offline — scorciatoie provinciali; scrivi sopra per tutti)`;
       } else {
         const exact = SiteClimate.matchedComuni(q);
         _scSelectRows = exact.length ? exact : SiteClimate.searchComuni(q, 80);
@@ -1626,7 +1631,7 @@ const UI = (() => {
       }
       _scSelectRows.forEach((c, idx) => {
         const o = document.createElement("option"); o.value = String(idx);
-        o.textContent = `${c[0]} (${c[1]}) — Zona ${c[7]} • ${c[8]} GG • CAP ${c[2] || "—"}`;
+        o.textContent = `${c[0]} (${c[1]}) — Zona ${c[7]} • ${c[8]??"N/D"} GG • CAP ${c[2] || "—"}`;
         sel.appendChild(o);
       });
       sel.selectedIndex = -1;
@@ -1671,7 +1676,7 @@ const UI = (() => {
     // Zero-Library Map Controls & Pointer Interactions (Drag Pan + Tap to place Pin + Wheel Zoom)
     document.getElementById("btnScMapEnable")?.addEventListener("click", async () => {
       if (isPaMode()) {
-        Utils.toast("🏛️ Modalità PA attiva: mappe online (OSM/Esri/Catasto AdE) disabilitate per evitare l'invio di coordinate e IP a server terzi. I 7.904 Comuni restano 100% offline.", 4600);
+        Utils.toast("🏛️ Modalità PA attiva: mappe online (OSM/Esri/Catasto AdE) disabilitate per evitare l'invio di coordinate e IP a server terzi. I 7.894 Comuni restano 100% offline.", 4600);
         return;
       }
       const okMap = await askConfirm(
@@ -1680,7 +1685,7 @@ const UI = (() => {
         "Attiva Mappa"
       );
       if (!okMap || isPaMode()) return;
-      if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.904 Comuni restano offline.", 3200);
+      if (location.protocol === "file:") Utils.toast("ℹ️ Su file locale la rete potrebbe essere limitata: 7.894 Comuni restano offline.", 3200);
       setSiteMapActive(true);
     });
     document.getElementById("btnScMapDisable")?.addEventListener("click", () => setSiteMapActive(false));
@@ -1705,8 +1710,8 @@ const UI = (() => {
     document.getElementById("btnScZoomOut")?.addEventListener("click", () => { scMapState.zoom = Utils.clamp(scMapState.zoom - 1, 5, 19); renderSiteMap(); });
     document.getElementById("btnScSnapPinComune")?.addEventListener("click", () => {
       const res = SiteClimate.nearestComune(scMapState.lat, scMapState.lon), c = res.comune;
-      fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat: scMapState.lat, lon: scMapState.lon, alt: c[6], zona: c[7], gg: c[8], tEst: c[9] });
-      Utils.toast(`📍 Comune dal pin: ${c[0]} (${c[1]}) • Zona ${c[7]} • ${c[8]} GG`, 2800);
+      fillSiteFields({ comune: c[0], prov: c[1], cap: c[13].length===1?c[2]:"", belfiore: c[3], lat: scMapState.lat, lon: scMapState.lon, alt: c[6], zona: c[7], gg: c[8], tEst: c[9] });
+      Utils.toast(`📍 Comune dal pin: ${c[0]} (${c[1]}) • Zona ${c[7]} • ${c[8]??"N/D"} GG`, 2800);
     });
     (() => {
       const vp = document.getElementById("scMapViewport");
@@ -1764,12 +1769,12 @@ const UI = (() => {
         const lat = pos.coords.latitude, lon = pos.coords.longitude;
         const alt = Number.isFinite(pos.coords.altitude) ? Math.round(pos.coords.altitude) : null;
         const res = SiteClimate.nearestComune(lat, lon), c = res.comune;
-        fillSiteFields({ comune: c[0], prov: c[1], cap: c[2], belfiore: c[3], lat, lon, alt: alt !== null ? alt : c[6], zona: c[7], gg: c[8], tEst: c[9] }, 18);
+        fillSiteFields({ comune: c[0], prov: c[1], cap: c[13].length===1?c[2]:"", belfiore: c[3], lat, lon, alt: alt !== null ? alt : c[6], zona: c[7], gg: c[8], tEst: c[9] }, 18);
         populateComuniSelect(c[0], false);
         document.getElementById("scSelectCap").selectedIndex = _scSelectRows.findIndex(r=>r[3]===c[3]);
-        Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) • CAP ${c[2]} • Zona ${c[7]} (${c[8]} GG)`, 3600);
+        Utils.toast(`📍 GPS OK → ${c[0]} (${c[1]}) • CAP ${c[2]} • Zona ${c[7]} (${c[8]??"N/D"} GG)`, 3600);
       }, () => {
-        Utils.toast("⚠️ Permesso GPS negato o non disponibile: cerca uno dei 7.904 Comuni offline.", 3200);
+        Utils.toast("⚠️ Permesso GPS negato o non disponibile: cerca uno dei 7.894 Comuni offline.", 3200);
       }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
     });
     document.getElementById("btnSaveSiteClimate").addEventListener("click", () => {
@@ -1792,6 +1797,7 @@ const UI = (() => {
       const cap = Security.safeStr(field("scCap"), 12, "");
       const belfiore = Security.safeStr(document.getElementById("scBelfiore")?.value || "", 8, "").toUpperCase();
       st.site = {
+        indirizzo:st.practice?.address||st.site?.indirizzo||"",
         comune: Security.safeStr(document.getElementById("scComune").value, 64, "Milano"),
         prov, cap, belfiore,
         zona: document.getElementById("scZona").value || "E",
@@ -2067,7 +2073,7 @@ const UI = (() => {
 
   async function editWallLengthInline(wallId) {
     const w = ProjectStore.getWallById(wallId); if (!w) return;
-    const cur = Utils.wallVec(w).len, u = ProjectStore.state.unit;
+    const cur = ProjectStore.clearWallLength(w), u = ProjectStore.state.unit;
     const wTitle = `${w.wallType === "parapet" ? "⊞ Parapetto" : "▮ Parete"} ${w.wallCode || ""}`.trim();
     const ans = await askInput(wTitle, `Lunghezza (${u})`, Utils.fmtDim(cur, u));
     if (ans === null) return;
@@ -2305,6 +2311,7 @@ const UI = (() => {
     const bNew = document.getElementById("btnLauncherNew");
     const bImport = document.getElementById("btnLauncherImport");
     const bDemo = document.getElementById("btnLauncherDemo");
+    for(const button of [bBasic,bExpert]) button?.addEventListener("click",()=>queueMicrotask(()=>SurveyFlow.start()));
     if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
     if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
     if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));

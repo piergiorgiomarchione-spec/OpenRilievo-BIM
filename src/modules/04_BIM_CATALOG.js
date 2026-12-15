@@ -185,7 +185,8 @@ const BIM_CATALOG = {
         { id: "door_80", label: "Int. 80×210", svg: "dr_80", width: 0.80, height: 2.10, zElevation: 0, isEntrance: false },
         { id: "door_90", label: "Ingr. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: true },
         { id: "door_int90", label: "Int. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: false },
-        { id: "door_70", label: "70×210", svg: "dr_70", width: 0.70, height: 2.10, zElevation: 0, isEntrance: false }
+        { id: "door_70", label: "70×210", svg: "dr_70", width: 0.70, height: 2.10, zElevation: 0, isEntrance: false },
+        { id:"tilt",label:"Basculante 240×220",svg:"tilt",width:2.4,height:2.2,zElevation:0,openMode:"basculante" }
       ]
     },
     {

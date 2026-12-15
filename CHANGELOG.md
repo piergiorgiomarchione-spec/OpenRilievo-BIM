@@ -1,3 +1,7 @@
+## v1.0.11 · 15 dicembre 2026
+
+Pratica guidata, misure nette nei vani adiacenti, revisione territoriale, garage e blocchi DXF. Prove e limiti in docs/VERIFICA.md.
+
 ## v1.0.10-rc7 (2026-12-14) — Integrità del rilievo
 
 - Correzioni per unità miste, infissi fuori parete, posizione degli infissi, Annulla e aperture RAI. Prove aggiuntive per i calcolatori PA.

@@ -1,16 +1,7 @@
-name: Build Manual & Dynamic Showcase (Playwright Mute Capture — Artifact & PR)
+name: Build Manual & Dynamic Showcase (Playwright Mute Capture — Artifact)
 
 on:
   workflow_dispatch:
-    inputs:
-      open_pr:
-        description: 'Apri o aggiorna una Pull Request dedicata con screenshot e video (mai push diretto su main)'
-        required: false
-        default: 'true'
-        type: choice
-        options:
-          - 'true'
-          - 'false'
   push:
     branches: [ main ]
     paths:
@@ -23,8 +14,7 @@ on:
       - '.github/workflows/build-manual.yml'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: showcase-media-capture
@@ -57,36 +47,3 @@ jobs:
             docs/assets/shots
             docs/assets/videos
           retention-days: 30
-      - name: Open or update dedicated Pull Request (never direct push to main)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.open_pr == 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          rm -f package.json package-lock.json
-          rm -rf node_modules
-          git add docs/assets/shots docs/assets/videos
-          if git diff --cached --quiet; then
-            echo "Nessuna variazione nei media Playwright: nessuna PR necessaria."
-            exit 0
-          fi
-          python3 scripts/integrity.py --tracked
-          git add MANIFEST_SHA256.json
-          BRANCH="chore/showcase-media-sync"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git commit -m "chore(showcase): aggiorna screenshot e video muti Playwright v1.0.10-rc7"
-          git push --force origin "HEAD:$BRANCH"
-          if gh pr list --head "$BRANCH" --base main --state open --json number -q '.[0].number' | grep -q '[0-9]'; then
-            gh pr edit "$BRANCH" --title "Video e schermate OpenRilievo BIM v1.0.10-rc7" || true
-            echo "Pull Request dedicata gia' aperta su branch $BRANCH (aggiornata)."
-          else
-            if ! gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "chore(showcase): aggiorna screenshot e video Playwright (v1.0.10-rc7)" \
-              --body "Aggiornamento automatico di \`docs/assets/shots\` e \`docs/assets/videos\` su branch dedicato per evitare conflitti di sincronizzazione con GitHub Desktop su \`main\`. Gli stessi media sono disponibili anche come artifact della run."; then
-              echo "::warning::Branch $BRANCH e artifact aggiornati, ma GitHub Actions non ha il permesso di creare PR. Abilita 'Allow GitHub Actions to create and approve pull requests' in Settings -> Actions -> General, oppure apri la PR su: https://github.com/${GITHUB_REPOSITORY}/pull/new/$BRANCH"
-            fi
-          fi

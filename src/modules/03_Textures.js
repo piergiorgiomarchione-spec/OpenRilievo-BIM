@@ -5,7 +5,7 @@ const Textures = (() => {
   }
   const ceramicaCanvas = makeCanvas((ctx, S) => {
     ctx.fillStyle = "#cfd6de"; ctx.fillRect(0,0,S,S);
-    const n = 4, s = S/n, tones = ["#e2e7ed","#dde3ea","#e6ebf0","#d9e0e8"];
+    const n = 3, s = S/n, tones = ["#eee9df","#e0ded6","#f2f1e9","#e4e3da"];
     for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
       const x = c*s, y = r*s;
       ctx.fillStyle = tones[(r*3 + c*5) % tones.length];
@@ -25,7 +25,7 @@ const Textures = (() => {
       label: "Parquet",
       canvas: makeCanvas((ctx, S) => {
         ctx.fillStyle = "#a98762"; ctx.fillRect(0,0,S,S);
-        const rows = 10, rh = S/rows, tones = ["#d4bc9c","#caa983","#c4a079","#d8c3a5","#be9a73","#cfb594"];
+        const rows = 12, rh = S/rows, tones = ["#d4bc9c","#caa983","#c4a079","#d8c3a5","#be9a73","#cfb594"];
         for (let r=0;r<rows;r++) {
           let x = -((r*173)%220), idx = r*5;
           while (x < S) {
@@ -78,11 +78,15 @@ const Textures = (() => {
       label: "Cotto / Esterno",
       canvas: makeCanvas((ctx, S) => {
         ctx.fillStyle = "#8f6a54"; ctx.fillRect(0,0,S,S);
-        const n = 4, s = S/n, tones = ["#c48866","#bc7e5c","#ca8f6d","#b87a58"];
+        const n = 6, s = S/n, tones = ["#c27d57","#af6546","#d58f6e","#bb7452","#cd8258"];
         for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
           const x=c*s, y=r*s;
           ctx.fillStyle = tones[(r*3+c*2)%tones.length];
           ctx.fillRect(x+2.5, y+2.5, s-5, s-5);
+          for(let k=1;k<=140;k++){
+            ctx.fillStyle=k%2?"#74291319":"#fff7dd24";
+            ctx.fillRect(x+4+(k*37+r*9)%(s-9),y+4+(k*k*7+c*11)%(s-9),1.6,1.3);
+          }
           ctx.fillStyle = "rgba(255,245,235,0.10)"; ctx.fillRect(x+3, y+3, s-6, 4);
           ctx.strokeStyle = "rgba(75,45,28,0.36)"; ctx.lineWidth = 1.4;
           ctx.strokeRect(x+2.5, y+2.5, s-5, s-5);

@@ -5,16 +5,16 @@ import {readFileSync} from 'node:fs';
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
 try{
  const p=await b.newPage({viewport:{width:390,height:844}});
- await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchBasic',{timeout:5000});
+ await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchBasic',{timeout:5000}); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
  const data=await p.evaluate(async pdf=>{
   ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});
   const st=ProjectStore.state;
   const run=t=>{if(!VoiceCmd.run(t).ok)throw Error(t)};
   run('Disegna una stanza 4 per 3');
-  run('Aggiungi una stanza sulla parete 1.4');
+  run('Aggiungi una stanza sulla parete 1.4 profonda 3,50 metri');
   const first=JSON.stringify(st.rooms[0].poly);
   run('Parete 2.2 lunghezza 3 metri');
-  const len=code=>Utils.wallVec(st.walls.find(w=>w.wallCode===code)).len;
+  const len=code=>ProjectStore.clearWallLength(st.walls.find(w=>w.wallCode===code));
   const second=[len('2.2'),len('2.4'),JSON.stringify(st.rooms[0].poly)===first];
   run('Pavimento in cotto vano 2');
   run('Disegna una stanza 3,50 per 4');

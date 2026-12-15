@@ -1,4 +1,4 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.10-rc7 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.11 (EUPL-1.2)
 import fs from "node:fs";
 import crypto from "node:crypto";
 

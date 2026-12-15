@@ -173,7 +173,7 @@ const WebGL3D = (() => {
         const p0 = toPx(w.x1 + v.ux * d0, w.y1 + v.uy * d0), p1 = toPx(w.x1 + v.ux * d1, w.y1 + v.uy * d1);
         ctx.strokeStyle = op.kind === "door" ? "#b45309" : "#0284c7"; ctx.lineWidth = Math.max(1.8, sc * 0.04);
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-        if (op.kind === "door" && op.doorType !== "scorrevole") {
+        if (op.kind === "door" && !["scorrevole","basculante"].includes(op.doorType)) {
           const hStart = op.swingDir === "SX", oSign = (op.swingSense === "spingere" ? 1 : -1) * w.innerSide;
           const hx = hStart ? w.x1 + v.ux * d0 : w.x1 + v.ux * d1, hy = hStart ? w.y1 + v.uy * d0 : w.y1 + v.uy * d1;
           const sh = toPx(hx, hy), sl = toPx(hx + v.nx * oSign * op.width, hy + v.ny * oSign * op.width);
@@ -292,12 +292,13 @@ const WebGL3D = (() => {
     const rms = (st.rooms && st.rooms.length) ? st.rooms.filter(r => r.poly && r.poly.length >= 3) : [];
     const slabCol = [0.82, 0.84, 0.87, 1];
     for (const rm of rms) {
+      const freq=rm.floorMat==="cotto"?1/1.8:rm.floorMat==="parquet"?1/2.16:1/1.8;
       const fPoly = rm.poly, fm = Utils.polygonMetrics(fPoly), fVerts = [];
       const isExtRm = Utils.isRoomExternal(rm);
       const flatSlabTop = isExtRm ? [0.76, 0.79, 0.83, 1.0] : [0.89, 0.91, 0.93, 1.0];
       for (let i = 0; i < fPoly.length; i++) {
         const a = fPoly[i], b = fPoly[(i+1)%fPoly.length];
-        fVerts.push(fm.cx, 0.004, -fm.cy, fm.cx*0.55, fm.cy*0.55, a.x, 0.004, -a.y, a.x*0.55, a.y*0.55, b.x, 0.004, -b.y, b.x*0.55, b.y*0.55);
+        fVerts.push(fm.cx, 0.004, -fm.cy, fm.cx*freq, fm.cy*freq, a.x, 0.004, -a.y, a.x*freq, a.y*freq, b.x, 0.004, -b.y, b.x*freq, b.y*freq);
         if (thermalMode3D) {
           tris.push(fm.cx, 0.002, -fm.cy, 0,1,0,...flatSlabTop, a.x, 0.002, -a.y, 0,1,0,...flatSlabTop, b.x, 0.002, -b.y, 0,1,0,...flatSlabTop);
         }
@@ -485,11 +486,12 @@ const WebGL3D = (() => {
         lines.push(p0x,z1,-p0y,0,1,0,...oEdge, p0x,z0,-p0y,0,1,0,...oEdge);
         if (op.kind === "door") {
           const dFrame = isSel ? hiCol : [0.80, 0.40, 0.08, 1.0];
-          const dPanel = isSel ? hiCol : [0.95, 0.56, 0.16, 1.0];
+          const dPanel = isSel ? hiCol : op.doorType==="basculante"?[.36,.44,.49,1]: [0.95, 0.56, 0.16, 1.0];
           const ft = 0.045, hw = effW/2 - ft/2;
           pushBox(tris, cx - v.ux*hw, cy - v.uy*hw, cz, ft, 0.08, op.height, v.angle, dFrame);
           pushBox(tris, cx + v.ux*hw, cy + v.uy*hw, cz, ft, 0.08, op.height, v.angle, dFrame);
           pushBox(tris, cx, cy, z1 - ft/2, effW, 0.08, ft, v.angle, dFrame);
+          if(op.doorType==="basculante") for(let k=1;k<10;k++)pushBox(tris,cx,cy,z0+op.height*k/10,effW-.09,.06,.018,v.angle,[.18,.23,.26,1]);
           pushBox(tris, cx, cy, cz - ft/2, Math.max(0.1, effW - ft*2), 0.05, Math.max(0.1, op.height - ft), v.angle, dPanel);
         } else if (op.kind !== "aperture") {
           const wFrame = isSel ? hiCol : [0.06, 0.44, 0.78, 1.0];

@@ -938,7 +938,7 @@ const ProjectStore = (() => {
 
     // 2. Snap any near-collinear edge of the new polygon cleanly onto an overlapping existing wall's reference line
     //    (prevents 2cm-32cm slivers when drawing adjacent to an existing wall's inner OR outer face!)
-    if (state.walls.length) {
+    if (!opts.hostId && state.walls.length) {
       const miterSnap = new Map();
       for (const w of state.walls) miterSnap.set(w.id, Utils.computeWallMiter(w, state.walls));
       for (let i = 0; i < poly.length; i++) {
@@ -997,7 +997,7 @@ const ProjectStore = (() => {
         const wv = Utils.wallVec(w);
         if (Math.abs(ux * wv.ux + uy * wv.uy) < 0.985) continue;
         const dPerp = Math.abs((w.x1 - a.x) * (-uy) + (w.y1 - a.y) * ux);
-        if (dPerp > 0.14) continue;
+        if (dPerp > (opts.hostId ? .002 : 0.14)) continue;
         const t1 = (w.x1 - a.x) * ux + (w.y1 - a.y) * uy;
         const t2 = (w.x2 - a.x) * ux + (w.y2 - a.y) * uy;
         const tMin = Math.min(t1, t2), tMax = Math.max(t1, t2);
@@ -1023,9 +1023,9 @@ const ProjectStore = (() => {
         }
         if (!isExtRoom && sharedW.wallType !== "parapet") {
           sharedW.wallType = "partition";
-          sharedW.thickness = 0.10;
+          if(!sharedW.thicknessKnown) sharedW.thickness = 0.10;
           sharedW.ifcClass = "IfcWall";
-          sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
+          if(!sharedW.thicknessKnown) sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
           if (edgeHasOverhang && !wHadOverhang) {
             const sv = Utils.wallVec(sharedW);
             const dotN = sv.nx * inNx + sv.ny * inNy;
@@ -1195,11 +1195,30 @@ const ProjectStore = (() => {
     return created;
   }
 
+  // Only discount a physical partition where an end of this run meets its far face.
+  // Never infer a deduction from an arbitrary shorter edge in an unrelated room.
+  function clearWallLength(w) {
+    const raw=Utils.wallVec(w).len;
+    for(const rm of state.rooms){
+      const edges=rm.edgeBinds||[],i=edges.findIndex(e=>e?.wallId===w.id);
+      if(i<0||edges.length!==rm.poly.length)continue;
+      const a=rm.poly[i],b=rm.poly[(i+1)%edges.length],clear=Utils.dist2D(a,b);
+      const ends=[edges[(i+edges.length-1)%edges.length],edges[(i+1)%edges.length]];
+      let inset=0;
+      for(const end of ends){
+        const host=end&&getWallById(end.wallId);
+        if(host?.wallType==="partition"&&end.face==="outer")inset+=host.thickness;
+      }
+      if(inset>0&&Math.abs(raw-clear-inset)<.002)return +clear.toFixed(3);
+    }
+    return raw;
+  }
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
     if (!w || !Number.isFinite(newLen) || newLen < 0.25) return false;
     const v = Utils.wallVec(w);
     if (v.len < 0.001) return false;
+    newLen+=v.len-clearWallLength(w);
     // Follow every collinear piece of the return wall, including T junctions.
     // Evaluate both anchors from the same immutable geometry. Prefer the side
     // that changes fewer neighbouring walls. Preserve start on equal cost.
@@ -3290,7 +3309,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

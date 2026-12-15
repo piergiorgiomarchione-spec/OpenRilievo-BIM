@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.10-rc7.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.11.html");
 const landUrl = "file://" + path.resolve("index.html");
 const outDir = path.resolve("docs/screenshots_v103");
 fs.mkdirSync(outDir, { recursive: true });
@@ -46,7 +46,7 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
   await page.click("#btnLauncherResume");
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(outDir, `launcher_${label}.png`) });
-  await page.click(btnId);
+  await page.click(btnId); await page.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outDir, `workspace_${label}.png`) });
   if (label.startsWith("basic")) {
@@ -77,7 +77,7 @@ const persistErrs = [];
 page.on("pageerror", e => persistErrs.push(String(e)));
 
 await page.goto(htmlUrl, { waitUntil: "load" });
-await page.click("#btnLaunchExpert");
+await page.click("#btnLaunchExpert"); await page.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
 const savedMeta = await page.evaluate(async () => {
   ProjectStore.resetEmptyImmediate({ roomHeight: 2.80, northDeg: 0 });
   ProjectStore.addRoomWithSharedWalls([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 0, y: 3 }], { code: "VANO 01", use: "Studio", H: 2.80 });

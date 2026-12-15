@@ -6,7 +6,7 @@ try{
 for(const width of [390,1200]){
  const p=await browser.newPage({viewport:{width,height:844}});p.setDefaultTimeout(5000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchExpert');await p.waitForTimeout(350);
+ await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchExpert'); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());await p.waitForTimeout(350);
  const checks=await p.evaluate(()=>{
    const one=(kind,width,height,leaves=1)=>OpeningSizes.propose({kind,width,height,leaves,z:0,dist:.51},4,2.7);
    const cases=[one('door',.81,2.13),one('door',.75,2.1),one('window',.83,1.38),one('window',1.36,1.44,2),one('french_door',.91,2.18),one('french_door',1.53,2.27,2),one('window_vas',.82,.69),one('door_entrance',.94,2.12)];

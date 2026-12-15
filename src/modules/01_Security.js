@@ -178,8 +178,8 @@ const Security = (() => {
         hostWallId: safeId(o.hostWallId), distanceFromStart: safeNum(o.distanceFromStart, 0, 500, 0.2),
         width: safeNum(o.width, 0.25, 10, 0.90), height: safeNum(o.height, 0.30, 5, 2.10),
         zElevation: safeNum(o.zElevation, 0, 5, 0), side: o.side === -1 ? -1 : 1,
-        doorType: o.doorType === "scorrevole" ? "scorrevole" : "battente",
-        openMode: ["battente", "vasistas", "fisso", "scorrevole", "parziale", "non_specificato"].includes(o.openMode) ? o.openMode : (o.isFixed === true ? "fisso" : o.kind==="french_door" && ["battente","scorrevole"].includes(o.doorType) ? o.doorType : "non_specificato"),
+        doorType: o.doorType==="basculante"?"basculante":o.doorType === "scorrevole" ? "scorrevole" : "battente",
+        openMode: ["basculante","battente", "vasistas", "fisso", "scorrevole", "parziale", "non_specificato"].includes(o.openMode) ? o.openMode : (o.isFixed === true ? "fisso" : o.kind==="french_door" && ["battente","scorrevole"].includes(o.doorType) ? o.doorType : "non_specificato"),
         isFixed: typeof o.isFixed === "boolean" ? o.isFixed : (o.openMode === "fisso" ? true : undefined),
         openableRatio: (o.openableRatio !== undefined && o.openableRatio !== null && o.openableRatio !== "" && Number.isFinite(Number(o.openableRatio))) ? safeNum(o.openableRatio, 0, 1, 0) : undefined,
         glassFactor: (o.glassFactor !== undefined && o.glassFactor !== null && Number(o.glassFactor) > 0) ? safeNum(o.glassFactor, 0.2, 1.0, 1.0) : undefined,
@@ -426,6 +426,7 @@ const Security = (() => {
       northConfirmed: !!parsed.northConfirmed,
       northPos: (parsed.northPos && typeof parsed.northPos === "object" && Number.isFinite(Number(parsed.northPos.x)) && Number.isFinite(Number(parsed.northPos.y)))
         ? { x: safeNum(parsed.northPos.x, -2000, 2000, 0), y: safeNum(parsed.northPos.y, -2000, 2000, 0) } : null,
+      practice: {owner:safeStr(parsed.practice?.owner,180,""), type:safeStr(parsed.practice?.type,50,""),address:safeStr(parsed.practice?.address,160,"")},
       site: {
         comune: safeStr(stSite.comune, 64, ""), prov: safeStr(stSite.prov, 6, ""), indirizzo: safeStr(stSite.indirizzo, 96, ""),
         cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),

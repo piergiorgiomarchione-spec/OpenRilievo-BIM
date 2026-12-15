@@ -1,7 +1,7 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
 - **Data aggiornamento:** 14 dicembre 2026
-- **Versione corrente:** `v1.0.10-rc7`
+- **Versione corrente:** `v1.0.11`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)

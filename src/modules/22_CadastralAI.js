@@ -1234,7 +1234,60 @@ const CadastralAI = (() => {
   }
 
   // --- AUTOMATIC CADASTRAL VECTORIZER (DOCFA-AWARE: Perimetro Esterno 25-75cm -> Vano Scala -> Balconi -> Aperture Gerarchiche -> Vani) ---
-  function vectorizeFromBgPlan(bg, opts = {}) {
+  function checkCadastralScale(walls) {
+    return new Promise(resolve=>{
+      const dlg=document.createElement("dialog");
+      dlg.id="cadScaleReview";
+      dlg.style.cssText="margin:auto;background:#fff;color:#152743;border:0;border-radius:16px;padding:18px;width:min(94vw,480px);max-height:92dvh;overflow:auto;box-sizing:border-box";
+      dlg.innerHTML=`<strong>Verifica la scala</strong><p>Tocca un muro lungo e misura gli stessi due estremi sul posto.</p>
+      <canvas width="800" height="440" style="width:100%;background:#f1f5f9"></canvas>
+      <select aria-label="Muro ricostruito" style="width:100%"></select>
+      <label>Distanza reale (m)<input style="width:100%" inputmode="decimal" placeholder="es. 4,25"></label>
+      <label><input type="checkbox" checked> Griglia catastale di 5 cm</label>
+      <p style="font-size:13px">Arrotonda i vertici mantenendo le giunzioni. Le diagonali e le luci nette possono differire. Le quote verticali restano invariate.</p>
+      <p role="status"></p><button class="btn sm">Annulla</button> <button class="btn primary">Applica scala</button>`;
+      const q=t=>dlg.querySelector(t),cv=q("canvas"),ctx=cv.getContext("2d"),sel=q("select"),dist=q("input"),snap=q("[type=checkbox]"),status=q("[role=status]");
+      const len=w=>Math.hypot(w.x2-w.x1,w.y2-w.y1);
+      const xs=walls.flatMap(w=>[w.x1,w.x2]),ys=walls.flatMap(w=>[w.y1,w.y2]);
+      const x=Math.min(...xs),y=Math.min(...ys),s=Math.min(750/(Math.max(...xs)-x||1),390/(Math.max(...ys)-y||1));
+      const segs=walls.map((w,i)=>{
+        sel.add(new Option((w.wallCode||i+1)+" · "+len(w).toFixed(2)+" m",i));
+        return [25+(w.x1-x)*s,415-(w.y1-y)*s,25+(w.x2-x)*s,415-(w.y2-y)*s];
+      });
+      const draw=()=>{
+        ctx.clearRect(0,0,800,440);
+        function line([a,b,c,d],active){
+          ctx.strokeStyle=active?"#005fea":"#778596";ctx.lineWidth=active?9:3;
+          ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+          if(active)for(const [u,v] of [[a,b],[c,d]]){ctx.beginPath();ctx.arc(u,v,10,0,7);ctx.fillStyle="#0043ad";ctx.fill();}
+        }
+        segs.forEach(t=>line(t,false));line(segs[sel.selectedIndex],true);dist.value="";status.textContent="";
+      };
+      cv.onclick=e=>{
+        const r=cv.getBoundingClientRect(),a=(e.clientX-r.left)*800/r.width,b=(e.clientY-r.top)*440/r.height;
+        let best=36,idx=-1;segs.forEach(([u,v,c,d],i)=>{
+          const dx=c-u,dy=d-v,t=Math.max(0,Math.min(1,((a-u)*dx+(b-v)*dy)/(dx*dx+dy*dy||1))),h=Math.hypot(a-u-t*dx,b-v-t*dy);
+          if(h<best){idx=i;best=h;}
+        });if(idx>=0){sel.selectedIndex=idx;draw();}
+      };
+      sel.onchange=draw;draw();
+      const measure=()=>{
+        const wall=walls[sel.selectedIndex],n=Number(dist.value.trim().replace(",",".")),k=n/len(wall);
+        if(!Number.isFinite(k)||k<.1||k>10||n<.1||n>500){status.textContent="Controlla distanza e scala nominale.";return null;}
+        const round=v=>snap.checked?Math.round(v*k*20)/20:v*k;
+        const scaled=w=>Math.hypot(round(w.x2-wall.x1)-round(w.x1-wall.x1),round(w.y2-wall.y1)-round(w.y1-wall.y1));
+        if(walls.some(w=>scaled(w)<.01)){status.textContent="Un segmento si annulla. Disattiva la griglia o controlla la scala.";return null;}
+        status.textContent="Fattore × "+k.toFixed(4)+" · muro dopo la verifica "+scaled(wall).toFixed(3)+" m";
+        return {k,round,wall,n,snap:snap.checked};
+      };
+      dist.oninput=snap.onchange=measure;
+      dlg.onclose=()=>{dlg.remove();resolve(null);};
+      q("button").onclick=()=>dlg.close();
+      q("button:last-child").onclick=()=>{const result=measure();if(result){resolve(result);dlg.close();}};
+      document.body.append(dlg);dlg.showModal();
+    });
+  }
+  async function vectorizeFromBgPlan(bg, opts = {}) {
     if (!bg || !bg.img) throw new Error("Carica prima una planimetria PDF o JPG!");
     const iw = bg.img.naturalWidth || bg.img.width, ih = bg.img.naturalHeight || bg.img.height;
     let wWorld = iw * bg.mPerPx, hWorld = ih * bg.mPerPx;
@@ -2766,6 +2819,25 @@ const CadastralAI = (() => {
     const finalRooms = roomsOut;
 
     const st = ProjectStore.state;
+    if(bg.isPdf && opts.wallsOnly && wallObjs.length){
+      const review=await checkCadastralScale(wallObjs);
+      if(!review)return null;
+      const {k,round,wall,n,snap}=review;
+      const ax=wall.x1,ay=wall.y1;
+      const X=v=>ax*k+round(v-ax),Y=v=>ay*k+round(v-ay);
+      for(const w of wallObjs){
+        w.x1=X(w.x1);w.x2=X(w.x2);w.y1=Y(w.y1);w.y2=Y(w.y2);
+        w.thickness=w._measThick=w.thickness*k;
+        w.stratigraphy="Muratura "+Math.round(w.thickness*100)+" cm";
+        if(w.wallType!=="parapet")w.wallType=w.thickness>=.24?"external":"partition";
+        w.cadastralScale={factor:k,measured:n,reference:wall.wallCode,grid:snap?.05:0};
+      }
+      const seen=new Set();
+      for(const r of finalRooms)for(const pt of r.poly)if(!seen.has(pt)){seen.add(pt);pt.x=X(pt.x);pt.y=Y(pt.y);}
+      for(const t of stairObjs)for(const key of ["x","y","L","P","rampW","midLandingL","endLandingL"])if(Number.isFinite(t[key]))t[key]*=k;
+      for(const box of stairWorldBoxes)for(const key in box)box[key]*=k;
+      bg.mPerPx*=k;wWorld*=k;hWorld*=k;bg.userCalibrated=true;
+    }
     ProjectStore.snapshot();
     if (opts.replaceAll !== false) {
       st.isDemo = false;
@@ -3611,7 +3683,7 @@ const CadastralAI = (() => {
     return { rooms: detectedRooms.length, totalArea };
   }
 
-  return { decodeCCITTG4, extractDocfaScaleStrict, parsePdfTextAndImagePlacement, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
+  return { checkCadastralScale, decodeCCITTG4, extractDocfaScaleStrict, parsePdfTextAndImagePlacement, extractImageFromPDF, scanCadastralMetadataFromImage, vectorizeFromBgPlan, detectOpeningsOnExistingWalls, detectSymbolsOnBgPlan, detectRoomsFromExistingWalls, runMicroOcrOnDark, fuzzyMatchDocfaWord };
 })();
 
 /* ============================================================================

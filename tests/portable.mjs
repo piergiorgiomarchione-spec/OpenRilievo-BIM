@@ -26,7 +26,7 @@ async function roundtrip(p, kind, expected) {
   const file=await dl;
   const bytes=await fs.readFile(await file.path());
   const q=await tab();
-  await q.click('#btnLaunchExpert');
+  await q.click('#btnLaunchExpert'); await q.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
   await q.setInputFiles('#inputImportJSON',{name:file.suggestedFilename(),mimeType:kind.includes("Zip")?'application/zip':'application/json',buffer:bytes});
   await q.waitForFunction(()=>ProjectStore.getProjectList().some(r=>!r.data.isDemo && r.data.rooms.length===8));
   assert.deepEqual(await signature(q),expected);

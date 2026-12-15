@@ -183,7 +183,7 @@ const Plan2D = (() => {
     const sa=worldToScreen(x1+nx*off,y1+ny*off), sb=worldToScreen(x2+nx*off,y2+ny*off);
     const isAct = meta && meta.active;
     ctx.save();
-    ctx.strokeStyle = isAct ? "#0284c7" : (isR ? "#64748b" : "#475569");
+    ctx.strokeStyle = isAct ? "#0284c7" : (isR ? "#64748b" : "#555555");
     ctx.lineWidth = isAct ? 1.25 : 0.7;
     ctx.beginPath(); ctx.moveTo(s1.x,s1.y); ctx.lineTo(sa.x,sa.y); ctx.moveTo(s2.x,s2.y); ctx.lineTo(sb.x,sb.y); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
     const ang=Math.atan2(sb.y-sa.y,sb.x-sa.x), tick=4.5; ctx.lineWidth=isAct ? 1.6 : 1.3;
@@ -213,7 +213,7 @@ const Plan2D = (() => {
         // Mask the dimension line cleanly so italic partial text sits right in the middle of the line
         ctx.fillStyle = isR ? "#e5e9ef" : "#ffffff";
         ctx.fillRect(-tw/2 - 3, -5.5, tw + 6, 11);
-        ctx.fillStyle = isR ? "#334155" : "#1e293b";
+        ctx.fillStyle = isR ? "#334155" : "#222222";
         ctx.fillText(label, 0, 0.5);
       }
       if (meta) dimHitBoxes.push({ cx: mx, cy: my, hw: Math.max(14, tw / 2 + 5), hh: 9, ang: ta, label, meta });
@@ -263,7 +263,7 @@ const Plan2D = (() => {
     // Subtle CAD technical grid in Pure 2D mode
     if (!isR) {
       ctx.save();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.strokeStyle = "rgba(0,0,0,0)";
       ctx.lineWidth = 0.6;
       const step = cam.scale * 0.5;
       if (step >= 12) {
@@ -350,13 +350,13 @@ const Plan2D = (() => {
           ctx.restore();
         }
       } else {
-        ctx.fillStyle = (bgPlan.img && bgPlan.visible) ? "rgba(250,251,252,0.26)" : "#fafbfc"; ctx.fill();
+        ctx.fillStyle = (bgPlan.img && bgPlan.visible) ? "rgba(250,251,252,0.26)" : "#fff"; ctx.fill();
         const isTiled = rm.floorMat === "gres" || rm.floorMat === "ceramica" || rm.floorMat === "cotto" || /bagn|balcon|terraz|loggi|estern/i.test((rm.use || "") + " " + (rm.code || ""));
         if (isTiled && cam.scale >= 18) {
           ctx.save(); ctx.clip();
           let rMinX = 1e9, rMaxX = -1e9, rMinY = 1e9, rMaxY = -1e9;
           for (const pt of rm.poly) { rMinX = Math.min(rMinX, pt.x); rMaxX = Math.max(rMaxX, pt.x); rMinY = Math.min(rMinY, pt.y); rMaxY = Math.max(rMaxY, pt.y); }
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+          ctx.strokeStyle = "rgba(90,90,90,.18)";
           ctx.lineWidth = 0.65;
           const tile = 0.25;
           for (let tx = Math.floor(rMinX / tile) * tile; tx <= rMaxX + 0.001; tx += tile) {
@@ -388,7 +388,7 @@ const Plan2D = (() => {
           ctx.shadowOffsetX = sDir.dx * hFac * 0.55;
           ctx.shadowOffsetY = sDir.dy * hFac * 0.55;
         }
-        ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#475569" : "#64748b");
+        ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#475569" : "#696969");
         ctx.lineWidth = isSel ? 1.8 : ProjectStore.getLayerPx("ARREDI", 6.5);
 
         if (f.kind === "rug") {
@@ -443,7 +443,7 @@ const Plan2D = (() => {
             }
             ctx.save(); ctx.shadowColor = "transparent";
             ctx.fillStyle = isR ? "#e2e8f0" : "rgba(241,245,249,0.85)";
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.85;
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.85;
             for (const [cx, cy, ang] of posList) {
               ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
               rr(-chW/2, -chD/2, chW, chD, 3); ctx.fill(); ctx.stroke();
@@ -485,13 +485,13 @@ const Plan2D = (() => {
           }
         } else if (f.kind === "bed") {
           ctx.fillStyle = isR ? "#f8fafc" : "rgba(148,163,184,0.22)"; rr(-pw/2,-pd/2,pw,pd,5); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
-          ctx.fillStyle = isR ? "#b08968" : "#64748b"; rr(-pw/2,-pd/2,pw,pd*0.09,2); ctx.fill();
+          ctx.fillStyle = isR ? "#b08968" : "#696969"; rr(-pw/2,-pd/2,pw,pd*0.09,2); ctx.fill();
           ctx.fillStyle = isR ? "#e2e8f0" : "rgba(255,255,255,0.2)";
           if (f.variant === "single" || f.variant === "bunk") {
             rr(-pw*0.36,-pd*0.38,pw*0.72,pd*0.18,4); ctx.fill(); ctx.stroke();
             if (f.variant === "bunk") {
               // Bunk bed ladder & upper rail indicator
-              ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 1.4;
+              ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 1.4;
               ctx.strokeRect(-pw/2+2, -pd/2+2, pw-4, pd-4);
               ctx.fillStyle = "#475569"; ctx.font = "700 7.5px ui-monospace, monospace"; ctx.textAlign = "center";
               ctx.fillText("CASTELLO", 0, pd*0.16);
@@ -513,26 +513,26 @@ const Plan2D = (() => {
               ctx.save(); ctx.fillStyle = "rgba(14,165,233,0.22)"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.6;
               ctx.fillRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.strokeRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.restore();
             }
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 0.9;
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.9;
             if (i > 0) { ctx.beginPath(); ctx.moveTo(x0, -pd/2); ctx.lineTo(x0, pd/2); ctx.stroke(); }
             ctx.beginPath();
             ctx.moveTo(x0 + 2, -pd/2 + 2); ctx.lineTo(x1 - 2, pd/2 - 2);
             ctx.moveTo(x1 - 2, -pd/2 + 2); ctx.lineTo(x0 + 2, pd/2 - 2);
             ctx.stroke();
             if (isSel && cam.scale >= 34) {
-              ctx.fillStyle = isActD ? "#0369a1" : "#334155"; ctx.font = "800 7.5px ui-monospace, monospace";
+              ctx.fillStyle = isActD ? "#0369a1" : "#333333"; ctx.font = "800 7.5px ui-monospace, monospace";
               ctx.textAlign = "center"; ctx.textBaseline = "middle";
               ctx.fillText(String(Math.round(dr.width * 100)), (x0 + x1) / 2, 0);
             }
           });
           if (isSlide) {
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = 1.6;
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = 1.6;
             wDoors.forEach((dr, i) => {
               const x0 = dr.xStart * cam.scale + 3, x1 = (dr.xStart + dr.width) * cam.scale - 3, yOff = (i % 2 === 0) ? pd/2 - 3 : pd/2 - 7;
               ctx.beginPath(); ctx.moveTo(x0, yOff); ctx.lineTo(x1, yOff); ctx.stroke();
             });
           } else {
-            ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
+            ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
             wDoors.forEach((dr, i) => {
               const x0 = dr.xStart * cam.scale, mw = dr.width * cam.scale, x1 = x0 + mw;
               const hingeLeft = (i % 2 === 0), hx = hingeLeft ? x0 : x1, leafR = mw * 0.92;
@@ -554,7 +554,7 @@ const Plan2D = (() => {
             }
           }
         } else if (f.kind === "wc") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           const wt = f.wcType || "cassetta";
           if (wt === "cassetta") {
             // Back cistern box + bowl
@@ -568,14 +568,14 @@ const Plan2D = (() => {
             ctx.quadraticCurveTo(-pw*0.46, pd/2, -pw*0.46, pd*0.05); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
             if (wt === "sospeso") { ctx.setLineDash([3,2]); ctx.beginPath(); ctx.moveTo(-pw*0.46, -pd/2+3); ctx.lineTo(pw*0.46, -pd/2+3); ctx.stroke(); ctx.setLineDash([]); }
             // Dashed rectangular concealed cistern embedded inside the wall behind WC
-            ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 1.0;
+            ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 1.0;
             const cW = Math.max(pw * 1.15, 0.42 * cam.scale), cD = Math.max(5, 0.09 * cam.scale);
             ctx.strokeRect(-cW/2, -pd/2 - cD - 1, cW, cD);
             ctx.restore();
           }
           ctx.beginPath(); ctx.ellipse(0, pd*0.10, pw*0.26, pd*0.22, 0, 0, Math.PI*2); ctx.stroke();
         } else if (f.kind === "bidet") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           ctx.beginPath();
           ctx.moveTo(-pw*0.46, -pd/2); ctx.lineTo(pw*0.46, -pd/2);
           ctx.lineTo(pw*0.46, pd*0.05); ctx.quadraticCurveTo(pw*0.46, pd/2, 0, pd/2);
@@ -584,7 +584,7 @@ const Plan2D = (() => {
           ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(0, -pd*0.32, Math.max(2, pw*0.08), 0, Math.PI*2); ctx.fill();
           if (f.bidetType === "sospeso") { ctx.setLineDash([3,2]); ctx.beginPath(); ctx.moveTo(-pw*0.46, -pd/2+3); ctx.lineTo(pw*0.46, -pd/2+3); ctx.stroke(); ctx.setLineDash([]); }
         } else if (f.kind === "sink") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           if (f.sinkShape === "round") {
             const rad = Math.min(pw, pd) / 2;
             ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
@@ -605,7 +605,7 @@ const Plan2D = (() => {
             ctx.beginPath(); ctx.arc(0, -pd*0.05, Math.min(pw,pd)*0.18, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
           }
         } else if (f.kind === "kitchen") {
-          ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#334155"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           rr(-pw/2, -pd/2, pw, pd, 2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           const mods = ProjectStore.getKitchenModules(f);
           const actIdx = typeof f.activeModIdx === "number" ? f.activeModIdx : 0;
@@ -623,7 +623,7 @@ const Plan2D = (() => {
               ctx.restore();
             }
             if (mi > 0) {
-              ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.95;
+              ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.95;
               ctx.beginPath(); ctx.moveTo(x0, -pd/2); ctx.lineTo(x0, pd/2); ctx.stroke();
             }
             if (mod.type === "sink") {
@@ -679,7 +679,7 @@ const Plan2D = (() => {
               objActionButtons.push({ x: sb.x, y: sb.y, r: 10, kind: "kit_cab", fuId: f.id, modIdx: mi, symbol: hasCab ? "−" : "+", color: hasCab ? "#dc2626" : "#16a34a", title: hasCab ? "Rimuovi Pensile" : "Aggiungi Pensile" });
             }
             if (cam.scale >= 38) {
-              ctx.fillStyle = isActM ? "#0369a1" : "#475569";
+              ctx.fillStyle = isActM ? "#0369a1" : "#555555";
               ctx.font = isActM ? "800 7.0px ui-monospace, monospace" : "600 6.5px ui-monospace, monospace";
               ctx.textAlign = "center"; ctx.textBaseline = "bottom";
               const tag = mod.isEnd ? `${Math.round(mod.width*100)}*` : `${Math.round(mod.width*100)}`;
@@ -687,7 +687,7 @@ const Plan2D = (() => {
             }
           });
         } else if (f.kind === "shower") {
-          ctx.fillStyle = isR ? "#f8fafc" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = isR ? "#f8fafc" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           rr(-pw/2, -pd/2, pw, pd, 3); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           // Shower tray inner bevel & diagonal drain lines
           ctx.strokeStyle = "rgba(100,116,139,0.55)"; ctx.lineWidth = 0.75;
@@ -713,7 +713,7 @@ const Plan2D = (() => {
             const chW = Math.min(pw * 0.42, 0.48 * cam.scale), chD = 0.42 * cam.scale;
             ctx.save(); ctx.shadowColor = "transparent";
             ctx.fillStyle = isR ? "#334155" : "rgba(241,245,249,0.90)";
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 0.9;
+            ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.9;
             rr(-chW/2, pd/2 - chD*0.15, chW, chD, 5); ctx.fill(); ctx.stroke();
             ctx.fillStyle = isR ? "#1e293b" : "#cbd5e1";
             rr(-chW*0.46, pd/2 + chD*0.58, chW*0.92, chD*0.24, 3); ctx.fill(); ctx.stroke();
@@ -813,7 +813,7 @@ const Plan2D = (() => {
       const isSel = (sel && (sel.type === "wall" || sel.type === "wall_endpoint") && sel.id === w.id) || ProjectStore.selectedWallIds.has(w.id);
       const isPar = w.wallType === "parapet";
       const isBnd = (w.wallType === "boundary" || w.thicknessKnown === false);
-      ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isBnd ? (isR ? "rgba(148,163,184,0.34)" : "rgba(226,232,240,0.42)") : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#e2e8f0")));
+      ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isBnd ? (isR ? "rgba(148,163,184,0.34)" : "rgba(226,232,240,0.42)") : (isPar ? (w.railingType==="vetro" ? "rgba(125,211,252,0.45)" : (isR ? "#64748b" : "#f1f5f9")) : (isR ? "#334155" : "#dedede")));
       for (const [d0, d1] of segs) {
         const isF = d0<0.005, isL = d1>v.len-0.005;
         const i1 = isF ? m.in1 : { x: w.x1 + v.ux*d0 + v.nx*off.dIn, y: w.y1 + v.uy*d0 + v.ny*off.dIn };
@@ -964,7 +964,7 @@ const Plan2D = (() => {
       for (const c of (st.columns || [])) {
         const isSel = sel && sel.type === "column" && sel.id === c.id, sc = worldToScreen(c.x,c.y), pw = c.L*cam.scale, pd = c.P*cam.scale;
         ctx.save(); ctx.translate(sc.x,sc.y); ctx.rotate(-(c.rotDeg||0)*Math.PI/180);
-        ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isR ? "#334155" : "#e2e8f0");
+        ctx.fillStyle = isSel ? "rgba(14,165,233,0.45)" : (isR ? "#334155" : "#dedede");
         ctx.strokeStyle = isSel ? "#0284c7" : (isR ? "#0f172a" : "#000000");
         ctx.lineWidth = isSel ? 2.2 : ProjectStore.getLayerPx("COLONNE_PILASTRI", 6.5);
         if (c.kind === "column_round") { ctx.beginPath(); ctx.arc(0,0,pw/2,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
@@ -999,14 +999,14 @@ const Plan2D = (() => {
         ctx.save(); ctx.translate(sc.x, sc.y); ctx.rotate(-(sr.rotDeg || 0) * Math.PI / 180);
         if (flipY < 0) ctx.scale(1, -1);
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.22)" : (isR ? "#f1f5f9" : "#ffffff");
-        ctx.strokeStyle = isSel ? "#0ea5e9" : "#1e293b";
+        ctx.strokeStyle = isSel ? "#0ea5e9" : "#222222";
         ctx.lineWidth = isSel ? 2.0 : 1.3;
         ctx.fillRect(-pw/2, -pd/2, pw, pd); ctx.strokeRect(-pw/2, -pd/2, pw, pd);
 
         const drawTreads = (x0, y0, x1, y1, horiz, stepPx) => {
           const span = horiz ? Math.abs(x1 - x0) : Math.abs(y1 - y0);
           const cnt = Math.max(2, Math.round(span / Math.max(8, stepPx)));
-          ctx.strokeStyle = isSel ? "#0284c7" : "#475569"; ctx.lineWidth = 0.85;
+          ctx.strokeStyle = isSel ? "#0284c7" : "#555555"; ctx.lineWidth = 0.85;
           for (let i = 1; i < cnt; i++) {
             const t = i / cnt;
             ctx.beginPath();
@@ -1016,7 +1016,7 @@ const Plan2D = (() => {
           }
         };
         const drawArrow = (pts) => {
-          ctx.strokeStyle = isSel ? "#0284c7" : "#0f172a"; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 1.35;
+          ctx.strokeStyle = isSel ? "#0284c7" : "#131313"; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 1.35;
           ctx.beginPath(); pts.forEach((p, i) => i===0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.stroke();
           ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 3.2, 0, Math.PI*2); ctx.fill();
           const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1]-a[1], b[0]-a[0]), ah = 7;
@@ -1029,11 +1029,11 @@ const Plan2D = (() => {
           // Architectural Elevator Shaft (IfcTransportElement): outer shaft, X diagonals, inner cabin, door opening & auto-floors badge!
           const nFl = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
           ctx.fillStyle = isSel ? "rgba(56,189,248,0.24)" : (isR ? "#e2e8f0" : "#ffffff");
-          ctx.strokeStyle = isSel ? "#0ea5e9" : "#0f172a";
+          ctx.strokeStyle = isSel ? "#0ea5e9" : "#131313";
           ctx.lineWidth = isSel ? 2.2 : 1.5;
           ctx.fillRect(-pw/2, -pd/2, pw, pd); ctx.strokeRect(-pw/2, -pd/2, pw, pd);
           const pad = Math.min(pw, pd) * 0.12;
-          ctx.strokeStyle = isSel ? "#0284c7" : "#475569"; ctx.lineWidth = 1.05;
+          ctx.strokeStyle = isSel ? "#0284c7" : "#555555"; ctx.lineWidth = 1.05;
           ctx.strokeRect(-pw/2 + pad, -pd/2 + pad, pw - pad*2, pd - pad*2);
           ctx.beginPath();
           ctx.moveTo(-pw/2, -pd/2); ctx.lineTo(pw/2, pd/2);
@@ -1086,7 +1086,7 @@ const Plan2D = (() => {
           if (endL > 4) { ctx.fillStyle = "rgba(148,163,184,0.24)"; ctx.fillRect(pw/2 - rW2, -pd/2, rW2, endL); ctx.strokeRect(pw/2 - rW2, -pd/2, rW2, endL); }
           drawArrow([[-pw/2 + 8, pd/2 - rW2/2], [pw/2 - rW2/2, pd/2 - rW2/2], [pw/2 - rW2/2, -pd/2 + 8]]);
         }
-        ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.9;
+        ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.9;
         ctx.beginPath(); ctx.moveTo(-8, -pd/2 - 3); ctx.lineTo(8, pd/2 + 3); ctx.stroke();
         if (flipY < 0) ctx.scale(1, -1);
         if (isSel || ProjectStore.isLayerOn("QUOTE_OGGETTI")) {
@@ -1094,7 +1094,7 @@ const Plan2D = (() => {
           const lbl = `SCALA ${Utils.fmtDim(sr.L, st.unit)}×${Utils.fmtDim(sr.P, st.unit)} (${nSteps} al.)`;
           ctx.font = "700 7.6px ui-monospace, monospace";
           const tw = ctx.measureText(lbl).width + 8;
-          ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.strokeStyle = isSel ? "#38bdf8" : "#64748b"; ctx.lineWidth = 0.9;
+          ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.strokeStyle = isSel ? "#38bdf8" : "#696969"; ctx.lineWidth = 0.9;
           rr(-tw/2, -pd/2 - 16, tw, 13, 3.5); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(lbl, 0, -pd/2 - 9.5);
@@ -1135,7 +1135,10 @@ const Plan2D = (() => {
           drawJamb(d0, d0 + jt); drawJamb(d1 - jt, d1);
           ctx.restore();
         }
-        if (op.doorType === "scorrevole") {
+        if(op.doorType==="basculante"){
+          ctx.save();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.stroke();
+          ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(e0.x,e0.y);ctx.lineTo(e1.x,e1.y);ctx.stroke();ctx.restore();
+        }else if (op.doorType === "scorrevole") {
           const mx0 = (p0.x+e0.x)/2, my0 = (p0.y+e0.y)/2, mx1 = (p1.x+e1.x)/2, my1 = (p1.y+e1.y)/2;
           const dxS = mx1 - mx0, dyS = my1 - my0;
           ctx.lineWidth = 3.0; ctx.beginPath(); ctx.moveTo(mx0 + dxS*0.25, my0 + dyS*0.25); ctx.lineTo(mx1 + dxS*0.25, my1 + dyS*0.25); ctx.stroke();
@@ -1186,7 +1189,7 @@ const Plan2D = (() => {
         const unitOutX = -v.nx * w.innerSide, unitOutY = -v.ny * w.innerSide;
         ctx.fillStyle = isR ? "rgba(224,242,254,0.45)" : "rgba(240,249,255,0.35)";
         ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.lineTo(e1.x,e1.y); ctx.lineTo(e0.x,e0.y); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.85;
+        ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.85;
         ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.moveTo(e0.x,e0.y); ctx.lineTo(e1.x,e1.y); ctx.stroke();
         const drawFrameRect = (dStart, dEnd, depthD) => {
           const hd = depthD / 2;
@@ -1199,13 +1202,13 @@ const Plan2D = (() => {
         };
         const drawSpanLines = (ds, de) => {
           const sashOff = 0.03;
-          ctx.strokeStyle = isSel ? "#0ea5e9" : "#475569"; ctx.lineWidth = 0.8;
+          ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.8;
           for (const sg of [-1, 1]) {
             const la = worldToScreen(w.x1+v.ux*ds+midOffX+unitOutX*sashOff*sg, w.y1+v.uy*ds+midOffY+unitOutY*sashOff*sg);
             const lb = worldToScreen(w.x1+v.ux*de+midOffX+unitOutX*sashOff*sg, w.y1+v.uy*de+midOffY+unitOutY*sashOff*sg);
             ctx.beginPath(); ctx.moveTo(la.x,la.y); ctx.lineTo(lb.x,lb.y); ctx.stroke();
           }
-          ctx.strokeStyle = isSel ? "#38bdf8" : (isR ? "#0284c7" : "#475569"); ctx.lineWidth = 1.8;
+          ctx.strokeStyle = isSel ? "#38bdf8" : (isR ? "#0284c7" : "#555555"); ctx.lineWidth = 1.8;
           const ga = worldToScreen(w.x1+v.ux*ds+midOffX, w.y1+v.uy*ds+midOffY);
           const gb = worldToScreen(w.x1+v.ux*de+midOffX, w.y1+v.uy*de+midOffY);
           ctx.beginPath(); ctx.moveTo(ga.x,ga.y); ctx.lineTo(gb.x,gb.y); ctx.stroke();
@@ -1230,7 +1233,7 @@ const Plan2D = (() => {
         }
         ctx.save();
         ctx.fillStyle = isSel ? "#38bdf8" : "#f8fafc";
-        ctx.strokeStyle = isSel ? "#0284c7" : "#1e293b"; ctx.lineWidth = 1.0;
+        ctx.strokeStyle = isSel ? "#0284c7" : "#222222"; ctx.lineWidth = 1.0;
         drawFrameRect(d0, d0 + latW, latD);
         drawFrameRect(d1 - latW, d1, latD);
         if (op.leaves > 2) {
@@ -1252,7 +1255,7 @@ const Plan2D = (() => {
             const sTip = worldToScreen(hW.x + swX * leafW, hW.y + swY * leafW);
             const sEnd = worldToScreen(hW.x + v.ux * openDir * leafW, hW.y + v.uy * openDir * leafW);
             const rPx = leafW * cam.scale;
-            ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#334155");
+            ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#333333");
             ctx.lineWidth = 1.6; ctx.setLineDash([]);
             ctx.beginPath(); ctx.moveTo(sH.x, sH.y); ctx.lineTo(sTip.x, sTip.y); ctx.stroke();
             const a1 = Math.atan2(sEnd.y - sH.y, sEnd.x - sH.x), a2 = Math.atan2(sTip.y - sH.y, sTip.x - sH.x);
@@ -1276,7 +1279,7 @@ const Plan2D = (() => {
           const va = worldToScreen(w.x1+v.ux*(d0+latW), w.y1+v.uy*(d0+latW));
           const vb = worldToScreen(w.x1+v.ux*(d1-latW), w.y1+v.uy*(d1-latW));
           const vm = worldToScreen(w.x1+v.ux*((d0+d1)/2)+inX*0.22, w.y1+v.uy*((d0+d1)/2)+inY*0.22);
-          ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#64748b"); ctx.lineWidth = 1.0; ctx.setLineDash([4,3]);
+          ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#696969"); ctx.lineWidth = 1.0; ctx.setLineDash([4,3]);
           ctx.beginPath(); ctx.moveTo(va.x,va.y); ctx.lineTo(vm.x,vm.y); ctx.lineTo(vb.x,vb.y); ctx.stroke();
           ctx.setLineDash([]);
         }
@@ -1287,7 +1290,7 @@ const Plan2D = (() => {
           const b0x = w.x1 + v.ux * d0 + inOffX, b0y = w.y1 + v.uy * d0 + inOffY;
           const b1x = w.x1 + v.ux * d1 + inOffX, b1y = w.y1 + v.uy * d1 + inOffY;
           ctx.save();
-          ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#64748b");
+          ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#696969");
           ctx.lineWidth = 0.78; ctx.setLineDash([3.5, 3]);
           const drawWinLeaf = (hxW, hyW, tipX, tipY) => {
             const sh = worldToScreen(hxW, hyW);
@@ -1318,7 +1321,7 @@ const Plan2D = (() => {
           const sb = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY);
           const sc = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY+inY*sbD);
           const sd = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.max(0, d0-0.06)+inOffY+inY*sbD);
-          ctx.strokeStyle = isSel ? "#0ea5e9" : "#64748b"; ctx.lineWidth = 0.9; ctx.setLineDash([3,3]);
+          ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.9; ctx.setLineDash([3,3]);
           ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sd.x,sd.y); ctx.lineTo(sc.x,sc.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
           ctx.setLineDash([]);
         }
@@ -1357,16 +1360,19 @@ const Plan2D = (() => {
       ctx.save();
       ctx.translate(axEnd.x, axEnd.y);
       ctx.fillStyle = "rgba(255,255,255,0.94)";
-      ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? (op.kind==="door" ? "#b45309" : "#0284c7") : "#475569");
+      ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? (op.kind==="door" ? "#b45309" : "#0284c7") : "#555555");
       ctx.lineWidth = 1.05;
       const codeLbl = (op.hasShutterBox && (op.kind === "window" || op.kind === "french_door")) ? `${op.code},c` : op.code;
       const radB = codeLbl.length > 3 ? 12.5 : 10;
       if (op.kind === "door") { ctx.fillRect(-11, -7, 22, 14); ctx.strokeRect(-11, -7, 22, 14); }
       else { ctx.beginPath(); ctx.arc(0, 0, radB, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.font = codeLbl.length > 3 ? "700 7.2px ui-monospace, monospace" : "700 8px ui-monospace, monospace";
-      ctx.fillStyle = isSel ? "#0ea5e9" : (isR ? "#0f172a" : "#334155");
+      ctx.fillStyle = isSel ? "#0ea5e9" : (isR ? "#0f172a" : "#333333");
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(codeLbl, 0, 0.5);
+      if(op.kind==="window" && op.zElevation+op.height>(w.height||st.roomHeight)+1e-6){
+        ctx.beginPath();ctx.arc(radB*.78,-radB*.78,4.6,0,Math.PI*2);ctx.fillStyle="#dc2626";ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=1.2;ctx.stroke();
+      }
       ctx.restore();
 
       // L and H straddling the perpendicular axis RIGHT AFTER the wall face (with crisp background halo)
@@ -1381,7 +1387,7 @@ const Plan2D = (() => {
       ctx.strokeStyle = isR ? "rgba(229,233,239,0.92)" : "rgba(255,255,255,0.95)";
       ctx.lineWidth = 2.6;
       const wLbl = Utils.fmtDim(op.width, st.unit), hLbl = Utils.fmtDim(op.height, st.unit);
-      ctx.fillStyle = isSel ? "#0ea5e9" : (isR ? "#0f172a" : "#334155");
+      ctx.fillStyle = isSel ? "#0ea5e9" : (isR ? "#0f172a" : "#333333");
       ctx.textBaseline = "bottom";
       ctx.strokeText(wLbl, 0, -2.0); ctx.fillText(wLbl, 0, -2.0);
       ctx.textBaseline = "top";
@@ -1591,7 +1597,7 @@ const Plan2D = (() => {
           const { rm, m, sc, isSelRm, tx, boxH } = item;
           // Straight leader line from room center (sc.x, sc.y) up to bottom edge of top-aligned label!
           ctx.save();
-          ctx.strokeStyle = isSelRm ? "#ef4444" : "#475569";
+          ctx.strokeStyle = isSelRm ? "#ef4444" : "#555555";
           ctx.lineWidth = 1.1;
           ctx.setLineDash([4, 3]);
           ctx.beginPath();
@@ -1651,7 +1657,7 @@ const Plan2D = (() => {
         const bW = Math.max(18, (el.L || 0.50) * cam.scale);
         const bD = Math.max(12, 0.32 * cam.scale);
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.28)" : "rgba(255,255,255,0.96)";
-        ctx.strokeStyle = isSel ? "#0284c7" : "#1e293b"; ctx.lineWidth = isSel ? 1.8 : 1.3;
+        ctx.strokeStyle = isSel ? "#0284c7" : "#222222"; ctx.lineWidth = isSel ? 1.8 : 1.3;
         ctx.fillRect(-bW/2, -bD/2, bW, bD); ctx.strokeRect(-bW/2, -bD/2, bW, bD);
         ctx.fillStyle = "#0f172a"; ctx.font = `800 ${Math.max(9, Math.min(14, bD * 0.65)).toFixed(1)}px ui-monospace, monospace`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -1678,7 +1684,7 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.arc(0,0,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
       } else if (el.kind === "ext_polv" || el.kind === "ext_co2") {
         const eR = Math.max(10.5, Math.min(18, 0.22 * cam.scale));
-        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#0f172a"; ctx.lineWidth = isSel ? 2.2 : 1.5;
+        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#131313"; ctx.lineWidth = isSel ? 2.2 : 1.5;
         ctx.beginPath(); ctx.arc(0, 0, eR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ffffff"; ctx.fillRect(-eR*0.36, -eR*0.74, eR*0.72, eR*0.26);
         ctx.font = `800 ${Math.max(9, eR * 0.88).toFixed(1)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("E", 0, eR * 0.14);
@@ -1956,7 +1962,7 @@ const Plan2D = (() => {
         ctx.fillRect(sTL.x, sTL.y, wPx, hPx);
 
         // Title bar (strictly fitted inside wPx!)
-        ctx.fillStyle = isR ? "#0f172a" : "#1e293b";
+        ctx.fillStyle = isR ? "#0f172a" : "#222222";
         ctx.fillRect(sTL.x, sTL.y, wPx, tHPx);
         ctx.fillStyle = "#ffffff";
         const titleSz = Math.max(5.5, Math.min(10.5, cam.scale * 0.135));
@@ -1986,7 +1992,7 @@ const Plan2D = (() => {
             if (rIdx === 0 && cIdx > 0) {
               ctx.beginPath(); ctx.moveTo(cx, sTL.y + tHPx); ctx.lineTo(cx, sTL.y + hPx); ctx.stroke();
             }
-            ctx.fillStyle = (isHeader || isTot) ? "#0f172a" : "#334155";
+            ctx.fillStyle = (isHeader || isTot) ? "#0f172a" : "#333333";
             ctx.font = `${(isHeader || isTot) ? "700" : "500"} ${fontSz}px ui-monospace, monospace`;
             ctx.textAlign = "left"; ctx.textBaseline = "middle";
             ctx.fillText(String(allRows[rIdx][cIdx] || ""), cx + 3, ry + rHPx / 2, Math.max(8, cw - 6));
@@ -2117,7 +2123,7 @@ const Plan2D = (() => {
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.strokeText("N", tx, ty);
       ctx.fillStyle = "#dc2626"; ctx.fillText("N", tx, ty);
       ctx.font = "700 7.8px ui-monospace, monospace";
-      ctx.fillStyle = isSelN ? "#0369a1" : "#334155";
+      ctx.fillStyle = isSelN ? "#0369a1" : "#333333";
       ctx.fillText(`↻ ${Math.round(deg)}°`, 0, R + 9);
       ctx.restore();
     })();
@@ -2301,11 +2307,15 @@ const Plan2D = (() => {
           const [pA, pB] = bgCalibPts;
           const curDist = Utils.dist2D(pA, pB);
           if (curDist < 0.05) { bgCalibPts.pop(); return Utils.toast("⚠️ Tocca un punto B più distante da A!"); }
-          UI.askInput("📏 Calibra Planimetria", `Distanza reale A–B (${st.unit})`, Utils.fmtDim(curDist, st.unit)).then(ans => {
+          UI.askInput(verifyScale?"Controlla scala":"📏 Calibra Planimetria", `Distanza reale A–B (${st.unit})`, Utils.fmtDim(curDist, st.unit)).then(ans => {
             if (ans !== null) {
               const raw = parseFloat(String(ans).replace(",", "."));
               if (!isNaN(raw) && raw > 0.05) {
                 const realM = st.unit === "cm" ? raw / 100 : raw;
+                if(verifyScale){
+                  const msg="Misura in pianta "+curDist.toFixed(3)+" m · scarto "+((curDist-realM)*100).toFixed(1)+" cm ("+((curDist/realM-1)*100).toFixed(2)+"%). Scala invariata.";
+                  verifyScale=false;bgCalibPts=[];stopBgTool();Utils.toast(msg,8500);return;
+                }
                 const factor = realM / curDist;
                 bgPlan.mPerPx = Utils.clamp(+(bgPlan.mPerPx * factor).toFixed(6), 0.0002, 2.0);
                 bgPlan.userCalibrated = true; bgPlan.needsCalibration = false;
@@ -2975,11 +2985,19 @@ const Plan2D = (() => {
     async function loadBgPlanFile(file) {
     if (!file) return;
     const isPdf = /\.pdf$/i.test(file.name || "") || file.type === "application/pdf";
+    if (!isPdf) {Utils.toast("Seleziona un PDF catastale.");return;}
     if (isPdf) {
       try {
         Utils.toast("📄 Decodifica PDF catastale & testi DOCFA offline...", 2000);
-        const ab = await file.arrayBuffer();
-        const res = await CadastralAI.extractImageFromPDF(ab);
+        let res;
+        if(file.size>64*1024*1024)throw Error("PDF oltre 64 MiB. Estrai la pagina necessaria.");
+        const ab=await file.arrayBuffer();
+        const manual=document.getElementById("pdfSheetChoice")?.checked;
+        if(!manual){
+          try{res=await CadastralAI.extractImageFromPDF(ab);if(res.pageCount>1)res=null}catch{}
+        }
+        if(!res)res=await selectPdfSheet(ab);
+        if(!res)return;
         mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, scaleStatus: res.scaleStatus, scaleDetected: res.scaleDetected, scaleReason: res.scaleReason, placementResolved: res.placementResolved, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
       } catch (err) {
         Utils.toast("⚠️ " + (err.message || "PDF non decodificabile"), 4200);
@@ -3002,7 +3020,9 @@ const Plan2D = (() => {
     };
     fr.readAsDataURL(file);
   }
-  function startBgCalibrate() {
+  let verifyScale=false;
+  function startBgCalibrate(check=false) {
+    verifyScale=check===true;
     if (!bgPlan.img) return Utils.toast("Carica prima una planimetria!");
     bgCalibPts = []; bgRoiDrag = null;
     tool = "bg-calibrate";

@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.10-rc7</span>
+      <span class="brand-badge">v1.0.11</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -86,7 +86,7 @@
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico" aria-hidden="true"><use href="#ico-table"/></svg><span>Abachi</span></button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico" aria-hidden="true"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
     </div>
-    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Geometrico / Vista Materiali">🎨 Materiali</button>
+    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
   </div>
 
   <!-- WORKSPACE -->
@@ -189,9 +189,10 @@
       </div>
       <div class="demo-bar">
         <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
+        <button class="quick-btn" onclick="SurveyFlow.start(true)">Pratica</button>
         <button class="new-btn" id="btnNewSurvey" title="Cancella tutto e inizia un rilievo da zero">🆕 Nuovo</button>
         <button class="quick-btn" id="btnQuickRoom" title="Genera un vano rettangolare da misure L×P×H">⚡ Crea Vano</button>
-        <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale SISTER/DOCFA o JPG/PNG di sfondo con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF/Sfondo</button>
+        <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale SISTER/DOCFA con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF catastale</button>
         <button class="shadow-btn" id="btnTriangulateBar" title="Genera vano o angolo fuori squadro da lati + diagonale" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Sq.</button>
         <button class="shadow-btn" id="btnImportDxfBar" title="Importa file DXF / DWG con riconoscimento automatico muri, aperture, vani e oggetti" style="border-color:#0ea5e9;color:#bae6fd;">📐 +DXF</button>
         <span id="floorCtrlWrap" class="basic-hide" style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" title="Gestione Piani Edificio (IfcBuildingStorey)">
@@ -410,6 +411,8 @@
 
   <!-- VOICE & COMMAND LINE BAR (v1.4) -->
   <div class="cmd-chips" id="cmdChips">
+    <button class="cmd-chip" onclick="SurveyFlow.start(true)">Pratica</button>
+    <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in cotto')">Cotto</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Disegna muro 4,50 est')">🧱 Muro 4,50 m</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Disegna stanza 1 3x5,50')">📐 Stanza 1 3×5,50</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Aggiungi porta battente 80x210 su parete 1.1')">🚪 Porta 80×210 su 1.1</button>
@@ -458,7 +461,7 @@
       <button class="bb-btn" id="bbFurniture" data-flyout="arredi" aria-label="Aggiungi Arredi"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span><span>Arredi</span></button>
       <button class="bb-btn" id="bbMep" data-flyout="impianti" aria-label="Aggiungi Impianti"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-mep"/></svg></span><span>Impianti</span></button>
       <button class="bb-btn bb-mic-main" id="bbMic" aria-label="Voce: detta misure o comandi"><span class="bb-ic" style="font-size:19px;">🎤</span><span>Voce</span></button>
-      <button class="bb-btn" id="bbCatasto" aria-label="Catasto: carica planimetria PDF o foto"><span class="bb-ic" style="font-size:16px;">🗺️</span><span>Catasto</span></button>
+      <button class="bb-btn" id="bbCatasto" aria-label="Catasto: carica planimetria PDF catastale"><span class="bb-ic" style="font-size:16px;">🗺️</span><span>Catasto</span></button>
       <button class="bb-btn bb-expert-only" id="bbFire" data-flyout="antincendio" aria-label="Sicur.: sicurezza antincendio"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-fire"/></svg></span><span>Sicur.</span></button>
       <button class="bb-btn bb-expert-only" id="bbStruct" data-flyout="strutture" aria-label="Strutt.: pilastri, scale e parapetti"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-struct"/></svg></span><span>Strutt.</span></button>
       <button class="bb-btn bb-expert-only" id="bbTools" aria-label="Strum.: strumenti geometrici e fuori squadro"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span><span>Strum.</span></button>
@@ -542,7 +545,7 @@
         <span>Inserisci solo Larghezza × Lunghezza (es. 4,00 × 3,00 m): l'app genera da sola tutte e 4 le pareti chiuse e i m². <i>(Usa invece «Muro» solo per pareti singole o forme irregolari.)</i></span>
       </button>
       <button type="button" class="card-opt" id="btnBsCatasto" style="border:1.5px solid #a855f7;background:rgba(168,85,247,0.14);">
-        <strong>🗺️ Hai la planimetria catastale (PDF o foto)? → Clicca qui</strong>
+        <strong>🗺️ Hai la planimetria catastale (PDF catastale)? → Clicca qui</strong>
         <span>Ci pensa il riconoscimento automatico a tracciare muri e aperture; se qualcosa non va bene, puoi sempre modificarlo ed editarlo liberamente.</span>
       </button>
       <button type="button" class="card-opt" id="btnBsVoce" style="border:1.5px solid #22c55e;background:rgba(34,197,94,0.14);">
@@ -680,12 +683,12 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.10-rc7 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.11 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
-    <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 2D Geom. / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
+    <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 Tecnica / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
       <b>🏆 Validazione storica dei file campione <code>v1.0.3</code> — buildingSMART International (10/12/2026):</b><br>
       • <b>IFC4 Termico</b> (report <code>r918678735</code>): <b>No issues recorded</b> — <b>0 errori e 0 warning</b> su Header, STEP, Schema, <b>21/21 Normative Rules</b> e <b>6/6 Industry Practices</b>.<br>
@@ -765,19 +768,19 @@
   </div>
 </div>
 
-<!-- MODAL: LOCALITÀ, 7.904 COMUNI OFFLINE, GPS & MAPPA ON-DEMAND (OSM / SATELLITE / CATASTO AdE) -->
+<!-- MODAL: LOCALITÀ, 7.894 COMUNI OFFLINE, GPS & MAPPA ON-DEMAND (OSM / SATELLITE / CATASTO AdE) -->
 <div class="modal-backdrop" id="modalSiteClimate" role="dialog" aria-modal="true" aria-labelledby="scTitle">
   <div class="modal" style="max-width:560px;">
-    <h3 id="scTitle">📍 Posizione, 7.904 Comuni &amp; Dati Climatici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <h3 id="scTitle">📍 Posizione, 7.894 Comuni &amp; Dati Climatici <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:10.5px;color:#cbd5e1;background:rgba(14,165,233,0.10);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;margin-bottom:8px;line-height:1.38;">
-      <b>🔒 Dual-Profile Offline + Mappa On-Demand:</b> tutti i <b>7.904 Comuni italiani</b> (ISTAT + D.P.R. 412/93) e il <b>GPS</b> lavorano <b>100% offline</b>. La mappa stradale/satellite/Catasto AdE parte <b>spenta</b>: se attivi «🗺️ Attiva Mappa», il browser richiede tessere immagine a server terzi (trasmettendo IP e riquadro geografico, mai il rilievo). In <b>🏛️ Modalità PA</b> le mappe esterne sono bloccate.
+      <b>🔒 Dual-Profile Offline + Mappa On-Demand:</b> tutti i <b>7.894 Comuni italiani</b> (anagrafica aggiornata, dati climatici da verificare) e il <b>GPS</b> lavorano <b>100% offline</b>. La mappa stradale/satellite/Catasto AdE parte <b>spenta</b>: se attivi «🗺️ Attiva Mappa», il browser richiede tessere immagine a server terzi (trasmettendo IP e riquadro geografico, mai il rilievo). In <b>🏛️ Modalità PA</b> le mappe esterne sono bloccate.
     </div>
     <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
       <button class="btn sm primary" id="btnDetectGPS" style="background:#0284c7;">🛰️ Rileva GPS (Offline DB)</button>
-      <input type="text" id="scSearchCap" aria-label="Cerca tra tutti i 7904 comuni italiani per nome, provincia, CAP o codice catastale" placeholder="🔎 Cerca Comune, CAP o Cod. Catastale (es. Roseto, 64026, F585)..." style="flex:1;min-width:170px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;">
+      <input type="text" id="scSearchCap" aria-label="Cerca tra tutti i 7894 comuni italiani per nome, provincia, CAP o codice catastale" placeholder="🔎 Cerca Comune, CAP o Cod. Catastale (es. Roseto, 64026, F585)..." style="flex:1;min-width:170px;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11px;">
     </div>
     <div class="field" style="margin-bottom:8px;">
-      <label for="scSelectCap" id="lblScSelectCap">Comune italiano (7.904 Comuni offline — scrivi sopra per filtrare, default 107 capoluoghi)</label>
+      <label for="scSelectCap" id="lblScSelectCap">Comune italiano (7.894 Comuni offline — scrivi sopra per filtrare, default località rapide)</label>
       <select id="scSelectCap" size="1"></select>
     </div>
 
@@ -993,14 +996,16 @@
   <div class="modal" style="max-width:480px;">
     <h3 id="bgPlanTitle">🗺️ Importa planimetria PDF DOCFA <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:10.4px;color:#cbd5e1;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.38;">
-      <b>Consigliate 1:100 e 1:200. Verifica sempre una distanza nota.</b> Supporta PDF raster DOCFA/SISTER (CCITT G4, Flate, JPEG) e immagini JPG/PNG; i PDF vettoriali puri vanno importati in DXF o immagine calibrata. Se la scala è esclusa o incerta, calibra su due punti prima di generare i muri.
+      <b>Solo planimetrie catastali PDF.</b> Controlla la scala al bordo del foglio (1:100 o 1:200). Se incerta, imposta la scala nominale o calibra su due punti. Dopo il riconoscimento seleziona un muro e verifica una distanza reale.
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
-      <label class="btn sm primary" for="inputBgPlanFile" style="cursor:pointer;">📂 Carica PDF / JPG</label>
-      <input type="file" id="inputBgPlanFile" accept="image/*,.pdf,application/pdf" class="sr-file">
+      <label><input id="pdfSheetChoice" aria-label="Scegli pagina PDF" type="checkbox"> Scegli pagina PDF / disegno vettoriale • calibrazione manuale</label>
+      <label class="btn sm primary" for="inputBgPlanFile" style="cursor:pointer;">📂 Carica PDF catastale</label>
+      <input type="file" id="inputBgPlanFile" accept=".pdf,application/pdf" class="sr-file">
       <button class="btn sm" id="btnBgScale200" disabled="" title="Applica scala catastale A4 1:200 (SISTER)">📐 1:200 A4</button>
       <button class="btn sm" id="btnBgScale100" disabled="" title="Applica scala 1:100">📐 1:100</button>
       <button class="btn sm" id="btnBgScale50" disabled="" style="opacity:0.86;" title="Opzione secondaria 1:50 (verificare sempre una distanza nota)">1:50</button>
+      <button class="btn sm" id="bgVerify" onclick="Plan2D.startBgCalibrate(true)">Verifica seconda quota</button>
       <button class="btn sm" id="btnBgCalibrate2Pt" disabled="" style="border-color:#f59e0b;color:#fde68a;">📏 Calibra 2Pt</button>
       <button class="btn sm" id="btnBgCropRoi" disabled="" style="border-color:#22c55e;color:#bbf7d0;" title="Traccia un rettangolo sulla sola pianta escludendo cartiglio e scritte">✂️ Area Pianta</button>
       <button class="btn sm" id="btnBgRectify4Pt" disabled="" style="border-color:#c084fc;color:#f3e8ff;" title="Raddrizza prospettiva e inclinazione di una foto scattata sul campo (4 spigoli)">📐 Raddrizza 4Pt</button>
@@ -1209,7 +1214,7 @@
         <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
       </svg>
       <div>
-        <small id="mlVersionText">v1.0.10-rc7</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.11</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>

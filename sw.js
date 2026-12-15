@@ -1,12 +1,13 @@
-// sw.js — OpenRilievo BIM v1.0.10-rc7 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.0.11 (EUPL-1.2)
 // Service Worker network-first con precache guida minima e stato offline esplicito per documentazione non in cache
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.10-rc7`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.11`;
 const ASSETS = [
   "./",
   "./index.html",
+  "./catalogo.html",
   "./app.html",
   "./guida-strumenti.html",
   "./guida-offline.html",

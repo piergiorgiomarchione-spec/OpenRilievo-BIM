@@ -153,7 +153,7 @@ const VoiceCmd = (() => {
 
   function findWallByCode(txt, allowDefault = true) {
     const st = ProjectStore.state;
-    const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
+    const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+[a-z]?)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
     if (m) {
       const target = `${m[1]}.${m[2]}`;
       const hits = (st.walls || []).filter(w => String(w.wallCode || "") === target);
@@ -244,6 +244,28 @@ const VoiceCmd = (() => {
       return { ok: false, reason: "negated" };
     }
 
+    const catalog=s.match(/^(?:inserisci )?catalogo (\d{1,3})[.!]?$/);
+    if(catalog){
+      let n=Number(catalog[1]);
+      for(const [key,families] of Object.entries(BIM_CATALOG)){
+        for(const [i,f] of families.entries()){
+          for(const [j,item] of f.variants.entries()){
+            if(--n!==0)continue;
+            if((key==="infissi"||((key==="impianti"||key==="antincendio")&&!item.ceiling))&&!st.walls.length){
+              Utils.toast("Disegna e seleziona prima la parete.");return {ok:false,reason:"no_wall"};
+            }
+            if(key==="infissi"){
+              const w=findWallByCode("").wall;
+              if(!w||item.width>Utils.wallVec(w).len-.1||(item.height+(item.zElevation||0)>w.height)){
+                Utils.toast("Controlla le dimensioni della parete.");return {ok:false,reason:"span"};
+              }
+            }
+            UI.insertCatalogVariant(key,i,j);return {ok:true,intent:"catalog",variant:item.id};
+          }
+        }
+      }
+      Utils.toast("Numero di catalogo non disponibile.");return {ok:false,reason:"catalog"};
+    }
     if (/^(annulla|undo|indietro)\b/.test(s)) { ProjectStore.undo(); return { ok: true, intent: "undo" }; }
     if (/^(ripeti|redo)\b/.test(s)) { ProjectStore.redo(); return { ok: true, intent: "redo" }; }
     if (/(passa|vai|apri|vista).*(3d|studio)/.test(s)) { const b = document.querySelector('[data-tab="view3d"]'); if (b) b.click(); Utils.toast("Vista 3D Studio"); return { ok: true, intent: "tab_3d" }; }
@@ -300,14 +322,14 @@ const VoiceCmd = (() => {
         return {ok:false, reason:"ambiguous_site"};
       }
       const hit = SiteClimate.findComune ? SiteClimate.findComune(q) : null;
-      if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nei ${SiteClimate.COMUNI_COUNT || 7904} Comuni italiani offline.`); return { ok: false, reason: "site_missing" }; }
+      if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nei ${SiteClimate.COMUNI_COUNT || 7894} Comuni italiani offline.`); return { ok: false, reason: "site_missing" }; }
       ProjectStore.snapshot();
       st.site = {
-        comune: hit[0], prov: hit[1], cap: hit[2] || SiteClimate.getCapForProv(hit[1], ""), belfiore: hit[3] || "",
+        comune: hit[0], prov: hit[1], cap: hit[13].length===1?hit[2]:"", belfiore: hit[3] || "",
         lat: hit[4], lon: hit[5], alt: hit[6], zona: hit[7], gg: hit[8], tEst: hit[9]
       };
       ProjectStore.emit("voice_site");
-      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • CAP ${st.site.cap} • Zona ${hit[7]} • ${hit[8]} GG`, 2800);
+      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • CAP ${st.site.cap} • Zona ${hit[7]} • ${hit[8]??"N/D"} GG`, 2800);
       return { ok: true, intent: "site" };
     }
 
@@ -627,7 +649,7 @@ const VoiceCmd = (() => {
       return { ok: true, intent: "draw_wall", len, dir: dirLbl, dx, dy, wallId: nw.id };
     }
 
-    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale)\b/.test(s)) {
+    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale|garage|autorimessa)\b/.test(s)) {
       const mDim = dimensionPair(s, 50);
       if(mDim && [mDim.width,mDim.height].some(x=>x<.3||x>100)){
         Utils.toast("Dimensioni del vano fuori intervallo. Specifica entrambe le unità.");
@@ -636,39 +658,75 @@ const VoiceCmd = (() => {
       const sNoDim = mDim ? s.replace(mDim.text, " ") : s;
       const mRoomNum = sNoDim.match(/(?:stanza|vano|locale)\s+0*(\d+)\b/);
       const rNum = mRoomNum ? parseInt(mRoomNum[1], 10) : (st.isDemo ? 1 : ProjectStore.nextRoomNumber());
-      const L = mDim ? Utils.clamp(mDim.width, 0.30, 100) : 4.00;
-      const P = mDim ? Utils.clamp(mDim.height, 0.30, 100) : 3.50;
+      let L = mDim ? Utils.clamp(mDim.width, 0.30, 100) : 4.00;
+      let P = mDim ? Utils.clamp(mDim.height, 0.30, 100) : 3.50;
       const mH = sNoDim.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
       const H = mH ? Utils.clamp(toMeters(mH[1], 10, (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "")), 1.80, 6.00) : st.roomHeight;
-      const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso)\b/);
+      const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso|garage|autorimessa)\b/);
       const use = useMatch ? (useMatch[1][0].toUpperCase() + useMatch[1].slice(1)) : `Stanza ${rNum}`;
 
-      ProjectStore.snapshot();
-      if (st.isDemo) {
-        st.isDemo = false; st.name = "Rilievo Vocale";
-        st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
-      }
-      const isAdj = /(adiacente|accanto|attaccato|su\s+parete|alla\s+parete|a\s+parete)/.test(s);
-      const adjRes = isAdj ? findWallByCode(s) : { wall: null, missingCode: null };
+      const isAdj = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
+      const adjRes = isAdj ? findWallByCode(s,false) : { wall: null, missingCode: null };
       if (adjRes.missingCode) {
         const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
         Utils.toast(`⚠️ Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
         return { ok: false, reason: "wall_missing" };
       }
       let roomPoly;
+      const reject=(reason,message)=>{Utils.toast(message,4500);return {ok:false,reason,message}};
+      if(isAdj && (!adjRes.wall || st.isDemo))return reject("wall_required","Indica la parete di una pratica attiva.");
       if (adjRes.wall) {
-        const w = adjRes.wall, v = Utils.wallVec(w), outN = -w.innerSide;
-        const p1 = { x: w.x1, y: w.y1 }, p2 = { x: w.x1 + v.ux * L, y: w.y1 + v.uy * L };
-        const p3 = { x: p2.x + v.nx * outN * P, y: p2.y + v.ny * outN * P }, p4 = { x: p1.x + v.nx * outN * P, y: p1.y + v.ny * outN * P };
-        roomPoly = [p1, p2, p3, p4];
+        const w=adjRes.wall,v=Utils.wallVec(w),outN=-(w.innerSide||1);
+        const depth=s.match(/profond(?:o|a|ità|ita)\s*(?:di\s*)?(\d+(?:[.,]\d+)?)\s*(cm|centimetr[io]|m)?/);
+        if(!mDim)L=+v.len.toFixed(3);
+        if(depth)P=toMeters(depth[1],Infinity,depth[2]?.startsWith("c")?"cm":"m");
+        const offset=Number(opts.offset||0);
+        if(!Number.isFinite(offset)||offset<0||(!opts.confirmed&&L+offset>v.len+.001)||P<.30||P>100)
+          return reject("span","Verifica il tratto disponibile e la profondità netta.");
+        if(w.wallType==="parapet"||w.wallType==="partition"||w.referenceLine && w.referenceLine!=="inner")
+          return reject("shared","Parete interna, parapetto o riferimento non interno. Controlla in pianta.");
+        if(!opts.confirmed && typeof SurveyFlow!=="undefined" && (rawText===undefined||opts.fromVoice)){
+          SurveyFlow.adjacent(w,L,mDim||depth?P:null,txt);
+          return {ok:false,reason:"preview"};
+        }
+        if(!mDim&&!depth&&!opts.confirmed)return reject("depth_required","Quanto è profondo il nuovo vano?");
+        if(opts.confirmed){L=opts.span;P=opts.depth;if(!(P>=.30&&P<=100&&L>=.30&&L+offset<=v.len+.001&&opts.id===w.id))return reject("span","Controlla le dimensioni o la parete.");}
+        if((offset>0&&offset<.09)||(v.len-L-offset>.001&&v.len-L-offset<.09))return reject("gap","Lascia almeno 9 cm di parete residua.");
+        for(const o of st.openings.filter(o=>o.hostWallId===w.id)){
+          if([offset,offset+L].some(x=>x>o.distanceFromStart-.001&&x<o.distanceFromStart+o.width+.001))
+            return reject("opening","Il limite del nuovo vano interseca un’apertura.");
+        }
+        const t=w.thicknessKnown?w.thickness:.10;
+        const pt=(a,d)=>({x:w.x1+v.ux*a+v.nx*outN*d,y:w.y1+v.uy*a+v.ny*outN*d});
+        roomPoly=[pt(offset,0),pt(offset+L,0),pt(offset+L,P+t),pt(offset,P+t)];
+        // Clip each existing edge to the open interior of the proposed rectangle.
+        function crosses(a,b){
+          let low=0,high=1;
+          for(const [dx,dy,min,max] of [[v.ux,v.uy,offset,offset+L],[v.nx*outN,v.ny*outN,0,P+t]]){
+            const u=(a.x-w.x1)*dx+(a.y-w.y1)*dy,d=(b.x-a.x)*dx+(b.y-a.y)*dy;
+            if(Math.abs(d)<1e-8){if(u<=min+.002||u>=max-.002)return false;continue}
+            const r=(min+.002-u)/d,q=(max-.002-u)/d;
+            low=Math.max(low,Math.min(r,q));high=Math.min(high,Math.max(r,q));
+          }
+          return high>low;
+        }
+        const mid=pt(offset+L/2,t+P/2);
+        if(st.rooms.some(r=>r.poly&&Utils.pointInPoly(mid.x,mid.y,r.poly))||st.walls.some(b=>b.id!==w.id&&crosses({x:b.x1,y:b.y1},{x:b.x2,y:b.y2})))
+          return reject("occupied","Spazio occupato. Verifica gli ingombri o riduci il vano.");
       } else {
         let ox = 0;
         if (st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
         roomPoly = [{ x: ox, y: 0 }, { x: ox + L, y: 0 }, { x: ox + L, y: P }, { x: ox, y: P }];
       }
+      ProjectStore.snapshot();
+      if (st.isDemo) {
+        st.isDemo = false; st.name = "Rilievo Vocale";
+        st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+      }
       const resR = ProjectStore.addRoomWithSharedWalls(roomPoly, {
+        hostId:adjRes.wall?.id,
         rNum, code: `VANO ${String(rNum).padStart(2, "0")}`, use,
-        mat: /bagno|cucina/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
+        mat: /bagno|cucina|garage|autorimessa/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
       });
       if (resR && resR.room) {
         resR.room.origin = "voice_text";
@@ -677,12 +735,12 @@ const VoiceCmd = (() => {
       }
       ProjectStore.emit("voice_room");
       if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
-      const shTxt = resR && resR.sharedCount ? " (muro condiviso → 10cm)" : "";
+      const shTxt = resR && resR.sharedCount ? " (muro condiviso)" : "";
       Utils.toast(`✅ Vano ${rNum} (${use} ${L.toFixed(2)}×${P.toFixed(2)} m, ${(L*P).toFixed(2)} m²)${shTxt}!`, 2800);
       return { ok: true, intent: "draw_room", L, P, H };
     }
 
-    if (/(porta|finestra|portafinestra|porta-finestra|apertura|varco)/.test(s)) {
+    if (/(porta|finestra|portafinestra|porta-finestra|apertura|varco|basculante)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
         const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
@@ -700,8 +758,9 @@ const VoiceCmd = (() => {
       const isVas = /vasistas|ribalta/.test(s);
       const isFixed = /fiss[oa]/.test(s);
 
-      let width = kind === "door" ? (isEntrance ? 0.90 : 0.80) : (kind === "window" ? 1.20 : 1.20);
-      let height = kind === "door" ? 2.10 : (kind === "window" ? 1.40 : 2.20);
+      const tilt=kind==="door"&&/basculante/.test(s);
+      let width = tilt?2.40:kind === "door" ? (isEntrance ? 0.90 : 0.80) : (kind === "window" ? 1.20 : 1.20);
+      let height = tilt?2.20:kind === "door" ? 2.10 : (kind === "window" ? 1.40 : 2.20);
       const mDim = dimensionPair(s, 15);
       const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
@@ -713,14 +772,14 @@ const VoiceCmd = (() => {
       if(!mDim&&!mW && (kind==='window'||kind==='french_door') && (singleLeaf||isVas)) width=kind==='window' ? .80 : .90;
       if(!mDim&&!mH && isVas&&kind==='window') height=.70;
       const mLeaves = s.match(/(\d+)\s*(?:battent|ant)/);
-      const leaves = mLeaves ? parseInt(mLeaves[1], 10) : (width >= 1.15 ? 2 : 1);
+      const leaves = tilt?1:mLeaves ? parseInt(mLeaves[1], 10) : (width >= 1.15 ? 2 : 1);
       if (leaves < 1 || leaves > 6) { Utils.toast("Indica da 1 a 6 ante."); return {ok:false, reason:"leaves_range"}; }
       const mHp = s.match(/(?:parapetto|hp|da terra|da pavimento)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const zElev = kind === "window" ? (mHp ? toMeters(mHp[1], 15, mHp[2] || "") : (isVas ? 1.60 : 1.00)) : 0;
 
       {
         const wallH = w.height || st.roomHeight, wallL = Utils.wallVec(w).len;
-        if (width < 0.40 || height < 0.40 || width > wallL - 0.10 + 1e-6 || zElev + height > wallH - (kind==="window"?0:.05) + 1e-6) {
+        if (width < 0.40 || height < 0.40 || width > wallL - 0.10 + 1e-6 || (kind!=="window" && zElev + height > wallH - .05 + 1e-6)) {
           Utils.toast("⚠️ Apertura " + width + " × " + height + " m con parapetto " + zElev +
             " m incompatibile con la parete " + wallL.toFixed(2) + " × " + wallH.toFixed(2) + " m. Correggi le misure.", 5800);
           return { ok: false, reason: kind==="window"?"window_outside_wall":kind+"_outside_wall", width, height, zElev };
@@ -736,8 +795,8 @@ const VoiceCmd = (() => {
         ifcClass: kind === "door" ? "IfcDoor" : "IfcWindow",
         kind, code: isEntrance ? "P0" : `${pref}${cnt}`, isEntrance,
         hostWallId: w.id, distanceFromStart: dist, width, height, zElevation: zElev,
-        side: 1, doorType: isSlide ? "scorrevole" : "battente",
-        openMode: isFixed ? "fisso" : (isSlide ? "scorrevole" : (isVas ? "vasistas" : "battente")),
+        side: 1, doorType: tilt?"basculante":isSlide ? "scorrevole" : "battente",
+        openMode: tilt?"basculante":isFixed ? "fisso" : (isSlide ? "scorrevole" : (isVas ? "vasistas" : "battente")),
         isFixed, leaves, swingDir: /destra|dx/.test(s) ? "DX" : "SX", swingSense: "spingere",
         hasShutterBox: /cassonett/.test(s),
         origin: "voice_text", verifiedState: explicitDim ? "to_verify" : "default"
@@ -745,7 +804,7 @@ const VoiceCmd = (() => {
       st.openings.push(op);
       ProjectStore.setSelected({ type: "opening", id: op.id }, false);
       ProjectStore.emit("voice_opening");
-      Utils.toast(`✅ ${op.code} (${Math.round(width*100)}×${Math.round(height*100)} cm) aggiunta su parete ${w.wallCode}!`, 2600);
+      if(kind==="window" && zElev+height>(w.height||st.roomHeight)+1e-6) Utils.toast(op.code+" • Altezza oltre la parete. Verifica parapetto e quota.",4800); else Utils.toast(`✅ ${op.code} (${Math.round(width*100)}×${Math.round(height*100)} cm) aggiunta su parete ${w.wallCode}!`, 2600);
       return { ok: true, intent: "opening", code: op.code };
     }
 
@@ -980,6 +1039,7 @@ const VoiceCmd = (() => {
     if (chips) chips.classList.toggle("open", open);
     if (topBtn) topBtn.classList.toggle("active", open);
     if (typeof Plan2D !== "undefined" && Plan2D.render) Plan2D.render();
+    if(open&&typeof SurveyFlow!=="undefined")SurveyFlow.chips();
     if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 

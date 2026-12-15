@@ -1,5 +1,5 @@
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.10-rc7";
+  const APP_VERSION_NUM = "1.0.11";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -324,7 +324,7 @@ const Exporters = (() => {
             const uwInfo = Utils.estimateOpeningUw(op);
             let fillRef = null;
             if (op.kind === "door") {
-              const opEnum = op.doorType === "scorrevole" ? ".SLIDING_TO_LEFT." : (op.swingDir === "DX" ? ".SINGLE_SWING_RIGHT." : ".SINGLE_SWING_LEFT.");
+              const opEnum = op.doorType==="basculante"?".NOTDEFINED.":op.doorType === "scorrevole" ? ".SLIDING_TO_LEFT." : (op.swingDir === "DX" ? ".SINGLE_SWING_RIGHT." : ".SINGLE_SWING_LEFT.");
               fillRef = add(`IFCDOOR('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr("Porta")},$,${fillPl},${fillRep},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.DOOR.,${opEnum},$)`);
               const pUwD = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfo.uw)}),$)`);
               const pExtD = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(${isPart?".F.":".T."}),$)`);
@@ -774,7 +774,7 @@ const Exporters = (() => {
           add(`IFCRELFILLSELEMENT('${dGuid("fillrel:" + opKey)}',${owner},$,$,${opVoid},${fillRef})`);
           contained.push(fillRef);
         } else if (op.kind === "door" && wSem.isExternal) {
-          const fillRef = add(`IFCDOOR('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr("Porta Esterna")},$,${mkPl(opPl,0,0,0,1,0)},${mkRect(op.width,0.05,op.height)},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.DOOR.,.SINGLE_SWING_LEFT.,$)`);
+          const fillRef = add(`IFCDOOR('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr("Porta Esterna")},$,${mkPl(opPl,0,0,0,1,0)},${mkRect(op.width,0.05,op.height)},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.DOOR.,${op.doorType==="basculante"?".NOTDEFINED.":".SINGLE_SWING_LEFT."},$)`);
           add(`IFCRELFILLSELEMENT('${dGuid("fillrel:" + opKey)}',${owner},$,$,${opVoid},${fillRef})`);
           contained.push(fillRef);
         }
@@ -991,7 +991,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.10-rc7 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.11 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     ${[site.lat,site.lon,site.alt].every(Number.isFinite) ? `<Location>
@@ -1086,6 +1086,21 @@ const Exporters = (() => {
     };
     const bln = (x1,y1,x2,y2) => { p(0,"LINE"); p(8,"0"); p(10,x1.toFixed(4)); p(20,y1.toFixed(4)); p(30,0); p(11,x2.toFixed(4)); p(21,y2.toFixed(4)); p(31,0); };
     const bcirc = (cx,cy,r) => { p(0,"CIRCLE"); p(8,"0"); p(10,cx.toFixed(4)); p(20,cy.toFixed(4)); p(30,0); p(40,r.toFixed(4)); };
+    const furnitureBlocks=new Map();
+    const rect=(a,b,c,d)=>{bln(a,b,c,b);bln(c,b,c,d);bln(c,d,a,d);bln(a,d,a,b)};
+    for(const f of st.furniture){
+      const name=("OR_"+[f.kind,f.variant||f.family||"STD",Math.round(f.L*1000),Math.round(f.P*1000)].join("_")).toUpperCase().replace(/[^A-Z0-9_]/g,"_").slice(0,200);
+      if(furnitureBlocks.has(name))continue;
+      furnitureBlocks.set(name,true);
+      defBlk(name,()=>{
+        rect(-.5,-.5,.5,.5);
+        if(f.kind==="sofa"){rect(-.5,-.5,-.41,.5);rect(.41,-.5,.5,.5);bln(-.41,.29,.41,.29);bln(0,.29,0,-.5)}
+        if(f.kind==="bed"){rect(-.43,.17,-.04,.43);rect(.04,.17,.43,.43);bln(-.5,.1,.5,.1)}
+        if(f.kind==="wardrobe"||f.kind==="kitchen"){const n=Math.min(10,Math.max(1,f.doors||Math.round(f.L/.6)));for(let i=0;i<n;i++){let x=i/n-.5;rect(x,-.5,x+1/n,.5);bln(x,-.5,x+1/n,.5)}}
+        if(f.kind==="table")for(let i of [-.42,.42])for(let j of [-.42,.42])bcirc(i,j,.035);
+        if(f.kind==="chair")bln(-.5,.37,.5,.37);
+      });
+    }
     defBlk("BLK_UNIT_BOX", () => { bln(-0.5,-0.5,0.5,-0.5); bln(0.5,-0.5,0.5,0.5); bln(0.5,0.5,-0.5,0.5); bln(-0.5,0.5,-0.5,-0.5); });
     defBlk("BLK_UNIT_CIRC", () => { bcirc(0,0,0.5); });
     defBlk("BLK_WC", () => { bln(-0.45,-0.5,0.45,-0.5); bln(0.45,-0.5,0.45,0.1); bln(-0.45,-0.5,-0.45,0.1); bcirc(0,0.1,0.45); bcirc(0,0.1,0.26); });
@@ -1202,7 +1217,10 @@ const Exporters = (() => {
         ln("INFISSI_APERTURE", p0.x, p0.y, p1.x, p1.y, "DASHED");
         ln("INFISSI_APERTURE", e0.x, e0.y, e1.x, e1.y, "DASHED");
       } else if (op.kind === "door") {
-        if (op.doorType === "scorrevole") {
+        if (op.doorType==="basculante"){
+          ln("INFISSI_PORTE",p0.x,p0.y,p1.x,p1.y);
+          ln("INFISSI_PORTE",e0.x,e0.y,e1.x,e1.y,"DASHED");
+        }else if (op.doorType === "scorrevole") {
           const mx0=(p0.x+e0.x)/2, my0=(p0.y+e0.y)/2, mx1=(p1.x+e1.x)/2, my1=(p1.y+e1.y)/2;
           ln("INFISSI_PORTE", mx0, my0, mx1, my1, "DASHED");
           ln("INFISSI_PORTE", mx0 + (mx1-mx0)*0.25, my0 + (my1-my0)*0.25, mx1 + (mx1-mx0)*0.25, my1 + (my1-my0)*0.25);
@@ -1244,7 +1262,7 @@ const Exporters = (() => {
       else if (f.kind === "shower") insBlk("ARREDI", "BLK_DOCCIA", f.x, f.y, f.L, f.P, deg);
       else if (f.kind === "desk") insBlk("ARREDI", "BLK_SCRIVANIA", f.x, f.y, f.L, f.P, deg);
       else if ((f.kind === "table" && (f.variant === "round_110" || f.variant === "coffee_80")) || f.kind === "plant") insBlk("ARREDI", "BLK_UNIT_CIRC", f.x, f.y, f.L, f.L, deg);
-      else insBlk("ARREDI", "BLK_UNIT_BOX", f.x, f.y, f.L, f.P, deg);
+      else insBlk("ARREDI", ("OR_"+[f.kind,f.variant||f.family||"STD",Math.round(f.L*1000),Math.round(f.P*1000)].join("_")).toUpperCase().replace(/[^A-Z0-9_]/g,"_").slice(0,200), f.x, f.y, f.L, f.P, deg);
     }
 
     // 5. MEP & FIRE SAFETY SYMBOLS
@@ -1359,15 +1377,15 @@ const Exporters = (() => {
       "   - Progettato con **CSP `connect-src 'none'`** per il lavoro locale. La dettatura può usare servizi del browser. Le destinazioni di salvataggio dipendono dalle scelte dell’utente.",
       "4. **Evoluzione incrementale guidata dall'uso reale:**",
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
-      "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei 107 capoluoghi italiani.",
+      "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei località rapide italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.10-rc7`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.11`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
       "## 3. ARCHITETTURA COMPLETA DEI MODULI INTERNI (SINGLE-FILE HTML — MODULI 0..17)",
       "0. **`Security`**: Anti-XSS (`escHtml`, `escAttr`, `escXml`), sanitizzazione schema JSON (`validateAndSanitizeProjectJSON`), anti-Prototype Pollution, anti-CSV Injection (`csvSafeCell`), verifica magic-bytes media (`validateMagicBytes`), strip EXIF + decompression bomb guard (`stripExifToDataUrl`) e hash integrità `SHA-256` puro JS (`sha256Hex`).",
-      "1. **`SiteClimate`**: Database offline completo di tutti i 7.904 Comuni italiani (ISTAT + D.P.R. 412/93, CAP e Codici Catastali Belfiore) + Mappa zero-librerie On-Demand (OSM/Satellite/Catasto AdE WMS) (coordinate, altitudine, Zona Climatica A–F, Gradi Giorno, T_est di progetto, periodo riscaldamento D.P.R. 74/2013) + localizzazione GPS offline.",
+      "1. **`SiteClimate`**: Database offline completo di tutti i 7.894 Comuni italiani (ISTAT + D.P.R. 412/93, CAP e Codici Catastali Belfiore) + Mappa zero-librerie On-Demand (OSM/Satellite/Catasto AdE WMS) (coordinate, altitudine, Zona Climatica A–F, Gradi Giorno, T_est di progetto, periodo riscaldamento D.P.R. 74/2013) + localizzazione GPS offline.",
       "2. **`Textures`**: Generatore procedurale di texture 512x512 (`parquet`, `ceramica`, `marmo`, `cotto`, `altro`) per Canvas 2D e WebGL 3D.",
       "3. **`BIM_CATALOG`**: Catalogo gerarchico a 6 categorie (`arredi`, `impianti`, `antincendio`, `infissi`, `strutture`, `altro`) con anteprime SVG (`tileSVG`), toggle battente/scorrevole e mappatura classi `IFC4X3`.",
       "4. **`Utils`**: `ifcGuid()`, `computeWallMiter()`, `getWallClearSpan()`, `polygonMetrics()`, `computeRoomNetArea()`, `isRoomExternal()`, `computeRoomRAI()`, `cardinalFromNormal()`, `getShowerWallSides()`, `detectRoomPolygonAt()`, `Mat4`, `rayOBB()`, `rayPlaneY()`.",
@@ -1399,14 +1417,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.10-rc7_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.11_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.10-rc7_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.11_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -1465,7 +1483,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.10-rc7.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.11.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -1508,7 +1526,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.10-rc7 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.11 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -1520,7 +1538,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.10-rc7 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.11 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -1861,8 +1879,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.10-rc7.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.10-rc7.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.11.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.11.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -1898,7 +1916,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.10-rc7 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.11 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -1923,7 +1941,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.10-rc7.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.11.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -1940,7 +1958,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.10-rc7.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.11.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -2076,7 +2094,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"ND")} • ${E(site.gg??"ND")} GG • T<sub>est</sub>=${E(site.tEst??"ND")}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.10-rc7</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.11</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">

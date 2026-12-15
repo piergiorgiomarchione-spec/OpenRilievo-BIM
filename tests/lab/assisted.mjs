@@ -10,7 +10,7 @@ fs.mkdirSync('frames',{recursive:true})
 async function run(mode){
 const p=await b.newPage({viewport:{width:1200,height:1000}});p.setDefaultTimeout(4500)
 p.on('pageerror',e=>console.error(e.message))
-await p.goto(pathToFileURL(file).href);await p.click('#btnLaunchExpert');await p.waitForTimeout(300)
+await p.goto(pathToFileURL(file).href);await p.click('#btnLaunchExpert');await p.evaluate(()=>document.querySelector('#surveyFlow[open]')?.close());await p.waitForTimeout(300)
 await p.evaluate(()=>{ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});document.querySelector('[data-tab="plan2d"]').click();VoiceCmd.toggleBar(true)})
 await p.fill('#cmdInput','Disegna una stanza 4 per 4');await p.click('#btnCmdExec');await p.waitForTimeout(300)
 const snap=async s=>{await p.waitForTimeout(220);await p.screenshot({path:'frames/'+name+'-'+mode+'-'+s+'.jpg',quality:90})}
