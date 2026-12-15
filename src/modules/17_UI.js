@@ -134,6 +134,7 @@ const UI = (() => {
   function positionMiniMenu() {
     syncWallJoinHud();
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
+    document.getElementById("fitKitchen").hidden=obj?.kind!=="kitchen";
     if (!sel || sel.type === "north" || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
     const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
     if (!pos) { mm.classList.remove("open"); return; }
@@ -452,7 +453,7 @@ const UI = (() => {
       }
       const obj = {
         id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: fam.ifcClass,
-        family: fam.family, variant: v.id, kind, label: `${fam.name} ${v.label}`,
+        family: fam.family, predefinedType:fam.predefinedType, variant: v.id, kind, label: `${fam.name} ${v.label}`,
         x: px, y: py, z: 0, L: v.L, P: v.P, H: v.H,
         doors: v.doors, doorType: dType, wcType: v.wcType, bidetType: v.bidetType,
         sinkShape: v.sinkShape, sinkPedestal: v.sinkPedestal, hasCabin: v.hasCabin, hasChairs: v.hasChairs, chairCount: v.chairCount, hasChair: v.hasChair, hasNotebook: v.hasNotebook, rotDeg: 0
@@ -525,6 +526,7 @@ const UI = (() => {
     const addS=(l,v,opts,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const selEl=document.createElement("select");selEl.id=fid;for(const [k,t] of opts){const o=document.createElement("option");o.value=String(k);o.textContent=String(t);if(String(k)==String(v))o.selected=true;selEl.appendChild(o);}selEl.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,selEl);body.appendChild(d);};
     const addC=(l,v,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field field-check";const inp=document.createElement("input");inp.id=fid;inp.type="checkbox";inp.checked=!!v;const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.checked);ProjectStore.emit("p");});d.append(inp,lb);body.appendChild(d);};
 
+    Desktop12.inspector(obj,body,addS,addN);
     if (sel.type === "north") {
       title.textContent = `🧭 Nord di Progetto (${Math.round(st.northDeg||0)}°)`;
       addN("Azimut Nord (°)", st.northDeg || 0, 5, deg => { st.northDeg = ((Math.round(deg)%360)+360)%360; st.northConfirmed = true; });
@@ -566,7 +568,7 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",ProjectStore.clearWallLength(obj),0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
-      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";ProjectStore.syncRoomsFromWalls();});
+      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else if(obj.buildUp){obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
       }
@@ -1040,7 +1042,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnKdFinish").addEventListener("click", Plan2D.stopWallDraw);
     document.getElementById("btnKdCancel").addEventListener("click", Plan2D.stopWallDraw);
     document.getElementById("btnWallFlipSide").addEventListener("click", Plan2D.flipDrawSide);
-    document.getElementById("btnWallCommit").addEventListener("click", () => {
+    document.getElementById("btnWallCommit").addEventListener("click",Plan2D.finishDrawing);
+    document.getElementById("addSegment").addEventListener("click", () => {
       const v = document.getElementById("wallLenInput").value.trim();
       if (v) Plan2D.commitWallByLength(v); else Plan2D.commitGhostWall();
     });

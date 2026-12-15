@@ -65,6 +65,8 @@ const BIM_CATALOG = {
       ]
     },
     {
+      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"170 × 70",svg:"shw_tray",L:1.70,P:.70,H:.55}]
+    },{
       family: "shower", group: "bagno", icon: "🚿", name: "Doccia", ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER",
       variants: [
         { id: "shower_box", label: "Cabina Box", svg: "shw_box", L: 0.90, P: 0.90, H: 2.05, hasCabin: true },

@@ -40,7 +40,7 @@ const SurveyFlow=(()=>{
     <label>Proprietà<input id="sfOwner" maxlength="180" placeholder="Rossi Mario o denominazione"></label>
     <label>Cosa devi rilevare?<select id="sfKind"><option>Appartamento</option><option>Villa</option><option>Locale commerciale</option><option>Altro</option></select></label>
     <label><input id="sfSkip" type="checkbox"> Non chiedere all’avvio</label>
-    <button id="sfDone" class="go">Salva e disegna</button><button id="sfPdf">Salva e apri DOCFA</button>
+    <button type="button" onclick="Desktop12.guide()">Prima volta? Comandi</button><button id="sfDone" class="go">Salva e disegna</button><button id="sfPdf">Salva e apri DOCFA</button>
     <button id="sfMap">Salva e localizza sulla mappa</button>
     <small>La ricerca locale centra il Comune. Per il civico usa GPS o sposta il segnaposto. Verifica la particella sulla mappa catastale. Il nominativo viene incluso nelle copie della pratica.</small>
     <details><summary>Prima volta? Guarda le pillole</summary><p>Prova «Disegna stanza 4 per 3», poi «Aggiungi vano su parete 1.2». Puoi correggere le misure prima della conferma del vano adiacente.</p><a href="https://openrilievo.it/guida-strumenti.html" target="_blank" rel="noopener noreferrer">Apri la guida online</a></details>`);

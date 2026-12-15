@@ -1615,3 +1615,47 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
+/* v1.0.12 */
+#btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
+#floatingUndoRedo{display:flex;box-shadow:none}
+#center12{font:26px sans-serif}
+#scMapBox,.sc-map-offline,.sc-map-viewport{background:#fff!important;color:#163252}
+#scMapBox .sc-map-offline :is(p,strong,span,div){color:#203748!important}
+#btnDetectGPS{display:flex;margin:8px 0 10px 8px;padding:10px 14px;font-size:14px;background:#075dbc!important;color:white}
+#workspace *,#workspace .title-badge{box-shadow:none!important;text-shadow:none!important}
+#review12{position:absolute;bottom:5px;left:87px;z-index:20;padding:5px 10px;font-size:12px;background:#fff;color:#20364c;border:1px solid #93a6b8}
+#review12.warn12{background:#fff2d6;color:#894504;border-color:#cc9139}
+.dialog12{width:min(440px,92vw);max-height:85dvh;overflow:auto;background:white;color:#16304c;border:1px solid #bbc9d7;border-radius:16px;padding:22px;margin:auto;font:15px/1.5 system-ui}
+.dialog12::backdrop{background:#14273f77}
+.dialog12 :is(details,label){display:block;padding:10px 0;border-bottom:1px solid #dfe6ef}
+.dialog12 summary{font-weight:650;cursor:pointer}
+.dialog12 .btn{font-size:14px;margin-top:12px;background:#215788;color:white;padding:9px}
+.dialog12 select{display:block;color:#182b42;background:white;width:100%;padding:8px}
+#fm12[aria-pressed=true],#cs12[aria-pressed=true]{background:#08775e;color:white}
+#wallDrawHud{flex-wrap:wrap;max-width:96vw;width:max-content;bottom:70px}
+#wallLenInput{font-size:16px;width:92px;min-height:33px}
+#wallLenInput:focus{outline:2px solid #1fc8ff}
+@media(min-width:901px){
+ .left-dock{width:78px;opacity:1;background:#17283a;bottom:76px}
+ .left-dock .dock-btn{font-size:12px;min-height:51px;flex-shrink:0}
+ .left-dock .ic svg{width:21px;height:21px}
+ .topbar .btn.sm,.demo-bar :is(button.btn,button.quick-btn,button.shadow-btn,button.new-btn,select){font-size:13px!important;min-height:32px!important;padding:5px 9px;border-radius:7px}
+ .tab-btn,.tab-switch-btn{font-size:14px;min-height:37px}
+ #pane-plan2d .demo-bar{left:90px;scrollbar-width:thin}
+ #basicQuickActions{top:52px!important;left:92px!important}
+ #wallDrawHud .btn.sm{font-size:14px;min-width:32px;min-height:34px}
+ #badge2D,body.mode-basic #badge2D{top:auto!important;bottom:6px;left:50%;right:auto;transform:translateX(-50%);text-align:center;min-width:260px;pointer-events:none}
+ #badge2D .tb-head{font-size:11px}
+ #badge2D .tb-metrics{font-size:12px}
+ #floatingUndoRedo{bottom:8px;right:9px}
+ #floatingUndoRedo .ur-btn{width:39px;height:39px}
+ #inspector .field label{font-size:13px}
+ #inspector .field :is(input,select){font-size:14px}
+ #bar3DControls :is(.btn.sm,.quick-btn){font-size:12px;min-height:30px}
+}
+@media(max-width:900px){
+ #review12{left:8px;font-size:10px;max-width:135px}
+ #wallDrawHud{bottom:90px}
+ #wallDrawHud .btn.sm{min-width:35px;min-height:35px}
+ #wallDrawHud .wd-lbl{display:none}
+}

@@ -237,6 +237,7 @@ const VoiceCmd = (() => {
     if (!txt) return { ok: false, reason: "empty" };
     showCommand(input, txt);
     const s = normalizeSpokenItalian(txt);
+    if(/contro\s*soffitto/i.test(txt))return Desktop12.voice(txt.toLowerCase(),findRoomByQuery);
     const st = ProjectStore.state;
 
     if (isNegatedCommand(s)) {
@@ -250,7 +251,7 @@ const VoiceCmd = (() => {
       for(const [key,families] of Object.entries(BIM_CATALOG)){
         for(const [i,f] of families.entries()){
           for(const [j,item] of f.variants.entries()){
-            if(--n!==0)continue;
+            if(item.id==="bath170" ? Number(catalog[1])!==88 : --n!==0)continue;
             if((key==="infissi"||((key==="impianti"||key==="antincendio")&&!item.ceiling))&&!st.walls.length){
               Utils.toast("Disegna e seleziona prima la parete.");return {ok:false,reason:"no_wall"};
             }
@@ -649,7 +650,7 @@ const VoiceCmd = (() => {
       return { ok: true, intent: "draw_wall", len, dir: dirLbl, dx, dy, wallId: nw.id };
     }
 
-    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale|garage|autorimessa)\b/.test(s)) {
+    if (/(disegna|crea|aggiungi|nuov[ao])\s+(?:un['’]?\s+|una\s+|il\s+|la\s+)?(stanza|vano|camera|bagno|soggiorno|cucina|locale|garage|autorimessa|corridoio)\b/.test(s)) {
       const mDim = dimensionPair(s, 50);
       if(mDim && [mDim.width,mDim.height].some(x=>x<.3||x>100)){
         Utils.toast("Dimensioni del vano fuori intervallo. Specifica entrambe le unità.");
@@ -662,7 +663,7 @@ const VoiceCmd = (() => {
       let P = mDim ? Utils.clamp(mDim.height, 0.30, 100) : 3.50;
       const mH = sNoDim.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|metr[io]|m)?/);
       const H = mH ? Utils.clamp(toMeters(mH[1], 10, (mH[2] && mH[2].startsWith("c")) ? "cm" : (mH[2] ? "m" : "")), 1.80, 6.00) : st.roomHeight;
-      const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso|garage|autorimessa)\b/);
+      const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso|garage|autorimessa|corridoio)\b/);
       const use = useMatch ? (useMatch[1][0].toUpperCase() + useMatch[1].slice(1)) : `Stanza ${rNum}`;
 
       const isAdj = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
@@ -726,7 +727,7 @@ const VoiceCmd = (() => {
       const resR = ProjectStore.addRoomWithSharedWalls(roomPoly, {
         hostId:adjRes.wall?.id,
         rNum, code: `VANO ${String(rNum).padStart(2, "0")}`, use,
-        mat: /bagno|cucina|garage|autorimessa/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
+        mat: /bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
       });
       if (resR && resR.room) {
         resR.room.origin = "voice_text";

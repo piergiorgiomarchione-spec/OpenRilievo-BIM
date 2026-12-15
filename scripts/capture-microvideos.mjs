@@ -1,4 +1,4 @@
-// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.11)
+// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.12)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -120,7 +120,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
         VoiceCmd.run("Imposta comune Roseto degli Abruzzi");
       });
       await p.waitForTimeout(1000);
-      await p.click("#btnPassa3D");
+      await p.click('[data-tab="view3d"]');
       await p.waitForTimeout(1400);
       await p.evaluate(() => UI.openMisuraCasa());
       await p.waitForTimeout(1200);

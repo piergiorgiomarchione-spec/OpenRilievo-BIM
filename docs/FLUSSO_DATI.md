@@ -1,7 +1,7 @@
-# Flusso Dati, Modalità di Distribuzione e Modalità PA — OpenRilievo BIM `v1.0.11`
+# Flusso Dati, Modalità di Distribuzione e Modalità PA — OpenRilievo BIM `v1.0.12`
 
 ## 1. Tre modalità di distribuzione (distinte)
-1. **HTML autonomo (`OpenRilievo_BIM_v1.0.11.html`):** singolo file eseguibile localmente senza server e senza service worker. Tutti i progetti risiedono in IndexedDB locale del browser; nessun aggiornamento automatico.
+1. **HTML autonomo (`OpenRilievo_BIM_v1.0.12.html`):** singolo file eseguibile localmente senza server e senza service worker. Tutti i progetti risiedono in IndexedDB locale del browser; nessun aggiornamento automatico.
 2. **PWA installata (`https://openrilievo.it/` + `sw.js`):** mette in cache `index.html`, `app.html`, `guida-strumenti.html`, `guida-offline.html`, `manifest.webmanifest` e `icons/icon.svg`. Quando si è offline e si apre una pagina di documentazione mai visitata prima, il service worker mostra esplicitamente `guida-offline.html` (stato offline chiaro + guida minima), senza reindirizzare silenziosamente alla Home.
 3. **Documentazione remota (`docs/manuale.html`, `evidenze.html`, `sperimenta-ente.html`, ecc.):** accessibile online e memorizzata in cache solo dopo la prima visita; offline non è garantita se mai aperta prima.
 
@@ -16,3 +16,6 @@
 
 ## Dati di pratica
 La proprietà è facoltativa. Il salvataggio e le copie JSON possono contenere nominativo e indirizzo. Per prove o assistenza creare una pratica anonima. Nella pratica guidata l'indirizzo viene separato localmente dal Comune. La dettatura, se autorizzata, può inviare l'audio al servizio del sistema. Con l'attivazione esplicita, la cartografia comunica IP e inquadratura ai fornitori. Le pagine PDF sono lette nel dispositivo.
+
+## Foto del quadro
+La foto JPEG o PNG viene ridimensionata a massimo 1200 pixel sul lato lungo e ricodificata in JPEG nel browser. Il campo boardPhoto è incorporato nel progetto, anche nelle copie JSON. Prima di condividere rimuovere le immagini con dati identificativi. Le copie già create conservano la foto.

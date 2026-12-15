@@ -1,4 +1,4 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.11 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.12 (EUPL-1.2)
 // Video workflow lento e leggibile (3,5–4,5 s per passaggio) con didascalie chiare:
 // 3 Modalità (BASIC / EXPERT / EMERGENZA AeDES Coming Soon) -> Demo Appartamento 2D/3D (Quote ON) ->
 // Demo Villetta 2 Piani 2D/3D (Quote ON) -> Nuovo File -> Catasto -> Roma -> Vano 3x4 ->
@@ -110,7 +110,7 @@ async function main() {
   await page.click("#btnRenderStyle"); await page.waitForTimeout(400);
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "02_plan2d_cad_uni.png") });
   await page.click("#btnRenderStyle"); await page.waitForTimeout(400);
-  await page.click("#btnPassa3D"); await page.waitForTimeout(900);
+  await page.click('[data-tab="view3d"]'); await page.waitForTimeout(900);
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "03_view3d_dollhouse.png") });
   await page.click("#btnIfcSpatial3D"); await page.waitForTimeout(400);
   await confirmNorthIfOpen(page); await page.waitForTimeout(600);
@@ -147,14 +147,14 @@ async function main() {
   // 2. VIDEO PRINCIPALE EXTRA-LENTO & COMPLETO PER OPENRILIEVO.IT
   await recordGesture(browser, "workflow_showcase", async (p) => {
     // 0) Launcher con le 3 modalità (BASIC, EXPERT, EMERGENZA AeDES Coming Soon)
-    await setBanner(p, "OpenRilievo BIM v1.0.11 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
+    await setBanner(p, "OpenRilievo BIM v1.0.12 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
     await p.waitForTimeout(3800);
     await enterExpertMode(p);
 
     // 1) Demo Appartamento Completo in 2D e 3D CON QUOTE ATTIVE
     await setBanner(p, "1/9 · Demo Appartamento Completo (8 Vani)", "Planimetria 2D con materiali, quote cliccabili e Abachi 2D a destra");
     await p.waitForTimeout(3200);
-    await p.click("#btnPassa3D");
+    await p.click('[data-tab="view3d"]');
     await p.evaluate(() => { WebGL3D.setWallLabels(true); });
     await setBanner(p, "1/9 · Demo Appartamento — Vista 3D con Quote Attive", "Sfondo bianco pulito, quote muri sempre visibili e cliccabili in 3D");
     await p.waitForTimeout(2400);
@@ -233,7 +233,7 @@ async function main() {
 
     // 6) Switch 3D CON QUOTE ATTIVE + Modifica Quota direttamente in 3D
     await setBanner(p, "6/9 · Vista 3D con Quote Attive & Modifica in 3D", "Clicca la quota rossa in 3D e ridimensiona il muro live: 5,20 → 5,50 m");
-    await p.click("#btnPassa3D");
+    await p.click('[data-tab="view3d"]');
     await p.evaluate(() => { WebGL3D.setWallLabels(true); });
     await p.waitForTimeout(2600);
     await p.click("#btnToggle3DLabels");
@@ -297,7 +297,7 @@ async function main() {
   await recordGesture(browser, "gesto_switch_2d_3d", async (p) => {
     await p.click("#btnRenderStyle"); await p.waitForTimeout(1000);
     await p.click("#btnRenderStyle"); await p.waitForTimeout(900);
-    await p.click("#btnPassa3D"); await p.waitForTimeout(1500);
+    await p.click('[data-tab="view3d"]'); await p.waitForTimeout(1500);
     await p.mouse.move(640, 380); await p.mouse.down(); await p.mouse.move(780, 340, { steps: 20 }); await p.mouse.up();
     await p.waitForTimeout(1200);
     await p.click("#btnIfcSpatial3D"); await p.waitForTimeout(500);
@@ -321,7 +321,7 @@ async function main() {
     await p.waitForTimeout(1200);
     await p.evaluate(() => { ProjectStore.setKitchenModuleType("fu_kitchen", 3, "oven"); });
     await p.waitForTimeout(1000);
-    await p.click("#btnPassa3D"); await p.waitForTimeout(1600);
+    await p.click('[data-tab="view3d"]'); await p.waitForTimeout(1600);
   });
 
   const ctxL = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -337,7 +337,7 @@ async function main() {
     console.error("❌ Errori rilevati durante la cattura Playwright:", errors);
     process.exit(1);
   }
-  console.log("✅ Showcase & Manuale CI v1.0.11: screenshot PNG e video WebM generati con 0 errori.");
+  console.log("✅ Showcase & Manuale CI v1.0.12: screenshot PNG e video WebM generati con 0 errori.");
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

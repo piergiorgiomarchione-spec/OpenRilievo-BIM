@@ -53,10 +53,10 @@ const Plan2D = (() => {
     const extraX = showAbachi ? 6.2 : 0;
     const hasExtTags = (st.rooms || []).some(rm => rm.poly && rm.poly.length >= 3);
     const topPadWorld = hasExtTags ? 2.25 : 1.05;
-    const padL = isMob ? 14 : 78;
+    const padL = isMob ? 14 : 98;
     const padR = 14;
     const padT = isMob ? 86 : 74;
-    const padB = isMob ? 68 : 44;
+    const padB = isMob ? 68 : 108;
     const availW = Math.max(140, W - padL - padR);
     const availH = Math.max(140, H - padT - padB);
     const spanX = Math.max(1, (maxX - minX) + 2.1 + extraX);
@@ -388,7 +388,7 @@ const Plan2D = (() => {
           ctx.shadowOffsetX = sDir.dx * hFac * 0.55;
           ctx.shadowOffsetY = sDir.dy * hFac * 0.55;
         }
-        ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#475569" : "#696969");
+        ctx.strokeStyle = isSel ? "#0ea5e9" : "#393e44";
         ctx.lineWidth = isSel ? 1.8 : ProjectStore.getLayerPx("ARREDI", 6.5);
 
         if (f.kind === "rug") {
@@ -443,7 +443,7 @@ const Plan2D = (() => {
             }
             ctx.save(); ctx.shadowColor = "transparent";
             ctx.fillStyle = isR ? "#e2e8f0" : "rgba(241,245,249,0.85)";
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.85;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.85;
             for (const [cx, cy, ang] of posList) {
               ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
               rr(-chW/2, -chD/2, chW, chD, 3); ctx.fill(); ctx.stroke();
@@ -461,23 +461,23 @@ const Plan2D = (() => {
             ctx.save();
             // Centerpiece bottle (dark emerald bottle + cork)
             const bR = Math.max(3, 0.046 * cam.scale);
-            ctx.fillStyle = "#14532d"; ctx.strokeStyle = "#052e16"; ctx.lineWidth = 0.9;
+            ctx.fillStyle = "#14532d"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9;
             ctx.beginPath(); ctx.arc(0, 0, bR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.arc(0, 0, bR * 0.38, 0, Math.PI * 2); ctx.fill();
             // Place settings (plate, fork, knife, glass) per seat
             const plR = Math.max(4, 0.11 * cam.scale), glR = Math.max(2, 0.032 * cam.scale);
             for (const [sx, sy, ang] of settingList) {
               ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
-              ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#64748b"; ctx.lineWidth = 0.85;
+              ctx.fillStyle = "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.85;
               ctx.beginPath(); ctx.arc(0, 0, plR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               ctx.strokeStyle = "rgba(148,163,184,0.7)"; ctx.lineWidth = 0.55;
               ctx.beginPath(); ctx.arc(0, 0, plR * 0.65, 0, Math.PI * 2); ctx.stroke();
               // Fork (left) & Knife (right)
-              ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.0;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.0;
               ctx.beginPath(); ctx.moveTo(-plR - 3, -plR * 0.75); ctx.lineTo(-plR - 3, plR * 0.75); ctx.stroke();
               ctx.beginPath(); ctx.moveTo( plR + 3, -plR * 0.75); ctx.lineTo( plR + 3, plR * 0.75); ctx.stroke();
               // Glass (top-right relative to diner)
-              ctx.fillStyle = "rgba(186, 230, 253, 0.85)"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 0.75;
+              ctx.fillStyle = "rgba(186, 230, 253, 0.85)"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.75;
               ctx.beginPath(); ctx.arc(plR * 0.82, plR * 0.88, glR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               ctx.restore();
             }
@@ -491,7 +491,7 @@ const Plan2D = (() => {
             rr(-pw*0.36,-pd*0.38,pw*0.72,pd*0.18,4); ctx.fill(); ctx.stroke();
             if (f.variant === "bunk") {
               // Bunk bed ladder & upper rail indicator
-              ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 1.4;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.4;
               ctx.strokeRect(-pw/2+2, -pd/2+2, pw-4, pd-4);
               ctx.fillStyle = "#475569"; ctx.font = "700 7.5px ui-monospace, monospace"; ctx.textAlign = "center";
               ctx.fillText("CASTELLO", 0, pd*0.16);
@@ -510,10 +510,10 @@ const Plan2D = (() => {
             const x0 = dr.xStart * cam.scale, mw = dr.width * cam.scale, x1 = x0 + mw;
             const isActD = isSel && i === actD;
             if (isActD) {
-              ctx.save(); ctx.fillStyle = "rgba(14,165,233,0.22)"; ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.6;
+              ctx.save(); ctx.fillStyle = "rgba(14,165,233,0.22)"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.6;
               ctx.fillRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.strokeRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1); ctx.restore();
             }
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.9;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9;
             if (i > 0) { ctx.beginPath(); ctx.moveTo(x0, -pd/2); ctx.lineTo(x0, pd/2); ctx.stroke(); }
             ctx.beginPath();
             ctx.moveTo(x0 + 2, -pd/2 + 2); ctx.lineTo(x1 - 2, pd/2 - 2);
@@ -526,13 +526,13 @@ const Plan2D = (() => {
             }
           });
           if (isSlide) {
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = 1.6;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.6;
             wDoors.forEach((dr, i) => {
               const x0 = dr.xStart * cam.scale + 3, x1 = (dr.xStart + dr.width) * cam.scale - 3, yOff = (i % 2 === 0) ? pd/2 - 3 : pd/2 - 7;
               ctx.beginPath(); ctx.moveTo(x0, yOff); ctx.lineTo(x1, yOff); ctx.stroke();
             });
           } else {
-            ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
+            ctx.save(); ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9; ctx.setLineDash([4, 3]);
             wDoors.forEach((dr, i) => {
               const x0 = dr.xStart * cam.scale, mw = dr.width * cam.scale, x1 = x0 + mw;
               const hingeLeft = (i % 2 === 0), hx = hingeLeft ? x0 : x1, leafR = mw * 0.92;
@@ -550,11 +550,12 @@ const Plan2D = (() => {
             for (const [sideK, sgn] of [["sx", -1], ["dx", 1]]) {
               const bx = f.x + cwR * sgn * offW, by = f.y + swR * sgn * offW;
               const sb = worldToScreen(bx, by);
+              if(wDoors.length>1)objActionButtons.push({x:sb.x+swR*29,y:sb.y+cwR*29,r:12,kind:"ward_remove",fuId:f.id,index:sgn<0?0:wDoors.length-1,symbol:"−",color:"#bc3333",title:"Elimina anta"});
               objActionButtons.push({ x: sb.x, y: sb.y, r: 12, kind: "ward_add", fuId: f.id, side: sideK, symbol: "+", color: "#16a34a", title: "Aggiungi Anta" });
             }
           }
         } else if (f.kind === "wc") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           const wt = f.wcType || "cassetta";
           if (wt === "cassetta") {
             // Back cistern box + bowl
@@ -568,14 +569,14 @@ const Plan2D = (() => {
             ctx.quadraticCurveTo(-pw*0.46, pd/2, -pw*0.46, pd*0.05); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
             if (wt === "sospeso") { ctx.setLineDash([3,2]); ctx.beginPath(); ctx.moveTo(-pw*0.46, -pd/2+3); ctx.lineTo(pw*0.46, -pd/2+3); ctx.stroke(); ctx.setLineDash([]); }
             // Dashed rectangular concealed cistern embedded inside the wall behind WC
-            ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 1.0;
+            ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.0;
             const cW = Math.max(pw * 1.15, 0.42 * cam.scale), cD = Math.max(5, 0.09 * cam.scale);
             ctx.strokeRect(-cW/2, -pd/2 - cD - 1, cW, cD);
             ctx.restore();
           }
           ctx.beginPath(); ctx.ellipse(0, pd*0.10, pw*0.26, pd*0.22, 0, 0, Math.PI*2); ctx.stroke();
         } else if (f.kind === "bidet") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           ctx.beginPath();
           ctx.moveTo(-pw*0.46, -pd/2); ctx.lineTo(pw*0.46, -pd/2);
           ctx.lineTo(pw*0.46, pd*0.05); ctx.quadraticCurveTo(pw*0.46, pd/2, 0, pd/2);
@@ -584,14 +585,14 @@ const Plan2D = (() => {
           ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(0, -pd*0.32, Math.max(2, pw*0.08), 0, Math.PI*2); ctx.fill();
           if (f.bidetType === "sospeso") { ctx.setLineDash([3,2]); ctx.beginPath(); ctx.moveTo(-pw*0.46, -pd/2+3); ctx.lineTo(pw*0.46, -pd/2+3); ctx.stroke(); ctx.setLineDash([]); }
         } else if (f.kind === "sink") {
-          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           if (f.sinkShape === "round") {
             const rad = Math.min(pw, pd) / 2;
             ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
             ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff";
             ctx.beginPath(); ctx.arc(0, rad*0.10, rad*0.72, 0, Math.PI*2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(0, -rad*0.68, Math.max(2.2, rad*0.13), 0, Math.PI*2); ctx.fill();
-            ctx.strokeStyle = "#475569"; ctx.lineWidth = Math.max(1.8, rad*0.10);
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = Math.max(1.8, rad*0.10);
             ctx.beginPath(); ctx.moveTo(0, -rad*0.68); ctx.lineTo(0, -rad*0.28); ctx.stroke();
             ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, rad*0.12, Math.max(2, rad*0.11), 0, Math.PI*2); ctx.stroke();
           } else {
@@ -605,7 +606,7 @@ const Plan2D = (() => {
             ctx.beginPath(); ctx.arc(0, -pd*0.05, Math.min(pw,pd)*0.18, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
           }
         } else if (f.kind === "kitchen") {
-          ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#333333"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           rr(-pw/2, -pd/2, pw, pd, 2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           const mods = ProjectStore.getKitchenModules(f);
           const actIdx = typeof f.activeModIdx === "number" ? f.activeModIdx : 0;
@@ -617,21 +618,21 @@ const Plan2D = (() => {
             if (isActM) {
               ctx.save();
               ctx.fillStyle = "rgba(14, 165, 233, 0.22)";
-              ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.6;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.6;
               ctx.fillRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1);
               ctx.strokeRect(x0 + 0.5, -pd/2 + 0.5, mw - 1, pd - 1);
               ctx.restore();
             }
             if (mi > 0) {
-              ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.95;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.95;
               ctx.beginPath(); ctx.moveTo(x0, -pd/2); ctx.lineTo(x0, pd/2); ctx.stroke();
             }
             if (mod.type === "sink") {
-              ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.05;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.05;
               rr(mcx - mw*0.36, -pd*0.34, mw*0.72, pd*0.68, 3); ctx.stroke();
               ctx.beginPath(); ctx.arc(mcx, 0, Math.max(2.2, mw*0.07), 0, Math.PI*2); ctx.stroke();
             } else if (mod.type === "hob") {
-              ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.05;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.05;
               rr(mcx - mw*0.38, -pd*0.36, mw*0.76, pd*0.72, 2); ctx.stroke();
               for (const [bx, by] of [[-0.18,-0.16],[0.18,-0.16],[-0.18,0.16],[0.18,0.16]]) {
                 ctx.beginPath(); ctx.arc(mcx + mw*bx, pd*by, Math.max(2.2, Math.min(mw,pd)*0.11), 0, Math.PI*2); ctx.stroke();
@@ -639,7 +640,7 @@ const Plan2D = (() => {
             } else if (mod.type === "fridge") {
               ctx.fillStyle = isR ? "rgba(186,230,253,0.45)" : "rgba(224,242,254,0.65)";
               ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
-              ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.05;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.05;
               ctx.beginPath(); ctx.moveTo(x0 + 3, -pd/2 + 3); ctx.lineTo(x0 + mw - 3, pd/2 - 3);
               ctx.moveTo(x0 + mw - 3, -pd/2 + 3); ctx.lineTo(x0 + 3, pd/2 - 3); ctx.stroke();
               ctx.fillStyle = "#0369a1"; ctx.font = "800 7.2px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -647,14 +648,14 @@ const Plan2D = (() => {
             } else if (mod.type === "oven") {
               ctx.fillStyle = isR ? "rgba(254,215,170,0.48)" : "rgba(255,237,213,0.7)";
               ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
-              ctx.strokeStyle = "#c2410c"; ctx.lineWidth = 1.1;
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.1;
               rr(mcx - mw*0.36, -pd*0.30, mw*0.72, pd*0.56, 2); ctx.stroke();
               ctx.fillStyle = "#9a3412"; ctx.font = "800 7.2px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
               ctx.fillText("FO 210", mcx, -2);
             } else if (mod.type === "dishwasher") {
               ctx.fillStyle = isR ? "rgba(226,232,240,0.55)" : "rgba(241,245,249,0.75)";
               ctx.fillRect(x0 + 1.5, -pd/2 + 1.5, mw - 3, pd - 3);
-              ctx.strokeStyle = "#475569"; ctx.lineWidth = 0.9; ctx.setLineDash([3, 2]);
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9; ctx.setLineDash([3, 2]);
               ctx.beginPath(); ctx.moveTo(x0 + 3, pd/2 - 3); ctx.lineTo(mcx, -pd/2 + 4); ctx.lineTo(x0 + mw - 3, pd/2 - 3); ctx.stroke();
               ctx.setLineDash([]);
               ctx.fillStyle = "#334155"; ctx.font = "800 7.0px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -665,7 +666,7 @@ const Plan2D = (() => {
               const cabD = Math.min(pd * 0.62, 0.35 * cam.scale);
               ctx.save();
               ctx.fillStyle = "rgba(14, 165, 233, 0.16)";
-              ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 2]);
+              ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 2]);
               ctx.fillRect(x0 + 1, -pd/2 + 1, mw - 2, cabD);
               ctx.strokeRect(x0 + 1, -pd/2 + 1, mw - 2, cabD);
               ctx.restore();
@@ -686,18 +687,21 @@ const Plan2D = (() => {
               ctx.fillText(tag, mcx, pd/2 - 2);
             }
           });
+        }else if(f.kind==="bath"){
+          ctx.fillStyle="#fff";ctx.strokeStyle=isSel?"#0284c7":"#383838";ctx.fillRect(-pw/2,-pd/2,pw,pd);ctx.strokeRect(-pw/2,-pd/2,pw,pd);rr(-pw*.45,-pd*.4,pw*.9,pd*.8,Math.min(10,pd*.27));ctx.stroke();ctx.beginPath();ctx.arc(pw*.35,0,2,0,7);ctx.stroke();
         } else if (f.kind === "shower") {
-          ctx.fillStyle = isR ? "#f8fafc" : "#ffffff"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = isSel ? 1.8 : 1.1;
+          ctx.fillStyle = isR ? "#f8fafc" : "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           rr(-pw/2, -pd/2, pw, pd, 3); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           // Shower tray inner bevel & diagonal drain lines
           ctx.strokeStyle = "rgba(100,116,139,0.55)"; ctx.lineWidth = 0.75;
           ctx.strokeRect(-pw/2+4, -pd/2+4, pw-8, pd-8);
           ctx.beginPath(); ctx.moveTo(-pw/2+4,-pd/2+4); ctx.lineTo(pw/2-4,pd/2-4); ctx.moveTo(pw/2-4,-pd/2+4); ctx.lineTo(-pw/2+4,pd/2-4); ctx.stroke();
           ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(0, 0, Math.max(2.5, Math.min(pw,pd)*0.06), 0, Math.PI*2); ctx.fill();
+          Desktop12.shower(ctx,Utils.getShowerWallSides(f,st.walls),pw,pd);
           // DYNAMIC SHOWER CABIN (BOX): draws cyan glass ONLY on free sides NOT touching a wall!
           if (f.hasCabin) {
             const sides = Utils.getShowerWallSides(f, st.walls);
-            ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3.0;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 3.0;
             if (!sides.top)    { ctx.beginPath(); ctx.moveTo(-pw/2, -pd/2); ctx.lineTo(pw/2, -pd/2); ctx.stroke(); }
             if (!sides.bottom) { ctx.beginPath(); ctx.moveTo(-pw/2,  pd/2); ctx.lineTo(pw/2,  pd/2); ctx.stroke(); }
             if (!sides.left)   { ctx.beginPath(); ctx.moveTo(-pw/2, -pd/2); ctx.lineTo(-pw/2, pd/2); ctx.stroke(); }
@@ -713,7 +717,7 @@ const Plan2D = (() => {
             const chW = Math.min(pw * 0.42, 0.48 * cam.scale), chD = 0.42 * cam.scale;
             ctx.save(); ctx.shadowColor = "transparent";
             ctx.fillStyle = isR ? "#334155" : "rgba(241,245,249,0.90)";
-            ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.9;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9;
             rr(-chW/2, pd/2 - chD*0.15, chW, chD, 5); ctx.fill(); ctx.stroke();
             ctx.fillStyle = isR ? "#1e293b" : "#cbd5e1";
             rr(-chW*0.46, pd/2 + chD*0.58, chW*0.92, chD*0.24, 3); ctx.fill(); ctx.stroke();
@@ -728,7 +732,7 @@ const Plan2D = (() => {
           if (f.hasNotebook !== false) {
             const nbW = Math.min(pw * 0.34, 0.36 * cam.scale), nbD = Math.min(pd * 0.44, 0.25 * cam.scale);
             ctx.fillStyle = isR ? "#cbd5e1" : "#e2e8f0";
-            ctx.strokeStyle = "#334155"; ctx.lineWidth = 0.85;
+            ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.85;
             rr(-nbW/2 - pw*0.08, -nbD*0.35, nbW, nbD, 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = "#0f172a";
             ctx.fillRect(-nbW/2 - pw*0.08 + 1, -nbD*0.35 - Math.max(2.5, nbD*0.18), nbW - 2, Math.max(2.5, nbD*0.20));
@@ -743,7 +747,7 @@ const Plan2D = (() => {
         }
         // Selection bounding box handle in 2D
         if (isSel) {
-          ctx.shadowColor = "transparent"; ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]);
+          ctx.shadowColor = "transparent"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]);
           ctx.strokeRect(-pw/2-3, -pd/2-3, pw+6, pd+6); ctx.setLineDash([]);
         }
         // LAYER QUOTE_OGGETTI: Smaller italic grey (alpha 0.9) object dimensions with ARROWHEADS!
@@ -821,7 +825,7 @@ const Plan2D = (() => {
         const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
         const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
-        ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();if(isR && !isSel && w.wallType==="partition")Desktop12.hatch(ctx,w,si1,si2,se1,cam.scale);
       }
     }
     for (const { w, m, v, off, ops, segs } of miters) {
@@ -932,10 +936,10 @@ const Plan2D = (() => {
         const sm = worldToScreen(mx, my);
         if (isSel || !collidesLabel(sm.x, sm.y, 24, 12)) {
           ctx.save();
-          ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "rgba(15, 23, 42, 0.84)");
+          ctx.fillStyle = isSel ? "#0ea5e9" : (isPar ? "rgba(71, 85, 105, 0.85)" : "#596575");
           ctx.strokeStyle = isSel ? "#ffffff" : "rgba(56, 189, 248, 0.85)"; ctx.lineWidth = 0.85;
-          rr(sm.x - 11.5, sm.y - 6, 23, 12, 3.5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffffff"; ctx.font = "700 7.4px ui-monospace, monospace";
+          rr(sm.x - 15, sm.y - 8, 30, 16, 3.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.font = "700 10px ui-monospace, monospace";
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
           ctx.restore();
@@ -1123,6 +1127,7 @@ const Plan2D = (() => {
           ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo((p0.x+e1.x)/2,(p0.y+e1.y)/2, p1.x,p1.y); ctx.stroke();
         }
       } else if (op.kind === "door") {
+        if(op.isEntrance){ctx.save();ctx.fillStyle="#fff";ctx.strokeStyle="#9098a4";ctx.lineWidth=.8;ctx.beginPath();for(const pt of [p0,p1,e1,e0])ctx.lineTo(pt.x,pt.y);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
         // Draw frame jambs (montanti) when zoomed in
         if (cam.scale >= 70) {
           ctx.save(); ctx.fillStyle = isSel ? "#0ea5e9" : "#7c4a21";
@@ -1187,7 +1192,7 @@ const Plan2D = (() => {
       } else {
         const midOffX = ox * 0.5, midOffY = oy * 0.5;
         const unitOutX = -v.nx * w.innerSide, unitOutY = -v.ny * w.innerSide;
-        ctx.fillStyle = isR ? "rgba(224,242,254,0.45)" : "rgba(240,249,255,0.35)";
+        ctx.fillStyle = "#fff";
         ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.lineTo(e1.x,e1.y); ctx.lineTo(e0.x,e0.y); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.85;
         ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.moveTo(e0.x,e0.y); ctx.lineTo(e1.x,e1.y); ctx.stroke();
@@ -1397,8 +1402,8 @@ const Plan2D = (() => {
       // Window sill ("Soglia = 1.00") tucked cleanly against outer wall face (offset along sill so it never crosses axis L/H!)
       if (op.kind === "window") {
         ctx.save();
-        const sogAlong = op.width >= 0.85 ? (d0 + op.width * 0.24) : midAlong;
-        const sogOut = Math.max(0.06, 6 / cam.scale);
+        const sogAlong=midAlong;
+        const sogOut = Math.max(0.06, 13 / cam.scale);
         const sogPt = worldToScreen(w.x1 + v.ux*sogAlong + ox + (-v.nx*inN)*sogOut, w.y1 + v.uy*sogAlong + oy + (-v.ny*inN)*sogOut);
         let wallAng = -v.angle;
         if (wallAng > Math.PI / 2) wallAng -= Math.PI;
@@ -1516,6 +1521,7 @@ const Plan2D = (() => {
           : (isExtBox ? "rgba(71, 85, 105, 0.72)" : "rgba(71, 85, 105, 0.36)");
         ctx.lineWidth = isSelRm ? 1.4 : 0.85;
         rr(-boxW / 2, -boxH / 2, boxW, boxH, 5); ctx.fill(); ctx.stroke();
+        Desktop12.roomMark(ctx,rm,st,boxW,boxH);
 
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         const drawCrisp = (txt, y, font, fill) => {
@@ -1546,8 +1552,8 @@ const Plan2D = (() => {
 
         // Red floor boundary polyline
         ctx.save();
-        ctx.strokeStyle = isSelRm ? "#ff2a2a" : "rgba(239, 68, 68, 0.85)";
-        ctx.lineWidth = isSelRm ? 2.4 : 1.75;
+        ctx.strokeStyle = isSelRm ? "#ff2a2a" : isR?"rgba(198,32,32,.42)":"rgba(210,30,30,.8)";
+        ctx.lineWidth = isSelRm ? 1.7 : isR?.9:1.35;
         ctx.setLineDash([7, 4]);
         ctx.beginPath();
         rm.poly.forEach((pt, i) => { const s = worldToScreen(pt.x, pt.y); if (i===0) ctx.moveTo(s.x,s.y); else ctx.lineTo(s.x,s.y); });
@@ -1617,15 +1623,16 @@ const Plan2D = (() => {
     for (const el of st.electrical) {
       const lyr = el.layer || "IMPIANTI_LUCE"; if (!ProjectStore.isLayerOn(lyr)) continue;
       const isSel = sel && sel.type === "electrical" && sel.id === el.id, p = ProjectStore.getHostedWorld(el);
-      const off = el.hostWallId ? Utils.getWallMountedOffset(p.wall, el.side, 0.10) : 0; const sc = worldToScreen(p.x+p.nx*off, p.y+p.ny*off);
+      const off = el.hostWallId ? Utils.getWallMountedOffset(p.wall, el.side, /^caldaia/.test(el.kind)?Math.max(.17,7/cam.scale):0.10) : 0; const sc = worldToScreen(p.x+p.nx*off, p.y+p.ny*off);
       ctx.save(); ctx.translate(sc.x, sc.y); ctx.rotate(-p.angle);
       const isFire = lyr === "SICUREZZA_ANTINCENDIO";
-      const col = el.inVoid ? "#ef4444" : (isSel ? "#0ea5e9" : (isFire ? "#dc2626" : (lyr==="IMPIANTI_FM"?"#ea580c":(lyr==="IMPIANTI_GAS"?"#ca8a04":(lyr==="IMPIANTI_IDRAULICI"?"#2563eb":"#eab308")))));
+      const col = !isR&&!isSel&&!el.inVoid?"#333":el.inVoid ? "#ef4444" : (isSel ? "#0ea5e9" : (isFire ? "#dc2626" : (lyr==="IMPIANTI_FM"?"#ea580c":(lyr==="IMPIANTI_GAS"?"#ca8a04":(lyr==="IMPIANTI_IDRAULICI"?"#2563eb":"#eab308")))));
       // Optional 15m / 20m Fire Coverage Radius Circle
       if (isFire && ProjectStore.showFireRadius && el.radius) {
         ctx.save(); ctx.strokeStyle = "rgba(220,38,38,0.45)"; ctx.fillStyle = "rgba(220,38,38,0.06)"; ctx.lineWidth = 1.2; ctx.setLineDash([6,4]);
         ctx.beginPath(); ctx.arc(0, 0, el.radius * cam.scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       }
+      if (Desktop12.plate(ctx,el,isR)) {ctx.restore();continue;}
       if (el.inVoid) {
         ctx.save(); ctx.fillStyle = "rgba(239,68,68,0.22)"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1653,6 +1660,7 @@ const Plan2D = (() => {
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.3)" : "rgba(255,255,255,0.9)";
         ctx.fillRect(-wPx/2, -6, wPx, 12); ctx.strokeRect(-wPx/2, -6, wPx, 12);
         ctx.beginPath(); ctx.moveTo(-wPx/2,-6); ctx.lineTo(wPx/2,6); ctx.stroke();
+        ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillStyle="#26313d";ctx.fillText("QE",0,-9);
       } else if (el.kind === "caldaia" || el.kind === "caldaia_int" || el.kind === "caldaia_est") {
         const bW = Math.max(18, (el.L || 0.50) * cam.scale);
         const bD = Math.max(12, 0.32 * cam.scale);
@@ -1663,14 +1671,14 @@ const Plan2D = (() => {
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText("C", 0, 0.5);
       } else if (el.kind === "ceiling_light") {
-        ctx.fillStyle = "rgba(250, 204, 21, 0.35)"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#eab308"; ctx.lineWidth = isSel ? 2.1 : 1.7;
+        ctx.fillStyle = (isR?"rgba(250, 204, 21, 0.35)":"#555"); ctx.strokeStyle = isSel ? "#0ea5e9" : (isR?"#eab308":"#555"); ctx.lineWidth = isSel ? 2.1 : 1.7;
         ctx.beginPath(); ctx.arc(0,0,6.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-4.4,-4.4); ctx.lineTo(4.4,4.4); ctx.moveTo(4.4,-4.4); ctx.lineTo(-4.4,4.4); ctx.stroke();
       } else if (el.kind === "wall_sconce" || el.kind === "wall_sconce_ext") {
         const dirY = (el.side || 1) < 0 ? 1 : -1;
-        ctx.strokeStyle = isSel ? "#0ea5e9" : "#eab308"; ctx.lineWidth = isSel ? 2.0 : 1.6;
+        ctx.strokeStyle = isSel ? "#0ea5e9" : (isR?"#eab308":"#555"); ctx.lineWidth = isSel ? 2.0 : 1.6;
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, dirY * 6); ctx.stroke();
-        ctx.fillStyle = el.kind === "wall_sconce_ext" ? "rgba(250, 204, 21, 0.55)" : "rgba(250, 204, 21, 0.32)";
+        ctx.fillStyle = el.kind === "wall_sconce_ext" ? (isR?"rgba(250, 204, 21, 0.55)":"#555") : (isR?"rgba(250, 204, 21, 0.32)":"#555");
         ctx.beginPath(); ctx.arc(0, dirY * 10, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-3.6, dirY * 10 - 3.6); ctx.lineTo(3.6, dirY * 10 + 3.6); ctx.moveTo(3.6, dirY * 10 - 3.6); ctx.lineTo(-3.6, dirY * 10 + 3.6); ctx.stroke();
       } else if (el.kind === "switch") {
@@ -1678,7 +1686,7 @@ const Plan2D = (() => {
       } else if (el.kind === "outlet") {
         ctx.beginPath(); ctx.arc(0,0,4.5,Math.PI,0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,-4.5); ctx.lineTo(0,-9); ctx.stroke();
       } else if (el.kind === "gas") {
-        ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.8;
+        ctx.fillStyle = (isR?"#facc15":"#555"); ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(-7,-5); ctx.lineTo(0,0); ctx.lineTo(-7,5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(7,-5); ctx.lineTo(0,0); ctx.lineTo(7,5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -2222,7 +2230,7 @@ const Plan2D = (() => {
       let meters = 2;
       for (const s of steps) { if (s * cam.scale >= 72 && s * cam.scale <= 190) { meters = s; break; } }
       const barW = meters * cam.scale;
-      const bx = (r.width <= 900 ? 14 : 76), by = r.height - 22;
+      const bx = (r.width <= 900 ? 14 : 90), by = r.height - 54;
       const segs = 4, segW = barW / segs;
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.88)";
@@ -2261,7 +2269,7 @@ const Plan2D = (() => {
       for (const ab of objActionButtons) {
         if (Math.hypot(pt.x - ab.x, pt.y - ab.y) <= ab.r + 5) {
           dragState = null;
-          if (ab.kind === "ward_add") ProjectStore.addWardrobeDoor(ab.fuId, ab.side, 0.60);
+          if(ab.kind==="ward_remove") ProjectStore.removeWardrobeDoor(ab.fuId,ab.index);else if (ab.kind === "ward_add") ProjectStore.addWardrobeDoor(ab.fuId, ab.side, 0.60);
           else if (ab.kind === "kit_cab") ProjectStore.toggleKitchenWallCabinet(ab.fuId, ab.modIdx);
           return;
         }
@@ -2640,13 +2648,33 @@ const Plan2D = (() => {
   });
 
 
+  let typedWall=false;
+  const lengthField=document.getElementById("wallLenInput");
+  const inChain=()=>tool.startsWith("wall-chain");
+  lengthField.addEventListener("focus",()=>lengthField.select());
+  lengthField.addEventListener("input",()=>typedWall=true);
+  document.addEventListener("keydown",ev=>{
+    if(!drawStart||!isWallDrawingTool(tool)||tool==="rect-room"||tool==="wall-arc"||ev.ctrlKey||ev.altKey||ev.metaKey||ev.target.closest?.("input,textarea,select,[contenteditable=true]")||document.querySelector("dialog[open],.modal.open"))return;
+    if(/^[0-9.,]$/.test(ev.key)){ev.preventDefault();ev.stopPropagation();lengthField.focus();lengthField.value=ev.key;typedWall=true;}
+  },true);
+  function finishDrawing(){
+    if(!inChain()){if(lengthField.value.trim())commitWallByLength(lengthField.value);else commitGhostWall();return}
+    if(typedWall){
+      if(!commitWallByLength(lengthField.value))return;
+    }
+    stopWallDraw();
+  }
   function syncWallHud() {
     const hud = document.getElementById("wallDrawHud");
     if (!hud) return;
     const kHud = document.getElementById("kitchenDrawHud");
     if (kHud) kHud.classList.toggle("open", tool === "draw-kitchen");
     const isWallTool = isWallDrawingTool(tool);
-    if (!isWallTool) { hud.classList.remove("open"); return; }
+    const tick=document.getElementById("btnWallCommit");
+    tick.title=inChain()?"Termina concatenazione (salva solo una misura digitata)":"Conferma e fissa muro";
+    tick.setAttribute("aria-label",tick.title);tick.textContent=inChain()?"✓ Fine":"✓";
+    document.getElementById("addSegment").hidden=!inChain();
+    if (!isWallTool) { typedWall=false;lengthField.value="";hud.classList.remove("open"); return; }
     hud.classList.add("open");
     const dSpec = getDrawSpec();
     const refShort = { inner: "Int", center: "Asse", outer: "Est" }[dSpec.refLine] || "Int";
@@ -2659,7 +2687,7 @@ const Plan2D = (() => {
     if (drawStart && hoverSnap) {
       const dx = hoverSnap.x - drawStart.x, dy = hoverSnap.y - drawStart.y, len = Math.hypot(dx, dy);
       const deg = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI) % 360 + 360) % 360);
-      if (document.activeElement !== inp) inp.value = len > 0.01 ? Utils.fmtDim(len, ProjectStore.state.unit) : "";
+      if (!typedWall && document.activeElement !== inp) inp.value = len > 0.01 ? Utils.fmtDim(len, ProjectStore.state.unit) : "";
       inp.placeholder = `L (${ProjectStore.state.unit})`;
       angB.textContent = `${deg}°${hoverSnap.symbol ? " " + hoverSnap.symbol : ""}`;
     } else if (angB) {
@@ -2668,6 +2696,7 @@ const Plan2D = (() => {
   }
   function commitGhostWall() {
     if (!drawStart || !hoverSnap) return;
+    typedWall=false;lengthField.blur();lengthField.value="";
     const st = ProjectStore.state;
     if (tool === "rect-room") {
       const xMin = +Math.min(drawStart.x, hoverSnap.x).toFixed(3), xMax = +Math.max(drawStart.x, hoverSnap.x).toFixed(3);
@@ -2771,7 +2800,7 @@ const Plan2D = (() => {
   }
   function commitWallByLength(valStr) {
     if (!drawStart) return;
-    const raw = parseFloat(String(valStr).replace(",", "."));
+    const raw = Number(String(valStr).replace(",", "."));if(!Number.isFinite(raw)||raw<=0){Utils.toast("Inserisci una lunghezza positiva");return false;}
     if (isNaN(raw) || raw <= 0) return;
     const meters = ProjectStore.state.unit === "cm" ? raw / 100 : raw;
     let ux = 1, uy = 0;
@@ -2780,7 +2809,7 @@ const Plan2D = (() => {
       if (l > 0.01) { ux = dx / l; uy = dy / l; }
     }
     hoverSnap = { x: +(drawStart.x + ux * meters).toFixed(3), y: +(drawStart.y + uy * meters).toFixed(3), guides: [] };
-    commitGhostWall();
+    const before=ProjectStore.state.walls.length;commitGhostWall();return before!==ProjectStore.state.walls.length;
   }
   function flipDrawSide() { drawInnerSide = -drawInnerSide; render(); }
   function setDrawWallType(wt) { if (["external","partition","boundary"].includes(wt)) { drawWallType = wt; syncWallHud(); render(); } }
@@ -3199,7 +3228,7 @@ const Plan2D = (() => {
     canvas.style.cursor = "default";
   }
   canvas.addEventListener("pointermove", e => {
-    if (e.buttons !== 0) return;
+    if (e.buttons !== 0 || (drawStart && (typedWall || document.activeElement===lengthField))) return;
     const rect = canvas.getBoundingClientRect();
     const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     const isWallHover = (isWallDrawingTool(tool) || tool === "draw-kitchen");
@@ -3211,7 +3240,7 @@ const Plan2D = (() => {
     }
     updateCursor2D(pt);
   });
-  return { canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { finishDrawing, canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================

@@ -1,3 +1,7 @@
+## v1.0.12 · 15 dicembre 2026
+ 
+Muro concatenato, comandi da tastiera, interfaccia notebook, impianti FM, dati sanitari, stratigrafie e controsoffitti. Nuova prova di riapertura desktop12.
+
 ## v1.0.11 · 15 dicembre 2026
 
 Pratica guidata, misure nette nei vani adiacenti, revisione territoriale, garage e blocchi DXF. Prove e limiti in docs/VERIFICA.md.

@@ -2875,9 +2875,9 @@ const CadastralAI = (() => {
       try { symRes = detectSymbolsOnBgPlan(bg, { noSnapshot: true, silentEmit: true }); } catch (_) {}
     }
     if (typeof WebGL3D !== "undefined") {
-      if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(false);
+      if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(true);
       if (WebGL3D.setOpeningLabels) WebGL3D.setOpeningLabels(false);
-      if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(false);
+      if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(true);
     }
     ProjectStore.bindRoomVerticesToWalls(true);
     ProjectStore.emit("cadastral_vectorize");
@@ -3218,9 +3218,9 @@ const CadastralAI = (() => {
         st.layers.ABACHI_2D = false;
       }
       if (typeof WebGL3D !== "undefined") {
-        if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(false);
+        if (WebGL3D.setWallLabels) WebGL3D.setWallLabels(true);
         if (WebGL3D.setOpeningLabels) WebGL3D.setOpeningLabels(false);
-        if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(false);
+        if (WebGL3D.setRoomLabels) WebGL3D.setRoomLabels(true);
       }
       ProjectStore.emit("cadastral_openings");
     }

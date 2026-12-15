@@ -1,7 +1,7 @@
 const WebGL3D = (() => {
   const canvas = document.getElementById("canvas3D"), gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: true });
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = false, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
@@ -295,6 +295,9 @@ const WebGL3D = (() => {
       const freq=rm.floorMat==="cotto"?1/1.8:rm.floorMat==="parquet"?1/2.16:1/1.8;
       const fPoly = rm.poly, fm = Utils.polygonMetrics(fPoly), fVerts = [];
       const isExtRm = Utils.isRoomExternal(rm);
+      if(rm.ceilingType&&rm.hcs>0&&rm.hcs<rm.height&&document.getElementById("cs12")?.getAttribute("aria-pressed")==="true"){
+        Desktop12.ceiling(tris,fPoly,rm.hcs,rm.ceilingType==="tile");
+      }
       const flatSlabTop = isExtRm ? [0.76, 0.79, 0.83, 1.0] : [0.89, 0.91, 0.93, 1.0];
       for (let i = 0; i < fPoly.length; i++) {
         const a = fPoly[i], b = fPoly[(i+1)%fPoly.length];
@@ -576,12 +579,12 @@ const WebGL3D = (() => {
     for (const el of (thermalMode3D ? [] : st.electrical)) {
       const lyr=el.layer||"IMPIANTI_LUCE"; if(!ProjectStore.isLayerOn(lyr))continue;
       const isSel=sel&&sel.type==="electrical"&&sel.id===el.id, p=ProjectStore.getHostedWorld(el);
-      const off=el.hostWallId?Utils.getWallMountedOffset(p.wall, el.side, 0.06):0, ex=p.x+p.nx*off, ey=p.y+p.ny*off;
+      const off=el.hostWallId?Utils.getWallMountedOffset(p.wall, el.side, /^caldaia/.test(el.kind)?.16:.06):0, ex=p.x+p.nx*off, ey=p.y+p.ny*off;
       const L=el.L||0.14, H=el.H||0.10;
       if (el.kind==="ceiling_light") {
         // Pendant rod + shade at ceiling
         pushCyl(tris,ex,ey,st.roomHeight-0.18,st.roomHeight,0.015,8,[0.25,0.28,0.32,1]);
-        pushCyl(tris,ex,ey,st.roomHeight-0.24,st.roomHeight-0.17,0.18,14,isSel?hiCol:[1,0.97,0.82,1]);
+        pushCyl(tris,ex,ey,st.roomHeight-0.24,st.roomHeight-0.17,0.18,14,isSel?hiCol:(ProjectStore.renderStyle==="render"?[1,0.97,0.82,1]:[.75,.75,.75,1]));
       } else if (el.kind==="radiator") {
         const mat = el.mat || "Alluminio";
         const rCol = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : (mat==="Ghisa" ? [0.80,0.78,0.74,1] : (mat==="Acciaio" ? [0.64,0.69,0.74,1] : [0.94,0.95,0.97,1])));
@@ -670,7 +673,7 @@ const WebGL3D = (() => {
         pushBox(tris, ex, ey, el.zElevation, 0.10, 0.05, 0.18, p.angle, isSel ? hiCol : (isExtL ? [0.18,0.22,0.28,1] : [0.85,0.86,0.88,1]));
         const outDir = (el.side || 1) < 0 ? -1 : 1;
         const gx = ex + p.nx * outDir * 0.05 * (p.wall ? p.wall.innerSide : 1), gy = ey + p.ny * outDir * 0.05 * (p.wall ? p.wall.innerSide : 1);
-        pushBox(tris, gx, gy, el.zElevation, 0.11, 0.08, 0.16, p.angle, isSel ? hiCol : [1.0, 0.96, 0.72, 0.95]);
+        pushBox(tris, gx, gy, el.zElevation, 0.11, 0.08, 0.16, p.angle, isSel ? hiCol : (ProjectStore.renderStyle==="render"?[1.0,0.96,0.72,0.95]:[.8,.8,.8,1]));
       } else if (el.kind==="ril_fumo") {
         pushCyl(tris,ex,ey,st.roomHeight-0.05,st.roomHeight,0.075,12,isSel?hiCol:[0.96,0.96,0.96,1]);
         pushCyl(tris,ex,ey,st.roomHeight-0.065,st.roomHeight-0.05,0.025,8,[0.90,0.15,0.15,1]);
@@ -876,6 +879,10 @@ const WebGL3D = (() => {
           lb(0, +f.P*0.46, f.H+0.68, f.L*0.92, 0.025, 0.78, [0.74,0.88,0.96,0.85]);
           if (f.sinkPedestal === "colonna") lc(0, +f.P*0.10, 0, f.H-0.15, 0.095, 12, cer);
           else if (f.sinkPedestal === "semicolonna") lc(0, +f.P*0.10, f.H-0.44, f.H-0.15, 0.095, 12, cer);
+        }else if(f.kind==="bath"){
+          lb(0,0,.06,f.L,f.P,.12,cer);
+          for(const d of [-1,1]){lb(d*(f.L-.07)/2,0,f.H/2,.07,f.P,f.H,cer);lb(0,d*(f.P-.07)/2,f.H/2,f.L,.07,f.H,cer)}
+          lc(f.L*.35,0,.12,.13,.04,10,chrome);
         } else if (f.kind==="shower") {
           const glass = [0.68,0.88,0.99,0.34];
           const sides = Utils.getShowerWallSides(f, st.walls);

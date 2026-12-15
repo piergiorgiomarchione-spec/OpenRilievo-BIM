@@ -1,15 +1,21 @@
-# OpenRilievo BIM v1.0.11 · Verifica del 15 dicembre 2026
+# OpenRilievo BIM v1.0.12 · Prova locale del 15 dicembre 2026
 
-Build HTML SHA-256 6ed4c5aabb1359e14ce4bd40e8a395ee7f6df945a06b19cc418d54c4840311d9
+## Da provare sul notebook
 
-## Prove locali
-20 gruppi Node e 9 suite Chromium 149 superati. Le suite comprendono geometria, ridimensionamento, comandi vocali simulati, affidabilità, infissi standard, portabilità, RAI, persistenza e verifica di rilascio. Prove in browser con viewport mobile, senza collaudo fisico del microfono Samsung. 128 configurazioni di adiacenza. Il difetto riferito sui muri paralleli richiede ancora conferma sul caso originale.
+1. Aprire il file HTML con un progetto nuovo in Expert. Dati pratica riapre il modulo. Guida comandi ripropone gli esempi. La guida si apre alla prima conferma dei dati nel browser.
+2. Scegliere Muro concatenato. Cliccare il punto iniziale, puntare la direzione e digitare direttamente 3,50 senza muovere il mouse verso la barra. Invio inserisce il tratto e continua. Puntare un’altra direzione, digitare 2,15 e premere Fine. Devono restare due tratti. Se non è stata digitata una nuova misura, Fine chiude senza fissare il tratto provvisorio.
+3. Nella demo il corridoio è il vano 08. Il quadro all’ingresso consente di allegare una foto nelle proprietà. La foto è inclusa anche nel JSON. Controllare le sovrapposizioni di simboli e quote a diversi zoom. Controllo qualità in Expert permette di indicare se i vani privi di terminali sono riscaldati da un altro sistema.
+4. Attivare Impianto FM in Expert e modificare una presa. Schuko occupa due posti. Controllare la composizione prima di confermare. Passare alla vista Materiali per i tramezzi. Dopo un cambio di spessore verificare sempre le misure nette.
+5. Provare «Controsoffitto a lastre quota 2,40 vano 1», «Controsoffitto pieno quota 2,50 vano 1», «Togli controsoffitto vano 1». Attivare Controsoffitti in 3D. La quota è riferita al pavimento. Le lastre sono schematiche. Il volume del vano continua a usare l’altezza originaria.
+6. Verificare piatto doccia, soglie, radiatori, caldaia, armadio e cucina in una copia di un caso reale. Il punto RAI usa gli esiti calcolati dall’app. In assenza di esito positivo o negativo il punto non compare.
 
-## PDF catastale
-Sul PDF dimostrativo docs/home/rilievo/planimetria.pdf, pagina rasterizzata 1980 × 2800, scala iniziale di prova 1:100, 51 segmenti proposti. Riferimento 1.1 impostato per prova a 4,05 m, fattore 1,5511298353. Tutte le 51 lunghezze risultano multiple di 5 cm in questo esempio. Non è una misura sul posto. Nessuna validazione statistica di pratiche reali. Confermare la scala del foglio e selezionare un muro con estremi confrontabili. Il fattore uniforme non corregge deformazioni della scansione. La griglia opzionale può alterare la misura di riferimento. Controllare le diagonali e le luci nette. Le finestre oltre parete restano da correggere prima della consegna.
+## Risultati locali
 
-## Protocollo consigliato
-Avviare con 12 PDF anonimizzati, poi 60 reali distinti, metà 1:100 e metà 1:200. Separare 40 per sviluppo e 20 mai utilizzati per le correzioni. Includere scansioni, vettoriali, più pagine, cartigli e muri obliqui. Conservare bordi e scala. Per ogni prova annotare pagina, scala rilevata, segmenti mancanti e falsi, aperture, collegamenti, tempo, correzioni e scarti su due distanze di controllo indipendenti in direzioni diverse. Ripetere dopo salvataggio, riapertura e DXF. Tenere separati esempi ufficiali e pratiche sul campo.
+- Node, 20 gruppi superati. Chromium con Playwright, suite geometry-rc7, resize-rc5, voice-rc6, reliability-rc7, standard-openings, portable, rai-rc4, release11 e desktop12 superate durante la lavorazione. Dopo la rifinitura di centratura e colore luci sono stati ripetuti i test Node, desktop12 e playwright-e2e --smoke. Quest’ultimo ha completato 20 salvataggi e una rilettura dopo ricarica. La prova estesa da 1000 cicli è stata interrotta per timeout, non convalidata.
+- Desktop12 a 1440 × 800 verifica le lunghezze 3,50 e 2,15 m, l’uscita dalla catena, la riapertura JSON con foto di prova, placca 505, controsoffitto, stratigrafia, stato riscaldamento e acqua calda della doccia. La voce è provata tramite il testo riconosciuto, senza microfono fisico.
+- IfcOpenShell con EXPRESS su una demo IFC4X3 con controsoffitto, 2142 entità, nessun errore. ezdxf su una demo AC1015, 841 entità nello spazio modello, nessun errore o riparazione. I dati dei sanitari sono proprietà OpenRilievo_MEP personalizzate. Non sono state create reti, porte IFC o un IfcCovering separato.
+- I controlli per file riguardano integrità e struttura. Restano da verificare su hardware reale Edge, smartphone, GPS, dettatura, resa grafica dei particolari e interoperabilità nei CAD di destinazione.
 
-## Limiti
-Le 1.400 scene sintetiche sono state provate durante lo sviluppo. Vedere docs/test-lab/benchmark-11.csv. Mancano collaudo su dispositivo fisico e revisione indipendente dei dati climatici. I blocchi DXF sono statici. La lettura dei file di esempio IFC e DXF durante lo sviluppo non certifica tutti gli export. Il pacchetto leggero richiede i media esistenti per il sito. L'app HTML è autonoma per il disegno, mentre mappe e dettatura possono usare la rete.
+## Installazione con GitHub Desktop
+
+Provare prima l’HTML. Usare lo ZIP soltanto sopra la cartella aggiornata della v1.0.11 con i media già presenti. Conservare .git e tutte le risorse grafiche. Rimuovere dalla radice solo OpenRilievo_BIM_v1.0.11.html. Controllare le modifiche, inclusi i due nuovi sorgenti e la cartella .github. Prima del push verificare il manifest nella copia completa con python scripts/integrity.py --check dopo aver aggiunto i nuovi file all’indice Git. La consegna locale non cambia il sito.
