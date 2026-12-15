@@ -1615,7 +1615,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.12 */
+/* v1.0.13 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}

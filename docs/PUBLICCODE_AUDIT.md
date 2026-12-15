@@ -38,7 +38,7 @@
 - Irrigidito `scripts/validate-publiccode.py` per bloccare elementi YAML strutturati laddove lo schema attende stringhe scalari.
 - Integrato `italia/publiccode-parser-go v5.6.0 (Docker / Go build da tag v5.6.0)` nella CI (`.github/workflows/build-app.yml`).
 - Rimosso l'obbligo CI di dichiarare `it.conforme.gdpr: true` (impostato a `false` in `publiccode.yml`).
-- Report buildingSMART (`r918678735`, `r372554954`) mantenuti esplicitamente riferiti ai soli file campione `v1.0.3`.
+- Campioni v1.0.13 del 15 dicembre 2026. Report buildingSMART [Reference View, Termico ed Esteso](IFC4X3_VALIDATION_REPORT.md). Esteso presenta un avviso MVD.
 
 
 ## Revisione Finale `v1.0.7` (2026-12-12 — Preparazione Candidatura Developers Italia)

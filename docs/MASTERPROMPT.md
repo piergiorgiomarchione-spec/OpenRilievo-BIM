@@ -3,3 +3,8 @@ Parti da main verificando commit e manifest. Preserva rilievi salvati, dominio, 
 
 ## v1.0.12
 Esegui anche node tests/desktop12.mjs. Mantieni i numeri del catalogo 1–87 e vasca 88, il salvataggio di boardPhoto, heatSurvey, frutti, buildUp, hcs, ceilingType, cold, hot e drain. Verifica che il click su Fine senza digitazione scarti la sola anteprima e dopo Invio non aggiunga muri. Controlla la leggibilità con misure reali al 100% e 125%, inclusi centratura, quote e abachi. Verifica a mano i casi nel rapporto prima di una pubblicazione.
+
+## v1.0.13
+Mantenere separati IFC4X3 ReferenceView, IFC4X3 Esteso e IFC4 Termico. Verificare sempre i file prodotti dai pulsanti con node tests/ifc13.mjs (IFC_DEMO_DIR indica la cartella di uscita esistente). Usare IfcOpenShell EXPRESS e confrontare GlobalId e geometrie fra viste. Per IFC430 verificare la lista ufficiale aggiornata. Non indicare validazione esterna senza il report corrispondente alla singola esportazione.
+
+Conservare i tre PDF originali e i campioni IFC della demo v1.0.13 in docs/ifc/v1.0.13. Non attribuire i risultati a versioni successive. Verificare anche i download nelle pagine IT ed EN, in Esporta e nella guida. L’Esteso conserva un avviso di intestazione MVD.

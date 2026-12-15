@@ -1,3 +1,7 @@
+## v1.0.13 · 15 dicembre 2026
+
+Separazione IFC4X3 ReferenceView e modello esteso, correzioni di salvataggio.
+
 ## v1.0.12 · 15 dicembre 2026
  
 Muro concatenato, comandi da tastiera, interfaccia notebook, impianti FM, dati sanitari, stratigrafie e controsoffitti. Nuova prova di riapertura desktop12.

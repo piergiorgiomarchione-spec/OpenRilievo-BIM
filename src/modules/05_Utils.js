@@ -89,7 +89,7 @@ const Utils = (() => {
       const prRef = projectPointOnSegment(refPt.x, refPt.y, o.x1, o.y1, o.x2, o.y2);
       const minD = Math.min(prIn.dist, prEx.dist, prRef.dist);
       const bestPr = prIn.dist <= prEx.dist ? prIn : prEx;
-      if (minD >= eps + 0.02 || bestPr.t <= 0.01 || bestPr.t >= 0.99) return null;
+      if (minD >= eps + 0.02 || (!(w.wallType==="partition" && o.wallType==="external") && (bestPr.t <= 0.01 || bestPr.t >= 0.99))) return null;
       const dMidIn = projectPointOnSegment(midX, midY, oIn1.x, oIn1.y, oIn2.x, oIn2.y).dist;
       const dMidEx = projectPointOnSegment(midX, midY, oEx1.x, oEx1.y, oEx2.x, oEx2.y).dist;
       const tA = dMidIn <= dMidEx ? oIn1 : oEx1, tB = dMidIn <= dMidEx ? oIn2 : oEx2;
@@ -110,6 +110,15 @@ const Utils = (() => {
       const oEx1 = { x: o.x1 + ov.nx * oOff.dOut, y: o.y1 + ov.ny * oOff.dOut };
       const oEx2 = { x: o.x2 + ov.nx * oOff.dOut, y: o.y2 + ov.ny * oOff.dOut };
       const dot = Math.abs(v.ux * ov.ux + v.uy * ov.uy);
+      // A partition meets the face of the envelope even at a split host endpoint.
+      if (w.wallType==="external" && o.wallType==="partition") continue;
+      if (w.wallType==="partition" && o.wallType==="external" && dot<.78) {
+        const a=!joinedStart&&resolveTJunction(true,o,oIn1,oIn2,oEx1,oEx2);
+        const b=!joinedEnd&&resolveTJunction(false,o,oIn1,oIn2,oEx1,oEx2);
+        if(a){in1=a.inPt;ext1=a.outPt;joinedStart=true;}
+        if(b){in2=b.inPt;ext2=b.outPt;joinedEnd=true;}
+        continue;
+      }
       const sameThick = Math.abs(off.th - oOff.th) <= 0.015;
 
       if (!joinedStart && touchesEnd(w.x1, w.y1, in1B, ex1B, o, oIn1, oIn2, oEx1, oEx2)) {

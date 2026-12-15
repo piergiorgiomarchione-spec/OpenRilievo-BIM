@@ -1,4 +1,16 @@
-# Report Verifiche IFC — OpenRilievo BIM `v1.0.8 RC2`
+# Verifica IFC · OpenRilievo BIM v1.0.13
+
+Report del buildingSMART Validation Service del 15 dicembre 2026 sulla demo Appartamento completo.
+
+| Campione | Errori | Avvisi | Regole normative superate | Prassi superate | Report | Modello |
+|---|---:|---:|---:|---:|---|---|
+| IFC4X3 · Reference View | 0 | 0 | 25 | 8 | [PDF r273856499](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf) | [IFC](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3.ifc) |
+| IFC4 Termico | 0 | 0 | 21 | 6 | [PDF r819980280](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf) | [IFC](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico.ifc) |
+| IFC4X3 Esteso | 0 | 1 | 25 | 7 | [PDF r366104061](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf) | [IFC](ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso.ifc) |
+
+IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l’assenza di una definizione di vista del modello (MVD) nell’intestazione. IFC430 non si applica all’Esteso. La verifica riguarda i file indicati e non certifica il software.
+
+## Archivio storico · v1.0.8 RC2
 
 - **Nota metodologica e dichiarazioni `ReferenceView`:** i file `IFC4X3_ADD2` dichiarano nell'header STEP `ViewDefinition [ReferenceView]` e i file `IFC4 Termico` dichiarano `ViewDefinition [ReferenceView_V1.2]`. Nel modello completo `IFC4X3_ADD2` vengono mantenute intenzionalmente entità solide e termiche (`IfcExtrudedAreaSolid`, `IfcRectangleProfileDef`, `IfcMaterialLayerSetUsage`, `IfcRelSpaceBoundary`) per l'interoperabilità con strumenti BIM/energetici: ciò può produrre un warning informativo MVD (`IFC430`) sul servizio di validazione buildingSMART. Le verifiche descritte in questa pagina sono controlli tecnici su singoli file campione sintetici e **non costituiscono certificazione software né attestazione formale di conformità MVD**.
 

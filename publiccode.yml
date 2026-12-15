@@ -4,7 +4,7 @@ name: OpenRilievo BIM
 applicationSuite: OpenRilievo
 url: https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM
 landingURL: https://openrilievo.it/
-softwareVersion: '1.0.12'
+softwareVersion: '1.0.13'
 releaseDate: '2026-12-15'
 platforms:
   - web
@@ -24,7 +24,7 @@ description:
   it:
     localisedName: OpenRilievo BIM
     genericName: Rilievo edilizio OpenBIM
-    shortDescription: Web App OpenBIM locale (v1.0.12) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
+    shortDescription: Web App OpenBIM locale (v1.0.13) per rilievo 2D/3D, controllo lavori, Foto Parete ed export IFC4X3, gbXML e DXF.
     longDescription: >
       OpenRilievo BIM e' una Web App open source (file singolo HTML + PWA) nata per
       semplificare il rilievo edilizio per cittadini, imprese, professionisti e Uffici Tecnici PA.
@@ -38,13 +38,13 @@ description:
     features:
       - "Elaborazione locale e Modalita' PA senza servizi esterni (mappe/voce off, AES-256-GCM)"
       - "Modalita' BASIC (Misura Casa e Controllo/Gestione lavori) e modalita' EXPERT (CAD/OpenBIM)"
-      - "Campioni v1.0.3 validati buildingSMART (10/12/2026): r918678735 IFC4 Termico, r372554954 IFC4X3"
+      - "Demo v1.0.13 verificata su buildingSMART (15/12/2026). Reference View r273856499 e Termico r819980280 senza avvisi. Esteso r366104061 con un avviso MVD."
       - "3 modelli IFC4X3 di esempio inclusi (Appartamento, Villetta 2 piani, Palazzina 4 piani)"
       - "Licenza software EUPL-1.2 e documentazione CC BY-SA 4.0"
   en:
     localisedName: OpenRilievo BIM
     genericName: OpenBIM Building Survey
-    shortDescription: Local-first OpenBIM web app (v1.0.12) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
+    shortDescription: Local-first OpenBIM web app (v1.0.13) for 2D/3D building surveys, quantity control, and IFC4X3, gbXML and DXF export.
     longDescription: >
       OpenRilievo BIM is a zero-backend, local-first single-file HTML OpenBIM web
       application with PA Mode (no external services), SHA-256 script hashes and optional local
@@ -55,7 +55,7 @@ description:
     features:
       - "Local-first execution, PA Mode (no external services) and AES-256-GCM encrypted backups"
       - "Guided BASIC mode and full CAD/OpenBIM EXPERT mode"
-      - "v1.0.3 samples validated on buildingSMART (10/12/2026): r918678735 IFC4 Thermal, r372554954 IFC4X3"
+      - "v1.0.13 demo checked with buildingSMART (15 December 2026). Reference View r273856499 and Thermal r819980280 passed without warnings. Extended r366104061 has one MVD warning."
       - "Three complete multi-storey IFC4X3 reference models included"
 legal:
   license: EUPL-1.2

@@ -24,10 +24,10 @@ jobs:
   capture-showcase:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
       - name: Build index.html, app.html and versioned HTML
         run: node scripts/build-singlefile.mjs
       - name: Install Playwright & Chromium
@@ -40,7 +40,7 @@ jobs:
           node scripts/capture-manual.mjs
           node scripts/capture-microvideos.mjs
       - name: Preserve screenshots & videos as downloadable CI Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: openrilievo-showcase-media-${{ github.run_number }}
           path: |
