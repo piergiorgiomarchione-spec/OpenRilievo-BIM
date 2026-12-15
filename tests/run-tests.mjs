@@ -421,7 +421,7 @@ assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraRea
 console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
 
 // [19/20] v1.0.6 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
-assert.ok(markup.includes('class="ml-shell"') && markup.includes('<strong>AeDES</strong>') && markup.includes('Sviluppi futuri'), "v1.0.13 white launcher must preserve ml-shell and non-operational AeDES footer");
+assert.ok(markup.includes('class="ml-shell"') && markup.includes('<footer class="ml-v3-aedes" aria-disabled="true"><strong>AEDES</strong> - rilievo nell’emergenza sismica (in sviluppo)</footer>'), "v1.0.13 white launcher must preserve ml-shell and non-operational AeDES footer");
 assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") && html.includes("clampPhysicalBox"), "3D entrance arrow must use triangular prism and WallPhoto must enforce physical fancoil height limits");
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");

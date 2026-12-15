@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-scripts/validate-publiccode.py — OpenRilievo BIM v1.0.9 (EUPL-1.2)
+scripts/validate-publiccode.py — OpenRilievo BIM (EUPL-1.2)
 Validatore riproducibile dello schema publiccode.yml v0.4 (Developers Italia / Art. 69 CAD).
 """
 import sys, re, json
+from pathlib import Path
 
 VALID_CATS = {
     "accounting","agile-project-management","applicant-tracking","application-development",
@@ -192,12 +193,34 @@ def main():
     else:
         errors.append("availableLanguages privo di 'it'")
 
-    if "dettatura vocale" in txt and ("r372554954" in txt) and ("r918678735" in txt) and ("v1.0.3" in txt):
-        checks.append("OK trasparenza dettatura vocale e validazioni IFC legate ai soli file campione v1.0.3")
+    if "dettatura vocale" in txt and "browser/dispositivo" in txt:
+        checks.append("OK informativa sulla dettatura vocale")
     else:
-        errors.append("Mancano note su dettatura esterna o riferimenti file campione IFC v1.0.3")
+        errors.append("Manca l'informativa sulla dettatura vocale tramite browser/dispositivo")
 
-    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py v1.0.9 (strict)", "file": path, "checks": checks, "errors": errors}
+    # The published sample version can differ from the current app version.
+    root = Path(__file__).resolve().parents[1]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    reports = re.findall(r"\[PDF (r\d+)\]\(\.?/?(docs/ifc/(v[\w.-]+)/[^)]+\.pdf)\)", readme)
+    ids = {rid for rid, _, _ in reports}
+    if len(ids) < 3 or len(ids) != len(reports):
+        errors.append("Tabella dei report buildingSMART nel README incompleta o duplicata")
+    for rid, rel, version in reports:
+        if not (root / rel).is_file():
+            errors.append(f"Report {rid} mancante: {rel}")
+    for lang in ("it", "en"):
+        section = re.search(rf"^  {lang}: *\n((?:^    .*\n?)+)", txt, re.M)
+        claims = [line for line in section[1].splitlines() if "buildingSMART" in line] if section else []
+        found = set(re.findall(r"\br\d+\b", " ".join(claims)))
+        if found != ids or not ids:
+            errors.append(f"Report IFC {lang} discordanti dal README: {sorted(found ^ ids)}")
+        elif any(not any(rid in line and version in line for line in claims)
+                 for rid, _, version in reports):
+            errors.append(f"Versione dei campioni IFC {lang} diversa dal README")
+        else:
+            checks.append(f"OK riferimenti buildingSMART {lang}: {len(ids)} report")
+
+    result = {"ok": len(errors) == 0, "validator": "scripts/validate-publiccode.py (strict)", "file": path, "checks": checks, "errors": errors}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result["ok"] else 1)
 

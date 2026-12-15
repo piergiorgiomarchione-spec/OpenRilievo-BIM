@@ -17,7 +17,7 @@
   "cspSperimentaScriptHash": "sha256-Y11+COUDbcf+Mn73PLgqLrar5IaWwfDcIJFOXg3D0v4=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-W4bzw3pcu78T6g+hn8cxYlb6WUVP9hEfNvZ0jes+25k=",
-  "generatedAt": "2026-12-15T18:22:33.932466+00:00",
+  "generatedAt": "2026-12-15T22:50:44.214001+00:00",
   "fileCount": 236,
   "files": [
     {
@@ -67,8 +67,8 @@
     },
     {
       "file": "OpenRilievo_BIM_v1.0.13.html",
-      "bytes": 4104711,
-      "sha256": "57e4f56c5e4f668c219fb972f2a5927845d5fb45ac7f4dd1eb76ff7d145421a9"
+      "bytes": 4104741,
+      "sha256": "a2e5524a81d6aa617291744aeda0cb8cf643f1e6c0664c62ffd0d3b0fdd71a66"
     },
     {
       "file": "README.md",
@@ -87,8 +87,8 @@
     },
     {
       "file": "app.html",
-      "bytes": 4104711,
-      "sha256": "57e4f56c5e4f668c219fb972f2a5927845d5fb45ac7f4dd1eb76ff7d145421a9"
+      "bytes": 4104741,
+      "sha256": "a2e5524a81d6aa617291744aeda0cb8cf643f1e6c0664c62ffd0d3b0fdd71a66"
     },
     {
       "file": "candidatura.html",
@@ -877,8 +877,8 @@
     },
     {
       "file": "scripts/validate-publiccode.py",
-      "bytes": 10336,
-      "sha256": "c3d14adf281bcf6654845d787ebe24de95281df0b2b5beb98332e7459b425aa5"
+      "bytes": 11566,
+      "sha256": "6701a12ce7c585bc58b6ff8f1fcea6ad96729e2426c699a4218671a7bfddbc32"
     },
     {
       "file": "sitemap.xml",
@@ -892,8 +892,8 @@
     },
     {
       "file": "src/body.html",
-      "bytes": 135119,
-      "sha256": "89f5e4ff754b8aafcae7eeb3709267ee841b80151a17ed41ccb152ee97b706a0"
+      "bytes": 135149,
+      "sha256": "0900c0883737e58d72e5422990472c82d1cce5ccda723072cf92f785c51dc326"
     },
     {
       "file": "src/boot.js",
@@ -1187,8 +1187,8 @@
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 62091,
-      "sha256": "e246b289319a704bc7d16b31fa82cf82f4704b3c44f058f617ad3507cb194d2c"
+      "bytes": 62160,
+      "sha256": "7290c7469616faf305d3289bd80082f9bf53241494f549966f7adcd539f96e1b"
     },
     {
       "file": "tests/standard-openings.mjs",
