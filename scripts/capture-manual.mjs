@@ -12,7 +12,7 @@ const APP_URL = "file://" + path.resolve(ROOT, "app.html");
 const LANDING_URL = "file://" + path.resolve(ROOT, "index.html");
 const SHOTS_DIR = path.resolve(ROOT, "docs/assets/shots");
 const VIDEOS_DIR = path.resolve(ROOT, "docs/assets/videos");
-const DEMO_CATASTO = path.resolve(ROOT, "examples/DemoCatastoAnonimo.png");
+const DEMO_CATASTO = path.resolve(ROOT, "docs/home/rilievo/planimetria.pdf");
 const DEMO_FINESTRA = path.resolve(ROOT, "examples/DemoFinestraFronte.jpg");
 const DEMO_CUCINA_360 = path.resolve(ROOT, "examples/DemoCucina360.jpg");
 
@@ -93,7 +93,7 @@ async function recordGesture(browser, name, stepsFn, keepLauncher = false) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ executablePath:process.env.CHROME||undefined, headless: true });
   const errors = [];
 
   // 1. Screenshot statici reali
@@ -171,17 +171,23 @@ async function main() {
     await p.waitForTimeout(2200);
 
     // 3) Nuovo File pulito + Importazione Catasto Anonimo
-    await setBanner(p, "3/9 · Nuovo Rilievo da Zero + Catasto Anonimo", "Elaborazione locale: nessun dato lascia il dispositivo, nessun abbonamento");
+    await setBanner(p, "3/9 · Nuovo Rilievo da Zero + PDF dimostrativo", "Scala di prova 1:100 · distanza simulata 4,05 m");
     await startCleanSurvey(p);
     await p.waitForTimeout(2200);
     if (fs.existsSync(DEMO_CATASTO)) {
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(1800);
+      await p.check("#pdfSheetChoice");
       await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
-      await p.click("#btnBgScale100"); // scala scelta per il solo esempio PNG
+      await p.click("#surveyFlow .go");
+      await p.click("#btnBgScale100"); // scala scelta per il PDF dimostrativo
       await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
       await p.waitForTimeout(1200);
       await p.click("#btnBgAutoVectorize");
+      await p.fill("#cadScaleReview input[inputmode=decimal]", "4,05");
+      await p.waitForTimeout(1200);
+      await p.click("#cadScaleReview button:last-child");
+      await p.waitForFunction(()=>ProjectStore.state.walls.some(w=>w.cadastralScale?.measured===4.05));
       await p.waitForTimeout(3200);
     }
 

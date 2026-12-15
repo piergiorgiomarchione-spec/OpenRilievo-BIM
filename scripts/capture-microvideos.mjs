@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 
 const ROOT = process.cwd();
 const APP_URL = "file://" + path.resolve(ROOT, "app.html");
-const DEMO_CATASTO = path.resolve(ROOT, "examples/DemoCatastoAnonimo.png");
+const DEMO_CATASTO = path.resolve(ROOT, "docs/home/rilievo/planimetria.pdf");
 const DEMO_WALL_PHOTO = path.resolve(ROOT, "examples/DemoFinestraFronte.jpg");
 const OUT_DIR = path.resolve(ROOT, "docs/assets/videos");
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -38,7 +38,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ executablePath:process.env.CHROME||undefined, headless: true });
   const VP = { width: 960, height: 540 };
   try {
     await recordClip(browser, "01_crea_vano", VP, async (p) => {
@@ -73,11 +73,17 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(600);
       if (fs.existsSync(DEMO_CATASTO)) {
-        await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
-        await p.click("#btnBgScale100"); // scala scelta per il solo esempio PNG
+        await p.check("#pdfSheetChoice");
+      await p.setInputFiles("#inputBgPlanFile", DEMO_CATASTO);
+      await p.click("#surveyFlow .go");
+        await p.click("#btnBgScale100"); // scala scelta per il PDF dimostrativo
       await p.waitForFunction(() => { const b = document.getElementById("btnBgAutoVectorize"); return b && !b.disabled; }, { timeout: 10000 });
         await p.waitForTimeout(700);
         await p.click("#btnBgAutoVectorize");
+      await p.fill("#cadScaleReview input[inputmode=decimal]", "4,05");
+      await p.waitForTimeout(1200);
+      await p.click("#cadScaleReview button:last-child");
+      await p.waitForFunction(()=>ProjectStore.state.walls.some(w=>w.cadastralScale?.measured===4.05));
         await p.waitForTimeout(1800);
       }
     });

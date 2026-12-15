@@ -17,7 +17,7 @@
   "cspSperimentaScriptHash": "sha256-nGIuBAwG4qCgLozh9aH2URa3UllCt+fEn6c5iA29a/w=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-y2gB7WwNE3YcWdx13zvZhqUI9YDU6bbmoSSZb1p1YXc=",
-  "generatedAt": "2026-12-15T07:23:28.079363+00:00",
+  "generatedAt": "2026-12-15T07:31:08.488280+00:00",
   "fileCount": 227,
   "files": [
     {
@@ -807,13 +807,13 @@
     },
     {
       "file": "scripts/capture-manual.mjs",
-      "bytes": 17356,
-      "sha256": "46ba9e12e78e9403630cc9621fc022de1c8080c03ef257bd316d89e3e86a968c"
+      "bytes": 17729,
+      "sha256": "7c92beff62b4b679682f3608f0f9b792100873ffdfe52f9746dbbb345305d43c"
     },
     {
       "file": "scripts/capture-microvideos.mjs",
-      "bytes": 5207,
-      "sha256": "dc90d728c46a7438fe649d928da5173aba0699454b82b24893daede013e49a80"
+      "bytes": 5605,
+      "sha256": "e0c672653eb0ae715ab5b5a4900f030ff0a53577c6f29cf5153f9f33a3931fdd"
     },
     {
       "file": "scripts/check-files.py",
