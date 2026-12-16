@@ -17,8 +17,8 @@
   "cspSperimentaScriptHash": "sha256-Y11+COUDbcf+Mn73PLgqLrar5IaWwfDcIJFOXg3D0v4=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-W4bzw3pcu78T6g+hn8cxYlb6WUVP9hEfNvZ0jes+25k=",
-  "generatedAt": "2026-12-16T17:54:48.896525+00:00",
-  "fileCount": 237,
+  "generatedAt": "2026-12-16T20:08:17.599304+00:00",
+  "fileCount": 238,
   "files": [
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
@@ -692,8 +692,8 @@
     },
     {
       "file": "en.html",
-      "bytes": 21333,
-      "sha256": "f7eccf9bf48d7434bdb45c9372cf53c70340172677154ebf49d001802870ccd0"
+      "bytes": 21388,
+      "sha256": "519d75fecc1e9d1bfe00c7ecc57243952f92480b018e6d45f07f4947ac5b4615"
     },
     {
       "file": "evidenze.html",
@@ -797,13 +797,18 @@
     },
     {
       "file": "index.html",
-      "bytes": 121077,
-      "sha256": "b8204e7b571d19a86bd0256264bde61c54f29a15943356c26bae1d24d4fd6476"
+      "bytes": 121191,
+      "sha256": "48b8ce7a5c2102f0d1d2e7e80a6e41363c4558e69b2ae96ba86fa6d229109ce4"
     },
     {
       "file": "manifest.webmanifest",
       "bytes": 706,
       "sha256": "31427a51df185e1b951ddcdf2efcdcb7ca7f9b437170476d59eb2cb6b3652395"
+    },
+    {
+      "file": "mappa.html",
+      "bytes": 63790,
+      "sha256": "815a6a36bbb628209e8b0efa3eb2d8c6f9196fa6bb7a8acca97a1997e1f4342b"
     },
     {
       "file": "offline-en.html",
@@ -912,8 +917,8 @@
     },
     {
       "file": "src/landing.html",
-      "bytes": 121077,
-      "sha256": "b8204e7b571d19a86bd0256264bde61c54f29a15943356c26bae1d24d4fd6476"
+      "bytes": 121191,
+      "sha256": "48b8ce7a5c2102f0d1d2e7e80a6e41363c4558e69b2ae96ba86fa6d229109ce4"
     },
     {
       "file": "src/manifest.json",
