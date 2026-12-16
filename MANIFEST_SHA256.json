@@ -17,8 +17,8 @@
   "cspSperimentaScriptHash": "sha256-Y11+COUDbcf+Mn73PLgqLrar5IaWwfDcIJFOXg3D0v4=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-W4bzw3pcu78T6g+hn8cxYlb6WUVP9hEfNvZ0jes+25k=",
-  "generatedAt": "2026-12-15T22:50:44.214001+00:00",
-  "fileCount": 236,
+  "generatedAt": "2026-12-16T17:05:26.804160+00:00",
+  "fileCount": 237,
   "files": [
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
@@ -686,14 +686,19 @@
       "sha256": "11190afb79c715da6a2383b1509ad03961f8abe297dda6316fa45fb7c53631e3"
     },
     {
+      "file": "docs/video/OpenRilievo_Test_Lab_01.mp4",
+      "bytes": 8383285,
+      "sha256": "6c6a1c768d6003e2a22f66ffba4021de729f5742a8d7e8edc723f2c9cb15251e"
+    },
+    {
       "file": "en.html",
       "bytes": 21333,
       "sha256": "f7eccf9bf48d7434bdb45c9372cf53c70340172677154ebf49d001802870ccd0"
     },
     {
       "file": "evidenze.html",
-      "bytes": 40279,
-      "sha256": "9d3d8c4e5cd105f3c217227070cd44a8a7b263b43c5d4e95f77e0b72294e9527"
+      "bytes": 2197008,
+      "sha256": "928098a56e4585be94c35206edf1a4ddd0f298407edae763112524ad892eac02"
     },
     {
       "file": "examples/DemoCameraReale.jpg",
@@ -1087,8 +1092,8 @@
     },
     {
       "file": "test-en.html",
-      "bytes": 29498,
-      "sha256": "2ac6a820879adea32aa3bb13317bd2efd46fa0a10f749e44df1d5b050b301c11"
+      "bytes": 2182120,
+      "sha256": "68decf7fdf2530f824ec348131d69ed470d0a396f01614743f37093a4fbc77f5"
     },
     {
       "file": "tests/desktop12.mjs",
