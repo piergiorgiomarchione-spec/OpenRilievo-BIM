@@ -2607,12 +2607,38 @@ const ProjectStore = (() => {
     return { ok: false, verified: false, id, idbDelOk, lsDelOk, mediaRes };
   }
 
-  function resetDemo() {
+  // Geometry extracted from examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc.
+  function createBlockDemo() {
+    const source = [{"code":"PT","name":"Piano Terra - Autorimessa / Garage e Atrio","elevation":0.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.8],[14.0,0.0,14.0,10.0,0.3,2.8],[14.0,10.0,0.0,10.0,0.3,2.8],[0.0,10.0,0.0,0.0,0.3,2.8],[5.5,0.0,5.5,10.0,0.2,2.8],[8.5,0.0,8.5,10.0,0.2,2.8],[0.0,5.2,5.5,5.2,0.1,2.8],[8.5,5.2,14.0,5.2,0.1,2.8]],"rooms":[["PT-CORE","Atrio Scala e Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.8],["PT-SX1","Box Auto 1 (Garage)",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.8],["PT-SX2","Cantina SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.8],["PT-DX1","Box Auto 2 (Garage)",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.8],["PT-DX2","Locale Tecnico / Cantina",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.8]],"openings":[[0,"BAS1",2.5,2.6,2.3,0.0],[0,"BAS2",11.5,2.6,2.3,0.0],[0,"PING",7.0,1.2,2.2,0.0],[4,"PPTSX",4.65,0.9,2.1,0.0],[5,"PPTDX",4.65,0.9,2.1,0.0],[6,"PPT1",2.6,0.8,2.1,0.0],[7,"PPT2",2.6,0.8,2.1,0.0]],"height":2.8},{"code":"P1","name":"Piano Primo - Appartamenti","elevation":3.05,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P1-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P1-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P1-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P1-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P1-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P1-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP11",2.55,1.5,1.4,1.0],[0,"FP12",11.25,1.5,1.4,1.0],[1,"FP13",4.9,1.4,1.4,1.0],[2,"PFP11",2.7,1.4,2.2,0.0],[2,"PFP12",11.1,1.4,2.2,0.0],[3,"FP14",4.9,1.4,1.4,1.0],[4,"PP1SX",4.65,0.9,2.1,0.0],[5,"PP1DX",4.65,0.9,2.1,0.0],[6,"PP11",2.6,0.8,2.1,0.0],[7,"PP12",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P2","name":"Piano Secondo - Appartamenti","elevation":6.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P2-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P2-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P2-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P2-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P2-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P2-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP21",2.55,1.5,1.4,1.0],[0,"FP22",11.25,1.5,1.4,1.0],[1,"FP23",4.9,1.4,1.4,1.0],[2,"PFP21",2.7,1.4,2.2,0.0],[2,"PFP22",11.1,1.4,2.2,0.0],[3,"FP24",4.9,1.4,1.4,1.0],[4,"PP2SX",4.65,0.9,2.1,0.0],[5,"PP2DX",4.65,0.9,2.1,0.0],[6,"PP21",2.6,0.8,2.1,0.0],[7,"PP22",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P3","name":"Piano Terzo - Appartamenti","elevation":8.95,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P3-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P3-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P3-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P3-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P3-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P3-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP31",2.55,1.5,1.4,1.0],[0,"FP32",11.25,1.5,1.4,1.0],[1,"FP33",4.9,1.4,1.4,1.0],[2,"PFP31",2.7,1.4,2.2,0.0],[2,"PFP32",11.1,1.4,2.2,0.0],[3,"FP34",4.9,1.4,1.4,1.0],[4,"PP3SX",4.65,0.9,2.1,0.0],[5,"PP3DX",4.65,0.9,2.1,0.0],[6,"PP31",2.6,0.8,2.1,0.0],[7,"PP32",2.6,0.8,2.1,0.0]],"height":2.7}];
+    const floors=source.map((f,i)=>{
+      const id="fl_"+i, base=(prefix,j,ifcClass)=>({id:id+"_"+prefix+j,globalId:Utils.ifcGuid(),ifcClass});
+      const walls=f.walls.map(([x1,y1,x2,y2,thickness,height],j)=>({
+        ...base("w",j,"IfcWall"),x1,y1,x2,y2,thickness,height,wallCode:(i+1)+"."+(j+1),
+        wallType:j<4?"external":"partition",innerSide:1,thicknessKnown:true
+      }));
+      const rooms=f.rooms.map(([code,use,xy,height],j)=>({
+        ...base("r",j,"IfcSpace"),code,use,height,isTrueInner:true,isExternal:code.endsWith("-BAL"),
+        floorMat:/Camera|Soggiorno/.test(use)?"parquet":"ceramica",poly:xy.map(([x,y])=>({x,y}))
+      }));
+      const openings=f.openings.map(([host,code,distanceFromStart,width,height,zElevation],j)=>{
+        const win=code.startsWith("F");
+        return {...base("o",j,win?"IfcWindow":"IfcDoor"),kind:win?"window":"door",code,hostWallId:walls[host].id,distanceFromStart,width,height,zElevation,side:1,leaves:win?2:1,isEntrance:code==="PING",...(code.startsWith("BAS")?{doorType:"basculante"}:{})};
+      });
+      return {...f,id,globalId:Utils.ifcGuid(),walls,rooms,openings,columns:[],stairs:[],electrical:[],furniture:[]};
+    });
+    const first=floors[0];
+    return {...createEmptyState(),name:"DEMO Palazzina con garage",isDemo:true,projectId:"proj_demo_block",buildingType:"MultiFamily",
+      floors,activeFloorId:first.id,roomHeight:first.height,...Object.fromEntries(["walls","rooms","openings","columns","stairs","electrical","furniture"].map(k=>[k,first[k]]))};
+  }
+  function previewDemo(index){
+    return [createDemoState,createDemoVillettaState,createBlockDemo][index]();
+  }
+  function resetDemo(index=0) {
     clearTimeout(saveT);
     ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = createDemoState();
+    state = previewDemo(index);
     activeProjId = "proj_demo"; state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
     clearHistoryBucket(activeProjId);
@@ -3315,7 +3341,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 

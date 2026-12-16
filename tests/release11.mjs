@@ -8,6 +8,7 @@ p.setDefaultTimeout(5000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(pathToFileURL('app.html').href);
 await p.click('#btnLaunchBasic');
+await p.locator('button:visible').filter({hasText:'Dati pratica'}).first().click();
 await p.fill('#sfCity','L’appartamento si trova in via Roma 24 nel comune di Sulmona');
 await p.fill('#sfOwner','Rossi Mario');
 assert.equal(await p.inputValue('#sfAddr'),'via Roma 24');

@@ -1,6 +1,6 @@
-# OpenRilievo BIM — v1.0.13 (15 dicembre 2026)
+# OpenRilievo BIM — v1.0.14 (17 dicembre 2026)
 
-> **Versione:** `v1.0.13` · **Data:** `15 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Versione:** `v1.0.14` · **Data:** `17 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
 > **Architettura:** Geometria e riconoscimento fotografico elaborati nel browser (`CSP connect-src 'none'`, senza invio delle foto a un servizio AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
 
 ### Collegamenti rapidi per chi valuta oggi
@@ -9,7 +9,7 @@
 | **Sito OpenRilievo** | https://openrilievo.it/ |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.13.html`](./OpenRilievo_BIM_v1.0.13.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.14.html`](./OpenRilievo_BIM_v1.0.14.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
@@ -57,13 +57,13 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.13`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.13.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.14`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.14.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).
 - **Validazioni e collaudi:** i report buildingSMART si riferiscono ai tre campioni della `v1.0.13`. Vedi [`docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md`](docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md), [`docs/PROTOCOLLO_TEST_5_UTENTI.md`](docs/PROTOCOLLO_TEST_5_UTENTI.md) e [`docs/GBXML_SCHEMA_PROVENIENZA.md`](docs/GBXML_SCHEMA_PROVENIENZA.md).
-## Distribuzione v1.0.13
+## Distribuzione v1.0.14
 
 - [Protocollo, esiti e limiti](docs/VERIFICA.md) e [libreria degli oggetti](catalogo.html).
 - La copia leggera esclude foto, video, GIF e icone esterne. Estrarre sopra una copia del sito mantenendo i media originali. Per il solo rilievo aprire app.html.

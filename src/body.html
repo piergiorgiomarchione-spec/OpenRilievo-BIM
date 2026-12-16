@@ -37,14 +37,14 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.13</span>
+      <span class="brand-badge">v1.0.14</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic (Misura Casa) ed Expert">⚙️ Expert</button>
+      <button class="btn sm" id="orHelp" aria-label="Aiuto e percorsi guidati" title="Aiuto e percorsi guidati">?</button><button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic (Misura Casa) ed Expert">⚙️ Expert</button>
       <button class="btn sm undo-red" id="btnUndo" aria-label="Annulla ultima azione" title="Annulla (Ctrl+Z)" style="opacity: 0.45;">↶</button>
       <button class="btn sm" id="btnRedo" aria-label="Ripeti azione" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;">↷</button>
       <button class="btn sm" id="btnUnit" title="Unità di misura (m / cm)" aria-label="Unità di misura">m</button>
@@ -649,7 +649,7 @@
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v1.0.13 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
+    <h3>💾 Salvataggio · v1.0.14 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -684,7 +684,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.13 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.14 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1187,87 +1187,44 @@
   </div>
 </div>
 
-<div id="tourOverlay"></div>
-<div id="tourSpotlight"></div>
-<div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
-  <div class="tour-top">
-    <span class="tour-step-badge" id="tourStepBadge">Passo 1 / 6</span>
-    <button class="btn sm" id="btnTourClose" style="padding:2px 7px;font-size:10px;">Salta (Esc)</button>
-  </div>
-  <div class="tour-title" id="tourTitle">Benvenuto in OpenRilievo BIM</div>
-  <div class="tour-body" id="tourBody"></div>
-  <div class="tour-actions">
-    <button class="btn sm" id="btnTourPrev">← Indietro</button>
-    <div style="display:flex;gap:5px;flex-wrap:wrap;">
-      <button class="btn sm primary" id="btnTourStartReal" style="display:none;background:#057462;border-color:#10b981;">Inizia il mio rilievo</button>
-      <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
-    </div>
-  </div>
-</div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.6: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <svg style="height:51px;width:51px;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 56 56" aria-hidden="true">
-        <path stroke="#2b8fe5" d="M5 15 28 3 51 15 51 41 28 53 5 41Z"/>
-        <path stroke="#6451da" d="M28 53 51 41V15"/>
-        <path stroke="#0cb2d1" d="M5 15 28 28 51 15 M28 28V53"/>
-        <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
-      </svg>
+      <button id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo"><svg viewBox="-36 -36 72 72" aria-hidden="true"></svg></button>
       <div>
-        <small id="mlVersionText">v1.0.13</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.14</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>
 
-    <nav class="ml-v3-nav" aria-label="Azioni rapide avvio">
-      <button type="button" id="btnLauncherResume" aria-label="Riprendi rilievo dall'archivio del dispositivo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v5l4 2"/></svg>
-        <span>Riprendi rilievo</span>
-      </button>
-      <button type="button" id="btnLauncherNew" aria-label="Inizia nuovo rilievo su foglio vuoto">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
-        <span>Nuovo</span>
-      </button>
-      <button type="button" id="btnLauncherImport" aria-label="Importa progetto, ZIP portabile, DXF o planimetria">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-        <span>Importa</span>
-      </button>
-    </nav>
-
     <div class="ml-v3-pair">
-      <article class="ml-v3-card">
+      <button type="button" class="ml-v3-card" id="btnLaunchBasic">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14 16 3 30 14M6 12v16h20V12M13 28V17h6v11"/></svg>
-        <b>BASIC</b>
+        <b>Rilievo BASIC</b>
         <h2>Misura Casa</h2>
         <p>Stanze, superfici<br>e quantità</p>
-        <button type="button" id="btnLaunchBasic">Avvia Basic</button>
-      </article>
-      <article class="ml-v3-card expert">
+        <span class="mlStart">Inizia →</span>
+      </button>
+      <button type="button" class="ml-v3-card expert" id="btnLaunchExpert">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 13 7v14l-13 7-13-7V9Zm0 28V16L3 9m13 7 13-7M10 5l13 7v6"/></svg>
-        <b>EXPERT</b>
+        <b>Rilievo EXPERT</b>
         <h2>CAD &amp; OpenBIM</h2>
         <p>Layer, DXF<br>e modelli IFC</p>
-        <button type="button" id="btnLaunchExpert">Avvia Expert</button>
-      </article>
-    </div>
-
-    <div class="ml-v3-sub">
-      <div>
-        <button type="button" class="ml-btn-demo" id="btnLauncherDemo">APRI DEMO</button>
-        <button type="button" id="btnLauncherGuided4x3" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
-      </div>
-      <button type="button" class="ml-btn-guide" id="btnLauncherQuickTour">
-        <span>Guida rapida</span>
-        <small>6 passi per<br>iniziare</small>
+        <span class="mlStart">Inizia →</span>
       </button>
     </div>
 
+    <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>6 passi per iniziare</small> ›</button>
+    <div class="orPair">
+      <button id="btnLauncherDemo" class="orLine" aria-expanded="false" aria-controls="orDemos">Apri demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
+      <button id="btnLauncherGuided4x3" class="orLine" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
+    </div>
+    <div id="orDemos" hidden></div>
     <div class="ml-v3-toggles">
       <label><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
-      <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label>
+      <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label><button id="orPrivacy" aria-label="Informazioni modalità PA">ⓘ</button>
     </div>
-
+    <div class="orPair"><button class="orLine" id="btnLauncherResume">Riprendi ultimo</button><button class="orLine" id="btnLauncherImport">Importa</button></div>
     <button type="button" class="ml-v3-arch-btn" id="btnLauncherArchive">Archivio: 0 rilievi</button>
     <div id="mlStatusText" class="ml-v3-status-note">Archivio sul dispositivo pronto.</div>
     <div id="mlRecentRows" aria-label="Ultimi rilievi salvati sul dispositivo"></div>

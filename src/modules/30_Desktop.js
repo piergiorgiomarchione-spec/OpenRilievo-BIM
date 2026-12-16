@@ -155,7 +155,7 @@ const Desktop12=(()=>{
    if(ev.target.closest("#sfDone")&&!localStorage.getItem("or.start12")){localStorage.setItem("or.start12","1");setTimeout(()=>{if(!document.querySelector("dialog[open]"))guide()},100)}
    const b=ev.target.closest("button");if(!b)return;
    const tip={btnPickWallChain:"Clic iniziale, punta, digita la misura e premi Invio. ✓ Fine conclude.",btnQuickRoom:"Imposta larghezza e profondità. La prima misura è il lato orizzontale.",btnBgPlanModal:"Verifica la scala su un muro misurato.",fm12:"Doppio clic sulla presa per configurare la placca.",btnToolWall:"Scegli un muro singolo o una catena di segmenti."}[b.id];
-   if(tip)GuidedTour.showFeatureHint("v12"+b.id,tip);
+   if(tip&&b.id==="fm12")GuidedTour.showFeatureHint("v12"+b.id,tip);
   },true);
   let frame=0;function update(){
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{

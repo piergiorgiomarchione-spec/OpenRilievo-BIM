@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.13.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.14.html");
 const landUrl = "file://" + path.resolve("index.html");
-const outDir = path.resolve("docs/screenshots_v103");
+const outDir = path.resolve(process.env.OR_SCREENSHOTS_DIR || (await import("node:os")).tmpdir(), "openrilievo-e2e");
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ executablePath:process.env.CHROME||undefined, headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader"] });
@@ -43,7 +43,7 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
   await page.waitForSelector("#modeLauncher.open", { timeout: 5000 });
   const archTxt = await page.locator("#btnLauncherArchive").textContent();
   assert.ok(archTxt && archTxt.includes("0 rilievi"), `Empty archive expected, got: ${archTxt}`);
-  await page.click("#btnLauncherResume");
+  await page.click("#btnLauncherArchive");
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(outDir, `launcher_${label}.png`) });
   await page.click(btnId); await page.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
@@ -54,7 +54,10 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
     for (let s = 1; s <= 6; s++) {
       const bdg = await page.locator("#tourStepBadge").textContent();
       assert.ok(bdg && bdg.includes(`${s} / 6`), `Expected tour step ${s}/6, got ${bdg}`);
-      await page.click("#btnTourNext");
+      if(s===2){await page.click('#orPractice .w1');assert.match(await page.innerText('#orPractice [role=status]'),/1.1/);await page.click('#orPractice .w2')}
+      else if(s===4){await page.click('#orPractice .answers button:first-child');assert.match(await page.innerText('#orPractice [role=status]'),/1,80/);await page.click('#orPractice .answers button:last-child')}
+      else if(s===6){const [download]=await Promise.all([page.waitForEvent('download'),page.click('#btnTourNext')]);assert.equal(download.suggestedFilename(),'OpenRilievo_Esercitazione.zip');await page.click('#orLesson .orGo')}
+      else await page.click("#btnTourNext");
     }
     await page.waitForTimeout(150);
   }
@@ -99,7 +102,7 @@ for (let i = 1; i <= totalCycles; i++) {
   if (i === totalCycles || i % 65 === 0) {
     await page.reload({ waitUntil: "load" });
     await page.waitForSelector("#modeLauncher.open", { timeout: 5000 });
-    await page.click("#btnLauncherResume");
+    await page.click("#btnLauncherArchive");
     await page.waitForSelector("#modalProject.open #projectsList .layer-row", { timeout: 5000 });
     const targetRow = page.locator("#projectsList .layer-row", { hasText: `StressTest_c${i}` }).first();
     await targetRow.locator("button.btn-open-proj").click();

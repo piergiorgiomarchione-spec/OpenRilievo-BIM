@@ -13,7 +13,7 @@ assert.deepEqual(await state(),['default','pending',true,true]);
 await p.getByLabel('Stato misure',{exact:true}).selectOption('measured');
 assert.deepEqual(await state(),['measured','ok',false,false]);
 await p.evaluate(async()=>{ProjectStore.state.name='TestRAI';ProjectStore.state.isDemo=false;await ProjectStore.saveAsNewProject();await ProjectStore.saveNow(false)});
-await p.reload();await p.click('#btnLauncherResume');await p.locator('#projectsList .layer-row',{hasText:'TestRAI'}).first().locator('button.btn-open-proj').click();await p.waitForTimeout(350);
+await p.reload();await p.click('#btnLauncherArchive');await p.locator('#projectsList .layer-row',{hasText:'TestRAI'}).first().locator('button.btn-open-proj').click();await p.waitForTimeout(350);
 assert.deepEqual(await state(),['measured','ok',false,false]);
 await p.evaluate(()=>ProjectStore.setSelected({type:'opening',id:ProjectStore.state.openings[0].id},true));
 await p.click('#inspBody [aria-label="Larghezza 120 cm"]');

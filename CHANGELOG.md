@@ -1,3 +1,9 @@
+## v1.0.14 · 17 dicembre 2026
+
+Le schede Rilievo BASIC e Rilievo EXPERT rispondono alla pressione sull’intera superficie. La schermata iniziale raccoglie tre demo con dati per piano, la guida rapida e i comandi per riprendere i rilievi. Il tour permette di esercitarsi su una copia. La mappa dei componenti include i nuovi test. La pagina AeDES presenta uno studio dimostrativo in sviluppo.
+
+I report esterni rimangono riferiti ai tre campioni v1.0.13 del 15 dicembre 2026.
+
 ## v1.0.13 · 15 dicembre 2026
 
 Separazione IFC4X3 ReferenceView e modello esteso, correzioni di salvataggio.

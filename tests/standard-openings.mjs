@@ -24,7 +24,7 @@ for(const width of [390,1200]){
  await field.fill('0.75');await field.blur();
  assert.equal(await p.evaluate(()=>ProjectStore.state.openings[0].width),.75);
  await p.evaluate(async()=>{ProjectStore.state.isDemo=false;ProjectStore.state.name='Misure75';await ProjectStore.saveAsNewProject();await ProjectStore.saveNow(false)});
- await p.reload();await p.click('#btnLauncherResume');
+ await p.reload();await p.click('#btnLauncherArchive');
  await p.locator('#projectsList .layer-row',{hasText:'Misure75'}).first().locator('button.btn-open-proj').click();
  await p.waitForTimeout(350);
  assert.equal(await p.evaluate(()=>ProjectStore.state.openings[0].width),.75);

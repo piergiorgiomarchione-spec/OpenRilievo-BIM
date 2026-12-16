@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-W4bzw3pcu78T6g+hn8cxYlb6WUVP9hEfNvZ0jes+25k=' 'unsafe-inline'; script-src-elem 'self' 'sha256-W4bzw3pcu78T6g+hn8cxYlb6WUVP9hEfNvZ0jes+25k='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-TCMmQ0c6LWHaFvAkR+BojEi+Rtv0RiYloILPzf9Pc3c=' 'unsafe-inline'; script-src-elem 'self' 'sha256-TCMmQ0c6LWHaFvAkR+BojEi+Rtv0RiYloILPzf9Pc3c='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.13 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.14 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -1624,7 +1624,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.13 */
+/* v1.0.14 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}
@@ -1668,6 +1668,57 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
  #wallDrawHud .btn.sm{min-width:35px;min-height:35px}
  #wallDrawHud .wd-lbl{display:none}
 }
+
+#modeLauncher [hidden]{display:none!important}
+#modeLauncher .ml-v3-head{margin:0 0 9px;gap:8px}
+#modeLauncher .ml-v3-head em{font:500 14px system-ui}
+#logoReplay,#orPrivacy{border:none;background:none;cursor:pointer;color:#235798;padding:0}
+#logoReplay svg{width:58px;height:58px;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+#modeLauncher .ml-v3-card{cursor:pointer;transition:transform .15s,filter .15s;padding:10px 6px 6px;font-family:inherit}
+#modeLauncher .ml-v3-card b{font-size:clamp(11px,3vw,13px);letter-spacing:.5px}
+#modeLauncher .ml-v3-card svg{height:30px}
+#modeLauncher .ml-v3-card h2{font-size:clamp(15px,4.6vw,20px)}
+#modeLauncher .ml-v3-card p{font-weight:400;margin:4px 0 7px}
+#modeLauncher .ml-v3-card:active,#orDemos button:active{transform:translateY(2px) scale(.97);filter:brightness(.91)}
+.mlStart{background:#007460;color:white;font-size:15px;font-weight:700;border-radius:10px;width:100%;padding:9px}
+.expert .mlStart{background:#2157bb}
+.orPair,#orDemos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0}
+#modeLauncher .orLine,#orDemos button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;border:1px solid #c6d6e0;min-height:44px;background:white;color:#183852;font:650 14px system-ui;cursor:pointer;padding:5px}
+#modeLauncher #btnLauncherQuickTour{margin-top:10px;width:100%;background:#eef5fa;border:none}
+.orLine small,#orDemos small{font-weight:400;font-size:12px}
+#modeLauncher #btnLauncherDemo{background:#e8f8f2;color:#006953;border-color:#94cfc0}
+#btnLauncherDemo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+#btnLauncherDemo[aria-expanded=true] svg{transform:rotate(90deg)}
+#orDemos{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#orDemos button{flex-direction:column;gap:1px;padding:3px 0 5px;background:#fffef9;font-size:clamp(10px,2.95vw,14px)}
+.art{height:clamp(48px,13.7vw,63px);width:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#modeLauncher .ml-v3-toggles{margin:2px 0;gap:4px}
+#modeLauncher .ml-v3-toggles label:nth-child(2){margin-left:auto}
+#orPrivacy{font-size:18px;min-width:28px;min-height:38px}
+#modeLauncher .ml-v3-row{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:44px}
+.ml-v3-row span{overflow-wrap:anywhere;white-space:normal;text-align:left}.ml-v3-row small{white-space:nowrap;color:#526779}
+#orHelp{display:inline-flex!important;justify-content:center;align-items:center;border-radius:50%;font:bold 18px system-ui;min-width:34px;min-height:34px;color:#c3f6ff;border:1px solid #5cc5dd;background:#123d56;flex-shrink:0}
+.orSheet{background:#fff;color:#152f46;padding:20px;border:1px solid #c9dce6;border-radius:20px;width:min(410px,94vw);max-height:92dvh;font:15px/1.45 system-ui;overflow:auto;overscroll-behavior:contain}
+.orSheet::backdrop{background:#091e35a6}.orSheet h2{font:750 21px system-ui;margin:4px 0 14px;padding-right:24px;color:inherit}
+.orSheet button,.orHint button{display:block;color:#164468;background:#f3f8fc;cursor:pointer;border:1px solid #c2d5e0;font:650 14px system-ui;min-height:42px;width:100%;padding:7px;border-radius:11px;margin:7px 0}
+.orSheet .orClose{float:right;width:36px;font-size:21px;padding:0;min-height:36px;margin:0}
+.orSheet .orGo,.orHint .orGo{background:#006c5d;color:white;margin-top:12px}
+.orSheet .art{height:132px}.orMetrics{display:flex;justify-content:space-around;text-align:center;padding:11px;background:#e6f7f3;border-radius:12px;font-size:21px;color:#006354}.orMetrics small{display:block;font:13px system-ui}
+.orFloor{border-bottom:1px solid #dfe9ef;padding:8px 0;font-size:13px;margin:0}.orFloor strong{float:right}
+@media(max-width:365px){#modeLauncher .ml-v3-toggles label{font-size:11px}#modeLauncher .orLine{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#modeLauncher button,#btnLauncherDemo svg{transition:none!important}}
+
+#orPractice .scene{width:100%;height:184px;position:relative;background:radial-gradient(#d5dfe6 1px,transparent 1px) 0 0/13px 13px,#f6f9fc;border-radius:14px;display:grid;place-items:center;margin:14px auto}.blank{color:#647889}#orPractice .floor{width:164px;height:123px;border:6px solid #374f64;background:#fff;text-align:center;padding-top:34px;position:relative}#orPractice .window{position:absolute;background:white;border:2px solid teal;top:30%;height:40%;width:9px;right:-7px}#orPractice .wall{position:absolute;margin:0;width:44px;min-height:40px;padding:4px;background:#233e52;color:white;border:0;border-radius:10px}.w2{left:calc(50% + 60px)}.w4{right:calc(50% + 60px)}.w1{bottom:7px}.w3{top:7px}#orPractice .focus{background:#144ecd;outline:5px solid #bbd4ff}
+#orPractice progress{display:block;width:100%;height:9px;accent-color:#008e7b}
+#orPractice h3{margin:8px 0}#orPractice p{margin:7px 0}#orPractice code{color:#006757}
+.orHint,#orPick{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#fff;color:#143655;width:min(410px,94vw);padding:10px 12px;border:2px solid #128980;border-radius:13px;font:14px/1.35 system-ui;z-index:185}
+.orHint p{margin:0}.orHint div{display:flex;gap:4px}.orHint button{padding:4px;font-size:12px;margin:6px 0 0}
+#orPick{cursor:pointer;top:auto;bottom:115px;z-index:9999}
+#btnLauncherResume[hidden]+button{grid-column:span 2}
+.orSheet .answers{display:flex;gap:8px}
+.orSheet [role=status]{color:#056759}
+.orHint{z-index:90}
+.modal .orHint{position:static;transform:none;width:100%;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1707,14 +1758,14 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.13</span>
+      <span class="brand-badge">v1.0.14</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
       </div>
     </div>
     <div class="top-actions">
-      <button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic (Misura Casa) ed Expert">⚙️ Expert</button>
+      <button class="btn sm" id="orHelp" aria-label="Aiuto e percorsi guidati" title="Aiuto e percorsi guidati">?</button><button class="btn sm" id="btnModeSwitch" aria-label="Cambia modalità Basic o Expert" title="Passa tra Modalità Basic (Misura Casa) ed Expert">⚙️ Expert</button>
       <button class="btn sm undo-red" id="btnUndo" aria-label="Annulla ultima azione" title="Annulla (Ctrl+Z)" style="opacity: 0.45;">↶</button>
       <button class="btn sm" id="btnRedo" aria-label="Ripeti azione" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;">↷</button>
       <button class="btn sm" id="btnUnit" title="Unità di misura (m / cm)" aria-label="Unità di misura">m</button>
@@ -2319,7 +2370,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v1.0.13 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
+    <h3>💾 Salvataggio · v1.0.14 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -2354,7 +2405,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.13 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.14 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -2857,87 +2908,44 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
   </div>
 </div>
 
-<div id="tourOverlay"></div>
-<div id="tourSpotlight"></div>
-<div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
-  <div class="tour-top">
-    <span class="tour-step-badge" id="tourStepBadge">Passo 1 / 6</span>
-    <button class="btn sm" id="btnTourClose" style="padding:2px 7px;font-size:10px;">Salta (Esc)</button>
-  </div>
-  <div class="tour-title" id="tourTitle">Benvenuto in OpenRilievo BIM</div>
-  <div class="tour-body" id="tourBody"></div>
-  <div class="tour-actions">
-    <button class="btn sm" id="btnTourPrev">← Indietro</button>
-    <div style="display:flex;gap:5px;flex-wrap:wrap;">
-      <button class="btn sm primary" id="btnTourStartReal" style="display:none;background:#057462;border-color:#10b981;">Inizia il mio rilievo</button>
-      <button class="btn sm primary" id="btnTourNext" style="background:#0284c7;">Avanti →</button>
-    </div>
-  </div>
-</div>
-<!-- FULL-SCREEN DUAL-MODE LAUNCHER (v1.0.6: Compact Centered Square Tiles + Slim AeDES) -->
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <svg style="height:51px;width:51px;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 56 56" aria-hidden="true">
-        <path stroke="#2b8fe5" d="M5 15 28 3 51 15 51 41 28 53 5 41Z"/>
-        <path stroke="#6451da" d="M28 53 51 41V15"/>
-        <path stroke="#0cb2d1" d="M5 15 28 28 51 15 M28 28V53"/>
-        <circle cx="28" cy="28" r="4" fill="#0ab375" stroke="none"/>
-      </svg>
+      <button id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo"><svg viewBox="-36 -36 72 72" aria-hidden="true"></svg></button>
       <div>
-        <small id="mlVersionText">v1.0.13</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.14</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>
 
-    <nav class="ml-v3-nav" aria-label="Azioni rapide avvio">
-      <button type="button" id="btnLauncherResume" aria-label="Riprendi rilievo dall'archivio del dispositivo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v5l4 2"/></svg>
-        <span>Riprendi rilievo</span>
-      </button>
-      <button type="button" id="btnLauncherNew" aria-label="Inizia nuovo rilievo su foglio vuoto">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
-        <span>Nuovo</span>
-      </button>
-      <button type="button" id="btnLauncherImport" aria-label="Importa progetto, ZIP portabile, DXF o planimetria">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-        <span>Importa</span>
-      </button>
-    </nav>
-
     <div class="ml-v3-pair">
-      <article class="ml-v3-card">
+      <button type="button" class="ml-v3-card" id="btnLaunchBasic">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14 16 3 30 14M6 12v16h20V12M13 28V17h6v11"/></svg>
-        <b>BASIC</b>
+        <b>Rilievo BASIC</b>
         <h2>Misura Casa</h2>
         <p>Stanze, superfici<br>e quantità</p>
-        <button type="button" id="btnLaunchBasic">Avvia Basic</button>
-      </article>
-      <article class="ml-v3-card expert">
+        <span class="mlStart">Inizia →</span>
+      </button>
+      <button type="button" class="ml-v3-card expert" id="btnLaunchExpert">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 13 7v14l-13 7-13-7V9Zm0 28V16L3 9m13 7 13-7M10 5l13 7v6"/></svg>
-        <b>EXPERT</b>
+        <b>Rilievo EXPERT</b>
         <h2>CAD &amp; OpenBIM</h2>
         <p>Layer, DXF<br>e modelli IFC</p>
-        <button type="button" id="btnLaunchExpert">Avvia Expert</button>
-      </article>
-    </div>
-
-    <div class="ml-v3-sub">
-      <div>
-        <button type="button" class="ml-btn-demo" id="btnLauncherDemo">APRI DEMO</button>
-        <button type="button" id="btnLauncherGuided4x3" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
-      </div>
-      <button type="button" class="ml-btn-guide" id="btnLauncherQuickTour">
-        <span>Guida rapida</span>
-        <small>6 passi per<br>iniziare</small>
+        <span class="mlStart">Inizia →</span>
       </button>
     </div>
 
+    <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>6 passi per iniziare</small> ›</button>
+    <div class="orPair">
+      <button id="btnLauncherDemo" class="orLine" aria-expanded="false" aria-controls="orDemos">Apri demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
+      <button id="btnLauncherGuided4x3" class="orLine" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
+    </div>
+    <div id="orDemos" hidden></div>
     <div class="ml-v3-toggles">
       <label><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
-      <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label>
+      <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label><button id="orPrivacy" aria-label="Informazioni modalità PA">ⓘ</button>
     </div>
-
+    <div class="orPair"><button class="orLine" id="btnLauncherResume">Riprendi ultimo</button><button class="orLine" id="btnLauncherImport">Importa</button></div>
     <button type="button" class="ml-v3-arch-btn" id="btnLauncherArchive">Archivio: 0 rilievi</button>
     <div id="mlStatusText" class="ml-v3-status-note">Archivio sul dispositivo pronto.</div>
     <div id="mlRecentRows" aria-label="Ultimi rilievi salvati sul dispositivo"></div>
@@ -8159,12 +8167,38 @@ const ProjectStore = (() => {
     return { ok: false, verified: false, id, idbDelOk, lsDelOk, mediaRes };
   }
 
-  function resetDemo() {
+  // Geometry extracted from examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc.
+  function createBlockDemo() {
+    const source = [{"code":"PT","name":"Piano Terra - Autorimessa / Garage e Atrio","elevation":0.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.8],[14.0,0.0,14.0,10.0,0.3,2.8],[14.0,10.0,0.0,10.0,0.3,2.8],[0.0,10.0,0.0,0.0,0.3,2.8],[5.5,0.0,5.5,10.0,0.2,2.8],[8.5,0.0,8.5,10.0,0.2,2.8],[0.0,5.2,5.5,5.2,0.1,2.8],[8.5,5.2,14.0,5.2,0.1,2.8]],"rooms":[["PT-CORE","Atrio Scala e Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.8],["PT-SX1","Box Auto 1 (Garage)",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.8],["PT-SX2","Cantina SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.8],["PT-DX1","Box Auto 2 (Garage)",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.8],["PT-DX2","Locale Tecnico / Cantina",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.8]],"openings":[[0,"BAS1",2.5,2.6,2.3,0.0],[0,"BAS2",11.5,2.6,2.3,0.0],[0,"PING",7.0,1.2,2.2,0.0],[4,"PPTSX",4.65,0.9,2.1,0.0],[5,"PPTDX",4.65,0.9,2.1,0.0],[6,"PPT1",2.6,0.8,2.1,0.0],[7,"PPT2",2.6,0.8,2.1,0.0]],"height":2.8},{"code":"P1","name":"Piano Primo - Appartamenti","elevation":3.05,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P1-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P1-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P1-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P1-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P1-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P1-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP11",2.55,1.5,1.4,1.0],[0,"FP12",11.25,1.5,1.4,1.0],[1,"FP13",4.9,1.4,1.4,1.0],[2,"PFP11",2.7,1.4,2.2,0.0],[2,"PFP12",11.1,1.4,2.2,0.0],[3,"FP14",4.9,1.4,1.4,1.0],[4,"PP1SX",4.65,0.9,2.1,0.0],[5,"PP1DX",4.65,0.9,2.1,0.0],[6,"PP11",2.6,0.8,2.1,0.0],[7,"PP12",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P2","name":"Piano Secondo - Appartamenti","elevation":6.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P2-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P2-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P2-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P2-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P2-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P2-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP21",2.55,1.5,1.4,1.0],[0,"FP22",11.25,1.5,1.4,1.0],[1,"FP23",4.9,1.4,1.4,1.0],[2,"PFP21",2.7,1.4,2.2,0.0],[2,"PFP22",11.1,1.4,2.2,0.0],[3,"FP24",4.9,1.4,1.4,1.0],[4,"PP2SX",4.65,0.9,2.1,0.0],[5,"PP2DX",4.65,0.9,2.1,0.0],[6,"PP21",2.6,0.8,2.1,0.0],[7,"PP22",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P3","name":"Piano Terzo - Appartamenti","elevation":8.95,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P3-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P3-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P3-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P3-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P3-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P3-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP31",2.55,1.5,1.4,1.0],[0,"FP32",11.25,1.5,1.4,1.0],[1,"FP33",4.9,1.4,1.4,1.0],[2,"PFP31",2.7,1.4,2.2,0.0],[2,"PFP32",11.1,1.4,2.2,0.0],[3,"FP34",4.9,1.4,1.4,1.0],[4,"PP3SX",4.65,0.9,2.1,0.0],[5,"PP3DX",4.65,0.9,2.1,0.0],[6,"PP31",2.6,0.8,2.1,0.0],[7,"PP32",2.6,0.8,2.1,0.0]],"height":2.7}];
+    const floors=source.map((f,i)=>{
+      const id="fl_"+i, base=(prefix,j,ifcClass)=>({id:id+"_"+prefix+j,globalId:Utils.ifcGuid(),ifcClass});
+      const walls=f.walls.map(([x1,y1,x2,y2,thickness,height],j)=>({
+        ...base("w",j,"IfcWall"),x1,y1,x2,y2,thickness,height,wallCode:(i+1)+"."+(j+1),
+        wallType:j<4?"external":"partition",innerSide:1,thicknessKnown:true
+      }));
+      const rooms=f.rooms.map(([code,use,xy,height],j)=>({
+        ...base("r",j,"IfcSpace"),code,use,height,isTrueInner:true,isExternal:code.endsWith("-BAL"),
+        floorMat:/Camera|Soggiorno/.test(use)?"parquet":"ceramica",poly:xy.map(([x,y])=>({x,y}))
+      }));
+      const openings=f.openings.map(([host,code,distanceFromStart,width,height,zElevation],j)=>{
+        const win=code.startsWith("F");
+        return {...base("o",j,win?"IfcWindow":"IfcDoor"),kind:win?"window":"door",code,hostWallId:walls[host].id,distanceFromStart,width,height,zElevation,side:1,leaves:win?2:1,isEntrance:code==="PING",...(code.startsWith("BAS")?{doorType:"basculante"}:{})};
+      });
+      return {...f,id,globalId:Utils.ifcGuid(),walls,rooms,openings,columns:[],stairs:[],electrical:[],furniture:[]};
+    });
+    const first=floors[0];
+    return {...createEmptyState(),name:"DEMO Palazzina con garage",isDemo:true,projectId:"proj_demo_block",buildingType:"MultiFamily",
+      floors,activeFloorId:first.id,roomHeight:first.height,...Object.fromEntries(["walls","rooms","openings","columns","stairs","electrical","furniture"].map(k=>[k,first[k]]))};
+  }
+  function previewDemo(index){
+    return [createDemoState,createDemoVillettaState,createBlockDemo][index]();
+  }
+  function resetDemo(index=0) {
     clearTimeout(saveT);
     ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = createDemoState();
+    state = previewDemo(index);
     activeProjId = "proj_demo"; state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
     clearHistoryBucket(activeProjId);
@@ -8867,7 +8901,7 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 
@@ -15234,7 +15268,7 @@ const Schedules = (() => {
 })();
 
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.13";
+  const APP_VERSION_NUM = "1.0.14";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -16260,7 +16294,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.13 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.14 — Scope: Active Storey Thermal Envelope (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="6.01">
   <Campus id="campus_1">
     ${[site.lat,site.lon,site.alt].every(Number.isFinite) ? `<Location>
@@ -16648,7 +16682,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei località rapide italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali SISTER/DOCFA (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.13`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.14`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -16686,14 +16720,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.13_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.14_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.13_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.14_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -16752,7 +16786,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.13.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.14.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -16795,7 +16829,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.13 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.14 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -16807,7 +16841,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.13 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.14 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -17148,8 +17182,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.13.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.13.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.14.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.14.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -17185,7 +17219,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.13 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.14 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -17210,7 +17244,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.13.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.14.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -17227,7 +17261,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.13.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.14.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -17363,7 +17397,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"ND")} • ${E(site.gg??"ND")} GG • T<sub>est</sub>=${E(site.tEst??"ND")}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.13</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.14</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -19566,14 +19600,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   let appMode = "expert";
   let mlPaRevealLocal = false;
   function formatLauncherDate(ts) {
-    if (!ts) return "--/--/----";
-    try {
-      const d = new Date(ts);
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yy = d.getFullYear();
-      return `${dd}/${mm}/${yy}`;
-    } catch (_) { return "--/--/----"; }
+    const d=new Date(ts);
+    if(!ts||!Number.isFinite(d.getTime()))return "";
+    return String(d.getDate()).padStart(2,"0")+" "+"gen feb mar apr mag giu lug ago sett ott nov dic".split(" ")[d.getMonth()]+". "+String(d.getFullYear()).slice(-2);
   }
   function getRealSavedProjects() {
     const raw = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []);
@@ -19591,6 +19620,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const n = list.length;
     const stInfo = ProjectStore.getStorageStatus ? ProjectStore.getStorageStatus() : { mode: "indexeddb", error: null, persistent: true };
 
+    document.getElementById("btnLauncherResume").hidden=!n;
     if (archBtn) {
       archBtn.textContent = n === 1 ? "Archivio: 1 rilievo" : `Archivio: ${n} rilievi`;
     }
@@ -19600,7 +19630,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         lbl.textContent = `⚠️ Errore archivio locale (${stInfo.error}) — modalità sola memoria temporanea`;
       } else if (n === 0) {
         lbl.textContent = stInfo.persistent
-          ? "Nessun rilievo salvato sul dispositivo. Inizia con Nuovo, Importa o Apri Demo."
+          ? "Nessun rilievo salvato sul dispositivo. Scegli Basic, Expert o Importa."
           : "Modalità sola memoria (archivio persistente non disponibile). Salva una copia portabile.";
       } else {
         lbl.textContent = stInfo.persistent
@@ -19624,8 +19654,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         btn.className = "ml-v3-row";
         btn.dataset.projId = rec.id;
         const sp = document.createElement("span");
-        sp.textContent = `${idx + 1} - ${prov} - ${addrShown} - ${dtStr}`;
-        btn.appendChild(sp);
+        const town=String(d.site?.comune||"").trim();
+        sp.textContent=paModeActive&&!mlPaRevealLocal?addrShown:[rawAddr,town&&town!==rawAddr?town:""].filter(Boolean).join(" – ")+(prov==="--"?"":" ("+prov+")");
+        const date=document.createElement("small");date.textContent=dtStr;
+        btn.append(sp,date);
         btn.addEventListener("click", async () => {
           await ProjectStore.loadProjectById(rec.id);
           setAppMode(appMode, { persist: false, notify: false });
@@ -19718,12 +19750,15 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const bExpert = document.getElementById("btnLaunchExpert");
     const bSwitch = document.getElementById("btnModeSwitch");
     const bResume = document.getElementById("btnLauncherResume");
-    const bNew = document.getElementById("btnLauncherNew");
     const bImport = document.getElementById("btnLauncherImport");
-    const bDemo = document.getElementById("btnLauncherDemo");
-    for(const button of [bBasic,bExpert]) button?.addEventListener("click",()=>queueMicrotask(()=>SurveyFlow.start()));
-    if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
-    if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
+    for(const [button,mode] of [[bBasic,"basic"],[bExpert,"expert"]]){
+      button.addEventListener("click",()=>{
+        if(!document.getElementById("modeLauncher").classList.contains("open"))return;
+        setAppMode(mode,{persist:true,notify:false});
+        document.querySelector('[data-tab="plan2d"]').click();
+        Plan2D.fitView();
+      });
+    }
     if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));
     const openArchivePicker = async () => {
       await ProjectStore.refreshProjectList();
@@ -19736,28 +19771,19 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       setAppMode(appMode, { persist: false, notify: false });
       await openProjectModal({ realOnly: true });
     };
-    if (bResume) bResume.addEventListener("click", openArchivePicker);
+    if (bResume) bResume.addEventListener("click",()=>document.querySelector("#mlRecentRows button")?.click());
     document.getElementById("btnLauncherArchive")?.addEventListener("click", openArchivePicker);
     document.getElementById("btnLauncherQuickTour")?.addEventListener("click", () => {
-      setAppMode("basic", { persist: false, notify: false });
       GuidedTour.start({ useGuidedSandbox: true });
     });
     document.getElementById("btnMlPaReveal")?.addEventListener("click", () => {
       mlPaRevealLocal = !mlPaRevealLocal;
       refreshModeLauncherStatus();
     });
-    if (bNew) bNew.addEventListener("click", () => {
-      setAppMode(appMode, { persist: true, notify: false });
-      ProjectStore.clearAllForNewSurvey();
-    });
     if (bImport) bImport.addEventListener("click", () => {
       setAppMode(appMode, { persist: true, notify: false });
       const inp = document.getElementById("inputImportJSON");
       if (inp) inp.click();
-    });
-    if (bDemo) bDemo.addEventListener("click", () => {
-      ProjectStore.resetDemo();
-      setAppMode("basic", { persist: false, notify: true });
     });
     const bbBar = document.getElementById("basicBottomBar");
     const bbLeft = document.getElementById("bbScrollLeft");
@@ -28226,7 +28252,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.13",
+      appVersion: "v1.0.14",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -28285,9 +28311,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.13 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.14 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.13",
+      "Segnalazione utente — OpenRilievo BIM v1.0.14",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -28312,7 +28338,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.13)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.14)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -28360,91 +28386,225 @@ const FeedbackHub = (() => {
 
   return { open, init, analyzeFeedback, toggleDictation, sendFeedbackEmail };
 })();
-const GuidedTour = (() => {
-  const HINTS_KEY = "openrilievo_seen_hints_v108";
-  const STEPS = [
-    { sel: "#btnBasicActRoom, #btnQuickRoom, #bbRoom", title: "1. Crea il vano (stanza 4 × 3 m)", body: "Parti dalla stanza temporanea <b>4,00 × 3,00 m</b> (H = 2,70 m). Il tour usa una prova temporanea: nessun rilievo personale viene modificato." },
-    { sel: "#canvas2D", title: "2. Misura una parete", body: "Tocca una parete o la sua quota in 2D per leggere e regolare la lunghezza reale (<b>4,00 m</b> / <b>3,00 m</b>)." },
-    { sel: "#cmdBar, #btnVoiceBar, #btnBasicActOpening", title: "3. Aggiungi una finestra (120 × 150 cm)", body: "Esegui il comando già predisposto per aggiungere una finestra <b>120 × 150 cm</b> sulla parete <b>1.2</b>. Nessun microfono viene attivato automaticamente." },
-    { sel: "#btnBasicActQty, [data-tab='schedules']", title: "4. Leggi le quantità", body: "Il pavimento resta di <b>12,00 m²</b>, il foro finestra misura <b>1,80 m²</b> e le pareti nette scendono a <b>36,00 m²</b>." },
-    { sel: "#btnPassa3D, [data-tab='view3d']", title: "5. Controlla in 3D", body: "Passa alla vista 3D per verificare volumi, aperture e quote, poi torna alla pianta 2D." },
-    { sel: "#btnProjectModal, #btnExportModal", title: "6. Salva e ritrova una copia", body: "Usa <b>💾 Progetti</b> → <b>Salva una copia… (.ZIP)</b> per conservare dati e foto in un file portabile riapribile sul dispositivo o in una cartella scelta da te." }
-  ];
-  let idx = 0, active = false, lastFocused = null;
-  function renderStep() {
-    const ov = document.getElementById("tourOverlay"), sp = document.getElementById("tourSpotlight"), cd = document.getElementById("tourCard");
-    if (!active) {
-      if (ov) ov.classList.remove("open");
-      if (cd) cd.classList.remove("open");
-      if (sp) sp.style.display = "none";
-      if (lastFocused && typeof lastFocused.focus === "function" && document.contains(lastFocused)) { try { lastFocused.focus(); } catch (_) {} }
-      lastFocused = null; return;
-    }
-    const step = STEPS[idx];
-    if (ov) ov.classList.add("open");
-    if (cd) cd.classList.add("open");
-    const bdg = document.getElementById("tourStepBadge"); if (bdg) bdg.textContent = `Guida rapida · ${idx + 1} / ${STEPS.length}`;
-    const ttl = document.getElementById("tourTitle"); if (ttl) ttl.textContent = step.title;
-    const bdy = document.getElementById("tourBody"); if (bdy) bdy.innerHTML = step.body;
-    const bPrev = document.getElementById("btnTourPrev"), bNext = document.getElementById("btnTourNext"), bReal = document.getElementById("btnTourStartReal");
-    if (bPrev) bPrev.disabled = (idx === 0);
-    if (bNext) bNext.textContent = (idx === STEPS.length - 1) ? "Resta nella prova" : "Avanti →";
-    if (bReal) bReal.style.display = (idx === STEPS.length - 1) ? "inline-flex" : "none";
-    let target = null;
-    for (const s of String(step.sel || "").split(",").map(x => x.trim())) {
-      const el = document.querySelector(s);
-      if (el) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { target = el; break; } }
-    }
-    if (target && sp) {
-      const r = target.getBoundingClientRect();
-      sp.style.display = "block"; sp.style.left = Math.max(2, r.left - 4) + "px"; sp.style.top = Math.max(2, r.top - 4) + "px";
-      sp.style.width = (r.width + 8) + "px"; sp.style.height = (r.height + 8) + "px";
-    } else if (sp) sp.style.display = "none";
+const StartScreen=(()=>{
+const by=id=>document.getElementById(id);
+const titles=['Appartamento','Villetta','Palazzina'];
+const captions=['Un piano','Due piani','Con garage'];
+const number=v=>v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function modal(title){
+ const d=document.createElement('dialog');d.className='orSheet';d.setAttribute('aria-label',title);
+ const heading=document.createElement('h2');heading.textContent=title;
+ const exit=document.createElement('button');exit.textContent='×';exit.className='orClose';exit.setAttribute('aria-label','Chiudi');exit.onclick=()=>d.close();
+ d.append(exit,heading);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});return d;
+}
+function stats(st){
+ const floors=st.floors?.length?st.floors:[st];
+ return floors.map(f=>{
+  const rooms=f.rooms.filter(r=>!Utils.isRoomExternal(r));
+  const area=rooms.reduce((sum,r)=>sum+Utils.computeRoomNetArea(r,f.walls,f.columns).netArea,0);
+  const external=f.rooms.filter(Utils.isRoomExternal).reduce((sum,r)=>sum+Utils.polygonMetrics(r.poly).area,0);
+  return {code:f.code||'PT',rooms:rooms.length,area,external,h:f.height||st.roomHeight};
+ });
+}
+function details(i){
+ const d=modal(titles[i]),rows=stats(ProjectStore.previewDemo(i));
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0),ext=sum('external');
+ d.insertAdjacentHTML('beforeend','<div class="orDrawing">'+art(i)+'</div><div class="orMetrics"><b>'+number(sum("area"))+' m²<small>Superficie interna</small></b><b>'+sum("rooms")+'<small>Vani interni</small></b></div>'+
+ rows.map(r=>'<p class="orFloor"><b>'+r.code+'</b> '+number(r.area)+' m² · '+r.rooms+' vani <strong>H '+number(r.h)+' m</strong></p>').join('')+
+ (ext?'<p>Balconi esclusi dal totale · '+number(ext)+' m²</p>':'')+(i===2?'<small>Inclusi box, cantine e spazi comuni. Geometria semplificata dal modello IFC di esempio.</small>':'')+
+ '<button class="orGo" id="openDemo">Apri '+titles[i].toLowerCase()+' →</button>');
+ d.querySelector('#openDemo').onclick=()=>{
+  d.close();ProjectStore.resetDemo(i);UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
+  document.querySelector('[data-tab="plan2d"]').click();Plan2D.fitView();
+ };
+ d.showModal();
+}
+function init(){
+ const list=by('orDemos'),toggle=by('btnLauncherDemo');
+ list.replaceChildren();
+ titles.forEach((name,i)=>{
+  const b=document.createElement('button');b.id='orDemo'+i;b.innerHTML=art(i)+'<b>'+name+'</b><small>'+captions[i]+'</small>';
+  b.onclick=()=>details(i);list.append(b);
+ });
+ toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))};
+ by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
+ const logo=by('logoReplay'),svg=logo.querySelector('svg');
+ function replay(auto){
+  cancelAnimationFrame(svg.frame);
+  if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,2600);
+  const start=performance.now();
+  function frame(t){draw(svg,1,t-start);if(t-start<2500)svg.frame=requestAnimationFrame(frame)}
+  frame(start);
+ }
+ logo.onclick=()=>replay(false);replay(true);
+}
+const planLines='M15 76V16H105V76H68 M55 76H15 M55 76V64A12 12 0 0 1 67 76 M58 16V35 M58 46V76 M58 46H70 M81 46H105 M58 35H69A11 11 0 0 0 58 24 M70 46V35A11 11 0 0 1 81 46 M15 50H28 M39 50H58 M28 50V61A11 11 0 0 0 39 50';
+const plans='<path d="'+planLines+'" stroke-width="1.7"/><path d="M22 22H44V40H22Z M22 26H44 M33 22V26 M20 55H25V70H20Z M76 24H95V33H76Z M80 21H91M80 36H91 M76 55H97V62H76Z M87 66H97V72H87Z" stroke-width=".8"/><path stroke="#008882" stroke-width="3" d="M26 16H43 M73 16H95 M105 55V68 M27 76H43"/>';
+function art(n,mode=0){
+const green='#007e76';
+let base=plans;
+let draft='<path stroke="#88a4ab" stroke-width=".6" d="M6 80L116 78 M13 6V86 M107 8V85 M6 13H114 M8 83L110 80"/>';
+
+if(mode===0&&n>0){
+let h=n===1?46:62, x=n===1?13:21, w=n===1?59:47,l=n===1?34:27,z=80-h;
+let face='<path fill="#fffdf7" stroke-width="1.5" d="M0 0H'+w+'V'+h+'H0Z"/>';
+for(let k=0;k<(n===1?2:4);k++){let y=4+k*(n===1?22:15);face+='<g transform="translate(0 '+y+')"><path fill="#d8eeec" d="M6 0H17V9H6Z M'+(w-17)+' 0h11v9h-11Z"/><path d="M11 0V9 M'+(w-12)+' 0v9 M-2 11H'+(w+2)+' M3 6H20V11H3Z"/></g>'}
+face+='<path d="M'+(w/2-4)+' '+h+'v-14h8v14"/>';
+let side='<path fill="#e1e9e9" d="M0 0H'+l+'V'+h+'H0Z"/>';
+for(let y=4;y<h-5;y+=n===1?22:15)side+='<path d="M5 '+y+'h6v9H5Z M17 '+y+'h6v9H17Z"/>';
+let top=n===1?'<path fill="#fffaf0" d="M9 29L28 7 92 14 111 33 72 37Z"/><path fill="#d8edeb" d="M9 29L28 7 92 14 72 37Z"/><path d="M13 26L74 34 M25 13L88 20 M38 8V3H44V9 M69 38L92 14"/>' :'<path fill="white" d="M18 11L46 4 98 11 69 20 18 14Z M18 11L69 17 98 9 M68 17V21"/>';
+let garage=n===2?'<path fill="white" d="M59 60L82 53 114 57V76L91 85 59 81Z"/><path fill="#d3e6e5" d="M91 64L114 57V76L91 85Z"/><path d="M59 60L91 64V85 M63 81V64L87 67V84 M63 68L87 71 M63 72L87 75 M63 76L87 79"/>':'';
+base='<g transform="translate('+x+' '+(z-w*.13)+') skewY(7.4)">'+face+'</g><g transform="translate('+(x+w)+' '+z+') skewY(-16)">'+side+'</g>'+top+garage+'<path stroke="#668986" stroke-width=".7" d="M4 72L92 84 M2 74L72 82 M69 83L116 70 M103 74V51 M100 68L103 62 108 57 M9 76V60 M5 62Q1 55 6 53 Q11 45 14 55 Q16 63 5 62"/>';
+draft='<path stroke="#9eaaa9" stroke-width=".55" d="M5 10L119 24 M4 70L118 85 M'+(x+w)+' 6V89 M'+x+' 7V84 M2 78L115 65"/>';
+}
+const shade=n?Array.from({length:10},(_,i)=>'<path d="M'+(n===1?73:69)+' '+(n===1?40+i*3:24+i*3)+'l'+(n===1?31:25)+' -14"/>').join(''):'<path d="M17 23L24 16M17 29L30 16M17 35L22 30M80 76L104 52M86 76L104 58M92 76L104 64"/>';
+base+='<g opacity=".36" stroke-width=".65">'+shade+'</g>';
+draft+='<path d="M3 73 Q47 80 114 83 M7 72L101 84 M29 7L114 18" stroke-width=".6" opacity=".36"/>';
+return '<svg class="art" viewBox="0 0 120 92" aria-hidden="true" style="stroke:#173a51;stroke-width:1.45">'+(mode===0?draft+'<g transform="translate(1.15 -.95) rotate(-.6 60 46)" opacity=".34">'+base+'</g>':'')+base+'</svg>'}
+function draw(svg,i,t){
+const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
+let lift=i?ease((t-650)/950):1,shift=i?ease((t-280)/1000):1,turn=i?ease((t-1150)/1350):ease(t/2050);
+let a=i?.21*shift+(.785398-.21)*turn:Math.PI/4+2*Math.PI*turn,tilt=1-.5*shift;
+let pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[19*(x*Math.cos(a)-y*Math.sin(a)),19*(x*Math.sin(a)+y*Math.cos(a))]);
+let near=pts.reduce((n,p,k)=>p[1]>pts[n][1]?k:n,0),p=(k,z)=>[pts[(k+4)%4][0],pts[(k+4)%4][1]*tilt+(1-2*z)*16*lift],s='';
+function line(points,c,w=4,opacity=1){s+='<polyline points="'+points.map(x=>x.join(',')).join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+opacity+'"/>'}
+let blue='#2352c9',cyan='#089fc9',green='#03afa6';
+if(i&&lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="matrix('+[Math.cos(a),Math.sin(a)*tilt,-Math.sin(a),Math.cos(a)*tilt,0,16*lift].join(' ')+')" opacity="'+(1-lift)+'" stroke="'+green+'" stroke-width="2.8"><path d="M-3 -19V-6M-3 3V19M-19 2H-12M-6 2H-3M-3 -4H7M15 -4H19"/></g>'}
+if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue);line([p(k,1),p(near,1)],j<0?blue:green)}line([p(near,1),p(near,0)],green,4,lift)}
+svg.innerHTML=s}
+
+return {init,modal,stats};
+})();
+const GuidedTour=(()=>{
+ const key='openrilievo_seen_hints_v108',by=id=>document.getElementById(id);
+ const lessons=[
+ ['Crea il tuo primo vano','Genera la stanza di prova da 4 × 3 metri. Altezza 2,70 m.','Crea vano · 4 × 3 m'],
+ ['Seleziona la parete 1.2','Tocca il numero del lato destro, lungo 3 m.',''],
+ ['Aggiungi una finestra','Esegui il comando di esempio sulla parete selezionata.','Esegui'],
+ ['Verifica le quantità','Quanti m² di parete restano sottraendo la finestra?',''],
+ ['Controlla il modello','Restano 36,00 m² netti. Osserva la posizione della finestra in 3D.','Passa al 3D'],
+ ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova']
+ ];
+ const courses=[
+ ['Voce e comandi','Apri Comandi. Digita oppure attiva il microfono e detta la misura. Controlla la frase e premi ▶.','Quale comando crea una stanza di 12 m²?','Crea stanza 4 per 3','Crea stanza 4 per 4','Moltiplica larghezza e profondità.'],
+ ['Vani adiacenti','Seleziona il muro condiviso. Indica il codice della parete e la profondità del nuovo vano.','Dove agganci il vano per estendere il lato destro della stanza 1?','Parete 1.2','Parete 1.4','Nella stanza rettangolare di prova la 1.4 è a sinistra.'],
+ ['PDF catastale','In Expert apri PDF catastale. Verifica una distanza nota dopo il riconoscimento e prima di accettare la geometria.','Una parete ricostruita misura 3,60 m. Il laser legge 4 m. Quale valore inserisci come misura reale?','4,00 m','3,60 m','Usa la misura del sopralluogo per ricalcolare la scala.'],
+ ['Foto parete','Seleziona il muro, apri Foto parete e indica gli spigoli in ordine. Controlla le aperture prima di confermarle.','Come rettifichi una parete?','Indico i quattro spigoli','Seleziono solo il centro','Gli spigoli individuano la prospettiva del muro.'],
+ ['Foto 360°','Nella scheda Foto 360 associa la panoramica al vano. Controlla gli elementi suggeriti prima di accettarli.','Quale immagine usi per esplorare tutto il vano?','Panoramica sferica','Prospetto rettificato','Un prospetto descrive un solo lato.'],
+ ['Impianti e radiatori','Apri Impianti in Expert. Posiziona il terminale sul muro e controllane le proprietà.','Manca il radiatore nel modello. Come procedi?','Verifico se esistono altri terminali','Segno sempre il vano come freddo','Potrebbe esserci uno split o un altro terminale.'],
+ ['Abachi e RAI','Controlla superficie del pavimento, superficie illuminante e parte apribile. Verifica i requisiti applicabili al caso reale.','Qual è il rapporto tra 1,50 m² apribili e 12 m² di pavimento?','1/8','1/12','Dividi la superficie apribile per quella del vano.'],
+ ['Esporta DXF e IFC','In Expert apri Esporta. Controlla il file generato nel programma di destinazione.','Per scambiare un modello BIM con proprietà scegli…','IFC','DXF 2D','Il DXF 2D serve per la tavola CAD.'],
+ ['Salvataggio e ripristino','In Salvataggio scegli Salva una copia. Conserva lo ZIP fuori dal browser. Controlla gli allegati e prova Importa.','Cosa rimane se cancelli i dati del sito?','Lo ZIP conservato nella cartella personale','L’archivio del browser','La cancellazione può rimuovere i dati locali.'],
+ ['Misure e muri','Scegli il primo punto. Punta nella direzione voluta e digita la lunghezza. Invio conferma il segmento, ✓ conclude.','Come termini il muro concatenato?','Premo ✓ Fine','Aggiungo un altro vertice','Un nuovo vertice aggiunge un segmento.'],
+ ['Infissi','Seleziona la parete. Imposta larghezza e altezza, poi verifica la quota del davanzale.','La finestra è alta 1,40 m, il davanzale è a 1 m. Dove arriva la sommità?','2,40 m','1,40 m','Somma altezza e quota del davanzale.'],
+ ['Arredi','Seleziona un arredo per accedere alle proprietà. Per gli armadi, + e − modificano il numero di moduli.','Come accorci un armadio modulare?','Rimuovo un modulo con −','Cambio zoom','Lo zoom modifica solo la vista.']
+ ];
+ let dialog,step=0,model,tip,pick=false;
+ function seen(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+ function mark(k){try{localStorage.setItem(key,JSON.stringify({...seen(),[k]:Date.now()}))}catch{}}
+ function resetFeatureHints(){try{localStorage.removeItem(key)}catch{} Utils.toast('Suggerimenti riattivati.')}
+ function showFeatureHint(k,msg,n=0){
+  if(pick||dialog?.open||seen()[k]||seen().mute||by('modeLauncher').classList.contains('open'))return false;
+  tip?.remove();const el=tip=document.createElement('div');el.className='orHint';el.dataset.hint=k;el.setAttribute('role','region');el.setAttribute('aria-label','Suggerimento');
+  el.innerHTML='<p></p><div><button>Ho capito</button><button>Mostrami come</button><button>Disattiva</button></div>';
+  el.querySelector('p').textContent=msg;document.body.append(el);
+  queueMicrotask(()=>{
+   const box=document.querySelector('.modal-backdrop.open:not(#modeLauncher) > .modal');
+   if(box&&el.isConnected)box.querySelector('h3')?.after(el);
+  });
+  el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{el.remove();mark(i===2?'mute':k);if(i===1)lesson(n)});
+  setTimeout(()=>{if(el.isConnected){mark(k);el.remove()}},11500);return true;
+ }
+ function close(){dialog?.close();dialog=null;model=null}
+ function sheet(title){
+  close();tip?.remove();const d=dialog=StartScreen.modal(title);
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  d.addEventListener('close',()=>{if(dialog===d){dialog=null;model=null}});
+  return d;
+ }
+ function lesson(n){
+  const [name,body,q,yes,no,hint]=courses[n],d=sheet(name);
+  d.insertAdjacentHTML('beforeend','<p></p><strong></strong><div class="answers"></div><p role="status"></p><button class="orGo">Tutte le lezioni</button>');
+  d.querySelector('p').textContent=body;d.querySelector('strong').textContent=q;
+  for(const a of Math.random()<.5?[yes,no]:[no,yes]){
+   const b=document.createElement('button');b.textContent=a;b.onclick=()=>{
+    d.querySelector('[role=status]').textContent=a===yes?'Corretto. Puoi provare lo strumento nel disegno.':hint;
+    if(a===yes){mark('lesson'+n);b.className='orGo';d.querySelectorAll('.answers button').forEach(x=>x.disabled=true)}
+   };d.querySelector('.answers').append(b)
   }
-  function start(opts = {}) {
-    lastFocused = document.activeElement;
-    if (opts.useGuidedSandbox !== false && typeof ControlManage !== "undefined" && ControlManage.startGuidedRoom4x3) ControlManage.startGuidedRoom4x3();
-    idx = 0; active = true; renderStep();
-  }
-  function close() { active = false; renderStep(); }
-  function finishAndStartOwnSurvey() {
-    close();
-    if (typeof ProjectStore !== "undefined" && ProjectStore.resetEmptyImmediate) {
-      ProjectStore.resetEmptyImmediate({ roomHeight: 2.70, northDeg: 0 });
-      if (typeof Plan2D !== "undefined" && Plan2D.fitView) Plan2D.fitView();
-      Utils.toast("✨ Foglio vuoto pronto per il tuo rilievo.", 3200);
-    }
-  }
-  function getSeenHints() { try { return JSON.parse(localStorage.getItem(HINTS_KEY) || "{}"); } catch (_) { return {}; } }
-  function showFeatureHint(featureKey, message) {
-    if (!featureKey || !message) return false;
-    const seen = getSeenHints();
-    if (seen[featureKey]) return false;
-    seen[featureKey] = Date.now();
-    try { localStorage.setItem(HINTS_KEY, JSON.stringify(seen)); } catch (_) {}
-    Utils.toast(`💡 ${message}`, 4200);
-    return true;
-  }
-  function resetFeatureHints() {
-    try { localStorage.removeItem(HINTS_KEY); } catch (_) {}
-    Utils.toast("💡 Suggerimenti contestuali riattivati per ogni funzione.", 3400);
-  }
-  function init() {
-    const bPrev = document.getElementById("btnTourPrev"), bNext = document.getElementById("btnTourNext"), bClose = document.getElementById("btnTourClose"), bReal = document.getElementById("btnTourStartReal"), ov = document.getElementById("tourOverlay");
-    if (bPrev) bPrev.addEventListener("click", () => { if (idx > 0) { idx--; renderStep(); } });
-    if (bNext) bNext.addEventListener("click", () => { if (idx < STEPS.length - 1) { idx++; renderStep(); } else close(); });
-    if (bClose) bClose.addEventListener("click", close);
-    if (bReal) bReal.addEventListener("click", finishAndStartOwnSurvey);
-    if (ov) ov.addEventListener("click", close);
-    document.addEventListener("keydown", (e) => {
-      if (!active) return;
-      if (e.key === "Escape") close();
-      else if (e.key === "ArrowRight" && idx < STEPS.length - 1) { idx++; renderStep(); }
-      else if (e.key === "ArrowLeft" && idx > 0) { idx--; renderStep(); }
-    });
-    window.addEventListener("resize", () => { if (active) renderStep(); });
-  }
-  return { init, start, close, finishAndStartOwnSurvey, showFeatureHint, resetFeatureHints, getStepCount: () => STEPS.length };
+  d.lastElementChild.onclick=help;d.showModal()
+ }
+ const tools={
+  bbRoom:1,btnQuickRoom:1,btnBasicActRoom:1,btnVoiceBar:0,bbMic:0,btnBgPlanModal:2,bbCatasto:2,mmWallPhoto:3,btnModeEqui:4,bbMep:5,fm12:5,btnBasicActQty:6,btnExportModal:7,btnProjectModal:8,btnToolWall:9,bbWall:9,btnPickWallChain:9,bbOpenings:10,btnBasicActOpening:10,bbFurniture:11
+ };
+ function topic(el){return tools[el.id]??({photo360:4,schedules:6}[el.dataset.tab])}
+ function stopPick(){pick=false;by('orPick')?.remove();by('orHelp').setAttribute('aria-pressed','false')}
+ function help(){
+  if(pick){stopPick();return}
+  const d=sheet('Aiuto e percorsi guidati');
+  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orTour">Primo rilievo · 6 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
+  by('orTour').onclick=()=>start();by('orReset').onclick=()=>{resetFeatureHints();close()};
+  by('orExplain').onclick=()=>{close();pick=true;by('orHelp').setAttribute('aria-pressed','true');const p=document.createElement('button');p.id='orPick';p.textContent='Tocca un comando per scoprirlo · Annulla ×';p.onclick=stopPick;document.body.append(p)};
+  courses.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=(seen()['lesson'+i]?'✓ ':'')+name+' ›';b.onclick=()=>lesson(i);d.append(b)});d.showModal()
+ }
+ function createRoom(){
+  const s=ProjectStore.createEmptyState(),poly=[{x:0,y:0},{x:4,y:0},{x:4,y:3},{x:0,y:3}];
+  s.name='Esercitazione 4 × 3';s.projectId=Utils.uid('tour');
+  s.rooms.push({id:'r1',globalId:Utils.ifcGuid(),code:'VANO 01',ifcClass:'IfcSpace',use:'Stanza',height:2.7,isTrueInner:true,floorMat:'parquet',poly});
+  s.walls=poly.map((p,i)=>({id:'w'+i,globalId:Utils.ifcGuid(),wallCode:'1.'+(i+1),ifcClass:'IfcWall',wallType:'external',height:2.7,thickness:.3,innerSide:1,x1:p.x,y1:p.y,x2:poly[(i+1)%4].x,y2:poly[(i+1)%4].y}));
+  return s
+ }
+ function exportTraining(){
+  const data=JSON.stringify(model),manifest={format:'OpenRilievo_PortableZip_v1',appVersion:Exporters.APP_VERSION_TAG,projectId:model.projectId,projectName:model.name,revision:1,createdAt:new Date().toISOString(),projectJsonSha256:Security.sha256Hex(data),photosExpected:0,photosIncluded:0,photosExcluded:0,isPartial:false,media:[]};
+  const zip=Exporters.buildPortableZipBlob([{name:'manifest.json',content:JSON.stringify(manifest)},{name:'progetto.json',content:data}]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='OpenRilievo_Esercitazione.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+function scene(k){
+if(k>4)return '<svg class="scene" viewBox="0 0 310 184"><g stroke="#224662" stroke-linejoin="round"><path fill="#f3e4c9" d="M25 111L130 66 284 106 177 161Z"/><path fill="#ecf1f8" d="M25 111V54L130 9V66Z"/><path fill="#cfe4ee" fill-rule="evenodd" d="M130 9L284 49V106L130 66Z M176 36L238 52V84L176 68Z"/><path fill="#effcfc" stroke="#00877a" stroke-width="2" d="M176 36L238 52V84L176 68Z M207 44V76"/><path fill="#d2dde9" d="M25 111V101L177 151 284 96V106L177 161Z"/><path stroke-width="3" d="M25 54L130 9 284 49" fill="none"/></g></svg>';
+if(!k)return '<div class="scene blank">Tavola vuota</div>';
+return '<div class="scene"><div class="floor"><b>VANO 01</b><br>12,00 m²'+(k>2?'<div class="window"></div>':'')+'</div>'+[1,2,3,4].map(n=>'<button class="wall w'+n+(n===2&&k<3?' focus':'')+'" '+(k===1?'':'disabled')+'>1.'+n+'</button>').join('')+'</div>'}
+
+ function start(){
+  const d=sheet('Primo rilievo');d.id='orPractice';d.insertAdjacentHTML('beforeend','<div id="orLesson"></div>');render(0);d.showModal()
+ }
+ function render(k){
+  step=k;
+  const panel=by('orLesson');
+  if(k===6){panel.innerHTML='<h3>Prova completata</h3><p>Download richiesto. Verifica lo ZIP tra i download e usa Importa per riaprire la stanza.</p><button class="orGo">Fine</button>';panel.querySelector('button').onclick=close;return}
+  const [title,msg,cta]=lessons[k];
+  panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 6 · Prova separata</span><progress max="6" value="'+(k+1)+'"></progress>'+scene(k)+'<h3>'+title+'</h3><p>'+msg+'</p>'+(k===2?'<code>Aggiungi finestra 120×150 su parete 1.2</code>':'')+(k===3?'<small>14 × 2,70 − 1,20 × 1,50</small><div class="answers"><button>37,80 m²</button><button>36,00 m²</button></div>':'')+'<p role="status"></p>'+(cta?'<button class="orGo" id="btnTourNext">'+cta+'</button>':'')+(k?'<button id="btnTourPrev">Indietro</button>':'');
+  const feedback=msg=>panel.querySelector('[role=status]').textContent=msg;
+  if(k===1)panel.querySelectorAll('.wall').forEach((b,i)=>b.onclick=()=>{if(model.walls[i].wallCode==='1.2')render(2);else feedback('Hai toccato '+b.textContent+'. Prova il lato destro.')});
+  if(k===3)panel.querySelectorAll('.answers button').forEach(b=>b.onclick=()=>{
+   const area=Utils.polygonMetrics(model.rooms[0].poly),win=model.openings[0];
+   const net=area.perim*model.roomHeight-win.width*win.height;
+   if(Math.abs(parseFloat(b.textContent.replace(',','.'))-net)<.001)render(4);else feedback('Sottrai anche gli 1,80 m² della finestra.')
+  });
+  if(k)by('btnTourPrev').onclick=()=>render(k-1);
+  if(cta)by('btnTourNext').onclick=()=>{
+   if(!k)model=createRoom();
+   if(k===2)model.openings=[{id:'f1',globalId:Utils.ifcGuid(),ifcClass:'IfcWindow',code:'F1',kind:'window',hostWallId:model.walls[1].id,distanceFromStart:1.5,width:1.2,height:1.5,zElevation:1,side:1,leaves:2}];
+   if(k===5)exportTraining();
+   render(k+1)
+  };
+  dialog.scrollTop=0
+ }
+ function init(){
+  StartScreen.init();by('orHelp').onclick=help;
+  document.addEventListener('keydown',e=>{if(pick&&e.key==='Escape')stopPick()},true);
+  document.addEventListener('click',e=>{
+   const el=e.target.closest('button,[role=tab],label[for]');if(!el||el.closest('.orSheet,.orHint,#modeLauncher')||el.id==='orPick'||el.id==='orHelp')return;
+   const n=topic(el);
+   if(tip?.isConnected){mark(tip.dataset.hint);tip.remove()}
+   if(pick){
+    e.preventDefault();e.stopImmediatePropagation();stopPick();
+    if(n!==undefined)return lesson(n);
+    const d=sheet('Strumento');const p=document.createElement('p');p.textContent=el.title||el.getAttribute('aria-label')||el.innerText||'Consulta la guida dei comandi.';d.append(p);d.showModal();return
+   }
+   if(e.isTrusted&&n!==undefined&&!el.closest('.modal-backdrop'))showFeatureHint('tool'+n,courses[n][1],n);
+  },true)
+ }
+ return {init,start,close,finishAndStartOwnSurvey:close,showFeatureHint,resetFeatureHints,getStepCount:()=>lessons.length,help}
 })();
 const ControlManage = (() => {
   const EXPERT_THERMAL_UI_ENABLED = false;
@@ -28529,7 +28689,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.13",
+      version: "v1.0.14",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -28554,7 +28714,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.13 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.14 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -28655,7 +28815,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.13",
+      version: "v1.0.14",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -28699,7 +28859,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.13_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.14_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -29311,7 +29471,7 @@ const Desktop12=(()=>{
    if(ev.target.closest("#sfDone")&&!localStorage.getItem("or.start12")){localStorage.setItem("or.start12","1");setTimeout(()=>{if(!document.querySelector("dialog[open]"))guide()},100)}
    const b=ev.target.closest("button");if(!b)return;
    const tip={btnPickWallChain:"Clic iniziale, punta, digita la misura e premi Invio. ✓ Fine conclude.",btnQuickRoom:"Imposta larghezza e profondità. La prima misura è il lato orizzontale.",btnBgPlanModal:"Verifica la scala su un muro misurato.",fm12:"Doppio clic sulla presa per configurare la placca.",btnToolWall:"Scegli un muro singolo o una catena di segmenti."}[b.id];
-   if(tip)GuidedTour.showFeatureHint("v12"+b.id,tip);
+   if(tip&&b.id==="fm12")GuidedTour.showFeatureHint("v12"+b.id,tip);
   },true);
   let frame=0;function update(){
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{

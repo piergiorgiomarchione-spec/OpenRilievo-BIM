@@ -2159,14 +2159,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   let appMode = "expert";
   let mlPaRevealLocal = false;
   function formatLauncherDate(ts) {
-    if (!ts) return "--/--/----";
-    try {
-      const d = new Date(ts);
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yy = d.getFullYear();
-      return `${dd}/${mm}/${yy}`;
-    } catch (_) { return "--/--/----"; }
+    const d=new Date(ts);
+    if(!ts||!Number.isFinite(d.getTime()))return "";
+    return String(d.getDate()).padStart(2,"0")+" "+"gen feb mar apr mag giu lug ago sett ott nov dic".split(" ")[d.getMonth()]+". "+String(d.getFullYear()).slice(-2);
   }
   function getRealSavedProjects() {
     const raw = (ProjectStore.getProjectList ? ProjectStore.getProjectList() : []);
@@ -2184,6 +2179,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const n = list.length;
     const stInfo = ProjectStore.getStorageStatus ? ProjectStore.getStorageStatus() : { mode: "indexeddb", error: null, persistent: true };
 
+    document.getElementById("btnLauncherResume").hidden=!n;
     if (archBtn) {
       archBtn.textContent = n === 1 ? "Archivio: 1 rilievo" : `Archivio: ${n} rilievi`;
     }
@@ -2193,7 +2189,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         lbl.textContent = `⚠️ Errore archivio locale (${stInfo.error}) — modalità sola memoria temporanea`;
       } else if (n === 0) {
         lbl.textContent = stInfo.persistent
-          ? "Nessun rilievo salvato sul dispositivo. Inizia con Nuovo, Importa o Apri Demo."
+          ? "Nessun rilievo salvato sul dispositivo. Scegli Basic, Expert o Importa."
           : "Modalità sola memoria (archivio persistente non disponibile). Salva una copia portabile.";
       } else {
         lbl.textContent = stInfo.persistent
@@ -2217,8 +2213,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         btn.className = "ml-v3-row";
         btn.dataset.projId = rec.id;
         const sp = document.createElement("span");
-        sp.textContent = `${idx + 1} - ${prov} - ${addrShown} - ${dtStr}`;
-        btn.appendChild(sp);
+        const town=String(d.site?.comune||"").trim();
+        sp.textContent=paModeActive&&!mlPaRevealLocal?addrShown:[rawAddr,town&&town!==rawAddr?town:""].filter(Boolean).join(" – ")+(prov==="--"?"":" ("+prov+")");
+        const date=document.createElement("small");date.textContent=dtStr;
+        btn.append(sp,date);
         btn.addEventListener("click", async () => {
           await ProjectStore.loadProjectById(rec.id);
           setAppMode(appMode, { persist: false, notify: false });
@@ -2311,12 +2309,15 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const bExpert = document.getElementById("btnLaunchExpert");
     const bSwitch = document.getElementById("btnModeSwitch");
     const bResume = document.getElementById("btnLauncherResume");
-    const bNew = document.getElementById("btnLauncherNew");
     const bImport = document.getElementById("btnLauncherImport");
-    const bDemo = document.getElementById("btnLauncherDemo");
-    for(const button of [bBasic,bExpert]) button?.addEventListener("click",()=>queueMicrotask(()=>SurveyFlow.start()));
-    if (bBasic) bBasic.addEventListener("click", () => setAppMode("basic", { persist: true, notify: true }));
-    if (bExpert) bExpert.addEventListener("click", () => setAppMode("expert", { persist: true, notify: true }));
+    for(const [button,mode] of [[bBasic,"basic"],[bExpert,"expert"]]){
+      button.addEventListener("click",()=>{
+        if(!document.getElementById("modeLauncher").classList.contains("open"))return;
+        setAppMode(mode,{persist:true,notify:false});
+        document.querySelector('[data-tab="plan2d"]').click();
+        Plan2D.fitView();
+      });
+    }
     if (bSwitch) bSwitch.addEventListener("click", () => setAppMode(appMode === "basic" ? "expert" : "basic", { persist: false, notify: true }));
     const openArchivePicker = async () => {
       await ProjectStore.refreshProjectList();
@@ -2329,28 +2330,19 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       setAppMode(appMode, { persist: false, notify: false });
       await openProjectModal({ realOnly: true });
     };
-    if (bResume) bResume.addEventListener("click", openArchivePicker);
+    if (bResume) bResume.addEventListener("click",()=>document.querySelector("#mlRecentRows button")?.click());
     document.getElementById("btnLauncherArchive")?.addEventListener("click", openArchivePicker);
     document.getElementById("btnLauncherQuickTour")?.addEventListener("click", () => {
-      setAppMode("basic", { persist: false, notify: false });
       GuidedTour.start({ useGuidedSandbox: true });
     });
     document.getElementById("btnMlPaReveal")?.addEventListener("click", () => {
       mlPaRevealLocal = !mlPaRevealLocal;
       refreshModeLauncherStatus();
     });
-    if (bNew) bNew.addEventListener("click", () => {
-      setAppMode(appMode, { persist: true, notify: false });
-      ProjectStore.clearAllForNewSurvey();
-    });
     if (bImport) bImport.addEventListener("click", () => {
       setAppMode(appMode, { persist: true, notify: false });
       const inp = document.getElementById("inputImportJSON");
       if (inp) inp.click();
-    });
-    if (bDemo) bDemo.addEventListener("click", () => {
-      ProjectStore.resetDemo();
-      setAppMode("basic", { persist: false, notify: true });
     });
     const bbBar = document.getElementById("basicBottomBar");
     const bbLeft = document.getElementById("bbScrollLeft");

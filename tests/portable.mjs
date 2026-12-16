@@ -45,7 +45,7 @@ async function roundtrip(p, kind, expected) {
 }
 try{
  const p=await tab();
- await p.click('#btnLauncherDemo');
+ await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
  await p.waitForFunction(()=>ProjectStore.state.rooms.length===8);
  await p.evaluate(()=>ProjectStore.saveAsNewProject());
  await roundtrip(p,'downloadPortableZipWithPhotos',await signature(p));

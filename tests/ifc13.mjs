@@ -7,7 +7,7 @@ try{
  const p=await b.newPage({viewport:{width:1440,height:850}});
  p.setDefaultTimeout(7500);
  await p.goto(pathToFileURL('app.html').href);
- await p.click('#btnLauncherDemo');
+ await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
  const x=await p.evaluate(()=>{
  const s=ProjectStore.state;
  const m=Utils.computeWallMiter(s.walls.find(w=>w.id==="w_int_cor_n"),s.walls);

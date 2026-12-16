@@ -8,3 +8,7 @@ Esegui anche node tests/desktop12.mjs. Mantieni i numeri del catalogo 1–87 e v
 Mantenere separati IFC4X3 ReferenceView, IFC4X3 Esteso e IFC4 Termico. Verificare sempre i file prodotti dai pulsanti con node tests/ifc13.mjs (IFC_DEMO_DIR indica la cartella di uscita esistente). Usare IfcOpenShell EXPRESS e confrontare GlobalId e geometrie fra viste. Per IFC430 verificare la lista ufficiale aggiornata. Non indicare validazione esterna senza il report corrispondente alla singola esportazione.
 
 Conservare i tre PDF originali e i campioni IFC della demo v1.0.13 in docs/ifc/v1.0.13. Non attribuire i risultati a versioni successive. Verificare anche i download nelle pagine IT ed EN, in Esporta e nella guida. L’Esteso conserva un avviso di intestazione MVD.
+
+## v1.0.14
+
+Eseguire anche node tests/launcher-tour.mjs. Conservare le schede interamente premibili, il rispetto del movimento ridotto, le tre demo con riepiloghi per piano e la guida contestuale. Verificare che il tour non alteri il rilievo corrente. Prima di ogni rilascio confrontare i file del sito con main, aggiornare i riferimenti di versione, ricostruire gli HTML e rigenerare il manifesto. Conservare la versione originale dei report esterni.
