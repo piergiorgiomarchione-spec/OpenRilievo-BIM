@@ -1,71 +1,50 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=description content="Prototipo indipendente per documentare il danno post-sisma in un modello 3D. In costruzione."><title>OpenRilievo · AeDES | Rilievo nell’emergenza sismica</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#142e41;background:#f8f9f8;font:16px/1.53 system-ui,sans-serif}a{color:#095e72;text-underline-offset:4px}header,main,footer{max-width:1280px;margin:auto;padding:18px 4%}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d5dfe2}header a:last-child{margin-left:auto}header b{font-size:19px;letter-spacing:-.6px}header svg{width:30px}.status{background:#ffebcf;color:#844408;font-size:12px;font-weight:720;padding:6px 12px;border-radius:20px}.label{font:650 12px/1.5 monospace;letter-spacing:.085em;color:#00665f;text-transform:uppercase}.hero{padding:22px 0;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:34px}h1,h2,h3{letter-spacing:-.04em;line-height:1.1;margin:10px 0}h1{font-size:clamp(34px,4vw,55px)}h1 span{color:#007165}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:21px}p{margin:10px 0 16px}.hero p{font-size:18px}.box{display:grid;grid-template-columns:1.65fr 1fr;border:1px solid #c9d6db;border-radius:14px;overflow:hidden;background:white}figure{margin:0;background-color:#edf3f4;background-image:radial-gradient(#91a8b04a .9px,transparent 1px);background-size:18px 18px;position:relative;min-width:0}figure svg{width:100%;display:block;touch-action:pan-y}figcaption,.toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar,figcaption{padding:12px 16px;justify-content:space-between;font-size:13px}.toolbar{background:#e2ebed}.toolbar b{letter-spacing:.06em}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #b9c9cf;border-radius:6px;max-width:100%;background:white;padding:9px;min-width:0}button,select{cursor:pointer}button{font-weight:640;font-size:14px}button:hover,button[aria-pressed=true]{color:white;background:#12675f;border-color:#12675f}aside{padding:20px;min-width:0;border-left:1px solid #d7e1e4}aside p,small,figcaption{font-size:14px;color:#40586b}textarea{width:100%;display:block;margin:6px 0;resize:vertical;font-size:15px}label{font-weight:650;font-size:14px}.primary{background:#132f43;color:white}#notes{margin:10px 0}#noteState{display:block;color:#07695e;margin-top:8px}.alert{border-left:4px solid #c5742a;padding:12px 16px;background:#fff3df;margin:16px 0;font-size:15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{padding:18px;border:1px solid #d6dfe2;background:white;border-radius:10px}section{margin:34px 0}.links{display:flex;flex-wrap:wrap;gap:18px}footer{border-top:1px solid #d4dfe3;font-size:14px}#scene g[role]{cursor:pointer;outline-offset:3px}input[type=range]{width:120px;accent-color:#00675e;vertical-align:middle;padding:0}details{margin-top:12px;padding:14px;border:1px solid #cdd9de;border-radius:8px}summary{cursor:pointer;font-weight:700}
-@media(max-width:850px){.hero,.box,.grid{grid-template-columns:1fr}.hero{gap:0;padding:4px 0 10px}.hero p{font-size:16px}.box{overflow:visible}aside{padding:14px;border:0}header{flex-wrap:wrap;gap:6px}header b{font-size:16px}.status{order:3}header a:last-child{font-size:14px}header svg{width:24px}figure{border-radius:10px;overflow:hidden}.toolbar,figcaption{padding:9px}#scene{min-height:220px}article p{margin-bottom:0}}
-@media print{body{background:white}button,.toolbar,header a,.links,details{display:none}.box{display:block}figure svg{max-height:320px}section{break-inside:avoid}textarea{height:160px}}
-</style></head>
-<body><header><svg viewBox="0 0 32 36" fill="none" stroke="#0c657c" stroke-width="2.5"><path d="M16 2 30 10V26L16 34 2 26V10ZM2 10 16 18 30 10M16 18V34"/></svg><b>OpenRilievo BIM</b><span class=status>In corso di costruzione</span><a href="https://openrilievo.it/">← Home</a></header>
-<main><div class=hero><div><div class=label>Ricerca e sviluppo　 /　 AeDES</div><h1>Rilievo nell’emergenza <span>sismica</span></h1></div><p>Il rilievo speditivo permette alla squadra di raccogliere in poco tempo le informazioni essenziali sul danno. Il modello 3D collega ogni nota al piano, al prospetto e all’elemento interessato, distinguendo le parti osservate da quelle ancora da verificare.</p></div>
-<div class=box>
-<figure><div class=toolbar><b>EDIFICIO 01　/　ESEMPIO</b><div class=row><button id=rotate>Ruota 90°</button><button id=split aria-pressed=false>Separa i piani</button></div></div>
-<svg id=scene viewBox="0 0 640 405" role=group aria-label="Edificio tridimensionale con quattro osservazioni selezionabili"></svg>
-<figcaption><label>Rotazione <input id=angle type=range min=0 max=360 value=32></label><span>Schema didattico · fuori scala</span></figcaption></figure>
-<aside><div class=label>Taccuino dimostrativo　/　v1</div><div id=notes class=row></div><div id=where class=label></div><h2 id=object></h2><p id=desc></p>
-<label for=memo>Annotazione del tecnico</label><textarea id=memo rows=3 maxlength=900></textarea>
-<div class=row><button id=reset>Ripristina esempio</button><button id=save class=primary>Esporta note JSON ↓</button></div>
-<small id=noteState aria-live=polite>Modifiche temporanee, perse alla chiusura. Usa solo dati di prova.</small></aside></div>
-<div class=alert><b>Prototipo indipendente per uso dimostrativo.</b> Nessuna affiliazione con il Dipartimento della Protezione Civile. Questa pagina non compila la scheda ufficiale, non stabilisce l’agibilità e non autorizza accessi. Le attività sul campo competono alle squadre incaricate secondo le procedure dell’emergenza.</div>
-<section><div class=label>01　/　Metodo</div><h2>Un sopralluogo leggibile anche dopo l’emergenza</h2>
-<div class=grid><article><h3>Identificare l’edificio</h3><p>Distinguere l’edificio dalle unità vicine e dal singolo appartamento. Registrare un riferimento univoco e il perimetro effettivamente osservato.</p></article><article><h3>Localizzare i segni</h3><p>Associare una fotografia d’insieme e un dettaglio alla stessa posizione. Annotare ciò che è visibile e lasciare esplicite le incertezze su origine e datazione.</p></article><article><h3>Passare le informazioni</h3><p>Consegnare alla squadra successiva un elenco di osservazioni, parti non ispezionate e documenti disponibili. Conservare separatamente i rilievi successivi.</p></article></div></section>
-<section><div class=label>02　/　Lettura del danno</div><h2>Che cosa documentare</h2><p>Una fessura visivamente simile può interessare componenti diversi. Prima si descrive il segno e lo si colloca nell’edificio. L’interpretazione richiede il contesto strutturale e il giudizio del tecnico.</p>
-<div class=grid><article><h3>Muratura e telai</h3><p>Annotare andamento e posizione di lesioni, discontinuità tra elementi o espulsioni di materiale. Distinguere quanto osservato sul rivestimento da quanto visibile sul supporto.</p></article><article><h3>Solai, scale e copertura</h3><p>Localizzare discontinuità e deformazioni osservabili, indicando piano e collegamenti interessati. Segnalare le zone nascoste alla vista.</p></article><article><h3>Partizioni e finiture</h3><p>Descrivere distacchi, rotture dei divisori e parti fuori posizione, con riferimento agli ambienti e agli spazi sottostanti.</p></article><article><h3>Esterno e fabbricati vicini</h3><p>Distinguere un segno sul fabbricato esaminato da una possibile interferenza proveniente dall’edificio confinante.</p></article><article><h3>Terreno e appoggi</h3><p>Registrare le discontinuità visibili del terreno e i riferimenti fotografici, senza attribuire una causa sulla base della sola immagine.</p></article><article><h3>Estensione e preesistenze</h3><p>Tenere distinti entità del danno, sua diffusione e possibili condizioni pregresse. Indicare l’eventuale fonte di confronto e le parti non osservate.</p></article></div></section>
-<section><div class=label>03　/　Stato del progetto</div><h2>Dal taccuino al lavoro di squadra</h2><p><b>Disponibile in questa anteprima</b> · rotazione del modello, separazione dei livelli, quattro esempi localizzati, annotazioni modificabili ed esportazione locale JSON.</p><p><b>In studio</b> · archivio di sopralluoghi offline, fotografie associate all’elemento, confronto tra date e importazione facoltativa di una geometria da OpenRilievo. La raccolta di note dovrà funzionare anche senza planimetria.</p></section>
-<section><div class=label>04　/　Fonti istituzionali</div><h2>AeDES e quadro di riferimento</h2><p>AeDES riguarda l’agibilità e il danno nell’emergenza sismica. Per gli edifici ordinari, la valutazione emergenziale ha carattere temporaneo e speditivo. Va tenuta distinta da una verifica strutturale approfondita.</p>
-<p>Il <a href="https://www.protezionecivile.gov.it/it/normativa/dpcm-dell8-luglio-2014-0/">DPCM 8 luglio 2014</a> (G.U. n. 243 del 18 ottobre 2014) istituisce il Nucleo Tecnico Nazionale. Gli articoli 1, 2 e 4 trattano organizzazione, requisiti e attivazione. L’articolo 10 aggiorna gli strumenti approvati con il DPCM 5 maggio 2011 e disciplina l’uso della scheda e del manuale per l’edilizia ordinaria.</p>
-<div class=links><a href="https://www.protezionecivile.gov.it/it/approfondimento/scheda-aedes/">Approfondimento del Dipartimento ↗</a><a href="https://www.protezionecivile.gov.it/static/d5b23bca8f341ac3dba77bd458ac4819/scheda-aedes-07-2013-corretta.pdf">Scheda ufficiale · PDF ↗</a><a href="https://www.protezionecivile.gov.it/static/b848a4b39e51cd9df34e5f62e661365d/2-lrmanualeaedes-31-ottobre-gu.pdf">Manuale ufficiale · PDF ↗</a></div>
-<details><summary>Versioni dei documenti e autorizzazioni</summary><p>Il Dipartimento segnala una correzione pubblicata il 21 novembre 2014 per l’estensione del danno nella sezione 4 e nelle pagine 50 e 114 del manuale. Consultare gli originali aggiornati e le istruzioni vigenti per l’evento. L’articolo 10, comma 3, richiede l’autorizzazione espressa del Dipartimento per la riproduzione integrale o parziale di scheda o manuale. Qui sono utilizzati solo schemi originali ed esempi inventati.</p></details></section></main>
-<footer>OpenRilievo BIM · Laboratorio indipendente　 /　 <a href="https://openrilievo.it/">Torna alla home</a></footer>
-<script>
-const $=id=>document.getElementById(id),items=[
-['Piano terra · fronte A','Lesione diagonale','Il segno è visibile accanto al vano di una finestra. Dal solo prospetto non è possibile stabilire quali strati interessi.','Traccia obliqua sopra lo spigolo destro della finestra. Profondità non rilevata.',[2.55,0,2.62],32],
-['Piano primo · fronte B','Distacco superficiale','La posizione distingue un distacco della finitura da un’osservazione sul muro sottostante.','Lacuna nel rivestimento. Supporto visibile solo in parte.',[8,2.38,5.18],58],
-['Copertura · fronte C','Manto discontinuo','La visione in quota aiuta a collegare il dettaglio al versante osservato.','Elemento del manto fuori allineamento. Parte opposta non osservata.',[5,4.4,6.52],142],
-['Piano terra · fronte D','Zona non osservata','Un limite di visibilità va registrato esplicitamente. Non si può dedurre l’assenza di danno.','Parete parzialmente occultata. Quadro non determinato.',[0,2.6,1.8],300]];
-let i=0,split=false,notes=items.map(x=>x[3]);const num=n=>String(n+1).padStart(2,'0');
-function render(){
-let angle=+$('angle').value*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),gap=split?1.5:0,scale=split?33:37;
-const P=([x,y,z])=>[320+scale*((x-4)*c+(y-2.6)*s),315+scale*(.37*((x-4)*s-(y-2.6)*c)-.84*z)],points=v=>v.map(q=>P(q).join(',')).join(' ');
-let svg='';function poly(v,f,stroke='#425e71',w=1){svg+='<polygon points="'+points(v)+'" fill="'+f+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'}
-function line(v,color='#93a7ad',w=1){svg+='<polyline points="'+points(v)+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"/>'}
-for(let n=-2;n<=10;n++)line([[n,-1,0],[n,6.2,0]],'#ccdade');for(let n=-1;n<=6;n++)line([[-1,n,0],[10,n,0]],'#ccdade');
-let visible=[c>0,s>0,c<0,s<0];
-for(let floor=0;floor<2;floor++){
- let z=floor*(3+gap);
- if(floor&&split)for(let x of [0,8])for(let y of [0,5.2])line([[x,y,3],[x,y,z]],'#558788');
- for(let n=0;n<4;n++){
- if(!visible[n])continue;let w=n%2?5.2:8;
- let at=(u,v)=>[[u,0,z+v],[8,u,z+v],[8-u,5.2,z+v],[0,5.2-u,z+v]][n];
- function rect(x,y,l,h,col){poly([at(x,y),at(x+l,y),at(x+l,y+h),at(x,y+h)],col)}
- rect(0,0,w,3,['#f8f3e8','#d1dce0','#e8e1d4','#c7d6dd'][n]);rect(0,0,w,.14,'#9babb0');
- for(let j=0;j<(n%2?2:3);j++){let x=.8+j*2.7,door=n===0&&j===1&&!floor;rect(x,door?.14:.86,1.13,door?2.08:1.36,door?'#566c76':'#6d909f');if(!door){line([at(x+.56,.86),at(x+.56,2.22)],'white',2);line([at(x,.81),at(x+1.13,.81)],'#546879',2)}}
- if(n===0&&!floor)line([[1.93,2.22],[2.12,2.41],[2.33,2.36],[2.55,2.62],[2.74,2.58],[3,2.9]].map(p=>at(...p)),'#bc4e23',3);
- if(n===1&&floor)poly([[2.1,1.6],[2,2.5],[2.7,2.6],[3.1,2.3],[2.72,1.8],[2.3,1.4]].map(p=>at(...p)),'#d89264','#ac5024');
- }
- poly([[0,0,z+3],[8,0,z+3],[8,5.2,z+3],[0,5.2,z+3]],'#c5d6d7')
+# Audit Riproducibile `publiccode.yml` (v0.4 — Developers Italia)
+
+- **Data verifica:** 10 dicembre 2026
+- **Comando eseguito:** `python3 scripts/validate-publiccode.py publiccode.yml`
+- **Codice di uscita:** `0`
+- **Contatto pubblico confermato dall'autore:** `piergiorgiomarchione@gmail.com` · LinkedIn: https://www.linkedin.com/in/piergiorgiomarchione
+
+## Output effettivo
+```json
+{
+  "ok": true,
+  "validator": "scripts/validate-publiccode.py v1.0.6",
+  "file": "/tmp/fix_v103_2/publiccode.yml",
+  "checks": [
+    "OK publiccodeYmlVersion: 0.4",
+    "OK categories (3): ['cad', 'building-management', 'facility-management']",
+    "OK intendedAudience.scope (4): ['local-authorities', 'infrastructures', 'environment', 'government']",
+    "OK url=https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM landingURL=https://openrilievo.it/",
+    "OK softwareVersion: 1.0.6",
+    "OK legal.license: EUPL-1.2",
+    "OK reachable contact email: piergiorgiomarchione@gmail.com",
+    "OK it.riuso.codiceIPA: '' (titolarità privata)",
+    "OK availableLanguages: ['it']",
+    "OK trasparenza dettatura vocale e validazioni IFC riferite a singoli file campione"
+  ],
+  "errors": []
 }
-let h=6+gap;
-if(s>0)poly([[8,0,h],[8,5.2,h],[8,2.6,h+1.25]],'#dfdad0');else poly([[0,0,h],[0,5.2,h],[0,2.6,h+1.25]],'#f7efe0');
-for(let y of (c>0?[5.2,0]:[0,5.2])){
- let r=(x,t)=>[x,y+(2.6-y)*t,h+1.25*t];
- poly([r(-.2,0),r(8.2,0),r(8.2,1),r(-.2,1)],y?'#8b6156':'#b37a61');
- for(let j=1;j<8;j++)line([r(-.2,j/8),r(8.2,j/8)],'#d6a68d',.8);
- if(y)poly([r(4.5,.1),r(5.5,.1),r(5.5,.38),r(4.5,.38)],'#f1b16e')
-}
-items.forEach((v,n)=>{if(!visible[n])return;let [x,y,z]=v[4],a=P([x,y,z+(z>3?gap:0)]),p=[a[0]<320?65:575,Math.max(30,a[1]-38)];svg+='<path d="M'+a.join(' ')+' L'+p.join(' ')+'" stroke="#b64617" stroke-width="2"/><circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" fill="#b64617"/>';svg+='<g data-i="'+n+'" role="button" aria-label="'+v[1]+'" tabindex="0" transform="translate('+p.join(' ')+')"><circle r="19" stroke="white" stroke-width="3" fill="'+(n===i?'#b64617':'#143648')+'"/><text y="6" text-anchor="middle" fill="white" font-size="16" font-weight="700">'+num(n)+'</text></g>'});
-$('scene').innerHTML=svg}
-function pick(n){i=n;$('angle').value=items[n][5];$('where').textContent=items[n][0];$('object').textContent=items[n][1];$('desc').textContent=items[n][2];$('memo').value=notes[n];$('notes').innerHTML=items.map((v,j)=>'<button data-i="'+j+'" aria-pressed="'+(j===i)+'" aria-label="'+v[1]+'">'+num(j)+'</button>').join('');render()}
-document.onclick=e=>{let b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('g[data-i]'))pick(+e.target.dataset.i)};
-$('angle').oninput=render;$('rotate').onclick=()=>{$('angle').value=(+$('angle').value+90)%360;render()};$('split').onclick=()=>{split=!split;$('split').setAttribute('aria-pressed',split);$('split').textContent=split?'Riunisci i piani':'Separa i piani';render()};
-$('memo').oninput=()=>{notes[i]=$('memo').value;$('noteState').textContent='Modifica in memoria. Esporta prima di chiudere.'};$('reset').onclick=()=>{notes[i]=items[i][3];$('memo').value=notes[i]};
-$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tipo:'Taccuino didattico indipendente',edificio:'01 – simulazione',osservazioni:items.map((v,n)=>({id:num(n),posizione:v[0],tema:v[1],nota:notes[n]}))},null,2)],{type:'application/json'}));a.download='Taccuino_esempio.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};pick(0)
-</script></body></html>
+```
+
+## Note operative
+1. L'indirizzo email personale `piergiorgiomarchione@gmail.com` è stato confermato esplicitamente dall'autore come contatto pubblico del progetto.
+2. Controprova consigliata su https://publiccode-editor.developers.italia.it/ prima di aprire la issue nel catalogo.
+3. Non dichiarare l'inclusione nel Catalogo Developers Italia finché non formalmente confermata.
+
+
+## Aggiornamento Audit `v1.0.6` (2026-12-12)
+- Rimossa categoria non standard `building-management` da `publiccode.yml` e da `VALID_CATS` in `scripts/validate-publiccode.py`, sostituita con `property-management`.
+- Irrigidito `scripts/validate-publiccode.py` per bloccare elementi YAML strutturati laddove lo schema attende stringhe scalari.
+- Integrato `italia/publiccode-parser-go v5.6.0 (Docker / Go build da tag v5.6.0)` nella CI (`.github/workflows/build-app.yml`).
+- Rimosso l'obbligo CI di dichiarare `it.conforme.gdpr: true` (impostato a `false` in `publiccode.yml`).
+- Campioni v1.0.13 del 15 dicembre 2026. Report buildingSMART [Reference View, Termico ed Esteso](IFC4X3_VALIDATION_REPORT.md). Esteso presenta un avviso MVD.
+
+
+## Revisione Finale `v1.0.7` (2026-12-12 — Preparazione Candidatura Developers Italia)
+- **Categorie ufficiali:** mantenute esclusivamente `cad` e `facility-management` (rimosse `building-management` e `property-management` sia da `publiccode.yml` sia da `scripts/validate-publiccode.py`).
+- **Codice nazione e scope:** corretto `intendedAudience.countries` in `IT` (ISO 3166-1 alpha-2 maiuscolo); rimosso lo scope deprecato `government` (mantenuti `local-authorities`, `infrastructures`, `environment`).
+- **Struttura YAML e `genericName`:** racchiuse tra virgolette tutte le voci di `features` (inclusa `description.it.features[2]` con `: `) e aggiunto `genericName` (`it`/`en`, `<= 35` caratteri).
+- **Titolarità privata e conformità:** `legal.mainCopyrightOwner` / `repoOwner` confermati su `Piergiorgio Marchione`, `it.riuso.codiceIPA: ''`, tutti i flag `it.conforme.*` e `it.piattaforme.*` a `false` (nessuna dichiarazione non documentata).
+- **Valutazione migrazione `publiccodeYmlVersion`:** mantenuta la `0.4` con estensione italiana `it:` (`countryExtensionVersion: '0.2'`) per piena compatibilità con le procedure attuali del Catalogo Developers Italia per software di terze parti a titolarità privata; l'eventuale passaggio a `0.5` va eseguito solo dopo conferma delle specifiche vigenti del Catalogo sull'estensione `it:`.
+- **CI ufficiale (`github.com/publiccodeyml/libpubliccode`):** integrato `scripts/run-publiccode-parser-ci.py` in `.github/workflows/build-app.yml` con download del binary ufficiale `v5.6.0` e verifica obbligatoria SHA-256 prima dell'esecuzione.

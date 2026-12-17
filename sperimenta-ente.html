@@ -8,13 +8,13 @@
 <link rel="canonical" href="https://openrilievo.it/sperimenta-ente.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://openrilievo.it/sperimenta-ente.html">
-<meta property="og:title" content="Sperimenta nel tuo ente — Protocollo PA e Scheda — OpenRilievo BIM v1.0.14">
+<meta property="og:title" content="Sperimenta nel tuo ente — Protocollo PA e Scheda — OpenRilievo BIM v1.0.15">
 <meta property="og:description" content="Istruzioni scaricabili, protocollo di prova sul campo, scheda di restituzione CSV e contatto verificato per sperimentare OpenRilievo BIM nel proprio Comune o studio tecnico.">
 <meta property="og:image" content="https://openrilievo.it/examples/DemoFinestraFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-2XEEcIfKj4kkwFJPSBF55N6qJueKnAwfAk+XkPU2+tg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-2pjEC0UlovXvHJmqw1vZWxn8Pc784tn0RstfY9HseV8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-<title>Sperimenta nel tuo ente — Protocollo PA e Scheda — OpenRilievo BIM v1.0.14</title>
+<title>Sperimenta nel tuo ente — Protocollo PA e Scheda — OpenRilievo BIM v1.0.15</title>
 <style>
   :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
   * { box-sizing:border-box; }
@@ -51,6 +51,35 @@
   .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   @media (max-width:860px) { .grid-2 { grid-template-columns:1fr; } }
   .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
+#formazione{margin:24px 0 38px;scroll-margin-top:100px}#formazione .paHero{background:#102e48;color:white;padding:clamp(18px,4vw,36px);border-radius:18px}
+#formazione .paHero small{color:#8ce4cf;letter-spacing:.11em;font-weight:700}
+#formazione .paHero h2{color:white;border:0;margin:6px 0;padding:0;line-height:1.13;font-size:clamp(26px,4vw,38px)}
+#formazione .paHero p{color:#e6f4f9;max-width:64ch}
+#formazione .paLinks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#formazione .paLinks a,#formazione button{font:600 14px/1.35 system-ui;color:#153a55;background:#ecf3f8;border-radius:9px;padding:12px;border:1px solid #d5e3eb;cursor:pointer;text-decoration:none}
+#formazione .paHero a:first-child{background:#94efdb}
+#formazione .paGrid{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px}
+#formazione #paSteps{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px}
+#paSteps button{text-align:left}
+#formazione #paSteps [aria-current],#formazione #paCheck,#formazione #paGrade,#formazione #paPrint{background:#00695e;color:white}
+#formazione button:disabled{opacity:.5;cursor:default}
+#paModule,#formazione details{padding:18px;border:1px solid #cddfe9;border-radius:15px;background:white;min-width:0}
+#paModule small,#paCount{color:#00695e;font-weight:700}
+#paModule h3{margin:4px 0;font-size:24px;line-height:1.2}
+#paModule fieldset{margin:16px 0;padding:10px 12px;border-radius:10px;min-width:0;border:1px solid #cfdee7}
+#paModule legend,#formazione summary{font-weight:700;cursor:pointer}
+#formazione label{display:block;color:#19354b;font:15px/1.5 system-ui;padding:6px 0;cursor:pointer}
+#formazione input[type=radio],#formazione input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:#00695e}
+#formazione input:not([type]),#formazione input[type=number],#formazione select,#formazione textarea{display:block;width:100%;padding:10px;font:inherit;border:1px solid #9cadbd;border-radius:7px;background:white;color:#16304a}
+#formazione details{margin:10px 0}
+#paBar{display:block;width:100%;accent-color:#007364;margin:8px 0 14px}
+#paLog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+#paReport{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#edf7f4;margin:16px 0}
+#paList{overflow-wrap:anywhere}
+#corso,#registro,#paModule h3{scroll-margin-top:90px}
+#formazione .paInfo{font-size:14px;color:#405c70}
+@media(max-width:670px){#formazione .paGrid,#paLog{grid-template-columns:1fr}#formazione #paSteps{display:grid;grid-template-columns:1fr 1fr}#formazione #paSteps button{padding:8px;font-size:13px}#paModule,#formazione details{padding:13px}}
+@media print{body:has(#paReport) *:not(:has(#paReport),#paReport){display:none!important}body:has(#paReport) *:has(#paReport){display:block!important;padding:0!important;margin:0!important;border:none!important}#paReport{font:12pt/1.6 sans-serif;color:black}}
 </style>
 <link rel="alternate" hreflang="it" href="https://openrilievo.it/sperimenta-ente.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/pilot-en.html"><style>
 .orbar{position:relative;z-index:90;background:white;border-bottom:1px solid #dfe7ef;margin:0 auto 22px;padding:0 12px;color:#112d43}
@@ -80,14 +109,33 @@
     <span class="badge">Protocollo aperto · Nessun invio automatico</span>
     <h1>Sperimenta OpenRilievo BIM nel tuo ente</h1>
     <p>Confronta tempi, qualità del rilievo e compatibilità dei file con il tuo metodo abituale.</p>
+<section id="formazione" aria-label="Percorso per gli uffici tecnici">
+<div class="paHero"><small>LABORATORIO PER GLI UFFICI TECNICI</small><h2>Dal primo vano alla consegna</h2>
+<p>Hai 30 minuti? Prova un caso guidato. In un’ora puoi anche esercitarti in EXPERT, esportare il censimento e verificare la copia del progetto.</p>
+<div class="paLinks"><a href="#corso">Inizia il percorso · 60 min</a><a href="./docs/Prova_30_minuti.pdf">Prova rapida · 30 min ↗</a></div></div>
+<div class="paLinks"><a href="./docs/Programma_PA.pdf" download>Programma ed esercizi ↓</a><a href="./docs/Caso_comunale.pdf" download>Scheda del caso ↓</a><a href="./docs/Protocollo_PA.pdf" download>Protocollo da concordare ↓</a><a href="#registro">Registro correzioni</a></div>
+<div id="corso"><strong id="paCount"></strong><progress max="5" id="paBar" aria-label="Esercizi completati"></progress>
+<div class="paGrid"><nav id="paSteps" aria-label="Scegli un modulo"></nav><div id="paModule"></div></div></div>
+<p class="paInfo">Tempi indicativi per familiarizzare con l’app. Prove pratiche autodichiarate e risposte valutate localmente. Lascia aperta la pagina e scarica la scheda prima di uscire. Nessun dato del corso viene trasmesso o conservato dopo il ricaricamento.</p>
+<details id="registro"><summary>Registro delle correzioni sul campo</summary>
+<p>Registra gruppi distinti di elementi controllati una sola volta. Conta ogni elemento modificato una sola volta anche se ha richiesto più interventi. Separa i gruppi per causa prevalente. Il tasso descrive il campione e non misura la precisione metrica.</p>
+<form id="paLog"><label>Codice anonimo<input name="code" pattern="[A-Za-z0-9][A-Za-z0-9_]{0,23}" required placeholder="IMM_01" title="Usa solo lettere, numeri e trattini bassi"></label>
+<label>Categoria<select name="kind"><option>Pareti</option><option>Aperture</option><option>Vani</option><option>Impianti</option></select></label>
+<label>Elementi verificati<input type="number" name="total" min="1" max="99999" required></label><label>Di cui corretti<input type="number" name="fixed" min="0" max="99999" required></label>
+<label>Esito o causa prevalente<select name="reason"><option>Da classificare</option><option>Misura</option><option>Posizione</option><option>Riconoscimento</option><option>Dato mancante</option><option>Altro</option></select></label><button>Aggiungi verifica</button></form>
+<p id="paRateOut" role="status"></p><ol id="paList"></ol><button id="paLogSave">Scarica registro CSV</button><p>Salva prima di chiudere. Il registro rimane solo in questa pagina.</p></details>
+<details><summary>Come leggere la scheda Patrimonio</summary><p>Da Esporta scegli CSV oppure ODS. Trovi una riga per vano su tutti i piani. Il volume interno esclude gli esterni. Porte condivise e aperture possono figurare in due vani. Le associazioni geometriche degli impianti e delle aperture vanno controllate, soprattutto al confine tra due ambienti. Zero indica nessun oggetto associato nel modello. Il RAI è indicativo.</p><p>Il foglio serve al censimento interno. Per il portale Patrimonio della PA occorre ricondurre i vani alle unità immobiliari, integrare gli identificativi e verificare il tracciato vigente. Nessun invio al portale.</p></details>
+</section>
+<script src="./docs/percorso-pa.js" defer></script>
     <div class="card">
       <h2 style="margin-top:0;border-top:none;padding-top:0;">1. Materiali scaricabili</h2>
       <p>Tutti i file sono aperti, leggibili offline e privi di tracciamento:</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
-        <a class="cta" href="./OpenRilievo_BIM_v1.0.14.html" download="OpenRilievo_BIM_v1.0.14.html">⬇ Scarica App Offline (.HTML)</a>
+        <a class="cta" href="./OpenRilievo_BIM_v1.0.15.html" download="OpenRilievo_BIM_v1.0.15.html">⬇ Scarica App Offline (.HTML)</a>
         <a class="btn-out" href="./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md" download>📄 Protocollo di Prova (.MD)</a>
         <a class="btn-out" href="./docs/SCHEDA_RESTITUZIONE_PA.csv" download>📊 Scheda di Restituzione (.CSV)</a>
-        <a class="btn-out" href="./docs/PILOTA_PA_KIT.md" download>🏛️ Kit Pilota PA (.MD)</a>
+        <a class="btn-out" href="./docs/PILOTA_PA_KIT.md" download>Kit pilota · 15 giorni (.MD)</a>
+        <a class="btn-out" href="./docs/PROTOCOLLO_TEST_5_UTENTI.md" download>Test di autonomia prima del corso (.MD)</a>
       </div>
     </div>
     <div class="card">
@@ -179,7 +227,7 @@
   </main>
   <footer>
     <div class="wrap">
-      <strong>OpenRilievo BIM v1.0.14</strong> (17 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Disegno e calcoli in locale. Dettatura e mappe facoltative possono usare servizi esterni. Autore: <strong>Piergiorgio Marchione</strong> (<a href="./index.html#chi-sono">Chi sono</a> · <a href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>).
+      <strong>OpenRilievo BIM v1.0.15</strong> (17 dicembre 2026) — Piergiorgio Marchione · Licenza codice <strong>EUPL-1.2</strong> · Documentazione <strong>CC BY-SA 4.0</strong> · Disegno e calcoli in locale. Dettatura e mappe facoltative possono usare servizi esterni. Autore: <strong>Piergiorgio Marchione</strong> (<a href="./index.html#chi-sono">Chi sono</a> · <a href="https://www.linkedin.com/in/piergiorgiomarchione" target="_blank" rel="noopener">LinkedIn</a> · <a href="mailto:piergiorgiomarchione@gmail.com">piergiorgiomarchione@gmail.com</a>).
     </div>
   </footer>
 <script>
@@ -349,7 +397,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const w = window.open("", "_blank");
       if (!w) return;
-      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Scheda Confronto Lavoro — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}.sim{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-weight:700;color:#92400e}</style></head><body><h1>Scheda Confronto Lavoro (N = 1) — OpenRilievo BIM v1.0.14</h1><p><strong>Data:</strong> ${today} · <strong>Fonte dichiarata:</strong> ${res.srcVal} · <strong>Stesso perimetro/qualità confermato:</strong> ${res.sameScope ? "Sì" : "NO (ND)"}</p>${res.isSimulatedSample ? '<div class="sim">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div>' : ""}${res.phaseIssues.length ? `<div class="sim">⚠️ Confronto incoerente (ND): ${res.phaseIssues.join("; ")}</div>` : ""}<div class="tbl-wrap" tabindex="0"><table><tr><th>Fasi incluse</th><td>${res.includedPhases.join(", ") || "ND"}</td></tr><tr><th>Fasi escluse da entrambi</th><td>${res.excludedPhases.join(", ") || "Nessuna"}</td></tr><tr><th>Somma ore abituali</th><td>${res.sumHab !== null ? res.sumHab + " h" : "ND"}</td></tr><tr><th>Somma ore OpenRilievo</th><td>${res.sumApp !== null ? res.sumApp + " h" : "ND"}</td></tr><tr><th>Ore liberate</th><td>${res.freed !== null ? res.freed + " h" : "ND"}</td></tr><tr><th>Riduzione %</th><td>${res.redTxt}</td></tr><tr><th>Valore capacità</th><td>${res.capTxt}</td></tr><tr><th>Saldo spese (evitati − nuovi)</th><td>${res.balTxt}</td></tr></table></div><p><small>Non sommare doppiamente capacità e saldo spese. Ogni fase richiede due durate o esclusione da entrambi i metodi, più conferma stesso perimetro/qualità.</small></p></body></html>`);
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Scheda Confronto Lavoro — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}.sim{background:#fef3c7;border:1px solid #f59e0b;padding:8px;border-radius:6px;font-weight:700;color:#92400e}</style></head><body><h1>Scheda Confronto Lavoro (N = 1) — OpenRilievo BIM v1.0.15</h1><p><strong>Data:</strong> ${today} · <strong>Fonte dichiarata:</strong> ${res.srcVal} · <strong>Stesso perimetro/qualità confermato:</strong> ${res.sameScope ? "Sì" : "NO (ND)"}</p>${res.isSimulatedSample ? '<div class="sim">⚠️ FONTE: SIMULAZIONE (esempio non documentato — escluso dalle evidenze)</div>' : ""}${res.phaseIssues.length ? `<div class="sim">⚠️ Confronto incoerente (ND): ${res.phaseIssues.join("; ")}</div>` : ""}<div class="tbl-wrap" tabindex="0"><table><tr><th>Fasi incluse</th><td>${res.includedPhases.join(", ") || "ND"}</td></tr><tr><th>Fasi escluse da entrambi</th><td>${res.excludedPhases.join(", ") || "Nessuna"}</td></tr><tr><th>Somma ore abituali</th><td>${res.sumHab !== null ? res.sumHab + " h" : "ND"}</td></tr><tr><th>Somma ore OpenRilievo</th><td>${res.sumApp !== null ? res.sumApp + " h" : "ND"}</td></tr><tr><th>Ore liberate</th><td>${res.freed !== null ? res.freed + " h" : "ND"}</td></tr><tr><th>Riduzione %</th><td>${res.redTxt}</td></tr><tr><th>Valore capacità</th><td>${res.capTxt}</td></tr><tr><th>Saldo spese (evitati − nuovi)</th><td>${res.balTxt}</td></tr></table></div><p><small>Non sommare doppiamente capacità e saldo spese. Ogni fase richiede due durate o esclusione da entrambi i metodi, più conferma stesso perimetro/qualità.</small></p></body></html>`);
       w.document.close(); setTimeout(() => w.print(), 250);
     });
 
@@ -378,7 +426,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const w = window.open("", "_blank");
       if (!w) return;
-      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.14</h1><p><strong>Data stampa:</strong> ${today} · <strong>Fonte:</strong> Simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><div class="tbl-wrap" tabindex="0"><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></div></body></html>`);
+      w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Ipotesi di estensione — OpenRilievo BIM</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px;color:#122943}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}</style></head><body><h1>Ipotesi di estensione — OpenRilievo BIM v1.0.15</h1><p><strong>Data stampa:</strong> ${today} · <strong>Fonte:</strong> Simulazione ipotetica modificabile (nessun dato dimostrativo incluso nelle evidenze reali).</p><div class="tbl-wrap" tabindex="0"><table><tr><th>Enti / Studi</th><td>${res.e}</td></tr><tr><th>Rilievi / anno per ente</th><td>${res.r}</td></tr><tr><th>Ore liberate per rilievo</th><td>${res.o} h</td></tr><tr><th>Avviamento dedotto</th><td>${res.a} h</td></tr><tr><th>Ore/anno lorde</th><td>${res.lordo} h</td></tr><tr><th>Ore/anno nette ipotizzate</th><td><strong>${res.netto} h</strong></td></tr></table></div></body></html>`);
       w.document.close(); setTimeout(() => w.print(), 250);
     });
   })();

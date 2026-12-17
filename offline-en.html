@@ -1,119 +1,321 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Survey offline · OpenRilievo BIM</title><meta name="description" content="Open-source building surveys on your phone. Survey offline. Explore the workflow, test data and offline edition."><meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'"><link rel="canonical" href="https://openrilievo.it/offline-en.html"><link rel="alternate" hreflang="it" href="https://openrilievo.it/guida-offline.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/offline-en.html"><style>
-  :root { --bg:#fcfdfc; --surface:#fff; --soft:#f3f7f9; --ink:#122943; --muted:#485f73; --blue:#124ef2; --aqua:#006e63; --aqua-bg:#def6ec; --border:#d5e4ed; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
-  a { color:var(--blue); }
-  .wrap { max-width:980px; margin:0 auto; padding:0 5%; }
-  header { background:#fff; border-bottom:1px solid var(--border); padding:14px 0; }
-  .hdr { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  .brand { font-weight:800; font-size:18px; color:var(--ink); text-decoration:none; }
-  nav { display:flex; flex-wrap:wrap; gap:12px; font-size:14px; font-weight:600; }
-  nav a { text-decoration:none; color:var(--muted); }
-  nav a:hover { color:var(--blue); }
-  .cta { display:inline-flex; align-items:center; gap:6px; background:var(--blue); color:#fff !important; padding:9px 15px; border-radius:11px; text-decoration:none; font-weight:700; font-size:14px; }
-  .btn-out { display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--ink) !important; border:1.5px solid #b9d0de; padding:8px 14px; border-radius:11px; text-decoration:none; font-weight:650; font-size:14px; }
-  main { padding:30px 0 48px; }
-  .badge { display:inline-block; background:var(--aqua-bg); color:#0b4f47; border:1px solid #9ae3c8; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:750; }
-  h1 { font-size:clamp(26px,4vw,42px); line-height:1.12; margin:12px 0 14px; letter-spacing:-0.03em; }
-  h2 { font-size:23px; margin:28px 0 10px; border-top:1px solid var(--border); padding-top:18px; }
-  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:18px; margin:14px 0; }
-  .note { background:#fff8e6; border:1px solid #f59e0b; border-radius:12px; padding:12px 14px; font-size:14px; color:#5b3b06; margin:12px 0; }
-  table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0; }
-  th, td { border-bottom:1px solid var(--border); padding:8px 9px; text-align:left; vertical-align:top; }
-  th { background:var(--soft); color:var(--aqua); font-size:12px; text-transform:uppercase; }
-  figure { margin:14px 0; background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px; }
-  figure img { width:100%; max-height:360px; object-fit:cover; border-radius:10px; display:block; }
-  figcaption { font-size:12.5px; color:var(--muted); margin-top:7px; }
-  footer { border-top:1px solid var(--border); background:#f4f7f9; padding:22px 0; font-size:13.5px; color:var(--muted); }
+const BIM_CATALOG = {
+  arredi: [
+    {
+      family: "sofa", icon: "🛋️", name: "Divano", ifcClass: "IfcFurnishingElement", singleRow4: true,
+      variants: [
+        { id: "2p", label: "2 Posti", svg: "sofa_2p", L: 1.65, P: 0.90, H: 0.82 },
+        { id: "3p", label: "3 Posti", svg: "sofa_3p", L: 2.15, P: 0.92, H: 0.82 },
+        { id: "isola", label: "Penisola", svg: "sofa_pen", L: 2.55, P: 1.55, H: 0.82 },
+        { id: "1p", label: "Poltrona", svg: "sofa_1p", L: 0.95, P: 0.88, H: 0.82 }
+      ]
+    },
+    {
+      family: "table", icon: "🪑", name: "Tavolo", ifcClass: "IfcFurnishingElement", singleRow4: true,
+      variants: [
+        { id: "round_110", label: "Circ.", svg: "tbl_rd", L: 1.10, P: 1.10, H: 0.75, hasChairs: true, chairCount: 3 },
+        { id: "sq_90", label: "Quad.", svg: "tbl_sq", L: 0.90, P: 0.90, H: 0.75, hasChairs: true, chairCount: 4 },
+        { id: "oval_180", label: "Ovale", svg: "tbl_ov", L: 1.80, P: 1.00, H: 0.75, hasChairs: true, chairCount: 4 },
+        { id: "rect_160", label: "Rett.", svg: "tbl_rc", L: 1.60, P: 0.90, H: 0.75, hasChairs: true, chairCount: 4 }
+      ]
+    },
+    {
+      family: "bed", icon: "🛏️", name: "Letto", ifcClass: "IfcFurnishingElement",
+      variants: [
+        { id: "single", label: "Sing.", svg: "bed_1", L: 0.95, P: 2.05, H: 0.55 },
+        { id: "double", label: "Doppio", svg: "bed_2", L: 1.70, P: 2.10, H: 0.55 },
+        { id: "bunk", label: "Castello", svg: "bed_bunk", L: 0.95, P: 2.05, H: 1.75 }
+      ]
+    },
+    {
+      family: "wardrobe", icon: "🚪", name: "Armadio", ifcClass: "IfcFurnishingElement", hasSlideToggle: true,
+      variants: [
+        { id: "1a", label: "1 Anta", svg: "ward_1", L: 0.60, P: 0.60, H: 2.40, doors: 1, doorWidths: [0.60] },
+        { id: "2a", label: "2 Ante", svg: "ward_2", L: 1.20, P: 0.60, H: 2.40, doors: 2, doorWidths: [0.60, 0.60] },
+        { id: "4a", label: "Lineare", svg: "ward_lin", L: 2.40, P: 0.60, H: 2.40, doors: 4, doorWidths: [0.60, 0.60, 0.60, 0.60] }
+      ]
+    },
+    {
+      family: "kitchen_fam", icon: "🍳", name: "Cucina", sub: "Polilinea su parete", ifcClass: "IfcFurnishingElement",
+      variants: [
+        { id: "kitchen_poly_60", label: "Mod. 60", svg: "kitchen", modStep: 0.60, P: 0.60, H: 0.90 },
+        { id: "kitchen_poly_45", label: "Mod. 45", svg: "kitchen", modStep: 0.45, P: 0.60, H: 0.90 },
+        { id: "kitchen_poly_30", label: "Mod. 30", svg: "kitchen", modStep: 0.30, P: 0.60, H: 0.90 }
+      ]
+    },
+    {
+      family: "wc", group: "bagno", icon: "🚽", name: "W.C.", ifcClass: "IfcSanitaryTerminal", predefinedType: "TOILETPAN",
+      variants: [
+        { id: "wc_cassetta", label: "A cassetta", svg: "wc_cas", L: 0.38, P: 0.66, H: 0.80, wcType: "cassetta" },
+        { id: "wc_filo", label: "Filo muro", svg: "wc_filo", L: 0.37, P: 0.54, H: 0.42, wcType: "filo_muro" },
+        { id: "wc_sosp", label: "Sospeso", svg: "wc_sosp", L: 0.36, P: 0.52, H: 0.42, wcType: "sospeso" }
+      ]
+    },
+    {
+      family: "bidet", group: "bagno", icon: "🚰", name: "Bidet", ifcClass: "IfcSanitaryTerminal", predefinedType: "BIDET",
+      variants: [
+        { id: "bidet_filo", label: "Filo muro", svg: "bid_filo", L: 0.37, P: 0.54, H: 0.42, bidetType: "filo_muro" },
+        { id: "bidet_sosp", label: "Sospeso", svg: "bid_sosp", L: 0.36, P: 0.52, H: 0.42, bidetType: "sospeso" }
+      ]
+    },
+    {
+      family: "sink", group: "bagno", icon: "🧼", name: "Lavabo", ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN",
+      variants: [
+        { id: "sink_rect", label: "Rettang.", svg: "sink_rc", L: 0.65, P: 0.48, H: 0.85, sinkShape: "rect", sinkPedestal: "semicolonna" },
+        { id: "sink_round", label: "Circolare", svg: "sink_rd", L: 0.50, P: 0.50, H: 0.85, sinkShape: "round", sinkPedestal: "colonna" }
+      ]
+    },
+    {
+      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"170 × 70",svg:"shw_tray",L:1.70,P:.70,H:.55}]
+    },{
+      family: "shower", group: "bagno", icon: "🚿", name: "Doccia", ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER",
+      variants: [
+        { id: "shower_box", label: "Cabina Box", svg: "shw_box", L: 0.90, P: 0.90, H: 2.05, hasCabin: true },
+        { id: "shower_tray", label: "Solo Piatto", svg: "shw_tray", L: 0.90, P: 0.90, H: 0.08, hasCabin: false }
+      ]
+    },
+    {
+      family: "desk", icon: "💻", name: "Scrivania", sub: "Sedia + Notebook ON", ifcClass: "IfcFurnishingElement",
+      variants: [
+        { id: "desk_120", label: "120×65", svg: "desk_120", L: 1.20, P: 0.65, H: 0.75, hasChair: true, hasNotebook: true },
+        { id: "desk_140", label: "140×70", svg: "desk_140", L: 1.40, P: 0.70, H: 0.75, hasChair: true, hasNotebook: true },
+        { id: "desk_160", label: "160×80", svg: "desk_160", L: 1.60, P: 0.80, H: 0.75, hasChair: true, hasNotebook: true }
+      ]
+    },
+    {
+      family: "other_fu", icon: "🪴", name: "Altro", ifcClass: "IfcFurnishingElement",
+      variants: [
+        { id: "tv_unit", label: "Mobile TV", svg: "tv_rc", L: 1.60, P: 0.45, H: 1.25 },
+        { id: "rug", label: "Tappeto", svg: "rug", L: 2.40, P: 1.60, H: 0.02 },
+        { id: "plant", label: "Pianta", svg: "plant", L: 0.48, P: 0.48, H: 1.38 }
+      ]
+    }
+  ],
+  impianti: [
+    {
+      family: "panel", icon: "🎛️", name: "Quadro Elettrico", sub: "(Indica moduli)", ifcClass: "IfcDistributionBoard", predefinedType: "DISTRIBUTIONBOARD", layer: "IMPIANTI_FM", defaultZ: 1.50,
+      variants: [
+        { id: "q_3", label: "3 Mod", svg: "q_3", L: 0.16, H: 0.14, modules: 3 },
+        { id: "q_6", label: "6 Mod", svg: "q_6", L: 0.22, H: 0.16, modules: 6 },
+        { id: "q_9", label: "9 Mod", svg: "q_9", L: 0.28, H: 0.18, modules: 9 }
+      ]
+    },
+    {
+      family: "radiator", icon: "♨️", name: "Termosifone", sub: "(Indica elementi)", ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", layer: "IMPIANTI_IDRAULICI", defaultZ: 0.50, singleRow4: true,
+      variants: [
+        { id: "ghisa", label: "Ghisa", svg: "rad_gh", mat: "Ghisa", elements: 8, L: 0.80, H: 0.68 },
+        { id: "alluminio", label: "Allum.", svg: "rad_al", mat: "Alluminio", elements: 8, L: 0.80, H: 0.60 },
+        { id: "altro_rad", label: "Altro", svg: "rad_ot", mat: "Altro", elements: 8, L: 0.80, H: 0.60 },
+        { id: "termoarredo", label: "Termoar.", svg: "rad_ta", mat: "Termoarredo", elements: 12, L: 0.50, H: 1.20, defaultZ: 1.20 }
+      ]
+    },
+    {
+      family: "hvac", icon: "❄️", name: "Clima & Fancoil", sub: "(kW)", ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", layer: "IMPIANTI_IDRAULICI", defaultZ: 2.30,
+      variants: [
+        { id: "ac_split", label: "Split", svg: "ac_sp", L: 0.85, H: 0.28, defaultZ: 2.30, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" },
+        { id: "fancoil", label: "Fancoil", svg: "ac_fc", L: 0.90, H: 0.52, defaultZ: 0.35, hvacMode: "both", powerSource: "catalog_default", verifiedState: "default" }
+      ]
+    },
+    {
+      family: "boiler", icon: "🔥", name: "Caldaia & ACS", sub: "(kW • auto Int/Est)", ifcClass: "IfcBoiler", predefinedType: "WATER", layer: "IMPIANTI_GAS", defaultZ: 1.65, singleRow4: true,
+      variants: [
+        { id: "caldaia", label: "Caldaia", svg: "boil_auto", install: "Interna", L: 0.50, H: 0.76, defaultZ: 1.65, kw: "24" },
+        { id: "scaldabagno_el", label: "Scaldab. El.", svg: "sb_el", layer: "IMPIANTI_IDRAULICI", L: 0.45, H: 0.75, defaultZ: 1.75, liters: 80, kw: "1.5" },
+        { id: "scaldaacqua_pdc", label: "Scald. PdC", svg: "sb_pdc", layer: "IMPIANTI_IDRAULICI", L: 0.54, H: 1.45, defaultZ: 1.25, liters: 150, kw: "1.8" },
+        { id: "gas", label: "Gas", svg: "gas_v", L: 0.14, H: 0.14, defaultZ: 0.90 }
+      ]
+    },
+    {
+      family: "elec_base", icon: "💡", name: "Luci & Comandi", sub: "(kW)", ifcClass: "IfcLightFixture", layer: "IMPIANTI_LUCE", defaultZ: 2.10, singleRow4: true,
+      variants: [
+        { id: "wall_sconce", label: "Parete Int.", svg: "lt_w", layer: "IMPIANTI_LUCE", defaultZ: 2.10, side: 1, ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", kw: "0.015" },
+        { id: "wall_sconce_ext", label: "Est. IP65", svg: "lt_w_ext", layer: "IMPIANTI_LUCE", defaultZ: 2.15, side: -1, ipRating: "IP65", ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", kw: "0.015" },
+        { id: "ceiling_light", label: "Soffitto", svg: "lt_c", layer: "IMPIANTI_LUCE", ceiling: true, ifcClass: "IfcLightFixture", predefinedType: "POINTSOURCE", kw: "" },
+        { id: "switch", label: "Interr.", svg: "sw_1", layer: "IMPIANTI_LUCE", defaultZ: 1.10, ifcClass: "IfcSwitchingDevice", predefinedType: "TOGGLESWITCH" }
+      ]
+    },
+    {
+      family: "outlets", icon: "🔌", name: "Prese", ifcClass: "IfcOutlet", predefinedType: "POWEROUTLET", layer: "IMPIANTI_FM", defaultZ: 0.30, singleRow4: true,
+      variants: [
+        { id: "outlet_503", label: "503", svg: "p_503", kind: "outlet", boxType: "503", L: 0.12, H: 0.08, defaultZ: 0.30 },
+        { id: "outlet_504", label: "504", svg: "p_504", kind: "outlet", boxType: "504", L: 0.15, H: 0.08, defaultZ: 0.30 },
+        { id: "outlet_505", label: "505", svg: "p_505", kind: "outlet", boxType: "505", L: 0.18, H: 0.08, defaultZ: 0.30 },
+        { id: "outlet_circ", label: "Circ.", svg: "p_circ", kind: "outlet", boxType: "Circolare", L: 0.08, H: 0.08, defaultZ: 0.30 }
+      ]
+    }
+  ],
+  antincendio: [
+    {
+      family: "fire_ext", icon: "🧯", name: "Estintore", sub: "(Polvere, CO2, Schiuma...)", ifcClass: "IfcFireSuppressionTerminal", predefinedType: "USERDEFINED", layer: "SICUREZZA_ANTINCENDIO", defaultZ: 0.90,
+      variants: [
+        { id: "ext_polv", label: "Estintore", svg: "f_ext", L: 0.22, H: 0.58, radius: 15, extType: "Polvere", kg: 6 }
+      ]
+    },
+    {
+      family: "fire_hydrant", icon: "🚒", name: "Idrante & Naspo", ifcClass: "IfcFireSuppressionTerminal", predefinedType: "FIREHYDRANT", layer: "SICUREZZA_ANTINCENDIO", defaultZ: 1.10,
+      variants: [
+        { id: "idrante_45", label: "Idrante UNI 45", svg: "f_hyd", L: 0.55, H: 0.65, radius: 20, predefinedType: "FIREHYDRANT" },
+        { id: "naspo", label: "Naspo", svg: "f_naspo", L: 0.60, H: 0.60, radius: 20, predefinedType: "HOSEREEL" }
+      ]
+    },
+    {
+      family: "fire_alarm", icon: "🚨", name: "Allarme & Pulsante", ifcClass: "IfcAlarm", layer: "SICUREZZA_ANTINCENDIO", defaultZ: 1.25,
+      variants: [
+        { id: "pulsante_em", label: "Pulsante", svg: "f_btn", L: 0.14, H: 0.14, defaultZ: 1.25, predefinedType: "BREAKGLASSBUTTON" },
+        { id: "sirena", label: "Sirena", svg: "f_siren", L: 0.22, H: 0.16, defaultZ: 2.35, predefinedType: "SIREN" }
+      ]
+    },
+    {
+      family: "fire_sensor", icon: "💨", name: "Rilevatori & Sprink.", ifcClass: "IfcSensor", layer: "SICUREZZA_ANTINCENDIO", defaultZ: 2.70,
+      variants: [
+        { id: "ril_fumo", label: "Ril. Fumo", svg: "f_smk", ceiling: true, L: 0.14, H: 0.06, ifcClass: "IfcSensor", predefinedType: "SMOKESENSOR" },
+        { id: "ril_gas", label: "Ril. Gas", svg: "f_gas", L: 0.14, H: 0.12, defaultZ: 2.30, ifcClass: "IfcSensor", predefinedType: "GASSENSOR" },
+        { id: "sprinkler", label: "Sprinkler", svg: "f_spk", ceiling: true, L: 0.12, H: 0.08, ifcClass: "IfcFireSuppressionTerminal", predefinedType: "SPRINKLER" }
+      ]
+    },
+    {
+      family: "fire_sign", icon: "🟢", name: "Emergenza & P.S.", ifcClass: "IfcLightFixture", layer: "SICUREZZA_ANTINCENDIO", defaultZ: 2.25,
+      variants: [
+        { id: "luce_em", label: "Uscita", svg: "f_exit", L: 0.32, H: 0.14, defaultZ: 2.30, ifcClass: "IfcLightFixture", predefinedType: "SECURITYLIGHTING" },
+        { id: "cassetta_ps", label: "Pronto S.", svg: "f_ps", L: 0.36, H: 0.28, defaultZ: 1.50, ifcClass: "IfcFurnishingElement", predefinedType: "USERDEFINED" }
+      ]
+    }
+  ],
+  infissi: [
+    {
+      family: "door", icon: "🚪", name: "Porta (IfcDoor)", hasSlideToggle: true,
+      variants: [
+        { id: "door_80", label: "Int. 80×210", svg: "dr_80", width: 0.80, height: 2.10, zElevation: 0, isEntrance: false },
+        { id: "door_90", label: "Ingr. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: true },
+        { id: "door_int90", label: "Int. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: false },
+        { id: "door_70", label: "70×210", svg: "dr_70", width: 0.70, height: 2.10, zElevation: 0, isEntrance: false },
+        { id:"tilt",label:"Basculante 240×220",svg:"tilt",width:2.4,height:2.2,zElevation:0,openMode:"basculante" }
+      ]
+    },
+    {
+      family: "window", icon: "🪟", name: "Finestra (IfcWindow)",
+      variants: [
+        { id: "win_1a", label: "1 Anta", svg: "win_1", width: 0.80, height: 1.40, zElevation: 1.00, leaves: 1, openMode: "battente" },
+        { id: "win_2a", label: "2 Ante", svg: "win_2", width: 1.40, height: 1.40, zElevation: 1.00, leaves: 2, openMode: "battente" },
+        { id: "win_vas", label: "Vasistas", svg: "win_vas", width: 0.80, height: 0.70, zElevation: 1.60, leaves: 1, openMode: "vasistas" }
+      ]
+    },
+    {
+      family: "french_door", icon: "🚪", name: "Porta-Finestra (PF)", hasSlideToggle: true,
+      variants: [
+        { id: "pf_1a", label: "1 Anta", svg: "pf_1", width: 0.90, height: 2.20, zElevation: 0, leaves: 1 },
+        { id: "pf_2a", label: "2 Ante", svg: "pf_2", width: 1.40, height: 2.20, zElevation: 0, leaves: 2 }
+      ]
+    },
+    {
+      family: "aperture", icon: "🏛️", name: "Apertura Libera",
+      variants: [
+        { id: "ap_rect", label: "Rett.", svg: "ap_rc", width: 1.20, height: 2.20, zElevation: 0, archStyle: "rect" },
+        { id: "ap_arch", label: "Curva", svg: "ap_ar", width: 1.20, height: 2.20, zElevation: 0, archStyle: "arch" }
+      ]
+    }
+  ],
+  strutture: [
+    {
+      family: "column", icon: "⬛", name: "Pilastri e Colonne", ifcClass: "IfcColumn",
+      variants: [
+        { id: "pillar", label: "Pilastro", svg: "col_sq" },
+        { id: "column_round", label: "Colonna", svg: "col_rd" }
+      ]
+    }
+  ],
+  altro: [
+    {
+      family: "parapet", icon: `<svg viewBox="0 0 20 14" width="15" height="11" style="vertical-align:-1px;"><line x1="1" y1="2.5" x2="19" y2="2.5" stroke="#38bdf8" stroke-width="1.8"/><line x1="1" y1="12" x2="19" y2="12" stroke="#94a3b8" stroke-width="1.4"/><line x1="3" y1="2.5" x2="3" y2="12" stroke="#cbd5e1" stroke-width="1.4"/><line x1="7.5" y1="2.5" x2="7.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="12.5" y1="2.5" x2="12.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="17" y1="2.5" x2="17" y2="12" stroke="#cbd5e1" stroke-width="1.4"/></svg>`, name: "Parapetto (H 1,00m)",
+      variants: [
+        { id: "par_mur", label: "Murat. 12cm", svg: "par_m", railingType: "muratura", thickness: 0.12 },
+        { id: "par_ring", label: "Ringh. 5cm", svg: "par_r", railingType: "ringhiera", thickness: 0.05 },
+        { id: "par_vetro", label: "Vetro 5cm", svg: "par_v", railingType: "vetro", thickness: 0.05 }
+      ]
+    },
+    {
+      family: "stair", icon: "🪜", name: "Vano Scala (IfcStair)", ifcClass: "IfcStair",
+      variants: [
+        { id: "stair_1r", label: "1 Rampa", svg: "st_1r", config: "1_rampa", L: 3.60, P: 1.10, rampW: 1.05, midLandingL: 0.0, endLandingL: 1.00 },
+        { id: "stair_2r_u", label: "2 Rampe U", svg: "st_2u", config: "2_rampe_u", L: 3.40, P: 2.30, rampW: 1.05, midLandingL: 1.10, endLandingL: 1.00 },
+        { id: "stair_2r_l", label: "2 Rampe L", svg: "st_2l", config: "2_rampe_l", L: 3.20, P: 2.60, rampW: 1.05, midLandingL: 1.10, endLandingL: 1.00 }
+      ]
+    },
+    {
+      family: "elevator", icon: "🛗", name: "Ascensore (Auto-Piani)", sub: "Collegato ai piani dell'edificio", ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR",
+      variants: [
+        { id: "elev_4p", label: "4p 130×140", svg: "el_asc", config: "elev_4p", L: 1.30, P: 1.40, capacityKg: 320, autoFloors: true },
+        { id: "elev_dm", label: "DM236 140×160", svg: "el_asc", config: "elev_dm", L: 1.40, P: 1.60, capacityKg: 480, autoFloors: true },
+        { id: "elev_8p", label: "8p 160×180", svg: "el_asc", config: "elev_8p", L: 1.60, P: 1.80, capacityKg: 630, autoFloors: true }
+      ]
+    },
+    {
+      family: "boundary_wall", icon: "🔴", name: "Muro di Confine", sub: "Altra proprietà • spessore ignoto", ifcClass: "IfcWall",
+      variants: [
+        { id: "bnd_15", label: "Confine (Trattopunto)", svg: "w_bnd", thickness: 0.15 }
+      ]
+    }
+  ]
+};
 
-  html, body { max-width: 100%; overflow-x: hidden; }
-  code, pre, a, p, li, h1, h2, td, th, figcaption { overflow-wrap: anywhere; word-break: break-word; }
-  img { max-width: 100%; height: auto; }
-  .tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .card { overflow-wrap: anywhere; max-width: 100%; }
-  .grid-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:16px; }
+/* ============================================================================
+   MODULE 3: UTILS, WALL MITERING, POLYGON METRICS & 3D MATH
+   ============================================================================ */
 
-.lab-demo{padding:18px 0;margin:20px 0;border-block:1px solid var(--border)}
-.lab-demo .how{font-size:clamp(23px,3vw,32px);line-height:1.16;letter-spacing:-.03em;margin:8px 0 16px}
-.lab-demo .figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.lab-demo .figures div{background:#e8f6f1;padding:13px;border-radius:12px;color:#0a504a;font-size:15px}
-.lab-demo .figures b{font-size:29px;display:block;line-height:1.3}
-.lab-demo details{margin:10px 0;padding:12px 15px;border-radius:12px;border:1px solid var(--border)}
-.lab-demo summary{font-weight:700;cursor:pointer}
-.lab-demo img{display:block;width:100%;height:auto;border-radius:10px}
-.lab-demo .flag{font-size:13px;font-weight:700;color:#01645a;letter-spacing:.035em}
-.lab-demo .notes{font-size:15px;color:#41546a}
-.lab-demo .lab-link{display:inline-block;margin:4px 14px 0 0}
-@media(max-width:600px){.lab-demo .figures{grid-template-columns:1fr}.lab-demo .figures b{display:inline;font-size:20px;margin-right:8px}}
- 
-.nine label{cursor:pointer;font-size:14px;font-weight:600}
-.nine input{accent-color:#006e63;vertical-align:middle;margin:0 6px 0 0}
-.tiles{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tiles a{background:white;border:1px solid #d5e4ed;border-radius:14px;overflow:hidden;text-decoration:none;color:#10273f;display:block}
-.tiles a:hover,.tiles a:focus-visible{border-color:#124ef2;box-shadow:0 4px 14px #14304316}
-.tiles span,.tiles b,.tiles small{display:block;padding:9px 11px;line-height:1.25}
-.tiles span{font-size:12px;letter-spacing:.04em;font-weight:750;color:#405f77}
-.tiles b{font-size:17px;padding-bottom:0}
-.tiles small{font-size:14px;padding-top:4px;padding-bottom:13px}
-.tiles .ok{color:#006556}.tiles .err{color:#994116}
-.tiles img{border-radius:0;aspect-ratio:424/316}
-.tiles .still,#stop9:checked~.tiles .motion{display:none}
-#stop9:checked~.tiles .still{display:block}
-@media(prefers-reduced-motion:reduce){.tiles .motion,.nine input,.nine label{display:none}.tiles .still{display:block}}
-@media(max-width:640px){.tiles{gap:5px}.tiles a{border-radius:7px}.tiles span,.tiles b,.tiles small{padding:5px 4px;overflow-wrap:anywhere;hyphens:auto}.tiles span{font-size:9px;letter-spacing:0}.tiles b{font-size:12px}.tiles small{font-size:11px;padding-top:0}#test-lab{padding:10px}}
-
-.field10{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,24px);margin:18px auto}
-.field10 figure{margin:0}.field10 img{width:100%;height:auto;border-radius:16px;display:block}
-.field10 figcaption{font-size:clamp(12px,1.4vw,18px);font-weight:750;margin:10px 0;line-height:1.28}
-.field10 figcaption span{color:#085acc;display:block;font:700 12px system-ui}
-.labstats{margin-block:20px;line-height:1.55}.labstats h3{margin:25px 0 8px;line-height:1.25}
-.labstats table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin:12px 0;font-size:clamp(12px,1.4vw,16px);font-variant-numeric:tabular-nums}
-.labstats th,.labstats td{white-space:normal;text-align:right;padding:9px 5px;border-bottom:1px solid #d5e4ed;overflow-wrap:anywhere;vertical-align:middle}
-.labstats th:first-child{text-align:left;width:32%}.labstats thead th{color:white;background:#143454}
-.labstats td:last-child{background:#e2f6ef;color:#006155;font-weight:700}.labstats small{font-size:14px;color:#425870}
-.labstats .important{background:#fff5e0;color:#6b3b0d;padding:14px;border-left:4px solid #dfa042;border-radius:5px}
-.labstats a{color:#104cbd;text-decoration:underline}
-.labstats td span{display:block;font-size:.86em}
-@media(max-width:600px){.field10 img{border-radius:8px}.labstats table{font-size:12px}.labstats th,.labstats td{padding:7px 3px}}
-
-body{margin:0;color:#142d44;background:#fafcfb;font:16px/1.6 system-ui,sans-serif}
-.enwrap{width:min(1100px,92%);margin:auto}.enbar,.enlinks{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.enbar{padding-block:15px}.enlinks a,.enbar a{font-size:14px;font-weight:700;color:#133963}
-.enhero,.enpair,.engrid{display:grid;grid-template-columns:1.04fr 1fr;gap:24px;align-items:center}
-.enhero{padding:42px 0}.enhero img,.enwrap video,.engrid img,.enpair img{width:100%;height:auto;display:block;border-radius:18px}
-.enhero h1,.enwrap h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.05em;line-height:1.04;margin:17px 0}
-.enhero h1 em{color:#124ef2;font-style:normal}.enwrap h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.03em}
-.enwrap section{margin:30px 0;padding-top:18px;border-top:1px solid #d5e4ed}
-.enwrap .tag10{color:#006758;font-size:13px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
-.enwrap .action{display:inline-block;background:#124ef2;color:white;border-radius:10px;font-weight:700;padding:10px 16px;margin:6px 6px 6px 0}
-.engrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:15px}
-.engrid article,.enpair article{background:#fff;border:1px solid #d5e4ed;padding:17px;border-radius:18px}
-.enwrap article h3{margin:10px 0 6px}.enwrap p{color:#40566c}
-.enwrap code{display:inline-block;background:#e8f4f4;color:#005c56;padding:4px 8px;border-radius:6px;margin:4px 0}
-.enwrap .enlinks{justify-content:flex-start}.enwrap .enlinks a{text-decoration:underline}
-.enwrap a{overflow-wrap:anywhere}.enwrap footer{margin-top:42px}.enwrap summary{cursor:pointer}
-@media(max-width:720px){.enhero,.enpair,.engrid{grid-template-columns:1fr}.enhero{padding:16px 0}.enbar{gap:9px}.enlinks{gap:10px}.enbar a{font-size:13px}}
-</style><style>
-.orbar{position:relative;z-index:90;background:white;border-bottom:1px solid #dfe7ef;margin:0 auto 22px;padding:0 12px;color:#112d43}
-.orbar>div{display:flex;align-items:center;gap:12px;min-height:60px;max-width:1120px;margin:auto}
-.orbar a,.orbar summary{font:650 14px/1.3 system-ui;text-decoration:none;color:#173b5a;cursor:pointer}
-.orbar .orname{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:17px;font-weight:800;letter-spacing:-.7px;white-space:nowrap}
-.orbar img{width:24px;height:24px;margin:0}
-.orbar .orlaunch{background:#154fe3;color:white;padding:11px 14px;border-radius:10px}
-.orbar details{margin:0;padding:0;border:none;background:none;position:relative}
-.orbar summary{list-style:none;padding:9px 11px;background:#eef4fa;border-radius:9px;font-size:18px}
-.orbar summary::-webkit-details-marker{display:none}
-.orbar nav{position:absolute;top:48px;right:0;display:grid;grid-template-columns:1fr;gap:0;max-height:70vh;overflow:auto;width:min(83vw,300px);padding:8px;background:white;border:1px solid #dbe5ed;border-radius:14px;box-shadow:0 14px 36px #0f304d29}
-.orbar nav a{padding:12px;display:block;text-align:left;border-radius:8px}
-.orbar nav a:hover,.orbar nav a:focus-visible{background:#ebf3ff}
-@media(max-width:480px){.orbar>div{gap:9px}.orbar .orname{font-size:15px}.orbar .orlaunch{font-size:13px;padding:10px}.orbar summary{padding:7px 10px}.orbar{margin-bottom:14px}}
-@media(max-width:360px){.orbar .orname{font-size:14px}.orbar img{display:none}.orbar>div{gap:6px}}
-@media print{.orbar{display:none}}
-</style><style>
-.orbar .homeNav{display:inline-flex;align-items:center;gap:5px;border:1px solid #c8dce9;border-radius:10px;padding:0 10px;min-height:38px;background:#f2f8fd;color:#123e66}
-.orbar .homeNav:is(:hover,:focus-visible){background:#dcecff;outline:2px solid #1f55b6}
-@media(max-width:540px){.orbar>div{gap:7px}.orbar .homeNav{padding:0 7px;font-size:14px}.orbar .orname{font-size:14px}.orbar .orlaunch{padding:10px 7px}.orbar{padding:0 7px}}
-@media(max-width:465px){.orbar .orname{font-size:0;gap:0;letter-spacing:0}.orbar .orname img{display:block;width:29px;height:29px}.orbar .homeNav{margin-right:auto}.orbar>div{gap:9px}}
-@media(max-width:365px){.orbar>div{gap:5px}.orbar .homeNav svg{display:none}.orbar .orlaunch{font-size:12px;padding:10px 6px}}
-</style></head>
-<body><div class="enwrap"><div class="orbar" role="banner"><div><a class="orname" href="./en.html"><img src="./icons/icon.svg" alt="">OpenRilievo BIM</a><a class="homeNav" href="./en.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</a><a href="./guida-offline.html">IT</a><a class="orlaunch" href="./app.html">App (IT) ↗</a><details><summary aria-label="Menu">☰</summary><nav><a href="./en.html">Home</a><a href="./guide-en.html">Guide</a><a href="./pilot-en.html">Pilot</a><a href="./public-en.html">Public sector</a><a href="./costs-en.html">Costs</a><a href="./ifc-en.html">IFC</a><a href="./test-en.html">Test Lab</a></nav></details></div></div><main><span class="tag10">Field guide</span><h1>Survey offline</h1><p>Download the HTML file on your computer. Open it in a compatible browser and test your workflow in airplane mode before the visit. On mobile devices test the installed web app before leaving coverage.</p><a class="action" download href="./OpenRilievo_BIM_v1.0.14.html">Download standalone HTML</a><h2>Keep a copy</h2><p>Browser storage may be cleared. Export a backup with photos and test reopening it. Use typed commands for offline work. Speech input may depend on the operating system or an external service.</p><section><a href="./guida-offline.html">Original Italian page and tools →</a></section></main><footer><div class="enlinks"><a href="./en.html">Home</a><a href="./ifc-en.html">IFC</a><a href="./public-en.html">Public buildings</a><a href="./costs-en.html">Estimates</a><a href="./offline-en.html">Offline</a><a href="https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM">GitHub</a></div><p>Piergiorgio Marchione · v1.0.14 · EUPL-1.2 · App and voice commands in Italian</p></footer></div></body></html>
+// Nominal catalogue in cm. Used ONLY for new proposals or explicit preset clicks.
+const OpeningSizes = (() => {
+  function options(o){
+    const two=(o.leaves || (o.width>=1.15?2:1))===2;
+    let w,h;
+    switch(o.kind){
+      case 'door':case 'door_slide':case 'door_entrance':
+        w=o.isEntrance||o.kind==='door_entrance'?[80,90,100,110,120]:[60,70,80,90,100];h=[200,210,220];break;
+      case 'window':case 'window_vas':
+        if(o.kind==='window_vas'||o.openMode==='vasistas'){w=[40,50,60,70,80,100];h=[40,50,60,70,80];}
+        else if(two){w=[100,110,120,130,140,150,160,180];h=[100,120,130,140,150,160];}
+        else {w=[50,60,70,80,90,100];h=[60,80,100,120,140,150];}
+        break;
+      case 'french_door':w=two?[120,140,150,160,180,200]:[70,80,90,100];h=[210,220,230,240];break;
+      default:return null;
+    }
+    return {width:w,height:h};
+  }
+  function nearest(list,m,max){
+    const target=Math.round(m*100),valid=list.filter(x=>x<=max*100+1e-6);
+    const diff=Math.min(...valid.map(x=>Math.abs(x-target)));
+    return valid.filter(x=>Math.abs(x-target)===diff);
+  }
+  function propose(it,length,height){
+    if(it.edited)return it;
+    const sizes=options(it);if(!sizes)return it;
+    if(['window','french_door'].includes(it.kind)&&!it.leaves)it.leaves=it.width>=1.15?2:1;
+    const raw=it.rawSize||{width:it.width,height:it.height,dist:it.dist};
+    it.rawSize=raw;
+    if(!it.kind.startsWith('window'))it.z=0;
+    const w=nearest(sizes.width,raw.width,length-.10),h=nearest(sizes.height,raw.height,height-it.z);
+    it.standard=!!(w.length&&h.length);
+    it.ties={width:w,height:h};
+    it.width=w.length?w[0]/100:raw.width;
+    it.height=h.length?h[0]/100:raw.height;
+    if(!it.standard||Math.abs(it.width-raw.width)>.101||Math.abs(it.height-raw.height)>.101)it.weak=true;
+    it.dist=+(Math.max(.05,Math.min(length-.05-it.width,raw.dist+(raw.width-it.width)/2))).toFixed(2);
+    return it;
+  }
+  function choices(o,key,input,limit){
+    const sizes=options(o);if(!sizes)return null;
+    const group=document.createElement('div');group.className='nominal-sizes';
+    const title=document.createElement('span');title.textContent=(key==='width'?'L':'H')+' · cm';
+    group.append(title);
+    function update(){
+      const current=Number(input.value.replace(',','.'));
+      for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Math.abs(+b.value-current)<.00001));
+    }
+    for(const n of sizes[key]){
+      const b=document.createElement('button');b.type='button';b.value=String(n/100);b.textContent=n;
+      b.disabled=n/100>limit+.00001;
+      b.setAttribute('aria-label',(key==='width'?'Larghezza ':'Altezza ')+n+' cm');
+      b.onclick=()=>{input.value=(n/100).toFixed(2);update();input.dispatchEvent(new Event('change',{bubbles:true}))};group.append(b);
+    }
+    input.addEventListener('input',update);update();return group;
+  }
+  return {options,propose,choices};
+})();
