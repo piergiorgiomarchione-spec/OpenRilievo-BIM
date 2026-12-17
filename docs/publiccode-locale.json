@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "validator": "scripts/validate-publiccode.py (strict)",
+  "file": "publiccode.yml",
+  "checks": [
+    "OK publiccodeYmlVersion: 0.4",
+    "OK categories (2): ['cad', 'facility-management']",
+    "OK intendedAudience.countries (ISO-3166 uppercase): ['IT']",
+    "OK intendedAudience.scope (3): ['local-authorities', 'infrastructures', 'environment']",
+    "OK url=https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM landingURL=https://openrilievo.it/",
+    "OK softwareVersion: 1.0.15",
+    "OK legal.license: EUPL-1.2",
+    "OK reachable contact email: piergiorgiomarchione@gmail.com",
+    "OK it.riuso.codiceIPA: '' (titolarita' privata)",
+    "OK availableLanguages: ['it']",
+    "OK informativa sulla dettatura vocale",
+    "OK riferimenti buildingSMART it: 3 report",
+    "OK riferimenti buildingSMART en: 3 report"
+  ],
+  "errors": []
+}

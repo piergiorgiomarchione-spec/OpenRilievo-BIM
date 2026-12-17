@@ -1,4 +1,19 @@
-# Verifica IFC · OpenRilievo BIM v1.0.13
+# Verifiche IFC · OpenRilievo BIM v1.0.15
+
+## Esportazioni locali del 17 dicembre 2026
+
+Il test `tests/ifc13.mjs` ha esportato la demo dalla v1.0.15. IfcOpenShell 0.9.0.post1 ha eseguito la validazione con regole EXPRESS e generato la geometria dei prodotti dotati di rappresentazione. Nessuna segnalazione del validatore. Il conteggio esclude i prodotti privi di rappresentazione e non misura la fedeltà all’originale o la compatibilità con uno specifico programma.
+
+| Modello | Geometrie generate / richieste |
+|---|---:|
+| [IFC4X3](ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4X3.ifc) | 105/105 |
+| [IFC4X3_Esteso](ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4X3_Esteso.ifc) | 105/105 |
+| [IFC4_Termico](ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4_Termico.ifc) | 49/49 |
+
+Per un destinatario che richiede Reference View usare il primo file. Il modello Esteso non dichiara quella vista. Un importatore che filtra per MVD potrebbe rifiutarlo o tralasciare alcuni oggetti. Verificare l’importazione nel programma di destinazione.
+
+## Campioni v1.0.13 · verifica esterna
+
 
 Report del buildingSMART Validation Service del 15 dicembre 2026 sulla demo Appartamento completo.
 

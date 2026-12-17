@@ -8,7 +8,7 @@
     "linkedin": "https://www.linkedin.com/in/piergiorgiomarchione",
     "phd": "https://phd.uniroma1.it/web/PIERGIORGIO-MARCHIONE_nT1778280_IT.aspx"
   },
-  "agendaDigitale2026": "URL per Agenda Digitale 2026 https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> OpenRilievo.it",
+  "agendaDigitale2026": "https://openrilievo.it/",
   "developersItaliaIssue": "https://github.com/italia/catalogo-software/issues/58",
   "landingURL": "https://openrilievo.it/",
   "appURL": "https://openrilievo.it/app.html",
@@ -17,8 +17,8 @@
   "cspSperimentaScriptHash": "sha256-2pjEC0UlovXvHJmqw1vZWxn8Pc784tn0RstfY9HseV8=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-nLMfD8SsYjGCe/1TSjW4makTa8uhXA4MJ5rhTmlmUIU=",
-  "generatedAt": "2026-12-17T00:51:24.633664+00:00",
-  "fileCount": 246,
+  "generatedAt": "2026-12-17T01:30:41.949229+00:00",
+  "fileCount": 252,
   "files": [
     {
       "file": ".github/ISSUE_TEMPLATE/feedback_utente.yml",
@@ -97,8 +97,8 @@
     },
     {
       "file": "candidatura.html",
-      "bytes": 1446,
-      "sha256": "8460a0ac851b45aaa01b3710b51e4d668cd8164dcfb9737a559c62924f9466b8"
+      "bytes": 2606,
+      "sha256": "83c0537c29f537ffb6a07053539d81364ff9ffb7e7cae18d02e3bf5c4adf2c07"
     },
     {
       "file": "catalogo.html",
@@ -142,8 +142,8 @@
     },
     {
       "file": "docs/IFC4X3_VALIDATION_REPORT.md",
-      "bytes": 4352,
-      "sha256": "a8660bb4b94cebe0907498c905b6a3b98ff2558a31302fb80e232c6124df0810"
+      "bytes": 5409,
+      "sha256": "53c84f12af0bd0462daf35c6004d162e51cf5fb8081feb1f7e9d9f192543caf4"
     },
     {
       "file": "docs/ISSUE_CATALOGO_DEVELOPERS_ITALIA.md",
@@ -197,8 +197,8 @@
     },
     {
       "file": "docs/PUBLICCODE_AUDIT.md",
-      "bytes": 3900,
-      "sha256": "7e1e21b6952b365e9a90ffe076bee30ca32922e8ae85826f508733e8a9a8623f"
+      "bytes": 3474,
+      "sha256": "6f3cc3b0df467fae04e7f554a783edd9531f6cf5ca6d50fceae31d4134e31042"
     },
     {
       "file": "docs/Programma_PA.pdf",
@@ -222,8 +222,8 @@
     },
     {
       "file": "docs/SPEC_TERMOTECNICA_C.md",
-      "bytes": 2036,
-      "sha256": "052f86e2f75229a120048450ba3cf2e269585b1b56c0e5cfd290155cf20c72a8"
+      "bytes": 4237,
+      "sha256": "81eb7f83c6cd8bf5d677cd73ff681a1632c27e16bae49e3b44ff04ece6ac4bd7"
     },
     {
       "file": "docs/VERIFICA.md",
@@ -367,8 +367,8 @@
     },
     {
       "file": "docs/evidenze.md",
-      "bytes": 9695,
-      "sha256": "768f241b87c8af3f71675b611324d45764d74b75d9cedb75a8b774d42ba34038"
+      "bytes": 10278,
+      "sha256": "c49e9af33e1f97f495c00c46ceb7f96d85a1876592a86c53b8d7de6d2dd14e87"
     },
     {
       "file": "docs/home/demo0.jpg",
@@ -501,6 +501,21 @@
       "sha256": "9089942ccd924c6648ef259446d38d162cc106664da012117e78dce681018846"
     },
     {
+      "file": "docs/ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4X3.ifc",
+      "bytes": 152295,
+      "sha256": "ec97773b6b62c030342cac28b44cf92fd70e2a64f333a14817a5befbcb70ab01"
+    },
+    {
+      "file": "docs/ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4X3_Esteso.ifc",
+      "bytes": 130078,
+      "sha256": "2c11236be35edba879d774a4dd10b078059da6aa3f3a0f6a412845bd6c10cecd"
+    },
+    {
+      "file": "docs/ifc/v1.0.15/DEMO_Appartamento_Completo_v1.0.15_IFC4_Termico.ifc",
+      "bytes": 40420,
+      "sha256": "a856e16ce69f1d11bc2ff6290013b6b4e91a38e9ae69f42c505032a32d248cab"
+    },
+    {
       "file": "docs/manuale.html",
       "bytes": 32819,
       "sha256": "c88b25d5236dae7926d2e96dbeacfc659607f8af4cccb54c1041aa8e9510620a"
@@ -509,6 +524,16 @@
       "file": "docs/percorso-pa.js",
       "bytes": 8256,
       "sha256": "c11d7d392a881cedf5715352dd8cace90a618a23da4a61f102caa302607527ec"
+    },
+    {
+      "file": "docs/publiccode-locale.json",
+      "bytes": 869,
+      "sha256": "f90f39013438287b34b52205efdbd6705bdb4ac69cb8be33a98075f41b901f24"
+    },
+    {
+      "file": "docs/publiccode-parser.json",
+      "bytes": 1769,
+      "sha256": "cd110c8000d160cf1d6d9ccb53ac5bce5276aeed9fe91bb5b776d8ec9dafb100"
     },
     {
       "file": "docs/schema_termotecnico_c.json",
@@ -727,8 +752,8 @@
     },
     {
       "file": "evidenze.html",
-      "bytes": 2200943,
-      "sha256": "dcfadaa6aff5791755215e434b2e90614e8bbb0e795f7e1b1630bd66bb632d17"
+      "bytes": 2200803,
+      "sha256": "82816cb8b6a2b10f2d4922c7a855ba10d0a21a72f063f6d4d0c60b486910dfb7"
     },
     {
       "file": "examples/DemoCameraReale.jpg",
@@ -1231,6 +1256,11 @@
       "sha256": "bd196955968feef643c103408b17b4dc8cd8f76efb2ff7b3ffb78705dcf6a0fa"
     },
     {
+      "file": "tests/revisione15.mjs",
+      "bytes": 1746,
+      "sha256": "1a549f34e4c6707d038c1a0f8ebadd76adebf459842af8a3ba740263eea026c0"
+    },
+    {
       "file": "tests/run-tests",
       "bytes": 47,
       "sha256": "2382ce3c9901c3c237d6547ace2a37dd2c8e34f6aaee2b5adb4a0d43494938c5"
@@ -1251,5 +1281,6 @@
       "sha256": "10a62f699b8cc1b4f57c84064e8fd1532423784f22f541bc8640e018e51be750"
     }
   ],
-  "cspManualeScriptHash": "sha256-ECaDtemx1JhfQxJPgyu0yC0TKr1IYAA4rclAXlEAN1U="
+  "cspManualeScriptHash": "sha256-ECaDtemx1JhfQxJPgyu0yC0TKr1IYAA4rclAXlEAN1U=",
+  "edition": "Revisione documentale R1 · applicazione invariata"
 }

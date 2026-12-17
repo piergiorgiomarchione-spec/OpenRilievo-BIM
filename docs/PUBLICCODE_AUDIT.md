@@ -1,50 +1,80 @@
-# Audit Riproducibile `publiccode.yml` (v0.4 — Developers Italia)
+# publiccode.yml · verifica del 17 dicembre 2026
 
-- **Data verifica:** 10 dicembre 2026
-- **Comando eseguito:** `python3 scripts/validate-publiccode.py publiccode.yml`
-- **Codice di uscita:** `0`
-- **Contatto pubblico confermato dall'autore:** `piergiorgiomarchione@gmail.com` · LinkedIn: https://www.linkedin.com/in/piergiorgiomarchione
+OpenRilievo BIM 1.0.15 conserva la dichiarazione di schema 0.4. Il parser ufficiale v5.6.0 interpreta il documento come v0.8. Il controllo locale ha esito positivo. La verifica di rete integrata resta aperta.
 
-## Output effettivo
+| Controllo | Esito |
+|---|---|
+| `python3 scripts/validate-publiccode.py publiccode.yml` | [JSON del progetto](publiccode-locale.json) senza errori |
+| `publiccode-parser -no-network -path . -json publiccode.yml` | [JSON ufficiale](publiccode-parser.json), uscita 0, sette avvisi |
+| `python3 scripts/run-publiccode-parser-ci.py publiccode.yml` | Binario verificato con due riferimenti SHA-256. Tre errori di risoluzione DNS nel parser. |
+| Richieste HTTPS separate | HTTP 200 per repository GitHub, https://openrilievo.it/ e https://openrilievo.it/docs/manuale.html |
+
+Il parser suggerisce la versione di schema '0' e segnala sei chiavi deprecate, genericName in italiano e inglese, legal.repoOwner, legal.authorsFile, it e it.conforme. Pianificare la migrazione insieme all’aggiornamento del validatore locale e ripetere il controllo di rete. Il file YAML rimane quello del rilascio.
+
+La lingua operativa dichiarata è l’italiano. Le descrizioni e le guide in inglese non dimostrano una traduzione completa dell’app. I flag nazionali a false non attestano conformità. Questi test non certificano l’inserimento in catalogo.
+
+I [rapporti IFC](IFC4X3_VALIDATION_REPORT.md) distinguono i controlli locali dal servizio buildingSMART. Il modello Esteso v1.0.13 omette la definizione MVD in intestazione. L’avviso riguarda la vista dichiarata e non dimostra un errore geometrico.
+
+## Output del parser ufficiale senza rete
+
 ```json
-{
-  "ok": true,
-  "validator": "scripts/validate-publiccode.py v1.0.6",
-  "file": "/tmp/fix_v103_2/publiccode.yml",
-  "checks": [
-    "OK publiccodeYmlVersion: 0.4",
-    "OK categories (3): ['cad', 'building-management', 'facility-management']",
-    "OK intendedAudience.scope (4): ['local-authorities', 'infrastructures', 'environment', 'government']",
-    "OK url=https://github.com/piergiorgiomarchione-spec/OpenRilievo-BIM landingURL=https://openrilievo.it/",
-    "OK softwareVersion: 1.0.6",
-    "OK legal.license: EUPL-1.2",
-    "OK reachable contact email: piergiorgiomarchione@gmail.com",
-    "OK it.riuso.codiceIPA: '' (titolarità privata)",
-    "OK availableLanguages: ['it']",
-    "OK trasparenza dettatura vocale e validazioni IFC riferite a singoli file campione"
-  ],
-  "errors": []
-}
+[
+    {
+        "file": "publiccode.yml",
+        "key": "publiccodeYmlVersion",
+        "description": "v0.4 is not the latest version, use '0'. Parsing this file as v0.8.",
+        "line": 2,
+        "column": 1,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "description.it.genericName",
+        "description": "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
+        "line": 26,
+        "column": 5,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "description.en.genericName",
+        "description": "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
+        "line": 46,
+        "column": 5,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "legal.repoOwner",
+        "description": "This key is DEPRECATED and will be removed in v1. Use 'organisation.name' instead",
+        "line": 63,
+        "column": 3,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "legal.authorsFile",
+        "description": "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
+        "line": 64,
+        "column": 3,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "it",
+        "description": "This key is DEPRECATED and will be removed in v1. Migrate its keys as their warnings say, then drop it",
+        "line": 74,
+        "column": 1,
+        "type": "warning"
+    },
+    {
+        "file": "publiccode.yml",
+        "key": "it.conforme",
+        "description": "This key is DEPRECATED and will be removed in v1. It's safe to drop it",
+        "line": 76,
+        "column": 3,
+        "type": "warning"
+    }
+]
+
 ```
-
-## Note operative
-1. L'indirizzo email personale `piergiorgiomarchione@gmail.com` è stato confermato esplicitamente dall'autore come contatto pubblico del progetto.
-2. Controprova consigliata su https://publiccode-editor.developers.italia.it/ prima di aprire la issue nel catalogo.
-3. Non dichiarare l'inclusione nel Catalogo Developers Italia finché non formalmente confermata.
-
-
-## Aggiornamento Audit `v1.0.6` (2026-12-12)
-- Rimossa categoria non standard `building-management` da `publiccode.yml` e da `VALID_CATS` in `scripts/validate-publiccode.py`, sostituita con `property-management`.
-- Irrigidito `scripts/validate-publiccode.py` per bloccare elementi YAML strutturati laddove lo schema attende stringhe scalari.
-- Integrato `italia/publiccode-parser-go v5.6.0 (Docker / Go build da tag v5.6.0)` nella CI (`.github/workflows/build-app.yml`).
-- Rimosso l'obbligo CI di dichiarare `it.conforme.gdpr: true` (impostato a `false` in `publiccode.yml`).
-- Campioni v1.0.13 del 15 dicembre 2026. Report buildingSMART [Reference View, Termico ed Esteso](IFC4X3_VALIDATION_REPORT.md). Esteso presenta un avviso MVD.
-
-
-## Revisione Finale `v1.0.7` (2026-12-12 — Preparazione Candidatura Developers Italia)
-- **Categorie ufficiali:** mantenute esclusivamente `cad` e `facility-management` (rimosse `building-management` e `property-management` sia da `publiccode.yml` sia da `scripts/validate-publiccode.py`).
-- **Codice nazione e scope:** corretto `intendedAudience.countries` in `IT` (ISO 3166-1 alpha-2 maiuscolo); rimosso lo scope deprecato `government` (mantenuti `local-authorities`, `infrastructures`, `environment`).
-- **Struttura YAML e `genericName`:** racchiuse tra virgolette tutte le voci di `features` (inclusa `description.it.features[2]` con `: `) e aggiunto `genericName` (`it`/`en`, `<= 35` caratteri).
-- **Titolarità privata e conformità:** `legal.mainCopyrightOwner` / `repoOwner` confermati su `Piergiorgio Marchione`, `it.riuso.codiceIPA: ''`, tutti i flag `it.conforme.*` e `it.piattaforme.*` a `false` (nessuna dichiarazione non documentata).
-- **Valutazione migrazione `publiccodeYmlVersion`:** mantenuta la `0.4` con estensione italiana `it:` (`countryExtensionVersion: '0.2'`) per piena compatibilità con le procedure attuali del Catalogo Developers Italia per software di terze parti a titolarità privata; l'eventuale passaggio a `0.5` va eseguito solo dopo conferma delle specifiche vigenti del Catalogo sull'estensione `it:`.
-- **CI ufficiale (`github.com/publiccodeyml/libpubliccode`):** integrato `scripts/run-publiccode-parser-ci.py` in `.github/workflows/build-app.yml` con download del binary ufficiale `v5.6.0` e verifica obbligatoria SHA-256 prima dell'esecuzione.

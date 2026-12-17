@@ -4,9 +4,16 @@
 - **Versione corrente:** `v1.0.15`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
-- **URL per Agenda Digitale 2026:** https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ --> https://openrilievo.it/ (OpenRilievo.it)
+- **URL per Agenda Digitale 2026:** https://openrilievo.it/
 
 ---
+ 
+## Verifiche della v1.0.15 · 17 dicembre 2026
+
+La suite Node ha completato 20 gruppi. In Chromium 131 la prova di persistenza ha eseguito 1.000 riletture e 16 ricaricamenti. Le copie con 0, 2 e 8 allegati si sono riaperte. Su finestre da 390 e 1440 pixel il modulo Segnala ha scaricato il JSON locale. Nessuna segnalazione è stata spedita.
+
+I [tre IFC nuovi](IFC4X3_VALIDATION_REPORT.md) sono stati controllati localmente. I PDF buildingSMART del 15 dicembre riguardano la v1.0.13. I risultati storici su foto e sfondi restano attribuiti alle rispettive versioni. Nessuno di questi conteggi rappresenta una percentuale di successo su immobili reali.
+
 
 ## Blocco 1 — Risultati documentati (solo prove reali verificate; zero demo)
 
@@ -79,7 +86,7 @@ Quando qualcosa non torna, conserviamo il file che ha fatto emergere il problema
 
 La scala stampata su un PDF può essere corretta, ma l’immagine della pianta può occupare solo una parte del foglio. Per questo controlliamo anche le dimensioni. Prima di usare le quantità, confronta sempre una distanza sulla pianta con una misura nota.
 
-### Cosa abbiamo verificato
+### Archivio delle prove su DXF e PDF
 
 12 dicembre 2026 · OpenRilievo BIM 1.0.7 · Chromium su Linux · Dati sintetici
 
