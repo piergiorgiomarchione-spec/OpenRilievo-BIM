@@ -15,18 +15,30 @@ function stats(st){
   const rooms=f.rooms.filter(r=>!Utils.isRoomExternal(r));
   const area=rooms.reduce((sum,r)=>sum+Utils.computeRoomNetArea(r,f.walls,f.columns).netArea,0);
   const external=f.rooms.filter(Utils.isRoomExternal).reduce((sum,r)=>sum+Utils.polygonMetrics(r.poly).area,0);
-  return {code:f.code||'PT',rooms:rooms.length,area,external,h:f.height||st.roomHeight};
+  const volume=rooms.reduce((sum,r)=>sum+Utils.computeRoomNetArea(r,f.walls,f.columns).netArea*Utils.getRoomEffectiveHeight(r,f.height||st.roomHeight).hm,0);
+  return {volume,code:f.code||'PT',rooms:rooms.length,area,external,h:f.height||st.roomHeight};
  });
 }
-function details(i){
+function chooseDemo(){
+ const d=modal("Carica DEMO");
+ titles.forEach((name,i)=>{
+  const b=document.createElement("button");b.textContent=name;b.onclick=()=>{d.close();details(i,true)};d.append(b)
+ });
+ d.showModal()
+}
+function details(i,fromPlan=false){
  const d=modal(titles[i]),rows=stats(ProjectStore.previewDemo(i));
  const sum=k=>rows.reduce((s,r)=>s+r[k],0),ext=sum('external');
- d.insertAdjacentHTML('beforeend','<div class="orDrawing">'+art(i)+'</div><div class="orMetrics"><b>'+number(sum("area"))+' m²<small>Superficie interna</small></b><b>'+sum("rooms")+'<small>Vani interni</small></b></div>'+
- rows.map(r=>'<p class="orFloor"><b>'+r.code+'</b> '+number(r.area)+' m² · '+r.rooms+' vani <strong>H '+number(r.h)+' m</strong></p>').join('')+
+ d.insertAdjacentHTML('beforeend','<div class="orDrawing">'+art(i)+'</div><div class="orMetrics"><b>'+number(sum("area"))+' m²<small>Superficie interna</small></b><b>'+number(sum("volume"))+' m³<small>Volume interno</small></b><b>'+sum("rooms")+'<small>Vani interni</small></b></div>'+
+ rows.map(r=>'<p class="orFloor"><b>'+r.code+'</b> '+number(r.area)+' m² · '+number(r.volume)+' m³ · '+r.rooms+' vani <strong>H '+number(r.h)+' m</strong></p>').join('')+
  (ext?'<p>Balconi esclusi dal totale · '+number(ext)+' m²</p>':'')+(i===2?'<small>Inclusi box, cantine e spazi comuni. Geometria semplificata dal modello IFC di esempio.</small>':'')+
  '<button class="orGo" id="openDemo">Apri '+titles[i].toLowerCase()+' →</button>');
- d.querySelector('#openDemo').onclick=()=>{
-  d.close();ProjectStore.resetDemo(i);UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
+ d.querySelector('#openDemo').onclick=async()=>{
+  if(fromPlan){
+   d.close();
+   if(!await UI.askConfirm("Carica DEMO","Sostituire il rilievo aperto con la demo? Salva prima eventuali modifiche.","Carica DEMO"))return;
+  }
+  d.close();ProjectStore.resetDemo(i);if(!fromPlan)UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
   document.querySelector('[data-tab="plan2d"]').click();Plan2D.fitView();
  };
  d.showModal();
@@ -85,16 +97,16 @@ if(i&&lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="m
 if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue);line([p(k,1),p(near,1)],j<0?blue:green)}line([p(near,1),p(near,0)],green,4,lift)}
 svg.innerHTML=s}
 
-return {init,modal,stats};
+return {init,modal,stats,chooseDemo};
 })();
 const GuidedTour=(()=>{
  const key='openrilievo_seen_hints_v108',by=id=>document.getElementById(id);
  const lessons=[
- ['Crea il tuo primo vano','Genera la stanza di prova da 4 × 3 metri. Altezza 2,70 m.','Crea vano · 4 × 3 m'],
- ['Seleziona la parete 1.2','Tocca il numero del lato destro, lungo 3 m.',''],
+ ['Crea il tuo primo vano','Premi «Crea vano» e inserisci 4 × 3 m oppure usa il microfono e detta «Crea vano 4 per 3». Altezza 2,70 m.','Crea vano · 4 × 3 m'],
+ ['Seleziona la parete 1.2','Clicca sulla parete 1.2, lunga 3,00 m.',''],
  ['Aggiungi una finestra','Esegui il comando di esempio sulla parete selezionata.','Esegui'],
- ['Verifica le quantità','Quanti m² di parete restano sottraendo la finestra?',''],
- ['Controlla il modello','Restano 36,00 m² netti. Osserva la posizione della finestra in 3D.','Passa al 3D'],
+ ['Inserisci la porta di ingresso','Sulla parete 1.1 inserisci una porta da 90 × 210 cm.','Inserisci porta'],
+ ['Controlla il modello','Controlla la porta sulla 1.1 e la finestra sulla 1.2. Il vano misura 12,00 m² e 32,40 m³.','Passa al 3D'],
  ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova']
  ];
  const courses=[
@@ -147,7 +159,7 @@ const GuidedTour=(()=>{
   d.lastElementChild.onclick=help;d.showModal()
  }
  const tools={
-  bbRoom:1,btnQuickRoom:1,btnBasicActRoom:1,btnVoiceBar:0,bbMic:0,btnBgPlanModal:2,bbCatasto:2,mmWallPhoto:3,btnModeEqui:4,bbMep:5,fm12:5,btnBasicActQty:6,btnExportModal:7,btnProjectModal:8,btnToolWall:9,bbWall:9,btnPickWallChain:9,bbOpenings:10,btnBasicActOpening:10,bbFurniture:11
+  bbRoom:1,btnQuickRoom:1,btnVoiceBar:0,bbMic:0,dockbbMic:0,dockbbCatasto:2,btnBgPlanModal:2,bbCatasto:2,mmWallPhoto:3,btnModeEqui:4,bbMep:5,fm12:5,btnExportModal:7,btnProjectModal:8,btnToolWall:9,bbWall:9,btnPickWallChain:9,bbOpenings:10,btnBasicActOpening:10,bbFurniture:11
  };
  function topic(el){return tools[el.id]??({photo360:4,schedules:6}[el.dataset.tab])}
  function stopPick(){pick=false;by('orPick')?.remove();by('orHelp').setAttribute('aria-pressed','false')}
@@ -172,9 +184,9 @@ const GuidedTour=(()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download='OpenRilievo_Esercitazione.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
 function scene(k){
-if(k>4)return '<svg class="scene" viewBox="0 0 310 184"><g stroke="#224662" stroke-linejoin="round"><path fill="#f3e4c9" d="M25 111L130 66 284 106 177 161Z"/><path fill="#ecf1f8" d="M25 111V54L130 9V66Z"/><path fill="#cfe4ee" fill-rule="evenodd" d="M130 9L284 49V106L130 66Z M176 36L238 52V84L176 68Z"/><path fill="#effcfc" stroke="#00877a" stroke-width="2" d="M176 36L238 52V84L176 68Z M207 44V76"/><path fill="#d2dde9" d="M25 111V101L177 151 284 96V106L177 161Z"/><path stroke-width="3" d="M25 54L130 9 284 49" fill="none"/></g></svg>';
+if(k>4)return '<svg class="scene" viewBox="0 0 310 184"><g stroke="#224662" stroke-linejoin="round"><path fill="#f3e4c9" d="M25 111L130 66 284 106 177 161Z"/><path fill="#ecf1f8" d="M25 111V54L130 9V66Z"/><path fill="#cfe4ee" fill-rule="evenodd" d="M130 9L284 49V106L130 66Z M176 36L238 52V84L176 68Z"/><path fill="#effcfc" stroke="#00877a" stroke-width="2" d="M176 36L238 52V84L176 68Z M207 44V76"/><path fill="#d2dde9" d="M25 111V101L177 151 284 96V106L177 161Z"/><path stroke-width="3" d="M25 54L130 9 284 49" fill="none"/><path d="M75 127L109 138V150L75 139Z" fill="#fff"/><path d="M75 127L99 115V65L75 77Z" fill="#b7793b"/><circle cx="94" cy="94" r="2" fill="#fff"/></g></svg>';
 if(!k)return '<div class="scene blank">Tavola vuota</div>';
-return '<div class="scene"><div class="floor"><b>VANO 01</b><br>12,00 m²'+(k>2?'<div class="window"></div>':'')+'</div>'+[1,2,3,4].map(n=>'<button class="wall w'+n+(n===2&&k<3?' focus':'')+'" '+(k===1?'':'disabled')+'>1.'+n+'</button>').join('')+'</div>'}
+return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00 m²<br>32,40 m³<span class="dim3">3,00 m</span>'+(k>3?'<div class="entry"></div>':'')+(k>2?'<div class="window"></div>':'')+'</div>'+[1,2,3,4].map(n=>'<button class="wall w'+n+(n===2&&k<3?' focus':'')+'" '+(k===1?'':'disabled')+'>1.'+n+'</button>').join('')+'</div>'}
 
  function start(){
   const d=sheet('Primo rilievo');d.id='orPractice';d.insertAdjacentHTML('beforeend','<div id="orLesson"></div>');render(0);d.showModal()
@@ -184,18 +196,18 @@ return '<div class="scene"><div class="floor"><b>VANO 01</b><br>12,00 m²'+(k>2?
   const panel=by('orLesson');
   if(k===6){panel.innerHTML='<h3>Prova completata</h3><p>Download richiesto. Verifica lo ZIP tra i download e usa Importa per riaprire la stanza.</p><button class="orGo">Fine</button>';panel.querySelector('button').onclick=close;return}
   const [title,msg,cta]=lessons[k];
-  panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 6 · Prova separata</span><progress max="6" value="'+(k+1)+'"></progress>'+scene(k)+'<h3>'+title+'</h3><p>'+msg+'</p>'+(k===2?'<code>Aggiungi finestra 120×150 su parete 1.2</code>':'')+(k===3?'<small>14 × 2,70 − 1,20 × 1,50</small><div class="answers"><button>37,80 m²</button><button>36,00 m²</button></div>':'')+'<p role="status"></p>'+(cta?'<button class="orGo" id="btnTourNext">'+cta+'</button>':'')+(k?'<button id="btnTourPrev">Indietro</button>':'');
+  panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 6 · Prova separata</span><progress max="6" value="'+(k+1)+'"></progress>'+scene(k)+'<h3>'+title+'</h3><p>'+msg+'</p>'+(k===2?'<code>Aggiungi finestra 120×150 su parete 1.2</code>':'')+(k===3?'<code>Inserisci porta di ingresso su 1.1</code>':'')+'<p role="status"></p>'+(cta?'<button class="orGo" id="btnTourNext">'+cta+'</button>':'')+(k?'<button id="btnTourPrev">Indietro</button>':'');
   const feedback=msg=>panel.querySelector('[role=status]').textContent=msg;
   if(k===1)panel.querySelectorAll('.wall').forEach((b,i)=>b.onclick=()=>{if(model.walls[i].wallCode==='1.2')render(2);else feedback('Hai toccato '+b.textContent+'. Prova il lato destro.')});
-  if(k===3)panel.querySelectorAll('.answers button').forEach(b=>b.onclick=()=>{
-   const area=Utils.polygonMetrics(model.rooms[0].poly),win=model.openings[0];
-   const net=area.perim*model.roomHeight-win.width*win.height;
-   if(Math.abs(parseFloat(b.textContent.replace(',','.'))-net)<.001)render(4);else feedback('Sottrai anche gli 1,80 m² della finestra.')
-  });
+  if(k===1)panel.querySelector(".floor").onclick=e=>{
+   const rect=e.currentTarget.getBoundingClientRect();
+   if(e.clientX>=rect.right-18)render(2)
+  };
   if(k)by('btnTourPrev').onclick=()=>render(k-1);
   if(cta)by('btnTourNext').onclick=()=>{
    if(!k)model=createRoom();
    if(k===2)model.openings=[{id:'f1',globalId:Utils.ifcGuid(),ifcClass:'IfcWindow',code:'F1',kind:'window',hostWallId:model.walls[1].id,distanceFromStart:1.5,width:1.2,height:1.5,zElevation:1,side:1,leaves:2}];
+   if(k===3)model.openings=[model.openings[0],{id:'p0',globalId:Utils.ifcGuid(),ifcClass:'IfcDoor',code:'P0',kind:'door',isEntrance:true,hostWallId:model.walls[0].id,distanceFromStart:2,width:.90,height:2.1,zElevation:0,side:1,leaves:1}];
    if(k===5)exportTraining();
    render(k+1)
   };

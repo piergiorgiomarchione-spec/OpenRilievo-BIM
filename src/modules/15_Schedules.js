@@ -243,6 +243,56 @@ const Schedules = (() => {
       ]
     };
   }
-  return { computeData, render, buildCSVString, exportCSV, buildInDrawingTables, setCmeThreshold, setRaiRatio, setGlassFactor, getRaiRatio: () => raiRatioGlobal, getGlassFactor: () => glassFactor };
+  function assetRows(){
+    const s=ProjectStore.state;
+    const rows=[["Versione","Comune","Piano","Vano","Destinazione","Ambito","Netto m²","Altezza media m","Volume interno m³","Porte","Finestre","Porte finestre","Altre aperture","RAI indicativo","Soglia","Illuminante m²","Apribile m²","Impianti rilevati","Dettaglio impianti","ID vano"]];
+    for(const level of ProjectStore.getAllFloorsData()){
+      const f=level.id===s.activeFloorId?s:level;
+      const walls=f.walls||[],rooms=f.rooms||[],ops=f.openings||[];
+      const hosted=(el,isOpening)=>{
+        const w=walls.find(w=>w.id===el.hostWallId);
+        if(!w)return el.hostWallId?null:el;
+        const v=Utils.wallVec(w),d=(el.distanceFromStart||0)+(isOpening?el.width/2:0);
+        const off=isOpening?0:Utils.getWallMountedOffset(w,el.side,.10);
+        return {x:w.x1+v.ux*d+v.nx*off,y:w.y1+v.uy*d+v.ny*off};
+      };
+      for(const r of rooms){
+        const poly=r.poly||[],ext=Utils.isRoomExternal(r);
+        const net=Utils.computeRoomNetArea(r,walls,f.columns||[]).netArea;
+        const h=Utils.getRoomEffectiveHeight(r,level.height||s.roomHeight).hm;
+        const rai=Utils.computeRoomRAI(r,walls,ops,rooms,raiRatioGlobal,glassFactor);
+        const openings=ops.filter(o=>{
+          const p=hosted(o,true);
+          return p&&poly.some((a,i)=>{const b=poly[(i+1)%poly.length];return Utils.projectPointOnSegment(p.x,p.y,a.x,a.y,b.x,b.y).dist<.14});
+        });
+        const counts=["door","window","french_door"].map(k=>openings.filter(o=>o.kind===k).length);
+        const plant=(f.electrical||[]).filter(e=>{const p=hosted(e,false);return p&&Utils.pointInPoly(p.x,p.y,poly)});
+        const detail=new Map();
+        for(const e of plant){const k=e.kind||"altro";detail.set(k,(detail.get(k)||0)+1)}
+        const num=v=>Number.isFinite(v)?+v.toFixed(2):"";
+        rows.push([Exporters.APP_VERSION_TAG,s.site?.comune||"",level.code||level.name||level.id,r.code,r.use,ext?"Esterno":"Interno",num(net),ext?"":num(h),ext?"":num(net*h),...counts,openings.length-counts.reduce((a,b)=>a+b),rai.label,ext?"":"1/"+rai.ratio,ext?"":num(rai.illuminatingArea),ext?"":num(rai.openableArea),plant.length,[...detail].map(([k,n])=>k+" × "+n).join(", "),r.globalId||r.id]);
+      }
+    }
+    return rows;
+  }
+  function exportAssets(fmt){
+    const rows=assetRows();
+    if(rows.length===1)return Utils.toast("Crea un vano prima di esportare la scheda.");
+    let blob;
+    if(fmt==="CSV"){
+      const csv=rows.map(row=>row.map(v=>Security.csvSafeCell(typeof v==="number"?String(v).replace(".",","):String(v??""))).join(";")).join("\r\n");
+      blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+    }else{
+      const xml=v=>String(v??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      const mime="application/vnd.oasis.opendocument.spreadsheet",ns="urn:oasis:names:tc:opendocument:xmlns:";
+      const manifest='<manifest:manifest xmlns:manifest="'+ns+'manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="'+mime+'"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>';
+      const content='<office:document-content office:version="1.2" xmlns:office="'+ns+'office:1.0" xmlns:table="'+ns+'table:1.0" xmlns:text="'+ns+'text:1.0" xmlns:style="'+ns+'style:1.0"><office:automatic-styles><style:style style:name="column" style:family="table-column"><style:table-column-properties style:column-width="4.3cm"/></style:style></office:automatic-styles><office:body><office:spreadsheet><table:table table:name="Patrimonio"><table:table-column table:style-name="column" table:number-columns-repeated="'+rows[0].length+'"/>'+rows.map(row=>'<table:table-row>'+row.map(v=>'<table:table-cell office:value-type="'+(typeof v==="number"?'float" office:value="'+v:'string')+'"><text:p>'+xml(v)+'</text:p></table:table-cell>').join("")+'</table:table-row>').join("")+'</table:table></office:spreadsheet></office:body></office:document-content>';
+      blob=new Blob([Exporters.buildPortableZipBlob([{name:"mimetype",content:mime},{name:"content.xml",content},{name:"META-INF/manifest.xml",content:manifest}])],{type:mime});
+    }
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="OpenRilievo_Patrimonio."+fmt.toLowerCase();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    Utils.toast("Scheda per vano. Verifica le associazioni geometriche e le aperture condivise.");
+  }
+
+  return { assetRows,exportAssets,computeData, render, buildCSVString, exportCSV, buildInDrawingTables, setCmeThreshold, setRaiRatio, setGlassFactor, getRaiRatio: () => raiRatioGlobal, getGlassFactor: () => glassFactor };
 })();
 

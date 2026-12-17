@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.14.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.15.html");
 const landUrl = "file://" + path.resolve("index.html");
 const outDir = path.resolve(process.env.OR_SCREENSHOTS_DIR || (await import("node:os")).tmpdir(), "openrilievo-e2e");
 fs.mkdirSync(outDir, { recursive: true });
@@ -55,7 +55,12 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
       const bdg = await page.locator("#tourStepBadge").textContent();
       assert.ok(bdg && bdg.includes(`${s} / 6`), `Expected tour step ${s}/6, got ${bdg}`);
       if(s===2){await page.click('#orPractice .w1');assert.match(await page.innerText('#orPractice [role=status]'),/1.1/);await page.click('#orPractice .w2')}
-      else if(s===4){await page.click('#orPractice .answers button:first-child');assert.match(await page.innerText('#orPractice [role=status]'),/1,80/);await page.click('#orPractice .answers button:last-child')}
+      else if(s===4){
+        assert.match(await page.innerText('#orPractice code'),/porta di ingresso su 1\.1/);
+        const win=await page.locator('#orPractice .window').boundingBox(), tag=await page.locator('#orPractice .w2').boundingBox();
+        assert.ok(win.y>=tag.y+tag.height);
+        await page.click('#btnTourNext');assert(await page.isVisible('#orPractice .entry'));
+      }
       else if(s===6){const [download]=await Promise.all([page.waitForEvent('download'),page.click('#btnTourNext')]);assert.equal(download.suggestedFilename(),'OpenRilievo_Esercitazione.zip');await page.click('#orLesson .orGo')}
       else await page.click("#btnTourNext");
     }

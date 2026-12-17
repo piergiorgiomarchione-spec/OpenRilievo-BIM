@@ -1,9 +1,71 @@
 <!DOCTYPE html>
-<html lang="it"><head>
+<html lang="it">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b1017">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' '__APP_SCRIPT_SHA256__' 'unsafe-inline'; script-src-elem 'self' '__APP_SCRIPT_SHA256__'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.15 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<title>Stato Offline &amp; Guida Minima — OpenRilievo BIM v1.0.15</title>
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0f172a; background:#f8fafc; line-height:1.55; overflow-wrap:anywhere; }
+  .wrap { width:min(760px, 92vw); margin:0 auto; padding:24px 0 40px; }
+  .card { background:#fff; border:1px solid #cbd5e1; border-radius:14px; padding:18px; margin-bottom:14px; }
+  .badge { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:750; }
+  h1 { font-size:clamp(22px, 5vw, 30px); margin:10px 0 8px; }
+  h2 { font-size:17px; margin:0 0 8px; color:#0369a1; }
+  .cta { display:inline-block; background:#124ef2; color:#fff; text-decoration:none; font-weight:750; padding:9px 14px; border-radius:10px; margin-right:8px; margin-top:6px; }
+  .out { display:inline-block; background:#fff; color:#0f172a; border:1px solid #cbd5e1; text-decoration:none; font-weight:700; padding:9px 14px; border-radius:10px; margin-top:6px; }
+  ul { margin:6px 0 0; padding-left:20px; }
+</style>
+<link rel="alternate" hreflang="it" href="https://openrilievo.it/guida-offline.html"><link rel="alternate" hreflang="en" href="https://openrilievo.it/offline-en.html"><style>
+.orbar{position:relative;z-index:90;background:white;border-bottom:1px solid #dfe7ef;margin:0 auto 22px;padding:0 12px;color:#112d43}
+.orbar>div{display:flex;align-items:center;gap:12px;min-height:60px;max-width:1120px;margin:auto}
+.orbar a,.orbar summary{font:650 14px/1.3 system-ui;text-decoration:none;color:#173b5a;cursor:pointer}
+.orbar .orname{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:17px;font-weight:800;letter-spacing:-.7px;white-space:nowrap}
+.orbar img{width:24px;height:24px;margin:0}
+.orbar .orlaunch{background:#154fe3;color:white;padding:11px 14px;border-radius:10px}
+.orbar details{margin:0;padding:0;border:none;background:none;position:relative}
+.orbar summary{list-style:none;padding:9px 11px;background:#eef4fa;border-radius:9px;font-size:18px}
+.orbar summary::-webkit-details-marker{display:none}
+.orbar nav{position:absolute;top:48px;right:0;display:grid;grid-template-columns:1fr;gap:0;max-height:70vh;overflow:auto;width:min(83vw,300px);padding:8px;background:white;border:1px solid #dbe5ed;border-radius:14px;box-shadow:0 14px 36px #0f304d29}
+.orbar nav a{padding:12px;display:block;text-align:left;border-radius:8px}
+.orbar nav a:hover,.orbar nav a:focus-visible{background:#ebf3ff}
+@media(max-width:480px){.orbar>div{gap:9px}.orbar .orname{font-size:15px}.orbar .orlaunch{font-size:13px;padding:10px}.orbar summary{padding:7px 10px}.orbar{margin-bottom:14px}}
+@media(max-width:360px){.orbar .orname{font-size:14px}.orbar img{display:none}.orbar>div{gap:6px}}
+@media print{.orbar{display:none}}
+</style><style>
+.orbar .homeNav{display:inline-flex;align-items:center;gap:5px;border:1px solid #c8dce9;border-radius:10px;padding:0 10px;min-height:38px;background:#f2f8fd;color:#123e66}
+.orbar .homeNav:is(:hover,:focus-visible){background:#dcecff;outline:2px solid #1f55b6}
+@media(max-width:540px){.orbar>div{gap:7px}.orbar .homeNav{padding:0 7px;font-size:14px}.orbar .orname{font-size:14px}.orbar .orlaunch{padding:10px 7px}.orbar{padding:0 7px}}
+@media(max-width:465px){.orbar .orname{font-size:0;gap:0;letter-spacing:0}.orbar .orname img{display:block;width:29px;height:29px}.orbar .homeNav{margin-right:auto}.orbar>div{gap:9px}}
+@media(max-width:365px){.orbar>div{gap:5px}.orbar .homeNav svg{display:none}.orbar .orlaunch{font-size:12px;padding:10px 6px}}
+</style></head>
+<body><div class="orbar" role="banner"><div><a class="orname" href="./index.html"><img src="./icons/icon.svg" alt="">OpenRilievo BIM</a><a class="homeNav" href="./index.html"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</a><a href="./offline-en.html">EN</a><a class="orlaunch" href="./app.html">Apri app ↗</a><details><summary aria-label="Menu">☰</summary><nav><a href="./index.html">Home</a><a href="./guida-strumenti.html">Guida e video</a><a href="./sperimenta-ente.html">Sperimenta nel tuo ente</a><a href="./rilievo-patrimoniale-comuni.html">Comuni e PA</a><a href="./controllo-gestione-lavori.html">Controllo e gestione</a><a href="./rilievo-ifc-offline.html">IFC e OpenBIM</a><a href="./evidenze.html">Risultati e sperimentazioni</a></nav></details></div></div>
+<main class="wrap">
+  <div class="card">
+    <span class="badge">📡 STATO OFFLINE — PAGINA NON ANCORA IN CACHE</span>
+    <h1>Sei offline: la documentazione remota richiesta non è disponibile senza connessione</h1>
+    <p>Questa pagina appare quando provi ad aprire offline una risorsa (come il manuale esteso o una pagina informativa) che non era ancora stata salvata sul dispositivo. L'applicazione di rilievo resta comunque pienamente utilizzabile offline.</p>
+    <a class="cta" href="./app.html">Apri OpenRilievo BIM (Offline) →</a>
+    <a class="out" href="./guida-strumenti.html">Guida Strumenti (Offline)</a>
+    <a class="out" href="./index.html">Home</a>
+  </div>
+  <div class="card">
+    <h2>Tre modalità di distribuzione (distinte)</h2>
+    <ul>
+      <li><b>HTML autonomo (<code>OpenRilievo_BIM_v1.0.15.html</code>):</b> un unico file eseguibile in locale senza server e senza service worker; ideale per archiviazione e lavoro offline su PC/Android.</li>
+      <li><b>PWA installata (<code>openrilievo.it</code> + <code>sw.js</code>):</b> mette in cache l'app (<code>app.html</code>), la home, la guida strumenti e questa guida minima offline; alla riapertura online si aggiorna automaticamente.</li>
+      <li><b>Documentazione remota:</b> pagine aggiuntive, file campione esterni o aggiornamenti del sito richiedono connessione almeno al primo accesso per entrare in cache.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Guida minima rapida (3 passi offline)</h2>
+    <ul>
+      <li><b>1. Crea stanza:</b> premi «Crea stanza» e inserisci Larghezza × Lunghezza × Altezza; ottieni subito 4 muri chiusi, m² e 3D.</li>
+      <li><b>2. Aggiungi apertura:</b> premi «Aggiungi apertura» (o Infissi) per inserire porte e finestre sulle pareti.</li>
+      <li><b>3. Controlla quantità &amp; Salva:</b> premi «Controlla quantità» per pittura/pavimenti/battiscopa e «Salva» / «Esporta» (IFC4X3, gbXML, DXF, JSON cifrato).</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.14</span>
+      <span class="brand-badge">v1.0.15</span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -130,6 +130,7 @@
       <canvas id="canvas2D" class="interactive"></canvas>
       <div class="left-dock">
         <button class="dock-btn active" id="btnToolSelect" title="Seleziona e sposta elementi"><span class="ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span>Selez.</button>
+      <button class="dock-btn" id="btnQuickRoom" aria-label="Crea vano: 4 pareti automatiche"><span class="ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Crea vano</span></button>
         <button class="dock-btn" id="btnToolWall" data-flyout="muro" title="Disegna Muro (Singolo, Concatenato, Arco, Vano)"><span class="ic"><svg class="ico-lg"><use href="#ico-wall"/></svg></span>Muro</button>
         <button class="dock-btn dock-cat-infissi" data-flyout="infissi" onclick="UI.openCatalog('infissi')" title="Porte, Finestre, Porte-Finestre"><span class="ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span>Infissi</button>
         <button class="dock-btn dock-cat-arredi" data-flyout="arredi" onclick="UI.openCatalog('arredi')" title="Arredi, Cucina e Sanitari"><span class="ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span>Arredi</button>
@@ -140,6 +141,10 @@
         <button class="dock-btn basic-hide" id="btnToolsMenu" aria-label="Strum.: comandi e verifiche"><span class="ic"><svg class="ico-lg"><use href="#ico-tools"/></svg></span>Strum.</button>
         <button class="dock-btn active basic-hide" id="btnOrtho" title="Polar Tracking F10 (0°/90°)"><span class="ic"><svg class="ico-lg"><use href="#ico-ortho"/></svg></span>F10</button>
         <button class="dock-btn active basic-hide" id="btnSnap" title="Snap su fili muri, pilastri e piano inferiore"><span class="ic"><svg class="ico-lg"><use href="#ico-snap"/></svg></span>Snap</button>
+      <button class="dock-btn" id="dockbbMic" onclick="document.getElementById('bbMic').click()" aria-label="Voce: detta misure o comandi"><span class="ic" style="font-size:19px;">🎤</span><span>Voce</span></button>
+      <button class="dock-btn" id="dockbbCatasto" onclick="document.getElementById('bbCatasto').click()" aria-label="Catasto: carica planimetria PDF catastale"><span class="ic" style="font-size:16px;">🗺️</span><span>Catasto</span></button>
+      <button class="dock-btn" id="dockbbCalcCasa" onclick="document.getElementById('bbCalcCasa').click()" aria-label="Calcola Pittura e Pavimento"><span class="ic"><svg class="ico-lg"><use href="#ico-calc"/></svg></span><span>Calcola</span></button>
+      <button class="dock-btn" id="dockbbSave" onclick="document.getElementById('bbSave').click()" aria-label="Salva rilievo"><span class="ic"><svg class="ico-lg"><use href="#ico-save"/></svg></span><span>Salva</span></button>
         <button class="dock-btn" id="btnFit2D" title="Centra e adatta la pianta allo schermo"><span class="ic"><svg class="ico-lg"><use href="#ico-fit"/></svg></span>Centra</button>
       </div>
       <!-- MURO POPOVER: 4 MINI-ICONE (Singolo, Concatenato, Arco, Disegna Vano) + Spessore & Filo Fisso -->
@@ -188,10 +193,9 @@
         <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
-        <span class="demo-pill" id="lblPreviewMode" title="Planimetria dimostrativa (tocca per ricaricare DEMO)">👁️ DEMO</span>
-        <button class="quick-btn" onclick="SurveyFlow.start(true)">Dati pratica</button><button class="quick-btn" id="guide12">Guida comandi</button><button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
+        <button class="demo-pill" id="lblPreviewMode">Carica DEMO</button>
+        <button class="quick-btn" onclick="SurveyFlow.start(true)">Dati progetto</button><button class="quick-btn" id="guide12">Guida comandi</button><button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
         <button class="new-btn" id="btnNewSurvey" title="Cancella tutto e inizia un rilievo da zero">🆕 Nuovo</button>
-        <button class="quick-btn" id="btnQuickRoom" title="Genera un vano rettangolare da misure L×P×H">⚡ Crea Vano</button>
         <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale SISTER/DOCFA con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF catastale</button>
         <button class="shadow-btn" id="btnTriangulateBar" title="Genera vano o angolo fuori squadro da lati + diagonale" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Sq.</button>
         <button class="shadow-btn" id="btnImportDxfBar" title="Importa file DXF / DWG con riconoscimento automatico muri, aperture, vani e oggetti" style="border-color:#0ea5e9;color:#bae6fd;">📐 +DXF</button>
@@ -204,9 +208,7 @@
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
       </div>
             <div id="basicQuickActions" class="basic-only-bar" role="group" aria-label="Azioni principali modalità Basic">
-        <button type="button" class="btn sm primary" id="btnBasicActRoom">🏠 Crea stanza</button>
         <button type="button" class="btn sm" id="btnBasicActOpening" style="border-color:#38bdf8;color:#e0f2fe;">🚪 Aggiungi apertura</button>
-        <button type="button" class="btn sm" id="btnBasicActQty" style="border-color:#22c55e;color:#bbf7d0;">📋 Controlla quantità</button>
       </div>
       <button class="passa-3d-btn" id="btnPassa3D" title="Passa subito alla vista 3D">🧊 Passa al 3D</button>
       <button id="review12" class="btn sm">Controllo qualità</button><div class="title-badge" id="badge2D"><div class="tb-head">PLANIMETRIA</div><div class="tb-metrics" id="badge2DMetrics">Int: <b>73.43 m²</b> • Vol.Risc: <b>198.26 m³</b><br>H=2.70m • Esterni: 4.76 m²</div></div>
@@ -328,7 +330,7 @@
       <button class="mm-btn sq90" id="mmStraight90" title="Raddrizza parete a 90°" style="display:none;">📐90°</button>
       <button class="mm-btn parstyle" id="mmParapetStyle" title="Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" style="display:none;">⊞ Stile</button>
       <button class="mm-btn parstyle" id="mmWallRefLine" title="Cambia Filo Fisso (Filo Int / Asse / Filo Est) senza spostare il muro" style="display:none;">Filo</button>
-      <button class="mm-btn wtype" id="mmWallType" title="Cambia Esterno (30cm) ↔ Interno (10cm)" style="display:none;">30↔10</button>
+      <select class="mm-btn wtype" id="mmWallType" aria-label="Stratigrafia muro" title="Scegli stratigrafia" style="display:none"></select>
       <button class="mm-btn" id="mmWallPhoto" title="Foto Parete raddrizzata (Prospetto 2D)" style="display:none;" aria-label="Foto Parete raddrizzata (Prospetto 2D)">📷</button>
       <button class="mm-btn" id="mmRot" title="Ruota +90° / Senso apertura" aria-label="Ruota +90° / Senso apertura">↻</button>
       <button class="mm-btn" id="mmMirror" title="Specchia" aria-label="Specchia">⇄</button>
@@ -402,7 +404,7 @@
     <div id="dockFlyout"></div>
 
     <!-- ALWAYS-VISIBLE BOTTOM-RIGHT UNDO / REDO DOCK (v1.9) -->
-    <div id="floatingUndoRedo"><button id="center12" class="ur-btn" aria-label="Centra vista" title="Centra vista">⌖</button>
+    <div id="floatingUndoRedo"><button id="center12" class="ur-btn" aria-label="Centra vista" title="Centra vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M1 12h6m10 0h6M12 1v6m0 10v6"/><circle cx="12" cy="12" r="1"/></svg><span>Centra vista</span></button>
       <button class="ur-btn undo-red" id="btnFloatUndo" title="Annulla (Ctrl+Z)" style="opacity: 0.45;" aria-label="Annulla (Ctrl+Z)">↶</button>
       <button class="ur-btn" id="btnFloatRedo" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;" aria-label="Ripeti (Ctrl+Y)">↷</button>
       <button class="ur-btn" id="btnFloatMic" title="Detta dimensioni vano e oggetti (Voce / Comandi)" aria-label="Detta dimensioni vano e oggetti (Voce / Comandi)">🎤</button>
@@ -411,7 +413,10 @@
 
   <!-- VOICE & COMMAND LINE BAR (v1.4) -->
   <div class="cmd-chips" id="cmdChips">
-    <button class="cmd-chip" onclick="SurveyFlow.start(true)">Dati pratica</button>
+    <button class="cmd-chip" onclick="SurveyFlow.start(true)">Dati progetto</button>
+    <button class="cmd-chip" onclick="const field=document.getElementById('cmdInput');field.value='Comune di ';field.focus()">Comune di …</button>
+    <button class="cmd-chip" onclick="const field=document.getElementById('cmdInput');field.value='Proprietà ';field.focus()">Proprietà …</button>
+    <button class="cmd-chip" onclick="const field=document.getElementById('cmdInput');field.value='Inserisci porta di ingresso su 1.1';field.focus()">Porta di ingresso su 1.1</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Pavimento in cotto')">Cotto</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Disegna muro 4,50 est')">🧱 Muro 4,50 m</button>
     <button class="cmd-chip" onclick="VoiceCmd.run('Disegna stanza 1 3x5,50')">📐 Stanza 1 3×5,50</button>
@@ -455,7 +460,7 @@
     <button type="button" class="bb-arrow left" id="bbScrollLeft" aria-label="Scorri barra strumenti a sinistra" title="Scorri a sinistra">‹</button>
     <nav id="basicBottomBar" aria-label="Barra strumenti scorrevole">
       <button class="bb-btn active" id="bbSelect" aria-label="Selez.: seleziona elemento"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span><span>Selez.</span></button>
-      <button class="bb-btn bb-primary-room" id="bbRoom" aria-label="Crea stanza: 4 pareti automatiche"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Crea stanza</span></button>
+      <button class="bb-btn bb-primary-room" id="bbRoom" aria-label="Crea vano: 4 pareti automatiche"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Crea vano</span></button>
       <button class="bb-btn" id="bbWall" data-flyout="muro" aria-label="Disegna Muro singolo o curvo"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-wall"/></svg></span><span>Muro</span></button>
       <button class="bb-btn" id="bbOpenings" data-flyout="infissi" aria-label="Infissi: aggiungi porte e finestre"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-openings"/></svg></span><span>Infissi</span></button>
       <button class="bb-btn" id="bbFurniture" data-flyout="arredi" aria-label="Aggiungi Arredi"><span class="bb-ic"><svg class="ico-lg"><use href="#ico-furniture"/></svg></span><span>Arredi</span></button>
@@ -633,6 +638,8 @@
         <a href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener">QCAD Community</a>.
       </div>
       <button class="card-opt" onclick="Exporters.downloadPNG()"><strong>🖼️ Immagine HD (.PNG)</strong><span>Esporta la pianta 2D o la vista 3D</span></button>
+        <button class="card-opt" id="assetCSV"><strong>Patrimonio · CSV</strong><span>Un record per vano, tutti i piani</span></button>
+        <button class="card-opt" id="assetODS"><strong>Patrimonio · ODS</strong><span>Foglio di calcolo con superfici, volumi, aperture, RAI e impianti</span></button>
       <button class="card-opt" onclick="Exporters.printPDFSheet()"><strong>📄 Tavola PDF Cliente</strong><span>Pianta + Cartiglio + Abachi pronti stampa</span></button>
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.printFascicoloPA()"><strong>🏛️ Fascicolo SUE / Patrimonio PA</strong><span>Verbale tecnico Multi-Piano + RAI + U + Impronta SHA-256</span></button>
       <button class="card-opt" onclick="Exporters.downloadOBJ()"><strong>🧊 Modello 3D (.OBJ)</strong><span>Geometria raggruppata</span></button>
@@ -649,7 +656,7 @@
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v1.0.14 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
+    <h3>💾 Salvataggio · v1.0.15 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -684,7 +691,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.14 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.15 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -1192,7 +1199,7 @@
     <header class="ml-v3-head">
       <button id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo"><svg viewBox="-36 -36 72 72" aria-hidden="true"></svg></button>
       <div>
-        <small id="mlVersionText">v1.0.14</small><em>Benvenuto</em>
+        <small id="mlVersionText">v1.0.15</small><em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
     </header>

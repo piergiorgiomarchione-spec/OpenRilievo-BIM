@@ -1,18 +1,6 @@
-# Specifica Tecnica Modulo Termotecnico Expert (Block C) — Bozza da verificare
-
-- **Stato attivazione UI:** **DISATTIVATO (`ControlManage.EXPERT_THERMAL_UI_ENABLED = false`)** — attivazione in interfaccia subordinata a verifica indipendente di un termotecnico abilitato.
-- **Scopo:** definire struttura dati, formule deterministiche, limiti di validità e casi di collaudo per radiatori (EN 442), fancoil/split/multisplit, generatori e simulazione abbassamento mandata. **Nessuna dichiarazione di conformità automatica.**
-
-## 1. Radiatori (rif. EN 442 — verificare edizione applicabile)
-- Campi: locale, tipologia, materiale, colonne/pannelli, altezza corpo distinta dalla quota su pavimento, profondità, interasse, elementi, marca, modello, collegamento, copritermo, `qRefW`, `ratingScope` (`per_element` | `whole_body`), `dTRef`, esponente `n`, fonte scheda.
-- Formula: `Q = Q_rif_tot * (ΔT / ΔT_rif)^n`, con convenzione `ΔT = (Tm + Tr)/2 - Ta` (documentata).
-- Moltiplica per `elements` solo se `ratingScope === "per_element"`. Senza scheda restituisce intervallo tipologico motivato o `ND`. Rifiuta estrapolazioni fuori `10..70 K`.
-
-## 2. Fancoil, Split e Multisplit
-- Distingue caldo/freddo, portata, velocità, umidità, sensibile vs totale. Limita sempre la resa combinata delle unità interne alla capacità massima dell'unità esterna (`Math.min(sumIndoorW, outdoorMaxW)`). Non confronta una resa totale con un carico solo sensibile.
-
-## 3. Caldaie e Generatori (rif. UNI EN 12831-1 — verificare edizione applicabile)
-- Potenza utile min/max, modulazione, circuiti/zone, ACS separata e contemporaneità. Confronta terminali con carichi di vano e generatore con carico simultaneo servito senza doppio conteggio. Rischio cicli brevi valutato solo con dati documentati.
-
-## 4. Simulazione «Quali stanze avrebbero resa insufficiente abbassando la mandata?»
-- Sola lettura (`ControlManage.simulateLowerSupplyTemp`): restituisce margine/deficit in W e %, senza modificare impianti né promettere risparmio energetico.
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRilievo BIM · Agenda Digitale e collaudi</title>
+<style>body{margin:0;color:#142d44;background:#f1f6fa;font:17px/1.58 system-ui}main{max-width:780px;margin:auto;padding:24px 5vw}nav{display:flex;justify-content:space-between}a{color:#124bc0;text-underline-offset:4px}h1,h2{line-height:1.16;letter-spacing:-.03em}h1{font-size:clamp(2rem,6vw,3rem)}article{background:white;border:1px solid #d5e0ec;padding:1.2em;margin:1em 0;border-radius:18px}article h2{margin-top:0}code{overflow-wrap:anywhere;font-size:.86em}small{color:#006953;font-weight:650}li{margin:.5em 0}</style></head>
+<body><main><nav><a href="./index.html">← Home</a><a href="#en">English ↓</a></nav>
+<h1>Prova indipendente</h1><article><h2>Due stanze e una parete comune</h2><p>Apri una pratica vuota. Disegna una stanza 4×3, aggiungi un vano sulla parete 1.2 e imposta 2 m netti. Controlla che il secondo vano sia di 6 m². Salva e riapri.</p><a href="./app.html">Apri l’app</a> · <a href="./sperimenta-ente.html">Protocollo PA</a> · <a href="./docs/PILOTA_11.csv">Scheda anonima</a></article><article id="en"><h2>Independent pilot</h2><p>Create a 4 × 3 m room, then add a room along wall 1.2 with a clear depth of 2 m. Check for 6 m², save and reopen.</p><a href="./pilot-en.html">Pilot protocol</a></article></main></body></html>

@@ -181,7 +181,16 @@ const UI = (() => {
     const wtBtn = document.getElementById("mmWallType");
     if (wtBtn) {
       wtBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
-      if (isWallSel && !isParSel) wtBtn.textContent = obj.wallType === "external" ? "30↔10" : "10↔30";
+      if(isWallSel&&!isParSel){
+        const cm=+(obj.thickness*100).toFixed(1),key=ProjectStore.wallPreset(obj);
+        const label=key==="boundary"?"Confine":cm+" cm";
+        if(wtBtn.dataset.wall!==obj.id+":"+label+key){
+          wtBtn.dataset.wall=obj.id+":"+label+key;
+          wtBtn.replaceChildren(new Option(label,""),...ProjectStore.wallPresets.map(([k,t])=>new Option(t,k)));
+          wtBtn.options[0].disabled=true;
+        }
+        wtBtn.value="";
+      }
     }
     const mwBtn = document.getElementById("mmMultiWall");
     if (mwBtn) {
@@ -568,7 +577,7 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",ProjectStore.clearWallLength(obj),0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
-      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else if(obj.buildUp){obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
+      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else {obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
       }
@@ -587,7 +596,7 @@ const UI = (() => {
         ["assumed","Ipotizzata / Convenz."]
       ], val => { obj.thicknessSource = val; obj.thicknessKnown = (val === "observed"); });
       addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
-      addS("Tipologia",obj.wallType,[["external","Muro Esterno (30 cm)"],["partition","Tramezzo (10 cm)"],["boundary","Muro di Confine"],["parapet","Parapetto (H 1,00 m)"]],val=>{obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}else if(val==="boundary"){obj.thickness=0.15;obj.thicknessKnown=false;obj.ifcClass="IfcWall";obj.stratigraphy="Muro di confine (altra proprietà)";}else{obj.thickness=val==="partition"?0.10:0.30;obj.thicknessKnown=true;obj.ifcClass="IfcWall";}ProjectStore.syncRoomsFromWalls();});
+      addS("Tipologia",obj.wallType,[["external","Muro esterno"],["partition","Tramezzo interno"],["boundary","Muro di Confine"],["parapet","Parapetto (H 1,00 m)"]],val=>{if(val!=="parapet"){ProjectStore.applyWallPreset(obj,val==="partition"?"brick8":val);return}obj.buildUp="";obj.stratigraphy="";obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType === "parapet") {
         const pWrap = document.createElement("div"); pWrap.className = "field"; pWrap.style.gridColumn = "1 / -1";
         const lb = document.createElement("label"); lb.textContent = "Stile Parapetto (figure)";
@@ -604,7 +613,10 @@ const UI = (() => {
         pWrap.append(lb, row); body.appendChild(pWrap);
       }
       addS("Lato Spessore", String(obj.innerSide||1), [["1","Esterno (Standard)"],["-1","Invertito (Interno)"]], val => { obj.innerSide = parseInt(val, 10); ProjectStore.syncRoomsFromWalls(); });
-      addT("Stratigrafia",obj.stratigraphy||"",val=>obj.stratigraphy=val);
+      if(obj.wallType!=="parapet"){
+        const current=ProjectStore.wallPreset(obj);
+        addS("Stratigrafia",current,current?ProjectStore.wallPresets:[["",obj.stratigraphy||"Personalizzata"],...ProjectStore.wallPresets],k=>ProjectStore.applyWallPreset(obj,k));
+      }
       addC("Spessore Noto",obj.thicknessKnown,val=>obj.thicknessKnown=val);
       const degW = +(((v.angle * 180 / Math.PI) % 360 + 360) % 360).toFixed(1);
       const uInfo = Utils.estimateWallUValue(obj);
@@ -1185,6 +1197,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnUndo").addEventListener("click", ProjectStore.undo);
     document.getElementById("btnRedo").addEventListener("click", ProjectStore.redo);
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
+    for(const fmt of ["CSV","ODS"])document.getElementById("asset"+fmt).onclick=()=>Schedules.exportAssets(fmt);
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
     document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
@@ -1341,7 +1354,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       );
     });
 
-    document.getElementById("mmWallType").addEventListener("click", ProjectStore.toggleSelectedWallType);
+    document.getElementById("mmWallType").addEventListener("change", e=>ProjectStore.chooseWallPreset(e.target.value));
     document.getElementById("btnFloatUndo").addEventListener("click", ProjectStore.undo);
     document.getElementById("btnFloatRedo").addEventListener("click", ProjectStore.redo);
     document.getElementById("btnFloatMic").addEventListener("click", VoiceCmd.toggleMic);
@@ -1887,7 +1900,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnGuideModal").addEventListener("click", () => openModal("modalGuide"));
     document.getElementById("btnScannerModal").addEventListener("click", () => openModal("modalScanner"));
     document.getElementById("btnNewSurvey").addEventListener("click", async () => { await ProjectStore.clearAllForNewSurvey(); if (!ProjectStore.state.walls.length && appMode === "basic") openModal("modalBasicStart"); });
-    document.getElementById("lblPreviewMode").addEventListener("click", async () => { if (!ProjectStore.state.isDemo && await askConfirm("👁️ Anteprima Appartamento", "Ricaricare il modello completo di anteprima?", "Ricarica")) ProjectStore.resetDemo(); });
+    document.getElementById("lblPreviewMode").addEventListener("click", StartScreen.chooseDemo);
     document.getElementById("btnQuickRoom").addEventListener("click", () => {
       document.getElementById("qrCode").value = `VANO ${String(ProjectStore.nextRoomNumber ? ProjectStore.nextRoomNumber() : ((ProjectStore.state.rooms||[]).length + 1)).padStart(2, "0")}`;
       openModal("modalQuickRoom");
@@ -2005,7 +2018,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const bAllFl3D = document.getElementById("btnAllFloors3D");
     if (bAllFl3D) bAllFl3D.classList.toggle("active", !!WebGL3D.showAllFloors3D);
     const pm = document.getElementById("lblPreviewMode");
-    if (pm) { pm.textContent = st.isDemo ? "👁️ DEMO" : "📐 Progetto"; pm.classList.toggle("live", !st.isDemo); }
+    if (pm) { pm.textContent = "Carica DEMO"; pm.classList.toggle("live", !st.isDemo); }
     const s360 = document.getElementById("selRoom360");
     if (s360) {
       const cur = s360.value;
@@ -2414,9 +2427,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnPaModeToggle")?.addEventListener("click", () => setPaMode(!paModeActive, true));
     document.getElementById("chkLauncherPaMode")?.addEventListener("change", (e) => setPaMode(!!e.target.checked, true));
     try { if (localStorage.getItem("openrilievo_pa_mode_v1_06") === "1") setPaMode(true, false); } catch (_) {}
-    document.getElementById("btnBasicActRoom")?.addEventListener("click", () => document.getElementById("btnQuickRoom")?.click());
     document.getElementById("btnBasicActOpening")?.addEventListener("click", () => openCatalog("infissi"));
-    document.getElementById("btnBasicActQty")?.addEventListener("click", () => ControlManage.openControlManageModal());
   }
 
   function openMisuraCasa() {

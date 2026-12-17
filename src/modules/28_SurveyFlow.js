@@ -32,9 +32,9 @@ const SurveyFlow=(()=>{
  function start(force=false){
    const st=ProjectStore.state;
    if(by("surveyFlow")||(!force&&(st.walls.length||st.practice?.type||localStorage.getItem("or.skipPractice")==="1")))return;
-   const d=panel("Dove si trova l’immobile?",`
-    <button id="sfNow" type="button">Vai direttamente alla pianta →</button><label>Comune o frase completa<input id="sfCity" autocomplete="off" placeholder="Parla o digita il Comune"></label>
-    <small>«L’appartamento si trova in via Roma 24 nel comune di Sulmona»</small>
+   const d=panel("Dati progetto",`
+    <button id="sfNow" type="button">Vai direttamente alla pianta →</button><label>Comune<input id="sfCity" autocomplete="off" placeholder="Es. Sulmona"></label>
+    <small>In pianta puoi dettare «Comune di Sulmona» e «Proprietà Rossi Mario».</small>
     <select aria-label="Comuni corrispondenti" id="sfChoice"></select><div id="sfData" aria-live="polite"></div>
     <label>Via e civico<input id="sfAddr" maxlength="160" placeholder="Facoltativo"></label>
     <label>Proprietà<input id="sfOwner" maxlength="180" placeholder="Rossi Mario o denominazione"></label>
@@ -69,7 +69,6 @@ const SurveyFlow=(()=>{
    city.oninput=lookup;choice.onchange=info;
    city.value=st.site?.comune||"";addr.value=st.practice?.address||st.site?.indirizzo||"";owner.value=st.practice?.owner||"";
    lookup();if(st.practice?.type)kind.value=st.practice.type;
-   mic(d,"sfCity");mic(d,"sfOwner",t=>t.replace(/^proprietà\s+(?:del(?:la)?\s+)?(?:signor[a]?\s+)?/i,""));
    function save(action){
      const c=choices[choice.selectedIndex];
      if(city.value.trim()&&!c){by("sfMessage").textContent="Seleziona un Comune dalla lista.";return}

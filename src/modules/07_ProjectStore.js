@@ -1601,25 +1601,25 @@ const ProjectStore = (() => {
     else if (selected.type === "wall") { obj.innerSide = -obj.innerSide; syncRoomsFromWalls(); Utils.toast("Lato spessore invertito (polilinea aggiornata)"); }
     emit("mirror");
   }
-  function toggleSelectedWallType() {
-    const obj = getSelectedObj();
-    if (!selected || (selected.type !== "wall" && selected.type !== "wall_endpoint") || !obj) return;
-    snapshot();
-    if (obj.wallType === "external") {
-      obj.wallType = "partition"; obj.thickness = 0.10; obj.thicknessKnown = true;
-      obj.stratigraphy = "Tramezzo 10 cm (8 forato + 1 + 1)";
-      Utils.toast("▯ Convertito in Tramezzo Interno (10 cm)");
-    } else if (obj.wallType === "partition") {
-      obj.wallType = "boundary"; obj.thickness = 0.15; obj.thicknessKnown = false;
-      obj.stratigraphy = "Muro di confine (altra proprietà — spessore ignoto)";
-      Utils.toast("🔴 Convertito in Muro di Confine (mezzo muro + linea rossa trattopunto)");
-    } else {
-      obj.wallType = "external"; obj.thickness = 0.30; obj.thicknessKnown = true;
-      obj.stratigraphy = "Muratura esterna 30 cm";
-      Utils.toast("▮ Convertito in Muro Esterno (30 cm)");
-    }
+  const wallPresets=[["external","Esterno 30 cm"],["brick8","Forato 8 + 1 + 1 cm"],["brick12","Forato 12 + 1,5 + 1,5 cm"],["dry","Cartongesso · montante variabile"],["boundary","Confine · spessore ignoto"]];
+  function wallPreset(obj){
+    if(obj.wallType==="partition")return obj.buildUp||({0.1:"brick8",0.15:"brick12"}[obj.thickness]||"");
+    return obj.wallType==="external"&&obj.thickness===.3?"external":obj.wallType==="boundary"&&!obj.thicknessKnown?"boundary":"";
+  }
+  function applyWallPreset(obj,k){
+    if(!wallPresets.some(([key])=>key===k))return;
+    const type=["external","boundary"].includes(k)?k:"partition";
+    if(obj.wallType!==type)delete obj.thermalBoundary;
+    obj.wallType=type;obj.ifcClass="IfcWall";obj.buildUp=type==="partition"?k:"";
+    obj.thickness=({external:.3,brick8:.10,brick12:.15,boundary:.15,dry:Math.max(.05,obj.thickness||.1)})[k];
+    obj.thicknessKnown=k!=="boundary";obj.thicknessSource="assumed";
+    obj.stratigraphy=({external:"Muratura esterna 30 cm",brick8:"Intonaco 1 + forato 8 + intonaco 1 cm",brick12:"Intonaco 1,5 + forato 12 + intonaco 1,5 cm",dry:"Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm",boundary:"Muro di confine (spessore ignoto)"})[k];
     syncRoomsFromWalls();
-    emit("wall_type");
+  }
+  function chooseWallPreset(k){
+    const obj=getSelectedObj();
+    if(!obj||!["wall","wall_endpoint"].includes(selected?.type)||!k||obj.wallType==="parapet")return;
+    snapshot();applyWallPreset(obj,k);emit("wall_type");
   }
 
   function snapFurnitureToWall(f, dwx, dwy) {
@@ -3339,7 +3339,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, toggleSelectedWallType, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

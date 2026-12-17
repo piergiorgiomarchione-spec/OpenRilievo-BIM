@@ -61,14 +61,6 @@ const Desktop12=(()=>{
    if(o.ceilingType)addN("Quota hcs (m)",o.hcs,.01,v=>{if(v>0&&v<o.height)o.hcs=v;else Utils.toast("Quota fuori dal vano");});
    if(expert())addS("Riscaldamento",o.heatSurvey||"",[["","Da verificare"],["no","Non riscaldato"],["yes","Riscaldato"]],v=>o.heatSurvey=v);
   }
-  if(type==="wall"&&o.wallType==="partition"){
-   addS("Stratigrafia",o.buildUp||"",[["","Personalizzata"],["brick8","8 + 1 + 1 cm"],["brick12","12 + 1,5 + 1,5 cm"],["dry","Cartongesso · montante variabile"]],k=>{
-    o.buildUp=k;if(k==="brick8")o.thickness=.10;if(k==="brick12")o.thickness=.15;
-    if(k==="dry")o.thickness=Math.max(.04,o.thickness);
-    o.stratigraphy=k==="dry"?"Cartongesso 12,5 mm + montante "+Math.round(o.thickness*1000-25)+" mm + lastra 12,5 mm":k==="brick8"?"Intonaco 1 + forato 8 + intonaco 1 cm":k==="brick12"?"Intonaco 1,5 + forato 12 + intonaco 1,5 cm":"Personalizzata";
-    ProjectStore.syncRoomsFromWalls();
-   });
-  }
   if(type==="furniture"&&["sink","wc","bidet","shower","bath"].includes(o.kind)){
    for(const [key,name] of [["cold","Acqua fredda"],["hot","Acqua calda"],["drain","Scarico"]])addS(name,o[key]||"ND",[["ND","Da verificare"],["SI","Presente"],["NO","Assente"]],v=>o[key]=v);
   }
@@ -136,7 +128,7 @@ const Desktop12=(()=>{
   for(const [a,b] of [
    ["Vano","Crea vano → imposta le misure. A voce puoi dire «Crea un vano 4 per 3»."],
    ["Muri concatenati","Clicca il primo vertice, punta la direzione e digita 3,50. Invio fissa il tratto e continua. ✓ Fine termina la catena. Esc abbandona il tratto provvisorio."],
-   ["Dati e posizione","Dati pratica riapre indirizzo e proprietà. Comune apre la mappa e il GPS."],
+   ["Dati e posizione","Dati progetto riapre indirizzo e proprietà. Comune apre la mappa e il GPS."],
    ["Proprietà","Doppio clic sul vano per impostare il controsoffitto. Prova «Controsoffitto a lastre quota 2,40 vano 1»."],
    ["Impianto FM","In Expert scegli Impianti → Prese o Quadro elettrico. Apri le proprietà per comporre la placca o allegare una foto."],
    ["Verifica","Controllo qualità segnala finestre fuori altezza e in Expert i vani senza terminali rilevati. Il punto RAI è verde per verifica positiva, rosso per esito negativo."]]){

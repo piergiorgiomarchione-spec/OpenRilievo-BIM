@@ -1615,7 +1615,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.14 */
+/* v1.0.15 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}
@@ -1710,3 +1710,26 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 .orSheet [role=status]{color:#056759}
 .orHint{z-index:90}
 .modal .orHint{position:static;transform:none;width:100%;margin-bottom:8px}
+/* Barre coerenti alle due larghezze e disegno quotato della guida */
+#lblPreviewMode{font:600 12px system-ui;min-height:32px;cursor:pointer;padding:4px 9px}
+#floatingUndoRedo #center12{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 10px;color:white;background:#11537c;border:1px solid #65d8ff;font:600 12px system-ui;border-radius:22px}
+#mmWallType{width:80px;color:#fff;cursor:pointer;font-size:12px;padding:0 4px}
+#mmWallType option{color:#132a40;background:white}
+#basicBottomBarWrap .bb-arrow{opacity:1;color:white;font-size:28px;background:#475569}
+#basicBottomBarWrap .left.can-scroll{background:#a64706}
+#basicBottomBarWrap .right.can-scroll{background:#0067b0}
+#basicBottomBarWrap .bb-arrow:not(.can-scroll){visibility:hidden}
+.left-dock{scrollbar-width:thin;scrollbar-color:#77c7f5 #17283a}
+.left-dock::-webkit-scrollbar{display:block;width:4px}
+.left-dock::-webkit-scrollbar-thumb{background:#77c7f5}
+#btnQuickRoom{border:1px solid #44cafe;color:#e3fcff;background:#155071}
+.orMetrics{flex-wrap:wrap;gap:10px;font-size:clamp(15px,3.8vw,19px)}
+.orFloor{flex-wrap:wrap}
+#orPractice .floor{padding-top:27px;font:14px/1.35 system-ui}
+#orPractice .dim3{position:absolute;top:50%;right:-50px;transform:translateY(-50%);writing-mode:vertical-rl;font-weight:700;color:#163958;border-left:1px solid #516677;padding-left:4px}
+#orPractice .wall.w2{top:14px;left:calc(50% + 56px)}
+#orPractice .wall.w1{left:calc(50% - 74px);bottom:6px}
+#orPractice .entry{position:absolute;bottom:-6px;left:calc(50% - 18px);width:36px;height:7px;background:white;border-inline:2px solid #8a431c}
+#orPractice .entry:before{content:"";position:absolute;bottom:2px;left:0;width:31px;height:28px;border-top:1px dashed #8a431c;border-right:1px dashed #8a431c;border-radius:0 100% 0 0;border-left:3px solid #8a431c}
+@media(max-width:520px){#floatingUndoRedo #center12{padding:0 5px}#center12 span{font-size:10px;max-width:35px;white-space:normal}#lblPreviewMode{font-size:11px}}
+@media(max-width:355px){#center12 span{display:none}#orPractice .dim3{right:-39px}}

@@ -8,7 +8,7 @@ try{
  p.setDefaultTimeout(7500);p.on('pageerror',err=>errors.push(err.message));
  const fresh=async()=>{await p.goto(pathToFileURL('app.html').href);await p.waitForSelector('#modeLauncher.open')};
  await fresh();
- assert.equal(await p.innerText('#mlVersionText'),'v1.0.14');
+ assert.equal(await p.innerText('#mlVersionText'),'v1.0.15');
  for(const mode of ['Basic','Expert']){
   const card=p.locator('#btnLaunch'+mode);
   assert.match(await card.innerText(),new RegExp('Rilievo '+mode,'i'));
@@ -26,7 +26,7 @@ try{
  for(let i=0;i<3;i++){
   if(i)await fresh();
   await p.click('#btnLauncherDemo');await p.click('#orDemo'+i);
-  const summary=await p.innerText('.orSheet');assert(summary.includes('m²')&&summary.includes('H 2,70 m'));
+  const summary=await p.innerText('.orSheet');assert(summary.includes('m²')&&summary.includes('m³')&&summary.includes('H 2,70 m'));
   await p.click('#openDemo');
   const data=await p.evaluate(()=>StartScreen.stats(ProjectStore.state));
   assert.equal(data.length,[1,2,4][i]);assert.equal(data.reduce((s,f)=>s+f.rooms,0),[7,12,20][i]);
@@ -44,12 +44,13 @@ try{
  const before=await p.evaluate(()=>JSON.stringify(ProjectStore.state));
  await p.click('#orHelp');await p.click('#orExplain');await p.click('[data-tab=schedules]');
  assert(await p.isVisible('.orSheet .answers'));await p.click('.orClose');await p.click('#orHelp');await p.click('#orTour');
- await p.click('#btnTourNext');await p.click('#orPractice .w2');await p.click('#btnTourNext');await p.click('#orPractice .answers button:last-child');await p.click('#btnTourNext');
+ await p.click('#btnTourNext');await p.click('#orPractice .w2');await p.click('#btnTourNext');assert(await p.isVisible('#orPractice .window'));await p.click('#btnTourNext');await p.click('#btnTourNext');
  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#btnTourNext')]);
  await p.click('#orLesson .orGo');assert.equal(await p.evaluate(()=>JSON.stringify(ProjectStore.state)),before);
  const raw=await readFile(await file.path());await p.evaluate(async bytes=>{
    await Exporters.importPortableZip(new Uint8Array(bytes).buffer);
  },Array.from(raw));
- assert.deepEqual(await p.evaluate(()=>[ProjectStore.state.rooms.length,ProjectStore.state.walls.length,ProjectStore.state.openings.length]),[1,4,1]);
+ assert.deepEqual(await p.evaluate(()=>[ProjectStore.state.rooms.length,ProjectStore.state.walls.length,ProjectStore.state.openings.length]),[1,4,2]);
+ assert.deepEqual(await p.evaluate(()=>ProjectStore.state.openings.map(o=>[o.kind,ProjectStore.state.walls.find(w=>w.id===o.hostWallId).wallCode])),[['window','1.2'],['door','1.1']]);
  assert.deepEqual(errors,[]);console.log('OK launch, demo floors, help, practice ZIP restore, unchanged source');
 }finally{await b.close()}

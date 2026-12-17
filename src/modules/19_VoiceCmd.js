@@ -237,6 +237,16 @@ const VoiceCmd = (() => {
     if (!txt) return { ok: false, reason: "empty" };
     showCommand(input, txt);
     const s = normalizeSpokenItalian(txt);
+    const owner=txt.match(/^(?:(?:imposta|inserisci|registra)\s+)?propriet(?:à|a[’']?)\s*:?\s+(.+)$/i);
+    if(owner){
+      const name=owner[1].trim().replace(/[.,]$/,"").trim();
+      if(!name||name.length>180){Utils.toast("Controlla il nominativo (massimo 180 caratteri)");return {ok:false,reason:"owner_invalid"}}
+      ProjectStore.snapshot();
+      const state=ProjectStore.state;
+      state.practice={...state.practice,owner:name};
+      ProjectStore.emit("practice");Utils.toast("Proprietà salvata nei dati progetto");
+      return {ok:true,intent:"owner"};
+    }
     if(/contro\s*soffitto/i.test(txt))return Desktop12.voice(txt.toLowerCase(),findRoomByQuery);
     const st = ProjectStore.state;
 
@@ -316,7 +326,8 @@ const VoiceCmd = (() => {
 
     if (/(imposta|cambia|seleziona)?\s*(comune|citta|città|localita|località)\s+([a-zàèéìòù'\s]{2,})/.test(s)) {
       const mC = s.match(/(?:comune|citta|città|localita|località)\s+(?:di\s+)?([a-zàèéìòù'\s]{2,})/);
-      const q = mC ? mC[1].trim() : "";
+      const direct=txt.match(/^(?:(?:imposta|cambia|seleziona)\s+)?comune\s+(?:di\s+)?(.+)$/i);
+      const q = direct ? direct[1].trim().replace(/[.,]$/,"").replace(/[()]/g,"") : mC ? mC[1].trim() : "";
       const choices = SiteClimate.matchedComuni(q);
       if (choices.length > 1) {
         Utils.toast("Comune omonimo. Specifica anche la provincia (" + choices.map(c=>c[1]).join(", ") + ").", 4500);
@@ -326,7 +337,7 @@ const VoiceCmd = (() => {
       if (!hit) { Utils.toast(`⚠️ Comune "${q}" non trovato nei ${SiteClimate.COMUNI_COUNT || 7894} Comuni italiani offline.`); return { ok: false, reason: "site_missing" }; }
       ProjectStore.snapshot();
       st.site = {
-        comune: hit[0], prov: hit[1], cap: hit[13].length===1?hit[2]:"", belfiore: hit[3] || "",
+        indirizzo:st.practice?.address||st.site?.indirizzo||"", comune: hit[0], prov: hit[1], cap: hit[13].length===1?hit[2]:"", belfiore: hit[3] || "",
         lat: hit[4], lon: hit[5], alt: hit[6], zona: hit[7], gg: hit[8], tEst: hit[9]
       };
       ProjectStore.emit("voice_site");
