@@ -25,7 +25,8 @@ def check(p,b):
    return f'resa PDF · {len(doc)} pagine'
  s=b.decode('utf-8-sig')
  if ext in ['.js','.mjs'] or p.name=='run-tests':
-  run('node','--input-type=module','--check',stdin=b)
+  run('node','--input-type=commonjs' if ext=='.js' else '--input-type=module','--check',stdin=b)
+  if p.name=='27_ControlManage.js' and re.search(r'\son[a-z]+\s*=',s,re.I):raise ValueError('Evento HTML inline in ControlManage')
   return 'sintassi JS'
  if ext=='.py':ast.parse(s);return 'sintassi Python'
  if ext=='.sh':run('bash','-n',str(p));return 'sintassi Bash'
@@ -58,6 +59,9 @@ def check(p,b):
    if u.path and not path.exists():bad.append(x)
    if not u.path and u.fragment and u.fragment not in ids and p.parent.name!='src':bad.append(x)
   if bad:raise ValueError(str(bad[:15]))
+  for policy in doc.xpath('//meta[@http-equiv="Content-Security-Policy"]/@content'):
+   if 'sha256-' in policy and "script-src-attr 'unsafe-inline'" not in policy:
+    if any(re.match('^on[a-z]+$',k,re.I) for e in doc.iter() for k in e.attrib):raise ValueError('Evento inline incompatibile con la CSP')
   for e in doc.xpath('//script[not(@src) and (not(@type) or @type="text/javascript" or @type="module")]'):
    if e.text:
     run('node','--check',stdin=e.text.encode())
@@ -65,7 +69,13 @@ def check(p,b):
      digest=base64.b64encode(hashlib.sha256(e.text.encode()).digest()).decode()
      assert 'sha256-'+digest in s,'CSP dello script non corrispondente'
   return 'HTML · ID, riferimenti locali e script'
- if ext=='.css':assert s.count('{')==s.count('}');return 'parentesi CSS'
+ if ext=='.css':
+  depth=0
+  for c in re.sub(r"""/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.""","",s,flags=re.S):
+   depth+=(c=='{')-(c=='}')
+   if depth<0:raise ValueError('Graffa CSS inattesa')
+  if depth:raise ValueError('Graffa CSS non chiusa')
+  return 'parentesi CSS' 
  if p.name=='CNAME':assert s.strip()=='openrilievo.it';return 'dominio'
  return 'testo UTF-8 non vuoto'
 failed=0

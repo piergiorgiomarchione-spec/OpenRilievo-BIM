@@ -555,8 +555,8 @@ const WebGL3D = (() => {
       const cx=w.x1+v.ux*(d0+effW/2)+v.nx*offN, cy=w.y1+v.uy*(d0+effW/2)+v.ny*offN, cz=op.zElevation+op.height/2;
       if (typeof OpeningReview !== "undefined" && OpeningReview.active) {
         const stInfo = OpeningReview.styleOf(op);
-        const boxH = op._revState === "none" ? w.height : op.height;
-        const boxZ = op._revState === "none" ? (w.height / 2) : (op.zElevation + op.height / 2);
+        const boxH = OpeningReview.view(op)._revState === "none" ? w.height : OpeningReview.view(op).height;
+        const boxZ = OpeningReview.view(op)._revState === "none" ? (w.height / 2) : (OpeningReview.view(op).zElevation + OpeningReview.view(op).height / 2);
         const boxD = Math.max(w.thickness + 0.14, 0.34);
         pushBox(transTris, cx, cy, boxZ, effW, boxD, boxH, v.angle, stInfo.glCol);
         const p0x = w.x1 + v.ux * d0, p0y = w.y1 + v.uy * d0, p1x = w.x1 + v.ux * d1, p1y = w.y1 + v.uy * d1;
@@ -1339,7 +1339,7 @@ const WebGL3D = (() => {
       for (const op of st.openings) {
         const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
         const v = Utils.wallVec(w), midA = op.distanceFromStart + op.width / 2;
-        const sp = projectToScreen3D(w.x1 + v.ux * midA, w.y1 + v.uy * midA, (op._revState === "none" ? w.height * 0.5 : op.zElevation + op.height * 0.55), mvp);
+        const sp = projectToScreen3D(w.x1 + v.ux * midA, w.y1 + v.uy * midA, (OpeningReview.view(op)._revState === "none" ? w.height * 0.5 : OpeningReview.view(op).zElevation + OpeningReview.view(op).height * 0.55), mvp);
         if (!sp) continue;
         const stInfo = OpeningReview.styleOf(op);
         reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" onclick="OpeningReview.cycleOpening('${Security.escAttr(op.id)}')">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;

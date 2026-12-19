@@ -174,6 +174,7 @@ const DXFImporter = (() => {
           if (curEnt._curPt) curEnt.pts.push(curEnt._curPt);
           curEnt._curPt = { x: parseFloat(v) || 0, y: 0 };
         } else if (c === 20 && curEnt._curPt) curEnt._curPt.y = parseFloat(v) || 0;
+        else if(c===42 && curEnt._curPt)curEnt._curPt.bulge=Number(v)||0;
       } else if (curEnt.type === "ARC" || curEnt.type === "CIRCLE") {
         if (c === 10) curEnt.cx = parseFloat(v) || 0;
         else if (c === 20) curEnt.cy = parseFloat(v) || 0;
@@ -204,6 +205,8 @@ const DXFImporter = (() => {
         else if (e.type === "LWPOLYLINE") { for (const p of e.pts) addP(p.x, p.y); }
         else if (e.type === "CIRCLE" || e.type === "ARC") { addP(e.cx - e.r, e.cy - e.r); addP(e.cx + e.r, e.cy + e.r); }
       }
+      b.anchorX=has?(minX+maxX)/2-(b.bx||0):0;
+      b.anchorY=has?(minY+maxY)/2-(b.by||0):0;
       b.w = has ? Math.max(0.01, maxX - minX) : 1.0;
       b.h = has ? Math.max(0.01, maxY - minY) : 1.0;
     }
@@ -381,6 +384,8 @@ const DXFImporter = (() => {
     // 1. Collect all segments from wall layers + ALL Model-Space lines for 2D ground sheet & window-sash hints
     const rawSegs = [];
     const allModelSegs = [];
+    let omitted=0, complexRooms=0;
+    function saveUnder(seg){if(allModelSegs.length<14000)allModelSegs.push(seg);else omitted++}
     const colPolys = [];
     const arcs = [];
     const inserts = [];
@@ -398,16 +403,29 @@ const DXFImporter = (() => {
         const s = { x1: e.x1 * scaleToM, y1: e.y1 * scaleToM, x2: e.x2 * scaleToM, y2: e.y2 * scaleToM, layer: lyr, isPar: isParLyr };
         const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
         if (len < 0.03 || len > 300) continue;
-        if (allModelSegs.length < 14000) allModelSegs.push(s);
+        saveUnder(s);
         if (isWallLyr) rawSegs.push(s);
         if (isWinLyr || (len >= 0.40 && len <= 3.50)) winLineHints.push(s);
       } else if (e.type === "LWPOLYLINE" && e.pts.length >= 2) {
-        const pts = e.pts.map(p => ({ x: p.x * scaleToM, y: p.y * scaleToM }));
+        const pts=[];
+        for(let i=0;i<e.pts.length;i++){
+          const a=e.pts[i],b=e.pts[(i+1)%e.pts.length],k=a.bulge;
+          pts.push({x:a.x*scaleToM,y:a.y*scaleToM});
+          if(!Number.isFinite(k)||Math.abs(k)<1e-6||(!e.closed&&i===e.pts.length-1))continue;
+          const ang=4*Math.atan(k), f=(1-k*k)/(4*k);
+          const cx=(a.x+b.x)/2-(b.y-a.y)*f,cy=(a.y+b.y)/2+(b.x-a.x)*f;
+          const radius=Math.hypot(a.x-cx,a.y-cy),start=Math.atan2(a.y-cy,a.x-cx);
+          const count=Math.max(1,Math.min(Math.ceil(Math.abs(ang)*18/Math.PI),Math.floor(radius*scaleToM*Math.abs(ang)/.06)));
+          for(let j=1;j<count;j++){
+            const t=start+ang*j/count;
+            pts.push({x:(cx+radius*Math.cos(t))*scaleToM,y:(cy+radius*Math.sin(t))*scaleToM});
+          }
+        }
         const n = e.closed ? pts.length : pts.length - 1;
         for (let i = 0; i < n; i++) {
           const a = pts[i], b = pts[(i + 1) % pts.length];
           const len = Math.hypot(b.x - a.x, b.y - a.y);
-          if (len >= 0.03 && len <= 300 && allModelSegs.length < 14000) allModelSegs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+          if (len >= 0.03 && len <= 300) saveUnder({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
         }
         if (e.closed && isColLyr && pts.length >= 4 && pts.length <= 6) {
           const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -434,7 +452,10 @@ const DXFImporter = (() => {
         const r = (e.r || 0) * scaleToM;
         if (isColLyr && r >= 0.08 && r <= 0.80) colPolys.push({ x: e.cx * scaleToM, y: e.cy * scaleToM, L: +(r*2).toFixed(2), P: +(r*2).toFixed(2), isRound: true });
       } else if (e.type === "INSERT") {
-        inserts.push({ ...e, x: (e.x || 0) * scaleToM, y: (e.y || 0) * scaleToM });
+        const blk=doc.blocks?.[(e.name||"").toUpperCase()], phi=(e.rot||0)*Math.PI/180;
+        const dx=(blk?.anchorX||0)*(e.sx||1), dy=(blk?.anchorY||0)*(e.sy||1);
+        inserts.push({...e,x:((e.x||0)+dx*Math.cos(phi)-dy*Math.sin(phi))*scaleToM,
+          y:((e.y||0)+dx*Math.sin(phi)+dy*Math.cos(phi))*scaleToM});
       } else if (e.type === "TEXT" || e.type === "MTEXT") {
         const cl = cleanMtext(e.text);
         if (cl) texts.push({ x: (e.x || 0) * scaleToM, y: (e.y || 0) * scaleToM, text: cl, layer: lyr });
@@ -606,13 +627,25 @@ const DXFImporter = (() => {
         usedW[j] = 1;
       }
       lineGroup.sort((a, b) => a.t1 - b.t1);
+      // Se entrambi gli estremi risvoltano sullo stesso lato, non inventare un varco.
+      function turns(t){
+        const x=base.x1+bv.ux*t,y=base.y1+bv.uy*t;
+        let mask=0;
+        for(const w of wallsRaw){
+          const d1=Math.hypot(w.x1-x,w.y1-y),d2=Math.hypot(w.x2-x,w.y2-y);
+          if(Math.min(d1,d2)>.12)continue;
+          const side=((w.x2-w.x1)*bv.nx+(w.y2-w.y1)*bv.ny)*(d1<d2?1:-1);
+          if(Math.abs(side)>.24)mask|=side>0?1:2;
+        }
+        return mask;
+      }
       let cur = { t1: lineGroup[0].t1, t2: lineGroup[0].t2, ref: lineGroup[0].w, gaps: [] };
       for (let k = 1; k < lineGroup.length; k++) {
         const nxt = lineGroup[k];
         const gap = nxt.t1 - cur.t2;
         if (gap <= 0.18) {
           cur.t2 = Math.max(cur.t2, nxt.t2);
-        } else if (gap >= 0.55 && gap <= 3.20 && cur.ref.wallType === nxt.w.wallType) {
+        } else if (gap >= 0.55 && gap <= 3.20 && cur.ref.wallType === nxt.w.wallType && !(turns(cur.t2)&turns(nxt.t1))) {
           cur.gaps.push({ g1: cur.t2, g2: nxt.t1 });
           cur.t2 = nxt.t2;
         } else {
@@ -759,10 +792,10 @@ const DXFImporter = (() => {
 
     // 8. Adaptive Grid Flood-Fill for Rooms (IfcSpace) + TEXT Destination Matching!
     const roomsOut = [];
-    const cell = Math.max(0.12, Math.max(planW, planH) / 220);
-    const gw = Math.min(260, Math.max(10, Math.ceil(planW / cell) + 4));
-    const gh = Math.min(260, Math.max(10, Math.ceil(planH / cell) + 4));
-    const grid = new Uint8Array(gw * gh);
+    const cell = Math.max(0.025, Math.max(planW, planH) / 480);
+    const gw = Math.min(488, Math.max(10, Math.ceil(planW / cell) + 6));
+    const gh = Math.min(488, Math.max(10, Math.ceil(planH / cell) + 6));
+    const grid = new Uint32Array(gw * gh);
     for (const w of wallObjs) {
       const steps = Math.max(2, Math.ceil(Utils.wallVec(w).len / (cell * 0.5)));
       for (let s = 0; s <= steps; s++) {
@@ -777,11 +810,8 @@ const DXFImporter = (() => {
     }
     const flood = (sx, sy, mark) => {
       const q = [sx, sy]; grid[sy * gw + sx] = mark;
-      let cnt = 0, minGx = sx, maxGx = sx, minGy = sy, maxGy = sy;
-      for (let qi = 0; qi < q.length; qi += 2) {
-        const x = q[qi], y = q[qi + 1]; cnt++;
-        if (x < minGx) minGx = x; if (x > maxGx) maxGx = x;
-        if (y < minGy) minGy = y; if (y > maxGy) maxGy = y;
+      for(let qi=0;qi<q.length;qi+=2){
+        const x=q[qi],y=q[qi+1];
         for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
           const nx = x + dx, ny = y + dy;
           if (nx >= 0 && nx < gw && ny >= 0 && ny < gh && grid[ny * gw + nx] === 0) {
@@ -789,8 +819,58 @@ const DXFImporter = (() => {
           }
         }
       }
-      return { cnt, minGx, maxGx, minGy, maxGy };
+      return { cnt:q.length/2, q, mark };
     };
+    // Bordo orientato della componente. Non riempire cavedi o isole non rappresentabili.
+    function contour({q,mark}){
+      const links=new Map(), pitch=gw+1;
+      let ambiguous=false;
+      function edge(a,b){if(links.has(a))ambiguous=true;links.set(a,b)}
+      for(let i=0;i<q.length;i+=2){
+        const x=q[i],y=q[i+1],a=x+y*pitch,g=x+y*gw;
+        if(grid[g-gw]!==mark)edge(a,a+1);
+        if(grid[g+1]!==mark)edge(a+1,a+1+pitch);
+        if(grid[g+gw]!==mark)edge(a+pitch+1,a+pitch);
+        if(grid[g-1]!==mark)edge(a+pitch,a);
+      }
+      if(ambiguous||!links.size)return null;
+      const start=links.keys().next().value,ring=[];
+      let cur=start,prev;
+      do{
+        const next=links.get(cur);
+        if(next===undefined)return null;
+        if(cur-prev!==next-cur)ring.push({x:(cur%pitch-2.5)*cell,y:(Math.floor(cur/pitch)-2.5)*cell});
+        links.delete(cur);prev=cur;cur=next;
+      }while(cur!==start);
+      if(links.size||ring.length<3)return null;
+      // Semplificazione delle scalettature oblique, poi aggancio dei tratti ortogonali.
+      const close=ring.concat(ring[0]),keep=new Set([0]),todo=[[0,ring.length]];
+      while(todo.length){
+        const [i,j]=todo.pop(),a=close[i],b=close[j];
+        let far=-1,dist=cell*1.05;
+        for(let k=i+1;k<j;k++){
+          const d=Utils.projectPointOnSegment(close[k].x,close[k].y,a.x,a.y,b.x,b.y).dist;
+          if(d>dist){dist=d;far=k}
+        }
+        if(far>=0){keep.add(far);todo.push([i,far],[far,j])}
+        if(keep.size>256)return null;
+      }
+      const raw=ring.filter((_,i)=>keep.has(i)),poly=raw.map(p=>({...p}));
+      for(let i=0;i<raw.length;i++){
+        const j=(i+1)%raw.length,a=raw[i],b=raw[j];
+        const k=a.x===b.x?"x":a.y===b.y?"y":null;
+        if(!k)continue;
+        const t=k==="x"?"y":"x",mid=(a[t]+b[t])/2;
+        let best=cell*2.15;
+        for(const w of wallObjs){
+          const u=w[k+"1"],v=w[k+"2"],lo=w[t+"1"],hi=w[t+"2"];
+          if(Math.abs(u-v)>.001||mid<Math.min(lo,hi)-cell||mid>Math.max(lo,hi)+cell)continue;
+          if(Math.abs(u-a[k])<best){best=Math.abs(u-a[k]);poly[i][k]=poly[j][k]=u}
+        }
+      }
+      if(poly.length<3||poly.some((p,i)=>Utils.dist2D(p,poly[(i+1)%poly.length])<.001))return null;
+      return poly.map(p=>({x:+p.x.toFixed(4),y:+p.y.toFixed(4)}));
+    }
     flood(0, 0, 2);
     let rMark = 3;
     const ROOM_USE_RE = /(soggiorn|salott|pranzo|camer|letto|bagn|w\.?c\.?|cucin|angolo cott|disimpegn|corridoi|ingress|ripostigl|studio|uffic|balcon|terraz|loggi|lavander|box|garage|cantin|negoz|magazzin)/i;
@@ -800,13 +880,12 @@ const DXFImporter = (() => {
         const comp = flood(gx, gy, rMark++);
         const area = comp.cnt * cell * cell;
         if (area >= 1.2 && area <= 8000) {
-          const x0 = +((comp.minGx - 2) * cell).toFixed(2), x1 = +((comp.maxGx - 1) * cell).toFixed(2);
-          const y0 = +((comp.minGy - 2) * cell).toFixed(2), y1 = +((comp.maxGy - 1) * cell).toFixed(2);
-          const poly = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+          const poly=contour(comp);
+          if(!poly){complexRooms++;continue}
           // Match destination text inside this room
           let use = "Locale";
           for (const tx of texts) {
-            if (tx.x >= x0 && tx.x <= x1 && tx.y >= y0 && tx.y <= y1) {
+            if (Utils.pointInPoly(tx.x,tx.y,poly)) {
               const mUse = tx.text.match(ROOM_USE_RE);
               if (mUse) { use = tx.text.replace(/[()]/g, "").slice(0, 28); break; }
             }
@@ -824,7 +903,7 @@ const DXFImporter = (() => {
       arcs: arcs.map(a => [+a.cx.toFixed(3), +a.cy.toFixed(3), +a.r.toFixed(3), +a.a1.toFixed(1), +a.a2.toFixed(1)]),
       texts: texts.slice(0, 600).map(t => [+t.x.toFixed(2), +t.y.toFixed(2), t.text.slice(0, 26)])
     };
-    return { ok: true, walls: wallObjs, openings: openObjs, furniture: furnObjs, electrical: elecObjs, columns: colObjs, stairs: stairObjs, rooms: roomsOut, planW, planH, scaleToM, roomH, underlay, ignoredSingleCount };
+    return { ok: true, walls: wallObjs, openings: openObjs, furniture: furnObjs, electrical: elecObjs, columns: colObjs, stairs: stairObjs, rooms: roomsOut, planW, planH, scaleToM, roomH, underlay, ignoredSingleCount, omitted, complexRooms };
   }
 
   function renderPreview() {
@@ -861,6 +940,9 @@ const DXFImporter = (() => {
     const skipTxt = parsedDoc.skippedLayoutCount ? ` • -${parsedDoc.skippedLayoutCount} Layout` : "";
     const ignTxt = a.ignoredSingleCount ? ` • -${a.ignoredSingleCount} linee sing./X` : "";
     sumEl.textContent = `✅ ${a.walls.length} muri • ${nDoors} porte • ${nWins} fin./varchi • ${nObjs} ogg. • ${a.rooms.length} vani (${a.planW.toFixed(1)}×${a.planH.toFixed(1)}m • ${uLbl}${skipTxt}${ignTxt})`;
+    if(a.omitted)sumEl.textContent+=" · Sfondo limitato a 14.000 segmenti. Esclusi "+a.omitted+".";
+    if(a.complexRooms)sumEl.textContent+=" · Contorni complessi da tracciare manualmente — "+a.complexRooms;
+    if(a.rooms.length)sumEl.textContent+=" · Verifica i contorni stimati prima di confermare.";
     if (btn) btn.disabled = a.walls.length === 0;
 
     // Draw mini preview

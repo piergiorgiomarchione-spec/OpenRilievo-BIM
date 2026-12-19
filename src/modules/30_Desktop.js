@@ -87,7 +87,7 @@ const Desktop12=(()=>{
    const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png";input.style.maxWidth="100%";label.append(input);
    if(/^data:image\/jpeg;base64,/.test(o.boardPhoto)){
     const im=new Image();im.src=o.boardPhoto;im.alt="Quadro elettrico";im.style.width="100%";label.append(im);
-    const del=document.createElement("button");del.textContent="Elimina foto";del.onclick=e=>{e.preventDefault();ProjectStore.snapshot();delete o.boardPhoto;ProjectStore.emit("p");};label.append(del);
+    const del=document.createElement("button");del.type="button";del.textContent="Elimina foto";del.onclick=e=>{e.preventDefault();ProjectStore.snapshot();delete o.boardPhoto;ProjectStore.emit("p");};label.append(del);
    }
    input.onchange=async()=>{try{
     const f=input.files[0];if(!f)return;if(f.size>20e6||!/^image\/(png|jpeg)$/.test(f.type))throw Error();
@@ -98,6 +98,7 @@ const Desktop12=(()=>{
  }
  function voice(t,find){
   if(!/contro\s*soffitto/i.test(t))return null;
+  t=t.replace(/\b(?:locale|camera)(?=\s*\d)/ig,"vano");
   const q=find(t),o=q.room;
   if(!o||(!q.explicit&&st().rooms.length>1&&ProjectStore.selected?.type!=="room")||Utils.isRoomExternal(o)){Utils.toast("Indica il vano interno");return {ok:false};}
   const del=/rimuovi|elimina|togli|senza/.test(t);
@@ -119,7 +120,8 @@ const Desktop12=(()=>{
   dlg.innerHTML='<h2>Controllo qualità</h2><p></p><div></div><button class="btn">Chiudi</button> <button class="btn primary">Conferma</button>';
   const s=st(),high=s.openings.filter(o=>o.kind==="window"&&o.height+o.zElevation>(s.walls.find(w=>w.id===o.hostWallId)?.height||s.roomHeight)+1e-6);
   dlg.querySelector("p").textContent=high.length?"Finestre oltre parete • "+high.map(o=>o.code).join(", "):"Nessuna finestra oltre parete.";
-  const summary=document.createElement('p'),issues=CheckRC.scan()
+  const summary=document.createElement('p'),issues=typeof CheckRC!=="undefined"?CheckRC?.scan?.()||[]:null
+  if(!issues){Utils.toast("Controllo qualità non disponibile");return}
   summary.textContent=issues.length?'Edificio · '+issues.length+' controlli da rivedere. '+issues.slice(0,15).join(' • '):'Edificio · nessun conflitto rilevato su aperture, incontri a T e passo delle scale.'
   dlg.querySelector('p').after(summary)
   const list=dlg.querySelector("div"),checks=[];
@@ -150,12 +152,12 @@ const Desktop12=(()=>{
   const done=document.createElement("button");done.className="btn primary";done.textContent="Torna al disegno";done.onclick=()=>d.close();d.append(done);document.body.append(d);d.showModal();d.onclose=()=>d.remove();
  }
  function init(){
-  $("cs12").onclick=()=>{$("cs12").setAttribute("aria-pressed",String($("cs12").getAttribute("aria-pressed")!=="true"));WebGL3D.rebuildScene();WebGL3D.render();};
-  const gps=$("btnDetectGPS");$("scMapBox").prepend(gps);
-  $("fm12").onclick=()=>{fm=!fm;$("fm12").setAttribute("aria-pressed",String(fm));if(fm)st().layers.IMPIANTI_FM=true;Plan2D.render()};
-  $("center12").onclick=()=>document.querySelector('[data-tab="view3d"]').classList.contains("active")?WebGL3D.resetCamera():Plan2D.fitView();
-  $("fitKitchen").onclick=()=>{const f=ProjectStore.getSelectedObj();if(f?.kind==="kitchen")ProjectStore.fitKitchenToNearestWall(f.id);};
-  $("review12").onclick=review;
+  if($("cs12"))$("cs12").onclick=()=>{$("cs12").setAttribute("aria-pressed",String($("cs12").getAttribute("aria-pressed")!=="true"));WebGL3D.rebuildScene();WebGL3D.render();};
+  const gps=$("btnDetectGPS");if(gps)$("scMapBox")?.prepend(gps);
+  if($("fm12"))$("fm12").onclick=()=>{fm=!fm;$("fm12").setAttribute("aria-pressed",String(fm));if(fm)st().layers.IMPIANTI_FM=true;Plan2D.render()};
+  if($("center12"))$("center12").onclick=()=>document.querySelector('[data-tab="view3d"]').classList.contains("active")?WebGL3D.resetCamera():Plan2D.fitView();
+  if($("fitKitchen"))$("fitKitchen").onclick=()=>{const f=ProjectStore.getSelectedObj();if(f?.kind==="kitchen")ProjectStore.fitKitchenToNearestWall(f.id);};
+  if($("review12"))$("review12").onclick=review;
   document.addEventListener("click",ev=>{
    const b=ev.target.closest("button");if(!b)return;
    const tip={btnPickWallChain:"Clic iniziale, punta, digita la misura e premi Invio. ✓ Fine conclude.",btnQuickRoom:"Imposta larghezza e profondità. La prima misura è il lato orizzontale.",btnBgPlanModal:"Verifica la scala su un muro misurato.",fm12:"Doppio clic sulla presa per configurare la placca.",btnToolWall:"Scegli un muro singolo o una catena di segmenti."}[b.id];

@@ -32,30 +32,44 @@ const ControlManage = (() => {
 
     let wallGross = 0, wallDeduct = 0, wallNet = 0, doorWidthSum = 0, openingCount = 0;
     const wallDetails = [];
-    for (const w of (st.walls || [])) {
-      if (w.wallType === "parapet") continue;
-      const v = Utils.wallVec(w), len = v.len, h = w.height || st.roomHeight;
-      const g1 = len * h;
-      const ops = (st.openings || []).filter(o => o.hostWallId === w.id);
-      let d1 = 0;
-      for (const o of ops) {
-        const a = (o.width || 0) * (o.height || 0);
-        if (a >= dedThr - 1e-9) d1 += a;
-        if (o.kind === "door" || o.kind === "french_door" || o.kind === "aperture") doorWidthSum += (o.width || 0);
-        openingCount++;
-      }
-      const faces = w.wallType === "partition" ? 2 : 1;
-      const n1 = Math.max(0, g1 - d1);
-      wallGross += g1 * faces;
-      wallDeduct += d1 * faces;
-      wallNet += n1 * faces;
-      wallDetails.push({
-        wallCode: w.wallCode, faces, len: +len.toFixed(2), h: +h.toFixed(2),
-        gross: +(g1 * faces).toFixed(2), deduct: +(d1 * faces).toFixed(2), net: +(n1 * faces).toFixed(2),
-        origin: w.dimSource || "observed"
-      });
+    // Una faccia per lato del vano incluso. Una sola unità per infisso fisico.
+    const seen = new Set(), hosts = new Map((st.walls||[]).map(w=>[w.id,w]));
+    const hits = [];
+    for(const o of st.openings||[]){
+      const w=hosts.get(o.hostWallId);
+      if(!w || w.wallType==="parapet")continue;
+      const v=Utils.wallVec(w), d=Utils.getWallOffsets(w);
+      const t=Number(o.distanceFromStart||0)+o.width/2;
+      hits.push({o,w,v,d,x:w.x1+t*v.ux,y:w.y1+t*v.uy});
     }
-
+    for(const rm of rooms){
+      const poly=rm.poly||[], h=Utils.getRoomEffectiveHeight(rm,st.roomHeight).hm;
+      const counted=new Set();
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i], b=poly[(i+1)%poly.length], len=Utils.dist2D(a,b);
+        if(len<1e-6)continue;
+        const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+        let deduct=0;
+        for(const {o,w,v,d,x,y} of hits){
+          if(counted.has(o)||Math.abs(v.ux*ux+v.uy*uy)<.995)continue;
+          const t=(x-a.x)*ux+(y-a.y)*uy;
+          const n=(a.x-x)*v.nx+(a.y-y)*v.ny;
+          if(t<-.001||t>len+.001||Math.min(Math.abs(n),Math.abs(n-d.dIn),Math.abs(n-d.dOut),Math.abs(n-d.dMid))>.03)continue;
+          counted.add(o);seen.add(o);
+          const area=(o.width||0)*Math.min(o.height||0,Math.max(0,h-(o.zElevation||0)));
+          if(area>=dedThr-1e-9)deduct+=area;
+          if(["door","french_door","aperture"].includes(o.kind))doorWidthSum+=o.width||0;
+        }
+        const gross=len*h,net=Math.max(0,gross-deduct);
+        wallGross+=gross;wallDeduct+=gross-net;wallNet+=net;
+        wallDetails.push({wallCode:(rm.code||rm.id)+" · lato "+(i+1),roomId:rm.id,faces:1,
+          len:+len.toFixed(2),h:+h.toFixed(2),gross:+gross.toFixed(2),deduct:+(gross-net).toFixed(2),
+          net:+net.toFixed(2),origin:rm.origin||"perimetro"});
+      }
+    }
+    openingCount=seen.size;
+    const unassigned=excludedRoomIds.size?[]:(st.openings||[]).filter(o=>!seen.has(o)).map(o=>o.code||o.id);
+    const notice=unassigned.length?"Aperture senza lato di vano interno, fuori computo — "+unassigned.join(", ")+". ":"";
     const skirtingNet = Math.max(0, +(perimTot - doorWidthSum).toFixed(2));
     const lines = [];
     const addLine = (key, label, unit, netQ, wastePct, formula, originNote) => {
@@ -67,21 +81,21 @@ const ControlManage = (() => {
     };
     if (selectedCats.pavimenti) addLine("pavimenti", "Pavimentazione interna", "m²", floorNet, wasteFloorPct, `Σ S_netta vani = ${floorNet.toFixed(2)} m² (+${wasteFloorPct}% sfrido)`, "Da geometria vani");
     if (selectedCats.pittura) {
-      addLine("pittura_pareti", "Tinteggiatura pareti (faccia netta)", "m²", wallNet, wastePaintPct, `Σ (L×H − aperture ≥ ${dedThr.toFixed(2)} m²) × facce = ${wallNet.toFixed(2)} m²`, "1x per faccia fisica (no imbotti)");
+      addLine("pittura_pareti", "Tinteggiatura pareti (faccia netta)", "m²", wallNet, wastePaintPct, `Σ (L×H − aperture ≥ ${dedThr.toFixed(2)} m²) per lato incluso = ${wallNet.toFixed(2)} m²`, "Lati dei vani inclusi, altezza media, senza imbotti");
       addLine("pittura_soffitti", "Tinteggiatura soffitti", "m²", ceilNet, wastePaintPct, `Σ S_soffitto = ${ceilNet.toFixed(2)} m²`, "Da geometria vani");
     }
     if (selectedCats.battiscopa) addLine("battiscopa", "Battiscopa / zoccolino", "m", skirtingNet, wasteSkirtPct, `Perimetro ${perimTot.toFixed(2)} − luce porte ${doorWidthSum.toFixed(2)} = ${skirtingNet.toFixed(2)} m`, "Escluse solo soglie porte/varchi");
     if (selectedCats.rivestimenti) {
-      const bathWalls = rooms.filter(r => /bagn|cucin/i.test(r.use || "")).reduce((s, r) => s + r.perim * Math.min(r.h, 2.20), 0);
+      const bathWalls = roomRows.filter(r => /bagn|cucin/i.test(r.use || "")).reduce((s, r) => s + r.perim * Math.min(r.h, 2.20), 0);
       addLine("rivestimenti", "Rivestimento pareti bagno/cucina (h ≤ 2,20 m)", "m²", bathWalls, wasteFloorPct, `Perimetro bagni/cucine × 2,20 m (verifica aperture sul posto)`, "Stima da perimetro vani umidi");
     }
     if (selectedCats.infissi) {
-      addLine("infissi", "Fornitura / sostituzione infissi censiti", "cad", openingCount, 0, `${openingCount} aperture censite in abaco`, "Da elenco aperture 2D/3D");
+      addLine("infissi", "Fornitura / sostituzione infissi censiti", "cad", openingCount, 0, `${openingCount} aperture associate ai vani inclusi`, "Da elenco aperture 2D/3D");
     }
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.16",
+      version: "v__OR_VERSION__",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -99,14 +113,15 @@ const ControlManage = (() => {
       rooms: roomRows,
       walls: wallDetails,
       lines,
-      disclaimer: "Le quantità sono calcolate dal rilievo locale: verificare sempre le misure sul posto prima di confermare ordini o lavorazioni. Il confronto tra offerte di 3 imprese è distinto dalla stima del tempo risparmiato con l'app."
+      notice, unassigned,
+      disclaimer: notice+"Le quantità sono calcolate dal rilievo locale: verificare sempre le misure sul posto prima di confermare ordini o lavorazioni. Il confronto tra offerte di 3 imprese è distinto dalla stima del tempo risparmiato con l'app."
     };
   }
 
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.16 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v__OR_VERSION__ — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -207,7 +222,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.16",
+      version: "v__OR_VERSION__",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -232,10 +247,11 @@ const ControlManage = (() => {
       <div class="layer-row" style="align-items:flex-start;flex-direction:column;gap:4px;">
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;">
           <b style="font-size:11px;color:${it.severity === "warn" ? "#fde68a" : "#bae6fd"};">${it.severity === "warn" ? "⚠️" : "ℹ️"} ${E(it.title)}</b>
-          <button class="btn sm primary" onclick="ControlManage.jumpToIssue('${Security.safeId(it.targetType)}','${Security.safeId(it.targetId)}')">Vai →</button>
+          <button class="btn sm primary" data-issue-type="${Security.safeId(it.targetType)}" data-issue-id="${Security.safeId(it.targetId)}">Vai →</button>
         </div>
         <div style="font-size:10px;color:#94a3b8;">${E(it.detail)}</div>
       </div>`).join("") : `<div style="padding:10px;color:#86efac;font-weight:700;">✅ Nessuna verifica aperta su altezze, infissi e foto!</div>`;
+    box.querySelectorAll("[data-issue-id]").forEach(b=>b.addEventListener("click",()=>jumpToIssue(b.dataset.issueType,b.dataset.issueId)));
     modal.classList.add("open");
   }
 
@@ -251,7 +267,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.16_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v__OR_VERSION___Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -466,15 +482,16 @@ const ControlManage = (() => {
   function renderControlManageModal() {
     const st = ProjectStore.state, E = Security.escHtml;
     const rmBox = document.getElementById("cmRoomsList");
-    if (rmBox && (!rmBox.dataset.builtFor || rmBox.dataset.builtFor !== String((st.rooms || []).length + "_" + (st.projectId || "")))) {
+    if (rmBox && (!rmBox.dataset.builtFor || rmBox.dataset.builtFor !== JSON.stringify([st.projectId,st.activeFloorId,(st.rooms||[]).map(r=>[r.id,r.code,r.use,Utils.isRoomExternal(r)])]))) {
       const intRms = (st.rooms || []).filter(r => !Utils.isRoomExternal(r));
-      rmBox.innerHTML = intRms.length ? intRms.map((r, ri) => { const cid = `cmRmChk_${ri}`; return `<span class="dxf-layer-chip"><input type="checkbox" id="${cid}" class="cm-room-chk" data-rmid="${E(r.id)}" aria-label="Includi ${E(r.code)} ${E(r.use)}" checked onchange="ControlManage.renderControlManageModal()"><label for="${cid}">${E(r.code)} (${E(r.use)})</label></span>`; }).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
-      rmBox.dataset.builtFor = String((st.rooms || []).length + "_" + (st.projectId || ""));
+      rmBox.innerHTML = intRms.length ? intRms.map((r, ri) => { const cid = `cmRmChk_${ri}`; return `<span class="dxf-layer-chip"><input type="checkbox" id="${cid}" class="cm-room-chk" data-rmid="${E(r.id)}" aria-label="Includi ${E(r.code)} ${E(r.use)}" checked><label for="${cid}">${E(r.code)} (${E(r.use)})</label></span>`; }).join("") : "<span style='font-size:10px;color:#94a3b8;'>Nessun vano interno presente.</span>";
+      rmBox.querySelectorAll(".cm-room-chk").forEach(c=>c.addEventListener("change",()=>renderControlManageModal()));
+      rmBox.dataset.builtFor = JSON.stringify([st.projectId,st.activeFloorId,(st.rooms||[]).map(r=>[r.id,r.code,r.use,Utils.isRoomExternal(r)])]);
     }
     const sheet = computeQuantitySheet(getModalOpts());
     const tbl = document.getElementById("cmQtyTbl");
     if (tbl) {
-      tbl.innerHTML = `<thead><tr><th>Voce</th><th>U.M.</th><th>Netta</th><th>Sfrido</th><th>Comm.le</th><th>Formula / Origine</th></tr></thead><tbody>` +
+      tbl.innerHTML = (sheet.notice?'<caption style="color:#994800;background:#fff3d4;padding:8px">'+E(sheet.notice)+'</caption>':"") + `<thead><tr><th>Voce</th><th>U.M.</th><th>Netta</th><th>Sfrido</th><th>Comm.le</th><th>Formula / Origine</th></tr></thead><tbody>` +
         sheet.lines.map(l => `<tr><td><b>${E(l.label)}</b></td><td>${E(l.unit)}</td><td>${l.netQty.toFixed(2)}</td><td>${l.wastePct}%</td><td><b>${l.commercialQty.toFixed(2)}</b></td><td><small>${E(l.formula)}<br><i>${E(l.originNote)}</i></small></td></tr>`).join("") +
         `</tbody>`;
     }

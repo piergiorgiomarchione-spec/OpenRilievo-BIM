@@ -1,6 +1,6 @@
 # OpenRilievo BIM — Manuale Utente
 
-- **Versione corrente:** v1.0.16
+- **Versione corrente:** v1.0.17
 - **Autore:** P. Marchione
 - **Licenza:** EUPL-1.2 (Software) / CC BY-SA 4.0 (Documentazione)
 
@@ -8,9 +8,9 @@
 
 Scegli Basic o Expert, apri un rilievo dall’archivio oppure seleziona **Apri demo**. La prima guida presenta dieci comandi. Puoi interromperla e rivederla da **Altri → Guida alla barra**.
 
-La barra in basso raggruppa selezione, vani, muri, aperture e arredi con impianti. Il tocco breve usa il comando visibile. Tieni premuto per 350 ms o fai clic destro. Rilascia sul comando oppure selezionalo con un secondo tocco. La nuova icona rimane nel gruppo. Da tastiera usa le frecce, Invio ed Esc. La freccia laterale riduce la barra. **Strumenti** la riapre.
+La barra in basso raggruppa selezione, vani, muri, aperture, **Arredi** e **Impianti**. Il tocco breve usa il comando visibile. Tieni premuto per 350 ms o fai clic destro. Rilascia sul comando oppure selezionalo con un secondo tocco. La nuova icona rimane nel gruppo. Da tastiera usa le frecce, Invio ed Esc. La freccia laterale riduce la barra. **Strumenti** la riapre.
 
-In **3D**, scegli **Luce studio** per osservare ombre e materiali. Le quote sono sul filo interno, 20 cm sotto la sommità. Vedi anche [estensioni, quote e prove](v1.0.16.md).
+In **3D**, scegli **Luce studio** per osservare ombre e materiali. Le quote sono sul filo interno, 20 cm sotto la sommità. Vedi anche [estensioni e quote](v1.0.16.md) e [controlli della 1.0.17](v1.0.17.md).
 
 ## 2. Rilievo da zero, Vano Rapido e Fuori Squadro
 - **Nuovo:** azzera il foglio e parte dall'origine `(0,0,0)`.

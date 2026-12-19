@@ -1,3 +1,11 @@
+## v1.0.17 · 19 dicembre 2026
+
+- Arredi e Impianti hanno due pulsanti indipendenti.
+- Computo per vano e per faccia. Corrette le detrazioni per porte condivise.
+- Migliorata la lettura dei contorni concavi DXF e la revisione degli infissi.
+- Conservazione dei dati geografici, collegamenti in modalità PA e controlli di compilazione.
+- Aggiornati i collegamenti alla copia offline e le sequenze di acquisizione del manuale.
+
 ## v1.0.16 · 19 dicembre 2026
  
 - Barra A a scomparsa, cinque gruppi di strumenti e guida in dieci passaggi.

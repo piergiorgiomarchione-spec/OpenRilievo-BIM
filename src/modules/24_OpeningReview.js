@@ -1,5 +1,8 @@
 const OpeningReview = (() => {
-  let active = false, backupJson = null;
+  let active=false, session=null;
+  const draft=new Map();
+  function view(op){return active && session===ProjectStore.state.openings ? draft.get(op.id)||op : op}
+  function reset(){active=false;session=null;draft.clear();updateHud()}
 
   const CYCLE = ["door", "window", "french_door", "aperture", "none"];
   const STYLES = {
@@ -10,10 +13,14 @@ const OpeningReview = (() => {
     none:        { short: "✖️ Muro",    fill2D: "rgba(239,68,68,0.42)",   stroke2D: "#ef4444", badgeBg: "rgba(153,27,27,0.94)",  glCol: [0.58, 0.16, 0.16, 0.52], glEdge: [0.96, 0.32, 0.32, 1] }
   };
 
-  function getStateKey(op) { return op._revState || op.kind || "door"; }
+  function getStateKey(op) { op=view(op);return op._revState || op.kind || "door"; }
   function styleOf(op) { return STYLES[getStateKey(op)] || STYLES.door; }
 
   function applyKindToOpening(op, key) {
+    const original=session.find(o=>o.id===op.id);
+    op={...original};
+    draft.set(op.id,op);
+    if(key===original.kind)return;
     if (key === "none") {
       op._revState = "none";
       return;
@@ -50,7 +57,7 @@ const OpeningReview = (() => {
   function start(fromImport = false) {
     const ops = ProjectStore.state.openings || [];
     if (!ops.length) return Utils.toast("Nessun varco o infisso da verificare nel rilievo.");
-    backupJson = JSON.stringify(ops);
+    session=ops;draft.clear();
     active = true;
     ProjectStore.setSelected(null, false);
     updateHud();
@@ -78,16 +85,16 @@ const OpeningReview = (() => {
     const rooms = ProjectStore.state.rooms || [];
     for (const op of (ProjectStore.state.openings || [])) {
       const w = ProjectStore.getWallById(op.hostWallId);
-      if(!w||op.doorType==="basculante"||op._revState==="none")continue;
+      if(!w||op.doorType==="basculante"||view(op)._revState==="none")continue;
       let match = (w.wallType === targetWallType);
-      if (targetWallType === "partition" && !match) {
+      if (targetWallType === "partition" || targetWallType === "external") {
         // Also treat any opening with internal rooms on BOTH sides (e.g. thick internal spine wall) as internal!
         const v = Utils.wallVec(w), midA = op.distanceFromStart + op.width / 2;
         const ox = w.x1 + v.ux * midA, oy = w.y1 + v.uy * midA;
-        const probe = w.thickness + 0.45;
-        const inA = rooms.some(rm => !Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(ox + v.nx * probe, oy + v.ny * probe, rm.poly));
-        const inB = rooms.some(rm => !Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(ox - v.nx * probe, oy - v.ny * probe, rm.poly));
-        if (inA && inB) match = true;
+        const {th,dMid}=Utils.getWallOffsets(w), probe=th/2+.06;
+        const inA = rooms.some(rm => !Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(ox + v.nx * (dMid+probe), oy + v.ny * (dMid+probe), rm.poly));
+        const inB = rooms.some(rm => !Utils.isRoomExternal(rm) && rm.poly && Utils.pointInPoly(ox + v.nx * (dMid-probe), oy + v.ny * (dMid-probe), rm.poly));
+        if (inA && inB) match = targetWallType==="partition";
       }
       if (match) {
         applyKindToOpening(op, newKind);
@@ -104,42 +111,40 @@ const OpeningReview = (() => {
     if (!active) return;
     ProjectStore.snapshot();
     const st = ProjectStore.state;
-    const kept = (st.openings || []).filter(op => op._revState !== "none");
+    const kept = (st.openings || []).map(view).filter(op => op._revState !== "none");
     const removed = (st.openings || []).length - kept.length;
+    const codes=new Set(kept.filter(o=>!draft.has(o.id)||session.find(a=>a.id===o.id)?.kind===o.kind).map(o=>o.code));
     const counters = { door: 0, window: 0, french_door: 0, aperture: 0 };
     for (const op of kept) {
       delete op._revState;
-      counters[op.kind] = (counters[op.kind] || 0) + 1;
+      if(!draft.has(op.id)||session.find(a=>a.id===op.id)?.kind===op.kind)continue;
       const pref = op.kind === "door" ? "P" : (op.kind === "french_door" ? "PF" : (op.kind === "aperture" ? "A" : "F"));
-      op.code = `${pref}${counters[op.kind]}`;
+      do { op.code=pref+(++counters[op.kind]); } while(codes.has(op.code));
+      codes.add(op.code);
     }
-    st.openings = kept;
-    active = false; backupJson = null;
-    updateHud();
+    st.openings.splice(0,st.openings.length,...kept);
+    reset();
     ProjectStore.emit("opening_review_accept");
     Utils.toast(`✅ Confermati ${kept.length} infissi/varchi${removed ? ` (${removed} chiusi come muro pieno)` : ""}!`, 3000);
   }
 
   function cancel() {
     if (!active) return;
-    if (backupJson) {
-      try { ProjectStore.state.openings = JSON.parse(backupJson); } catch (_) {}
-    }
-    active = false; backupJson = null;
-    updateHud();
+    reset();
     Plan2D.render();
     WebGL3D.rebuildScene();
     Utils.toast("Verifica varchi chiusa");
   }
 
   function init() {
+    ProjectStore.subscribe(()=>{if(active&&session!==ProjectStore.state.openings) reset()});
     document.getElementById("btnRevExtWin").addEventListener("click", () => bulkSet("external", "window"));
     document.getElementById("btnRevIntDoor").addEventListener("click", () => bulkSet("partition", "door"));
     document.getElementById("btnRevAcceptAll").addEventListener("click", acceptAll);
     document.getElementById("btnRevCancel").addEventListener("click", cancel);
   }
 
-  return { get active() { return active; }, styleOf, start, cycleOpening, bulkSet, acceptAll, cancel, init };
+  return { get active() { return active; }, view, styleOf, start, cycleOpening, bulkSet, acceptAll, cancel, init };
 })();
 
 /* ============================================================================

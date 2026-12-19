@@ -1,4 +1,10 @@
-# OpenRilievo BIM 1.0.16 · 19 dicembre 2026
+# OpenRilievo BIM 1.0.17 · 19 dicembre 2026
+
+Il controllo locale del descrittore e il [parser ufficiale v5.6.0 senza rete](publiccode-1.0.17.json) hanno concluso la verifica con sette avvisi di versione o deprecazione e nessun errore. La verifica con rete resta affidata a GitHub Actions. Lo stato di maturità del software nel catalogo resta beta. Il superamento dei controlli locali non attesta l’inclusione nel catalogo.
+
+## Cronologia
+
+## OpenRilievo BIM 1.0.16 · 19 dicembre 2026
 
 Il numero di distribuzione è 1.0.16. Lo stato di maturità del progetto in publiccode.yml resta beta, come nella configurazione di origine. Gli esiti delle prove sul programma sono nelle [note di versione](v1.0.16.md).
 

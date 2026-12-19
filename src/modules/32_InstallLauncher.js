@@ -26,15 +26,15 @@ const InstallLauncher=(()=>{
    d.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
    sheet=d;
    d.id='installSheet';
-   d.innerHTML+='<p>'+(local?'Stai provando un file locale. Il link apre la versione pubblicata. I rilievi locali restano in questo browser.':'Aggiungi un accesso diretto per ritrovare subito l’app.')+'</p>'+
+   d.insertAdjacentHTML("beforeend",'<p>'+(local?'Stai provando un file locale. Il link apre la versione pubblicata. I rilievi locali restano in questo browser.':'Aggiungi un accesso diretto per ritrovare subito l’app.')+'</p>'+
     '<button class="orGo" type="button" data-native hidden>Installa adesso</button>'+
     '<a class="installLink" target="_blank" rel="noopener noreferrer" href="'+address+'">openrilievo.it/app.html ↗</a>'+
     '<button type="button" data-copy>Copia link</button><div role="status" aria-live="polite"></div>'+
     '<details data-kind="ios"><summary>iPhone e iPad</summary>Apri il link in Safari. Tocca Condividi, poi Aggiungi alla schermata Home. Se disponibile, attiva Apri come app web. Tocca Aggiungi.</details>'+
     '<details data-kind="android"><summary>Android</summary>Apri il link in Chrome. Dal menu ⋮ scegli Aggiungi a schermata Home e poi Installa. Se compare Crea scorciatoia, usala per salvare il collegamento.</details>'+
     '<details data-kind="pc"><summary>Notebook e computer</summary>Apri il link in Chrome o Edge. Usa l’icona di installazione nella barra degli indirizzi. In Chrome puoi anche usare ⋮ → Trasmetti, salva e condividi → Installa questa pagina come app. In alternativa salva il link tra i preferiti.</details>'+
-    '<small>Per portare i rilievi su un altro dispositivo o browser, esporta e importa lo ZIP con gli allegati.</small>';
-   d.querySelector('.orClose').onclick=()=>d.close();
+    '<small>Per portare i rilievi su un altro dispositivo o browser, esporta e importa lo ZIP con gli allegati.</small>');
+   if(UI.isPaMode?.())d.querySelector(".installLink").replaceWith(address+" (link disattivato in modalità PA)");
    d.querySelector('[data-kind="'+target+'"]').open=true;
    const native=d.querySelector('[data-native]');
    native.hidden=!pending;native.onclick=()=>{d.close();open()};

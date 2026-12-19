@@ -1475,7 +1475,7 @@ const Plan2D = (() => {
         ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(e1.x, e1.y); ctx.lineTo(e0.x, e0.y); ctx.closePath();
         ctx.fill(); ctx.stroke();
-        if (op._revState === "none") {
+        if (OpeningReview.view(op)._revState === "none") {
           ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(e1.x, e1.y); ctx.moveTo(p1.x, p1.y); ctx.lineTo(e0.x, e0.y); ctx.stroke();
         }
         const mx = (p0.x + p1.x + e0.x + e1.x) / 4, my = (p0.y + p1.y + e0.y + e1.y) / 4;

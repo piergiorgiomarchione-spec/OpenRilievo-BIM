@@ -1615,7 +1615,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.16 */
+/* v1.0.17 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}
@@ -1818,7 +1818,7 @@ dialog#wallDemo{margin:auto;padding:0;border:0;background:#fff;width:min(100%,47
 #surveyFlow.projB #moreKind:not([hidden]){position:static;width:100%;height:34px}
 #surveyFlow input:not([type=checkbox]),#surveyFlow select,#surveyFlow button,#surveyFlow.projB :is(select,input,button,label,h2,output),#surveyFlow.projB #kindIcons button,#floor3d,#pickSched,#selFloor2D{font-family:Arial,sans-serif!important}
 
-/* 1.0.16 – Selettore piano, avvio e quote a coppie */
+/* 1.0.17 – Selettore piano, avvio e quote a coppie */
 #installSheet,#installSheet h2,#installSheet :is(button,summary,details){font-family:Arial,sans-serif}
 #floorCtrlWrap{order:-2}
 body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#btnInstallApp[hidden],#installSheet [hidden]{display:none!important}
@@ -1864,8 +1864,8 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
 #prBar .prSlot i{position:absolute;right:4px;bottom:4px;border:3.5px solid transparent;border-color:transparent currentColor currentColor transparent;opacity:.76}
 #prBar .holding:after{content:'';position:absolute;bottom:0;left:12%;width:76%;border-radius:8px;background:#37d9c0;height:3px;transform-origin:left center;animation:holdTime .35s linear}
 @keyframes holdTime{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-#prBar{background:#102338;border:1px solid #324c63;border-radius:19px;color:#edf6ff;padding:6px;width:min(488px,calc(100vw - 18px));box-shadow:var(--drop);gap:4px}
-#prSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:1}
+#prBar{background:#102338;border:1px solid #324c63;border-radius:19px;color:#edf6ff;padding:6px;width:min(576px,calc(100vw - 18px));box-shadow:var(--drop);gap:4px}
+#prSlots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;flex:1}
 #app #prBar .prSlot{height:57px;border-radius:13px}
 #slot0{--tint:#75ecdf}#slot1{--tint:#89cef9}#slot2{--tint:#f5c28c}#slot3{--tint:#c3b9ff}#slot4{--tint:#8fe0ad}
 #app #prBar button:is(:hover,.holding,[aria-expanded=true].prSlot){background:#30475e}
@@ -1990,4 +1990,15 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
  .topbar .brand{gap:4px}
  .topbar .brand-stack{font-size:12px}
  .topbar .brand-badge{padding:3px 4px;letter-spacing:0}
+}
+
+#slot5{--tint:#ffda79}
+#app #prBar .prSlot{min-width:0;padding-inline:0}
+@media(max-width:440px){
+ #app #prBar:not(.fold){width:calc(100vw - 8px);padding:4px;gap:2px}
+ #app #prBar:not(.fold) #prToggle{width:30px;flex:0 0 30px}
+ #app #prSlots{gap:2px}
+ #app #prBar .prSlot span{font-size:clamp(9px,2.7vw,11px);letter-spacing:-.25px}
+ #app #prBar .prSlot i{bottom:3px;right:3px}
+ #app #prBar .prSlot:is([data-tool=partition],[data-tool=french],[data-tool=fire]) span{font-size:8px}
 }

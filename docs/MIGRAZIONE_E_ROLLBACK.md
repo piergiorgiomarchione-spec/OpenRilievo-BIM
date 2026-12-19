@@ -1,14 +1,11 @@
-# Guida Migrazione e Rollback — OpenRilievo BIM `v1.0.9`
+# Aggiornare OpenRilievo BIM alla 1.0.17
 
-## 1. Migrazione dalla serie beta (`v1.58`–`v1.62`) alla release stabile `v1.0.9`
-1. Prima dell'aggiornamento esporta un backup `.json` (o cifrato `.orsec.json` una volta su `v1.0.9`) di ciascun rilievo attivo.
-2. Sostituisci `index.html`, `app.html`, `sw.js`, `manifest.webmanifest`, `src/`, `examples/`, `docs/` e `OpenRilievo_BIM_v1.0.15.html` (rimuovendo il precedente file OpenRilievo_BIM_v1.0.12.html dalla root).
-3. Lo schema dati resta `1.8.0`: tutti i progetti salvati in IndexedDB e tutti i backup `.json` precedenti sono **100% compatibili** senza perdita di dati né di `GlobalId`.
+1. Prima di aprire un progetto reale in una copia diversa, esporta lo ZIP del rilievo con i suoi allegati. Conservalo fuori dalla cartella del repository.
+2. Per l’aggiornamento della 1.0.16 parti dal commit 20f5618. In GitHub Desktop verifica che main sia aggiornato e che non ci siano modifiche locali in attesa.
+3. Estrai lo ZIP GitHub in una cartella temporanea. Copia il contenuto nella radice del progetto, dove si trovano app.html e index.html. Unisci le cartelle e sostituisci i file omonimi. Mantieni i file esistenti, i media e la cartella .git.
+4. Controlla l’elenco delle modifiche prima di pubblicare. Nessuna eliminazione prevista. Dopo il push verifica l’esito di entrambe le procedure GitHub Actions e il numero di versione all’avvio.
+5. Il browser può tenere separati gli archivi locali di percorsi o siti differenti. Per trasferire il lavoro importa la copia con allegati e controlla i dati prima di continuare.
 
-## 2. Procedura di Rollback
-1. Esporta un **`📦 Backup Emergenza (.JSON)`** (indipendente da IFC/gbXML/DXF).
-2. Ripristina i file della versione precedente dal tag Git / archivio ZIP.
-3. Reimporta il `.json`: la struttura è retro-compatibile.
+## Tornare alla versione precedente
 
-## 3. Stabilità `v1.0.9`
-Con `v1.0.9` termina la fase beta: lo stato in `publiccode.yml` passa a **`stable`**, i modelli IFC4X3 di esempio sono completi (Appartamento, Villetta bifamiliare, Palazzina 4 piani) e la CI applica controlli bloccanti su build, test numerici, IfcOpenShell, ezdxf, gbXML e Playwright.
+Esporta prima le nuove lavorazioni. Apri la precedente copia autonoma in una posizione separata e verifica una copia dei rilievi salvati prima del passaggio di versione. La compatibilità all’indietro delle nuove lavorazioni va controllata caso per caso. Per annullare una pubblicazione usa un commit di annullamento senza riscrivere la cronologia.

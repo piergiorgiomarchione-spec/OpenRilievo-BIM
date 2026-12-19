@@ -2895,7 +2895,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { switchTab, boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { isPaMode, switchTab, boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

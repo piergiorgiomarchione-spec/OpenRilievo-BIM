@@ -1,10 +1,11 @@
-// scripts/capture-manual.mjs — OpenRilievo BIM v1.0.15 (EUPL-1.2)
+// scripts/capture-manual.mjs — OpenRilievo BIM (EUPL-1.2)
 // Video workflow lento e leggibile (3,5–4,5 s per passaggio) con didascalie chiare:
 // 3 Modalità (BASIC / EXPERT / EMERGENZA AeDES Coming Soon) -> Demo Appartamento 2D/3D (Quote ON) ->
 // Demo Villetta 2 Piani 2D/3D (Quote ON) -> Nuovo File -> Catasto -> Roma -> Vano 3x4 ->
 // Quote 2D/3D -> Foto Parete Reale -> Comandi Vocali -> Foto 360° -> Abachi & Export IFC4X3.
 import { chromium } from "playwright";
 import fs from "node:fs";
+const VERSION=JSON.parse(fs.readFileSync("src/manifest.json","utf8")).version;
 import path from "node:path";
 
 const ROOT = process.cwd();
@@ -75,6 +76,7 @@ async function recordGesture(browser, name, stepsFn, keepLauncher = false) {
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
 
+  await page.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
   await page.goto(APP_URL, { waitUntil: "load" });
   await page.waitForTimeout(800);
   if (!keepLauncher) await enterExpertMode(page);
@@ -101,6 +103,7 @@ async function main() {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("app.html: " + String(e)));
 
+  await page.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
   await page.goto(APP_URL, { waitUntil: "load" });
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "00_launcher_basic_expert.png") });
@@ -147,7 +150,7 @@ async function main() {
   // 2. VIDEO PRINCIPALE EXTRA-LENTO & COMPLETO PER OPENRILIEVO.IT
   await recordGesture(browser, "workflow_showcase", async (p) => {
     // 0) Launcher con le 3 modalità (BASIC, EXPERT, EMERGENZA AeDES Coming Soon)
-    await setBanner(p, "OpenRilievo BIM v1.0.15 — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
+    await setBanner(p, "OpenRilievo BIM " + VERSION + " — Nata per semplificare", "BASIC Mode · EXPERT Mode · EMERGENZA (Schede AeDES - Coming Soon)");
     await p.waitForTimeout(3800);
     await enterExpertMode(p);
 
@@ -212,9 +215,9 @@ async function main() {
     await setBanner(p, "5/9 · Disegna Vano 4,00 × 3,00 m + Modifica Quota 2D", "Un solo gesto parametrico genera 4 pareti con Fili Fissi e vano netto");
     await startCleanSurvey(p);
     await p.waitForTimeout(1200);
-    await p.click("#btnToolWall");
+    await p.click("#slot1",{button:"right"});
     await p.waitForTimeout(2200);
-    await p.click("#btnPickRectRoom");
+    await p.click("[data-option=rect]");
     await p.waitForTimeout(1200);
     await p.evaluate(() => {
       ProjectStore.snapshot(); ProjectStore.state.isDemo = false;
@@ -232,7 +235,7 @@ async function main() {
     await p.waitForTimeout(2600);
 
     // 6) Switch 3D CON QUOTE ATTIVE + Modifica Quota direttamente in 3D
-    await setBanner(p, "6/9 · Vista 3D con Quote Attive & Modifica in 3D", "Clicca la quota rossa in 3D e ridimensiona il muro live: 5,20 → 5,50 m");
+    await setBanner(p, "6/9 · Vista 3D con Quote Attive & Modifica in 3D", "Clicca la misura in 3D e ridimensiona il muro live: 5,20 → 5,50 m");
     await p.click('[data-tab="view3d"]');
     await p.evaluate(() => { WebGL3D.setWallLabels(true); });
     await p.waitForTimeout(2600);
@@ -305,9 +308,9 @@ async function main() {
   });
 
   await recordGesture(browser, "gesto_diagnostica_muri_vani", async (p) => {
-    await p.click("#btnToolsMenu"); await p.waitForTimeout(1000);
+    await p.click("#prExtra");await p.click("[data-option=survey]"); await p.waitForTimeout(1000);
     await p.click("#btnCheckMicroGaps2D"); await p.waitForTimeout(1400);
-    await p.click("#btnToolsMenu"); await p.waitForTimeout(900);
+    await p.click("#prExtra");await p.click("[data-option=survey]"); await p.waitForTimeout(900);
     await p.click("#btnCheckRoomsCov2D"); await p.waitForTimeout(1400);
   });
 
@@ -337,7 +340,7 @@ async function main() {
     console.error("❌ Errori rilevati durante la cattura Playwright:", errors);
     process.exit(1);
   }
-  console.log("✅ Showcase & Manuale CI v1.0.15: screenshot PNG e video WebM generati con 0 errori.");
+  console.log("✅ Showcase & Manuale CI " + VERSION + ": screenshot PNG e video WebM generati con 0 errori.");
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

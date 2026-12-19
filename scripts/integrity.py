@@ -11,9 +11,11 @@ for p in sorted(paths,key=lambda p:p.as_posix()):
  if p==out:continue
  b=p.read_bytes()
  files.append(dict(file=p.as_posix(),bytes=len(b),sha256=hashlib.sha256(b).hexdigest()))
-fields={'package':'OpenRilievo_BIM_'+json.loads(Path('src/manifest.json').read_text())['version'],'files':files,'fileCount':len(files)}
+fields={'edition':json.loads(Path('src/manifest.json').read_text(encoding='utf-8'))['version'],'status':'release','package':'OpenRilievo_BIM_'+json.loads(Path('src/manifest.json').read_text(encoding='utf-8'))['version'],'files':files,'fileCount':len(files)}
 for key,p in [('App','app.html'),('Landing','index.html'),('Sperimenta','sperimenta-ente.html'),('Guida','guida-strumenti.html')]:
- fields['csp'+key+'ScriptHash']=re.search('sha256-[a-zA-Z0-9+/=]{43,44}',Path(p).read_text())[0]
+ match=re.search(r"script-src[ ]+[^;]*?'(sha256-[a-zA-Z0-9+/=]{43,44})'",Path(p).read_text(encoding='utf-8'))
+ if not match: raise SystemExit('Hash CSP script-src mancante in '+p)
+ fields['csp'+key+'ScriptHash']=match.group(1)
 if '--check' in sys.argv:
  for k,v in fields.items():
   if m.get(k)!=v:

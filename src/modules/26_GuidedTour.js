@@ -47,15 +47,17 @@ function details(i,fromPlan=false){
 }
 function init(){
  const list=by('orDemos'),toggle=by('btnLauncherDemo');
+ if(list&&toggle){
  list.replaceChildren();
  titles.forEach((name,i)=>{
   const b=document.createElement('button');b.id='orDemo'+i;b.innerHTML=art(i)+'<b>'+name+'</b><small>'+captions[i]+'</small>';
   b.onclick=()=>details(i);list.append(b);
  });
  toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))};
- by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
+ }
+ if(by('orPrivacy'))by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
  InstallLauncher.init();
- const logo=by('logoReplay'),svg=logo.querySelector('svg');
+ const logo=by('logoReplay'),svg=logo?.querySelector('svg');if(!svg)return;
  function replay(auto){
   cancelAnimationFrame(svg.frame);
   if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,6500);
@@ -142,7 +144,7 @@ const GuidedTour=(()=>{
    if(box&&el.isConnected)box.querySelector('h3')?.after(el);
   });
   el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{el.remove();mark(i===2?'mute':k);if(i===1)lesson(n)});
-  setTimeout(()=>{if(el.isConnected){mark(k);el.remove()}},11500);return true;
+  setTimeout(()=>{if(el.isConnected)el.remove()},11500);return true;
  }
  function close(){dialog?.close();dialog=null;model=null}
  function sheet(title){

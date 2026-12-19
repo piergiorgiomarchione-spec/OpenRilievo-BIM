@@ -24,12 +24,14 @@ const sets = [
  ['french','P. finestra','Portafinestra','','Tocca una parete per una portafinestra da 90 cm.'],
  ['tilt','Box','Basculante','','Indica una parete con almeno 2,50 m liberi.'],
  ['windows','Infissi','Catalogo infissi','','Scegli tipo di apertura e dimensioni dal catalogo.']]},
- {id:'things',name:'Arredi e impianti',items:[
+ {id:'things',name:'Arredi',items:[
+ ['furniture','Arredi','Catalogo arredi','','Scegli un arredo dal catalogo.'],
  ['sofa','Divano','Divano a due posti','D','Indica il centro del divano sul pavimento.'],
- ['table','Tavolo','Tavolo','B','Indica un punto libero nel vano.'],
+ ['table','Tavolo','Tavolo','B','Indica un punto libero nel vano.']]},
+ {id:'systems',name:'Impianti',items:[
+ ['mep','Impianti','Catalogo impianti','','Apri i terminali e i componenti impiantistici.'],
  ['rad','Radiat.','Radiatore','H','Tocca un tratto libero della parete.'],
- ['furniture','Arredi','Catalogo arredi','','Apri mobili, cucina e sanitari.'],
- ['mep','Impianti','Catalogo impianti','','Apri il catalogo dei terminali e degli impianti.']]}
+ ['fire','Sicurezza','Antincendio','','Apri il catalogo antincendio.']]}
 ];
 const extras=[
  ['pdf','PDF','Carica PDF catastale','','Apri una planimetria come sfondo.'],

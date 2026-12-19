@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/run-publiccode-parser-ci.py — OpenRilievo BIM v1.0.9 (EUPL-1.2)
+scripts/run-publiccode-parser-ci.py — OpenRilievo BIM (EUPL-1.2)
 Downloads the official publiccode-parser release from github.com/publiccodeyml/libpubliccode,
 strictly verifies the SHA-256 integrity of the downloaded binary/archive, and validates publiccode.yml.
 """
@@ -12,7 +12,7 @@ PINNED_SHA256 = os.environ.get("LIBPUBLICCODE_SHA256", "").strip().lower()
 TARGET_YML = sys.argv[1] if len(sys.argv) > 1 else "publiccode.yml"
 
 def gh_request(url):
-    headers = {"User-Agent": "OpenRilievo-BIM-CI/1.0.7", "Accept": "application/vnd.github+json"}
+    headers = {"User-Agent": "OpenRilievo-BIM-CI", "Accept": "application/vnd.github+json"}
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if tok:
         headers["Authorization"] = f"Bearer {tok}"

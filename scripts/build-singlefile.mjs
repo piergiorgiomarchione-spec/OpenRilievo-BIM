@@ -1,17 +1,18 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.16 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.17 (EUPL-1.2)
 import fs from "node:fs";
 import crypto from "node:crypto";
 
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
+const stamp = text => text.replaceAll("__OR_VERSION__",manifest.version.slice(1));
 const rawLanding = fs.readFileSync("src/landing.html", "utf8");
-const rawHead = fs.readFileSync("src/head.html", "utf8");
+const rawHead = stamp(fs.readFileSync("src/head.html", "utf8"));
 const css = fs.readFileSync("src/styles.css", "utf8");
-const body = fs.readFileSync("src/body.html", "utf8");
-const mods = manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("");
+const body = stamp(fs.readFileSync("src/body.html", "utf8"));
+const mods = stamp(manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("\n;\n"));
 const boot = fs.readFileSync("src/boot.js", "utf8");
 const tail = fs.readFileSync("src/tail.html", "utf8");
 
-const appScript = `${mods}${boot}`;
+const appScript = `${mods}\n;\n${boot}`;
 const appScriptHash = "sha256-" + crypto.createHash("sha256").update(appScript, "utf8").digest("base64");
 const head = rawHead.replaceAll("__APP_SCRIPT_SHA256__", appScriptHash);
 const appOut = `${head}<style>${css}</style>${body}<script>${appScript}</script>${tail}`;

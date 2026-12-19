@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/validate-ifc.py — OpenRilievo BIM v1.0.9 (EUPL-1.2)
+scripts/validate-ifc.py — OpenRilievo BIM (EUPL-1.2)
 Validatore statico di conformita' STEP ISO 10303-21 / IFC4X3_ADD2:
 - Verifica header/schema IFC4X3_ADD2
 - Verifica sintassi STEP e riferimenti #N (0 riferimenti pendenti)
@@ -203,6 +203,7 @@ def validate_ifc_text(text):
     return {
         "ok": len(errors) == 0,
         "errors": errors,
+        "warnings": ["Conteggio attributi non verificato per "+t for t in sorted(set(counts)-set(IFC4X3_ATTR_COUNTS))],
         "stats": {
             "entities_total": len(defined_ids),
             "references_checked": len(used_refs),

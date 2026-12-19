@@ -1,5 +1,6 @@
-// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html (v1.0.15)
+// scripts/capture-microvideos.mjs — Automated Mute Micro-Videos (5–9s) for guida-strumenti.html
 import fs from "node:fs";
+const VERSION=JSON.parse(fs.readFileSync("src/manifest.json","utf8")).version;
 import path from "node:path";
 import { chromium } from "playwright";
 
@@ -19,6 +20,8 @@ async function recordClip(browser, outName, viewport, runSteps) {
     recordVideo: { dir: tmpDir, size: { width: 640, height: 360 } }
   });
   const p = await ctx.newPage();
+  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
   try {
     await p.goto(APP_URL, { waitUntil: "load" });
     await p.waitForSelector("#modeLauncher.open", { timeout: 10000 });
@@ -34,7 +37,8 @@ async function recordClip(browser, outName, viewport, runSteps) {
     }
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  console.log(`🎬 Recorded ${outName}.webm`);
+  if(errors.length)throw Error(errors.join("\n"));
+  console.log(`🎬 Registrato ${VERSION} · ${outName}.webm`);
 }
 
 (async () => {
@@ -45,7 +49,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.click("#btnLaunchBasic"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(600);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
-      await p.click("#btnQuickRoom");
+      await p.click("#slot1");
       await p.waitForTimeout(700);
       await p.fill("#qrL", "4.00");
       await p.fill("#qrP", "3.00");
@@ -57,9 +61,9 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.click("#btnLaunchExpert"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(500);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
-      await p.click("#btnToolWall");
+      await p.click("#slot2",{button:"right"});
       await p.waitForTimeout(900);
-      await p.click("#btnPickWallSingle");
+      await p.click("[data-option=wall]");
       await p.waitForTimeout(500);
       await p.evaluate(() => VoiceCmd.run("Disegna muro 4,50 est"));
       await p.waitForTimeout(900);
@@ -90,11 +94,11 @@ async function recordClip(browser, outName, viewport, runSteps) {
     await recordClip(browser, "04_infissi_arredi", { width: 412, height: 740 }, async (p) => {
       await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
       await p.waitForTimeout(600);
-      await p.click("#bbOpenings");
+      await p.click("#slot3",{button:"right"});
       await p.waitForTimeout(1000);
-      await p.click("#bbFurniture");
+      await p.keyboard.press("Escape");await p.click("#slot4",{button:"right"});
       await p.waitForTimeout(1000);
-      await p.evaluate(() => UI.openCatalog("arredi"));
+      await p.click("[data-option=furniture]");
       await p.waitForTimeout(1100);
     });
     await recordClip(browser, "05_foto_parete", VP, async (p) => {

@@ -136,7 +136,7 @@ function hideHint(){clearTimeout(hoverTimer);hint.hidden=true}
 function tooltip(b){
  if(!menu.hidden||hold||guiding()||!b.isConnected||opened())return;
  const tool=tools[b.dataset.command||b.dataset.tool||''];
- const tip=b.dataset.hint||tool?.hint||(b===toggle?(expanded()?'Riduci la barra per avere più spazio sul disegno.':'Riapri i cinque gruppi di strumenti.'):'');if(!tip)return;
+ const tip=b.dataset.hint||tool?.hint||(b===toggle?(expanded()?'Riduci la barra per avere più spazio sul disegno.':'Riapri i sei gruppi di strumenti.'):'');if(!tip)return;
  const r=b.getBoundingClientRect();
  hint.innerHTML='<b></b><span></span>';hint.firstChild.textContent=tool?.title||b.getAttribute('aria-label')||'';
  hint.lastChild.textContent=tip;
@@ -268,9 +268,9 @@ const steps=[
  ['#slot0','Seleziona o avvicina','Tocca la freccia e scegli un oggetto. Tienila premuta per trovare anche lo zoom e gli agganci.',0],
  ['#slot1','Disegna un vano','Tocca Vano per inserire le misure. Nel gruppo trovi anche il disegno per diagonali.',1],
  ['#slot3','Inserisci una porta','Tocca un tratto libero di muro. Tieni premuto il pulsante per passare a una finestra o a una portafinestra.',3],
- ['#slot4','Arredi e impianti','Tocca Divano e indica il centro sul pavimento. Nel gruppo trovi anche il radiatore e i cataloghi.',4],
- ['#prToggle','Libera la pianta','La freccia nasconde la barra. Tocca Strumenti per riaprirla con le ultime icone scelte.'],
- ['#prExtra','Altri strumenti','Qui trovi il PDF catastale, il salvataggio e gli strumenti aggiuntivi della vista attiva.'],
+ ['#slot4','Arredi','Tocca Arredi per aprire il catalogo. Tieni premuto per inserire subito un divano o un tavolo.',4],
+ ['#slot5','Impianti','Apri il catalogo oppure tieni premuto per scegliere un radiatore o i dispositivi antincendio.',5],
+ ['#prExtra','Altri strumenti','Qui trovi il PDF catastale e il salvataggio. La freccia in fondo alla barra nasconde gli strumenti.'],
  ['[data-tab="view3d"]','Passa al modello 3D','Trascina per ruotare il modello. Con più piani puoi scegliere il livello da modificare.'],
  ['[data-tab="schedules"]','Controlla le superfici','Apri gli abachi per controllare aree e volumi. Torna in pianta per continuare il rilievo.'],
  ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.']

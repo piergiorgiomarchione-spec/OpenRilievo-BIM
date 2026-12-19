@@ -111,8 +111,8 @@ try{
   }
   return true
  },Array.from(bytes)))
- console.log('1.0.16 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
+ console.log('1.0.17 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
 
  assert.deepEqual(errors,[])
- console.log('1.0.16 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
+ console.log('1.0.17 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
 }finally{await browser.close()}

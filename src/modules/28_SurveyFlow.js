@@ -14,8 +14,15 @@ const SurveyFlow=(()=>{
    const input=by(id),b=document.createElement("button");b.type="button";b.textContent="🎙 Parla";
    b.disabled=UI.isPaMode?.()||!(window.SpeechRecognition||window.webkitSpeechRecognition);
    input.after(b);
-   b.onclick=()=>{
-     if(UI.isPaMode?.()||!confirm("La dettatura di sistema può trasmettere l’audio a servizi esterni. Procedere?"))return;
+   b.onclick=async()=>{
+     if(UI.isPaMode?.())return;
+     const consent=document.createElement("dialog");
+     consent.style.cssText="max-width:min(360px,88vw);border:0;border-radius:14px;padding:20px";
+     consent.innerHTML='<form method="dialog"><p>La dettatura di sistema può trasmettere l’audio a servizi esterni. Procedere?</p><button value="no" autofocus>Annulla</button> <button value="yes">Attiva microfono</button></form>';
+     document.body.append(consent);
+     await new Promise(resolve=>{consent.onclose=resolve;consent.showModal()});
+     consent.remove();
+     if(!d.open||consent.returnValue!=="yes"||UI.isPaMode?.())return;
      d.rec?.abort();const r=d.rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
      r.lang="it-IT";r.interimResults=true;
      r.onresult=e=>{
@@ -94,16 +101,17 @@ const SurveyFlow=(()=>{
    }
    city.oninput=lookup;choice.onchange=()=>{if(choices[choice.selectedIndex])city.value=choices[choice.selectedIndex][0];info()};
    city.value=st.site?.comune||"";addr.value=st.practice?.address||st.site?.indirizzo||"";owner.value=st.practice?.owner||"";
-   lookup();if(st.practice?.type)kind.value=st.practice.type;
+   const initialCity=city.value.trim();lookup();chooseKind(initial);
    function save(action){
      const c=choices[choice.selectedIndex];
-     if(city.value.trim()&&!c){by("sfMessage").textContent="Seleziona un Comune dalla lista.";return}
+     const changed=!!city.value.trim()&&initialCity!==city.value.trim();
+     if(changed&&!c){by("sfMessage").textContent="Seleziona un Comune dalla lista.";return}
      if(st!==ProjectStore.state)return d.close();
      ProjectStore.snapshot();st.name=by('sfName').value.trim()||st.name||'Nuovo rilievo';
      if(kindEdited)st.buildingType=({'Edificio':'MultiFamily','Villa':'SingleFamily','Appartamento':'SingleFamily','Locale commerciale':'Retail','Altro':'Unknown'})[kind.value]||'Unknown';
      st.practice={...st.practice,type:kind.value,owner:owner.value.trim(),address:addr.value.trim()};
-     if(c&&st.site?.belfiore!==c[3])st.site={comune:c[0],prov:c[1],cap:c[13].length===1?c[2]:"",belfiore:c[3],lat:c[4],lon:c[5],alt:c[6],zona:c[7],gg:c[8],tEst:c[9]};
-     if(!c)st.site={comune:"",prov:"",cap:"",zona:"",lat:null,lon:null,gg:null,alt:null,tEst:null};
+     if(changed&&c&&st.site?.belfiore!==c[3])st.site={comune:c[0],prov:c[1],cap:c[13].length===1?c[2]:"",belfiore:c[3],lat:c[4],lon:c[5],alt:c[6],zona:c[7],gg:c[8],tEst:c[9]};
+     st.site ||= {};
      st.site.indirizzo=st.practice.address;ProjectStore.emit("practice");d.close();if(action)by(action).click();
    }
    by("sfDone").onclick=()=>save();by("sfMap").onclick=()=>save("btnSiteClimate");by("sfPdf").onclick=()=>save("btnBgPlanModal");

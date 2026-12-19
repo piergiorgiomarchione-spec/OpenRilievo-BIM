@@ -119,7 +119,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.16",
+      appVersion: "v__OR_VERSION__",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -131,6 +131,7 @@ const FeedbackHub = (() => {
         hasScreenshot: !!shotDataUrl
       }
     };
+    if(shotDataUrl)payload.screenshotDataUrlSha256=Security.sha256Hex(shotDataUrl);
     payload.sha256 = Security.sha256Hex(JSON.stringify(payload));
     return { payload, audit };
   }
@@ -166,7 +167,7 @@ const FeedbackHub = (() => {
     const ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `OpenRilievo_Feedback_${ts}.json`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     if (shotDataUrl) downloadScreenshotOnly();
     Utils.toast("💾 Pacchetto segnalazione firmato SHA-256 salvato in Download!");
   }
@@ -178,9 +179,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.16 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v__OR_VERSION__ · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.16",
+      "Segnalazione utente — OpenRilievo BIM v__OR_VERSION__",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -205,7 +206,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.16)",
+      "### Segnalazione Utente (OpenRilievo BIM v__OR_VERSION__)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,

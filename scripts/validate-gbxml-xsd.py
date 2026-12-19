@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Validate OpenRilievo BIM gbXML 6.01 output with lxml against GreenBuildingXML_Ver6.01.xsd plus strict structural/reference checks."""
+"""Validate OpenRilievo BIM gbXML 6.01 or 7.03 with the corresponding XSD plus strict structural/reference checks."""
 import sys, json, pathlib
 from lxml import etree
 
 GB_NS = "http://www.gbxml.org/schema"
 NS = {"gb": GB_NS}
 
-def validate_gbxml(xml_path, xsd_path=None, require_xsd=False):
+def validate_gbxml(xml_path, xsd_path=None, require_xsd=False, version="6.01"):
     tree = etree.parse(str(xml_path))
     root = tree.getroot()
     errors = []
     if root.tag != f"{{{GB_NS}}}gbXML":
         errors.append(f"Unexpected root tag: {root.tag}")
-    if root.get("version") != "6.01":
-        errors.append(f"Expected version='6.01', got {root.get('version')}")
+    if root.get("version") != version:
+        errors.append(f"Expected version='{version}', got {root.get('version')}")
     loc = root.find(".//gb:Campus/gb:Location", NS)
     if loc is None or loc.find("gb:ZipcodeOrPostalCode", NS) is None or not (loc.find("gb:ZipcodeOrPostalCode", NS).text or "").strip():
         errors.append("Location missing required ZipcodeOrPostalCode")
@@ -83,10 +83,13 @@ def validate_gbxml(xml_path, xsd_path=None, require_xsd=False):
     }
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--require-xsd"]
-    req_xsd = "--require-xsd" in sys.argv[1:]
-    if len(args) < 1:
-        sys.exit(2)
-    res = validate_gbxml(args[0], args[1] if len(args) > 1 else None, require_xsd=req_xsd)
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--version",choices=["6.01","7.03"],default="6.01")
+    parser.add_argument("--require-xsd",action="store_true")
+    parser.add_argument("xml")
+    parser.add_argument("xsd",nargs="?")
+    args=parser.parse_args()
+    res=validate_gbxml(args.xml,args.xsd,args.require_xsd,args.version)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     sys.exit(0 if res["ok"] else 1)

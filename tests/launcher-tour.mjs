@@ -8,7 +8,7 @@ try{
  p.setDefaultTimeout(7500);p.on('pageerror',err=>errors.push(err.message));
  const fresh=async()=>{await p.goto(pathToFileURL('app.html').href);await p.waitForSelector('#modeLauncher.open')};
  await fresh();
- assert.equal(await p.innerText('#mlVersionText'),'v1.0.16');
+ assert.equal(await p.innerText('#mlVersionText'),'v1.0.17');
  for(const mode of ['Basic','Expert']){
   const card=p.locator('#btnLaunch'+mode);
   assert.match(await card.innerText(),new RegExp('Rilievo '+mode,'i'));

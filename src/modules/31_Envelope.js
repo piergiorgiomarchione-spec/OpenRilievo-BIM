@@ -10,9 +10,8 @@ const defaults=[
  ['Intonaco plastico esterno','Intonaco plastico per cappotto',1,.3,30,1300,'#afc2bb']
 ].map(([name,label,s,l,mu,rho,c],i)=>({name,label,s,l,mu,rho,c,i}))
 const make=k=>defaults.slice(0,k===2?3:5).map((w,i)=>({...w,mu:k===1&&i===3?63:w.mu}))
-let layers=make(0),mode=0,tab='wall',month=0,expand=true,point=4,thermo=false,model=false,targetId=null,undo=null,lastControl=null
+let layers=make(0),mode=0,month=0,expand=true
 const labels=['Progetto 2017','Scheda 2025','Senza cappotto','Ipotesi libera']
-const tagged=()=>mode===0&&!model
 const msum=(ls,fn)=>ls.reduce((a,w)=>a+fn(w),0)
 const rt=ls=>.17+msum(ls,w=>w.s*.01/w.l),thick=ls=>msum(ls,w=>w.s)
 const sat=t=>610.5*Math.exp(t>=0?17.269*t/(237.3+t):21.875*t/(265.5+t))
@@ -30,7 +29,10 @@ function calc(ls=layers,m=month,tabulated=false,weather=climate){
 // Glaser monthly screening. Pressure is linear in equivalent air thickness.
 // Wet interfaces enforce saturation until the stored mass has evaporated.
 function flux(js,wet){
- const n=js.length-1,knots=[0],slope=(a,b)=>(a.ps-b.ps)/(a.sd-b.sd)
+ const n=js.length-1,knots=[0],slope=(a,b)=>{
+   if(Math.abs(a.sd-b.sd)<1e-12)throw new RangeError("Spessore equivalente di diffusione nullo");
+   return (a.ps-b.ps)/(a.sd-b.sd)
+ }
  const points=js.map((j,i)=>({...j,ps:!i||i===n?j.p:j.ps}))
  let fixed=0
  for(let i=1;i<=n;i++){
@@ -155,7 +157,7 @@ const climates=()=>M.map((_,m)=>[sourceData.temp[0][m],65,sourceData.temp[7][m],
 const btn=(a,t,c='')=>'<button type="button" class="'+c+'" data-action="'+a+'">'+t+'</button>'
 function overlay(z,run){
  const T=curve==='T',js=z.joints,all=js.map(j=>j.t),max=T?Math.max(...all)+1:Math.max(...js.flatMap(j=>[j.ps,j.p]))*1.08,min=T?Math.min(...all)-1:0
- let b=rect(14,116,269,147,'#fff',0,'opacity=".68"'),at=i=>14+js[i].a*run,y=v=>252-(v-min)/(max-min)*125
+ let b=rect(14,116,269,147,'#fff',0,'opacity=".68"'),at=i=>14+js[i].a*run,y=v=>252-(v-min)/((max-min)||1)*125
  for(let i=0;i<4;i++){const t=min+(max-min)*i/3;b+=line(14,y(t),284,y(t),'#7194a6',.55,'stroke-dasharray="3 4"')+txt(291,y(t)+3,F(t,T?1:0),10,'#173455','start')}
  function trace(k,col,dash=false){
   const d=js.map((p,i)=>(i?'L':'M')+at(i)+' '+y(p[k])).join('')
@@ -218,6 +220,7 @@ function render(){
  '<p class="note">'+esc(origin)+'. '+(gap?'Spessore diverso dal rilievo. La geometria resta invariata. ':'')+'Studio preliminare, senza attestazione di conformità.</p>'+
  '<details><summary>Fonti, ipotesi e profilo originale</summary><p>Scuola A. Albonico, Rossana (CN), tav. B3, maggio 2017, all. 1, parete sud ME_01b. I cinque strati sommano 29 cm. Il progetto indica μ = 1 per il PIR. La variante usa solo μ = 63 dalla scheda 2025 (±2). Nessuna attribuzione retroattiva al prodotto posato.</p><a target="_blank" rel="noopener" href="'+refURL+'">Relazione B3</a> · <a target="_blank" rel="noopener" href="'+skURL+'">Scheda Class SK</a><p>Clima iniziale dalla tabella superficiale con UR interna 65%. Il Comune impostato nel rilievo non fornisce le dodici medie mensili. Sostituiscile prima di usare i risultati su altri edifici.</p><b>B3 · '+M[month]+' · valori pubblicati</b>'+series(calc(make(0),month,true),true)+'<p>Riferimento indipendente dal ricalcolo e dai tuoi strati. Dati di progetto, non misure in opera.</p></details>'+
  '<div class="row">'+btn('json','Salva studio')+btn('apply','Applica alla parete','primary')+'</div></section>'
+ if(typeof UI!=="undefined"&&UI.isPaMode?.())pane.querySelectorAll("a[href^='https:']").forEach(el=>el.replaceWith(el.textContent+" (link disattivato in modalità PA)"))
 }
 
 function download(name,data,type){
