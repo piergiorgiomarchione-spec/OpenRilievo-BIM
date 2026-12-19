@@ -90,9 +90,9 @@ jobs:
           PY
       - name: Blocking gbXML 6.01 + 7.03 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
-          curl -fsSL https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd -o /tmp/GreenBuildingXML_Ver6.01.xsd
+          curl --retry 3 -fsSL https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd -o /tmp/GreenBuildingXML_Ver6.01.xsd
           curl --retry 3 -fsSL https://www.gbxml.org/schema/7-03/GreenBuildingXML_Ver7.03.xsd -o /tmp/GreenBuildingXML_Ver7.03.xsd
-          echo "2584b74dd92b65374b5e3605fb49d50d1e9d6bce84e2cc8b7c1ad14fe06bde83  /tmp/GreenBuildingXML_Ver6.01.xsd" | sha256sum -c -
+          echo "65e1eec11740f91c47a14d41722a9ef3d462f1f86066bf242be31e6679d8d4b3  /tmp/GreenBuildingXML_Ver6.01.xsd" | sha256sum -c -
           echo "74d29fcd38d31dfa1906518c1cbfcc8a9999f2b88e4808d021a92b3e0a9c03ea  /tmp/GreenBuildingXML_Ver7.03.xsd" | sha256sum -c -
           python3 scripts/validate-gbxml-xsd.py --require-xsd /tmp/demo_v155_gbxml.xml /tmp/GreenBuildingXML_Ver6.01.xsd
           python3 scripts/validate-gbxml-xsd.py --require-xsd examples/Demo_01_Appartamento_gbXML_601.xml /tmp/GreenBuildingXML_Ver6.01.xsd

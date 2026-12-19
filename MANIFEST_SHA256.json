@@ -17,7 +17,7 @@
   "cspSperimentaScriptHash": "sha256-rQ4Clev8tHPrPzh6GMqJFx3fwwEIemW8EBhK8tVVq0s=",
   "cspGuidaScriptHash": "sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws=",
   "cspAppScriptHash": "sha256-AfP2MSTvIiD45dRqjNV8zf9GL4vQxTqpnNmna2pmwhI=",
-  "generatedAt": "2026-12-19T12:04:40.060970+00:00",
+  "generatedAt": "2026-12-19T12:31:34.453813+00:00",
   "fileCount": 317,
   "files": [
     {
@@ -27,8 +27,8 @@
     },
     {
       "file": ".github/workflows/build-app.yml",
-      "bytes": 7178,
-      "sha256": "af02b03ea375e3fb011d49c81d89d991ce53a0877fd04d7a773914c9444461ad"
+      "bytes": 7188,
+      "sha256": "d8654bfb2bfd6dfa206ea1327b77990a13a48bd9a075b045464ccb174c647ef2"
     },
     {
       "file": ".github/workflows/build-manual.yml",
@@ -107,8 +107,8 @@
     },
     {
       "file": "controllo-gestione-lavori.html",
-      "bytes": 12175,
-      "sha256": "ef111d4624c46825572190845c485b2c0073af730e23972498e6c80d09acc561"
+      "bytes": 12177,
+      "sha256": "67613883bbfc260fc94b4bca297271ff3963c4f9fd08c944b56c7e831bafdd85"
     },
     {
       "file": "costs-en.html",
@@ -142,8 +142,8 @@
     },
     {
       "file": "docs/GBXML_SCHEMA_PROVENIENZA.md",
-      "bytes": 1657,
-      "sha256": "45ea075ddbf77774e56452e0f0eef0ded5344687d83bd1ba8d73ae6ec9f79ee5"
+      "bytes": 1935,
+      "sha256": "3b5b2d81395fd8aee82041d2178f1dd2bcd99ada0f2ec87a5305f62e50fbdc76"
     },
     {
       "file": "docs/IFC4X3_VALIDATION_REPORT.md",
@@ -1127,8 +1127,8 @@
     },
     {
       "file": "index.html",
-      "bytes": 122302,
-      "sha256": "b9d9ac9edec4341917cfb02751d0ce90de112e6bcffc6e54f449cb6b8f1476b9"
+      "bytes": 122310,
+      "sha256": "943b2933d55bcce1ce1974a63ebcbcc4498175ed5a78dc4f28dc5f3354fde467"
     },
     {
       "file": "manifest.webmanifest",
@@ -1162,13 +1162,13 @@
     },
     {
       "file": "rilievo-ifc-offline.html",
-      "bytes": 14265,
-      "sha256": "1b32cfe207e845221934d712004165b5724b2d2089d95bb3f6f8399029bb3dba"
+      "bytes": 14267,
+      "sha256": "c996267f6045fedc3e28ce0ff04acc944421eee87116aebae9fcc6e00849ba8e"
     },
     {
       "file": "rilievo-patrimoniale-comuni.html",
-      "bytes": 11467,
-      "sha256": "75a51e7c490005e5fa93eec7cbd16f687aed30d52cf3031fa7fb4d97353f9c47"
+      "bytes": 11469,
+      "sha256": "def03088534094a70b0f6ec9d8040502af7f3f2f686ea50ae988a6810c1aab05"
     },
     {
       "file": "scripts/build-singlefile.mjs",
@@ -1257,8 +1257,8 @@
     },
     {
       "file": "src/landing.html",
-      "bytes": 122310,
-      "sha256": "fea03893371477e6a405f185381db64cc205f8c397c8c0994b50c4698a91634d"
+      "bytes": 122318,
+      "sha256": "acc8a3c1718031bf1efe883bca0b5b258ab94f2809f7fadf49202c47ade3937e"
     },
     {
       "file": "src/manifest.json",
@@ -1592,8 +1592,8 @@
     },
     {
       "file": "tests/run-tests.mjs",
-      "bytes": 64883,
-      "sha256": "5f0151ccbcbd8d178485aa467f5ae6031d8fec1262dd3a4aa0ba8d8327c86f8b"
+      "bytes": 64885,
+      "sha256": "13d03f7ed86c6c3d4972f5236bd05569a8ec64fd6039cc51eea2332f21ee9167"
     },
     {
       "file": "tests/standard-openings.mjs",
