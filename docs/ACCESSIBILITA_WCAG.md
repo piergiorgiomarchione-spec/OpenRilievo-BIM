@@ -1,6 +1,6 @@
 # Accessibilità · v1.0.18 · 19 dicembre 2026
 
-Verifiche automatiche con Chromium su Linux e axe-core, con autorizzazione dello script di test nel profilo di misura. Nessuna violazione segnalata nelle 26 scansioni della versione corrente, comprese le viste di lavoro. Controllati anche larghezza del manuale e nomi dei comandi. Nel file storico autonomo 1.0.17 rimangono segnalazioni ARIA. La versione corrente si apre da app.html.
+Verifiche automatiche con Chromium su Linux e axe-core, con autorizzazione dello script di test nel profilo di misura. Nessuna violazione segnalata nelle 26 scansioni della versione corrente, comprese le viste di lavoro. Controllati anche larghezza del manuale e nomi dei comandi. La versione corrente si apre da app.html.
 
 Occorre ancora provare l’intero percorso con tastiera, ingrandimento, NVDA, VoiceOver e TalkBack su dispositivi fisici. Le prove automatiche non attestano conformità WCAG. Di seguito si conserva la scheda storica.
 

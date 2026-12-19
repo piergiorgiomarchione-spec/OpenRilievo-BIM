@@ -53,16 +53,30 @@ function init(){
   const b=document.createElement('button');b.id='orDemo'+i;b.innerHTML=art(i)+'<b>'+name+'</b><small>'+captions[i]+'</small>';
   b.onclick=()=>details(i);list.append(b);
  });
- toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))};
+ const showDemos=open=>{
+  list.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.querySelector('span').textContent=open?'Chiudi demo':'Apri demo';
+ };
+ showDemos(true);
+ toggle.onclick=()=>showDemos(list.hidden);
  }
  if(by('orPrivacy'))by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
  InstallLauncher.init();
  const logo=by('logoReplay'),svg=logo?.querySelector('svg');if(!svg)return;
+ const mark=by('workspaceMark');
+ if(mark)draw(mark,1);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
  function replay(auto){
   cancelAnimationFrame(svg.frame);
-  if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,6500);
-  const start=performance.now();
-  function frame(t){draw(svg,1,t-start);if(t-start<6500)svg.frame=requestAnimationFrame(frame)}
+  if(auto&&motion.matches)return draw(svg,0);
+  const start=performance.now(),duration=4800;
+  function frame(t){
+   const elapsed=Math.max(0,t-start);
+   const ratio=Math.max(0,Math.min(1,(Math.min(elapsed,duration-elapsed)-350)/1650));
+   draw(svg,ratio);
+   if(elapsed<duration)svg.frame=requestAnimationFrame(frame);
+  }
   frame(start);
  }
  logo.onclick=()=>replay(false);replay(true);
@@ -90,18 +104,16 @@ const shade=n?Array.from({length:10},(_,i)=>'<path d="M'+(n===1?73:69)+' '+(n===
 base+='<g opacity=".36" stroke-width=".65">'+shade+'</g>';
 draft+='<path d="M3 73 Q47 80 114 83 M7 72L101 84 M29 7L114 18" stroke-width=".6" opacity=".36"/>';
 return '<svg class="art" viewBox="0 0 120 92" aria-hidden="true" style="stroke:#173a51;stroke-width:1.45">'+(mode===0?draft+'<g transform="translate(1.15 -.95) rotate(-.6 60 46)" opacity=".34">'+base+'</g>':'')+base+'</svg>'}
-function draw(svg,i,t){
+function draw(svg,ratio){
 const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
-let lift=i?ease((t-650)/950):1,shift=i?ease((t-280)/1000):1,turn=i?ease((t-1150)/1350):ease(t/2050);
-// Four complete rotations follow the original transition from plan to volume.
-const spin=ease((t-2050)/4450);
-let a=i?.21*shift+(.785398-.21)*turn+8*Math.PI*spin:Math.PI/4+2*Math.PI*turn,tilt=1-.5*shift;
+const lift=ease((ratio-.14)/.86),shift=ease(ratio);
+const a=Math.PI/4*shift,tilt=1-.5*shift;
 let pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[19*(x*Math.cos(a)-y*Math.sin(a)),19*(x*Math.sin(a)+y*Math.cos(a))]);
 let near=pts.reduce((n,p,k)=>p[1]>pts[n][1]?k:n,0),p=(k,z)=>[pts[(k+4)%4][0],pts[(k+4)%4][1]*tilt+(1-2*z)*16*lift],s='';
 function line(points,c,w=4,opacity=1){s+='<polyline points="'+points.map(x=>x.join(',')).join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+opacity+'"/>'}
-let blue='#2352c9',cyan='#089fc9',green='#03afa6';
-if(i&&lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="matrix('+[Math.cos(a),Math.sin(a)*tilt,-Math.sin(a),Math.cos(a)*tilt,0,16*lift].join(' ')+')" opacity="'+(1-lift)+'" stroke="'+green+'" stroke-width="2.8"><path d="M-3 -19V-6M-3 3V19M-19 2H-12M-6 2H-3M-3 -4H7M15 -4H19"/></g>'}
-if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue);line([p(k,1),p(near,1)],j<0?blue:green)}line([p(near,1),p(near,0)],green,4,lift)}
+let blue='var(--mark-blue,#2352c9)',cyan='var(--mark-cyan,#089fc9)',green='var(--mark-green,#03afa6)';
+if(lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="matrix('+[Math.cos(a),Math.sin(a)*tilt,-Math.sin(a),Math.cos(a)*tilt,0,16*lift].join(' ')+')" opacity="'+(1-lift)+'" stroke="'+green+'" stroke-width="2.8"><path d="M-3 -19V-6M-3 3V19M-19 2H-12M-6 2H-3M-3 -4H7M15 -4H19"/></g>'}
+if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue,4,lift);line([p(k,1),p(near,1)],j<0?blue:green,4,lift)}line([p(near,1),p(near,0)],green,4,lift)}
 svg.innerHTML=s}
 
 return {init,modal,stats,chooseDemo};

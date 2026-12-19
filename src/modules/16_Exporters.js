@@ -1514,7 +1514,7 @@ const Exporters = (() => {
       "   - Architettura 100% single-file HTML5 + CSS3 + Vanilla JS + Canvas 2D + WebGL 1.0, zero dipendenze esterne/CDN, CSP attiva con `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`.",
       "   - Preserva integralmente tutti i moduli (00..__OR_MODULE_LAST__ in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
       "   - Zero output audio / sintesi vocale (non usare mai `speechSynthesis`) e zero dialoghi nativi browser (`alert`, `confirm`, `prompt`).",
-      "   - Avvio con launcher bianco. Apri demo solo su richiesta, stanza guidata e tour separati dai progetti personali.",
+      "   - Avvio con launcher bianco. Demo visibili e richiudibili, stanza guidata e tour separati dai progetti personali.",
       "   - Regola infissi: tra due vani interni solo Porte (`IfcDoor`); Porte-Finestre (`PF`) solo tra vano interno ed esterno/balcone; Finestre (`F`) sui muri perimetrali esterni.",
       "3. SCOVARE BUG E VULNERABILITA': Controlla attivamente bilanciamento parentesi/graffe/quadre, stringhe/commenti, ID DOM, sanitizzazione JSON (`Security.validateAndSanitizeProjectJSON`), anti-XSS (`escHtml`/`escXml`), anti-CSV-injection, magic-bytes media e decompression bomb.",
       "4. Modifica src/, ricostruisci con node scripts/build-singlefile.mjs. Verifica avvio reale, node tests/run-tests.mjs e node tests/playwright-e2e.mjs --smoke. Verifica salvataggio e ripristino in profilo pulito. Riporta errori e prove non eseguite. Conserva CNAME e workflow. Non pubblicare senza autorizzazione.",

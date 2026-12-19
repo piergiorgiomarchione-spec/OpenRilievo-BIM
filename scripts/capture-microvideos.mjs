@@ -92,7 +92,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       }
     });
     await recordClip(browser, "04_infissi_arredi", { width: 412, height: 740 }, async (p) => {
-      await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
+      await p.click('#orDemo0'); await p.click('#openDemo');
       await p.waitForTimeout(600);
       await p.click("#slot3",{button:"right"});
       await p.waitForTimeout(1000);
@@ -102,7 +102,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.waitForTimeout(1100);
     });
     await recordClip(browser, "05_foto_parete", VP, async (p) => {
-      await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
+      await p.click('#orDemo0'); await p.click('#openDemo');
       await p.waitForTimeout(500);
       await p.evaluate(() => {
         const w = ProjectStore.state.walls[0];
@@ -117,7 +117,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       }
     });
     await recordClip(browser, "06_voce_3d", VP, async (p) => {
-      await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
+      await p.click('#orDemo0'); await p.click('#openDemo');
       await p.waitForTimeout(500);
       await p.evaluate(() => {
         VoiceCmd.toggleBar(true);

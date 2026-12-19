@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-sqGDR8+7BiIrlAxgiqa7v7Hp6zvYxBczKMGdL+tDeEY=' 'unsafe-inline'; script-src-elem 'self' 'sha256-sqGDR8+7BiIrlAxgiqa7v7Hp6zvYxBczKMGdL+tDeEY='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-AfP2MSTvIiD45dRqjNV8zf9GL4vQxTqpnNmna2pmwhI=' 'unsafe-inline'; script-src-elem 'self' 'sha256-AfP2MSTvIiD45dRqjNV8zf9GL4vQxTqpnNmna2pmwhI='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>OpenRilievo BIM v1.0.18 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
@@ -2012,6 +2012,20 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
  #app #prBar .prSlot i{bottom:3px;right:3px}
  #app #prBar .prSlot:is([data-tool=partition],[data-tool=french],[data-tool=fire]) span{font-size:8px}
 }
+
+/* Identità compatta nella schermata iniziale e nell'area di lavoro */
+.orBrandMark{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#modeLauncher .ml-v3-head em{margin:0;color:#51667a;font-style:italic}
+#modeLauncher #mlVersionText{font:650 10px/1.1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#logoReplay{display:grid;place-items:center;min-height:44px;min-width:44px}
+#logoReplay svg{width:50px;height:50px}
+.topbar .orBrandMark{min-width:40px;gap:1px;color:#dcf4ff;--mark-blue:#82afff;--mark-cyan:#62d7ff;--mark-green:#51e6c6}
+#workspaceMark{display:block;width:24px;height:24px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.topbar .orBrandMark .brand-badge{background:none;color:inherit;padding:0;letter-spacing:0;font:700 9px/1 system-ui}
+body.theme-light .topbar .orBrandMark{color:#264967;--mark-blue:#2352c9;--mark-cyan:#027ca2;--mark-green:#007d78}
+body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
+@media(max-width:470px){#logoReplay svg{width:44px;height:44px}}
+@media(max-width:365px){#orDemos small{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2051,7 +2065,7 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v1.0.18</span>
+      <span class="orBrandMark"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><span class="brand-badge">v1.0.18</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -3232,9 +3246,9 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <button id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo"><svg viewBox="-36 -36 72 72" aria-hidden="true"></svg></button>
+      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v1.0.18</small></div>
       <div>
-        <small id="mlVersionText">v1.0.18</small><em>Benvenuto</em>
+        <em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
       <button type="button" id="btnInstallApp" aria-label="Installa OpenRilievo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Installa</button>
@@ -3259,10 +3273,10 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
 
     <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>6 passi per iniziare</small> ›</button>
     <div class="orPair">
-      <button id="btnLauncherDemo" class="orLine" aria-expanded="false" aria-controls="orDemos">Apri demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
+      <button id="btnLauncherDemo" class="orLine" aria-expanded="true" aria-controls="orDemos"><span>Chiudi demo</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
       <button id="btnLauncherGuided4x3" class="orLine" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
     </div>
-    <div id="orDemos" hidden></div>
+    <div id="orDemos"></div>
     <div class="ml-v3-toggles">
       <label><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
       <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label><button id="orPrivacy" aria-label="Informazioni modalità PA">ⓘ</button>
@@ -17973,7 +17987,7 @@ const Exporters = (() => {
       "   - Architettura 100% single-file HTML5 + CSS3 + Vanilla JS + Canvas 2D + WebGL 1.0, zero dipendenze esterne/CDN, CSP attiva con `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`.",
       "   - Preserva integralmente tutti i moduli (00..34 in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
       "   - Zero output audio / sintesi vocale (non usare mai `speechSynthesis`) e zero dialoghi nativi browser (`alert`, `confirm`, `prompt`).",
-      "   - Avvio con launcher bianco. Apri demo solo su richiesta, stanza guidata e tour separati dai progetti personali.",
+      "   - Avvio con launcher bianco. Demo visibili e richiudibili, stanza guidata e tour separati dai progetti personali.",
       "   - Regola infissi: tra due vani interni solo Porte (`IfcDoor`); Porte-Finestre (`PF`) solo tra vano interno ed esterno/balcone; Finestre (`F`) sui muri perimetrali esterni.",
       "3. SCOVARE BUG E VULNERABILITA': Controlla attivamente bilanciamento parentesi/graffe/quadre, stringhe/commenti, ID DOM, sanitizzazione JSON (`Security.validateAndSanitizeProjectJSON`), anti-XSS (`escHtml`/`escXml`), anti-CSV-injection, magic-bytes media e decompression bomb.",
       "4. Modifica src/, ricostruisci con node scripts/build-singlefile.mjs. Verifica avvio reale, node tests/run-tests.mjs e node tests/playwright-e2e.mjs --smoke. Verifica salvataggio e ripristino in profilo pulito. Riporta errori e prove non eseguite. Conserva CNAME e workflow. Non pubblicare senza autorizzazione.",
@@ -29915,16 +29929,30 @@ function init(){
   const b=document.createElement('button');b.id='orDemo'+i;b.innerHTML=art(i)+'<b>'+name+'</b><small>'+captions[i]+'</small>';
   b.onclick=()=>details(i);list.append(b);
  });
- toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))};
+ const showDemos=open=>{
+  list.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.querySelector('span').textContent=open?'Chiudi demo':'Apri demo';
+ };
+ showDemos(true);
+ toggle.onclick=()=>showDemos(list.hidden);
  }
  if(by('orPrivacy'))by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
  InstallLauncher.init();
  const logo=by('logoReplay'),svg=logo?.querySelector('svg');if(!svg)return;
+ const mark=by('workspaceMark');
+ if(mark)draw(mark,1);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
  function replay(auto){
   cancelAnimationFrame(svg.frame);
-  if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,6500);
-  const start=performance.now();
-  function frame(t){draw(svg,1,t-start);if(t-start<6500)svg.frame=requestAnimationFrame(frame)}
+  if(auto&&motion.matches)return draw(svg,0);
+  const start=performance.now(),duration=4800;
+  function frame(t){
+   const elapsed=Math.max(0,t-start);
+   const ratio=Math.max(0,Math.min(1,(Math.min(elapsed,duration-elapsed)-350)/1650));
+   draw(svg,ratio);
+   if(elapsed<duration)svg.frame=requestAnimationFrame(frame);
+  }
   frame(start);
  }
  logo.onclick=()=>replay(false);replay(true);
@@ -29952,18 +29980,16 @@ const shade=n?Array.from({length:10},(_,i)=>'<path d="M'+(n===1?73:69)+' '+(n===
 base+='<g opacity=".36" stroke-width=".65">'+shade+'</g>';
 draft+='<path d="M3 73 Q47 80 114 83 M7 72L101 84 M29 7L114 18" stroke-width=".6" opacity=".36"/>';
 return '<svg class="art" viewBox="0 0 120 92" aria-hidden="true" style="stroke:#173a51;stroke-width:1.45">'+(mode===0?draft+'<g transform="translate(1.15 -.95) rotate(-.6 60 46)" opacity=".34">'+base+'</g>':'')+base+'</svg>'}
-function draw(svg,i,t){
+function draw(svg,ratio){
 const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
-let lift=i?ease((t-650)/950):1,shift=i?ease((t-280)/1000):1,turn=i?ease((t-1150)/1350):ease(t/2050);
-// Four complete rotations follow the original transition from plan to volume.
-const spin=ease((t-2050)/4450);
-let a=i?.21*shift+(.785398-.21)*turn+8*Math.PI*spin:Math.PI/4+2*Math.PI*turn,tilt=1-.5*shift;
+const lift=ease((ratio-.14)/.86),shift=ease(ratio);
+const a=Math.PI/4*shift,tilt=1-.5*shift;
 let pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[19*(x*Math.cos(a)-y*Math.sin(a)),19*(x*Math.sin(a)+y*Math.cos(a))]);
 let near=pts.reduce((n,p,k)=>p[1]>pts[n][1]?k:n,0),p=(k,z)=>[pts[(k+4)%4][0],pts[(k+4)%4][1]*tilt+(1-2*z)*16*lift],s='';
 function line(points,c,w=4,opacity=1){s+='<polyline points="'+points.map(x=>x.join(',')).join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+opacity+'"/>'}
-let blue='#2352c9',cyan='#089fc9',green='#03afa6';
-if(i&&lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="matrix('+[Math.cos(a),Math.sin(a)*tilt,-Math.sin(a),Math.cos(a)*tilt,0,16*lift].join(' ')+')" opacity="'+(1-lift)+'" stroke="'+green+'" stroke-width="2.8"><path d="M-3 -19V-6M-3 3V19M-19 2H-12M-6 2H-3M-3 -4H7M15 -4H19"/></g>'}
-if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue);line([p(k,1),p(near,1)],j<0?blue:green)}line([p(near,1),p(near,0)],green,4,lift)}
+let blue='var(--mark-blue,#2352c9)',cyan='var(--mark-cyan,#089fc9)',green='var(--mark-green,#03afa6)';
+if(lift<1){line([0,1,2,3,0].map(k=>p(k,0)),blue,3,1-lift);s+='<g transform="matrix('+[Math.cos(a),Math.sin(a)*tilt,-Math.sin(a),Math.cos(a)*tilt,0,16*lift].join(' ')+')" opacity="'+(1-lift)+'" stroke="'+green+'" stroke-width="2.8"><path d="M-3 -19V-6M-3 3V19M-19 2H-12M-6 2H-3M-3 -4H7M15 -4H19"/></g>'}
+if(lift>0){for(let j of [-1,1]){let k=near+j;line([p(near,0),p(k,0),p(k,1)],j<0?blue:cyan,4,lift);line([p(k,1),p(near+2,1)],j<0?cyan:blue,4,lift);line([p(k,1),p(near,1)],j<0?blue:green,4,lift)}line([p(near,1),p(near,0)],green,4,lift)}
 svg.innerHTML=s}
 
 return {init,modal,stats,chooseDemo};

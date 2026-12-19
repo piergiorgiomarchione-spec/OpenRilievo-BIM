@@ -37,7 +37,7 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v__OR_VERSION__</span>
+      <span class="orBrandMark"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><span class="brand-badge">v__OR_VERSION__</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">by P. Marchione</span>
@@ -1218,9 +1218,9 @@
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <button id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo"><svg viewBox="-36 -36 72 72" aria-hidden="true"></svg></button>
+      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v__OR_VERSION__</small></div>
       <div>
-        <small id="mlVersionText">v__OR_VERSION__</small><em>Benvenuto</em>
+        <em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
       </div>
       <button type="button" id="btnInstallApp" aria-label="Installa OpenRilievo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Installa</button>
@@ -1245,10 +1245,10 @@
 
     <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>6 passi per iniziare</small> ›</button>
     <div class="orPair">
-      <button id="btnLauncherDemo" class="orLine" aria-expanded="false" aria-controls="orDemos">Apri demo <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
+      <button id="btnLauncherDemo" class="orLine" aria-expanded="true" aria-controls="orDemos"><span>Chiudi demo</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
       <button id="btnLauncherGuided4x3" class="orLine" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>
     </div>
-    <div id="orDemos" hidden></div>
+    <div id="orDemos"></div>
     <div class="ml-v3-toggles">
       <label><input type="checkbox" id="chkRememberMode" aria-label="Ricorda la modalità scelta al prossimo avvio"> Ricorda scelta</label>
       <label title="Disattiva mappe online, voce cloud e maschera indirizzi"><input type="checkbox" id="chkLauncherPaMode" aria-label="Attiva Modalità PA senza servizi esterni"> Modalità PA</label><button id="orPrivacy" aria-label="Informazioni modalità PA">ⓘ</button>

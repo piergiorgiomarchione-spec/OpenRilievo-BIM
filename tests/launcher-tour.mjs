@@ -19,15 +19,18 @@ try{
  }
  for(const width of [320,360,412,1366]){
   await p.setViewportSize({width,height:820});
-  await p.click('#btnLauncherDemo');assert.equal(await p.getAttribute('#btnLauncherDemo','aria-expanded'),'true');
+  assert.equal(await p.getAttribute('#btnLauncherDemo','aria-expanded'),'true');assert(await p.isVisible('#orDemos'));
   assert(await p.evaluate(()=>document.querySelector('.ml-shell').scrollWidth<=document.querySelector('.ml-shell').clientWidth+1));
   await p.click('#btnLauncherDemo');assert(!await p.isVisible('#orDemos'));
+  assert.equal(await p.getAttribute('#btnLauncherDemo','aria-expanded'),'false');
+  await p.click('#btnLauncherDemo');assert(await p.isVisible('#orDemo2'));
  }
  for(let i=0;i<3;i++){
   if(i)await fresh();
-  await p.click('#btnLauncherDemo');await p.click('#orDemo'+i);
+  await p.click('#orDemo'+i);
   const summary=await p.innerText('.orSheet');assert(summary.includes('m²')&&summary.includes('m³')&&summary.includes('H 2,70 m'));
   await p.click('#openDemo');
+  assert(await p.isVisible('#workspaceMark'));assert.equal(await p.innerText('.brand-badge'),'v1.0.18');
   const data=await p.evaluate(()=>StartScreen.stats(ProjectStore.state));
   assert.equal(data.length,[1,2,4][i]);assert.equal(data.reduce((s,f)=>s+f.rooms,0),[7,16,53][i]);
   console.log(i,data);

@@ -30,7 +30,7 @@ try{
   console.log(w,h,'Scheda B OK')
  }
  const p=await open(1440,920)
- await p.click('#btnLauncherDemo');await p.click('#orDemo2');await p.click('#openDemo')
+ await p.click('#orDemo2');await p.click('#openDemo')
  await p.waitForSelector('#prCoach');assert.equal(await p.locator('#prRing:visible').count(),1)
  await p.click('#prSkip')
  await p.evaluate(()=>Plan2D.fitView())

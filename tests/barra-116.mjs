@@ -9,7 +9,7 @@ async function open(w,h){
  p.on('pageerror',e=>errors.push(String(e)))
  p.setDefaultTimeout(12500)
  await p.goto(pathToFileURL('app.html').href)
- await p.click('#btnLauncherDemo');await p.click('#orDemo0');await p.click('#openDemo')
+ await p.click('#orDemo0');await p.click('#openDemo')
  await p.waitForSelector('#prCoach')
  return p
 }

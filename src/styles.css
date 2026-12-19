@@ -2002,3 +2002,17 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
  #app #prBar .prSlot i{bottom:3px;right:3px}
  #app #prBar .prSlot:is([data-tool=partition],[data-tool=french],[data-tool=fire]) span{font-size:8px}
 }
+
+/* Identità compatta nella schermata iniziale e nell'area di lavoro */
+.orBrandMark{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#modeLauncher .ml-v3-head em{margin:0;color:#51667a;font-style:italic}
+#modeLauncher #mlVersionText{font:650 10px/1.1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#logoReplay{display:grid;place-items:center;min-height:44px;min-width:44px}
+#logoReplay svg{width:50px;height:50px}
+.topbar .orBrandMark{min-width:40px;gap:1px;color:#dcf4ff;--mark-blue:#82afff;--mark-cyan:#62d7ff;--mark-green:#51e6c6}
+#workspaceMark{display:block;width:24px;height:24px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.topbar .orBrandMark .brand-badge{background:none;color:inherit;padding:0;letter-spacing:0;font:700 9px/1 system-ui}
+body.theme-light .topbar .orBrandMark{color:#264967;--mark-blue:#2352c9;--mark-cyan:#027ca2;--mark-green:#007d78}
+body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
+@media(max-width:470px){#logoReplay svg{width:44px;height:44px}}
+@media(max-width:365px){#orDemos small{font-size:10px}}

@@ -1,11 +1,12 @@
 ## v1.0.18 · 19 dicembre 2026
 
+- Revisione interfaccia. Demo visibili e richiudibili, logo dalla pianta al volume e ritorno, versione sotto il simbolo. Impronte allineate ai file della revisione ce328f8.
 - Corretto il salvataggio dei vani complessi e il rientro di vetri e parapetti.
 - Strati in IFC, identità e quota dei piani nel Termico. Riscaldamento dichiarato e quantità stimate espliciti.
 - Aggiornati i controlli climatici, il manuale su mobile, le etichette e l’avvio offline.
 - Riepilogo segnalazioni in sola lettura, publiccode major 0 e collaudo XSD di entrambi i formati.
 - Pubblicati i criteri delle prove fotografiche e i PDF di validazione dei campioni 1.0.17. [Dettagli](docs/v1.0.18.md).
-- HTML di 4.286.201 byte. Con gzip livello 9 locale, 1.306.160 byte.
+- HTML di 4.287.725 byte. Con gzip livello 9 locale, 1.306.545 byte.
 
 ## v1.0.17 · 19 dicembre 2026
 

@@ -6,7 +6,7 @@
 
 ## 1. Avvio e barra degli strumenti
 
-Scegli Basic o Expert, apri un rilievo dall’archivio oppure seleziona **Apri demo**. La prima guida presenta dieci comandi. Puoi interromperla e rivederla da **Altri → Guida alla barra**.
+Scegli Basic o Expert, apri un rilievo dall’archivio oppure seleziona direttamente Appartamento, Villetta o Palazzina. Le tre anteprime sono visibili all’avvio. Usa **Chiudi demo** per nasconderle e **Apri demo** per rivederle. La prima guida presenta dieci comandi. Puoi interromperla e rivederla da **Altri → Guida alla barra**.
 
 La barra in basso raggruppa selezione, vani, muri, aperture, **Arredi** e **Impianti**. Il tocco breve usa il comando visibile. Tieni premuto per 350 ms o fai clic destro. Rilascia sul comando oppure selezionalo con un secondo tocco. La nuova icona rimane nel gruppo. Da tastiera usa le frecce, Invio ed Esc. La freccia laterale riduce la barra. **Strumenti** la riapre.
 

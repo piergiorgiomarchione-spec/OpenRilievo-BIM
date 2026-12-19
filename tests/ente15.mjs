@@ -21,7 +21,7 @@ try{
  assert.match(await readFile(await (await grab('paSave')).path(),'utf8'),/Obiettivo raggiunto/);
  await p.click('#registro summary');await p.fill('#paLog [name=code]','IMM_01');await p.fill('#paLog [name=total]','10');await p.fill('#paLog [name=fixed]','11');await p.click('#paLog button');assert(await p.isDisabled('#paLogSave'));await p.fill('#paLog [name=fixed]','2');await p.click('#paLog button');assert.match(await p.innerText('#paRateOut'),/20%/);await fit();
  assert.match(await readFile(await (await grab('paLogSave')).path(),'utf8'),/IMM_01;Pareti;10;2/);
- await p.goto(pathToFileURL('app.html').href);await p.click('#btnLauncherDemo');await p.click('#orDemo1');await p.click('#openDemo');
+ await p.goto(pathToFileURL('app.html').href);await p.click('#orDemo1');await p.click('#openDemo');
  const data=await p.evaluate(()=>Schedules.assetRows());console.log(width,data.length,data[1]);assert.equal(data.length-1,await p.evaluate(()=>ProjectStore.getAllFloorsData().reduce((s,f)=>s+f.rooms.length,0)));
  assert.equal(new Set(data.slice(1).map(r=>r[2])).size,2);
  await p.evaluate(()=>document.getElementById('btnExportModal').click());
