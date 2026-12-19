@@ -120,13 +120,18 @@ return {init,modal,stats,chooseDemo};
 })();
 const GuidedTour=(()=>{
  const key='openrilievo_seen_hints_v108',by=id=>document.getElementById(id);
+ const voiceSteps=[
+  ['Usa il microfono','Crea stanza 4 × 3','Tocca il microfono e detta la misura. Di’ «quattro per tre» per disegnare una stanza di 12 m².'],
+  ['Aggiungi una finestra','Aggiungi finestra 140 × 160 su parete 1.1','Detta le misure in centimetri e di’ «uno punto uno». Vedrai il disegno prendere forma dalle tue parole.']
+ ];
  const lessons=[
  ['Crea il tuo primo vano','Premi «Crea vano» e inserisci 4 × 3 m oppure usa il microfono e detta «Crea vano 4 per 3». Altezza 2,70 m.','Crea vano · 4 × 3 m'],
  ['Seleziona la parete 1.2','Clicca sulla parete 1.2, lunga 3,00 m.',''],
  ['Aggiungi una finestra','Esegui il comando di esempio sulla parete selezionata.','Esegui'],
  ['Inserisci la porta di ingresso','Sulla parete 1.1 inserisci una porta da 90 × 210 cm.','Inserisci porta'],
  ['Controlla il modello','Controlla la porta sulla 1.1 e la finestra sulla 1.2. Il vano misura 12,00 m² e 32,40 m³.','Passa al 3D'],
- ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova']
+ ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova'],
+ ...voiceSteps.map(([title,cmd,msg],i)=>[title,msg,i?'Fine':'Avanti →'])
  ];
  const courses=[
  ['Voce e comandi','Apri Comandi. Digita oppure attiva il microfono e detta la misura. Controlla la frase e premi ▶.','Quale comando crea una stanza di 12 m²?','Crea stanza 4 per 3','Crea stanza 4 per 4','Moltiplica larghezza e profondità.'],
@@ -185,7 +190,7 @@ const GuidedTour=(()=>{
  function help(){
   if(pick){stopPick();return}
   const d=sheet('Aiuto e percorsi guidati');
-  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 10 passi</button><button class="orGo" id="orTour">Primo rilievo · 6 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
+  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 12 passi</button><button class="orGo" id="orTour">Primo rilievo · 8 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
   by('orTour').onclick=()=>start();by('orReset').onclick=()=>{resetFeatureHints();close()};
   by('orExplain').onclick=()=>{close();pick=true;by('orHelp').setAttribute('aria-pressed','true');const p=document.createElement('button');p.id='orPick';p.textContent='Tocca un comando per scoprirlo · Annulla ×';p.onclick=stopPick;document.body.append(p)};
   courses.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=(seen()['lesson'+i]?'✓ ':'')+name+' ›';b.onclick=()=>lesson(i);d.append(b)});d.showModal()
@@ -213,9 +218,24 @@ return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00
  function render(k){
   step=k;
   const panel=by('orLesson');
-  if(k===6){panel.innerHTML='<h3>Prova completata</h3><p>Download richiesto. Verifica lo ZIP tra i download e usa Importa per riaprire la stanza.</p><button class="orGo">Fine</button>';panel.querySelector('button').onclick=close;return}
+  if(k>=6){
+   const [title,cmd,hint]=voiceSteps[k-6];
+   const desc=k===6?hint.replace('Tocca il microfono','In pianta, tocca il microfono'):hint;
+   panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 8 · Esempio vocale</span><progress max="8" value="'+(k+1)+'"></progress>'+
+    '<svg class="scene" viewBox="0 0 310 184" aria-label="Stanza di quattro metri per tre'+(k===7?' con finestra sulla parete 1.1':'')+'" role="img">'+
+    '<path d="M37 24H205V150H37Z" stroke="#1b374b" stroke-width="7" fill="#fff"/><g text-anchor="middle" fill="#153b53" font-size="13"><text x="121" y="14">4,00 m</text><text x="17" y="86" transform="rotate(-90 17 86)">3,00 m</text><text x="121" y="80" font-size="20" font-weight="bold">12 m²</text><text x="121" y="173">1.1</text>'+
+    (k===7?'<g stroke="#008778"><rect x="91.6" y="145" width="58.8" height="10" fill="#d4fff9" stroke-width="2"/><path d="M92 150H150M121 145V155"/></g><text x="121" y="130" fill="#00685b">140 × 160 cm</text>':'')+
+    '</g><circle cx="264" cy="94" r="32" fill="#d2faf3" stroke="#068373" stroke-width="2"/><text x="264" y="105" text-anchor="middle" font-size="30">🎤</text></svg>'+
+    '<h3>'+title+'</h3><div class="prSay">«'+cmd+'»</div><p>'+desc+'</p><button id="btnTourNext" class="orGo">'+lessons[k][2]+'</button><button id="btnTourPrev">Indietro</button>';
+   by('btnTourNext').onclick=()=>k===7?close():render(7);
+   by('btnTourPrev').onclick=()=>render(k-1);
+   dialog.scrollTop=0;by('btnTourNext').focus({preventScroll:true});return
+  }
   const [title,msg,cta]=lessons[k];
-  panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 6 · Prova separata</span><progress max="6" value="'+(k+1)+'"></progress>'+scene(k)+'<h3>'+title+'</h3><p>'+msg+'</p>'+(k===2?'<code>Aggiungi finestra 120×150 su parete 1.2</code>':'')+(k===3?'<code>Inserisci porta di ingresso su 1.1</code>':'')+'<p role="status"></p>'+(cta?'<button class="orGo" id="btnTourNext">'+cta+'</button>':'')+(k?'<button id="btnTourPrev">Indietro</button>':'');
+  panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 8 · Prova separata</span><progress max="8" value="'+(k+1)+'"></progress>'+scene(k)+'<h3>'+title+'</h3><p>'+msg+'</p>'+(k===2?'<code>Aggiungi finestra 120×150 su parete 1.2</code>':'')+(k===3?'<code>Inserisci porta di ingresso su 1.1</code>':'')+'<p role="status"></p>'+(cta?'<button class="orGo" id="btnTourNext">'+cta+'</button>':'')+(k?'<button id="btnTourPrev">Indietro</button>':'');
+  if(k===5){
+   const skip=document.createElement('button');skip.textContent='Prosegui senza scaricare';skip.onclick=()=>render(6);by('btnTourNext').after(skip)
+  }
   const feedback=msg=>panel.querySelector('[role=status]').textContent=msg;
   if(k===1)panel.querySelectorAll('.wall').forEach((b,i)=>b.onclick=()=>{if(model.walls[i].wallCode==='1.2')render(2);else feedback('Hai toccato '+b.textContent+'. Prova il lato destro.')});
   if(k===1)panel.querySelector(".floor").onclick=e=>{
@@ -247,5 +267,5 @@ return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00
    // Tool descriptions remain available on demand, without covering an active flyout.
   },true)
  }
- return {init,start,close,finishAndStartOwnSurvey:close,showFeatureHint,resetFeatureHints,getStepCount:()=>lessons.length,help}
+ return {init,start,close,voiceSteps,finishAndStartOwnSurvey:close,showFeatureHint,resetFeatureHints,getStepCount:()=>lessons.length,help}
 })();

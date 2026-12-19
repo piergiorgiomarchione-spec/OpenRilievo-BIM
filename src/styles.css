@@ -36,7 +36,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .brand-stack { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-sub { font-size: 9px; font-weight: 500; font-style: italic; color: var(--text-dim); margin-top: 1px; }
+.brand-stack .brand-sub { font: italic 600 11px/1.05 Georgia, "Times New Roman", serif; color: #94e8da; margin-top: 2px; letter-spacing: 0; }
+body.theme-light .brand-stack .brand-sub { color: #086960; }
+#modeLauncher .ml-v3-head .or-author-signature { display: block; color: #086960; font: italic 600 clamp(13px,3.55vw,16px)/1.1 Georgia, "Times New Roman", serif; margin-top: 2px; letter-spacing: 0; white-space: nowrap; }
 .brand-badge {
   background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: #fff;
   padding: 2px 7px; border-radius: 6px; font-size: 10px; letter-spacing: 0.4px;
@@ -2016,3 +2018,6 @@ body.theme-light .topbar .orBrandMark{color:#264967;--mark-blue:#2352c9;--mark-c
 body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
 @media(max-width:470px){#logoReplay svg{width:44px;height:44px}}
 @media(max-width:365px){#orDemos small{font-size:10px}}
+
+#prStep .prSay,#orLesson .prSay{font:600 16px/1.3 system-ui,sans-serif;display:block;padding:9px 10px;margin:6px 0 8px;color:#045e55;background:#e6f8f4;border-left:3px solid #048374;border-radius:4px 10px 10px 4px}
+@media(max-width:365px){#prCoach footer div{gap:3px}#prCoach footer i{width:4px}}

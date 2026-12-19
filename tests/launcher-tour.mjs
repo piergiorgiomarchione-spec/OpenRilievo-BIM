@@ -49,6 +49,8 @@ try{
  assert(await p.isVisible('.orSheet .answers'));await p.click('.orClose');await p.click('#orHelp');await p.click('#orTour');
  await p.click('#btnTourNext');await p.click('#orPractice .w2');await p.click('#btnTourNext');assert(await p.isVisible('#orPractice .window'));await p.click('#btnTourNext');await p.click('#btnTourNext');
  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#btnTourNext')]);
+ assert.match(await p.innerText('#orLesson'),/Usa il microfono/)
+ await p.click('#btnTourNext');assert.match(await p.innerText('#orLesson'),/140 × 160 su parete 1.1/)
  await p.click('#orLesson .orGo');assert.equal(await p.evaluate(()=>JSON.stringify(ProjectStore.state)),before);
  const raw=await readFile(await file.path());await p.evaluate(async bytes=>{
    await Exporters.importPortableZip(new Uint8Array(bytes).buffer);

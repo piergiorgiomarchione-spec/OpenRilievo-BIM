@@ -40,7 +40,7 @@
       <span class="orBrandMark"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><span class="brand-badge">v__OR_VERSION__</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
-        <span class="brand-sub">by P. Marchione</span>
+        <span class="brand-sub">Ing. P.Marchione</span>
       </div>
     </div>
     <div class="top-actions">
@@ -72,7 +72,7 @@
       <button class="btn sm" id="btnSiteCheckTop" style="border-color:#f59e0b;color:#fde68a;" onclick="UI.closeMorePopover();ControlManage.openSiteChecklist();" title="Prima di lasciare l'immobile: controlla dati mancanti e misure da verificare">✅ Sopralluogo</button>
       <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
       <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Segnalazione, Schermata o Proposta su GitHub">💬 Feedback</button>
-      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Guida rapida interattiva in 6 passi">👋 Guida 6 passi</button>
+      <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Guida rapida interattiva in 8 passi">👋 Guida 8 passi</button>
       <button class="btn sm" id="btnResetHints" onclick="UI.closeMorePopover();GuidedTour.resetFeatureHints();" title="Riattiva i suggerimenti contestuali per funzione">💡 Rivedi suggerimenti</button>
       <button class="btn sm" id="btnGuideModal" title="Microguida rapida &amp; Licenza">❓ Guida</button>
     </div>
@@ -1222,6 +1222,7 @@
       <div>
         <em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
+        <span class="or-author-signature">Ing. P.Marchione</span>
       </div>
       <button type="button" id="btnInstallApp" aria-label="Installa OpenRilievo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Installa</button>
     </header>
@@ -1243,7 +1244,7 @@
       </button>
     </div>
 
-    <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>6 passi per iniziare</small> ›</button>
+    <button id="btnLauncherQuickTour" class="orLine">Guida rapida <small>8 passi per iniziare</small> ›</button>
     <div class="orPair">
       <button id="btnLauncherDemo" class="orLine" aria-expanded="true" aria-controls="orDemos"><span>Chiudi demo</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2L11 8 5 14"/></svg></button>
       <button id="btnLauncherGuided4x3" class="orLine" onclick="ControlManage.startGuidedRoom4x3()">Stanza guidata</button>

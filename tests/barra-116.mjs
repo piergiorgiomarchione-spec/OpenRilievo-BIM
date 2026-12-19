@@ -19,8 +19,14 @@ async function point(p,selector){
 }
 try{
  const m=await open(375,780)
- for(let i=1;i<=10;i++){
-  assert((await m.innerText('#prCoach b')).includes(i+' / 10'))
+ for(let i=1;i<=12;i++){
+  assert((await m.innerText('#prCoach b')).includes(i+' / 12'))
+  if(i>=11){
+   assert.equal(await m.getAttribute('#btnFloatMic','aria-describedby'),'prStep')
+   assert((await m.innerText('#prStep .prSay')).includes(i===11?'4 × 3':'140 × 160 su parete 1.1'))
+   const [x,y]=await point(m,'#btnFloatMic'),ring=await m.locator('#prRing').boundingBox()
+   assert(Math.abs(x-ring.x-ring.width/2)<2&&Math.abs(y-ring.y-ring.height/2)<2)
+  }
   await m.tap('#prNext')
  }
  assert(!await m.isVisible('#prCoach'))
@@ -45,7 +51,7 @@ try{
  assert((await m.innerText('#bgPlanTitle')).includes('Carica PDF catastale'))
  assert(!(await m.innerText('body')).toUpperCase().includes("DOCFA"))
  await m.close()
- console.log('Guida 10/10, pressione touch, trascinamento, memoria, scomparsa e PDF OK')
+ console.log('Guida 12/12, pressione touch, trascinamento, memoria, scomparsa e PDF OK')
  const p=await open(1300,1024)
  await p.click('#prSkip')
  await p.click('#slot3',{button:'right'})

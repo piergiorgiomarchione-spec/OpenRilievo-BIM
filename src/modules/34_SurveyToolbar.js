@@ -273,7 +273,8 @@ const steps=[
  ['#prExtra','Altri strumenti','Qui trovi il PDF catastale e il salvataggio. La freccia in fondo alla barra nasconde gli strumenti.'],
  ['[data-tab="view3d"]','Passa al modello 3D','Trascina per ruotare il modello. Con più piani puoi scegliere il livello da modificare.'],
  ['[data-tab="schedules"]','Controlla le superfici','Apri gli abachi per controllare aree e volumi. Torna in pianta per continuare il rilievo.'],
- ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.']
+ ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.'],
+ ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg])
 ];
 function stopGuide(){
  if(!guiding())return;
@@ -292,7 +293,7 @@ function firstUse(){
 }
 function stepBy(n){
  guidePos=Math.max(0,guidePos+n);
- if(guidePos>=steps.length){stopGuide();$('orHelp').focus({preventScroll:true});return}
+ if(guidePos>=steps.length){const target=highlight||$('orHelp');stopGuide();target.focus({preventScroll:true});return}
  showStep()
 }
 function showStep(){
@@ -303,6 +304,7 @@ function showStep(){
  }
  highlight?.removeAttribute('aria-describedby');
  highlight=document.querySelector(selector);
+ if(selector==='#btnFloatMic'&&!highlight?.offsetWidth)highlight=$('btnMicToggle');
  if(!highlight||!highlight.offsetWidth){stepBy(1);return}
  highlight.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  highlight.setAttribute('aria-describedby','prStep');

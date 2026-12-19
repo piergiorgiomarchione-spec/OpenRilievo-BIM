@@ -688,7 +688,7 @@ assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8"
 assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="bbRoom"') && html.includes("Crea vano") && html.includes("Aggiungi apertura") && !html.includes('id="btnBasicActQty"') && html.includes('id="btnQuickRoom"'), "Basic: PA mode, responsive room controls, one quality action");
 
 
-// 20k. v1.0.18 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 6-step tour, white launcher
+// 20k. v1.0.18 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 8-step tour, white launcher
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:500 H=2.70 m").scaleDenom, null, "1:500 MUST NOT match 1:50");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:1000 H=2.70 m").scaleDenom, null, "1:1000 MUST NOT match 1:100");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:2000 H=2.70 m").scaleDenom, null, "1:2000 MUST NOT match 1:200");
@@ -723,7 +723,15 @@ assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:200 H=3.15 m").s
   try { Security.validateAndSanitizeProjectJSON('{"name":"' + "B".repeat(17 * 1024 * 1024) + '"}'); } catch (_) { blockedPure = true; }
   assert.equal(blockedPure, true, "Pure JSON > 16 MiB without mediaBundle must still be blocked");
 }
-assert.equal(GuidedTour.getStepCount(), 6, "Product Tour must have exactly 6 steps");
+assert.equal(GuidedTour.getStepCount(), 8, "Product Tour must have exactly 8 steps");
+ProjectStore.enterEphemeralSandbox();
+for(const [,cmd] of GuidedTour.voiceSteps)assert.ok(VoiceCmd.run(cmd,{fromVoice:true}).ok,cmd);
+assert.equal(ProjectStore.state.rooms.length,1);
+assert.equal(ProjectStore.state.openings.length,1);
+const voiceOpening=ProjectStore.state.openings[0];
+assert.equal(voiceOpening.width,1.4);
+assert.equal(voiceOpening.height,1.6);
+assert.equal(ProjectStore.state.walls.find(w=>w.id===voiceOpening.hostWallId).wallCode,'1.1');
 assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.18 launcher archive, WallPhoto save/export & portable ZIP must exist");
 
 console.log("✔ [20/20] v1.0.18 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");

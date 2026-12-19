@@ -1,4 +1,4 @@
-// tests/playwright-e2e.mjs — Browser E2E (Desktop + Mobile + Persistence + Archive + 6-Step Tour)
+// tests/playwright-e2e.mjs — Browser E2E (Desktop + Mobile + Persistence + Archive + 8-Step Tour)
 import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -51,9 +51,9 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
   await page.screenshot({ path: path.join(outDir, `workspace_${label}.png`) });
   if (label.startsWith("basic")) {
     await page.evaluate(() => GuidedTour.start({ useGuidedSandbox: true }));
-    for (let s = 1; s <= 6; s++) {
+    for (let s = 1; s <= 8; s++) {
       const bdg = await page.locator("#tourStepBadge").textContent();
-      assert.ok(bdg && bdg.includes(`${s} / 6`), `Expected tour step ${s}/6, got ${bdg}`);
+      assert.ok(bdg && bdg.includes(`${s} / 8`), `Expected tour step ${s}/8, got ${bdg}`);
       if(s===2){await page.click('#orPractice .w1');assert.match(await page.innerText('#orPractice [role=status]'),/1.1/);await page.click('#orPractice .w2')}
       else if(s===4){
         assert.match(await page.innerText('#orPractice code'),/porta di ingresso su 1\.1/);
@@ -61,7 +61,7 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
         assert.ok(win.y>=tag.y+tag.height);
         await page.click('#btnTourNext');assert(await page.isVisible('#orPractice .entry'));
       }
-      else if(s===6){const [download]=await Promise.all([page.waitForEvent('download'),page.click('#btnTourNext')]);assert.equal(download.suggestedFilename(),'OpenRilievo_Esercitazione.zip');await page.click('#orLesson .orGo')}
+      else if(s===6){const [download]=await Promise.all([page.waitForEvent('download'),page.click('#btnTourNext')]);assert.equal(download.suggestedFilename(),'OpenRilievo_Esercitazione.zip')}
       else await page.click("#btnTourNext");
     }
     await page.waitForTimeout(150);
@@ -145,6 +145,6 @@ assert.equal(await page.evaluate(() => ProjectStore.state.name), "Progetto_Secon
 
 assert.equal(stats.errors.length, 0, `Persistence errors: ${stats.errors.join("; ")}`);
 assert.equal(persistErrs.length, 0, `Page errors during persistence/archive: ${persistErrs.join("; ")}`);
-console.log("Playwright E2E, Archive Picker, 6-Step Tour & Persistence Cycles PASSED:", stats);
+console.log("Playwright E2E, Archive Picker, 8-Step Tour & Persistence Cycles PASSED:", stats);
 await ctx.close();
 await browser.close();

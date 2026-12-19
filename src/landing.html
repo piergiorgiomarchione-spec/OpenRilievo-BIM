@@ -81,6 +81,8 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; min-height: 60px; padding: 6px 0; flex-wrap: nowrap;
   }
+  .or-site-name { display: flex; flex-direction: column; line-height: 1.15; gap: 2px; }
+  .or-site-name em { color: #086960; font: italic 600 clamp(12px, 3.15vw, 14px)/1.07 Georgia, "Times New Roman", serif; letter-spacing: 0; }
   .brand {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
     font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: var(--ink);
@@ -566,12 +568,12 @@
 <body>
   <header class="site-header">
     <div class="wrap hdr-inner">
-      <a class="brand" href="./index.html" aria-label="OpenRilievo BIM v1.0.18 — Home">
+      <a class="brand" href="./index.html" aria-label="OpenRilievo BIM v1.0.18 — Ing. P.Marchione — Home">
         <svg width="28" height="30" viewBox="0 0 34 36" fill="none" stroke="#124ef2" stroke-width="3" aria-hidden="true">
           <path d="M17 2 32 10v16L17 34 2 26V10zM2 10l15 8 15-8M17 18v16"/>
           <circle cx="17" cy="18" r="3" fill="#13c790" stroke="none"/>
         </svg>
-        <span>OpenRilievo BIM</span>
+        <span class="or-site-name">OpenRilievo BIM<em>Ing. P.Marchione</em></span>
         <span class="ver-pill">v1.0.18</span>
       </a>
       <nav class="top-nav" aria-label="Navigazione principale"><a class="lang10" lang="en" href="./en.html" aria-label="EN · English">EN</a>
