@@ -10,7 +10,14 @@ try{
  await p.click('#btnLauncherDemo'); await p.click('#orDemo0'); await p.click('#openDemo');
  const x=await p.evaluate(()=>{
  const s=ProjectStore.state;
- const m=Utils.computeWallMiter(s.walls.find(w=>w.id==="w_int_cor_n"),s.walls);
+ const first=s.walls.find(w=>w.id==="w_int_cor_n");
+ const tail=s.walls.find(w=>w.parentWallCode==="8.3" && w.wallCode==="8.3b");
+ const start=Utils.computeWallMiter(first,s.walls);
+ const m=Utils.computeWallMiter(tail,s.walls);
+ if(Math.abs(start.in2.x-2.40)>.00001 || Math.abs(start.ext2.x-2.40)>.00001 ||
+    Math.hypot(start.in2.x-m.in1.x,start.in2.y-m.in1.y)>.00001 ||
+    Math.hypot(start.ext2.x-m.ext1.x,start.ext2.y-m.ext1.y)>.00001)
+   throw new Error("Discontinuità tra 8.3a e 8.3b");
  return [m.in2.x,m.ext2.x]});
  console.log('Nodo corridoio',x);
  assert.ok(x.every(n=>Math.abs(n)<.00001));

@@ -26,7 +26,17 @@ const Desktop12=(()=>{
   const step=Math.max(7,(dry?.6:.25)*scale);
   for(let i=0;i<l;i+=step){
    if(dry){c.beginPath();c.moveTo(i+4,skin);c.lineTo(i,skin);c.lineTo(i,t-skin);c.lineTo(i+4,t-skin);c.stroke();}
-   else{c.strokeRect(i,skin,step,t-2*skin);c.fillStyle="#f8eadd";for(let j=0;j<3;j++)c.fillRect(i+step*j/3+1,skin+1,step/3-2,t-skin*2-2);}
+   else{
+    const h=t-2*skin,p=Math.max(.56,Math.min(1.65,h*.095)),rows=h>=8?2:1,cols=step<11?3:5;
+    c.lineWidth=.55;c.strokeRect(i,skin,step,h);
+    c.fillStyle="#fff6ec";c.strokeStyle="#b46648";
+    for(let x=0;x<cols;x++)for(let y=0;y<rows;y++){
+      const X=i+x*step/cols+p*.65,Y=skin+y*h/rows+p*.78,W=step/cols-1.3*p,H=h/rows-1.56*p;
+      if(W<=0||H<=0)continue;
+      c.beginPath();if(c.roundRect)c.roundRect(X,Y,W,H,Math.min(W,H)*.18);else c.rect(X,Y,W,H);
+      c.fill();if(H>3)c.stroke()
+    }
+   }
   }c.restore();
  }
  function shower(c,s,w,h){
@@ -109,6 +119,9 @@ const Desktop12=(()=>{
   dlg.innerHTML='<h2>Controllo qualità</h2><p></p><div></div><button class="btn">Chiudi</button> <button class="btn primary">Conferma</button>';
   const s=st(),high=s.openings.filter(o=>o.kind==="window"&&o.height+o.zElevation>(s.walls.find(w=>w.id===o.hostWallId)?.height||s.roomHeight)+1e-6);
   dlg.querySelector("p").textContent=high.length?"Finestre oltre parete • "+high.map(o=>o.code).join(", "):"Nessuna finestra oltre parete.";
+  const summary=document.createElement('p'),issues=CheckRC.scan()
+  summary.textContent=issues.length?'Edificio · '+issues.length+' controlli da rivedere. '+issues.slice(0,15).join(' • '):'Edificio · nessun conflitto rilevato su aperture, incontri a T e passo delle scale.'
+  dlg.querySelector('p').after(summary)
   const list=dlg.querySelector("div"),checks=[];
   if(expert()){
    const rooms=missing();list.textContent=rooms.length?"Nessun radiatore, split caldo o ventilconvettore rilevato. Conferma se il vano è non riscaldato.":"Nessun vano interno senza terminale rilevato.";
@@ -128,7 +141,7 @@ const Desktop12=(()=>{
   for(const [a,b] of [
    ["Vano","Crea vano → imposta le misure. A voce puoi dire «Crea un vano 4 per 3»."],
    ["Muri concatenati","Clicca il primo vertice, punta la direzione e digita 3,50. Invio fissa il tratto e continua. ✓ Fine termina la catena. Esc abbandona il tratto provvisorio."],
-   ["Dati e posizione","Dati progetto riapre indirizzo e proprietà. Comune apre la mappa e il GPS."],
+   ["Dati e posizione","Dati progetto riapre indirizzo e proprietà. In pianta puoi dire «Comune di Sulmona» e «Proprietà Rossi Mario». Comune apre la mappa e il GPS."],
    ["Proprietà","Doppio clic sul vano per impostare il controsoffitto. Prova «Controsoffitto a lastre quota 2,40 vano 1»."],
    ["Impianto FM","In Expert scegli Impianti → Prese o Quadro elettrico. Apri le proprietà per comporre la placca o allegare una foto."],
    ["Verifica","Controllo qualità segnala finestre fuori altezza e in Expert i vani senza terminali rilevati. Il punto RAI è verde per verifica positiva, rosso per esito negativo."]]){
@@ -142,9 +155,8 @@ const Desktop12=(()=>{
   $("fm12").onclick=()=>{fm=!fm;$("fm12").setAttribute("aria-pressed",String(fm));if(fm)st().layers.IMPIANTI_FM=true;Plan2D.render()};
   $("center12").onclick=()=>document.querySelector('[data-tab="view3d"]').classList.contains("active")?WebGL3D.resetCamera():Plan2D.fitView();
   $("fitKitchen").onclick=()=>{const f=ProjectStore.getSelectedObj();if(f?.kind==="kitchen")ProjectStore.fitKitchenToNearestWall(f.id);};
-  $("review12").onclick=review;$("guide12").onclick=guide;
+  $("review12").onclick=review;
   document.addEventListener("click",ev=>{
-   if(ev.target.closest("#sfDone")&&!localStorage.getItem("or.start12")){localStorage.setItem("or.start12","1");setTimeout(()=>{if(!document.querySelector("dialog[open]"))guide()},100)}
    const b=ev.target.closest("button");if(!b)return;
    const tip={btnPickWallChain:"Clic iniziale, punta, digita la misura e premi Invio. ✓ Fine conclude.",btnQuickRoom:"Imposta larghezza e profondità. La prima misura è il lato orizzontale.",btnBgPlanModal:"Verifica la scala su un muro misurato.",fm12:"Doppio clic sulla presa per configurare la placca.",btnToolWall:"Scegli un muro singolo o una catena di segmenti."}[b.id];
    if(tip&&b.id==="fm12")GuidedTour.showFeatureHint("v12"+b.id,tip);

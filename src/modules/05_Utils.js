@@ -49,6 +49,16 @@ const Utils = (() => {
     const eps = 0.08, maxMiter = Math.min(1.25, Math.max(off.th, 0.30) * 2.1);
     const ordered = [...(allWalls || [])].sort((a, b) => (b.thickness || 0.1) - (a.thickness || 0.1));
 
+    // At a split host keep both butt ends straight. Its branch terminates on
+    // the nearest face, even when that face meets two segments at a shared end.
+    function through(o,x,y) {
+      return !!o.parentWallCode && ordered.some(t => t.id!==o.id &&
+        t.parentWallCode===o.parentWallCode &&
+        (Math.hypot(t.x1-x,t.y1-y)<.001 || Math.hypot(t.x2-x,t.y2-y)<.001) &&
+        Math.abs((t.x2-t.x1)*(o.y2-o.y1)-(t.y2-t.y1)*(o.x2-o.x1))<.00001);
+    }
+    joinedStart=through(w,w.x1,w.y1);
+    joinedEnd=through(w,w.x2,w.y2);
     const resolveLCorner = (isStart, o, ov, oOff, oIn1, oIn2, oEx1, oEx2) => {
       const refPt = isStart ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
       const vwx = isStart ? v.ux : -v.ux, vwy = isStart ? v.uy : -v.uy;
@@ -89,7 +99,8 @@ const Utils = (() => {
       const prRef = projectPointOnSegment(refPt.x, refPt.y, o.x1, o.y1, o.x2, o.y2);
       const minD = Math.min(prIn.dist, prEx.dist, prRef.dist);
       const bestPr = prIn.dist <= prEx.dist ? prIn : prEx;
-      if (minD >= eps + 0.02 || (!(w.wallType==="partition" && o.wallType==="external") && (bestPr.t <= 0.01 || bestPr.t >= 0.99))) return null;
+      const seam = bestPr.t<=.01 ? through(o,o.x1,o.y1) : bestPr.t>=.99 && through(o,o.x2,o.y2);
+      if (minD >= eps + 0.02 || (!seam && !(w.wallType==="partition" && o.wallType==="external") && (bestPr.t <= 0.01 || bestPr.t >= 0.99))) return null;
       const dMidIn = projectPointOnSegment(midX, midY, oIn1.x, oIn1.y, oIn2.x, oIn2.y).dist;
       const dMidEx = projectPointOnSegment(midX, midY, oEx1.x, oEx1.y, oEx2.x, oEx2.y).dist;
       const tA = dMidIn <= dMidEx ? oIn1 : oEx1, tB = dMidIn <= dMidEx ? oIn2 : oEx2;
@@ -118,6 +129,19 @@ const Utils = (() => {
         if(a){in1=a.inPt;ext1=a.outPt;joinedStart=true;}
         if(b){in2=b.inPt;ext2=b.outPt;joinedEnd=true;}
         continue;
+      }
+      if(o.parentWallCode && dot<.001) {
+        for(const first of [true,false]){
+          if(first?joinedStart:joinedEnd)continue;
+          const x=first?w.x1:w.x2,y=first?w.y1:w.y2;
+          const end1=Math.hypot(x-o.x1,y-o.y1)<.001||Math.hypot(x-oEx1.x,y-oEx1.y)<.001;
+          const end2=Math.hypot(x-o.x2,y-o.y2)<.001||Math.hypot(x-oEx2.x,y-oEx2.y)<.001;
+          if(!(end1&&through(o,o.x1,o.y1) || end2&&through(o,o.x2,o.y2))) continue;
+          const hit=resolveTJunction(first,o,oIn1,oIn2,oEx1,oEx2);
+          if(!hit)continue;
+          if(first){in1=hit.inPt;ext1=hit.outPt;joinedStart=true;}
+          else{in2=hit.inPt;ext2=hit.outPt;joinedEnd=true;}
+        }
       }
       const sameThick = Math.abs(off.th - oOff.th) <= 0.015;
 
@@ -346,8 +370,8 @@ const Utils = (() => {
       }
       if (inside) deduct += (c.kind === "column_round" ? Math.PI * Math.pow((c.L || 0.3) / 2, 2) : (c.L || 0.3) * (c.P || 0.3));
     }
-    const netArea = Math.max(0.05, +(m.area - deduct).toFixed(2));
-    return { grossArea: +m.area.toFixed(2), netArea, deductedArea: +deduct.toFixed(2), perim: m.perim, cx: m.cx, cy: m.cy };
+    const netArea = Math.max(0.05, +(m.area - deduct).toFixed(6));
+    return { grossArea: +m.area.toFixed(6), netArea, deductedArea: +deduct.toFixed(6), perim: m.perim, cx: m.cx, cy: m.cy };
   }
   // Computes clear internal wall-to-wall span (luce netta interna) trimming any perpendicular wall thickness encroaching on start/end
   function getWallClearSpan(w, allWalls) {

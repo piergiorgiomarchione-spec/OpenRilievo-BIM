@@ -243,9 +243,9 @@ const BIM_CATALOG = {
     {
       family: "elevator", icon: "🛗", name: "Ascensore (Auto-Piani)", sub: "Collegato ai piani dell'edificio", ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR",
       variants: [
-        { id: "elev_4p", label: "4p 130×140", svg: "el_asc", config: "elev_4p", L: 1.30, P: 1.40, capacityKg: 320, autoFloors: true },
-        { id: "elev_dm", label: "DM236 140×160", svg: "el_asc", config: "elev_dm", L: 1.40, P: 1.60, capacityKg: 480, autoFloors: true },
-        { id: "elev_8p", label: "8p 160×180", svg: "el_asc", config: "elev_8p", L: 1.60, P: 1.80, capacityKg: 630, autoFloors: true }
+        { id: "elev_4p", label: "130×140 cm", svg: "el_asc", config: "elev_4p", L: 1.30, P: 1.40, autoFloors: true },
+        { id: "elev_dm", label: "140×160 cm", svg: "el_asc", config: "elev_dm", L: 1.40, P: 1.60, autoFloors: true },
+        { id: "elev_8p", label: "160×180 cm", svg: "el_asc", config: "elev_8p", L: 1.60, P: 1.80, autoFloors: true }
       ]
     },
     {

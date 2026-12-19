@@ -32,48 +32,76 @@ const SurveyFlow=(()=>{
  function start(force=false){
    const st=ProjectStore.state;
    if(by("surveyFlow")||(!force&&(st.walls.length||st.practice?.type||localStorage.getItem("or.skipPractice")==="1")))return;
+   document.querySelector("#introVilla button")?.click();
    const d=panel("Dati progetto",`
-    <button id="sfNow" type="button">Vai direttamente alla pianta →</button><label>Comune<input id="sfCity" autocomplete="off" placeholder="Es. Sulmona"></label>
-    <small>In pianta puoi dettare «Comune di Sulmona» e «Proprietà Rossi Mario».</small>
-    <select aria-label="Comuni corrispondenti" id="sfChoice"></select><div id="sfData" aria-live="polite"></div>
-    <label>Via e civico<input id="sfAddr" maxlength="160" placeholder="Facoltativo"></label>
-    <label>Proprietà<input id="sfOwner" maxlength="180" placeholder="Rossi Mario o denominazione"></label>
-    <label>Cosa devi rilevare?<select id="sfKind"><option>Appartamento</option><option>Villa</option><option>Locale commerciale</option><option>Altro</option></select></label>
-    <label><input id="sfSkip" type="checkbox"> Non chiedere all’avvio</label>
-    <button type="button" onclick="Desktop12.guide()">Prima volta? Comandi</button><button id="sfDone" class="go">Salva e disegna</button><button id="sfPdf">Salva e apri DOCFA</button>
-    <button id="sfMap">Salva e localizza sulla mappa</button>
-    <small>La ricerca locale centra il Comune. Per il civico usa GPS o sposta il segnaposto. Verifica la particella sulla mappa catastale. Il nominativo viene incluso nelle copie della pratica.</small>
-    <details><summary>Prima volta? Guarda le pillole</summary><p>Prova «Disegna stanza 4 per 3», poi «Aggiungi vano su parete 1.2». Puoi correggere le misure prima della conferma del vano adiacente.</p><a href="https://openrilievo.it/guida-strumenti.html" target="_blank" rel="noopener noreferrer">Apri la guida online</a></details>`);
+<label class="projLabel">Nome del rilievo<input id="sfName" maxlength="120" type="text" placeholder="Es. Alloggio B · Piano 1"></label>
+<div class="projCity"><label>Comune<input id="sfCity" autocomplete="off" placeholder="Cerca comune o CAP"></label><label>Prov.<output id="sfProv">—</output></label></div>
+<select aria-label="Comuni corrispondenti" id="sfChoice"></select><div id="sfData" aria-live="polite"></div>
+<label>Indirizzo e civico<input id="sfAddr" maxlength="160" placeholder="Via, numero"></label>
+<label>Proprietà<input id="sfOwner" maxlength="180" placeholder="Nominativo o ente"></label>
+<label class="projTypes">Immobile<select id="sfKind" hidden><option>Appartamento</option><option>Villa</option><option>Edificio</option><option>Altro</option><option>Locale commerciale</option></select></label>
+<div id="kindIcons"></div>
+<label class="projSkip"><input id="sfSkip" type="checkbox"> Non chiedere all’avvio</label>
+<button id="sfDone" class="go">Inizia rilievo →</button>
+<div class="projExtra"><button id="sfPdf" title="Salva e apri il PDF catastale">DOCFA</button><button id="sfMap" title="Salva e localizza">Mappa</button></div>
+<button id="sfNow" hidden type="button">Vai direttamente alla pianta →</button>
+`);
    const city=by("sfCity"),addr=by("sfAddr"),kind=by("sfKind"),choice=by("sfChoice"),owner=by("sfOwner");
-   by("sfNow").onclick=()=>d.close();by("sfNow").hidden=force;
-   by("sfBack").textContent=force?"Annulla":"Salta e disegna";
+   d.classList.add('projB')
+   const initial=st.practice?.type||(/Villetta/i.test(st.name)?'Villa':'')||({MultiFamily:'Edificio',SingleFamily:'Appartamento',Retail:'Locale commerciale'}[st.buildingType]||'Altro')
+   by('sfName').value=st.name==='Nuovo rilievo'?'':st.name||''
+   if(force)by('sfDone').textContent='Salva dati'
+   let kindEdited=false
+   const icons=['M3 4h18v16H3zM12 4v7H3m9 9v-5m0-4h5','M2 11l10-8 10 8M5 9v12h14V9M10 21v-7h4v7','M5 21V3h14v18M9 7h1m4 0h1m-6 4h1m4 0h1m-6 4h1m4 0h1M2 21h20','M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM17 15v6m-3-3h6']
+   function chooseKind(v){
+     kind.value=v
+     for(const el of by('kindIcons').children)el.setAttribute('aria-pressed',el.dataset.kind===(kind.selectedIndex===4?'Altro':v))
+   }
+   for(let j=0;j<4;j++){
+     let el=document.createElement('button');el.type='button';el.dataset.kind=kind.options[j].value
+     el.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[j]+'"/></svg>'+['Alloggio','Villetta','Edificio','Altro'][j]
+     el.onclick=()=>{kindEdited=true;chooseKind(el.dataset.kind);by('moreKind').hidden=j!==3}
+     by('kindIcons').append(el)
+   }
+   const sub=document.createElement('select');sub.id='moreKind';sub.setAttribute('aria-label','Altra tipologia');sub.add(new Option('Altro'));sub.add(new Option('Locale commerciale'));sub.hidden=!['Altro','Locale commerciale'].includes(initial);sub.value=initial
+   sub.onchange=()=>{kindEdited=true;chooseKind(sub.value)}
+   by('kindIcons').after(sub);chooseKind(initial)
+   city.setAttribute('inputmode','search')
+   city.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(choices.length&&choice.selectedIndex<0)choice.selectedIndex=0;if(choices[choice.selectedIndex]){city.value=choices[choice.selectedIndex][0];info();addr.focus()}}})
+
+   by("sfNow").onclick=()=>d.close();by("sfNow").hidden=true;
+   by("sfBack").textContent=force?"Annulla":"Salta";
    by("sfSkip").checked=localStorage.getItem("or.skipPractice")==="1";
    by("sfSkip").onchange=e=>localStorage.setItem("or.skipPractice",e.target.checked?"1":"0");
-   if(UI.isPaMode?.())d.querySelector("a").remove();
+
    let choices=[];
    function info(){
      const c=choices[choice.selectedIndex];
-     by("sfData").textContent=c?`${c[11]} · ${c[3]} · CAP ${c[13].length===1?c[2]:"variabile"} · zona ${c[7]||"N/D"} · ${c[8]??"N/D"} GG · quota ${c[6]??"N/D"} m · temperatura provinciale ${c[9]??"N/D"} °C. Dati da verificare. Posizione iniziale al centro del Comune.`:"Scegli il Comune o prosegui senza località.";
+     by("sfProv").textContent=c?c[1]:'—'
+     choice.hidden=!choices.length||!!c
+     by("sfData").textContent=c?'Zona '+(c[7]||'—')+'   ·   '+(c[8]??'—')+' GG   ·   '+(c[6]??'—')+' m s.l.m.':city.value.trim()?'Scegli un comune valido':'Zona climatica e gradi giorno'
    }
    function lookup(){
      const text=city.value.trim().replace(/[.,]$/,"");
      const m=text.match(/^(.*?)\bcomune\s+(?:di\s+)?(.+)$/i);
      if(m){const via=m[1].match(/\b((?:via|viale|piazza|corso|strada|vicolo|largo|località)\s+.+)/i);if(via)addr.value=via[1].trim().replace(/(?:\s+(?:nel|del|in))?[, ]*$/i,"");}
-     for(const o of kind.options)if(text.toLowerCase().includes(o.value.toLowerCase()))kind.value=o.value;
+  
      const q=m?m[2]:text;
      const hits=q?SiteClimate.matchedComuni(q):[];
      choices=hits.length?hits:q?SiteClimate.searchComuni(q,24):[];
      choice.replaceChildren(...choices.map(c=>new Option(c[0]+" ("+c[1]+")",c[3])));
      choice.selectedIndex=hits.length===1?0:-1;choice.hidden=!choices.length;info();
    }
-   city.oninput=lookup;choice.onchange=info;
+   city.oninput=lookup;choice.onchange=()=>{if(choices[choice.selectedIndex])city.value=choices[choice.selectedIndex][0];info()};
    city.value=st.site?.comune||"";addr.value=st.practice?.address||st.site?.indirizzo||"";owner.value=st.practice?.owner||"";
    lookup();if(st.practice?.type)kind.value=st.practice.type;
    function save(action){
      const c=choices[choice.selectedIndex];
      if(city.value.trim()&&!c){by("sfMessage").textContent="Seleziona un Comune dalla lista.";return}
      if(st!==ProjectStore.state)return d.close();
-     ProjectStore.snapshot();st.practice={type:kind.value,owner:owner.value.trim(),address:addr.value.trim()};
+     ProjectStore.snapshot();st.name=by('sfName').value.trim()||st.name||'Nuovo rilievo';
+     if(kindEdited)st.buildingType=({'Edificio':'MultiFamily','Villa':'SingleFamily','Appartamento':'SingleFamily','Locale commerciale':'Retail','Altro':'Unknown'})[kind.value]||'Unknown';
+     st.practice={...st.practice,type:kind.value,owner:owner.value.trim(),address:addr.value.trim()};
      if(c&&st.site?.belfiore!==c[3])st.site={comune:c[0],prov:c[1],cap:c[13].length===1?c[2]:"",belfiore:c[3],lat:c[4],lon:c[5],alt:c[6],zona:c[7],gg:c[8],tEst:c[9]};
      if(!c)st.site={comune:"",prov:"",cap:"",zona:"",lat:null,lon:null,gg:null,alt:null,tEst:null};
      st.site.indirizzo=st.practice.address;ProjectStore.emit("practice");d.close();if(action)by(action).click();

@@ -83,11 +83,15 @@ const Security = (() => {
       const rawLayers = Array.isArray(w && w.layers) ? w.layers.slice(0, 12).map(ly => ({
         name: safeStr(ly && ly.name, 64, "Strato"),
         thickness: safeNum(ly && ly.thickness, 0.001, 1.5, 0.10),
-        lambda: safeNum(ly && ly.lambda, 0.01, 5.0, 0.45)
+        lambda: safeNum(ly && ly.lambda, 0.01, 5.0, 0.45),
+        mu:ly?.mu!=null?safeNum(ly.mu,1,1000000,10):undefined,
+        density:ly?.density!=null?safeNum(ly.density,1,10000,1000):undefined
       })) : undefined;
       return {
         id: wid,
         wallCode: safeStr(w && w.wallCode, 16, ""),
+        layerSource:safeStr(w?.layerSource,96,""),
+        thermalClimate:Array.isArray(w?.thermalClimate)&&w.thermalClimate.length===12&&w.thermalClimate.every(row=>Array.isArray(row)&&row.length===4)?w.thermalClimate.map(row=>row.map((v,k)=>safeNum(v,k%2?0:-65,k%2?100:75,k%2?60:15))):undefined,
         globalId: safeIfcGuid(w && w.globalId, usedGuids, migrationLog, `${floorLabel}.wall.${wid}`),
         ifcClass: (w && w.wallType === "parapet") ? "IfcRailing" : "IfcWall",
         x1: safeNum(w && w.x1, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.x1`),
@@ -176,7 +180,7 @@ const Security = (() => {
         globalId: safeIfcGuid(o.globalId, usedGuids, migrationLog, `${floorLabel}.opening.${oid}`),
         voidGlobalId: o.voidGlobalId ? safeIfcGuid(o.voidGlobalId, usedGuids, migrationLog, `${floorLabel}.opening.${oid}.void`) : undefined,
         ifcClass: o.kind === "door" ? "IfcDoor" : (o.kind === "aperture" ? "IfcOpeningElement" : "IfcWindow"),
-        kind: ["door", "window", "french_door", "aperture"].includes(o.kind) ? o.kind : "window",
+        kind:o.doorType==="basculante"?"door":["door", "window", "french_door", "aperture"].includes(o.kind) ? o.kind : "window",
         code: safeStr(o.code, 16, "OP" + (i + 1)), isEntrance: !!o.isEntrance,
         hostWallId: safeId(o.hostWallId), distanceFromStart: safeNum(o.distanceFromStart, 0, 500, 0.2),
         width: safeNum(o.width, 0.25, 10, 0.90), height: safeNum(o.height, 0.30, 5, 2.10),
@@ -320,7 +324,7 @@ const Security = (() => {
         id: sid, globalId: safeIfcGuid(st0 && st0.globalId, usedGuids, migrationLog, `${floorLabel}.stair.${sid}`),
         ifcClass: isElev ? "IfcTransportElement" : "IfcStair",
         predefinedType: isElev ? "ELEVATOR" : undefined,
-        kind: isElev ? "elevator" : "stair",
+        kind: isElev ? "elevator" : "stair",rcSteps:st0?.rcSteps===true,
         config: isElev ? safeStr(st0 && st0.config, 24, "elev_4p") : (["1_rampa", "2_rampe_u", "2_rampe_l"].includes(st0 && st0.config) ? st0.config : "1_rampa"),
         label: safeStr(st0 && st0.label, 48, isElev ? "Ascensore" : "Vano Scala"),
         x: safeNum(st0 && st0.x, -2000, 2000, 0), y: safeNum(st0 && st0.y, -2000, 2000, 0), z: 0,
@@ -331,9 +335,10 @@ const Security = (() => {
         H: safeNum(st0 && st0.H, 0.8, 6, 2.7), climbDir: (st0 && st0.climbDir === "DX") ? "DX" : "SX",
         autoFloors: isElev ? (st0.autoFloors !== false) : undefined,
         floorsCount: isElev ? safeNum(st0 && st0.floorsCount, 1, 20, 1) : undefined,
+        liftGroup:isElev&&st0.liftGroup?safeId(st0.liftGroup,""):undefined,
         servedFloorIds: (isElev && Array.isArray(st0.servedFloorIds)) ? st0.servedFloorIds.slice(0, 20).map(x => safeId(x, "fl")) : undefined,
         shaftId: (isElev && st0.shaftId) ? safeId(st0.shaftId, "shaft") : undefined,
-        capacityKg: isElev ? safeNum(st0 && st0.capacityKg, 150, 5000, 480) : undefined,
+        capacityKg: isElev && Number.isFinite(st0?.capacityKg) ? safeNum(st0.capacityKg, 150, 5000, 480) : undefined,
         rotDeg: safeNum(st0 && st0.rotDeg, -360, 720, 0)
       };
     });

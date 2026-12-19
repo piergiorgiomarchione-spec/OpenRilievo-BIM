@@ -2221,7 +2221,7 @@ const CadastralAI = (() => {
         id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: "IfcTransportElement", predefinedType: "ELEVATOR",
         kind: "elevator", config: "elev_dm", label: "Ascensore (Rilevato)",
         x: cx, y: cy, z: 0, L: ew, P: eh, H: stH,
-        autoFloors: true, floorsCount: nCurFloors, capacityKg: 480, rotDeg: 0
+        autoFloors: true, floorsCount: nCurFloors, rotDeg: 0
       });
       stairWorldBoxes.push({ minX: Math.min(x1, x2) - 0.20, maxX: Math.max(x1, x2) + 0.20, minY: Math.min(y1, y2) - 0.20, maxY: Math.max(y1, y2) + 0.20 });
     }

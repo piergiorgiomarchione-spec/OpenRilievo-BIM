@@ -14,7 +14,7 @@ await p.fill('#sfCity','L’appartamento si trova in via Roma 24 nel comune di S
 await p.fill('#sfOwner','Rossi Mario');
 assert.equal(await p.inputValue('#sfAddr'),'via Roma 24');
 await p.click('#sfDone');
-await p.click('dialog.dialog12 button.primary');
+await p.waitForSelector('#surveyFlow',{state:'detached'});
 assert.deepEqual(await p.evaluate(()=>[ProjectStore.state.site.comune,ProjectStore.state.practice.owner]),['Sulmona','Rossi Mario']);
 assert.deepEqual(await p.evaluate(()=>{
  VoiceCmd.run("Comune di Torino");VoiceCmd.run("Proprietà Mario Verdi");

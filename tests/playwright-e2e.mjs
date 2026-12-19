@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.15.html");
+const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.16-RC2.1.html");
 const landUrl = "file://" + path.resolve("index.html");
 const outDir = path.resolve(process.env.OR_SCREENSHOTS_DIR || (await import("node:os")).tmpdir(), "openrilievo-e2e");
 fs.mkdirSync(outDir, { recursive: true });
@@ -69,7 +69,7 @@ for (const [label, vp, btnId] of [["basic_390x844", { width: 390, height: 844 },
   if (label.startsWith("expert")) {
     await page.evaluate(() => { ProjectStore.loadDemoVilletta(); });
     await page.click('[data-tab="view3d"]');
-    await page.waitForTimeout(450);
+    await page.waitForSelector(".dim3d-pill.wall-red", {timeout: 10000});
     const pills3d = await page.locator(".dim3d-pill.wall-red").count();
     assert.ok(pills3d > 0, "3D quotes must be visible by default");
   }

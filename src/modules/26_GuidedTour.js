@@ -31,7 +31,7 @@ function details(i,fromPlan=false){
  const sum=k=>rows.reduce((s,r)=>s+r[k],0),ext=sum('external');
  d.insertAdjacentHTML('beforeend','<div class="orDrawing">'+art(i)+'</div><div class="orMetrics"><b>'+number(sum("area"))+' m²<small>Superficie interna</small></b><b>'+number(sum("volume"))+' m³<small>Volume interno</small></b><b>'+sum("rooms")+'<small>Vani interni</small></b></div>'+
  rows.map(r=>'<p class="orFloor"><b>'+r.code+'</b> '+number(r.area)+' m² · '+number(r.volume)+' m³ · '+r.rooms+' vani <strong>H '+number(r.h)+' m</strong></p>').join('')+
- (ext?'<p>Balconi esclusi dal totale · '+number(ext)+' m²</p>':'')+(i===2?'<small>Inclusi box, cantine e spazi comuni. Geometria semplificata dal modello IFC di esempio.</small>':'')+
+ (ext?'<p>Balconi esclusi dal totale · '+number(ext)+' m²</p>':'')+(i===2?'<small>Inclusi box, cantine e spazi comuni. Due alloggi speculari per piano. Interno B arredato.</small>':'')+
  '<button class="orGo" id="openDemo">Apri '+titles[i].toLowerCase()+' →</button>');
  d.querySelector('#openDemo').onclick=async()=>{
   if(fromPlan){
@@ -39,7 +39,9 @@ function details(i,fromPlan=false){
    if(!await UI.askConfirm("Carica DEMO","Sostituire il rilievo aperto con la demo? Salva prima eventuali modifiche.","Carica DEMO"))return;
   }
   d.close();ProjectStore.resetDemo(i);if(!fromPlan)UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
-  document.querySelector('[data-tab="plan2d"]').click();Plan2D.fitView();
+  document.querySelector('[data-tab="plan2d"]').click();
+   if(i){ProjectStore.state.layers.ABACHI_2D=false;by('btnAbaco2D')?.classList.remove('active');WebGL3D.setWallLabels(false);WebGL3D.setRoomLabels(false);WebGL3D.showAllFloors3D=false}
+   requestAnimationFrame(()=>{Plan2D.fitView();WebGL3D.resetCamera()});
  };
  d.showModal();
 }
@@ -52,12 +54,13 @@ function init(){
  });
  toggle.onclick=()=>{list.hidden=!list.hidden;toggle.setAttribute('aria-expanded',String(!list.hidden))};
  by('orPrivacy').onclick=()=>{const d=modal('Modalità PA');d.insertAdjacentHTML('beforeend','<p>Nasconde gli indirizzi in archivio e disattiva le mappe online e la dettatura esterna. Restano disponibili i comandi digitati.</p>');d.showModal()};
+ InstallLauncher.init();
  const logo=by('logoReplay'),svg=logo.querySelector('svg');
  function replay(auto){
   cancelAnimationFrame(svg.frame);
-  if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,2600);
+  if(auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(svg,1,6500);
   const start=performance.now();
-  function frame(t){draw(svg,1,t-start);if(t-start<2500)svg.frame=requestAnimationFrame(frame)}
+  function frame(t){draw(svg,1,t-start);if(t-start<6500)svg.frame=requestAnimationFrame(frame)}
   frame(start);
  }
  logo.onclick=()=>replay(false);replay(true);
@@ -88,7 +91,9 @@ return '<svg class="art" viewBox="0 0 120 92" aria-hidden="true" style="stroke:#
 function draw(svg,i,t){
 const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
 let lift=i?ease((t-650)/950):1,shift=i?ease((t-280)/1000):1,turn=i?ease((t-1150)/1350):ease(t/2050);
-let a=i?.21*shift+(.785398-.21)*turn:Math.PI/4+2*Math.PI*turn,tilt=1-.5*shift;
+// Four complete rotations follow the original transition from plan to volume.
+const spin=ease((t-2050)/4450);
+let a=i?.21*shift+(.785398-.21)*turn+8*Math.PI*spin:Math.PI/4+2*Math.PI*turn,tilt=1-.5*shift;
 let pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[19*(x*Math.cos(a)-y*Math.sin(a)),19*(x*Math.sin(a)+y*Math.cos(a))]);
 let near=pts.reduce((n,p,k)=>p[1]>pts[n][1]?k:n,0),p=(k,z)=>[pts[(k+4)%4][0],pts[(k+4)%4][1]*tilt+(1-2*z)*16*lift],s='';
 function line(points,c,w=4,opacity=1){s+='<polyline points="'+points.map(x=>x.join(',')).join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+opacity+'"/>'}

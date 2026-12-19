@@ -62,7 +62,7 @@ const OpeningReview = (() => {
   function cycleOpening(opId) {
     if (!active) return;
     const op = (ProjectStore.state.openings || []).find(o => o.id === opId);
-    if (!op) return;
+    if(!op||op.doorType==="basculante")return;
     const cur = getStateKey(op);
     const nxt = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length];
     applyKindToOpening(op, nxt);
@@ -78,7 +78,7 @@ const OpeningReview = (() => {
     const rooms = ProjectStore.state.rooms || [];
     for (const op of (ProjectStore.state.openings || [])) {
       const w = ProjectStore.getWallById(op.hostWallId);
-      if (!w || op._revState === "none") continue;
+      if(!w||op.doorType==="basculante"||op._revState==="none")continue;
       let match = (w.wallType === targetWallType);
       if (targetWallType === "partition" && !match) {
         // Also treat any opening with internal rooms on BOTH sides (e.g. thick internal spine wall) as internal!

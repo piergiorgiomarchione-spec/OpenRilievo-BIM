@@ -1,7 +1,7 @@
 const WebGL3D = (() => {
   const canvas = document.getElementById("canvas3D"), gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: true });
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = true;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
@@ -291,7 +291,7 @@ const WebGL3D = (() => {
     floorMeshes = [];
     const rms = (st.rooms && st.rooms.length) ? st.rooms.filter(r => r.poly && r.poly.length >= 3) : [];
     const slabCol = [0.82, 0.84, 0.87, 1];
-    for (const rm of rms) {
+    for (const rm of rms.flatMap(VillaTools.tiles)) {
       const freq=rm.floorMat==="cotto"?1/1.8:rm.floorMat==="parquet"?1/2.16:1/1.8;
       const fPoly = rm.poly, fm = Utils.polygonMetrics(fPoly), fVerts = [];
       const isExtRm = Utils.isRoomExternal(rm);
@@ -339,7 +339,14 @@ const WebGL3D = (() => {
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
       const wOff = m.off || Utils.getWallOffsets(w);
       const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
+      if(VillaTools.demo()&&isPar&&w.railingType==="ringhiera"){
+        const colBar=isSel?hiCol:[.16,.22,.28,1],p=(d,z,L,D,H)=>pushBox(wallTarget,w.x1+v.ux*d+v.nx*wOff.dMid,w.y1+v.uy*d+v.ny*wOff.dMid,z,L,D,H,v.angle,colBar)
+        p(v.len/2,w.height-.025,v.len,.055,.05);p(v.len/2,.095,v.len,.035,.035)
+        let n=Math.ceil(v.len/.115)
+        for(let i=0;i<=n;i++)p(v.len*i/n,w.height/2,.024,.024,w.height)
+      } else {
       let cur=0; for(const op of ops){addSeg(cur,op.distanceFromStart,0,w.height);if(op.zElevation>0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,0,op.zElevation);if(op.zElevation+op.height<w.height-0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,op.zElevation+op.height,w.height);cur=op.distanceFromStart+op.width;} addSeg(cur,v.len,0,w.height);
+      }
       const offN = wOff.dMid;
       pickables.push({type:"wall",id:w.id,priority:3,cx:(w.x1+w.x2)/2+v.nx*offN,cy:w.height/2,cz:-((w.y1+w.y2)/2+v.ny*offN),hx:v.len/2,hy:w.height/2,hz:w.thickness/2,yaw:v.angle});
       const bCol=isSel?[0.1,0.8,1,1]:(thermalMode3D?[0.34,0.40,0.48,0.68]:[0.22,0.74,0.97,0.8]), zB=0.016, ln=(a,b,z,c)=>lines.push(a.x,z,-a.y,0,1,0,...c,b.x,z,-b.y,0,1,0,...c);
@@ -384,13 +391,13 @@ const WebGL3D = (() => {
         if (c.kind==="column_round") pushCyl(tris,c.x,c.y,0,c.H,c.L/2,16,col); else pushBox(tris,c.x,c.y,c.H/2,c.L,c.P,c.H,(c.rotDeg||0)*Math.PI/180,col);
         pickables.push({type:"column",id:c.id,priority:1,cx:c.x,cy:c.H/2,cz:-c.y,hx:c.L/2,hy:c.H/2,hz:c.P/2,yaw:(c.rotDeg||0)*Math.PI/180});
       }
-      for (const sr of (st.stairs || [])) {
-        const isSel = sel && sel.type === "stair" && sel.id === sr.id;
+      for (const sr of VillaTools.visibleSteps(st)) {
+        const isSel = !sr.lower && sel && sel.type === "stair" && sel.id === sr.id;
         const yaw = (sr.rotDeg || 0) * Math.PI / 180, c = Math.cos(yaw), s = Math.sin(yaw);
         const flipY = sr.climbDir === "DX" ? -1 : 1;
         const sb = (lx, ly, lz, sx, sy, sz, col) => {
           const fly = ly * flipY;
-          pushBox(tris, sr.x + lx*c - fly*s, sr.y + lx*s + fly*c, lz, sx, sy, sz, yaw, isSel ? hiCol : col);
+          pushBox(tris, sr.x + lx*c - fly*s, sr.y + lx*s + fly*c, lz-(sr.lower?sr.H:0), sx, sy, sz, yaw, isSel ? hiCol : col);
         };
         if (sr.kind === "elevator") {
           const flCount = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
@@ -416,45 +423,37 @@ const WebGL3D = (() => {
         const H = sr.H || st.roomHeight, rw = Utils.clamp(sr.rampW || 1.05, 0.70, sr.P);
         const midL = Math.max(0, sr.midLandingL || 0), endL = Math.max(0, sr.endLandingL || 0);
         const stepCol = [0.84, 0.86, 0.89, 1], landCol = [0.76, 0.79, 0.83, 1];
-        const nTot = Math.max(6, Math.round(H / 0.175));
-        if (sr.config === "1_rampa") {
-          const runTotal = Math.max(0.6, sr.L - endL - midL);
-          const n1 = midL > 0.05 ? Math.floor(nTot / 2) : nTot, n2 = nTot - n1;
-          const x0 = -sr.L / 2;
-          if (midL > 0.05) {
-            const run1 = runTotal / 2, stW1 = run1 / n1;
-            for (let i = 0; i < n1; i++) { const h = ((i + 1) / nTot) * H; sb(x0 + (i + 0.5) * stW1, 0, h / 2, stW1 + 0.01, sr.P, h, stepCol); }
-            const hMid = (n1 / nTot) * H;
-            sb(x0 + run1 + midL / 2, 0, hMid - 0.10, midL, sr.P, 0.20, landCol);
-            const stW2 = (runTotal / 2) / Math.max(1, n2);
-            for (let i = 0; i < n2; i++) { const h = ((n1 + i + 1) / nTot) * H; sb(x0 + run1 + midL + (i + 0.5) * stW2, 0, h / 2, stW2 + 0.01, sr.P, h, stepCol); }
-          } else {
-            const stW = runTotal / nTot;
-            for (let i = 0; i < nTot; i++) { const h = ((i + 1) / nTot) * H; sb(x0 + (i + 0.5) * stW, 0, h / 2, stW + 0.01, sr.P, h, stepCol); }
+        const nTot = VillaTools.stairs(sr).n;
+        const rise=H/nTot,landing=(x,y,L,P,h)=>sb(x,y,h-.085,L,P,.17,landCol)
+        const flight=(x,y,dx,dy,run,width,base,count)=>{
+          const step=run/(count-1)
+          for(let i=0;i<count;i++){
+            const z=(base+i+1)*rise,px=x+i*step*dx,py=y+i*step*dy
+            sb(px+dx*.012,py+dy*.012,z-rise/2,dx?.024:width,dy?.024:width,rise,stepCol)
+            if(i<count-1)sb(px+dx*step/2,py+dy*step/2,z-.0275,dx?step:width,dy?step:width,.055,stepCol)
           }
-          if (endL > 0.05) sb(sr.L / 2 - endL / 2, 0, H - 0.10, endL, sr.P, 0.20, landCol);
-        } else if (sr.config === "2_rampe_u") {
-          const rW2 = Math.min(rw, sr.P * 0.48), ml = Math.max(midL, 0.70);
-          const n1 = Math.floor(nTot / 2), n2 = nTot - n1;
-          const run1 = Math.max(0.5, sr.L - ml), stW1 = run1 / n1;
-          for (let i = 0; i < n1; i++) { const h = ((i + 1) / nTot) * H; sb(-sr.L/2 + (i + 0.5)*stW1, -sr.P/2 + rW2/2, h/2, stW1 + 0.01, rW2, h, stepCol); }
-          const hMid = (n1 / nTot) * H;
-          sb(sr.L/2 - ml/2, 0, hMid - 0.10, ml, sr.P, 0.20, landCol);
-          const run2 = Math.max(0.5, sr.L - ml - endL), stW2 = run2 / Math.max(1, n2);
-          for (let i = 0; i < n2; i++) { const h = ((n1 + i + 1) / nTot) * H; sb(sr.L/2 - ml - (i + 0.5)*stW2, sr.P/2 - rW2/2, h/2, stW2 + 0.01, rW2, h, stepCol); }
-          if (endL > 0.05) sb(-sr.L/2 + endL/2, sr.P/2 - rW2/2, H - 0.10, endL, rW2, 0.20, landCol);
-        } else {
-          const rW2 = Math.min(rw, Math.min(sr.L, sr.P) * 0.48), ml = Math.max(midL, rW2);
-          const n1 = Math.floor(nTot / 2), n2 = nTot - n1;
-          const run1 = Math.max(0.5, sr.L - ml), stW1 = run1 / n1;
-          for (let i = 0; i < n1; i++) { const h = ((i + 1) / nTot) * H; sb(-sr.L/2 + (i + 0.5)*stW1, -sr.P/2 + rW2/2, h/2, stW1 + 0.01, rW2, h, stepCol); }
-          const hMid = (n1 / nTot) * H;
-          sb(sr.L/2 - ml/2, -sr.P/2 + rW2/2, hMid - 0.10, ml, rW2, 0.20, landCol);
-          const run2 = Math.max(0.5, sr.P - rW2 - endL), stW2 = run2 / Math.max(1, n2);
-          for (let i = 0; i < n2; i++) { const h = ((n1 + i + 1) / nTot) * H; sb(sr.L/2 - rW2/2, -sr.P/2 + rW2 + (i + 0.5)*stW2, h/2, rW2, stW2 + 0.01, h, stepCol); }
-          if (endL > 0.05) sb(sr.L/2 - rW2/2, sr.P/2 - endL/2, H - 0.10, rW2, endL, 0.20, landCol);
         }
-        pickables.push({ type: "stair", id: sr.id, priority: 1, cx: sr.x, cy: H / 2, cz: -sr.y, hx: sr.L / 2, hy: H / 2, hz: sr.P / 2, yaw });
+        let x=-sr.L/2,y=-sr.P/2
+        if(sr.config==='1_rampa'){
+          const run=Math.max(.2,sr.L-endL-midL)
+          if(midL>.05){
+            flight(x,0,1,0,run/2,sr.P,0,nTot/2);landing(x+run/2+midL/2,0,midL,sr.P,H/2)
+            flight(x+run/2+midL,0,1,0,run/2,sr.P,nTot/2,nTot/2)
+          }else flight(x,0,1,0,run,sr.P,0,nTot)
+          if(endL>.05)landing(-x-endL/2,0,endL,sr.P,H)
+        }else{
+          const u=sr.config==='2_rampe_u',wide=Math.min(rw,sr.P*.49),ml=Math.max(midL,wide),len=Math.max(.2,sr.L-ml)
+          flight(x,y+wide/2,1,0,len,wide,0,nTot/2)
+          landing(-x-ml/2,u?0:y+wide/2,ml,u?sr.P:wide,H/2)
+          if(u){
+            flight(-x-ml,-y-wide/2,-1,0,Math.max(.2,len-endL),wide,nTot/2,nTot/2)
+            if(endL>.05)landing(x+endL/2,-y-wide/2,endL,wide,H)
+          }else{
+            flight(-x-wide/2,y+wide,0,1,Math.max(.2,sr.P-wide-endL),wide,nTot/2,nTot/2)
+            if(endL>.05)landing(-x-wide/2,-y-endL/2,wide,endL,H)
+          }
+        }
+        if(!sr.lower)pickables.push({ type: "stair", id: sr.id, priority: 1, cx: sr.x, cy: H / 2, cz: -sr.y, hx: sr.L / 2, hy: H / 2, hz: sr.P / 2, yaw });
       }
     }
 
@@ -1076,7 +1075,7 @@ const WebGL3D = (() => {
         const flRooms = fl.rooms || [];
         const ghostWallCol = [0.76, 0.80, 0.86, 0.42];
         const ghostSlabCol = [0.68, 0.72, 0.78, 0.35];
-        for (const rm of flRooms) {
+        for (const rm of flRooms.flatMap(VillaTools.tiles)) {
           if (!rm.poly || rm.poly.length < 3) continue;
           const fm = Utils.polygonMetrics(rm.poly);
           for (let i = 0; i < rm.poly.length; i++) {
@@ -1201,39 +1200,32 @@ const WebGL3D = (() => {
       svgLines.push(head(p1.x, p1.y, -ux, -uy));
     };
 
-    // 1. WALLS: Separate ID badge on top + RED arrowed length dimension at -0.30 m from top edge!
+    const wallTags=[], reserved=[];
     for (const w of (showWallLabels ? st.walls : [])) {
       if (!ProjectStore.isLayerOn(w.wallType==="external"?"MURI_ESTERNI":"MURI_INTERNI_TRAMEZZI")) continue;
-      const v = Utils.wallVec(w), inN = w.innerSide;
-      const mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
-
-      // Discreet Wall ID badge (separated from length!) at top edge of wall
-      if (w.wallCode) {
-        const spId = projectToScreen3D(mx - v.nx * inN * (w.thickness * 0.5), my - v.ny * inN * (w.thickness * 0.5), w.height + 0.04, mvp);
-        if (spId) htmlPills += `<span class="dim3d-wall-id" style="left:${spId.x.toFixed(1)}px;top:${spId.y.toFixed(1)}px;">${Security.escHtml(w.wallCode)}</span>`;
-      }
-
-      // RED arrowed dimension line at z = w.height - 0.30 m on the inner face!
-      const zDim = Math.max(0.40, w.height - 0.30);
-      const offIn = 0.04 * inN;
-      const pStart = projectToScreen3D(w.x1 + v.nx * offIn, w.y1 + v.ny * offIn, zDim, mvp);
-      const pEnd   = projectToScreen3D(w.x2 + v.nx * offIn, w.y2 + v.ny * offIn, zDim, mvp);
-      const pMid   = projectToScreen3D(mx + v.nx * offIn, my + v.ny * offIn, zDim, mvp);
-      addArrowLine(pStart, pEnd, "rgba(239, 68, 68, 0.58)", 1.5, "5,4");
-      if (pMid) {
-        htmlPills += `<button class="dim3d-pill wall-red" style="left:${pMid.x.toFixed(1)}px;top:${pMid.y.toFixed(1)}px;" onclick="UI.editWallLengthInline('${Security.safeId(w.id)}')">${Utils.fmtDim(v.len, st.unit)} ${st.unit}</button>`;
-      }
+      const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dMid;
+      const pos=t=>projectToScreen3D(w.x1+v.ux*t+v.nx*off,w.y1+v.uy*t+v.ny*off,w.height+.045,mvp);
+      const pStart=pos(0),pEnd=pos(v.len),pMid=pos(v.len/2);
+      if(!pStart||!pEnd||!pMid)continue;
+      const active=sel?.type==='wall' && sel.id===w.id;
+      const span=Math.hypot(pStart.x-pEnd.x,pStart.y-pEnd.y);
+      if(span<29&&!active)continue;
+      addArrowLine(pStart,pEnd,active?'#ba302e':'rgba(172, 44, 44, 0.65)',active?2:1.25,'5,4');
+      wallTags.push({w,pStart,pEnd,pMid,active,len:v.len,span});
     }
 
     // 2. OPENINGS vs ROOMS 3D TOGGLE (Stacked 3-line room badges + RAI dot + Thermal exposures, all XSS-escaped!):
     if (showRoomLabels || thermalMode3D) {
+      const shown=[];
       for (const rm of (st.rooms || [])) {
         if (!rm.poly || rm.poly.length < 3) continue;
         const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
         const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, Schedules.getRaiRatio(), Schedules.getGlassFactor());
         const dotCol = rai.status==="pending" ? "#f59e0b" : rai.status === "ok" ? "#22c55e" : (rai.status === "ko" ? "#ef4444" : "#94a3b8");
-        const spR = projectToScreen3D(m.cx, m.cy, thermalMode3D ? (rm.height || st.roomHeight) * 0.55 : 0.45, mvp);
+        const spot=VillaTools.tag(rm,m),spR = projectToScreen3D(spot.x, spot.y, thermalMode3D ? (rm.height || st.roomHeight) * 0.55 : 0.45, mvp);
         if (spR) {
+          if(shown.some(p=>Math.abs(p.x-spR.x)<120&&Math.abs(p.y-spR.y)<56))continue
+          shown.push(spR);reserved.push({...spR,w:Math.max(108,String(rm.use||"").length*6.6+21),h:54})
           const volLine = thermalMode3D && !Utils.isRoomExternal(rm) ? ` • ${(m.netArea*(rm.height||st.roomHeight)).toFixed(1)}m³` : "";
           htmlPills += `<div class="dim3d-pill room-3d" style="left:${spR.x.toFixed(1)}px;top:${spR.y.toFixed(1)}px;"><span class="r-code">${Security.escHtml(rm.code)}</span><span class="r-use">${Security.escHtml(rm.use)}</span><span class="r-sub"><span style="width:6px;height:6px;border-radius:50%;background:${dotCol};display:inline-block;"></span>${m.netArea.toFixed(2).replace(".", ",")} m²${volLine}</span></div>`;
         }
@@ -1256,7 +1248,7 @@ const WebGL3D = (() => {
         const sp = projectToScreen3D(w.x1 + v.ux * midA, w.y1 + v.uy * midA, (op._revState === "none" ? w.height * 0.5 : op.zElevation + op.height * 0.55), mvp);
         if (!sp) continue;
         const stInfo = OpeningReview.styleOf(op);
-        htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" onclick="OpeningReview.cycleOpening('${Security.escAttr(op.id)}')">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
+        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" onclick="OpeningReview.cycleOpening('${Security.escAttr(op.id)}')">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
       }
     }
     for (const op of (!_revOn && showOpeningLabels ? st.openings : [])) {
@@ -1268,7 +1260,7 @@ const WebGL3D = (() => {
       const sp = projectToScreen3D(p.x, p.y, op.zElevation + op.height * 0.55, mvp);
       if (sp) {
         const style = isOpSel ? "border-color:#38bdf8;background:rgba(3,105,161,0.92);color:#fff;" : "opacity:0.88;border-color:#94a3b8;";
-        htmlPills += `<button class="dim3d-pill op-tag" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;${style}" onclick="UI.editOpeningDimsInline('${Security.safeId(op.id)}')"><span class="op-code">${Security.escHtml(op.code)}</span><span class="op-dim">${Utils.fmtDim(op.width,st.unit)}×${Utils.fmtDim(op.height,st.unit)}</span></button>`;
+        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;${style}" onclick="UI.editOpeningDimsInline('${Security.safeId(op.id)}')"><span class="op-code">${Security.escHtml(op.code)}</span><span class="op-dim">${Utils.fmtDim(op.width,st.unit)}×${Utils.fmtDim(op.height,st.unit)}</span></button>`;
       }
       if (isOpSel && w) {
         const v = Utils.wallVec(w), offIn = 0.06 * w.innerSide;
@@ -1319,7 +1311,7 @@ const WebGL3D = (() => {
             else if (obj.variant === "sq_90") dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.L,st.unit)} ${st.unit})`;
             else dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.P,st.unit)} ${st.unit})`;
           }
-          htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;" onclick="UI.editObjDimsInline()"><span class="op-code">${Security.escHtml(obj.label)}</span><span class="op-dim">${Security.escHtml(dimTxt)}</span></button>`;
+          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;" onclick="UI.editObjDimsInline()"><span class="op-code">${Security.escHtml(obj.label)}</span><span class="op-dim">${Security.escHtml(dimTxt)}</span></button>`;
         }
         const dists3D = Utils.computeObjectWallDistances(obj, st.walls);
         const zDim = Math.min(Math.max(0.35, (obj.H || 0.8) * 0.45), 1.35);
@@ -1344,7 +1336,7 @@ const WebGL3D = (() => {
           let mainTitle = obj.label, sub = `(H=${Utils.fmtDim(obj.zElevation,st.unit)} ${st.unit})`;
           if (isBoiler) { mainTitle = "Caldaia"; sub = obj.kw ? `${obj.kw} kW` : ""; }
           else if (isWaterH) sub = `(${obj.liters || 80} L • ${obj.kw || "1.5"} kW)`;
-          htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" onclick="ProjectStore.inspectorOpen=true"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
+          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" onclick="ProjectStore.inspectorOpen=true"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
         }
         if (p.wall) {
           const wv = Utils.wallVec(p.wall), offIn = 0.08 * (p.wall.innerSide || 1);
@@ -1389,6 +1381,48 @@ const WebGL3D = (() => {
     if (pX) htmlPills += `<span class="axis3d-lbl" style="left:${pX.x.toFixed(1)}px;top:${pX.y.toFixed(1)}px;color:#ef4444;">X</span>`;
     if (pY) htmlPills += `<span class="axis3d-lbl" style="left:${pY.x.toFixed(1)}px;top:${pY.y.toFixed(1)}px;color:#22c55e;">Y</span>`;
     if (pZ) htmlPills += `<span class="axis3d-lbl" style="left:${pZ.x.toFixed(1)}px;top:${pZ.y.toFixed(1)}px;color:#3b82f6;">Z</span>`;
+    // Each number and its length stay inside one button. Try several positions
+    // along the projected wall before suppressing a label in a dense view.
+    if(wallTags.length) {
+      const area=box.getBoundingClientRect();
+      const taken=[];
+      const reserve=(x,y,w,h)=>taken.push({x,y,w,h});
+      for(const node of document.querySelectorAll('#bar3DControls,#miniMenu,#pane-view3d .left-dock,#btnPassa2D,#badge3D')) {
+        const q=node.getBoundingClientRect();
+        if(q.width && q.height)reserve(q.x-area.x+q.width/2,q.y-area.y+q.height/2,q.width,q.height);
+      }
+      for(const p of reserved)reserve(p.x,p.y,p.w,p.h);
+      const free=(x,y,width,height)=>x>=width/2+3 && x<=area.width-width/2-3 &&
+        y>=height/2+3 && y<=area.height-height/2-3 &&
+        !taken.some(a=>Math.abs(a.x-x)<(a.w+width)/2+4 && Math.abs(a.y-y)<(a.h+height)/2+4);
+      wallTags.sort((a,b)=>Number(b.active)-Number(a.active)||b.span-a.span);
+      for(const tag of wallTags){
+        const {w,pStart,pEnd,pMid,active,len}=tag;
+        const code=String(w.wallCode||''), label=Utils.fmtDim(len,st.unit)+' '+st.unit;
+        const width=Math.ceil((code.length+label.length)*6.8)+23, height=24;
+        const dx=pEnd.x-pStart.x,dy=pEnd.y-pStart.y;
+        let pos=null;
+        const offsets=active?[0,-25,25,-49,49,-73,73]:[0,-24,24];
+        for(const h of offsets){
+          for(const k of [0,-.17,.17,-.31,.31]){
+            const x=pMid.x+k*dx,y=pMid.y+k*dy+h;
+            if(free(x,y,width,height)){pos={x,y,h};break}
+          }
+          if(pos)break;
+        }
+        if(!pos)continue;
+        const {x,y,h}=pos;
+        reserve(x,y,width,height);
+        if(h)svgLines.push('<line x1="'+x+'" x2="'+x+'" y1="'+(y-h)+'" y2="'+y+'" stroke="#8c3d32" stroke-width="1"/>');
+        htmlPills+='<button type="button" class="dim3d-pill wall-red wallMeasure'+(active?' selectedMeasure':'')+
+          '" data-wall="'+Security.escAttr(w.id)+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+
+          'px" aria-label="'+Security.escAttr('Parete '+code+', lunghezza '+label+'. Modifica lunghezza')+
+          '" onclick="UI.editWallLengthInline(\''+Security.safeId(w.id)+'\')">'+
+          (code?'<span class="dim3d-wall-id">'+Security.escHtml(code)+'</span>':'')+
+          '<span class="wallMeasureValue">'+Security.escHtml(label)+'</span></button>';
+      }
+    }
+
     box.innerHTML = `<svg id="svg3DDims">${svgLines.join("")}</svg>` + htmlPills;
   }
   function drawTex(buf,cnt,mvp,alpha,tex) {
@@ -1576,7 +1610,7 @@ const WebGL3D = (() => {
     },
     onDoubleTap(pt) {
       const hit = hitPickables(pt.x, pt.y);
-      if (hit) ProjectStore.setSelected({ type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx }, true);
+      if (hit) ProjectStore.setSelected({ type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx }, true); else this.onZoom(1.6);
     }
   });
 
@@ -1611,9 +1645,11 @@ const WebGL3D = (() => {
       rebuildScene();
       Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
     }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
+    setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
     setWallLabels(on){ showWallLabels=!!on; const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); render(); return showWallLabels; },
     toggleWallLabels(){ return WebGL3D.setWallLabels(!showWallLabels); },
+    followStorey(dz){orbit.ty+=dz;rebuildScene();UI.positionMiniMenu()},
     get showFloor2DSheet() { return showFloor2DSheet; }, get showAllFloors3D() { return showAllFloors3D; }, set showAllFloors3D(v) { showAllFloors3D = !!v; rebuildScene(); },
     has2DSource() { return !!((typeof Plan2D !== "undefined" && Plan2D.bgPlan && Plan2D.bgPlan.img) || ProjectStore.dxfUnderlay); },
     syncFloor2DBtn() { const b = document.getElementById("btnFloor2D3D"); if (!b) return; const ok = WebGL3D.has2DSource(); b.disabled = !ok; if (!ok && showFloor2DSheet) { showFloor2DSheet = false; b.classList.remove("active"); } },
@@ -1634,8 +1670,19 @@ const WebGL3D = (() => {
       if(st.walls.length){
         let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
         for(const w of st.walls){minX=Math.min(minX,w.x1,w.x2);maxX=Math.max(maxX,w.x1,w.x2);minY=Math.min(minY,w.y1,w.y2);maxY=Math.max(maxY,w.y1,w.y2);}
-        const span=Math.max(3, Math.hypot(maxX-minX, maxY-minY));
-        orbit={yaw:0.58,pitch:0.62,dist:Utils.clamp(span*1.25,4.5,140),tx:(minX+maxX)/2,ty:1.0,tz:-(minY+maxY)/2};
+        const floors=showAllFloors3D?ProjectStore.getAllFloorsData():[];
+        let center=1,extra=0;
+        if(floors.length>1){
+          const z0=Math.min(...floors.map(f=>f.elevation||0)), z1=Math.max(...floors.map(f=>(f.elevation||0)+(f.height||2.7)));
+          const active=floors.find(f=>f.id===st.activeFloorId);
+          center=(z0+z1)/2-(active?.elevation||0);extra=(z1-z0)*.62;
+          for(const fl of floors)for(const w of fl.walls||[]){
+            minX=Math.min(minX,w.x1,w.x2);maxX=Math.max(maxX,w.x1,w.x2);
+            minY=Math.min(minY,w.y1,w.y2);maxY=Math.max(maxY,w.y1,w.y2);
+          }
+        }
+        const span=Math.max(3, Math.hypot(maxX-minX, maxY-minY))+extra;
+        orbit={yaw:canvas.clientWidth<600?.12:.35,pitch:canvas.clientWidth<600?1.13:1.04,dist:Utils.clamp(span*Math.max(1.18,(canvas.clientWidth<600?1.44:1.19)*canvas.clientHeight/Math.max(1,canvas.clientWidth)),4.5,140),tx:(minX+maxX)/2,ty:center,tz:-(minY+maxY)/2};
       } else { orbit={yaw:0.58,pitch:0.62,dist:8.0,tx:2.5,ty:1.0,tz:-2.0}; }
       render(); UI.positionMiniMenu();
     } };

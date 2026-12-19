@@ -146,8 +146,8 @@ const UI = (() => {
 
     const isBgSel = sel.type === "bgplan";
     const isNorthSel = sel.type === "north";
-    const canRot = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || (sel.type === "opening" && obj.kind === "door")));
-    const canMir = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "stair" || (sel.type === "opening" && obj.kind !== "window")));
+    const canRot = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || (sel.type === "opening" && obj.kind === "door" && obj.doorType!=="basculante")));
+    const canMir = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "stair" || (sel.type === "opening" && obj.kind !== "window" && obj.doorType!=="basculante")));
     const isWallSel = (sel.type === "wall" || sel.type === "wall_endpoint");
     const isParSel = isWallSel && obj && obj.wallType === "parapet";
     const objStyles = (!isBgSel && !isParSel) ? getObjectStyleOptions(sel, obj) : null;
@@ -382,7 +382,7 @@ const UI = (() => {
           kind: "elevator", config: v.config || "elev_4p", label: `Ascensore (${v.label})`,
           x: st.station360.x, y: st.station360.y, z: 0,
           L: v.L || 1.30, P: v.P || 1.40, H: st.roomHeight,
-          autoFloors: true, floorsCount: nFl, capacityKg: v.capacityKg || 480, rotDeg: 0
+          autoFloors: true, floorsCount: nFl, rotDeg: 0
         };
         if (!st.stairs) st.stairs = [];
         st.stairs.push(elv);
@@ -398,6 +398,9 @@ const UI = (() => {
           H: st.roomHeight, climbDir: "SX", rotDeg: 0
         };
         if (!st.stairs) st.stairs = [];
+        const fs=ProjectStore.getAllFloorsData(),here=fs.find(f=>f.id===st.activeFloorId);
+        const above=fs.filter(f=>f.elevation>here.elevation).sort((a,b)=>a.elevation-b.elevation)[0];
+        if(above)sr.H=above.elevation-here.elevation; VillaTools.fit(sr);
         st.stairs.push(sr);
         ProjectStore.setSelected({ type: "stair", id: sr.id }, true);
       } else {
@@ -524,7 +527,7 @@ const UI = (() => {
     }
   }
 
-  function renderInspector(st, sel) {
+  function renderInspector(st, sel) { document.querySelectorAll(".stairHint").forEach(el=>el.remove());
     const panel = document.getElementById("inspector"), title = document.getElementById("inspTitle"), body = document.getElementById("inspBody");
     const obj = ProjectStore.getSelectedObj();
     if (!sel || !obj || !ProjectStore.inspectorOpen) { panel.classList.remove("open"); return; }
@@ -628,12 +631,15 @@ const UI = (() => {
         <button class="btn sm" onclick="ProjectStore.toggleMultiWallMode()">🧱 Multi-Muro (${ProjectStore.selectedWallIds.size})</button>
         <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.detectWallMicroGaps(0.25,true)">🔍 Micro-Gap</button>
       </div>`;
+      if(obj.wallType==="external"&&document.body.classList.contains("mode-expert")){
+        const b=document.createElement("button");b.id="heatOpen";b.textContent="Stratigrafia · U e Glaser";b.type="button";b.onclick=()=>Envelope.open(obj.id);actDiv.prepend(b)
+      }
       body.appendChild(actDiv);
     } else if (sel.type === "opening") {
       const hostW = ProjectStore.getWallById(obj.hostWallId);
       const wLen = hostW ? Utils.wallVec(hostW).len : 4;
       const distDX = Math.max(0, +(wLen - (obj.distanceFromStart + obj.width)).toFixed(3));
-      title.textContent = `🚪 ${obj.code} (${obj.ifcClass})`;
+      title.textContent = obj.doorType==="basculante"?"Basculante · "+obj.code:`🚪 ${obj.code} (${obj.ifcClass})`;
       addT("Codice",obj.code,v=>obj.code=v);
       addN("Dist. SX (m)",obj.distanceFromStart,0.05,v=>{ obj.distanceFromStart=Utils.clamp(v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
       addN("Dist. DX (m)",distDX,0.05,v=>{ obj.distanceFromStart=Utils.clamp(wLen-obj.width-v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
@@ -657,7 +663,7 @@ const UI = (() => {
       if(obj.kind==="window" && obj.height+obj.zElevation>(hostW?.height||ProjectStore.state.roomHeight)+1e-6){
 const note=document.createElement("p");note.textContent="🔴 Finestra oltre la parete. Controlla altezza e parapetto.";body.append(note);}
       setDimension('height','Altezza (m)',obj.kind==="window"?Math.max(20,obj.height):nominal?(hostW?.height||ProjectStore.state.roomHeight||3)-(obj.zElevation||0):3);
-      if (obj.kind==="door") {
+      if (obj.kind==="door" && obj.doorType!=="basculante") {
         addC("Porta di ingresso (≥ 90 cm)", !!obj.isEntrance, v => {
           obj.isEntrance = v;
           if (v && obj.width < 0.90) obj.width = 0.90;
@@ -665,7 +671,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         });
       }
       if (obj.kind==="french_door") addS("Ante",obj.leaves||2,Array.from({length:6},(_,i)=>[i+1,i===0?"1 Anta":(i+1)+" Ante"]),v=>obj.leaves=Number(v));
-      if (obj.kind==="door") {
+      if (obj.kind==="door" && obj.doorType!=="basculante") {
         addS("Apertura", obj.doorType||"battente", [["battente","Battente"],["scorrevole","Scorrevole"],["basculante","Basculante"],["varco","Varco (Apertura libera)"]], v=>{ if (v==="varco") { obj.kind="aperture"; obj.archStyle="rect"; obj.isEntrance=false; } else { obj.doorType=v; } });
       }
       if (obj.kind==="door" && !["basculante","scorrevole"].includes(obj.doorType)) { addS("Verso",obj.swingDir,[["SX","SX"],["DX","DX"]],v=>obj.swingDir=v); addS("Senso",obj.swingSense,[["spingere","A spingere"],["tirare","A tirare"]],v=>obj.swingSense=v); }
@@ -897,19 +903,23 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       }
       addN("Larghezza Vano L (m)", obj.L, 0.05, v => obj.L = Utils.clamp(v, 0.80, 4.0));
       addN("Profondità Vano P (m)", obj.P, 0.05, v => obj.P = Utils.clamp(v, 0.80, 4.0));
-      addN("Portata (kg)", obj.capacityKg || 480, 50, v => obj.capacityKg = Utils.clamp(Math.round(v), 150, 5000));
+
       addN("Rotazione (°)", obj.rotDeg || 0, 15, v => obj.rotDeg = ((v % 360) + 360) % 360);
     } else if (sel.type === "stair") {
-      const nSteps = Math.max(4, Math.round((obj.H || st.roomHeight) / 0.175));
-      title.textContent = `🪜 ${obj.label} (~${nSteps} alzate • IfcStair)`;
-      addS("Configurazione", obj.config||"1_rampa", [["1_rampa","1 Rampa dritta"],["2_rampe_u","2 Rampe a U"],["2_rampe_l","2 Rampe a L"]], v=>{ obj.config=v; obj.label="Vano Scala "+(v==="1_rampa"?"1 Rampa":(v==="2_rampe_u"?"2 Rampe U":"2 Rampe L")); if(v!=="1_rampa"&&obj.P<2.0)obj.P=2.30; });
+      const kin=VillaTools.stairs(obj),nSteps=kin.n;
+      title.textContent = obj.label+" · "+nSteps+" alzate · "+(kin.ok?"Passo regolare":"Controlla ingombro");
+      addS("Configurazione", obj.config||"1_rampa", [["1_rampa","1 Rampa dritta"],["2_rampe_u","2 Rampe a U"],["2_rampe_l","2 Rampe a L"]], v=>{ obj.config=v; obj.label="Vano Scala "+(v==="1_rampa"?"1 Rampa":(v==="2_rampe_u"?"2 Rampe U":"2 Rampe L")); if(v!=="1_rampa"&&obj.P<2.0)obj.P=2.30; if(v==="1_rampa"){obj.P=obj.rampW;obj.midLandingL=0;}VillaTools.fit(obj); });
       addN("Lunghezza L (m)", obj.L, 0.05, v => obj.L = Utils.clamp(v, 1.40, 12));
       addN("Larghezza P (m)", obj.P, 0.05, v => obj.P = Utils.clamp(v, 0.80, 8));
       addN("Largh. Rampa (m)", obj.rampW||1.05, 0.05, v => obj.rampW = Utils.clamp(v, 0.70, 3.0));
       addN("Pianer. Interm. (m)", obj.midLandingL||0, 0.05, v => obj.midLandingL = Utils.clamp(v, 0, 4.0));
-      addN("Pianer. Finale (m)", obj.endLandingL||1.00, 0.05, v => obj.endLandingL = Utils.clamp(v, 0, 4.0));
+      addN("Pianer. Finale (m)", obj.endLandingL??1.00, 0.05, v => obj.endLandingL = Utils.clamp(v, 0, 4.0));
       addN("Dislivello H (m)", obj.H||st.roomHeight, 0.05, v => obj.H = Utils.clamp(v, 0.80, 6.0));
-      addS("Senso Salita", obj.climbDir||"SX", [["SX","Salita SX"],["DX","Salita DX"]], v => obj.climbDir = v);
+      if(obj.config!=="1_rampa")addS("Svolta salendo", obj.climbDir||"SX", [["SX","A sinistra"],["DX","A destra"]], v => obj.climbDir = v);
+      const note=document.createElement("div");note.style.cssText="padding:10px;background:#eff5fa;color:#142d41;margin:8px 0;font-size:13px;border-radius:8px;line-height:1.55";
+      note.textContent="Alzata "+kin.a.toFixed(2)+" cm · pedata "+kin.p1.toFixed(1)+(Math.abs(kin.p1-kin.p2)>.02?" / "+kin.p2.toFixed(1):"")+" cm · 2a+p "+(2*kin.a+kin.p1).toFixed(2)+" cm. "+(kin.ok?"":"Rivedi le misure. ")+"Obiettivo 62–64 cm, a ≤ 17, p 26–32 cm. Verificare sempre lo spazio disponibile.";
+      const adapt=document.createElement("button");adapt.className="btn";adapt.textContent="Adatta la lunghezza";adapt.style.cssText="margin-top:8px;background:#23527e;color:white";
+      adapt.onclick=()=>{ProjectStore.snapshot();VillaTools.fit(obj);ProjectStore.emit("p")};note.appendChild(adapt);title.parentElement.after(note);note.classList.add("stairHint");
       addN("Rotazione (°)", obj.rotDeg||0, 15, v => obj.rotDeg = ((v%360)+360)%360);
     }
   }
@@ -952,7 +962,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const btnAllFl3D = document.getElementById("btnAllFloors3D");
     if (btnAllFl3D) btnAllFl3D.addEventListener("click", () => {
       WebGL3D.showAllFloors3D = !WebGL3D.showAllFloors3D;
-      btnAllFl3D.classList.toggle("active", WebGL3D.showAllFloors3D);
+      btnAllFl3D.classList.toggle("active", WebGL3D.showAllFloors3D); btnAllFl3D.setAttribute("aria-pressed",String(WebGL3D.showAllFloors3D)); WebGL3D.resetCamera();
       Utils.toast(WebGL3D.showAllFloors3D ? "🏢 Tutti i piani visibili in 3D" : "🏢 Solo piano attivo in 3D");
     });
     document.addEventListener("keydown", e => {
@@ -1994,12 +2004,16 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   function updateDynamicBadges() {
     const d = Schedules.computeData(), st = ProjectStore.state;
     const b2 = document.getElementById("badge2DMetrics");
-    if (b2) b2.innerHTML = `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol.Risc: <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Esterni: ${d.totExt.toFixed(2)} m²`;
+    if (b2) b2.innerHTML = `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol. netto <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Esterni: ${d.totExt.toFixed(2)} m²`;
     const b3 = document.getElementById("badge3DMetrics");
+    const floorName=st.floors?.find(f=>f.id===st.activeFloorId)?.code||'PT'
+    const head3d=document.querySelector('#badge3D .tb-head')
+    if(head3d)head3d.textContent='Piano '+floorName
+
     const site = st.site || {};
     if (b3) b3.innerHTML = WebGL3D.thermalMode3D
-      ? `Sup.Netta: <b>${d.totF.toFixed(2)} m²</b> • Vol.Netto Risc: <b>${d.totV.toFixed(2)} m³</b><br>S/V: <b>${d.svRatio.toFixed(2)} m⁻¹</b> • ${Security.escHtml(site.comune||"")} Z.${Security.escHtml(site.zona||"ND")} • N:${Math.round(st.northDeg||0)}°`
-      : `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol.Risc: <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Est: ${d.totExt.toFixed(2)} m²`;
+      ? `Sup.Netta: <b>${d.totF.toFixed(2)} m²</b> • Vol. riscaldato <b>${d.rooms.reduce((v,r,i)=>v+(VillaTools.heated(st.rooms[i],st)?r.vol:0),0).toFixed(2)} m³</b><br>S/V: <b>${d.svRatio.toFixed(2)} m⁻¹</b> • ${Security.escHtml(site.comune||"")} Z.${Security.escHtml(site.zona||"ND")} • N:${Math.round(st.northDeg||0)}°`
+      : `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol. netto <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Est: ${d.totExt.toFixed(2)} m²`;
     const scBtn = document.getElementById("btnSiteClimate");
     if (scBtn) scBtn.textContent = `📍 ${site.comune || "Comune"} (Z.${site.zona || "ND"})`;
     const qhBtn = document.getElementById("btnQuickHeight");
@@ -2011,12 +2025,18 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const sig = allFl.map(f => `${f.id}:${f.code}:${f.elevation}`).join("|") + "::" + st.activeFloorId;
       if (flSel.dataset.sig !== sig) {
         flSel.dataset.sig = sig;
-        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>🏢 ${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(1)}m)</option>`).join("");
+        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>🏢 ${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(2).replace(".",",")} m)</option>`).join("");
       }
       if (flDel) flDel.style.display = allFl.length > 1 ? "inline-flex" : "none";
     }
+    const wrap=document.getElementById("floorCtrlWrap");
+    if(wrap)wrap.classList.toggle("singleFloor",allFl.length<2);
+    const dxfOne=document.getElementById("dxfOne"), dxfAll=document.getElementById("dxfAll");
+    if(dxfOne)dxfOne.textContent="DXF · Piano attivo "+(allFl.find(f=>f.id===st.activeFloorId)?.code||'PT');
+    if(dxfAll){dxfAll.hidden=allFl.length<2;dxfAll.textContent="ZIP · Tutti i piani ("+allFl.length+" DXF)";}
+    const f3=document.getElementById("floor3d"); if(f3&&flSel){f3.innerHTML=flSel.innerHTML;f3.value=st.activeFloorId;f3.hidden=flSel.options.length<2}
     const bAllFl3D = document.getElementById("btnAllFloors3D");
-    if (bAllFl3D) bAllFl3D.classList.toggle("active", !!WebGL3D.showAllFloors3D);
+    if(bAllFl3D){bAllFl3D.classList.toggle("active",!!WebGL3D.showAllFloors3D);bAllFl3D.setAttribute("aria-pressed",String(!!WebGL3D.showAllFloors3D));}
     const pm = document.getElementById("lblPreviewMode");
     if (pm) { pm.textContent = "Carica DEMO"; pm.classList.toggle("live", !st.isDemo); }
     const s360 = document.getElementById("selRoom360");
@@ -2028,7 +2048,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   }
 
   function _opDisplayTitle(op) {
-    const kindLbl = op.kind === "door" ? "Porta" : (op.kind === "window" ? "Finestra" : (op.kind === "french_door" ? "Porta-Finestra" : "Apertura"));
+    const kindLbl = op.doorType==="basculante"?"Basculante":op.kind === "door" ? "Porta" : (op.kind === "window" ? "Finestra" : (op.kind === "french_door" ? "Porta-Finestra" : "Apertura"));
     const ic = op.kind === "door" ? "🚪" : (op.kind === "aperture" ? "🏛️" : "🪟");
     return `${ic} ${op.code} — ${kindLbl}`;
   }
@@ -2620,6 +2640,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       return null;
     }
     if (sel.type === "opening") {
+      if(obj.doorType==="basculante")return null;
       if (obj.kind === "door") {
         return {
           title: "🚪 Stile Porta / Varco",
@@ -2679,7 +2700,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         title: "🛗 Modello Ascensore",
         items: fam.variants.map(v => ({
           id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.config === v.config,
-          apply: (o) => { o.config = v.config; o.label = `Ascensore (${v.label})`; o.L = v.L; o.P = v.P; o.capacityKg = v.capacityKg; }
+          apply: (o) => { o.config = v.config; o.label = `Ascensore (${v.label})`; o.L = v.L; o.P = v.P; }
         }))
       };
     }
@@ -2689,7 +2710,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         title: "🪜 Configurazione Scala",
         items: fam.variants.map(v => ({
           id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.config === v.config,
-          apply: (o) => { o.config = v.config; o.label = `Vano Scala ${v.label}`; o.L = v.L; o.P = v.P; o.rampW = v.rampW; o.midLandingL = v.midLandingL; o.endLandingL = v.endLandingL; }
+          apply: (o) => { o.config = v.config; o.label = `Vano Scala ${v.label}`; o.L = v.L; o.P = v.P; o.rampW = v.rampW; o.midLandingL = v.midLandingL; o.endLandingL = v.endLandingL; VillaTools.fit(o); }
         }))
       };
     }
@@ -2874,7 +2895,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { switchTab, boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

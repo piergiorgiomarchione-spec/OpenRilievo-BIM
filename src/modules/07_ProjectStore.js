@@ -1,3 +1,438 @@
+const VillaTools=(()=>{
+ const $=n=>document.getElementById(n),demo=()=>!!(ProjectStore.state.isDemo && /Villetta|Palazzina/i.test(ProjectStore.state.name))
+ const rad=(id,hostWallId,distanceFromStart,side,L=.8)=>({id,globalId:Utils.ifcGuid(),ifcClass:'IfcSpaceHeater',predefinedType:'RADIATOR',family:'radiator',variant:'alluminio',kind:'radiator',layer:'IMPIANTI_IDRAULICI',label:'Radiatore',mat:'Alluminio',elements:Math.round(L*10),L:Math.round(L*10)/10,H:.60,hostWallId,distanceFromStart,zElevation:.16,side})
+ function heated(r,fl){
+  if(Utils.isRoomExternal(r))return false
+  if(r.heatSurvey==="yes")return true
+  return (fl.electrical||[]).some(e=>{
+   if(!['radiator','fancoil','ac_split'].includes(e.kind)||e.hvacMode==='cool')return false
+   let x=e.x,y=e.y
+   if(e.hostWallId){
+    let w=fl.walls.find(w=>w.id===e.hostWallId)
+    if(!w)return false
+    const v=Utils.wallVec(w),off=Utils.getWallMountedOffset(w,e.side,.12)
+    x=w.x1+v.ux*e.distanceFromStart+v.nx*off;y=w.y1+v.uy*e.distanceFromStart+v.ny*off
+   }
+   return Utils.pointInPoly(x,y,r.poly)
+  })
+ }
+ function totals(){
+  let sum={gross:0,volume:0,heat:0,heatV:0,ext:0,count:0,with:0}
+  for(let fl of ProjectStore.getAllFloorsData())for(let rm of fl.rooms||[]){
+   let a=Utils.computeRoomNetArea(rm,fl.walls,fl.columns).netArea
+   if(Utils.isRoomExternal(rm)){sum.ext+=a;continue}
+   let v=a*Utils.getRoomEffectiveHeight(rm,fl.height).hm
+   sum.gross+=a;sum.volume+=v;sum.count++
+   if(heated(rm,fl)){sum.heat+=a;sum.heatV+=v;sum.with++}
+  }
+  return sum
+ }
+ function numbers(d,st){
+  let s=totals(),f=ProjectStore.getAllFloorsData().find(f=>f.id===st.activeFloorId)
+  const n=x=>x.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const card=(k,v)=>'<div class="kpi-card"><div class="k-lbl">'+k+'</div><div class="k-val">'+v+'</div></div>'
+  return '<div class="kScope">INTERO EDIFICIO · '+s.with+' / '+s.count+' vani riscaldati rilevati o dichiarati</div>'+card('Interna netta',n(s.gross)+' m²')+card('Esterna',n(s.ext)+' m²')+card('Volume interno',n(s.volume)+' m³')+card('Sup. riscaldata',n(s.heat)+' m²')+card('Vol. riscaldato',n(s.heatV)+' m³')+
+   '<div class="kScope activeScope">Piano attivo <select aria-label="Piano degli abachi" id="pickSched">'+$('selFloor2D').innerHTML+'</select> <span>'+(d.rooms.length?n(d.totF)+' m² interni · '+n(d.totV)+' m³ netti · S/V '+n(d.svRatio)+' · RAI '+d.raiOk+' positivi, '+d.raiKoCount+' sotto soglia, '+(d.raiPending?d.raiPending+' da verificare':'nessuna misura pendente'):'Nessun vano disegnato su questo piano. Scegli un piano con vani.')+'</span></div>'
+ }
+ let pending=null
+ function stop(){
+  pending=null;$('termTip')?.remove();$('canvas2D').style.cursor=''
+ }
+ function begin(r){
+  stop()
+  const st=ProjectStore.state
+  if(!r||Utils.isRoomExternal(r)||heated(r,st))return
+  pending={room:r.id,floor:st.activeFloorId}
+  UI.switchTab('plan2d');Plan2D.setTool('select');ProjectStore.setSelected({type:'room',id:r.id},false)
+  const msg=document.createElement('div');msg.id='termTip';msg.innerHTML='<span></span><select id="radSize" aria-label="Larghezza del radiatore"><option value=".8">80 cm</option><option value=".6">60 cm</option><option value="1">100 cm</option></select><button type="button">Annulla</button>'
+  msg.querySelector('span').textContent=r.code+' · Tocca una parete del vano per inserire un radiatore.'
+  msg.querySelector('button').onclick=()=>{stop();UI.switchTab('schedules')}
+  document.body.appendChild(msg);requestAnimationFrame(()=>Plan2D.fitView())
+ }
+ function place(e){
+  if(!pending)return
+  e.preventDefault();e.stopImmediatePropagation()
+  const st=ProjectStore.state,r=st.rooms.find(x=>x.id===pending.room),box=$('canvas2D').getBoundingClientRect()
+  if(!r||pending.floor!==st.activeFloorId){stop();return}
+  const a=Plan2D.screenToWorld(e.clientX-box.left,e.clientY-box.top),sz=+$('radSize').value
+  let best=null,dist=.43
+  for(let w of st.walls){
+   if(w.wallType==='parapet'||w.height<.8)continue
+   let v=Utils.wallVec(w),d=(a.x-w.x1)*v.ux+(a.y-w.y1)*v.uy
+   if(d<sz/2+.04||d>v.len-sz/2-.04)continue
+   if(st.openings.some(o=>o.hostWallId===w.id&&d+sz/2>o.distanceFromStart&&d-sz/2<o.distanceFromStart+o.width&&o.zElevation<.80))continue
+   for(let side of [-1,1]){
+    let off=Utils.getWallMountedOffset(w,side,.12),x=w.x1+v.ux*d+v.nx*off,y=w.y1+v.uy*d+v.ny*off
+    if(![-sz/2,0,sz/2].every(q=>Utils.pointInPoly(x+q*v.ux,y+q*v.uy,r.poly)))continue
+    let sep=Math.hypot(x-a.x,y-a.y)
+    if(sep<dist){best={w,d,side};dist=sep}
+   }
+  }
+  if(!best){$('termTip').querySelector('span').textContent='Scegli un tratto libero del vano '+r.code+', lontano da spigoli e porte.';return}
+  let el=rad(Utils.uid('rad'),best.w.id,best.d,best.side,sz)
+  ProjectStore.snapshot();st.electrical.push(el);delete r.heatSurvey;stop()
+  ProjectStore.emit('p');ProjectStore.setSelected({type:'electrical',id:el.id},false);Utils.toast('Radiatore inserito · '+r.code+' · Abaco aggiornato')
+ }
+ function stairs(s){
+  const u=s.config==='2_rampe_u',l=s.config==='2_rampe_l',h=100*s.H, rw=s.rampW||1,mid=+s.midLandingL||0,end=+s.endLandingL||0
+  const flights=u||l||mid>.05
+  let n=Math.max(flights?4:2,Math.ceil(h/17-1e-8))
+  if(flights&&n%2)n++
+  let a=h/n,pp=63-2*a,count=flights?n/2-1:n-1
+  let run1=u?s.L-mid:l?s.L-mid:flights?(s.L-mid-end)/2:s.L-end,run2=u?run1-end:l?s.P-rw-end:run1
+  const p1=100*run1/count,p2=100*run2/count
+  const ok=[p1,p2].every(p=>p>=26-1e-6&&p<=32+1e-6&&p+2*a>=62-1e-6&&p+2*a<=64+1e-6)&&(!u||(mid>=rw&&s.P>=rw*2))&&(!l||mid>=rw)
+  return {n,a,count,p1,p2,ok,pp}
+ }
+ function fit(s){
+  const f=stairs(s),p=Math.max(26,Math.min(32,f.pp)),run=f.count*p/100,rw=s.rampW||1
+  if(s.config==='2_rampe_u'){s.endLandingL=0;s.midLandingL=Math.max(rw,s.midLandingL||0);s.L=run+s.midLandingL;s.P=Math.max(2*rw+.1,s.P)}
+  else if(s.config==='2_rampe_l'){s.midLandingL=rw;s.L=run+rw;s.P=run+rw+(s.endLandingL||0)}
+  else s.L=run*(s.midLandingL>.05?2:1)+(s.midLandingL||0)+(s.endLandingL||0)
+  return s
+ }
+ function tag(r,m){
+  if(!demo())return {x:m.cx,y:m.cy}
+  if(r.code.endsWith('-C'))return {x:10,y:3.37}
+  if(/-[AB]7$/.test(r.code))return {x:r.code.includes('-A')?4.7:15.3,y:5.82}
+  if(/^[A-Z0-9]+-[AB]4$/.test(r.code)&&r.use==='Disimpegno')return {x:r.code.includes('-A')?2:11.3,y:5.08}
+  if(r.use==='Soggiorno e cucina'&&r.code.startsWith('PT-'))return {x:r.code.includes('-A')?3.12:10.18,y:2.27}
+  if(r.use==='Soggiorno e cucina')return {x:r.code.includes('-A')?4.08:15.92,y:1.55}
+  if(r.use==='Vano scala')return {x:10,y:7.8}
+  return {x:m.cx,y:m.cy}
+ }
+ function tiles(r){
+  const pts=r.poly
+  if(!pts||pts.length<5||pts.some((v,i)=>{let b=pts[(i+1)%pts.length];return Math.abs(b.x-v.x)>.0001&&Math.abs(b.y-v.y)>.0001}))return [r]
+  const xs=[...new Set(pts.map(v=>v.x))].sort((a,b)=>a-b),ys=[...new Set(pts.map(v=>v.y))].sort((a,b)=>a-b),parts=[]
+  if(xs.length*ys.length>3000)return [r]
+  for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+    const x=xs[i-1],y=ys[j-1],b=xs[i],t=ys[j]
+    if(Utils.pointInPoly((x+b)/2,(y+t)/2,pts))parts.push({...r,poly:[{x,y},{x:b,y},{x:b,y:t},{x,y:t}]})
+  }
+  return parts.length?parts:[r]
+ }
+ function visibleSteps(st){
+  if(!demo()&&!(st.stairs||[]).some(t=>t.liftGroup)&&!ProjectStore.getAllFloorsData().some(f=>f.stairs?.some(t=>t.rcSteps)))return st.stairs||[]
+  let fs=ProjectStore.getAllFloorsData(),i=fs.findIndex(x=>x.id===st.activeFloorId)
+  if(i<1||(st.stairs||[]).some(s=>s.kind==='stair'))return st.stairs||[]
+  return [...st.stairs||[],...fs[i-1].stairs.filter(s=>s.kind==='stair').map(s=>({...s,lower:true}))]
+ }
+ function guide(){
+  const key='orRC2_intro'
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{}
+  const steps=[['#btnVoiceBar','Voce','In pianta puoi dire «Comune di Sulmona» o «Proprietà Rossi Mario».'],['#btnQuickRoom','Crea vano','Inserisci le dimensioni per disegnare la prima stanza.'],['#btnToolWall','Pareti','Disegna una parete o prolunga una catena di muri.'],['#selFloor2D','Piani','Cambia piano qui o dal selettore nella vista 3D.'],['[data-tab="view3d"]','Modello 3D','Esplora un piano o sovrapponi gli altri livelli.'],['[data-tab="schedules"]','Abachi','Confronta i piani e verifica quali vani hanno un terminale.']]
+  for(const s of steps)if(!document.querySelector(s[0])?.getClientRects().length)s[0]=({'#btnQuickRoom':'#bbRoom','#btnVoiceBar':'#bbMic','#btnToolWall':'#bbWall'})[s[0]]||s[0];for(let j=steps.length-1;j>=0;j--)if(!document.querySelector(steps[j][0])?.getClientRects().length)steps.splice(j,1)
+  if(!steps.length){try{localStorage.removeItem(key)}catch{};return}
+  let n=0,highlight,card=document.createElement('div')
+  card.id='introVilla';card.setAttribute('role','dialog');card.innerHTML='<b></b><p></p><div><button>Salta</button><button>Avanti</button></div>'
+  document.body.appendChild(card)
+  function end(){card.remove();highlight?.classList.remove('focusVilla');document.removeEventListener('keydown',esc)}
+  function esc(e){if(e.key==='Escape')end()}
+  document.addEventListener('keydown',esc)
+  function next(){
+   highlight?.classList.remove('focusVilla')
+   if(n>=steps.length)return end()
+   let [q,t,s]=steps[n++];highlight=document.querySelector(q)
+   if(!highlight||!highlight.getClientRects().length)return next()
+   highlight.scrollIntoView({block:'nearest',inline:'nearest'});highlight.classList.add('focusVilla')
+   const rect=highlight.getBoundingClientRect()
+   card.querySelector('b').textContent=n+' / '+steps.length+' · '+t;card.querySelector('p').textContent=s
+   card.querySelector('button:last-child').textContent=n===steps.length?'Fine':'Avanti'
+   card.style.left=Math.max(9,Math.min(innerWidth-card.offsetWidth-9,rect.x))+'px'
+   card.style.top=Math.max(6,Math.min(innerHeight-card.offsetHeight-9,rect.bottom+card.offsetHeight+12<innerHeight?rect.bottom+10:rect.top-card.offsetHeight-10))+'px'
+  }
+  card.querySelector('button').onclick=end;card.querySelector('button:last-child').onclick=next;next()
+ }
+ function setup(){
+   $('canvas2D').addEventListener('pointerdown',place,true)
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
+   document.addEventListener('change',e=>{
+    if(e.target.id==='pickSched'){ProjectStore.switchFloor(e.target.value);Schedules.render()}
+    if(e.target.id==='floor3d'){const all=ProjectStore.getAllFloorsData(),z=id=>all.find(f=>f.id===id)?.elevation||0;
+     const before=z(ProjectStore.state.activeFloorId);
+     if(ProjectStore.switchFloor(e.target.value)){
+       Plan2D.fitView();
+       if(WebGL3D.showAllFloors3D)WebGL3D.followStorey(before-z(e.target.value));
+       else WebGL3D.resetCamera();
+     }}
+    if(e.target.dataset.heat!=null&&e.target.value==='yes'){begin(ProjectStore.state.rooms[Number(e.target.dataset.heat)])}
+   })
+   document.addEventListener('click',e=>{if(e.target.closest('.tab-btn')&&pending)stop()})
+   ProjectStore.subscribe(()=>{if(pending&&pending.floor!==ProjectStore.state.activeFloorId)stop()})
+
+   function first(){
+    if(document.querySelector('dialog[open],.modal-backdrop.open,#introVilla')||!$('canvas2D')?.getClientRects().length||$('modeLauncher')?.classList.contains('open')||document.getElementById("inspector")?.classList.contains("open"))return
+    guide()
+   }
+   const trigger=()=>setTimeout(first,620)
+   document.addEventListener('close',trigger,true)
+   document.addEventListener('click',e=>{if(e.target.closest('#openDemo,#btnLaunchExpert,#btnLaunchBasic,#btnLaunchNew,#btnLaunchStart,[data-tab="plan2d"],#btnSwitchMode,.mode-launcher-backdrop'))trigger()})
+   trigger()
+ }
+ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typeof document!=='undefined'&&document.createElementNS)
+  window.addEventListener('DOMContentLoaded',setup)
+ return {visibleSteps,rad,heated,totals,numbers,stairs,fit,tag,tiles,demo}
+})();
+
+/* RC2 · Geometry is in metres, room outlines follow finished internal faces. */
+  // Solo per le nuove demo. Si lavora sui fili di riferimento e sulle due facce
+  // effettive del muro, senza allungare i tramezzi che arrivano sul filo opposto.
+  function divideDemoJunctions(f) {
+    const source = f.walls, result = [], eps = .0005;
+    const round = x => Math.round(x*1000)/1000;
+    for (const w of source) {
+      if (w.wallType === "parapet") { result.push(w); continue; }
+      const v = Utils.wallVec(w), off = Utils.getWallOffsets(w);
+      const offsets = [0,off.dIn,off.dOut], cuts = new Set();
+      const mounted = [...f.openings,...f.electrical].filter(o => o.hostWallId===w.id);
+      for (const b of source) {
+        if (b===w || b.wallType==="parapet") continue;
+        const u=Utils.wallVec(b);
+        if (Math.abs(u.ux*v.ux+u.uy*v.uy)>.001) continue;
+        for (const [x,y] of [[b.x1,b.y1],[b.x2,b.y2]]) {
+          const nx=(x-w.x1)*v.nx+(y-w.y1)*v.ny;
+          if (!offsets.some(d=>Math.abs(nx-d)<eps)) continue;
+          const s=round((x-w.x1)*v.ux+(y-w.y1)*v.uy);
+          if (s<=.15 || s>=v.len-.15) continue;
+          if (mounted.some(o => o.width && o.distanceFromStart<s-eps && o.distanceFromStart+o.width>s+eps)) continue;
+          cuts.add(s);
+        }
+      }
+      if (!cuts.size) {result.push(w);continue;}
+      const stops=[0,...[...cuts].sort((a,b)=>a-b),v.len];
+      for (let i=0;i<stops.length-1;i++) {
+        const a=stops[i], b=stops[i+1];
+        const part={...w, id:i?w.id+'_part'+(i+1):w.id, globalId:i?Utils.ifcGuid():w.globalId,
+          parentWallCode:w.wallCode, wallCode:w.wallCode+String.fromCharCode(97+i),
+          x1:round(w.x1+a*v.ux),y1:round(w.y1+a*v.uy),x2:round(w.x1+b*v.ux),y2:round(w.y1+b*v.uy)};
+        result.push(part);
+      }
+      const start=result.length-stops.length+1;
+      for (const item of mounted) {
+        const d=item.distanceFromStart, centre=d+(item.width||0)/2;
+        let j=0;
+        while(j<stops.length-2 && centre>=stops[j+1])j++;
+        item.hostWallId=result[start+j].id;
+        item.distanceFromStart=round(d-stops[j]);
+      }
+    }
+    f.walls=result;
+    return f;
+  }
+
+
+const RCModel=(()=>{
+ const q=n=>+n.toFixed(5), guid=()=>Utils.ifcGuid()
+ function build(block,empty){
+  const W=block?20:13.3,D=block?10:9, floors=[]
+  for(let i=0;i<(block?4:2);i++){
+   const h=i?2.7:2.8, code=i?'P'+i:'PT', id='fl_'+i, elevation=[0,3.05,6,8.95][i]
+   const f={id,code,height:h,elevation,globalId:guid(),name:block?i?'Piano '+i+' · alloggi A e B':'Autorimessa, cantine e atrio':i?'Zona notte e balconi':'Zona giorno e garage',rooms:[],walls:[],stairs:[],columns:[],electrical:[],furniture:[],openings:[]}
+   floors.push(f)
+   let side='',sg=1,num=0
+   function obj(ifcClass){return {ifcClass,id:id+'_'+(++num),globalId:guid()}}
+   const X=x=>q(sg>0?x:W-x)
+   function wall(c,x1,y1,x2,y2,t=.1,inn=1,type='partition'){
+    const w={...obj(type==='parapet'?'IfcRailing':'IfcWall'),wallCode:c,x1:X(x1),y1,x2:X(x2),y2,thickness:t,height:type==='parapet'?1.1:h,innerSide:inn*sg,wallType:type,referenceLine:'inner',thicknessKnown:true,thicknessSource:'assumed',buildUp:type==='partition'&&t<=.12?'brick8':'',railingType:type==='parapet'?'ringhiera':undefined,stratigraphy:type==='parapet'?'Ringhiera':type==='external'?'Tamponamento esterno':t>=.19?'Parete divisoria':'Laterizio forato'}
+    f.walls.push(w);return w
+   }
+   function room(n,use,x,y,end,top,mat='parquet',ext=false){
+    const pts=Array.isArray(x)?x:[[x,y],[end,y],[end,top],[x,top]]
+    const poly=pts.map(([a,b])=>({x:X(a),y:b}));if(sg<0)poly.reverse()
+    let rm={...obj('IfcSpace'),code:code+'-'+side+n,use,floorMat:mat,height:h,isTrueInner:true,isExternal:ext,poly}
+    f.rooms.push(rm);return rm
+   }
+   function open(w,d,width,n,kind='door',z=0,H=2.1,sense='spingere',swing='SX'){
+    let slide=kind==='slide',bas=kind==='bas',isDoor=kind==='door'||bas||slide
+    let o={...obj(isDoor?'IfcDoor':'IfcWindow'),kind:isDoor?'door':kind,code:n==='ing'?'Pingr':(bas?'BAS':isDoor?'P':kind==='window'?'F':'PF')+side+n,hostWallId:w.id,distanceFromStart:d,width,height:H,zElevation:z,side:1,leaves:!isDoor&&width>1.05?2:1,doorType:bas?'basculante':slide?'scorrevole':'battente',openMode:bas?'basculante':slide?'scorrevole':'battente',swingDir:swing,swingSense:sense,isEntrance:n==='ing'||n===0,origin:'demo',verifiedState:'demo',frameMat:'pvc',glassType:'double'}
+    f.openings.push(o);return o
+   }
+   const win=(w,d,L,n,z=.95,H=1.5)=>open(w,d,L,n,'window',z,H)
+   function furnish(kind,x,y,L,P,H,rotDeg,label,extras={}){
+    const san=({wc:'TOILETPAN',sink:'WASHHANDBASIN',bidet:'BIDET',shower:'SHOWER'})[kind]
+    const fu={...obj(san?'IfcSanitaryTerminal':'IfcFurnishingElement'),family:kind,kind,label,variant:kind,predefinedType:san,L,P,H,x:X(x),y,z:0,rotDeg:sg>0?rotDeg:(360-rotDeg)%360,...extras}
+    f.furniture.push(fu);return fu
+   }
+   function mep(w,d,kind,z,face=1,extra={}){
+    const [cl,label,layer,L,H]={
+     switch:['IfcSwitchingDevice','Comando luce','LUCE',.105,.08],outlet:['IfcOutlet','Presa 503','FM',.12,.08],panel:['IfcDistributionBoard','Quadro 24M','FM',.42,.3],
+     ac_split:['IfcUnitaryEquipment','Split 12.000 BTU','IDRAULICI',.82,.28],ceiling_light:['IfcLightFixture','Punto luce','LUCE',.24,.08]
+    }[kind]
+    const el={...obj(cl),family:kind==='ac_split'?'hvac':kind==='outlet'?'outlets':kind==='panel'?'panel':'elec_base',variant:kind,kind,label,L,H,layer:'IMPIANTI_'+layer,zElevation:z,side:face,hostWallId:w?.id||null,distanceFromStart:d,...extra}
+    if(kind==='outlet')Object.assign(el,{predefinedType:'POWEROUTLET',variant:'outlet_503',boxType:'503',frutti:['S','-','B']})
+    if(kind==='ac_split')Object.assign(el,{predefinedType:'SPLITSYSTEM',hvacMode:'cool',btu:12000,kwCool:3.5,kw:3.5})
+    if(kind==='panel')Object.assign(el,{predefinedType:'DISTRIBUTIONBOARD',modules:24})
+    if(kind==='ceiling_light')el.predefinedType='POINTSOURCE'
+    f.electrical.push(el)
+   }
+   const rad=(w,d,L=.8,face=1)=>f.electrical.push(VillaTools.rad(id+'_e'+(++num),w.id,d,face,L))
+   const light=(x,y)=>mep(null,0,'ceiling_light',h,1,{x:X(x),y,kw:.015})
+   const sw=(w,d,face=1)=>mep(w,d,'switch',1.1,face),plug=(w,d,face=1,z=.3)=>mep(w,d,'outlet',z,face)
+   const kitchen=(x,y)=>furnish('kitchen',x,y,3.6,.6,.9,180,'Cucina attrezzata',{variant:'kitchen_poly_60',family:'kitchen_fam',modStep:.6,modTypes:['fridge','sink','dishwasher','base60','hob','oven'],activeModIdx:0})
+   const table=(x,y)=>furnish('table',x,y,1.35,.8,.76,0,'Pranzo',{variant:'rect_160',hasChairs:true,chairCount:4})
+   const bed=(x,y)=>furnish('bed',x,y,1.7,2.1,.55,90,'Matrimoniale',{variant:'double'})
+   const closet=(x,y,L,ang=0)=>furnish('wardrobe',x,y,L,.6,2.32,ang,'Armadio',{variant:'4a',doors:4,doorType:'scorrevole'})
+   const bath=(x,y)=>{furnish('shower',x+.49,y+.49,.9,.9,2.04,0,'Doccia',{hasCabin:true});furnish('wc',x+1.32,y+.35,.38,.56,.45,180,'WC');furnish('bidet',x+1.96,y+.35,.37,.56,.43,180,'Bidet');furnish('sink',x+.32,y+1.63,.8,.5,.84,90,'Lavabo',{sinkShape:'rect'})}
+   function stair(x,y,L,P,rampW,mid,rot){
+    f.stairs.push({...obj('IfcStair'),kind:'stair',label:'Scala '+side+' '+code+' → P'+(i+1),config:'2_rampe_u',rcSteps:true,x:X(x),y,L,P,rampW,midLandingL:mid,endLandingL:0,H:i?2.95:3.05,rotDeg:rot,climbDir:sg>0?'SX':'DX',z:0})
+   }
+   const rail=(c,x,y,b,t)=>wall(c,x,y,b,t,.045,1,'parapet')
+   if(block){
+    let front=wall('C.1',7.9,0,12.1,0,.3,1,'external'),rear=wall('C.2',7.9,10,12.1,10,.3,-1,'external')
+    if(!i)open(front,2.55,1.25,'ing','door',0,2.25,'spingere','DX')
+    else win(front,2.5,1.3,'C')
+    win(rear,1.35,1.5,'S',1.7,.85)
+    if(i<3)stair(10,7.9,4.2,3.8,1.8,1.8,90)
+    f.stairs.push({...obj('IfcTransportElement'),kind:'elevator',label:'Ascensore · '+code,config:'elevator',x:9.05,y:1.05,z:0,L:1.90,P:2.1,H:h,rotDeg:180,autoFloors:false,floorsCount:1,liftGroup:'V1',servedFloorIds:['fl_0','fl_1','fl_2','fl_3']})
+    room('C',i?'Pianerottolo':'Androne',[[8.1,2.1],[10,2.1],[10,0],[11.9,0],[11.9,5.8],[8.1,5.8]],0,0,0,'marmo')
+    if(!i)room('SC','Vano scala',8.1,5.8,11.9,10,'marmo')
+    if(i===3)rail('C.3',10,5.8,11.9,5.8)
+    light(10,3.65);light(11,1.1)
+    if(!i)mep(front,2.22,'panel',1.48)
+   }else{
+    wall('1.2',6.5,0,6.5,9,.3,1)
+   }
+   for(const k of [1,2]){
+    sg=k===1?1:-1;side=k===1?'A':'B'
+    const c=j=>k+'.'+j, ext=(j,a,b,x,y,s)=>wall(c(j),a,b,x,y,.3,s,'external')
+    if(block){
+     const front=ext(1,0,0,7.9,0,1),back=ext(3,0,D,7.9,D,-1),outside=ext(4,0,0,0,D,-1)
+     const core=wall(c(2),7.9,0,7.9,D,.2,1)
+     if(!i){
+      const cross=wall(c(5),0,5.95,7.9,5.95,.15,-1)
+      const split=wall(c(6),3.88,0,3.88,5.95,.14,1)
+      room(1,'Garage 1',0,0,3.88,5.95,'gres');room(2,'Garage 2',4.02,0,7.9,5.95,'gres')
+      room(3,k===1?'Cantina':'Locale tecnico',0,6.10,7.9,10,'ceramica')
+      open(front,.58,2.72,1,'bas',0,2.32);open(front,4.60,2.72,2,'bas',0,2.32)
+      open(core,4.1,1,1,'door',0,2.1,'spingere','DX')
+      open(cross,1.52,.84,2,'door',0,2.1,'tirare');open(cross,5.54,.84,3,'door',0,2.1,'tirare','DX')
+      win(back,1.1,1.5,1,1.5,.9);win(back,5.35,1.5,2,1.5,.9)
+      light(1.94,2.9);light(5.96,2.9);light(4,8.1);sw(core,3.87);sw(cross,2.58,-1);sw(split,1.1)
+      plug(outside,1.55);plug(core,1.4);plug(back,4);mep(core,7.1,'panel',1.45)
+      continue
+     }
+     const living=wall(c(5),0,3.8,7.9,3.8,.1,-1)
+     const rooms=wall(c(6),0,6.4,7.9,6.4,.1,-1)
+     const bathW=wall(c(7),2.3,3.9,2.3,6.4,.1,1)
+     const wcW=wall(c(8),2.4,5.15,6.4,5.15,.1,-1)
+     const divider=wall(c(9),5.1,3.9,5.1,5.15,.1,1)
+     const storage=wall(c(10),6.4,3.9,6.4,5.15,.1,1)
+     const night=wall(c(11),4.25,6.5,4.25,10,.1,1)
+     room(1,'Soggiorno e cucina',0,0,7.9,3.8)
+     room(2,'Matrimoniale',0,6.5,4.25,10)
+     room(3,'Camera',4.35,6.5,7.9,10)
+     room(4,'Bagno',0,3.9,2.3,6.4,'ceramica')
+     room(5,'Lavanderia',2.4,3.9,5.1,5.15,'ceramica')
+     room(6,'Rip.',5.2,3.9,6.4,5.15,'gres')
+     room(7,'Ingresso',[[2.4,5.25],[6.5,5.25],[6.5,3.9],[7.9,3.9],[7.9,6.4],[2.4,6.4]],0,0,0,'gres')
+     room(8,'Balcone',0,10.3,7.9,11.75,'cotto',true)
+     rail(c(12),0,10.3,0,11.75);rail(c(13),0,11.75,7.9,11.75);rail(c(14),7.9,11.75,7.9,10.3)
+     open(core,4.19,.95,0,'door',0,2.1,'spingere','DX')
+     open(living,6.68,1,1,'slide')
+     open(rooms,2.95,.85,2,'door',0,2.1,'tirare','DX')
+     open(rooms,4.77,.85,3,'door',0,2.1,'tirare')
+     open(bathW,1.49,.8,4,'door',0,2.1,'spingere','DX')
+     open(wcW,.91,.8,5,'slide');open(storage,.24,.75,6,'slide')
+     win(front,.85,2.1,1);win(front,4.68,2.1,2);win(outside,4.98,.85,3,1.2,1.2)
+     open(back,2.54,1.46,1,'french_door',0,2.24)
+     open(back,4.8,1.42,2,'french_door',0,2.24)
+     bath(0,3.9)
+     furnish('wc',2.78,4.27,.38,.55,.44,180,'WC');furnish('sink',4.68,4.25,.62,.49,.82,180,'Lavabo')
+     for(let xy of [[2.3,1.8],[5.62,2.1],[2,8.12],[6.42,8.25],[1.16,5.2],[3.77,4.48],[5.85,4.51],[6.95,5.75],[3.73,5.83]])light(...xy)
+     rad(front,1.9,1.2);rad(front,5.73,1.1);rad(outside,8.9,.95);rad(back,6.69,.75)
+     rad(rooms,1.10,.7);rad(wcW,2.1,.5);rad(rooms,6.46,.55)
+     mep(core,5.83,'panel',1.4);mep(core,2.03,'ac_split',2.16)
+     for(let [w,d,s] of [[living,6.28,1],[rooms,2.66,-1],[rooms,5.87,-1],[bathW,2.395,-1],[wcW,1.91,-1],[core,5.36,1]])sw(w,d,s)
+     for(let [w,d,s,z] of [[front,3.62],[outside,.88],[core,.95],[living,1.3,1,1.14],[living,2.99,1,1.14],[outside,7.28],[night,2.31,1],[night,1.7,-1],[back,7.35],[bathW,1.05,1,1.14],[wcW,.42,1,1.12]])plug(w,d,s,z)
+     if(k===2){
+      kitchen(1.99,3.46);table(2.23,1.71)
+      furnish('sofa',5.38,3.17,2.02,.92,.84,180,'Divano 3 posti',{variant:'3p'})
+      bed(1.22,8.15);closet(1.33,9.63,2.23)
+      furnish('bed',6.78,7.2,.96,2.05,.5,90,'Letto singolo',{variant:'single'})
+      closet(7.46,8.93,1.74,90);furnish('desk',5.65,8.29,1.25,.6,.78,0,'Scrivania',{hasChair:true})
+     }
+    }else{
+     const front=ext(1,0,0,k===1?6.8:6.5,0,1),back=ext(3,0,9,k===1?6.8:6.5,9,-1)
+     const outside=wall(c(k===1?4:2),0,0,0,i?9:5.8,.30,-1,i?'external':'partition')
+     const sidewall=i?outside:ext(4+k,0,5.8,0,9,-1)
+     const cross=wall(c(7),0,5.8,6.5,5.8,.1,-1),bathwall=wall(c(8),3.9,5.9,3.9,9,.1,1)
+     room(2,i?'Camera':'Studio',0,5.9,3.9,9)
+     room(3,'Bagno',4,5.9,6.5,9,'ceramica')
+     open(cross,2.77,.85,2,'door',0,2.1,'tirare','DX')
+     open(cross,4.24,.84,3,'slide')
+     if(i)open(back,2.23,1.42,1,'french_door',0,2.26)
+     else win(back,1.75,1.8,2)
+     win(back,4.18,1.29,3,1.22,1.19)
+     furnish('shower',6,8.48,.9,.9,2,0,'Doccia',{hasCabin:true})
+     furnish('wc',6.12,7.52,.38,.55,.44,90,'WC');furnish('bidet',6.12,6.77,.38,.55,.44,90,'Bidet')
+     furnish('sink',4.34,7.51,.85,.5,.85,90,'Lavabo')
+     rad(front,1.28,1.04);rad(sidewall,i?8.23:2.43,.78);rad(back,4.90,.7)
+     light(2.4,1.65);light(1.86,7.12);light(5.15,7.31);light(4.23,5.06)
+     sw(cross,2.51,-1);sw(cross,5.32);plug(bathwall,1,-1,1.13);plug(back,.72);plug(front,2.3)
+     if(!i){
+      room(1,'Soggiorno e cucina',0,0,6.50,5.8)
+      open(front,2.85,1,0);win(front,.4,1.83,1)
+      stair(5.45,1.66,3.32,2.1,1,1,-90)
+      const g1=ext(9,-3.50,0,-.3,0,1),g2=ext(10,-3.50,0,-3.5,5.8,-1),g3=ext(11,-3.50,5.8,-.3,5.8,-1)
+      room(4,'Garage',-3.5,0,-.30,5.8,'gres')
+      open(g1,.30,2.60,1,'bas',0,2.3);open(outside,3.48,.92,4,'door',0,2.1,'tirare','DX')
+      win(g3,1.05,1.1,4,1.54,.8)
+      const ang=kitchen(1.28,5.46)
+      ang.L=2.4;ang.modTypes=['hob','base60','sink','fridge'];ang.label='Angolo cottura'
+      table(1.98,3.84)
+      furnish('sofa',.55,1.92,1.98,.91,.84,90,'Divano',{variant:'3p'})
+      furnish('desk',1.45,6.36,1.53,.61,.77,0,'Scrivania',{hasChair:true})
+      mep(outside,2.56,'ac_split',2.14);mep(front,4.14,'panel',1.38);light(-1.9,3.25)
+      sw(outside,3.24,-1);sw(front,2.6);plug(g2,3.2);plug(cross,1.3,1,1.18)
+     }else{
+      const div=wall(c(9),4.3,0,4.3,4.25,.1,1),d2=wall(c(10),0,4.25,4.4,4.25,.1,-1)
+      room(1,'Matrimoniale',0,0,4.3,4.25)
+      room(4,'Disimpegno',[[0,4.35],[4.4,4.35],[4.4,3.32],[6.5,3.32],[6.5,5.8],[0,5.8]])
+      room(5,'Balcone',0,9.3,6.5,10.65,'cotto',true)
+      rail(c(11),0,9.3,0,10.65);rail(c(12),0,10.65,6.5,10.65);rail(c(13),6.5,10.65,6.5,9.3)
+      rail(c(14),4.4,3.32,5.5,3.32)
+      win(front,.62,2.1,1);win(outside,4.66,.85,4)
+      open(d2,2.97,.94,1,'door',0,2.1,'spingere','DX')
+      bed(1.27,2.16);closet(3.91,1.7,2.76,90)
+      furnish('bed',1.40,6.86,1.65,2.04,.53,90,'Letto doppio',{variant:'double'})
+      closet(1.14,8.6,1.78)
+      sw(d2,2.78);plug(outside,1.04);mep(div,2.32,'ac_split',2.14);rad(cross,1.28,.72)
+     }
+
+    }
+   }
+  }
+  floors.forEach(f=>{divideDemoJunctions(f);Utils.autoNumberDuplicateRooms(f.rooms)})
+  let st=empty(),first=floors[0]
+  st.layers.ABACHI_2D=false
+  return {...st,isDemo:true,projectId:block?'proj_demo_block':'proj_demo_villetta',name:block?'Palazzina · sei alloggi':'Villetta bifamiliare',buildingType:'MultiFamily',northConfirmed:true,floors,roomHeight:first.height,activeFloorId:first.id,...Object.fromEntries(['walls','rooms','stairs','electrical','furniture','openings','columns'].map(k=>[k,first[k]]))}
+ }
+ return {build}
+})();
+
+const CheckRC={
+ scan(){
+  const out=[]
+  for(const f of ProjectStore.getAllFloorsData()){
+   const say=(o,msg)=>out.push(f.code+' · '+(o.code||o.label||'Elemento')+' · '+msg)
+   for(const [i,o] of (f.openings||[]).entries()){
+    const w=f.walls.find(w=>w.id===o.hostWallId)
+    if(!w){say(o,'parete assente');continue}
+    const x=o.distanceFromStart,z=o.zElevation||0
+    if(x<-.001||x+o.width>Utils.wallVec(w).len+.001||z<-.001||z+o.height>w.height+.001)say(o,'oltre la parete')
+    const hit=Utils.hasOpeningTWallClash(o,w,f.walls)
+    if(hit)say(o,'incontro con '+hit.wall.wallCode)
+    for(const b of f.openings.slice(0,i)){
+     const y=b.distanceFromStart,h=b.zElevation||0
+     if(b.hostWallId===w.id&&x<y+b.width-.001&&x+o.width>y+.001&&z<h+b.height-.001&&z+o.height>h+.001)say(o,'sovrapposta a '+b.code)
+    }
+   }
+   for(const t of f.stairs||[])if(t.kind==='stair'&&!VillaTools.stairs(t).ok)say(t,'verifica alzata, pedata e pianerottolo')
+  }
+  return out
+ }
+};
 const ProjectStore = (() => {
   const DB_NAME = "OpenRilievo_BIM_DB_v1_26", STORE_NAME = "projects";
   let db = null, dbError = null, storageMode = "memory", angleSnapStep = 90, lastVoidMsg = "", inspectorOpen = false, renderStyle = "render", wallMagnet = true, showFireRadius = false;
@@ -9,7 +444,8 @@ const ProjectStore = (() => {
     { dx: 1, dy: -1, lbl: "↗ 315°", name: "Nord-Est (SW→NE)" }
   ];
 
-  function createDemoState() {
+  function createDemoState() { return divideDemoJunctions(createApartmentTemplate()); }
+  function createApartmentTemplate() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
       layers[l.id] = (l.id !== "QUOTE_OGGETTI");
@@ -121,87 +557,11 @@ const ProjectStore = (() => {
     };
   }
 
-  function createDemoVillettaState() {
-    const layers = {}, layerWeights = {};
-    for (const l of LAYERS_DEF) { layers[l.id] = (l.id !== "QUOTE_OGGETTI"); layerWeights[l.id] = l.lineWidthMm; }
-    const mkFloor = (fid, code, name, elev, h, isUp) => {
-      const walls = [
-        { id: `${fid}_w1`, wallCode: "1.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 0, x2: 6.0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_w2`, wallCode: "2.1", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 0, x2: 12.0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_w3`, wallCode: "2.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.0, y1: 0, x2: 12.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_w4`, wallCode: "2.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 12.0, y1: 8.0, x2: 6.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_w5`, wallCode: "1.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 8.0, x2: 0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_w6`, wallCode: "1.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 8.0, x2: 0, y2: 0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: `${fid}_wab`, wallCode: "1.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 0, x2: 6.0, y2: 8.0, thickness: 0.30, height: h, wallType: "external", thicknessKnown: true, stratigraphy: "Divisorio bifamiliare 30 cm", innerSide: 1 },
-        { id: `${fid}_wa5`, wallCode: "1.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 4.5, x2: 6.0, y2: 4.5, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
-        { id: `${fid}_wa6`, wallCode: "1.6", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 3.0, y1: 4.5, x2: 3.0, y2: 8.0, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
-        { id: `${fid}_wb5`, wallCode: "2.5", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 6.0, y1: 4.5, x2: 12.0, y2: 4.5, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 },
-        { id: `${fid}_wb6`, wallCode: "2.6", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 9.0, y1: 4.5, x2: 9.0, y2: 8.0, thickness: 0.10, height: h, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm", innerSide: 1 }
-      ];
-      const rooms = [
-        { id: `${fid}_r1`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A1`, use: isUp ? "Camera A" : "Soggiorno A", floorMat: "parquet", height: h, isTrueInner: true, poly: [{x:0,y:0},{x:5.7,y:0},{x:5.7,y:4.5},{x:0,y:4.5}] },
-        { id: `${fid}_r2`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A2`, use: isUp ? "Studio A" : "Cucina A", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:0,y:4.6},{x:3.0,y:4.6},{x:3.0,y:8.0},{x:0,y:8.0}] },
-        { id: `${fid}_r3`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-A3`, use: "Bagno A", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:3.1,y:4.6},{x:5.7,y:4.6},{x:5.7,y:8.0},{x:3.1,y:8.0}] },
-        { id: `${fid}_r4`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B1`, use: isUp ? "Camera B" : "Soggiorno B", floorMat: "parquet", height: h, isTrueInner: true, poly: [{x:6.0,y:0},{x:12.0,y:0},{x:12.0,y:4.5},{x:6.0,y:4.5}] },
-        { id: `${fid}_r5`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B2`, use: "Bagno B", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:6.0,y:4.6},{x:9.0,y:4.6},{x:9.0,y:8.0},{x:6.0,y:8.0}] },
-        { id: `${fid}_r6`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-B3`, use: isUp ? "Studio B" : "Cucina B", floorMat: "ceramica", height: h, isTrueInner: true, poly: [{x:9.1,y:4.6},{x:12.0,y:4.6},{x:12.0,y:8.0},{x:9.1,y:8.0}] }
-      ];
-      const openings = [
-        { id: `${fid}_o1`, globalId: Utils.ifcGuid(), ifcClass: isUp ? "IfcWindow" : "IfcDoor", kind: isUp ? "window" : "door", code: isUp ? "FA1" : "PA0", isEntrance: !isUp, hostWallId: `${fid}_w1`, distanceFromStart: 1.2, width: isUp ? 1.4 : 0.95, height: isUp ? 1.4 : 2.1, zElevation: isUp ? 1.0 : 0.0, side: 1, leaves: 2, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
-        { id: `${fid}_o2`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "FA2", hostWallId: `${fid}_w1`, distanceFromStart: 3.6, width: 1.4, height: 1.4, zElevation: 1.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "DX" },
-        { id: `${fid}_o3`, globalId: Utils.ifcGuid(), ifcClass: isUp ? "IfcWindow" : "IfcDoor", kind: isUp ? "window" : "door", code: isUp ? "FB1" : "PB0", isEntrance: !isUp, hostWallId: `${fid}_w2`, distanceFromStart: 1.2, width: isUp ? 1.4 : 0.95, height: isUp ? 1.4 : 2.1, zElevation: isUp ? 1.0 : 0.0, side: 1, leaves: 2, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
-        { id: `${fid}_o4`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "window", code: "FB2", hostWallId: `${fid}_w2`, distanceFromStart: 3.6, width: 1.4, height: 1.4, zElevation: 1.0, side: 1, leaves: 2, frameMat: "pvc", glassType: "doppio", swingDir: "DX" },
-        { id: `${fid}_o5`, globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "PA1", hostWallId: `${fid}_wa5`, distanceFromStart: 2.0, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "SX", swingSense: "spingere" },
-        { id: `${fid}_o6`, globalId: Utils.ifcGuid(), ifcClass: "IfcDoor", kind: "door", code: "PB1", hostWallId: `${fid}_wb5`, distanceFromStart: 2.0, width: 0.80, height: 2.10, zElevation: 0.0, side: 1, doorType: "battente", swingDir: "DX", swingSense: "spingere" }
-      ];
-      if (isUp) {
-        walls.push({ id: `${fid}_par`, wallCode: "3.1", globalId: Utils.ifcGuid(), ifcClass: "IfcRailing", x1: 12.0, y1: 9.6, x2: 0, y2: 9.6, thickness: 0.05, height: 1.0, wallType: "parapet", railingType: "ringhiera", thicknessKnown: true, stratigraphy: "Parapetto H=1,00 m", innerSide: 1 });
-        rooms.push({ id: `${fid}_bal`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: `${code}-BAL`, use: "Balcone Nord", isExternal: true, floorMat: "cotto", height: h, isTrueInner: true, poly: [{x:0,y:8.3},{x:12.0,y:8.3},{x:12.0,y:9.55},{x:0,y:9.55}] });
-        openings.push(
-          { id: `${fid}_pf1`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: "PFA", hostWallId: `${fid}_w5`, distanceFromStart: 2.2, width: 1.4, height: 2.2, zElevation: 0.0, side: 1, leaves: 2, swingDir: "SX" },
-          { id: `${fid}_pf2`, globalId: Utils.ifcGuid(), ifcClass: "IfcWindow", kind: "french_door", code: "PFB", hostWallId: `${fid}_w4`, distanceFromStart: 2.2, width: 1.4, height: 2.2, zElevation: 0.0, side: 1, leaves: 2, swingDir: "SX" }
-        );
-      }
-      return {
-        id: fid, globalId: Utils.ifcGuid(), code, name, elevation: elev, height: h,
-        walls, rooms, openings,
-        columns: [{ id: `${fid}_c1`, globalId: Utils.ifcGuid(), ifcClass: "IfcColumn", kind: "pillar", label: "Pilastro Centrale", x: 5.85, y: 4.5, z: 0, L: 0.35, P: 0.35, H: h, rotDeg: 0 }],
-        stairs: [
-          { id: `${fid}_s1`, globalId: Utils.ifcGuid(), ifcClass: "IfcStair", kind: "stair", config: "1_rampa", label: "Scala Unità A", x: 4.5, y: 2.1, z: 0, L: 2.4, P: 1.0, rampW: 1.0, midLandingL: 0, endLandingL: 0.8, H: h, climbDir: "SX", rotDeg: 0 },
-          { id: `${fid}_s2`, globalId: Utils.ifcGuid(), ifcClass: "IfcStair", kind: "stair", config: "1_rampa", label: "Scala Unità B", x: 7.5, y: 2.1, z: 0, L: 2.4, P: 1.0, rampW: 1.0, midLandingL: 0, endLandingL: 0.8, H: h, climbDir: "DX", rotDeg: 0 }
-        ],
-        electrical: [
-          { id: `${fid}_e1`, globalId: Utils.ifcGuid(), ifcClass: "IfcSpaceHeater", predefinedType: "RADIATOR", family: "radiator", variant: "alluminio", kind: "radiator", layer: "IMPIANTI_IDRAULICI", label: "term.allum.", mat: "Alluminio", elements: 10, L: 1.0, H: 0.60, hostWallId: `${fid}_w1`, distanceFromStart: 4.3, zElevation: 0.50, side: 1 },
-          { id: `${fid}_e2`, globalId: Utils.ifcGuid(), ifcClass: "IfcUnitaryEquipment", predefinedType: "SPLITSYSTEM", family: "hvac", variant: "ac_split", kind: "ac_split", layer: "IMPIANTI_IDRAULICI", label: "Split 12k BTU A", btu: 12000, hvacMode: "both", kwCool: 3.5, kwHeat: 3.8, kw: "3.5", L: 0.85, H: 0.28, hostWallId: `${fid}_w6`, distanceFromStart: 5.8, zElevation: 2.30, side: 1 }
-        ],
-        furniture: isUp ? [
-          { id: `${fid}_f1`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matr. A", x: 1.6, y: 2.2, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 0 },
-          { id: `${fid}_f2`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matr. B", x: 10.4, y: 2.2, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 0 }
-        ] : [
-          { id: `${fid}_f1`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: "3p", kind: "sofa", label: "Divano A", x: 1.6, y: 2.2, z: 0, L: 2.15, P: 0.92, H: 0.82, rotDeg: 0 },
-          { id: `${fid}_f2`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: "Cucina A 2.40m", modStep: 0.60, modTypes: ["fridge","sink","hob","base60"], wallCabinets: [false,true,false,true], x: 1.5, y: 7.55, z: 0, L: 2.40, P: 0.60, H: 0.90, rotDeg: 0 },
-          { id: `${fid}_f3`, globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "sofa", variant: "3p", kind: "sofa", label: "Divano B", x: 10.4, y: 2.2, z: 0, L: 2.15, P: 0.92, H: 0.82, rotDeg: 0 }
-        ]
-      };
-    };
-    const fl0 = mkFloor("fl_0", "PT", "Piano Terra (Zona Giorno)", 0.0, 2.80, false);
-    const fl1 = mkFloor("fl_1", "P1", "Piano Primo (Zona Notte + Balcone)", 3.05, 2.70, true);
-    return {
-      schemaVersion: "1.8.0", isDemo: true, projectId: "proj_demo_villetta",
-      projectGuid: Utils.ifcGuid(), siteGuid: Utils.ifcGuid(), buildingGuid: Utils.ifcGuid(),
-      revision: 1, updatedAt: Date.now(), name: "DEMO Villetta Bifamiliare (2 Piani)",
-      modelAuthor: "", modelOrg: "", reviewer: "", buildingType: "MultiFamily", unit: "m", roomHeight: 2.80,
-      northDeg: 0, northConfirmed: true, northPos: null,
-      site: { comune: "Bologna", prov: "BO", cap: "40121", lat: 44.494, lon: 11.342, alt: 54, zona: "E", gg: 2259, tEst: -5 },
-      station360: { x: 3.0, y: 2.2, z: 1.50 },
-      layers, layerWeights,
-      walls: fl0.walls, columns: fl0.columns, stairs: fl0.stairs, rooms: fl0.rooms, openings: fl0.openings, electrical: fl0.electrical, furniture: fl0.furniture,
-      activeFloorId: "fl_0", floors: [fl0, fl1]
-    };
-  }
+  function createDemoVillettaState(){return RCModel.build(false,createEmptyState)}
   function loadDemoVilletta() {
     ephemeralMode = false;
     state = createDemoVillettaState();
+    state.layers.ABACHI_2D=false;document.getElementById("btnAbaco2D")?.classList.remove("active");
     activeProjId = "proj_demo_villetta";
     selected = null; inspectorOpen = false;
     switchHistoryBucket(activeProjId);
@@ -757,9 +1117,9 @@ const ProjectStore = (() => {
     return true;
   }
 
-  function getHostedWorld(item) {
+  function getHostedWorld(item, floorWalls=null) {
     if (!item.hostWallId) return { x: item.x || 0, y: item.y || 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
-    const w = getWallById(item.hostWallId); if (!w) return { x: 0, y: 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
+    const w = floorWalls ? floorWalls.find(w=>w.id===item.hostWallId) : getWallById(item.hostWallId); if (!w) return { x: 0, y: 0, z: item.zElevation || 0, angle: 0, nx: 0, ny: 1, ux: 1, uy: 0, wall: null };
     const v = Utils.wallVec(w), along = item.width ? (item.distanceFromStart + item.width / 2) : item.distanceFromStart;
     return { x: w.x1 + v.ux * along, y: w.y1 + v.uy * along, z: item.zElevation || 0, angle: v.angle, ux: v.ux, uy: v.uy, nx: v.nx, ny: v.ny, wall: w };
   }
@@ -1581,7 +1941,7 @@ const ProjectStore = (() => {
   function mirrorSelected() {
     const obj = getSelectedObj(); if (!obj || !selected) return;
     snapshot();
-    if (selected.type === "opening") { obj.swingDir = obj.swingDir === "SX" ? "DX" : "SX"; Utils.toast("Cerniera: " + obj.swingDir); }
+    if (selected.type === "opening") { if(obj.doorType==="basculante")return;obj.swingDir = obj.swingDir === "SX" ? "DX" : "SX"; Utils.toast("Cerniera: " + obj.swingDir); }
     else if (selected.type === "furniture" && obj.kind === "sofa" && obj.variant === "isola") { obj.mirrorX = !obj.mirrorX; Utils.toast("Penisola spostata lato opposto ⇄"); }
     else if (selected.type === "furniture" && obj.kind === "kitchen") {
       const mods = getKitchenModules(obj);
@@ -1596,7 +1956,7 @@ const ProjectStore = (() => {
       refreshKitchenLabel(obj);
       Utils.toast("🍳 Moduli cucina specchiati SX ↔ DX!");
     }
-    else if (selected.type === "stair") { obj.climbDir = obj.climbDir === "DX" ? "SX" : "DX"; Utils.toast("Verso salita scala: " + obj.climbDir); }
+    else if (selected.type === "stair") { if(obj.config==="1_rampa"){obj.rotDeg=((obj.rotDeg||0)+180)%360;Utils.toast("Partenza e arrivo invertiti")}else{obj.climbDir=obj.climbDir==="DX"?"SX":"DX";Utils.toast("Svolta in salita: "+obj.climbDir)} }
     else if (selected.type === "furniture") { obj.rotDeg = ((obj.rotDeg || 0) + 180) % 360; Utils.toast("Specchiato 180°"); }
     else if (selected.type === "wall") { obj.innerSide = -obj.innerSide; syncRoomsFromWalls(); Utils.toast("Lato spessore invertito (polilinea aggiornata)"); }
     emit("mirror");
@@ -2607,29 +2967,7 @@ const ProjectStore = (() => {
     return { ok: false, verified: false, id, idbDelOk, lsDelOk, mediaRes };
   }
 
-  // Geometry extracted from examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc.
-  function createBlockDemo() {
-    const source = [{"code":"PT","name":"Piano Terra - Autorimessa / Garage e Atrio","elevation":0.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.8],[14.0,0.0,14.0,10.0,0.3,2.8],[14.0,10.0,0.0,10.0,0.3,2.8],[0.0,10.0,0.0,0.0,0.3,2.8],[5.5,0.0,5.5,10.0,0.2,2.8],[8.5,0.0,8.5,10.0,0.2,2.8],[0.0,5.2,5.5,5.2,0.1,2.8],[8.5,5.2,14.0,5.2,0.1,2.8]],"rooms":[["PT-CORE","Atrio Scala e Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.8],["PT-SX1","Box Auto 1 (Garage)",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.8],["PT-SX2","Cantina SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.8],["PT-DX1","Box Auto 2 (Garage)",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.8],["PT-DX2","Locale Tecnico / Cantina",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.8]],"openings":[[0,"BAS1",2.5,2.6,2.3,0.0],[0,"BAS2",11.5,2.6,2.3,0.0],[0,"PING",7.0,1.2,2.2,0.0],[4,"PPTSX",4.65,0.9,2.1,0.0],[5,"PPTDX",4.65,0.9,2.1,0.0],[6,"PPT1",2.6,0.8,2.1,0.0],[7,"PPT2",2.6,0.8,2.1,0.0]],"height":2.8},{"code":"P1","name":"Piano Primo - Appartamenti","elevation":3.05,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P1-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P1-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P1-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P1-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P1-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P1-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP11",2.55,1.5,1.4,1.0],[0,"FP12",11.25,1.5,1.4,1.0],[1,"FP13",4.9,1.4,1.4,1.0],[2,"PFP11",2.7,1.4,2.2,0.0],[2,"PFP12",11.1,1.4,2.2,0.0],[3,"FP14",4.9,1.4,1.4,1.0],[4,"PP1SX",4.65,0.9,2.1,0.0],[5,"PP1DX",4.65,0.9,2.1,0.0],[6,"PP11",2.6,0.8,2.1,0.0],[7,"PP12",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P2","name":"Piano Secondo - Appartamenti","elevation":6.0,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P2-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P2-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P2-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P2-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P2-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P2-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP21",2.55,1.5,1.4,1.0],[0,"FP22",11.25,1.5,1.4,1.0],[1,"FP23",4.9,1.4,1.4,1.0],[2,"PFP21",2.7,1.4,2.2,0.0],[2,"PFP22",11.1,1.4,2.2,0.0],[3,"FP24",4.9,1.4,1.4,1.0],[4,"PP2SX",4.65,0.9,2.1,0.0],[5,"PP2DX",4.65,0.9,2.1,0.0],[6,"PP21",2.6,0.8,2.1,0.0],[7,"PP22",2.6,0.8,2.1,0.0]],"height":2.7},{"code":"P3","name":"Piano Terzo - Appartamenti","elevation":8.95,"walls":[[0.0,0.0,14.0,0.0,0.3,2.7],[14.0,0.0,14.0,10.0,0.3,2.7],[14.0,10.0,0.0,10.0,0.3,2.7],[0.0,10.0,0.0,0.0,0.3,2.7],[5.5,0.0,5.5,10.0,0.2,2.7],[8.5,0.0,8.5,10.0,0.2,2.7],[0.0,5.2,5.5,5.2,0.1,2.7],[8.5,5.2,14.0,5.2,0.1,2.7]],"rooms":[["P3-CORE","Pianerottolo Scala/Ascensore",[[5.6,0.15],[8.4,0.15],[8.4,9.85],[5.6,9.85]],2.7],["P3-SX1","Soggiorno SX",[[0.15,0.15],[5.4,0.15],[5.4,5.15],[0.15,5.15]],2.7],["P3-SX2","Camera SX",[[0.15,5.25],[5.4,5.25],[5.4,9.85],[0.15,9.85]],2.7],["P3-DX1","Soggiorno DX",[[8.6,0.15],[13.85,0.15],[13.85,5.15],[8.6,5.15]],2.7],["P3-DX2","Camera DX",[[8.6,5.25],[13.85,5.25],[13.85,9.85],[8.6,9.85]],2.7],["P3-BAL","Balcone Nord",[[0.0,10.15],[14.0,10.15],[14.0,11.45],[0.0,11.45]],2.7]],"openings":[[0,"FP31",2.55,1.5,1.4,1.0],[0,"FP32",11.25,1.5,1.4,1.0],[1,"FP33",4.9,1.4,1.4,1.0],[2,"PFP31",2.7,1.4,2.2,0.0],[2,"PFP32",11.1,1.4,2.2,0.0],[3,"FP34",4.9,1.4,1.4,1.0],[4,"PP3SX",4.65,0.9,2.1,0.0],[5,"PP3DX",4.65,0.9,2.1,0.0],[6,"PP31",2.6,0.8,2.1,0.0],[7,"PP32",2.6,0.8,2.1,0.0]],"height":2.7}];
-    const floors=source.map((f,i)=>{
-      const id="fl_"+i, base=(prefix,j,ifcClass)=>({id:id+"_"+prefix+j,globalId:Utils.ifcGuid(),ifcClass});
-      const walls=f.walls.map(([x1,y1,x2,y2,thickness,height],j)=>({
-        ...base("w",j,"IfcWall"),x1,y1,x2,y2,thickness,height,wallCode:(i+1)+"."+(j+1),
-        wallType:j<4?"external":"partition",innerSide:1,thicknessKnown:true
-      }));
-      const rooms=f.rooms.map(([code,use,xy,height],j)=>({
-        ...base("r",j,"IfcSpace"),code,use,height,isTrueInner:true,isExternal:code.endsWith("-BAL"),
-        floorMat:/Camera|Soggiorno/.test(use)?"parquet":"ceramica",poly:xy.map(([x,y])=>({x,y}))
-      }));
-      const openings=f.openings.map(([host,code,distanceFromStart,width,height,zElevation],j)=>{
-        const win=code.startsWith("F");
-        return {...base("o",j,win?"IfcWindow":"IfcDoor"),kind:win?"window":"door",code,hostWallId:walls[host].id,distanceFromStart,width,height,zElevation,side:1,leaves:win?2:1,isEntrance:code==="PING",...(code.startsWith("BAS")?{doorType:"basculante"}:{})};
-      });
-      return {...f,id,globalId:Utils.ifcGuid(),walls,rooms,openings,columns:[],stairs:[],electrical:[],furniture:[]};
-    });
-    const first=floors[0];
-    return {...createEmptyState(),name:"DEMO Palazzina con garage",isDemo:true,projectId:"proj_demo_block",buildingType:"MultiFamily",
-      floors,activeFloorId:first.id,roomHeight:first.height,...Object.fromEntries(["walls","rooms","openings","columns","stairs","electrical","furniture"].map(k=>[k,first[k]]))};
-  }
+  function createBlockDemo(){return RCModel.build(true,createEmptyState)}
   function previewDemo(index){
     return [createDemoState,createDemoVillettaState,createBlockDemo][index]();
   }

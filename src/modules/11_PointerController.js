@@ -7,7 +7,17 @@ class PointerController {
     canvas.addEventListener("pointermove", e => this.onMove(e));
     canvas.addEventListener("pointerup", e => this.onUp(e));
     canvas.addEventListener("pointercancel", e => this.onUp(e));
+    let gestureScale=0,panUntil=0;
+    for(const ev of ["gesturestart","gesturechange","gestureend"])canvas.addEventListener(ev,e=>{
+      e.preventDefault();
+      if(ev==="gesturechange"&&gestureScale>0&&e.scale>0){
+        const r=canvas.getBoundingClientRect();
+        this.h.onZoom?.(e.scale/gestureScale,Number.isFinite(e.clientX)?e.clientX-r.left:r.width/2,Number.isFinite(e.clientY)?e.clientY-r.top:r.height/2);
+      }
+      gestureScale=ev==="gestureend"?0:e.scale||1;
+    },{passive:false});
     canvas.addEventListener("wheel", e => {
+      if(gestureScale){e.preventDefault();return}
       e.preventDefault();
       const r = canvas.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top;
@@ -17,7 +27,8 @@ class PointerController {
         if (this.h.onZoom) this.h.onZoom(f, mx, my);
         return;
       }
-      if ((Math.abs(e.deltaX) > 1.5 || e.altKey) && this.h.onWheelPan) {
+      if(e.deltaMode===0&&(Math.abs(e.deltaX)>0||(!Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)<40)))panUntil=Date.now()+140;
+      if ((Date.now()<panUntil || e.altKey) && this.h.onWheelPan) {
         this.h.onWheelPan(-e.deltaX, -e.deltaY);
         return;
       }
