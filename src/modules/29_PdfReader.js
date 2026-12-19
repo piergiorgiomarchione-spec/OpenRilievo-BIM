@@ -68,7 +68,7 @@ async function selectPdfSheet(ab){
  try{
  const doc=await loading.promise;
  const dialog=document.createElement("dialog");dialog.id="surveyFlow";dialog.setAttribute("aria-label","Scegli tavola PDF");
- dialog.innerHTML='<header>PDF / DOCFA</header><h2>Scegli la tavola</h2><label>Pagina <input id="sheetPage" type="number" min="1" value="1"></label><p role="status"></p><canvas></canvas><button class="go" disabled>Usa questa pagina</button><button>Annulla</button>';
+ dialog.innerHTML='<header>Carica PDF catastale</header><h2>Scegli la tavola</h2><label>Pagina <input id="sheetPage" type="number" min="1" value="1"></label><p role="status"></p><canvas></canvas><button class="go" disabled>Usa questa pagina</button><button>Annulla</button>';
  const input=dialog.querySelector("input"),[ok,cancel]=dialog.querySelectorAll("button"),canvas=dialog.querySelector("canvas"),status=dialog.querySelector("p");
  input.max=doc.numPages;
  document.body.append(dialog);dialog.showModal();

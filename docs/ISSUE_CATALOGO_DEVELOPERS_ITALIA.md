@@ -14,4 +14,4 @@
 - **Titolarità:** Privato cittadino / sviluppatore indipendente (Piergiorgio Marchione — `codiceIPA` vuoto).
 - **Licenza:** `EUPL-1.2` (software) · `CC BY-SA 4.0` (documentazione).
 - **Referente raggiungibile:** Piergiorgio Marchione (`piergiorgiomarchione@gmail.com`).
-- **Sintesi:** Web App open-source offline-first (file singolo HTML + PWA, `CSP connect-src 'none'`, nessuna AI né server cloud) per rilievo edilizio 2D/3D, controllo e gestione lavori, lettura locale di planimetrie catastali SISTER/DOCFA ed esportazione OpenBIM (`IFC4X3_ADD2`, `IFC4 Termico`, `gbXML`, `DXF`).
+- **Sintesi:** Web App open-source offline-first (file singolo HTML + PWA, `CSP connect-src 'none'`, nessuna AI né server cloud) per rilievo edilizio 2D/3D, controllo e gestione lavori, lettura locale di planimetrie catastali ed esportazione OpenBIM (`IFC4X3_ADD2`, `IFC4 Termico`, `gbXML`, `DXF`).

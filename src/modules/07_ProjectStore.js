@@ -119,30 +119,7 @@ const VillaTools=(()=>{
   return [...st.stairs||[],...fs[i-1].stairs.filter(s=>s.kind==='stair').map(s=>({...s,lower:true}))]
  }
  function guide(){
-  const key='orRC2_intro'
-  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch{}
-  const steps=[['#btnVoiceBar','Voce','In pianta puoi dire «Comune di Sulmona» o «Proprietà Rossi Mario».'],['#btnQuickRoom','Crea vano','Inserisci le dimensioni per disegnare la prima stanza.'],['#btnToolWall','Pareti','Disegna una parete o prolunga una catena di muri.'],['#selFloor2D','Piani','Cambia piano qui o dal selettore nella vista 3D.'],['[data-tab="view3d"]','Modello 3D','Esplora un piano o sovrapponi gli altri livelli.'],['[data-tab="schedules"]','Abachi','Confronta i piani e verifica quali vani hanno un terminale.']]
-  for(const s of steps)if(!document.querySelector(s[0])?.getClientRects().length)s[0]=({'#btnQuickRoom':'#bbRoom','#btnVoiceBar':'#bbMic','#btnToolWall':'#bbWall'})[s[0]]||s[0];for(let j=steps.length-1;j>=0;j--)if(!document.querySelector(steps[j][0])?.getClientRects().length)steps.splice(j,1)
-  if(!steps.length){try{localStorage.removeItem(key)}catch{};return}
-  let n=0,highlight,card=document.createElement('div')
-  card.id='introVilla';card.setAttribute('role','dialog');card.innerHTML='<b></b><p></p><div><button>Salta</button><button>Avanti</button></div>'
-  document.body.appendChild(card)
-  function end(){card.remove();highlight?.classList.remove('focusVilla');document.removeEventListener('keydown',esc)}
-  function esc(e){if(e.key==='Escape')end()}
-  document.addEventListener('keydown',esc)
-  function next(){
-   highlight?.classList.remove('focusVilla')
-   if(n>=steps.length)return end()
-   let [q,t,s]=steps[n++];highlight=document.querySelector(q)
-   if(!highlight||!highlight.getClientRects().length)return next()
-   highlight.scrollIntoView({block:'nearest',inline:'nearest'});highlight.classList.add('focusVilla')
-   const rect=highlight.getBoundingClientRect()
-   card.querySelector('b').textContent=n+' / '+steps.length+' · '+t;card.querySelector('p').textContent=s
-   card.querySelector('button:last-child').textContent=n===steps.length?'Fine':'Avanti'
-   card.style.left=Math.max(9,Math.min(innerWidth-card.offsetWidth-9,rect.x))+'px'
-   card.style.top=Math.max(6,Math.min(innerHeight-card.offsetHeight-9,rect.bottom+card.offsetHeight+12<innerHeight?rect.bottom+10:rect.top-card.offsetHeight-10))+'px'
-  }
-  card.querySelector('button').onclick=end;card.querySelector('button:last-child').onclick=next;next()
+  if(typeof SurveyToolbar!=="undefined")SurveyToolbar.firstUse();
  }
  function setup(){
    $('canvas2D').addEventListener('pointerdown',place,true)
@@ -175,7 +152,7 @@ const VillaTools=(()=>{
  return {visibleSteps,rad,heated,totals,numbers,stairs,fit,tag,tiles,demo}
 })();
 
-/* RC2 · Geometry is in metres, room outlines follow finished internal faces. */
+/* Geometry is in metres, room outlines follow finished internal faces. */
   // Solo per le nuove demo. Si lavora sui fili di riferimento e sulle due facce
   // effettive del muro, senza allungare i tramezzi che arrivano sul filo opposto.
   function divideDemoJunctions(f) {
@@ -475,7 +452,7 @@ const ProjectStore = (() => {
         { id: "w_n1", wallCode: "4.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 5.20, y1: 6.50, x2: 2.40, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
         { id: "w_n2", wallCode: "3.3", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 2.40, y1: 6.50, x2: 0, y2: 6.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
         { id: "w_w1", wallCode: "3.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 6.50, x2: 0, y2: 4.50, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, stratigraphy: "Muratura esterna 30 cm", innerSide: 1 },
-        { id: "w_w2", wallCode: "1.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 4.50, x2: 0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: false, stratigraphy: "Muratura esterna spessore stimato", innerSide: 1 },
+        { id: "w_w2", wallCode: "1.4", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 4.50, x2: 0, y2: 0, thickness: 0.30, height: 2.70, wallType: "external", thicknessKnown: true, thicknessSource: "assumed", stratigraphy: "Muratura esterna 30 cm (demo)", innerSide: 1 },
         // Tramezzi Interni (10 cm) — Corridoio centrale (x: 0..9.60, y: 3.40..4.50) distribuisce tutti i vani
         { id: "w_int_sc", wallCode: "1.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 4.40, y1: 0, x2: 4.40, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
         { id: "w_e1", wallCode: "2.2", globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 8.60, y1: 0, x2: 8.60, y2: 3.40, thickness: 0.10, height: 2.70, wallType: "partition", thicknessKnown: true, stratigraphy: "Tramezzo 10 cm (8 forato + 1 + 1)", innerSide: 1 },
@@ -1252,10 +1229,19 @@ const ProjectStore = (() => {
     if (distFromStart <= 0.08 || distFromStart >= v.len - 0.08) return null;
     const sx = +(w.x1 + v.ux * distFromStart).toFixed(3);
     const sy = +(w.y1 + v.uy * distFromStart).toFixed(3);
+    const parent=w.parentWallCode||w.wallCode||"1.1";
+    let k=0;
+    function segmentName(){
+      let name;
+      do{name=parent+(k<26?String.fromCharCode(97+k):"-"+(k+1));k++}while(state.walls.some(e=>e.wallCode===name));
+      return name
+    }
+    if(!w.parentWallCode)w.wallCode=segmentName();
+    w.parentWallCode=parent;
     const w2 = {
       ...JSON.parse(JSON.stringify(w)),
       id: Utils.uid("w"), globalId: Utils.ifcGuid(),
-      wallCode: (w.wallCode || "1.1") + "b",
+      wallCode: segmentName(),
       x1: sx, y1: sy, x2: w.x2, y2: w.y2
     };
     w.x2 = sx; w.y2 = sy;
@@ -1275,6 +1261,37 @@ const ProjectStore = (() => {
     return w2;
   }
 
+  function finishLocalJunctions(id){
+    const moved=getWallById(id);
+    if(!moved||moved.wallType==="parapet"||moved.arcGroupId)return 0;
+    // Only a landing on the actual axis or face counts as a T junction.
+    // Avoid the previous project-wide 36 cm trim on drag release.
+    const cuts=new Map();
+    function check(a,b){
+      // A return on the other face of a divider can be inset by its thickness.
+      // It mitres against the host rather than cutting a spurious 10 cm stub.
+      if(a.facadeReturn && (a.returnHost===b.id||b.wallType==='external'&&
+          [1,2].some(i=>[1,2].some(j=>Math.hypot(a["x"+i]-b["x"+j],a["y"+i]-b["y"+j])<.155))))return;
+      const u=Utils.wallVec(a),v=Utils.wallVec(b),o=Utils.getWallOffsets(b);
+      if(Math.abs(u.ux*v.ux+u.uy*v.uy)>.02)return;
+      for(const k of [1,2]){
+        const x=a["x"+k]-b.x1,y=a["y"+k]-b.y1;
+        const t=x*v.ux+y*v.uy,n=x*v.nx+y*v.ny;
+        if(t<=.08||t>=v.len-.08||Math.min(Math.abs(n),Math.abs(n-o.dIn),Math.abs(n-o.dOut))>.002)continue;
+        if(state.openings.some(op=>op.hostWallId===b.id&&t>op.distanceFromStart-.05&&t<op.distanceFromStart+op.width+.05))continue;
+        if(!cuts.has(b))cuts.set(b,new Set());
+        cuts.get(b).add(+t.toFixed(3));
+      }
+    }
+    for(const a of state.walls){
+      if(a===moved||a.wallType==='parapet'||a.arcGroupId)continue;
+      check(a,moved);check(moved,a)
+    }
+    let count=0;
+    for(const [w,stops] of cuts)for(const d of [...stops].sort((a,b)=>b-a))if(splitWallByDistance(w,d))count++;
+    if(count){bindRoomVerticesToWalls(true);syncRoomsFromWalls();emit("local_split")}
+    return count;
+  }
   // UNIFIED SHARED-WALL ROOM BUILDER (CCW winding, shared 10cm partition auto-merge, zero double walls, clean polylines!)
   function nextRoomNumber() {
     const used = new Set();
@@ -1575,7 +1592,7 @@ const ProjectStore = (() => {
       }
       if(inset>0&&Math.abs(raw-clear-inset)<.002)return +clear.toFixed(3);
     }
-    return raw;
+    return Utils.getWallClearSpan(w,state.walls).clearLen;
   }
   function setWallLengthTopology(wallId, newLen) {
     const w = getWallById(wallId);
@@ -1661,9 +1678,155 @@ const ProjectStore = (() => {
       }
     }
     // Room polylines are synced via edgeBinds in syncRoomsFromWalls() so moving a wall pulls both vertices of its own room(s) without distorting adjacent rooms.
-    wallDragCluster = { w, nx: v.nx, ny: v.ny, attachedEnds, attachedRoomPts };
+    wallDragCluster = { w, nx: v.nx, ny: v.ny, attachedEnds, attachedRoomPts, geometry:facadeDrag(w,attachedEnds) };
   }
-  function endWallDrag() { wallDragCluster = null; multiWallCluster = null; }
+  // A return appears only where two aligned façades end on the same divider.
+  // Cache the starting geometry once. All subsequent frames are absolute,
+  // so repeated reversals of the gesture do not introduce new wall segments.
+  function facadeDrag(w,ends) {
+    const ref={...w}, dir=Utils.wallVec(ref);
+    const clone=items=>items.map(o=>({item:o,base:{...o}}));
+    const base=clone([...new Set(ends.map(a=>a.w))].filter(o=>o!==w));
+    const links=[];
+    if(w.wallType==="external"&&!w.arcGroupId) for(const end of [1,2]){
+      const x=w['x'+end],y=w['y'+end];
+      const at=(a,k)=>Math.hypot(a['x'+k]-x,a['y'+k]-y)<.003;
+      const back=state.walls.find(a=>{
+        if(a===w||a.wallType!=='external'||a.arcGroupId)return false;
+        const u=Utils.wallVec(a);
+        return Math.abs(u.ux*dir.ux+u.uy*dir.uy)>.99999 &&
+          [1,2].some(k=>at(a,k)&&(a['x'+(3-k)]-x)* (w['x'+(3-end)]-x)+(a['y'+(3-k)]-y)*(w['y'+(3-end)]-y)<0);
+      });
+      if(!back)continue;
+      for(const {item:part,base:old} of base){
+        if(part.wallType!=='partition'||part.arcGroupId)continue;
+        const v=Utils.wallVec(part),k=at(part,1)?1:at(part,2)?2:0;
+        if(!k||Math.abs(dir.ux*v.ux+dir.uy*v.uy)>.002)continue;
+        const name=old.parentWallCode||old.wallCode||'1.1';
+        let j=0;
+        const next=()=>{let code;do{code=name+(j<26?String.fromCharCode(97+j):'-'+(j+1));j++}
+          while(state.walls.some(p=>p.wallCode===code)||links.some(t=>t.newWall.wallCode===code));return code};
+        const code=old.parentWallCode?old.wallCode:next();
+        const newWall={id:Utils.uid('w'),globalId:Utils.ifcGuid(),parentWallCode:name,wallCode:next(),
+          ifcClass:'IfcWall',wallType:'external',height:w.height,thermalBoundary:'exterior',
+          thickness:.30,thicknessKnown:true,thicknessSource:'assumed',dimSource:'calculated',
+          referenceLine:'inner',verifiedState:'to_verify',stratigraphy:'Muratura esterna 30 cm (spessore convenzionale)',
+          facadeReturn:true,returnHost:w.id,returnDivider:part.id,returnEnd:k,returnCode:old.wallCode};
+        links.push({part,old,k,end,x,y,v,code,newWall});break;
+      }
+    }
+    // Re-grabbing a stepped façade must not create another divider. A
+    // pristine return can be closed again. Never remove a measured return,
+    // a user-assigned construction, or a wall hosting another element.
+    if(w.wallType==='external')for(const {item:newWall} of base.slice()){
+      if(!newWall.facadeReturn || newWall.returnHost!==w.id ||
+          newWall.thickness!==.30 || newWall.thicknessSource!=='assumed' ||
+          newWall.stratigraphy!=='Muratura esterna 30 cm (spessore convenzionale)' ||
+          newWall.layers?.length || newWall.uDeclared ||
+          state.openings.concat(state.electrical).some(a=>a.hostWallId===newWall.id))continue;
+      const part=getWallById(newWall.returnDivider),k=newWall.returnEnd;
+      if(!part || ![1,2].includes(k)||part.wallType!=='partition'||!part.parentWallCode||
+          part.parentWallCode!==newWall.parentWallCode || links.some(t=>t.part===part))continue;
+      const v=Utils.wallVec(part),d=Utils.wallVec(newWall);
+      if(Math.abs(dir.ux*v.ux+dir.uy*v.uy)>.002||Math.abs(d.ux*v.ux+d.uy*v.uy)<.99999)continue;
+      const end=[1,2].find(i=>[1,2].some(j=>Math.hypot(w['x'+i]-newWall['x'+j],w['y'+i]-newWall['y'+j])<.155));
+      if(!end)continue;
+      const far=[1,2].sort((a,b)=>Math.hypot(newWall['x'+b]-w['x'+end],newWall['y'+b]-w['y'+end])-Math.hypot(newWall['x'+a]-w['x'+end],newWall['y'+a]-w['y'+end]))[0];
+      const bias=(w['x'+end]-newWall['x'+far])*dir.nx+(w['y'+end]-newWall['y'+far])*dir.ny;
+      const x=+(w['x'+end]-bias*dir.nx).toFixed(3),y=+(w['y'+end]-bias*dir.ny).toFixed(3);
+      if(!state.walls.some(a=>a!==w&&a!==newWall&&a.wallType==='external'&&
+          [1,2].some(i=>Math.hypot(a['x'+i]-x,a['y'+i]-y)<.003)))continue;
+      if(Math.min(Math.hypot(part['x'+k]-x,part['y'+k]-y),
+          Math.hypot(part['x'+k]-w['x'+end],part['y'+k]-w['y'+end]))>.003)continue;
+      const idx=base.findIndex(q=>q.item===newWall);
+      base.splice(idx,1);
+      if(!base.some(q=>q.item===part))base.push({item:part,base:{...part}});
+      links.push({part,k,end,x,y,v,code:part.wallCode,newWall,bias,existing:true});
+    }
+    const hosted=clone([...state.openings,...state.electrical].filter(o=>base.some(b=>b.item.id===o.hostWallId)));
+
+    return {ref,dir,base,hosted,links,offset:0};
+  }
+  function updateReturns(cl,delta){
+    const {w,attachedEnds,geometry:g}=cl;
+    const {ref,base,hosted,links}=g;
+    const round=n=>+n.toFixed(3);
+    const dist=g.offset+delta, dx=round(cl.nx*dist),dy=round(cl.ny*dist);
+    const proposals=new Map(base.map(b=>[b.item,{...b.base}]));
+    for(const {w:a,endIdx:k} of attachedEnds){
+      const o=proposals.get(a);if(!o)continue;
+      const original=base.find(b=>b.item===a).base;
+      o['x'+k]=round(original['x'+k]+dx);
+      o['y'+k]=round(original['y'+k]+dy);
+    }
+    const nextLinks=[];
+    for(const link of links){
+      const {part,k,end,v,x,y,newWall,code}=link;
+      const p=proposals.get(part);
+      const along=dist+(link.bias||0);
+      const rx=round(cl.nx*along),ry=round(cl.ny*along);
+      const shift=(rx*v.ux+ry*v.uy)*(k===1?1:-1);
+      const movedLonger=shift<0;
+      p['x'+k]=movedLonger?x:round(x+rx);p['y'+k]=movedLonger?y:round(y+ry);
+      if(Math.abs(shift)<=.002){
+        p.wallCode=newWall.returnCode||newWall.parentWallCode;
+        if(p.wallCode===newWall.parentWallCode)delete p.parentWallCode;
+      }
+      const visible=Math.abs(shift)>.002;
+      if(visible){
+        p.wallCode=code;p.parentWallCode=newWall.parentWallCode;
+        const inside=Math.sign((ref['x'+(3-end)]-x)*v.nx+(ref['y'+(3-end)]-y)*v.ny)*(movedLonger?1:-1);
+        // Follow the finished face on the side of the deeper room, including
+        // when the second room is on the other side of a 10 cm partition.
+        const off=Utils.getWallOffsets(part),n=inside===off.sIn?off.dIn:off.dOut;
+        const a={x:round(x+v.nx*n),y:round(y+v.ny*n)},b={x:round(a.x+rx),y:round(a.y+ry)};
+        const [u,t]=(k===1)===movedLonger?[b,a]:[a,b];
+        nextLinks.push({newWall,x1:u.x,y1:u.y,x2:t.x,y2:t.y,innerSide:inside});
+      }
+    }
+    const offsets=[];
+    for(const {item,base:old} of base){
+      const n=proposals.get(item),v=Utils.wallVec(n),ov=Utils.wallVec(old);
+      if(v.len<Math.min(.10,ov.len)-.0001||v.ux*ov.ux+v.uy*ov.uy<=0)return false;
+      const along=(old.x1-n.x1)*v.ux+(old.y1-n.y1)*v.uy;
+      for(const h of hosted.filter(h=>h.base.hostWallId===item.id)){
+        const d=round((h.base.distanceFromStart||0)+along);
+        const guard=h.base.width ? .05 : 0;
+        if(d<guard-.0005||d+(h.base.width||0)>v.len-guard+.0005)return false;
+        offsets.push([h.item,d]);
+      }
+    }
+    for(const k of [1,2]){w['x'+k]=round(ref['x'+k]+dx);w['y'+k]=round(ref['y'+k]+dy)}
+    for(const [a,n] of proposals){Object.assign(a,n);if(!n.parentWallCode)delete a.parentWallCode}
+    for(const [o,d] of offsets)o.distanceFromStart=d;
+    for(const {newWall} of links){
+      const i=state.walls.indexOf(newWall),n=nextLinks.find(t=>t.newWall===newWall);
+      if(n){
+        const {x1,y1,x2,y2,innerSide}=n;
+        Object.assign(newWall,{x1,y1,x2,y2,innerSide});
+        if(i<0)state.walls.push(newWall)
+      }else if(i>=0)state.walls.splice(i,1)
+    }
+    g.offset=dist;return true;
+  }
+  function endWallDrag() {
+    const cl=wallDragCluster;wallDragCluster=null;multiWallCluster=null;
+    if(!cl||!state.walls.includes(cl.w))return;
+    const g=cl.geometry;
+    if(!g)return;
+    const built=g.links.filter(t=>state.walls.includes(t.newWall));
+    if(built.some(t=>Utils.wallVec(t.newWall).len<.0999)){
+      updateReturns(cl,-g.offset);syncRoomsFromWalls();emit("move");
+      Utils.toast("Rientranza inferiore a 10 cm. Movimento annullato.");return;
+    }
+    if(g.links.length){
+      syncRoomsFromWalls();emit("facade_step");
+      if(!built.length){if(g.links.some(t=>t.existing))Utils.toast("Facciate riallineate");return}
+      if(built.every(t=>t.existing))return;
+      Utils.toast(built.map(({newWall:w})=>w.wallCode+' · esterno 30 cm').join(' / ')+' · spessore da verificare',2300)
+    }
+  }
+
   let multiWallCluster = null;
   function beginMultiWallDrag(wallIds) {
     const ids = new Set(wallIds);
@@ -1883,16 +2046,11 @@ const ProjectStore = (() => {
     const w = getWallById(wallId); if (!w || Math.abs(deltaNormal) < 1e-6) return;
     if (!wallDragCluster || wallDragCluster.w.id !== wallId) beginWallDrag(wallId);
     const cl = wallDragCluster;
-    const dxN = +(cl.nx * deltaNormal).toFixed(4), dyN = +(cl.ny * deltaNormal).toFixed(4);
-    w.x1 = +(w.x1 + dxN).toFixed(3); w.y1 = +(w.y1 + dyN).toFixed(3);
-    w.x2 = +(w.x2 + dxN).toFixed(3); w.y2 = +(w.y2 + dyN).toFixed(3);
-    for (const item of cl.attachedEnds) {
-      if (item.endIdx === 1) { item.w.x1 = +(item.w.x1 + dxN).toFixed(3); item.w.y1 = +(item.w.y1 + dyN).toFixed(3); }
-      else { item.w.x2 = +(item.w.x2 + dxN).toFixed(3); item.w.y2 = +(item.w.y2 + dyN).toFixed(3); }
+    if(!updateReturns(cl,deltaNormal)){
+      if(!cl.blocked)Utils.toast("Spostamento limitato. Controlla gli infissi e le pareti adiacenti.");
+      cl.blocked=true;return;
     }
-    for (const pt of cl.attachedRoomPts) {
-      if (!pt.bind) { pt.x = +(pt.x + dxN).toFixed(3); pt.y = +(pt.y + dyN).toFixed(3); }
-    }
+    cl.blocked=false;
     syncRoomsFromWalls();
   }
   function snapColumnToWalls(c, dwx, dwy) {
@@ -3677,7 +3835,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };

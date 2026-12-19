@@ -1,6 +1,8 @@
-# Candidata 1.0.16-RC2.1 · 19 dicembre 2026
+# OpenRilievo BIM 1.0.16 · 19 dicembre 2026
 
-Il file publiccode.yml indica lo stato beta. Per i risultati del controllo locale della RC2.1 consultare [il nuovo rapporto](RC2.md). I file JSON sotto riportano esclusivamente la verifica storica della 1.0.15. Il parser ufficiale va rieseguito nella CI della nuova versione.
+Il numero di distribuzione è 1.0.16. Lo stato di maturità del progetto in publiccode.yml resta beta, come nella configurazione di origine. Gli esiti delle prove sul programma sono nelle [note di versione](v1.0.16.md).
+
+Il controllo locale e il [parser ufficiale v5.6.0 senza rete](publiccode-1.0.16.json) sono terminati con esito positivo. Rimangono sette avvisi di versione o deprecazione. L’esecuzione con rete ha incontrato errori di risoluzione DNS per il repository, il sito e il manuale. Un controllo HTTP separato ha ricevuto risposta 200 per ciascuno dei tre indirizzi. Il controllo completo con rete resta affidato alla procedura di integrazione. I risultati che seguono riguardano le versioni storiche.
 
 ## publiccode.yml · verifica del 17 dicembre 2026
 

@@ -31,8 +31,8 @@ try{
  }
  const p=await open(1440,920)
  await p.click('#btnLauncherDemo');await p.click('#orDemo2');await p.click('#openDemo')
- await p.waitForSelector('#introVilla');assert.equal(await p.locator('.focusVilla').count(),1)
- await p.click('#introVilla button:first-child')
+ await p.waitForSelector('#prCoach');assert.equal(await p.locator('#prRing:visible').count(),1)
+ await p.click('#prSkip')
  await p.evaluate(()=>Plan2D.fitView())
  const scale=()=>p.evaluate(()=>Math.abs(Plan2D.worldToScreen(1,0).x-Plan2D.worldToScreen(0,0).x))
  const s=await scale()
@@ -111,8 +111,8 @@ try{
   }
   return true
  },Array.from(bytes)))
- console.log('RC2.1 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
+ console.log('1.0.16 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
 
  assert.deepEqual(errors,[])
- console.log('RC2 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
+ console.log('1.0.16 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
 }finally{await browser.close()}

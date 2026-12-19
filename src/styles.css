@@ -1615,7 +1615,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.16-RC2.1 */
+/* v1.0.16 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}
@@ -1818,7 +1818,7 @@ dialog#wallDemo{margin:auto;padding:0;border:0;background:#fff;width:min(100%,47
 #surveyFlow.projB #moreKind:not([hidden]){position:static;width:100%;height:34px}
 #surveyFlow input:not([type=checkbox]),#surveyFlow select,#surveyFlow button,#surveyFlow.projB :is(select,input,button,label,h2,output),#surveyFlow.projB #kindIcons button,#floor3d,#pickSched,#selFloor2D{font-family:Arial,sans-serif!important}
 
-/* RC2.1 – Selettore piano, avvio e quote a coppie */
+/* 1.0.16 – Selettore piano, avvio e quote a coppie */
 #installSheet,#installSheet h2,#installSheet :is(button,summary,details){font-family:Arial,sans-serif}
 #floorCtrlWrap{order:-2}
 body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#btnInstallApp[hidden],#installSheet [hidden]{display:none!important}
@@ -1850,3 +1850,144 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
 #dxfAll,#dxfOne{min-height:38px;justify-content:center;font-size:13px}
 #dxfAll{background:#e2f5ee;color:#114d45;border-color:#82b5ae}
 
+
+/* Barra A */
+#app>[id^=pr]{font:14px/1.3 Arial,system-ui,sans-serif;box-sizing:border-box;flex:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app>[id^=pr] button,#app>[id^=pr] select{font:inherit;cursor:pointer;background:transparent;color:inherit;padding:0;border:none;text-transform:none;letter-spacing:normal;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;touch-action:manipulation;min-width:0;box-shadow:none}
+#app>[id^=pr] button:focus-visible,#app>[id^=pr] select:focus-visible{outline:2px solid #15b9d1;outline-offset:-2px}
+#app [id^=pr] button svg{width:20px;height:20px;flex-shrink:0;display:block}
+#prBar,#prTask,#prMenu,#prHint,#prCoach,#prRing{position:fixed;z-index:80;--drop:0 9px 26px #0e223a29,0 2px 6px #0e223a1a}
+#prBar{left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;touch-action:none;-webkit-touch-callout:none;z-index:33}
+#app #prBar button{touch-action:none;-webkit-touch-callout:none;position:relative;cursor:pointer}
+#app #prBar .prSlot{flex-direction:column;gap:4px;font-size:11px;line-height:1;font-weight:600;white-space:nowrap;position:relative}
+#app #prBar .prSlot svg{width:25px;height:25px;color:var(--tint)}
+#prBar .prSlot i{position:absolute;right:4px;bottom:4px;border:3.5px solid transparent;border-color:transparent currentColor currentColor transparent;opacity:.76}
+#prBar .holding:after{content:'';position:absolute;bottom:0;left:12%;width:76%;border-radius:8px;background:#37d9c0;height:3px;transform-origin:left center;animation:holdTime .35s linear}
+@keyframes holdTime{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#prBar{background:#102338;border:1px solid #324c63;border-radius:19px;color:#edf6ff;padding:6px;width:min(488px,calc(100vw - 18px));box-shadow:var(--drop);gap:4px}
+#prSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;flex:1}
+#app #prBar .prSlot{height:57px;border-radius:13px}
+#slot0{--tint:#75ecdf}#slot1{--tint:#89cef9}#slot2{--tint:#f5c28c}#slot3{--tint:#c3b9ff}#slot4{--tint:#8fe0ad}
+#app #prBar button:is(:hover,.holding,[aria-expanded=true].prSlot){background:#30475e}
+#app #prBar .prSlot.on{background:#106a71;box-shadow:inset 0 0 0 1px #35b1b5}
+#app #prToggle{width:35px;background:#233a50;color:#c9e6f4;border-radius:12px}
+#prBar.fold #prSlots{display:none}
+#prBar.fold{width:auto;border-radius:30px;padding:3px}
+#app #prBar.fold #prToggle{width:auto;height:39px;border-radius:26px;padding:0 14px;background:none;font-weight:bold;font-size:13px}
+#prMenu{width:min(250px,calc(100vw - 18px));z-index:78;padding:5px;background:white;color:#16334b;overflow:auto;overscroll-behavior:contain;border:1px solid #b8cbd8;border-radius:17px;box-shadow:0 10px 38px #0c253b45,0 1px 4px #0c253b29;-webkit-touch-callout:none}
+#prMenu header,#prCoach header,#prCoach footer{display:flex;align-items:center;justify-content:space-between}
+#prMenu header{padding:0 3px 3px 11px;font-size:12px;letter-spacing:.2px;color:#436077;border-bottom:1px solid #e6ecf1;margin-bottom:3px}
+#app #prMenu header button{width:34px;height:32px}
+#app #prMenu [data-option]{width:100%;height:44px;padding:0 10px;justify-content:start;gap:9px;font-size:14px;text-align:left}
+#app #prMenu :is([aria-checked=true]){color:#066764;background:#def6f3}
+#prMenu strong{font-weight:600;flex:1}
+#prMenu kbd{font:600 11px monospace;padding:3px 5px;border-radius:4px;border:1px solid #d5e0e7;color:#537085;background:#f8fafc}
+#app #prMenu [data-option]:is(:focus-visible,:hover,.over){background:#12516b;color:white;outline:none}
+#app #prMenu em svg{width:15px;height:15px}
+#prHint,#prTask{background:#10263b;color:white;padding:11px 14px;border-radius:12px;box-shadow:var(--drop);font-size:13px}
+#app #prHint{pointer-events:none;z-index:83;max-width:min(245px,90vw);font-size:13px}
+#prHint b{display:block;color:#70ddcf;margin-bottom:4px}
+#app #prTask{left:50%;transform:translateX(-50%);top:calc(144px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;max-width:95vw;width:max-content;font-size:13px;padding:5px 7px 5px 12px;z-index:30}
+#app #prTask button{font-size:20px;min-width:32px;height:32px}
+#app #prRing{pointer-events:none;z-index:54;border-radius:14px;outline:3px solid #42e7cb;box-shadow:0 0 0 200vmax #03132566,0 0 16px 3px #26decb88}
+#app #prCoach{--bg:white;background:var(--bg);color:#102b40;padding:10px 17px 13px;width:min(318px,calc(100vw - 24px));z-index:56;box-shadow:var(--drop);border-radius:17px}
+#prCoach:not(.noTip):after{content:'';position:absolute;left:var(--pin);top:0;width:15px;height:15px;background:var(--bg);transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}
+#prCoach.above:after{top:100%}
+#prCoach header b{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#087371}
+#prStep strong{font-size:19px;letter-spacing:-.35px;display:block;margin-top:1px}
+#prStep p{font-size:14px;line-height:1.39;color:#42566a;margin:5px 0 12px}
+#app #prCoach button{height:36px;font-size:13px;font-weight:600}
+#app #prCoach #prSkip{height:30px;color:#526378;padding:0 7px}
+#prCoach footer{gap:6px}
+#prCoach footer div{display:flex;gap:4px;align-items:center}
+#prCoach footer i{width:5px;height:5px;border-radius:10px;background:#ccdae2}
+#prCoach footer i.now{width:15px;background:#03847d}
+#app #prCoach #prNext{background:#067570;color:white;padding:0 15px;border-radius:10px;margin-left:auto}
+#app #prCoach #prPrev{width:34px;background:#eaf1f5;color:#204253;font-size:18px}
+@media(max-width:480px){
+ #app #prBar .prSlot{font-size:10.5px}
+ #app #prBar .prSlot[data-tool]:is([data-tool=partition],[data-tool=french],[data-tool=triangle]){font-size:9.5px}
+}
+@media(max-width:365px){
+ #app #prBar .prSlot{font-size:9px}#app #prBar .prSlot[data-tool=partition]{font-size:8.5px}
+}
+@media(max-height:630px){#prBar{bottom:calc(6px + env(safe-area-inset-bottom))}#prStep p{font-size:13px;margin:3px 0 7px}#prStep strong{font-size:17px}#app #prCoach{padding:6px 13px 10px}}
+@media(prefers-reduced-motion:reduce){#prBar .holding:after{animation:none}}
+#app #prBar .prSlot.holding{background:#294960}
+#app #prTask{top:calc(213px + env(safe-area-inset-top));padding:4px 6px 4px 12px}
+@media(max-width:365px){#app #prCoach #prNext{padding:0 12px}}
+#app #prCoach button:hover{filter:brightness(.94)}
+#app #prCoach #prNext:focus-visible{outline:2px solid #7ae2db;outline-offset:2px}
+#app #prCoach #prNext:focus:not(:focus-visible){outline:none}
+
+#app>[id^=pr][hidden],#app>[id^=pr] [hidden],body #basicBottomBarWrap,body #pane-plan2d .left-dock,body #pane-view3d .left-dock,body #basicQuickActions{display:none!important}
+#app #prBar{position:relative;bottom:auto;left:auto;align-self:center;transform:none;margin:6px auto calc(7px + env(safe-area-inset-bottom));z-index:39}
+#app:has(#prBar[hidden]) #prExtra{display:none!important}
+#app #prMenu{z-index:88}
+#app #prRing{z-index:91}
+#app #prCoach{z-index:92}
+#app #prTask{top:calc(168px + env(safe-area-inset-top));padding:5px 6px 5px 12px;line-height:1.25}
+#app #prTask span{max-width:min(320px,74vw)}
+#app #prBar button,#app #prMenu button,#app #prCoach button,#app #prTask button{font-family:Arial,system-ui,sans-serif}
+#app #prMenu button strong{font-size:13px;letter-spacing:0}
+#floatingUndoRedo #prExtra{display:flex;width:auto;gap:4px;padding:0 10px;align-items:center;color:#fff;background:#166064;font:600 12px Arial,sans-serif;border:1px solid #65d8d1}
+#prExtra svg{width:18px;height:18px}
+#floatingUndoRedo #prExtra[aria-expanded=true]{background:#087e76}
+#app #prMenu [data-option]{min-height:44px}
+#app #prMenu [data-option=pdf]{color:#056567;background:#e1f3f2}
+#app #prMenu [data-option=pdf]:is(:focus-visible,:hover){background:#12516b;color:#fff}
+#prBar .prSlot[data-tool=partition] span,#prBar .prSlot[data-tool=french] span{font-size:10px}
+#app #prBar .prSlot i{width:0;height:0}
+#app:has(#prBar:not([hidden])){background:var(--bg,#0b1421)}
+#app #toolsPopover.open{position:absolute!important;left:8px!important;top:auto!important;bottom:60px!important;max-height:calc(100% - 70px);overflow:auto}
+#app #prBar .prSlot[aria-expanded=true]{box-shadow:inset 0 0 0 1px #8cd9da}
+#app #prBar #prToggle{width:38px}
+#app #prBar.fold #prToggle{width:auto}
+#app #prCoach #prNext{color:#fff}
+#app #prCoach header{background:none;padding:0;color:inherit;position:static}
+#app #prMenu header{background:none;position:static}
+@media(max-width:520px){
+ #floatingUndoRedo #prExtra{padding:0 6px;min-width:36px}
+ #app #prTask{top:calc(171px + env(safe-area-inset-top))}
+ #app #prBar{margin-top:3px;margin-bottom:calc(4px + env(safe-area-inset-bottom))}
+ #app #prBar .prSlot{font-size:10px}
+ #app #prBar .prSlot[data-tool=partition] span,#app #prBar .prSlot[data-tool=french] span{font-size:9px}
+ #app #prBar .prSlot i{right:3px;bottom:3px;border-width:2.8px}
+ #app #floatingUndoRedo{bottom:5px}
+ #app #review12{font-size:10px;padding:2px 6px;max-width:96px}
+ #app #wallDrawHud,#app #quickRoomHud,#app #kitchenDrawHud,#app #closeWallHud{bottom:55px!important}
+}
+@media(max-width:370px){
+ #floatingUndoRedo #prExtra span{display:none}
+ #app #floatingUndoRedo .ur-btn{width:32px;height:34px}
+ #app #floatingUndoRedo #center12{width:auto}
+ #app #prBar .prSlot{font-size:9px}
+ #app #prBar .prSlot[data-tool=partition] span,#app #prBar .prSlot[data-tool=french] span{font-size:8.5px}
+}
+@media(max-height:620px){
+ #app #prBar .prSlot{height:44px;font-size:9px}
+ #app #prBar .prSlot svg{width:20px;height:20px}
+}
+
+
+/* Stable edition. Inside-face dimension labels share one control. */
+#overlay3DLabels .wallMeasure{
+ height:26px;border:1.5px solid #123550!important;border-radius:6px;box-shadow:0 1px 3px #051f3366;
+ background:#fff!important;font:750 12px/23px ui-monospace,Consolas,monospace!important;
+ font-variant-numeric:tabular-nums;white-space:nowrap;opacity:1!important;letter-spacing:0;
+}
+#overlay3DLabels .wallMeasure .dim3d-wall-id{color:#fff!important;padding:0 6px;background:#123550!important}
+#overlay3DLabels .wallMeasure .wallMeasureValue{color:#09273b!important;padding:0 6px;background:#fff!important}
+#overlay3DLabels .selectedMeasure .wallMeasureValue,#overlay3DLabels .wallMeasure:hover .wallMeasureValue{background:#ffdf89!important}
+#overlay3DLabels .wallMeasure.selectedMeasure{outline:2px solid #ffbd36}
+#surveyFlow.projB .projExtra{grid-template-columns:1.6fr 1fr}
+#surveyFlow.projB #sfPdf{font-size:clamp(11px,3.3vw,13px);padding-inline:3px;white-space:nowrap}
+
+@media(max-width:700px){
+ .top-actions{min-width:0;overscroll-behavior-x:contain}
+ .top-actions>*{flex-shrink:0!important}
+ .top-actions #btnModeSwitch{width:auto!important;min-width:65px!important;border-radius:20px!important;white-space:nowrap;line-height:1.15}
+ .topbar .brand{gap:4px}
+ .topbar .brand-stack{font-size:12px}
+ .topbar .brand-badge{padding:3px 4px;letter-spacing:0}
+}

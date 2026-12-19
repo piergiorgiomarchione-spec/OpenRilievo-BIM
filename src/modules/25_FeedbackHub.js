@@ -17,7 +17,7 @@ const FeedbackHub = (() => {
     { re: /\b(ultimi\s+3|file\s+recenti|cartella\s+openrilievo)\b/i, label: "Apri ultimi 3 file & Salvataggio cartella OpenRilievo 01_ (già presente in 🕒 Recenti e 💾)" },
     { re: /\b(parapetto|ringhiera|vetro)\b/i, label: "Stile Parapetto a figure (già presente tenendo premuto sul parapetto o ⊞ Stile)" },
     { re: /\b(fuori\s+squadro|diagonale|triangolazione)\b/i, label: "Triangolazione fuori squadro (già presente in 📐 Fuori Sq.)" },
-    { re: /\b(pdf\s+catastale|sister|docfa)\b/i, label: "Import PDF catastale SISTER/DOCFA offline (già presente in 🗺️ PDF/Sfondo)" }
+    { re: /\b(pdf\s+catastale|sister|docfa)\b/i, label: "Import PDF catastale offline (già presente in 🗺️ PDF/Sfondo)" }
   ];
 
   function analyzeFeedback(rawText) {
@@ -119,7 +119,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.16-RC2.1",
+      appVersion: "v1.0.16",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -178,9 +178,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.16-RC2.1 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.16 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.16-RC2.1",
+      "Segnalazione utente — OpenRilievo BIM v1.0.16",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -205,7 +205,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.16-RC2.1)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.16)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,

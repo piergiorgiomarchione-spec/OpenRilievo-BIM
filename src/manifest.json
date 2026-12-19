@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.16-RC2.1",
+  "version": "v1.0.16",
   "modules": [
     "src/modules/00_header.js",
     "src/modules/01_Security.js",
@@ -33,6 +33,8 @@
     "src/modules/29_PdfReader.js",
     "src/modules/30_Desktop.js",
     "src/modules/31_Envelope.js",
-    "src/modules/32_InstallLauncher.js"
+    "src/modules/32_InstallLauncher.js",
+    "src/modules/33_ToolGroups.js",
+    "src/modules/34_SurveyToolbar.js"
   ]
 }

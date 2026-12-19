@@ -43,7 +43,7 @@ const SurveyFlow=(()=>{
 <div id="kindIcons"></div>
 <label class="projSkip"><input id="sfSkip" type="checkbox"> Non chiedere all’avvio</label>
 <button id="sfDone" class="go">Inizia rilievo →</button>
-<div class="projExtra"><button id="sfPdf" title="Salva e apri il PDF catastale">DOCFA</button><button id="sfMap" title="Salva e localizza">Mappa</button></div>
+<div class="projExtra"><button id="sfPdf" title="Salva e apri il PDF catastale">Carica PDF catastale</button><button id="sfMap" title="Salva e localizza">Mappa</button></div>
 <button id="sfNow" hidden type="button">Vai direttamente alla pianta →</button>
 `);
    const city=by("sfCity"),addr=by("sfAddr"),kind=by("sfKind"),choice=by("sfChoice"),owner=by("sfOwner");

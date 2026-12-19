@@ -131,7 +131,7 @@ const GuidedTour=(()=>{
  let dialog,step=0,model,tip,pick=false;
  function seen(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
  function mark(k){try{localStorage.setItem(key,JSON.stringify({...seen(),[k]:Date.now()}))}catch{}}
- function resetFeatureHints(){try{localStorage.removeItem(key)}catch{} Utils.toast('Suggerimenti riattivati.')}
+ function resetFeatureHints(){SurveyToolbar.reset();try{localStorage.removeItem(key)}catch{} Utils.toast('Suggerimenti riattivati.')}
  function showFeatureHint(k,msg,n=0){
   if(pick||dialog?.open||seen()[k]||seen().mute||by('modeLauncher').classList.contains('open'))return false;
   tip?.remove();const el=tip=document.createElement('div');el.className='orHint';el.dataset.hint=k;el.setAttribute('role','region');el.setAttribute('aria-label','Suggerimento');
@@ -171,7 +171,7 @@ const GuidedTour=(()=>{
  function help(){
   if(pick){stopPick();return}
   const d=sheet('Aiuto e percorsi guidati');
-  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orTour">Primo rilievo · 6 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
+  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 10 passi</button><button class="orGo" id="orTour">Primo rilievo · 6 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
   by('orTour').onclick=()=>start();by('orReset').onclick=()=>{resetFeatureHints();close()};
   by('orExplain').onclick=()=>{close();pick=true;by('orHelp').setAttribute('aria-pressed','true');const p=document.createElement('button');p.id='orPick';p.textContent='Tocca un comando per scoprirlo · Annulla ×';p.onclick=stopPick;document.body.append(p)};
   courses.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=(seen()['lesson'+i]?'✓ ':'')+name+' ›';b.onclick=()=>lesson(i);d.append(b)});d.showModal()
@@ -230,7 +230,7 @@ return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00
     if(n!==undefined)return lesson(n);
     const d=sheet('Strumento');const p=document.createElement('p');p.textContent=el.title||el.getAttribute('aria-label')||el.innerText||'Consulta la guida dei comandi.';d.append(p);d.showModal();return
    }
-   if(e.isTrusted&&n!==undefined&&!el.closest('.modal-backdrop'))showFeatureHint('tool'+n,courses[n][1],n);
+   // Tool descriptions remain available on demand, without covering an active flyout.
   },true)
  }
  return {init,start,close,finishAndStartOwnSurvey:close,showFeatureHint,resetFeatureHints,getStepCount:()=>lessons.length,help}

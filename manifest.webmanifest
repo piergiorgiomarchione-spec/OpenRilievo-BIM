@@ -1,8 +1,8 @@
 {
   "id": "./app.html",
-  "name": "OpenRilievo BIM v1.0.16-RC2.1 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3",
+  "name": "OpenRilievo BIM v1.0.16 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3",
   "short_name": "OpenRilievo BIM",
-  "description": "OpenRilievo BIM v1.0.16-RC2.1. Disegno e calcoli locali. La dettatura può usare il servizio del dispositivo. Foto parete e panorama, IFC, DXF e gbXML.",
+  "description": "OpenRilievo BIM v1.0.16. Disegno e calcoli locali. La dettatura può usare il servizio del dispositivo. Foto parete e panorama, IFC, DXF e gbXML.",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",

@@ -208,6 +208,6 @@ const Triangulate = (() => {
 
 /* ============================================================================
    MODULE 14: CADASTRAL PDF DECODER (CCITT G4 / Flate / JPEG) & AUTO-VECTORIZER
-   - 100% offline: decodifica PDF catastali italiani SISTER/DOCFA (CCITT Group 4
+   - 100% offline: decodifica PDF catastali italiani (CCITT Group 4
      1-bit, FlateDecode, DCTDecode JPEG) + estrae muri, porte, finestre e vani!
    ============================================================================ */

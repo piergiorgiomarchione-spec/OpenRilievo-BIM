@@ -53,7 +53,7 @@ const Utils = (() => {
     // the nearest face, even when that face meets two segments at a shared end.
     function through(o,x,y) {
       return !!o.parentWallCode && ordered.some(t => t.id!==o.id &&
-        t.parentWallCode===o.parentWallCode &&
+        t.parentWallCode===o.parentWallCode && t.wallType===o.wallType &&
         (Math.hypot(t.x1-x,t.y1-y)<.001 || Math.hypot(t.x2-x,t.y2-y)<.001) &&
         Math.abs((t.x2-t.x1)*(o.y2-o.y1)-(t.y2-t.y1)*(o.x2-o.x1))<.00001);
     }
@@ -166,6 +166,26 @@ const Utils = (() => {
       if (!joinedEnd && dot < 0.72) {
         const hit = resolveTJunction(false, o, oIn1, oIn2, oEx1, oEx2);
         if (hit) { in2 = hit.inPt; ext2 = hit.outPt; joinedEnd = true; }
+      }
+    }
+    // A new return may follow the opposite face of a shared wall. Its
+    // envelope has priority over the internal T at the same corner.
+    if(w.wallType==='external') for(const o of ordered){
+      if(o===w||o.id===w.id||o.wallType!=='external'||!(w.facadeReturn||o.facadeReturn))continue;
+      const b=wallVec(o),p=getWallOffsets(o);
+      if(Math.abs(b.ux*v.ux+b.uy*v.uy)>.01)continue;
+      const at=(d,k)=>({x:o['x'+k]+d*b.nx,y:o['y'+k]+d*b.ny});
+      for(const first of [true,false]){
+        const a=first?in1B:in2B;
+        const rv=w.facadeReturn?v:b;
+        if(![1,2].some(k=>{
+          const c=at(p.dIn,k);
+          return dist2D(a,c)<.155 && Math.abs((a.x-c.x)*rv.ux+(a.y-c.y)*rv.uy)<.003;
+        }))continue;
+        const meet=(a,b,d)=>lineIntersect(a.x,a.y,b.x,b.y,at(d,1).x,at(d,1).y,at(d,2).x,at(d,2).y);
+        const i=meet(in1B,in2B,p.dIn),e=meet(ex1B,ex2B,p.dOut);
+        if(!i||!e)continue;
+        if(first){in1=i;ext1=e;joinedStart=true}else{in2=i;ext2=e;joinedEnd=true}
       }
     }
     if ((ext2.x - ext1.x) * v.ux + (ext2.y - ext1.y) * v.uy < 0.02 || (in2.x - in1.x) * v.ux + (in2.y - in1.y) * v.uy < 0.02) {
@@ -380,6 +400,24 @@ const Utils = (() => {
     const eps = 0.08;
     for (const o of (allWalls || [])) {
       if (o.id === w.id) continue;
+      // The façade return starts at the old inside corner. Its thickness grows
+      // into the exterior reveal, outside the adjacent room's clear span.
+      if (o.facadeReturn && w.wallType==='external') {
+        // On the opposite side the new mitre can end on the second face
+        // of a partition. Use the actual meeting point, not its thickness.
+        const ov=wallVec(o);
+        if(Math.abs(ov.ux*v.ux+ov.uy*v.uy)<.002){
+          for(const k of [1,2]){
+            const p=projectPointOnSegment(o['x'+k],o['y'+k],w.x1,w.y1,w.x2,w.y2);
+            if(p.dist>.003)continue;
+            const a=p.t*v.len,b=(1-p.t)*v.len;
+            if(a<.155 && a<b)startTrim=Math.max(startTrim,a);
+            if(b<.155 && b<a)endTrim=Math.max(endTrim,b);
+          }
+        }
+        continue;
+      }
+      if (w.facadeReturn && o.wallType==='external') continue;
       const ov = wallVec(o);
       // Only consider roughly perpendicular walls
       if (Math.abs(v.ux * ov.ux + v.uy * ov.uy) > 0.35) continue;

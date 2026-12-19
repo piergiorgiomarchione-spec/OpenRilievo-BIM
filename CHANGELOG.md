@@ -1,16 +1,20 @@
-## v1.0.16-RC2.1 · 19 dicembre 2026
-
+## v1.0.16 · 19 dicembre 2026
+ 
+- Barra A a scomparsa, cinque gruppi di strumenti e guida in dieci passaggi.
+- Estensione ortogonale di facciata con divisione tra tramezzo interno e ritorno esterno da 30 cm da verificare. Corretto il raccordo della parete 1.4.
+- Quote 3D sul filo interno a 20 cm sotto la sommità. Nuovo comando Luce studio per ombre di contatto e materiali.
+- Il comando Carica PDF catastale apre la planimetria di riferimento.
 - Corretti gli incroci tra le pareti nelle tre demo e le sovrapposizioni di codice e lunghezza in 3D.
 - Cambio piano in BASIC, vista 3D multipiano persistente e ascensore senza portata preimpostata.
 - DXF del piano attivo o archivio di tutti i livelli. Aggiunto controllo di equivalenza in browser.
 - Pulsante Installa, icone per la schermata Home e quattro rotazioni del logo.
 
-## v1.0.16-RC2 · 19 dicembre 2026
+
 
 - Dati progetto compatti, navigazione dei livelli in 3D e zoom su touchpad.
 - Villetta e palazzina ridisegnate. Controllo delle aperture e delle scale, abachi e volumi con terminali.
 - Sezione ed esploso della parete esterna, profili mensili e bilancio preliminare della condensa.
-- gbXML multipiano in due profili. Vedere [controlli e limiti](docs/RC2.md).
+- gbXML multipiano in due profili. Vedere [controlli e limiti](docs/v1.0.16.md).
 
 ## v1.0.15 · 17 dicembre 2026
 

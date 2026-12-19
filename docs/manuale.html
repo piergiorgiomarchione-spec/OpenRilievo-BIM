@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-ECaDtemx1JhfQxJPgyu0yC0TKr1IYAA4rclAXlEAN1U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>OpenRilievo BIM — Manuale operativo della versione 1.0.9</title>
+<title>OpenRilievo BIM — Manuale operativo · v1.0.16</title>
 <style>
   :root { --bg:#f5f2eb; --card:#ffffff; --border:#d8d1c4; --text:#1e293b; --dim:#475569; --accent:#0284c7; --head:#efeae0; }
   * { box-sizing:border-box; }
@@ -42,7 +42,7 @@
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <h1>OpenRilievo BIM — Manuale operativo della versione 1.0.9</h1>
+    <h1>OpenRilievo BIM — Manuale operativo · v1.0.16</h1>
     <div style="color:#cbd5e1;font-size:13.5px;">Guida di riferimento completa (Nata per semplificare: elaborazione locale, nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI) di ogni comando, oggetto BIM, formula tecnica, Foto Parete, 360° e Comandi Vocali · Autore: P. Marchione · Licenza EUPL-1.2 / CC BY-SA 4.0</div>
     <div class="top-nav">
       <a href="../index.html">Home</a>
@@ -75,11 +75,14 @@
   <!-- CAP 1 -->
   <section class="card" id="cap-1">
     <h2>1. Avvio, Modalità Basic / Expert &amp; Persistenza Locale</h2>
-    <p>All'apertura di <code>app.html</code> (o del file autonomo <code>OpenRilievo_BIM_v1.0.9.html</code>) l'app si avvia sempre su una <strong>DEMO pulita</strong>, così da non sovrascrivere né mescolare rilievi precedenti. I tuoi progetti salvati restano al sicuro nella memoria locale del browser (IndexedDB verificato) e possono essere riaperti in 1 clic:</p>
+    <p>Apri <code>app.html</code> o <code>OpenRilievo_BIM_v1.0.16.html</code>. Puoi scegliere Basic o Expert, riprendere un rilievo archiviato o aprire una demo separata dai dati personali.</p>
+    <h3>Barra degli strumenti</h3>
+    <p>Un tocco attiva lo strumento visibile. Con la pressione di 350 ms o il clic destro apri il gruppo. Rilascia sulla voce oppure sceglila con un secondo tocco. Il pulsante mostrerà l’ultima icona scelta. Puoi usare anche frecce, Invio ed Esc. Nascondi la barra con la freccia e riaprila con <strong>Strumenti</strong>.</p>
+    <p>Per ripetere la guida in dieci passaggi scegli <strong>Altri → Guida alla barra</strong>. Con <strong>Altri → Carica PDF catastale</strong> importa una planimetria di riferimento.</p>
     <table>
       <thead><tr><th>Comando / Elemento</th><th>Funzione esatta</th></tr></thead>
       <tbody>
-        <tr><td><strong>Modalità Basic — Misura Casa</strong></td><td>Interfaccia semplificata per smartphone, tablet e cittadini con barra inferiore a 6 pulsanti grandi (<code>Selez.</code>, <code>Stanza</code>, <code>Infissi</code>, <code>Arredi</code>, <code>Calcola</code>, <code>Salva</code>) e riepilogo pittura/pavimento/battiscopa.</td></tr>
+        <tr><td><strong>Modalità Basic — Misura Casa</strong></td><td>La barra ha cinque gruppi per selezione, vani, muri, aperture, arredi e impianti. Nei rilievi multipiano puoi cambiare il piano attivo anche in Basic.</td></tr>
         <tr><td><strong>Modalità Expert — Tecnico CAD/OpenBIM</strong></td><td>Espone tutti gli strumenti professionali: Fili Fissi, 17 layer UNI/CEI, multi-piano, PDF catastale, DXF, stratigrafie U/Uw, verifiche RAI/BTU ed esportazione IFC4X3/gbXML/Fascicolo PA.</td></tr>
         <tr><td><code>▶ Riprendi: &lt;Nome&gt;</code></td><td>Apre immediatamente l'ultimo rilievo utente salvato su IndexedDB.</td></tr>
         <tr><td><code>🆕 Nuovo</code></td><td>Azzera completamente il foglio per iniziare un rilievo da zero (chiede conferma se presenti modifiche).</td></tr>
@@ -165,7 +168,9 @@
     <h2>5. Vista 3D Studio, Quote Live, Filo Fisso 3D &amp; IFC Spaziale</h2>
     <ul>
       <li><strong>Sfondo Bianco &amp; Quote Immediate:</strong> all'apertura del 3D lo sfondo è bianco pulito (commutabile in nero con <code>⬜ Sfondo</code>) e le <strong>Quote Muri</strong> sono subito visibili e cliccabili per cambiare lunghezza direttamente in 3D.</li>
-      <li><strong>Evidenziazione Filo Fisso 3D:</strong> selezionando un muro in 3D, il filo fisso attivo (<code>Filo:Int</code> / <code>Asse</code> / <code>Est</code>) viene evidenziato con una barra oro/ciano lungo la base e la sommità della parete.</li>
+      <li><strong>Quote dei muri.</strong> Le frecce seguono il filo interno 20 cm sotto la sommità. Il codice in blu e la lunghezza su fondo chiaro formano un unico pulsante. Seleziona un muro o ingrandisci la vista per mostrare i dati in un punto affollato.</li>
+      <li><strong>Ritorno esterno.</strong> Trascina verso l’esterno la 1.1 della demo Appartamento. Il tratto condiviso mantiene i 10 cm e quello esposto assume 30 cm, da controllare e modificare al sopralluogo. L’automatismo riconosce due facciate allineate con una divisoria ortogonale comune.</li>
+      <li><strong>Luce studio.</strong> Disattiva Quote e Vani per vedere meglio le superfici. Premi Luce studio per confrontare la vista veloce e la vista con ombre di contatto.</li>
       <li><strong>Quote Distanze Oggetti 3D:</strong> selezionando qualsiasi arredo, pilastro, finestra o impianto in 3D compaiono le frecce gialle con le distanze nette dai muri circostanti.</li>
       <li><strong><code>🧊 IFC Spaziale</code>:</strong> mostra l'involucro semitrasparente con i volumi netti riscaldati (<code>IfcSpace</code>) ed esposizioni cardinali N/S/E/O prima di esportare in IFC4X3 o gbXML.</li>
       <li><strong><code>📄 2D Terra</code>:</strong> si attiva solo quando è caricata una planimetria catastale (PDF/JPG) o un DXF, proiettando il disegno originale sotto il modello 3D.</li>
@@ -205,9 +210,9 @@
 
   <!-- CAP 8 -->
   <section class="card" id="cap-8">
-    <h2>8. Importazione Planimetrie Catastali (PDF SISTER/DOCFA) &amp; DXF/DWG</h2>
+    <h2>8. Importazione Planimetrie Catastali (PDF catastale) &amp; DXF/DWG</h2>
     <ul>
-      <li><strong>PDF Catastale / JPG (<code>🗺️ PDF/Sfondo</code>):</strong> decodifica 100% offline PDF SISTER/DOCFA (CCITT Group 4, Flate, JPEG) leggendo scala e altezza <code>h=</code>. Sequenza consigliata: <strong>1) Scala</strong> (<code>1:200 A4</code>, <code>1:100 A4</code> o <code>📏 Calibra 2Pt</code>; se foto inclinata usa <code>📐 Raddrizza 4Pt</code>) → <strong>2) <code>✂️ Area Pianta</code></strong> (opzionale per escludere cartiglio) → <strong>3) <code>🧱 Genera Muri</code></strong> → <strong>4) <code>🚪 Genera Aperture</code></strong> → <strong>5) <code>🏷️ Rileva Vani</code></strong>.</li>
+      <li><strong>PDF Catastale / JPG (<code>🗺️ PDF/Sfondo</code>):</strong> decodifica 100% offline PDF catastale (CCITT Group 4, Flate, JPEG) leggendo scala e altezza <code>h=</code>. Sequenza consigliata: <strong>1) Scala</strong> (<code>1:200 A4</code>, <code>1:100 A4</code> o <code>📏 Calibra 2Pt</code>; se foto inclinata usa <code>📐 Raddrizza 4Pt</code>) → <strong>2) <code>✂️ Area Pianta</code></strong> (opzionale per escludere cartiglio) → <strong>3) <code>🧱 Genera Muri</code></strong> → <strong>4) <code>🚪 Genera Aperture</code></strong> → <strong>5) <code>🏷️ Rileva Vani</code></strong>.</li>
       <li><strong>Import DXF (<code>📐 +DXF</code>):</strong> importa esclusivamente lo Spazio Modello (escludendo Layout/Spazio Carta), abbina muri a doppia linea, riconosce porte da archi, finestre, blocchi arredi/impianti e apre la revisione interattiva varchi (<code>🔍 Varchi</code>).</li>
     </ul>
   </section>

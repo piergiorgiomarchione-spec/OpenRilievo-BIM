@@ -9,10 +9,67 @@ const WebGL3D = (() => {
   let progLit = null, progTex = null, contextListenersBound = false;
   function compile(t,s) { const sh=gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh); return sh; }
   function prog(vs,fs) { const p=gl.createProgram(); gl.attachShader(p,compile(gl.VERTEX_SHADER,vs)); gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return p; }
+  // Optional WebGL 1 shading. Contact term in plan space shared by all
+  // floor textures. Regenerate only for a new footprint, never on orbit.
+  let studio=false, studioMask=null, maskKey='', maskUV=[0,0,1];
+  function releaseMask(){
+    if(studioMask && gl && !gl.isContextLost())gl.deleteTexture(studioMask);
+    maskKey='';studioMask=null;
+  }
+  function updateMask(st,walls,x,y,maxX,maxY) {
+    if(!studio || thermalMode3D || !walls.length){releaseMask();return}
+    const objects=ProjectStore.isLayerOn('ARREDI')?st.furniture.filter(f=>f.L>0&&f.P>0&&f.kind!=='rug'):[];
+    const key=JSON.stringify([[x,y,maxX,maxY],walls.map(w=>[w.x1,w.y1,w.x2,w.y2,w.thickness,w.referenceLine,w.innerSide]),objects.map(o=>[o.x,o.y,o.L,o.P,o.rotDeg])]);
+    if(studioMask&&key===maskKey)return;
+    const N=512, span=Math.max(2,maxX-x,maxY-y)+2, scale=N/span;
+    x-=1;y-=1;
+    const cv=document.createElement('canvas');cv.width=cv.height=N;
+    const ctx=cv.getContext('2d',{alpha:false});
+    if(!ctx){releaseMask();return}
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,N,N);
+    ctx.scale(scale,scale);ctx.translate(-x,-y);
+    ctx.lineCap='butt';
+    for(const w of walls){
+      const o=Utils.getWallOffsets(w),v=Utils.wallVec(w);
+      ctx.beginPath();ctx.moveTo(w.x1+o.dMid*v.nx,w.y1+o.dMid*v.ny);
+      ctx.lineTo(w.x2+o.dMid*v.nx,w.y2+o.dMid*v.ny);
+      ctx.strokeStyle='#20262b';ctx.lineWidth=Math.max(.035,w.thickness-.02);
+      ctx.shadowOffsetX=scale*.085;ctx.shadowOffsetY=scale*.04;
+      ctx.shadowColor='rgba(0,0,0,.70)';ctx.shadowBlur=scale*.39;ctx.stroke();
+      ctx.shadowBlur=scale*.085;ctx.shadowOffsetX=ctx.shadowOffsetY=0;ctx.stroke();
+    }
+    for(const f of objects){
+      ctx.save();ctx.translate(f.x,f.y);ctx.rotate((f.rotDeg||0)*Math.PI/180);
+      ctx.fillStyle='#2121219e';ctx.shadowBlur=scale*.18;
+      ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowOffsetX=scale*.10;ctx.shadowOffsetY=scale*.055;
+      ctx.fillRect(-f.L*.448,-f.P*.448,f.L*.896,f.P*.896);ctx.restore();
+    }
+    const pixels=ctx.getImageData(0,0,N,N).data, gray=new Uint8Array(N*N);
+    for(let i=0;i<gray.length;i++)gray[i]=pixels[i*4];
+    if(!studioMask)studioMask=gl.createTexture();
+    if(!studioMask)return;
+    const flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,studioMask);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,N,N,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,gray);
+    for(const t of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,t,gl.LINEAR);
+    for(const t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);
+    gl.activeTexture(gl.TEXTURE0);
+    maskUV=[x,y,1/span];maskKey=key;
+  }
+  function setStudio(on) {
+    studio=!!on;
+    const b=document.getElementById('btnStudio3D');
+    if(b){b.setAttribute('aria-pressed',String(studio));b.classList.toggle('active',studio)}
+    if(!studio)releaseMask();
+    rebuildScene();render();return studio;
+  }
+
   function initShaders() {
     if (!gl || (gl.isContextLost && gl.isContextLost())) return;
     progLit = prog(`attribute vec3 aPos; attribute vec3 aNorm; attribute vec4 aCol; uniform mat4 uMVP; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vNorm=aNorm; vCol=aCol; vPos=aPos; }`,
-      `precision mediump float; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; uniform vec3 uEye; uniform float uFlat;
+      `precision mediump float; varying vec3 vNorm; varying vec4 vCol; varying vec3 vPos; uniform vec3 uEye; uniform float uFlat; uniform float uStudio;
        void main(){
          vec3 N=normalize(vNorm);
          if (uFlat > 0.5) {
@@ -20,6 +77,30 @@ const WebGL3D = (() => {
            gl_FragColor = vec4(vCol.rgb * shade, vCol.a);
            return;
          }
+         if (uStudio>0.5) {
+           // Opaque dielectrics. GGX / Smith-Schlick approximation, F0=4%.
+           vec3 V=normalize(uEye-vPos);
+           if(dot(N,V)<0.0)N=-N;
+           vec3 L=normalize(vec3(-.48,.84,.40));
+           vec3 B=normalize(vec3(.8,.37,-.70));
+           vec3 H=normalize(V+L);
+           float nl=max(dot(N,L),0.0), nv=max(dot(N,V),.01);
+           float nh=max(dot(N,H),0.0), hv=max(dot(H,V),0.0);
+           float r = mix(.66,.38,step(.76,min(vCol.r,min(vCol.g,vCol.b)))*max(N.y,0.0));
+           float a=r*r, a2=a*a, den=nh*nh*(a2-1.0)+1.0, k=(r+1.0)*(r+1.0)*.125;
+           float D=a2/(3.14159*den*den+.0001);
+           float F=.04+.96*pow(max(1.0-hv,0.0),5.0);
+           float G=nl/(nl*(1.0-k)+k)*nv/(nv*(1.0-k)+k);
+           float spec=min(.28,D*G*F/(4.0*nv+.001));
+           float up=smoothstep(.0,2.95,vPos.y);
+           vec3 sky=mix(vec3(.29,.26,.23),vec3(.69,.78,.9),N.y*.5+.5);
+           float occ=.62+.24*smoothstep(-.015,.40,vPos.y)+.14*up;
+           vec3 base=pow(max(vCol.rgb,vec3(.0)),vec3(2.2));
+           vec3 light=sky*(.78+up*.18)+vec3(1.,.90,.75)*nl*.68+vec3(.59,.76,1.)*max(dot(N,B),0.)*.29;
+           vec3 c=base*light*(1.-F)*occ+vec3(1.,.95,.86)*spec;
+           gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.45455)),vCol.a);return;
+         }
+
          vec3 sun1=normalize(vec3(0.50,0.88,0.42)), sun2=normalize(vec3(-0.45,0.55,-0.60));
          float d1=max(dot(N,sun1),0.0), d2=max(dot(N,sun2),0.0)*0.30;
          float ao = clamp(0.68 + vPos.y * 0.25, 0.68, 1.0);
@@ -29,8 +110,19 @@ const WebGL3D = (() => {
          vec3 col=vCol.rgb*ao*(hemi*0.55 + vec3(1.0,0.97,0.92)*(d1*0.52 + d2)) + vec3(sp);
          gl_FragColor=vec4(col,vCol.a);
        }`);
-    progTex = prog(`attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; varying vec2 vUV; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vUV=aUV; }`,
-      `precision mediump float; uniform sampler2D uTex; uniform float uAlpha; varying vec2 vUV; void main(){ vec4 c=texture2D(uTex,vUV); gl_FragColor=vec4(c.rgb,c.a*uAlpha); }`);
+    progTex = prog(`attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; varying vec2 vUV; varying vec2 vFloor; void main(){ gl_Position=uMVP*vec4(aPos,1.0); vUV=aUV; vFloor=vec2(aPos.x,-aPos.z); }`,
+      `precision mediump float; uniform sampler2D uTex; uniform float uAlpha; varying vec2 vUV; varying vec2 vFloor; uniform sampler2D uMask; uniform vec3 uMap;
+       void main(){
+         vec4 c=texture2D(uTex,vUV);
+         if(uMap.z>0.0){
+           vec2 pt=(vFloor-uMap.xy)*uMap.z;
+           float light=texture2D(uMask,pt).r;
+           float beam=1.0-smoothstep(0.0,.62,abs(pt.x*.58+pt.y*.72-.41));
+           vec3 grain=mix(vec3(dot(c.rgb,vec3(.21,.72,.07))),c.rgb,1.16);
+           c.rgb=(grain-.55)*1.12+.55;
+           c.rgb*=mix(vec3(.84,.9,.98),vec3(1.09,1.035,.97),beam)*(.37+.63*light);
+         }
+         gl_FragColor=vec4(c.rgb,c.a*uAlpha); }`);
   }
   initShaders();
 
@@ -43,7 +135,7 @@ const WebGL3D = (() => {
       contextListenersBound = true;
       canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); }, false);
       canvas.addEventListener("webglcontextrestored", () => {
-        floorMeshes = []; floorTexMap = {}; sceneBuf = null; transBuf = null; lineBuf = null; axisBuf = null; sphereBuf = null; floor2DBuf = null; photoMeshBuf = null;
+        studioMask=null;maskKey='';floorMeshes = []; floorTexMap = {}; sceneBuf = null; transBuf = null; lineBuf = null; axisBuf = null; sphereBuf = null; floor2DBuf = null; photoMeshBuf = null;
         initShaders(); initGL(); resize();
       }, false);
     }
@@ -329,6 +421,7 @@ const WebGL3D = (() => {
 
     // Walls (in IFC Spaziale mode: high transparency into transTris + crisp wireframe so net IfcSpace volumes are crystal clear!)
     const visWalls = st.walls.filter(w=>ProjectStore.isLayerOn(w.wallType==="partition"?"MURI_INTERNI_TRAMEZZI":"MURI_ESTERNI"));
+    updateMask(st,visWalls,minX,minY,maxX,maxY);
     for (const w of visWalls) {
       const isSel=(sel&&(sel.type==="wall"||sel.type==="wall_endpoint")&&sel.id===w.id)||ProjectStore.selectedWallIds.has(w.id), m=Utils.computeWallMiter(w,visWalls), v=m.v;
       const isPar = w.wallType === "parapet";
@@ -338,7 +431,13 @@ const WebGL3D = (() => {
       const wallTarget = thermalMode3D ? transTris : tris;
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
       const wOff = m.off || Utils.getWallOffsets(w);
-      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col); };
+      const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; const first=wallTarget.length;
+        pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col);
+        if(studio&&col===wallCol&&z1>=w.height-.001){
+          for(let j=first;j<first+60;j+=10){
+            wallTarget[j+4]=1;wallTarget[j+6]=.16;wallTarget[j+7]=.225;wallTarget[j+8]=.27;
+          }
+        } };
       if(VillaTools.demo()&&isPar&&w.railingType==="ringhiera"){
         const colBar=isSel?hiCol:[.16,.22,.28,1],p=(d,z,L,D,H)=>pushBox(wallTarget,w.x1+v.ux*d+v.nx*wOff.dMid,w.y1+v.uy*d+v.ny*wOff.dMid,z,L,D,H,v.angle,colBar)
         p(v.len/2,w.height-.025,v.len,.055,.05);p(v.len/2,.095,v.len,.035,.035)
@@ -358,18 +457,7 @@ const WebGL3D = (() => {
         ln(m.in1, m.ext1, w.height, wWire); ln(m.in2, m.ext2, w.height, wWire);
         for (const pt of [m.in1, m.in2, m.ext1, m.ext2]) lines.push(pt.x, zB, -pt.y, 0,1,0,...wWire, pt.x, w.height, -pt.y, 0,1,0,...wWire);
       } else {
-        const tCol = isSel ? [0.14, 0.92, 1.0, 1] : [0.95, 0.35, 0.35, 0.50];
-        ln(m.in1, m.in2, w.height + 0.015, tCol);
-        if (isSel && !isPar) {
-          const refCol = [0.98, 0.62, 0.04, 1.0];
-          pushBox(tris, (w.x1+w.x2)/2, (w.y1+w.y2)/2, w.height + 0.032, v.len, 0.044, 0.032, v.angle, refCol);
-          pushBox(tris, (w.x1+w.x2)/2, (w.y1+w.y2)/2, 0.022, v.len, 0.044, 0.026, v.angle, refCol);
-          const nDash = Math.max(4, Math.min(20, Math.round(v.len / 0.35)));
-          for (let dk = 0; dk < nDash; dk++) {
-            const ta = dk / nDash, tb = Math.min(1, (dk + 0.55) / nDash);
-            ln({ x: w.x1 + (w.x2-w.x1)*ta, y: w.y1 + (w.y2-w.y1)*ta }, { x: w.x1 + (w.x2-w.x1)*tb, y: w.y1 + (w.y2-w.y1)*tb }, w.height + 0.06, [0.02, 0.52, 0.88, 1]);
-          }
-        }
+        // A selected wall already has a cyan fill. Keep the cap clear.
         const showCorners = isSel || (showWallLabels && visWalls.length <= 24);
         if (showCorners) {
           for (const [eIdx, ex, ey] of [[1, w.x1, w.y1], [2, w.x2, w.y2]]) {
@@ -1130,7 +1218,7 @@ const WebGL3D = (() => {
       } else {
         for (const fm of floorMeshes) {
           const fTex = floorTexMap[fm.mat] || floorTexMap.parquet;
-          if (fTex) drawTex(fm.buf, fm.count, mvp, 1.0, fTex);
+          if (fTex) drawTex(fm.buf, fm.count, mvp, 1.0, fTex, true);
         }
       }
     }
@@ -1138,6 +1226,7 @@ const WebGL3D = (() => {
     gl.useProgram(progLit);
     gl.uniformMatrix4fv(gl.getUniformLocation(progLit,"uMVP"),false,mvp);
     gl.uniform3fv(gl.getUniformLocation(progLit,"uEye"),new Float32Array(eye));
+    gl.uniform1f(gl.getUniformLocation(progLit,"uStudio"),studio?1:0);
     gl.uniform1f(gl.getUniformLocation(progLit,"uFlat"), thermalMode3D ? 1.0 : 0.0);
     const aPos=gl.getAttribLocation(progLit,"aPos"), aNorm=gl.getAttribLocation(progLit,"aNorm"), aCol=gl.getAttribLocation(progLit,"aCol");
     const drawLitBuf = (buf, cnt, mode) => {
@@ -1203,15 +1292,20 @@ const WebGL3D = (() => {
     const wallTags=[], reserved=[];
     for (const w of (showWallLabels ? st.walls : [])) {
       if (!ProjectStore.isLayerOn(w.wallType==="external"?"MURI_ESTERNI":"MURI_INTERNI_TRAMEZZI")) continue;
-      const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dMid;
-      const pos=t=>projectToScreen3D(w.x1+v.ux*t+v.nx*off,w.y1+v.uy*t+v.ny*off,w.height+.045,mvp);
-      const pStart=pos(0),pEnd=pos(v.len),pMid=pos(v.len/2);
+      const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dIn;
+      const cs=Utils.getWallClearSpan(w,st.walls);
+      const z=Math.max(.01,w.height-.20);
+      const pos=t=>projectToScreen3D(w.x1+v.ux*t+v.nx*off,w.y1+v.uy*t+v.ny*off,z,mvp);
+      const pStart=pos(cs.startTrim),pEnd=pos(v.len-cs.endTrim),pMid=pos(cs.startTrim+cs.clearLen/2);
       if(!pStart||!pEnd||!pMid)continue;
       const active=sel?.type==='wall' && sel.id===w.id;
       const span=Math.hypot(pStart.x-pEnd.x,pStart.y-pEnd.y);
       if(span<29&&!active)continue;
-      addArrowLine(pStart,pEnd,active?'#ba302e':'rgba(172, 44, 44, 0.65)',active?2:1.25,'5,4');
-      wallTags.push({w,pStart,pEnd,pMid,active,len:v.len,span});
+      svgLines.push('<g data-inner-wall="'+Security.escAttr(w.id)+'" data-elevation="'+z.toFixed(3)+'" data-offset="'+off+'" data-length="'+cs.clearLen.toFixed(3)+'">');
+      addArrowLine(pStart,pEnd,active?'#063e51':'#ffffffae',active?4:2.9);
+      addArrowLine(pStart,pEnd,active?'#ffcd59':'#0e4256',active?2.2:1.35);
+      svgLines.push('</g>');
+      wallTags.push({w,pStart,pEnd,pMid,active,len:cs.clearLen,span});
     }
 
     // 2. OPENINGS vs ROOMS 3D TOGGLE (Stacked 3-line room badges + RAI dot + Thermal exposures, all XSS-escaped!):
@@ -1387,7 +1481,7 @@ const WebGL3D = (() => {
       const area=box.getBoundingClientRect();
       const taken=[];
       const reserve=(x,y,w,h)=>taken.push({x,y,w,h});
-      for(const node of document.querySelectorAll('#bar3DControls,#miniMenu,#pane-view3d .left-dock,#btnPassa2D,#badge3D')) {
+      for(const node of document.querySelectorAll('#bar3DControls,#miniMenu,#pane-view3d .left-dock,#btnPassa2D,#badge3D,#prBar,#floatingUndoRedo,#prMenu,#prTask')) {
         const q=node.getBoundingClientRect();
         if(q.width && q.height)reserve(q.x-area.x+q.width/2,q.y-area.y+q.height/2,q.width,q.height);
       }
@@ -1398,11 +1492,11 @@ const WebGL3D = (() => {
       wallTags.sort((a,b)=>Number(b.active)-Number(a.active)||b.span-a.span);
       for(const tag of wallTags){
         const {w,pStart,pEnd,pMid,active,len}=tag;
-        const code=String(w.wallCode||''), label=Utils.fmtDim(len,st.unit)+' '+st.unit;
-        const width=Math.ceil((code.length+label.length)*6.8)+23, height=24;
+        const code=String(w.wallCode||''), label=String(Utils.fmtDim(len,st.unit)).replace('.',',')+' '+st.unit;
+        const width=Math.ceil((code.length+label.length)*7.5)+29, height=27;
         const dx=pEnd.x-pStart.x,dy=pEnd.y-pStart.y;
         let pos=null;
-        const offsets=active?[0,-25,25,-49,49,-73,73]:[0,-24,24];
+        const offsets=active?[0,-31,31,-62,62,-93,93]:[0,-31,31];
         for(const h of offsets){
           for(const k of [0,-.17,.17,-.31,.31]){
             const x=pMid.x+k*dx,y=pMid.y+k*dy+h;
@@ -1413,7 +1507,7 @@ const WebGL3D = (() => {
         if(!pos)continue;
         const {x,y,h}=pos;
         reserve(x,y,width,height);
-        if(h)svgLines.push('<line x1="'+x+'" x2="'+x+'" y1="'+(y-h)+'" y2="'+y+'" stroke="#8c3d32" stroke-width="1"/>');
+        if(h)svgLines.push('<line x1="'+x+'" x2="'+x+'" y1="'+(y-h)+'" y2="'+y+'" stroke="#0e4256" stroke-width="1"/>');
         htmlPills+='<button type="button" class="dim3d-pill wall-red wallMeasure'+(active?' selectedMeasure':'')+
           '" data-wall="'+Security.escAttr(w.id)+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+
           'px" aria-label="'+Security.escAttr('Parete '+code+', lunghezza '+label+'. Modifica lunghezza')+
@@ -1425,9 +1519,13 @@ const WebGL3D = (() => {
 
     box.innerHTML = `<svg id="svg3DDims">${svgLines.join("")}</svg>` + htmlPills;
   }
-  function drawTex(buf,cnt,mvp,alpha,tex) {
+  function drawTex(buf,cnt,mvp,alpha,tex,floor=false) {
     if (!progTex || !buf || cnt <= 0 || !tex) return;
     gl.useProgram(progTex); gl.uniformMatrix4fv(gl.getUniformLocation(progTex,"uMVP"),false,mvp); gl.uniform1f(gl.getUniformLocation(progTex,"uAlpha"),alpha);
+    const mask=floor&&studio&&studioMask&&!thermalMode3D;
+    if(mask){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,studioMask)}
+    gl.uniform3fv(gl.getUniformLocation(progTex,"uMap"),mask?maskUV:[0,0,0]);
+    gl.uniform1i(gl.getUniformLocation(progTex,"uMask"),mask?1:0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(gl.getUniformLocation(progTex,"uTex"),0); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     const aP=gl.getAttribLocation(progTex,"aPos"), aU=gl.getAttribLocation(progTex,"aUV");
     if (aP >= 0) { gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,20,0); }
@@ -1444,7 +1542,7 @@ const WebGL3D = (() => {
     onTwoFingerRotate(d) { const r=ProjectStore.getRotatableSelected(); if(!r)return; const res=Utils.applyMagneticAngle(rotStartDeg+d,ProjectStore.angleSnapStep); r.setDeg(res.deg); Utils.showRotBadge(res.deg,res.snapped); ProjectStore.emit("rot3d"); },
     onWheelRotate: d => ProjectStore.rotateSelectedBy(d),
     resumeSingleAfterPinch: true,
-    onTwoFingerStart() { ProjectStore.endCornerDrag(); drag3D = null; stretchGuide3D = null; },
+    onTwoFingerStart() { ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); drag3D = null; stretchGuide3D = null; },
     onZoom(f){ orbit.dist=Utils.clamp(orbit.dist/f,1.2,160); render(); UI.positionMiniMenu(); },
     onWheelPan(dx, dy) {
       const rect = canvas.getBoundingClientRect();
@@ -1513,7 +1611,7 @@ const WebGL3D = (() => {
         const { pN, rd } = screenRay(pt.x, pt.y);
         const g = Utils.rayPlaneY(pN, rd, drag3D.planeY);
         if (g) {
-          const wx = g[0], wy = -g[2];
+          const wx = g[0], wy = -g[2];drag3D.edited=true;
           if (drag3D.isCorner) {
             const rawX = wx - drag3D.grabOffX, rawY = wy - drag3D.grabOffY;
             const ddx = rawX - drag3D.startX, ddy = rawY - drag3D.startY;
@@ -1558,7 +1656,11 @@ const WebGL3D = (() => {
       } else { orbit.yaw-=dx*0.007; orbit.pitch=Utils.clamp(orbit.pitch+dy*0.007,0.05,1.48); }
       render(); UI.positionMiniMenu();
     },
-    onSingleUp() { clearTimeout(parHold3D); ProjectStore.endCornerDrag(); drag3D = null; if (stretchGuide3D) { stretchGuide3D = null; rebuildScene(); } },
+    onSingleUp() { clearTimeout(parHold3D);
+      const edit=drag3D?.edited&&['wall','wall_endpoint'].includes(ProjectStore.selected?.type)?ProjectStore.selected.id:null;
+      ProjectStore.endCornerDrag();ProjectStore.endWallDrag();drag3D=null;
+      if(edit) ProjectStore.finishLocalJunctions(edit);
+       if (stretchGuide3D) { stretchGuide3D = null; rebuildScene(); } },
     onTap(pt) {
       if (draw3DMode) {
         const st = ProjectStore.state;
@@ -1647,8 +1749,10 @@ const WebGL3D = (() => {
     }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
     setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
+    setStudio,
     setWallLabels(on){ showWallLabels=!!on; const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); render(); return showWallLabels; },
     toggleWallLabels(){ return WebGL3D.setWallLabels(!showWallLabels); },
+    zoomBy(f){orbit.dist=Utils.clamp(orbit.dist/f,1.2,160);render()},
     followStorey(dz){orbit.ty+=dz;rebuildScene();UI.positionMiniMenu()},
     get showFloor2DSheet() { return showFloor2DSheet; }, get showAllFloors3D() { return showAllFloors3D; }, set showAllFloors3D(v) { showAllFloors3D = !!v; rebuildScene(); },
     has2DSource() { return !!((typeof Plan2D !== "undefined" && Plan2D.bgPlan && Plan2D.bgPlan.img) || ProjectStore.dxfUnderlay); },
