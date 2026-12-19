@@ -1,3 +1,7 @@
+# Revisione 1.0.18
+
+Usare src/manifest.json per identificare la versione e tutti i 35 moduli. Testare i casi limite con node tests/audit-118.mjs. Leggere i file esportati con programmi indipendenti prima di descrivere la portata del controllo. Non attribuire i rapporti di una versione ai file prodotti da un’altra.
+
 # OpenRilievo BIM · Istruzioni per gli aggiornamenti
 Parti da main verificando commit e manifest. Preserva rilievi salvati, dominio, media, licenza e modalità locale. Modifica i sorgenti e ricostruisci con node scripts/build-singlefile.mjs. Mantieni IT/EN, le viste Tecnica e Materiali, la procedura facoltativa dati pratica, la geometria netta dei vani adiacenti e l'avviso sulle finestre oltre muro. Il PDF catastale richiede scala verificata e griglia di 5 cm facoltativa, separata dai rilievi manuali. Verifica annullamento, export, riapertura e microfono. Esegui node tests/run-tests.mjs e le suite Chromium indicate in VERIFICA.md. Ripristina i media temporanei delle prove. Aggiorna il manifest con python scripts/integrity.py, controllalo con --check e usa python scripts/check-files.py ../verifica.csv. Distingui sempre evidenze sintetiche, reali e funzionalità sperimentali. Consegna HTML autonomo, ZIP senza media, verifica per file e istruzioni aggiornate. Pubblica solo con autorizzazione, evitando di sovrascrivere cambi concorrenti. Verifica il commit remoto e il sito.
 

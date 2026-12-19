@@ -610,7 +610,7 @@ const Utils = (() => {
         if (s > 0 && lam > 0) { rSum += s / lam; thSum += s; }
       }
       if (thSum > 0) {
-        const mismatch = Math.abs(thSum - th) > 0.025;
+        const mismatch = Math.abs(thSum - th) > 0.0005;
         return {
           u: +(1 / rSum).toFixed(2),
           note: mismatch ? `Stratigrafia (${(thSum*100).toFixed(0)} cm ≠ ${(th*100).toFixed(0)} cm)` : "Stratigrafia multistrato",
@@ -630,7 +630,7 @@ const Utils = (() => {
         if (s > 0 && lam > 0) { rSum += s / lam; thSum += s; }
       }
       if (thSum > 0) {
-        const mismatch = Math.abs(thSum - th) > 0.025;
+        const mismatch = Math.abs(thSum - th) > 0.0005;
         return {
           u: +(1 / rSum).toFixed(2),
           note: mismatch ? `Multistrato (${(thSum*100).toFixed(0)} cm ≠ ${(th*100).toFixed(0)} cm)` : "Multistrato calcolato",

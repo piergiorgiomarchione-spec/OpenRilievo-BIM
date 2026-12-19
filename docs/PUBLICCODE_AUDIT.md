@@ -1,3 +1,30 @@
+# Catalogo Developers Italia · v1.0.18 · 19 dicembre 2026
+
+Titolarità privata di Piergiorgio Marchione. Software di terzi destinato alla PA. Richiesta [n. 58](https://github.com/italia/catalogo-software/issues/58) aperta alla data della revisione. Maturità beta. Interfaccia in italiano, presentazione anche in inglese.
+
+Formato major 0. Le chiavi dismesse sono state rimosse e la situazione delle dichiarazioni italiane resta esplicita qui. Nessuna attestazione di conformità GDPR, accessibilità, linee guida di design, interoperabilità nazionale o misure minime di sicurezza. Nessuna integrazione SPID, CIE, pagoPA, IO o ANPR. Nessun codice IPA attribuito. I rapporti nel README hanno gli stessi ID nelle due descrizioni. [Output del parser ufficiale 5.6.0 senza rete](publiccode-1.0.18.json). Il controllo online viene ripetuto dalla CI. Nessun esito di ammissione implicito.
+
+## Archivio del blocco nazionale precedente
+```yaml
+it:
+  countryExtensionVersion: '0.2'
+  conforme:
+    lineeGuidaDesign: false
+    modelloInteroperabilita: false
+    gdpr: false
+    misureMinimeSicurezza: false
+  piattaforme:
+    spid: false
+    cie: false
+    pagopa: false
+    io: false
+    anpr: false
+  riuso:
+    codiceIPA: ''
+```
+
+## Controlli delle versioni precedenti
+
 # OpenRilievo BIM 1.0.17 · 19 dicembre 2026
 
 Il controllo locale del descrittore e il [parser ufficiale v5.6.0 senza rete](publiccode-1.0.17.json) hanno concluso la verifica con sette avvisi di versione o deprecazione e nessun errore. La verifica con rete resta affidata a GitHub Actions. Lo stato di maturità del software nel catalogo resta beta. Il superamento dei controlli locali non attesta l’inclusione nel catalogo.

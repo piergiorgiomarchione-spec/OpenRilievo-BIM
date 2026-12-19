@@ -2,8 +2,14 @@ const VillaTools=(()=>{
  const $=n=>document.getElementById(n),demo=()=>!!(ProjectStore.state.isDemo && /Villetta|Palazzina/i.test(ProjectStore.state.name))
  const rad=(id,hostWallId,distanceFromStart,side,L=.8)=>({id,globalId:Utils.ifcGuid(),ifcClass:'IfcSpaceHeater',predefinedType:'RADIATOR',family:'radiator',variant:'alluminio',kind:'radiator',layer:'IMPIANTI_IDRAULICI',label:'Radiatore',mat:'Alluminio',elements:Math.round(L*10),L:Math.round(L*10)/10,H:.60,hostWallId,distanceFromStart,zElevation:.16,side})
  function heated(r,fl){
+  if(Utils.isRoomExternal(r)||r.heatSurvey==="no")return false
+  return r.heatSurvey==="yes"||hasHeatTerminal(r,fl)
+ }
+ function confirmHeat(r,fl,value){
+  return value!=="no" || !hasHeatTerminal(r,fl) || confirm((r.code||"Vano")+" contiene un terminale di riscaldamento. Escludere comunque il volume riscaldato e conservare il terminale?")
+ }
+ function hasHeatTerminal(r,fl){
   if(Utils.isRoomExternal(r))return false
-  if(r.heatSurvey==="yes")return true
   return (fl.electrical||[]).some(e=>{
    if(!['radiator','fancoil','ac_split'].includes(e.kind)||e.hvacMode==='cool')return false
    let x=e.x,y=e.y
@@ -149,7 +155,7 @@ const VillaTools=(()=>{
  }
  if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typeof document!=='undefined'&&document.createElementNS)
   window.addEventListener('DOMContentLoaded',setup)
- return {visibleSteps,rad,heated,totals,numbers,stairs,fit,tag,tiles,demo}
+ return {visibleSteps,rad,hasHeatTerminal,confirmHeat,heated,totals,numbers,stairs,fit,tag,tiles,demo}
 })();
 
 /* Geometry is in metres, room outlines follow finished internal faces. */
@@ -222,7 +228,7 @@ const RCModel=(()=>{
    }
    function open(w,d,width,n,kind='door',z=0,H=2.1,sense='spingere',swing='SX'){
     let slide=kind==='slide',bas=kind==='bas',isDoor=kind==='door'||bas||slide
-    let o={...obj(isDoor?'IfcDoor':'IfcWindow'),kind:isDoor?'door':kind,code:n==='ing'?'Pingr':(bas?'BAS':isDoor?'P':kind==='window'?'F':'PF')+side+n,hostWallId:w.id,distanceFromStart:d,width,height:H,zElevation:z,side:1,leaves:!isDoor&&width>1.05?2:1,doorType:bas?'basculante':slide?'scorrevole':'battente',openMode:bas?'basculante':slide?'scorrevole':'battente',swingDir:swing,swingSense:sense,isEntrance:n==='ing'||n===0,origin:'demo',verifiedState:'demo',frameMat:'pvc',glassType:'double'}
+    let o={...obj(isDoor?'IfcDoor':'IfcWindow'),kind:isDoor?'door':kind,code:n==='ing'?'Pingr':(bas?'BAS':isDoor?'P':kind==='window'?'F':'PF')+side+n,hostWallId:w.id,distanceFromStart:d,width,height:H,zElevation:z,side:1,leaves:!isDoor&&width>1.05?2:1,doorType:bas?'basculante':slide?'scorrevole':'battente',openMode:bas?'basculante':slide?'scorrevole':'battente',swingDir:swing,swingSense:sense,isEntrance:n==='ing'||n===0,origin:'demo',verifiedState:'demo',frameMat:'pvc',glassType:'doppio'}
     f.openings.push(o);return o
    }
    const win=(w,d,L,n,z=.95,H=1.5)=>open(w,d,L,n,'window',z,H)
@@ -2802,6 +2808,8 @@ const ProjectStore = (() => {
     ensureProjId();
     ensureIdentityGuids(state);
     syncActiveFloor();
+    try { Security.checkRoomLimits(state); }
+    catch(error){ Utils.toast(error.message,6000);return Promise.resolve({ok:false,error:error.message}); }
     if (notify && activeProjId === "proj_demo" && state.isDemo) {
       activeProjId = Utils.uid("proj");
       state.projectId = activeProjId;

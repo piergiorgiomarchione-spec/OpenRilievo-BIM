@@ -86,7 +86,7 @@ const SurveyFlow=(()=>{
      const c=choices[choice.selectedIndex];
      by("sfProv").textContent=c?c[1]:'—'
      choice.hidden=!choices.length||!!c
-     by("sfData").textContent=c?'Zona '+(c[7]||'—')+'   ·   '+(c[8]??'—')+' GG   ·   '+(c[6]??'—')+' m s.l.m.':city.value.trim()?'Scegli un comune valido':'Zona climatica e gradi giorno'
+     by("sfData").textContent=c?(c[9]==null||c[8]==null?'Clima incompleto · ':'')+'Zona '+(c[7]||'—')+'   ·   '+(c[8]??'—')+' GG   ·   '+(c[6]??'—')+' m s.l.m.':city.value.trim()?'Scegli un comune valido':'Zona climatica e gradi giorno'
    }
    function lookup(){
      const text=city.value.trim().replace(/[.,]$/,"");

@@ -1,13 +1,14 @@
-// sw.js — OpenRilievo BIM v1.0.17 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.0.18 (EUPL-1.2)
 // Service Worker network-first con precache guida minima e stato offline esplicito per documentazione non in cache
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.17`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.18`;
 const ASSETS = [
   "./",
   "./index.html",
   "./catalogo.html",
+  "./candidatura.html",
   "./app.html",
   "./guida-strumenti.html",
   "./guida-offline.html",
@@ -19,7 +20,10 @@ const ALLOWED_PATHS = new Set(ASSETS.map((a) => new URL(a, self.location.href).p
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(ASSETS.map((a) => fetch(a, { cache: "no-cache" }).then((r) => (r && r.ok ? cache.put(a, r) : null)).catch(() => null))))
+      .then((cache) => Promise.all(ASSETS.map((a) => fetch(a, { cache: "no-cache" }).then((r) => {
+        if(!r.ok)throw Error(a);
+        return cache.put(a,r);
+      }).catch(e=>{if(["./app.html","./guida-offline.html","./index.html"].includes(a))throw e;}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -53,7 +57,9 @@ self.addEventListener("fetch", (event) => {
       if (!isNav) return Response.error();
       if (url.pathname.endsWith("app.html")) return caches.match("./app.html");
       if (url.pathname === "/" || url.pathname.endsWith("/index.html")) return caches.match("./index.html");
-      return caches.match("./guida-offline.html").then((off) => off || new Response(
+      return caches.match("./guida-offline.html").then((off) => off ? new Response(off.body, {
+        status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}
+      }) : new Response(
         "<!DOCTYPE html><html lang='it'><meta charset='UTF-8'><title>Offline — OpenRilievo BIM</title><body style='font-family:sans-serif;padding:24px'><h1>Sei offline</h1><p>Questa pagina di documentazione non è ancora stata salvata in cache. <a href='./app.html'>Apri l'app offline</a>.</p></body></html>",
         { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
       ));

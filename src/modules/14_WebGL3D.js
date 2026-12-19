@@ -1510,9 +1510,9 @@ const WebGL3D = (() => {
         if(h)svgLines.push('<line x1="'+x+'" x2="'+x+'" y1="'+(y-h)+'" y2="'+y+'" stroke="#0e4256" stroke-width="1"/>');
         htmlPills+='<button type="button" class="dim3d-pill wall-red wallMeasure'+(active?' selectedMeasure':'')+
           '" data-wall="'+Security.escAttr(w.id)+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+
-          'px" aria-label="'+Security.escAttr('Parete '+code+', lunghezza '+label+'. Modifica lunghezza')+
+          'px" title="'+Security.escAttr('Modifica lunghezza parete '+code)+
           '" onclick="UI.editWallLengthInline(\''+Security.safeId(w.id)+'\')">'+
-          (code?'<span class="dim3d-wall-id">'+Security.escHtml(code)+'</span>':'')+
+          (code?'<span class="dim3d-wall-id">'+Security.escHtml(code)+'</span> ':'')+
           '<span class="wallMeasureValue">'+Security.escHtml(label)+'</span></button>';
       }
     }

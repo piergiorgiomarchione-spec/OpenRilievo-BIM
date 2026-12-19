@@ -1,3 +1,10 @@
+# Verifica 1.0.18
+
+La procedura verifica i due XSD e le loro impronte prima di convalidare gli esempi. Gli schemi rimangono presso l’editore.
+
+* [6.01](https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd) · SHA-256 `2584b74dd92b65374b5e3605fb49d50d1e9d6bce84e2cc8b7c1ad14fe06bde83`
+* [7.03](https://www.gbxml.org/schema/7-03/GreenBuildingXML_Ver7.03.xsd) · SHA-256 `74d29fcd38d31dfa1906518c1cbfcc8a9999f2b88e4808d021a92b3e0a9c03ea`
+
 # Provenienza, Hash e Condizioni di Riuso — Schema gbXML 6.01
 
 - **URL ufficiale di riferimento:** `https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd`

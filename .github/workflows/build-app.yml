@@ -1,4 +1,4 @@
-name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.17)
+name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.18)
 
 on:
   push:
@@ -15,6 +15,12 @@ on:
       - 'manifest.webmanifest'
       - 'MANIFEST_SHA256.json'
       - 'sw.js'
+      - '*.md'
+      - 'CNAME'
+      - 'LICENSE'
+      - 'icons/**'
+      - 'sitemap.xml'
+      - '.github/**'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -33,10 +39,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.17.html (with SHA-256 CSP)
+      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.18.html (with SHA-256 CSP)
         run: node scripts/build-singlefile.mjs
       - name: Verify committed HTMLs match fresh build (blocking gate)
-        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.17.html
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.18.html
       - name: Verify repository and media
         run: |
           python3 -m pip install --quiet pymupdf pillow pyyaml lxml
@@ -47,7 +53,7 @@ jobs:
         run: node tests/run-tests.mjs
       - name: Install strict Python OpenBIM & YAML validators (pyyaml, lxml, ezdxf, ifcopenshell)
         run: python3 -m pip install --quiet pyyaml lxml ezdxf ifcopenshell pytest lark
-      - name: Validate publiccode.yml v0.4 rules (reproducible local script)
+      - name: Validate publiccode.yml major 0 rules (reproducible local script)
         run: python3 scripts/validate-publiccode.py publiccode.yml
       - name: Validate publiccode.yml with official libpubliccode parser v5.6.0 (SHA-256 verified binary)
         env:
@@ -64,38 +70,41 @@ jobs:
           ms = json.load(open('MANIFEST_SHA256.json', encoding='utf-8'))
           rm = open('README.md', encoding='utf-8').read()
           cl = open('CHANGELOG.md', encoding='utf-8').read()
-          assert pc['softwareVersion'] == '1.0.17'
-          assert sm['version'] == 'v1.0.17'
-          assert 'v1.0.17' in pm['name']
-          assert ms['package'] == 'OpenRilievo_BIM_v1.0.17'
-          assert 'v1.0.17' in rm and 'OpenRilievo_BIM_v1.0.17.html' in rm
-          assert '## v1.0.17' in cl
+          assert pc['softwareVersion'] == '1.0.18'
+          assert sm['version'] == 'v1.0.18'
+          assert 'v1.0.18' in pm['name']
+          assert ms['package'] == 'OpenRilievo_BIM_v1.0.18'
+          assert 'v1.0.18' in rm and 'OpenRilievo_BIM_v1.0.18.html' in rm
+          assert '## v1.0.18' in cl
           assert pc['legal']['license'] == 'EUPL-1.2'
           assert pc['developmentStatus'] == 'beta'
           assert pc['categories'] == ['cad', 'facility-management']
           assert pc['intendedAudience']['countries'] == ['IT']
           assert 'government' not in pc['intendedAudience']['scope']
-          assert pc['it']['riuso']['codiceIPA'] == ''
-          assert all(v is False for v in pc['it']['conforme'].values())
+          assert pc['publiccodeYmlVersion'] == '0'
+          assert 'it' not in pc and 'organisation' not in pc
+          assert 'Titolarità privata' in open('docs/PUBLICCODE_AUDIT.md',encoding='utf-8').read()
           assert isinstance(pc['description']['it']['features'][2], str)
           assert pc['landingURL'] == 'https://openrilievo.it/'
-          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.17')
+          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.18')
           PY
-      - name: Blocking gbXML 6.01 XSD validation (runtime + examples, requires xsd_checked=true)
+      - name: Blocking gbXML 6.01 + 7.03 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
           curl -fsSL https://www.gbxml.org/schema/6-01/GreenBuildingXML_Ver6.01.xsd -o /tmp/GreenBuildingXML_Ver6.01.xsd
-          sha256sum /tmp/GreenBuildingXML_Ver6.01.xsd
+          curl --retry 3 -fsSL https://www.gbxml.org/schema/7-03/GreenBuildingXML_Ver7.03.xsd -o /tmp/GreenBuildingXML_Ver7.03.xsd
+          echo "2584b74dd92b65374b5e3605fb49d50d1e9d6bce84e2cc8b7c1ad14fe06bde83  /tmp/GreenBuildingXML_Ver6.01.xsd" | sha256sum -c -
+          echo "74d29fcd38d31dfa1906518c1cbfcc8a9999f2b88e4808d021a92b3e0a9c03ea  /tmp/GreenBuildingXML_Ver7.03.xsd" | sha256sum -c -
           python3 scripts/validate-gbxml-xsd.py --require-xsd /tmp/demo_v155_gbxml.xml /tmp/GreenBuildingXML_Ver6.01.xsd
           python3 scripts/validate-gbxml-xsd.py --require-xsd examples/Demo_01_Appartamento_gbXML_601.xml /tmp/GreenBuildingXML_Ver6.01.xsd
-          for model in examples/*_v1.0.17_gbXML_703.xml; do
-            python3 scripts/validate-gbxml-xsd.py --version 7.03 "$model"
+          for model in examples/*_v1.0.18_gbXML_703.xml; do
+            python3 scripts/validate-gbxml-xsd.py --version 7.03 --require-xsd "$model" /tmp/GreenBuildingXML_Ver7.03.xsd
           done
-          for model in examples/*_v1.0.17_gbXML_601.xml; do
+          for model in examples/*_v1.0.18_gbXML_601.xml; do
             python3 scripts/validate-gbxml-xsd.py --require-xsd "$model" /tmp/GreenBuildingXML_Ver6.01.xsd
           done
       - name: Blocking IfcOpenShell EXPRESS & ezdxf validation (ALL 3 complete models + runtime export)
         run: |
-          python3 scripts/validate-ifcopenshell-ezdxf.py --strict examples/*_v1.0.17_IFC4X3.ifc
+          python3 scripts/validate-ifcopenshell-ezdxf.py --strict examples/*_v1.0.18_IFC4X3.ifc
           python3 scripts/validate-ifc.py examples/Demo_01_Appartamento_Completo_IFC4X3.ifc
           python3 scripts/validate-ifc.py examples/Demo_02_Villetta_Bifamiliare_IFC4X3.ifc
           python3 scripts/validate-ifc.py examples/Demo_03_Palazzina_4Piani_Garage_IFC4X3.ifc
@@ -133,3 +142,5 @@ jobs:
           node tests/rc2.mjs
           node tests/barra-116.mjs
           node tests/audit-117.mjs
+          node tests/revisione15.mjs
+          node tests/audit-118.mjs

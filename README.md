@@ -1,8 +1,8 @@
-# OpenRilievo BIM — v1.0.17 (19 dicembre 2026)
+# OpenRilievo BIM — v1.0.18 (19 dicembre 2026)
 
-[Novità, controlli e limiti della versione 1.0.17](docs/v1.0.17.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
+[Novità, controlli e limiti della versione 1.0.18](docs/v1.0.18.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
 
-> **Versione:** `v1.0.17` · **Data:** `19 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Versione:** `v1.0.18` · **Data:** `19 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
 > **Architettura:** Geometria e riconoscimento fotografico elaborati nel browser (`CSP connect-src 'none'`, senza invio delle foto a un servizio AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
 
 ### Uffici tecnici
@@ -13,7 +13,7 @@ In Esporta, Patrimonio CSV e ODS producono un record per vano su tutti i piani. 
 
 Le mappe online, se attivate, comunicano indirizzo IP e area visualizzata ai fornitori selezionati. Anche la dettatura può usare servizi esterni. Per il lavoro locale usare la copia offline e la modalità PA.
 
-Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non richiedono servizi di IA generativa. Lo ZIP Desktop aggiorna una copia completa del repository e omette i media. Eseguire i test sulla copia completa.
+Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non richiedono servizi di IA generativa. Lo ZIP GitHub aggiorna solo i file cambiati di una copia completa del repository. Eseguire i test sulla copia completa.
 
 ### Collegamenti rapidi per chi valuta oggi
 | Risorsa | Link stabile |
@@ -21,7 +21,7 @@ Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non ric
 | **Sito OpenRilievo** | https://openrilievo.it/ |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.17.html`](./OpenRilievo_BIM_v1.0.17.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.18.html`](./OpenRilievo_BIM_v1.0.18.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
@@ -29,7 +29,7 @@ Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non ric
 | **Campione storico IFC4X3 (`v1.0.0`)** | [`examples/Demo_01_Appartamento_Completo_IFC4X3.ifc`](./examples/Demo_01_Appartamento_Completo_IFC4X3.ifc) |
 | **Campione sintetico RC2 (`v1.0.8`)** | [`examples/Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc`](./examples/Demo_RC2_Appartamento_v1.0.8_IFC4X3.ifc) · [`IFC4 Termico`](./examples/Demo_RC2_Appartamento_v1.0.8_IFC4_Termico.ifc) |
 | **Specifica tecnica Block C (bozza Expert)** | [`docs/SPEC_TERMOTECNICA_C.md`](./docs/SPEC_TERMOTECNICA_C.md) · [`docs/schema_termotecnico_c.json`](./docs/schema_termotecnico_c.json) |
-| **URL per Agenda Digitale 2026** | URL per Agenda Digitale 2026 https://piergiorgiomarchione-spec.github.io/OpenRilievo-BIM/ → [OpenRilievo.it](https://openrilievo.it/) |
+| **Premi Agenda Digitale 2026** | [Scheda e prove](https://openrilievo.it/candidatura.html) · [Richiesta al Catalogo](https://github.com/italia/catalogo-software/issues/58) |
 
 ---
 
@@ -49,7 +49,17 @@ python3 scripts/validate-ifc.py examples/Demo_01_Appartamento_Completo_IFC4X3.if
 python3 scripts/validate-gbxml-xsd.py examples/Demo_01_Appartamento_gbXML_601.xml
 ```
 
-### Report buildingSMART · demo Appartamento completo v1.0.13 · 15 dicembre 2026
+### Validazioni esterne dei campioni v1.0.17 · 19 dicembre 2026
+
+Tre esportazioni della demo Appartamento sono state validate con il servizio online di buildingSMART. Gli esiti riguardano i file descritti nei PDF. Gli esempi v1.0.18 hanno verifiche locali distinte. Per l’Esteso la definizione di vista personalizzata non è riconosciuta come MVD standard.
+
+| Campione | Errori | Avvisi | Rapporto |
+|---|---:|---|---|
+| Standard | 0 | 0 | [PDF r318936743](./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf) |
+| Termico | 0 | 0 | [PDF r411184305](./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf) |
+| Esteso | 0 | 1 · intestazione MVD | [PDF r865060524](./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf) |
+
+### Archivio dei report buildingSMART · demo Appartamento completo v1.0.13 · 15 dicembre 2026
 
 | Campione | Errori | Avvisi | Regole normative superate | Prassi superate | Report | Modello |
 |---|---:|---:|---:|---:|---|---|
@@ -69,13 +79,13 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.17`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.17.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.18`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.18.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).
-- **Validazioni e collaudi:** i report buildingSMART si riferiscono ai tre campioni della `v1.0.13`. Vedi [`docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md`](docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md), [`docs/PROTOCOLLO_TEST_5_UTENTI.md`](docs/PROTOCOLLO_TEST_5_UTENTI.md) e [`docs/GBXML_SCHEMA_PROVENIENZA.md`](docs/GBXML_SCHEMA_PROVENIENZA.md).
-## Distribuzione v1.0.17
+- **Validazioni e collaudi:** i rapporti esterni si riferiscono ai campioni v1.0.13 e v1.0.17. Vedi [`docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md`](docs/CASO_DIMOSTRATIVO_RIPRODUCIBILE.md), [`docs/PROTOCOLLO_TEST_5_UTENTI.md`](docs/PROTOCOLLO_TEST_5_UTENTI.md) e [`docs/GBXML_SCHEMA_PROVENIENZA.md`](docs/GBXML_SCHEMA_PROVENIENZA.md).
+## Distribuzione v1.0.18
 
 - [Protocollo, esiti e limiti](docs/VERIFICA.md) e [libreria degli oggetti](catalogo.html).
 - La copia leggera esclude foto, video, GIF e icone esterne. Estrarre sopra una copia del sito mantenendo i media originali. Per il solo rilievo aprire app.html.

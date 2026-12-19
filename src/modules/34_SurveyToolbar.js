@@ -38,7 +38,7 @@ function refresh(){
  sets.forEach((g,i)=>{
   const b=slot(i),t=tools[chosen[i]];
   b.dataset.tool=t.id;
-  b.setAttribute('aria-label',t.title+'. Gruppo '+g.name+'. Tieni premuto per le alternative.');
+  b.setAttribute('aria-label',t.short+' · '+t.title+'. Gruppo '+g.name+'. Tieni premuto per le alternative.');
   b.setAttribute('aria-pressed',String(t.id===active));
   b.classList.toggle('on',t.id===active);b.classList.toggle('recent',i===last);
   b.innerHTML=icon(t.id)+'<span>'+t.short+'</span><i></i>';

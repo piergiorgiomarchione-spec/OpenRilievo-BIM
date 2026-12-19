@@ -1,4 +1,4 @@
-# Kit Sperimentazione Pilota PA (15 Giorni) — OpenRilievo BIM `v1.0.15`
+# Kit Sperimentazione Pilota PA (15 Giorni) — OpenRilievo BIM `v1.0.18`
 
 ## Obiettivo della Sperimentazione
 Confrontare tempi, qualità e riutilizzabilità degli elaborati rispetto al metodo abituale, a parità di compito. Nessun costo di licenza. Conteggiare tempo del personale, formazione e assistenza. Usare dati fittizi per la [prova di 30 minuti](Prova_30_minuti.pdf). Seguire il [programma di 60 minuti](Programma_PA.pdf) prima della prova sul campo. Per lavorare localmente usare la copia offline con modalità PA e comandi digitati. Mappe e dettatura facoltative possono utilizzare servizi esterni.

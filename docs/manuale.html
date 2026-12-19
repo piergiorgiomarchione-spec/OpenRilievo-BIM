@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-ECaDtemx1JhfQxJPgyu0yC0TKr1IYAA4rclAXlEAN1U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>OpenRilievo BIM — Manuale operativo · v1.0.17</title>
+<title>OpenRilievo BIM — Manuale operativo · v1.0.18</title>
 <style>
-  :root { --bg:#f5f2eb; --card:#ffffff; --border:#d8d1c4; --text:#1e293b; --dim:#475569; --accent:#0284c7; --head:#efeae0; }
+  :root { --bg:#f5f2eb; --card:#ffffff; --border:#d8d1c4; --text:#1e293b; --dim:#475569; --accent:#04608b; --head:#efeae0; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
@@ -29,7 +29,7 @@
   th { background:var(--head); color:#0f172a; font-weight:800; font-size:12px; text-transform:uppercase; }
   tbody tr:nth-child(even) { background:#faf8f4; }
   code { background:#eef2f7; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; color:#0369a1; font-size:12px; font-family:ui-monospace,monospace; }
-  .tip { background:#eff6ff; border-left:4px solid #0284c7; padding:10px 14px; border-radius:8px; font-size:13px; margin:10px 0; }
+  .tip { background:#eff6ff; border-left:4px solid #04608b; padding:10px 14px; border-radius:8px; font-size:13px; margin:10px 0; }
   .ok-box { background:#ecfdf5; border:1.5px solid #4ade80; padding:12px 14px; border-radius:10px; font-size:13px; margin:10px 0; }
   .shot-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:12px; margin-top:10px; }
   .shot-grid figure { margin:0; background:#faf8f4; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
@@ -37,16 +37,16 @@
   .shot-grid figcaption { padding:7px 10px; font-size:12px; color:#334155; font-weight:600; }
   .hidden { display:none !important; }
   @media print { .search-bar, .top-nav { display:none; } body { background:#fff; } .card { break-inside:avoid; box-shadow:none; } }
-</style>
+.table-scroll{overflow:auto;max-width:100%}.table-scroll:focus-visible{outline:3px solid #04608b} @media print{.table-scroll{overflow:visible}}</style>
 </head>
 <body>
 <header>
   <div class="wrap" style="padding:0;">
-    <h1>OpenRilievo BIM — Manuale operativo · v1.0.17</h1>
+    <h1>OpenRilievo BIM — Manuale operativo · v1.0.18</h1>
     <div style="color:#cbd5e1;font-size:13.5px;">Guida di riferimento completa (Nata per semplificare: elaborazione locale, nessun dato lascia il dispositivo, nessun abbonamento e nessuna AI) di ogni comando, oggetto BIM, formula tecnica, Foto Parete, 360° e Comandi Vocali · Autore: P. Marchione · Licenza EUPL-1.2 / CC BY-SA 4.0</div>
     <div class="top-nav">
       <a href="../index.html">Home</a>
-      <a href="../app.html" style="background:#0284c7;border-color:#7dd3fc;color:#fff;">▶ Apri App Online</a>
+      <a href="../app.html" style="background:#04608b;border-color:#7dd3fc;color:#fff;">▶ Apri App Online</a>
       <a href="javascript:window.print()">🖨️ Stampa / Salva PDF</a>
     </div>
   </div>
@@ -75,11 +75,11 @@
   <!-- CAP 1 -->
   <section class="card" id="cap-1">
     <h2>1. Avvio, Modalità Basic / Expert &amp; Persistenza Locale</h2>
-    <p>Apri <code>app.html</code> o <code>OpenRilievo_BIM_v1.0.17.html</code>. Puoi scegliere Basic o Expert, riprendere un rilievo archiviato o aprire una demo separata dai dati personali.</p>
+    <p>Apri <code>app.html</code> o <code>OpenRilievo_BIM_v1.0.18.html</code>. Puoi scegliere Basic o Expert, riprendere un rilievo archiviato o aprire una demo separata dai dati personali.</p>
     <h3>Barra degli strumenti</h3>
     <p>Un tocco attiva lo strumento visibile. Con la pressione di 350 ms o il clic destro apri il gruppo. Rilascia sulla voce oppure sceglila con un secondo tocco. Il pulsante mostrerà l’ultima icona scelta. Puoi usare anche frecce, Invio ed Esc. Nascondi la barra con la freccia e riaprila con <strong>Strumenti</strong>.</p>
     <p>Per ripetere la guida in dieci passaggi scegli <strong>Altri → Guida alla barra</strong>. Con <strong>Altri → Carica PDF catastale</strong> importa una planimetria di riferimento.</p>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Comando / Elemento</th><th>Funzione esatta</th></tr></thead>
       <tbody>
         <tr><td><strong>Modalità Basic — Misura Casa</strong></td><td>La barra ha sei gruppi per selezione, vani, muri, aperture, arredi e impianti. Nei rilievi multipiano puoi cambiare il piano attivo anche in Basic.</td></tr>
@@ -88,13 +88,13 @@
         <tr><td><code>🆕 Nuovo</code></td><td>Azzera completamente il foglio per iniziare un rilievo da zero (chiede conferma se presenti modifiche).</td></tr>
         <tr><td><code>💾</code> (Stato Salvataggio)</td><td><code>✓💾</code> salvato e verificato su IndexedDB · <code>●💾</code> modifiche non salvate · <code>⏳💾</code> salvataggio in corso · <code>⚠️💾</code> errore/modalità degradata (esporta subito JSON).</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <!-- CAP 2 -->
   <section class="card" id="cap-2">
     <h2>2. Barra Superiore (Topbar) &amp; Menu «Altro»</h2>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Pulsante</th><th>Dove si trova</th><th>Cosa fa esattamente</th></tr></thead>
       <tbody>
         <tr><td><code>⚙️ Expert</code> / <code>⚡ Basic</code></td><td>Topbar</td><td>Passa istantaneamente tra Modalità Basic e Modalità Expert senza perdere dati.</td></tr>
@@ -108,14 +108,14 @@
         <tr><td><code>💾</code> (Progetti)</td><td>Topbar</td><td>Gestione multi-slot IndexedDB, Salva come Nuovo, Cartella <code>OpenRilievo/01_...</code>, Importa JSON/DXF e Ultimi 3 Recenti.</td></tr>
         <tr><td><code>Altro ⋯</code></td><td>Topbar</td><td>Raccoglie: <code>🔓 Muri</code> (blocca muri mentre arredi), <code>🧲 Snap</code>, <code>↻ 90°</code> (snap rotazione), <code>🎯 15m</code> (cerchi copertura estintori/idranti), <code>📱 Demo AR</code>, <code>🏠 Calcola Casa</code>, <code>🕒 Recenti</code>, <code>💬 Feedback</code>, <code>👋 Tour</code>, <code>❓ Guida</code>.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <!-- CAP 3 -->
   <section class="card" id="cap-3">
     <h2>3. Disegno Muri, Motore Fili Fissi, Riunificazione &amp; Comandi Geometrici</h2>
     <h3>3.1 Menu MURO (4 mini-icone + Spessore + Filo Fisso)</h3>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Strumento</th><th>Funzionamento</th></tr></thead>
       <tbody>
         <tr><td><strong>Singolo</strong></td><td>Traccia un singolo segmento muro (clic inizio → clic fine, oppure digita la lunghezza esatta nel campo <code>L</code> e premi Invio / frecce <code>↑↓←→</code>).</td></tr>
@@ -126,10 +126,10 @@
         <tr><td><strong>Motore Fili Fissi (<code>Filo Int</code> / <code>Asse</code> / <code>Filo Est</code>)</strong></td><td>Blocca la faccia di riferimento del muro (tasto rapido <code>R</code> in disegno o su muro selezionato; tasto <code>F</code> ribalta lato spessore). Cambiando spessore (es. <code>30 → 40 cm</code>) la faccia bloccata <strong>non si sposta mai</strong> (luce netta vano invariata su <code>Filo Int</code>, sagoma facciata invariata su <code>Filo Est</code>).</td></tr>
         <tr><td><strong>Riunificazione automatica muri (<code>1.3a + 1.3b → 1.3</code>)</strong></td><td>Quando un nuovo muro interseca una parete esistente, questa si divide in <code>1.3a</code> e <code>1.3b</code>. Se successivamente cancelli il muro trasversale, i due tratti collineari si <strong>riunificano automaticamente in <code>1.3</code></strong> conservando tutti gli infissi e impianti ospitati.</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <h3>3.2 Menu «Strum.» (Comandi &amp; Verifiche Geometriche)</h3>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Comando</th><th>Cosa fa</th></tr></thead>
       <tbody>
         <tr><td><strong>📐 Fuori Squadro (Diagonali)</strong></td><td>Costruisce vani a 4 lati o angoli fuori squadro a partire dalle misure reali dei lati e della diagonale (<code>d13</code> o <code>d24</code>) con controllo triangolazione in tempo reale.</td></tr>
@@ -139,14 +139,14 @@
         <tr><td><strong>🧩 Rileva Vani Mancanti</strong></td><td>Individua aree chiuse da muri prive di poligono <code>IfcSpace</code> e consente di crearne il vano con calcolo immediato della superficie netta.</td></tr>
         <tr><td><strong>🏢 Traccia Piano Inferiore (Ghost)</strong></td><td>Sui piani superiori (<code>P1, P2…</code>) mostra in trasparenza il filo esterno del piano sottostante rendendolo agganciabile dallo Snap.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <!-- CAP 4 -->
   <section class="card" id="cap-4">
     <h2>4. Catalogo Completo Oggetti BIM (Colorato a Sfondo Pastello)</h2>
     <p>Ogni categoria del catalogo ha uno sfondo pastello distinto (Verde = Arredi, Giallo = Impianti, Rosso chiaro = Sicurezza, Azzurro = Infissi, Ardesia = Strutture, Lavanda = Altro). Ogni oggetto ha dimensioni editabili in 2D e 3D e <strong>quote automatiche di distanza dai muri</strong> quando selezionato.</p>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Categoria &amp; Oggetto</th><th>Classe IFC4X3</th><th>Funzioni e Parametri Specifici</th></tr></thead>
       <tbody>
         <tr><td><strong>Finestre &amp; Porte-Finestre</strong></td><td><code>IfcWindow</code></td><td>1/2 ante o Vasistas; ante battenti <strong>tratteggiate sottili</strong> in 2D; <strong>Materiale Telaio</strong> (PVC / Legno / Alluminio TT) + <strong>Vetro</strong> (Singolo / Doppio / Triplo) con <code>Uw</code> standardizzata esportata in IFC4X3 e IFC4 Termico; <strong>Cassonetto</strong> selezionabile <em>Sporgente interno</em> o <em>Filo muro</em> con codice integrato <code>F1,c</code>.</td></tr>
@@ -160,7 +160,7 @@
         <tr><td><strong>Sicurezza Antincendio</strong></td><td><code>IfcFireSuppressionTerminal</code> / <code>IfcAlarm</code> / <code>IfcSensor</code></td><td>Estintore proporzionato (Polvere/CO2/Schiuma, kg, raggio 15 m), Idrante UNI 45 e Naspo (raggio 20 m), Pulsante Emergenza, Sirena, Rilevatore Fumo/Gas, Sprinkler, Luce Emergenza e Cassetta Pronto Soccorso.</td></tr>
         <tr><td><strong>Strutture &amp; Altro</strong></td><td><code>IfcColumn</code> / <code>IfcRailing</code> / <code>IfcStair</code> / <code>IfcTransportElement</code></td><td>Pilastri e Colonne (con quote automatiche dai muri in 2D e 3D); Parapetti balcone (Muratura 12 cm, Ringhiera 5 cm, Vetro 5 cm); Scale 1 rampa / 2 rampe U / L; Ascensori auto-collegati a tutti i piani dell'edificio.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <!-- CAP 5 -->
@@ -221,7 +221,7 @@
   <section class="card" id="cap-voce">
     <h2>9. Comandi Vocali &amp; Barra Comandi CAD (Speech IT + Offline)</h2>
     <p>Premi <strong><code>🎤 Voce</code></strong> nella barra superiore per aprire la barra comandi. Funziona <strong>100% offline</strong> scrivendo (o usando il microfono nativo della tastiera smartphone) oppure attivando Web Speech IT in sessione.</p>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Categoria</th><th>Esempio di Comando Parlato / Scritto</th><th>Azione eseguita</th></tr></thead>
       <tbody>
         <tr><td><strong>Muro Singolo</strong></td><td><code>Disegna muro 4,50 est</code> · <code>Disegna tramezzo 3,20 nord</code></td><td>Crea una parete esterna (30 cm) o tramezzo (10 cm) della lunghezza e direzione indicate.</td></tr>
@@ -237,7 +237,7 @@
         <tr><td><strong>Azioni, Foto &amp; Export</strong></td><td><code>Ruota</code> · <code>Specchia</code> · <code>Cancella parete 1.2</code> · <code>Apri foto parete 1.2</code><br><code>Calcola casa</code> · <code>Salva rilievo</code> · <code>Esporta IFC</code> · <code>Esporta DXF</code> · <code>Stampa PDF</code></td><td>Controlla oggetti, apre Foto Parete o Calcola Casa ed esegue salvataggi/export.</td></tr>
         <tr><td><strong>Navigazione</strong></td><td><code>Passa al 3D</code> · <code>Vista 2D</code> · <code>Apri abachi</code> · <code>Centra</code> · <code>Chiudi vano</code> · <code>Annulla</code></td><td>Controlla viste, zoom, chiusura vano e cronologia Undo/Redo.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <!-- CAP 10 -->
@@ -257,7 +257,7 @@
   <!-- CAP 11 -->
   <section class="card" id="cap-11">
     <h2>11. Scorciatoie Tastiera, Mouse &amp; Touchpad</h2>
-    <table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole"><table>
       <thead><tr><th>Input / Tasto</th><th>Azione in 2D e 3D</th></tr></thead>
       <tbody>
         <tr><td><code>Canc</code> (<code>Delete</code>) / <code>Backspace</code></td><td>Elimina l'elemento selezionato (riunificando automaticamente le pareti divise <code>1.3a+1.3b → 1.3</code>).</td></tr>
@@ -267,7 +267,7 @@
         <tr><td><strong>Rotella Mouse / Pinch Touchpad</strong></td><td>Zoom fluido centrato sul cursore (sia in 2D che in 3D).</td></tr>
         <tr><td><strong>Tasto Destro / Centrale / 2 Dita Touchpad</strong></td><td>Pan (spostamento vista) in 2D e 3D. <code>Shift + Rotella</code> ruota l'oggetto selezionato di ±15°.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 </main>
 

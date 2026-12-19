@@ -1626,6 +1626,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       document.getElementById("scZona").value = s.zona || "";
       document.getElementById("scGG").value = s.gg ?? "";
       document.getElementById("scTest").value = s.tEst ?? "";
+      document.getElementById("scSource").value=s.climateNote||"";
+      for(const id of ["scTest","scGG","scAlt"])document.getElementById(id).placeholder="Dato assente";
       document.getElementById("scAlt").value = s.alt ?? "";
       const lat = s.lat ?? 42, lon = s.lon ?? 12;
       document.getElementById("scLat").value = s.lat ?? "";
@@ -1807,7 +1809,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const st = ProjectStore.state;
       const field = id => document.getElementById(id).value.trim();
       const needed = ["scComune","scProv","scZona","scGG","scTest","scLat","scLon","scAlt"];
-      if (needed.some(id => !field(id)) || !/^[A-Za-z]{2}$/.test(field("scProv")) ||
+      if (+field("scTest") < -30 || +field("scTest") > 15 || +field("scAlt")<0 || +field("scAlt")>4500 || needed.some(id => !field(id)) || !/^[A-Za-z]{2}$/.test(field("scProv")) ||
           !Number.isInteger(+field("scGG")) || +field("scGG")<=0 || +field("scGG")>6500 ||
           Math.abs(+field("scLat"))>90 || Math.abs(+field("scLon"))>180 ||
           SiteClimate.zoneFromGG(+field("scGG"))!==field("scZona")) {
@@ -1817,6 +1819,13 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       if (matches.length && !matches.some(c=>c[1]===field("scProv").toUpperCase() && (!field("scBelfiore")||field("scBelfiore").toUpperCase()===c[3]))) {
         Utils.toast("Provincia o codice catastale non coerenti. Seleziona il comune dall’elenco.",4000); return;
       }
+      const source=Security.safeStr(field("scSource"),160,"");
+      const ref=matches.find(c=>c[3]===field("scBelfiore"));
+      if(ref && (ref[8]==null || ref[9]==null || +field("scGG")!==ref[8] || +field("scTest")!==ref[9])&&!source){
+        document.getElementById("scSource").closest("details").open=true;
+        document.getElementById("scSource").focus();
+        Utils.toast("Indica fonte e data dei valori climatici integrati.",4000);return;
+      }
       ProjectStore.snapshot();
       const alt = Security.safeNum(document.getElementById("scAlt").value, 0, 4500, 122);
       const prov = Security.safeStr(document.getElementById("scProv").value, 6, "MI").toUpperCase();
@@ -1825,7 +1834,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       st.site = {
         indirizzo:st.practice?.address||st.site?.indirizzo||"",
         comune: Security.safeStr(document.getElementById("scComune").value, 64, "Milano"),
-        prov, cap, belfiore,
+        prov, cap, belfiore, climateNote:source,
         zona: document.getElementById("scZona").value || "E",
         gg: Security.safeNum(document.getElementById("scGG").value, 0, 6500, 2404),
         tEst: Security.safeNum(document.getElementById("scTest").value, -30, 15, -5),

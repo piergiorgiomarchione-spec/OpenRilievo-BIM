@@ -1,3 +1,7 @@
+# Appartamento 1.0.17 e verifica 1.0.18
+
+[Rapporti e conteggi](../candidatura.html#rapporti). Standard e Termico senza avvisi, Esteso con un avviso MVD nell’intestazione. Il campo File Date dei primi due IFC4X3 indica il 5 dicembre 2025, data del modello dimostrativo. La generazione dei PDF è del 19 dicembre 2026. Non si presume identità tra binari esportati separatamente. Per la 1.0.18 si documentano i soli [controlli locali](v1.0.18.md).
+
 # Verifiche IFC · OpenRilievo BIM v1.0.15
 
 ## Esportazioni locali del 17 dicembre 2026

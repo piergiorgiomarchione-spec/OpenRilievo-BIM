@@ -6,8 +6,15 @@ const Schedules = (() => {
   function setRaiRatio(v) { raiRatioGlobal = [8, 10, 12].includes(parseInt(v, 10)) ? parseInt(v, 10) : 8; render(); ProjectStore.emit("rai"); }
   function setGlassFactor(v) { glassFactor = parseFloat(v) === 0.85 ? 0.85 : 1.0; render(); ProjectStore.emit("rai"); }
 
-  function computeData() {
-    const st = ProjectStore.state;
+  if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",ev=>{
+    const button=ev.target.closest?.("button.heatReview");
+    if(!button)return;
+    const room=ProjectStore.state.rooms[Number(button.dataset.review)];
+    if(room&&confirm("Includere il vano nel volume riscaldato usando il terminale presente?")){
+      ProjectStore.snapshot();delete room.heatSurvey;ProjectStore.emit("p");render();
+    }
+  });
+  function computeData(st = ProjectStore.state) {
     const rooms = (st.rooms || []).map(rm => {
       const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
       const isExt = Utils.isRoomExternal(rm);
@@ -111,7 +118,7 @@ const Schedules = (() => {
     document.getElementById("tblRooms").innerHTML = `
       <thead><tr><th>Vano</th><th>Destinazione</th><th>Riscaldato¹</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>Luce / Aria (m²)</th><th>Confronto Geom. RAI (no agibilità)</th></tr></thead><tbody>` +
       d.rooms.map((r,ix) => {
-        const heat=r.isExt?"—":VillaTools.heated(st.rooms[ix],st)?'<b class="heatYes">Sì</b>':'<select data-heat="'+ix+'" aria-label="Inserisci terminale"><option value="no">No</option><option value="yes">Sì · inserisci</option></select>';
+        const heat=st.rooms[ix].heatSurvey==="no"&&VillaTools.hasHeatTerminal(st.rooms[ix],st)?'<button type="button" class="heatReview" data-review="'+ix+'">No · terminale presente</button>':r.isExt?"—":VillaTools.heated(st.rooms[ix],st)?'<b class="heatYes">Sì</b>':'<select data-heat="'+ix+'" aria-label="Inserisci terminale"><option value="no">No</option><option value="yes">Sì · inserisci</option></select>';
         const cls = r.rai.status==="pending"?"rai-pending":r.rai.status === "ok" ? "rai-ok" : (r.rai.status === "ko" ? "rai-ko" : "rai-na");
         const noteParts = [r.rai.minAreaNote, r.isAttic ? r.atticNote : ""].filter(Boolean);
         const note = noteParts.length ? `<div style="font-size:9px;color:${r.isAttic && !r.atticOk ? '#f59e0b' : '#94a3b8'};">${E(noteParts.join(" • "))}</div>` : "";

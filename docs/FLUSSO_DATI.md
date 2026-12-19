@@ -1,8 +1,8 @@
-# Flusso Dati, Modalità di Distribuzione e Modalità PA — OpenRilievo BIM `v1.0.17`
+# Flusso Dati, Modalità di Distribuzione e Modalità PA — OpenRilievo BIM `v1.0.18`
 
 ## 1. Tre modalità di distribuzione (distinte)
-1. **HTML autonomo (`OpenRilievo_BIM_v1.0.17.html`):** singolo file eseguibile localmente senza server e senza service worker. Tutti i progetti risiedono in IndexedDB locale del browser; nessun aggiornamento automatico.
-2. **PWA installata (`https://openrilievo.it/` + `sw.js`):** mette in cache `index.html`, `app.html`, `guida-strumenti.html`, `guida-offline.html`, `manifest.webmanifest` e `icons/icon.svg`. Quando si è offline e si apre una pagina di documentazione mai visitata prima, il service worker mostra esplicitamente `guida-offline.html` (stato offline chiaro + guida minima), senza reindirizzare silenziosamente alla Home.
+1. **HTML autonomo (`OpenRilievo_BIM_v1.0.18.html`):** singolo file eseguibile localmente senza server e senza service worker. Tutti i progetti risiedono in IndexedDB locale del browser; nessun aggiornamento automatico.
+2. **PWA installata (`https://openrilievo.it/` + `sw.js`):** mette in cache `index.html`, `app.html`, `candidatura.html`, `catalogo.html`, `guida-strumenti.html`, `guida-offline.html`, `manifest.webmanifest` e le quattro icone. Per un documento non memorizzato la guida di emergenza risponde con HTTP 503. Quando si è offline e si apre una pagina di documentazione mai visitata prima, il service worker mostra esplicitamente `guida-offline.html` (stato offline chiaro + guida minima), senza reindirizzare silenziosamente alla Home.
 3. **Documentazione remota (`docs/manuale.html`, `evidenze.html`, `sperimenta-ente.html`, ecc.):** accessibile online e memorizzata in cache solo dopo la prima visita; offline non è garantita se mai aperta prima.
 
 ## 2. Flusso dati e servizi esterni opzionali (non usare la sola CSP come prova)

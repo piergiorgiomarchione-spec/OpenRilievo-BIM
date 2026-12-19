@@ -1,4 +1,4 @@
-# Aggiornare OpenRilievo BIM alla 1.0.17
+# Aggiornare OpenRilievo BIM alla 1.0.18
 
 1. Prima di aprire un progetto reale in una copia diversa, esporta lo ZIP del rilievo con i suoi allegati. Conservalo fuori dalla cartella del repository.
 2. Per l’aggiornamento della 1.0.16 parti dal commit 20f5618. In GitHub Desktop verifica che main sia aggiornato e che non ci siano modifiche locali in attesa.

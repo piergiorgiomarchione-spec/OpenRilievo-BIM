@@ -1,3 +1,7 @@
+# Verifica 1.0.18
+
+IFC4 Termico include i livelli del progetto, con le rispettive quote e identità. [Controlli e limiti](v1.0.18.md). I risultati seguenti descrivono le versioni storiche.
+
 # OpenRilievo BIM v1.0.13 · 15 dicembre 2026
 
 ## Report buildingSMART del 15 dicembre 2026

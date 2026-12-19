@@ -2,7 +2,7 @@ const Plan2D = (() => {
   const canvas = document.getElementById("canvas2D"), ctx = canvas.getContext("2d");
   let cam = { x: 2.6, y: 2.05, scale: 92 }, tool = "select";
   let drawStart = null, arcEndPt = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, drawWallType = "external", drawRefLine = "inner", chainPts = [];
-  let qrPreview = null, northHoldTimer = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
+  let qrPreview = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
   let dimHitBoxes = [], placedLabelRects = [], objActionButtons = [];
   const isWallDrawingTool = (t) => (t === "wall-single" || t === "wall-chain" || t === "wall-arc" || t === "wall-int" || t === "wall-ext" || t === "wall-chain-ext" || t === "wall-chain-int" || t === "wall-parapet" || t === "wall-boundary" || t === "rect-room");
   const getDrawSpec = () => {
@@ -2506,7 +2506,7 @@ const Plan2D = (() => {
           const w = ProjectStore.getWallById(hit.id);
           if (w) cornerStart = hit.endIdx === 1 ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
         }
-        clearTimeout(northHoldTimer); clearTimeout(parapetHoldTimer); northMoveActive = northPinMove;
+        clearTimeout(parapetHoldTimer); northMoveActive = northPinMove;
         if (typeof UI !== "undefined" && UI.closeParapetMenu) UI.closeParapetMenu();
         dragState = { mode: "drag_obj", startW: { ...wpt }, lastW: { ...wpt }, startPx: { x: pt.x, y: pt.y }, cornerStart, polarGuide: null, snap: false, northMode: hit.type === "north" ? (northPinMove ? "move" : "pending") : null };
         if (hit.type === "wall") {
@@ -2520,17 +2520,6 @@ const Plan2D = (() => {
               }
             }, 320);
           }
-        }
-        if (false && hit.type === "north" && !northPinMove) {
-          northHoldTimer = setTimeout(() => {
-            if (dragState && dragState.northMode === "pending") {
-              dragState.northMode = "rotate";
-              northMoveActive = false;
-              if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
-              Utils.toast("✥ Sposta Nord attivo: trascina dove preferisci!", 1800);
-              render();
-            }
-          }, 240);
         }
       } else dragState = { mode: "pan" };
     },
@@ -2625,7 +2614,7 @@ const Plan2D = (() => {
       }
       const wasWallDrag = moved && dragState && (dragState.mode === "drag_obj") && ProjectStore.selected && (ProjectStore.selected.type === "wall" || ProjectStore.selected.type === "wall_endpoint");
       const draggedWId = wasWallDrag ? ProjectStore.selected.id : null;
-      clearTimeout(northHoldTimer); clearTimeout(parapetHoldTimer); northMoveActive = false; ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); dragState = null;
+      clearTimeout(parapetHoldTimer); northMoveActive = false; ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); dragState = null;
       if (wasWallDrag && !ProjectStore.wallsLocked) ProjectStore.finishLocalJunctions(draggedWId);
       render();
     },

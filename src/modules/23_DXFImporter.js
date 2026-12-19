@@ -853,7 +853,7 @@ const DXFImporter = (() => {
           if(d>dist){dist=d;far=k}
         }
         if(far>=0){keep.add(far);todo.push([i,far],[far,j])}
-        if(keep.size>256)return null;
+        if(keep.size>Security.MAX_ROOM_VERTICES)throw new Error("Contorno DXF oltre 256 vertici. Suddividerlo prima di importare.");
       }
       const raw=ring.filter((_,i)=>keep.has(i)),poly=raw.map(p=>({...p}));
       for(let i=0;i<raw.length;i++){

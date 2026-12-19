@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 scripts/validate-publiccode.py — OpenRilievo BIM (EUPL-1.2)
-Validatore riproducibile dello schema publiccode.yml v0.4 (Developers Italia / Art. 69 CAD).
+Validatore riproducibile dello schema publiccode.yml major 0 (Developers Italia / Art. 69 CAD).
 """
 import sys, re, json
 from pathlib import Path
@@ -129,7 +129,7 @@ def main():
         check_scalar_string(txt, sk, errors)
 
     ver_m = re.search(r"^publiccodeYmlVersion:\s*['\"]?([^'\"\n#]+)['\"]?", txt, re.M)
-    if ver_m and ver_m.group(1).strip() in ("0.4", "0.5"):
+    if ver_m and ver_m.group(1).strip() in ("0", "0.4", "0.5"):
         checks.append(f"OK publiccodeYmlVersion: {ver_m.group(1).strip()}")
     else:
         errors.append("publiccodeYmlVersion non valido o assente")
@@ -178,14 +178,17 @@ def main():
 
     em_m = re.search(r"^\s*email:\s*(\S+)", txt, re.M)
     if em_m and "@" in em_m.group(1) and "noreply" not in em_m.group(1).lower():
-        checks.append(f"OK reachable contact email: {em_m.group(1)}")
+        checks.append(f"OK formato contatto")
     else:
         errors.append("Contatto email mancante o noreply")
 
-    if re.search(r"^\s*codiceIPA:\s*''\s*(?:#.*)?$", txt, re.M):
-        checks.append("OK it.riuso.codiceIPA: '' (titolarita' privata)")
-    else:
-        errors.append("codiceIPA deve essere vuoto per titolarita' privata")
+    if ver_m and ver_m.group(1).strip()=="0":
+        if re.search(r"^(?:it|organisation):|^\s+(?:codiceIPA|genericName|authorsFile|repoOwner):",txt,re.M):
+            errors.append("Ricontrollare chiavi dismesse o variazione della titolarità privata")
+        else:
+            checks.append("Schema 0, autore indipendente e nessuna titolarità IPA attribuita")
+    elif not re.search(r"^\s*codiceIPA:\s*''\s*(?:#.*)?$",txt,re.M):
+        errors.append("Nello schema storico il codice IPA deve essere vuoto")
 
     langs = extract_list_strict(txt, "availableLanguages", errors)
     if "it" in langs:

@@ -510,6 +510,7 @@
           <option value="2">2,00 m²</option>
         </select>
       </div>
+      <label class="field" for="cmOnlyWalls"><span><input id="cmOnlyWalls" type="checkbox" onchange="ControlManage.renderControlManageModal()"> Solo tratti con parete associata</span><small>Pittura e battiscopa. Se disattivato, i lati liberi sono stimati dal perimetro.</small></label>
       <div class="field"><label for="cmWasteFloor">Sfrido Pavim./Rivest. (%)</label><input type="number" id="cmWasteFloor" value="10" min="0" max="30" step="1" onchange="ControlManage.renderControlManageModal()"></div>
       <div class="field"><label for="cmWastePaint">Sfrido Pittura (%)</label><input type="number" id="cmWastePaint" value="0" min="0" max="20" step="1" onchange="ControlManage.renderControlManageModal()"></div>
       <div class="field"><label for="cmVatPct">IVA facoltativa (%)</label>
@@ -618,14 +619,17 @@
   <div class="modal">
     <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.13 · 15/12/2026</summary>
+      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
+      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
+      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
+      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
       <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
       <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
     </div>
     <div class="modal-grid">
       <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>🏗️ IFC4X3_ADD2 · Reference View</strong><span>Coordinamento 3D · geometria a facce, senza confini termici</span></button>
-      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi estrusi, stratigrafie e confini dei vani. Fuori dal profilo Reference View.</span></button>
-      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>🌡️ IFC4 Termico (Solo Involucro)</strong><span>Solo pareti (IsExternal), finestre, volumi IfcSpace e Nord</span></button>
+      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi estrusi e strati dal rilievo o convenzionali. Verifica gli scarti tra strati e geometria. Fuori dal profilo Reference View.</span></button>
+      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>🌡️ IFC4 Termico (Solo Involucro)</strong><span>Tutti i piani con quote, pareti, finestre, vani e Nord. Verifica gli spessori prima dello scambio.</span></button>
       <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>
       <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button>
       <div class="card-opt" style="display:flex;flex-direction:column;gap:6px;">
@@ -711,7 +715,10 @@
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 Tecnica / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.13 · 15/12/2026</summary>
+      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
+      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
+      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
+      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
       <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
       <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
@@ -883,6 +890,7 @@
       <div class="field"><label for="scLat">Latitudine (°)</label><input type="number" id="scLat" step="0.0001" value="45.4640"></div>
       <div class="field"><label for="scLon">Longitudine (°)</label><input type="number" id="scLon" step="0.0001" value="9.1900"></div>
     </div>
+    <details><summary>Origine dei dati climatici e correzioni</summary><p>Archivio comunale locale 19/12/2026. Temperatura esterna indicativa per provincia. I campi vuoti richiedono verifica. Indica documento e data per i dati manuali.</p><label for="scSource">Fonte e data <input id="scSource" maxlength="160" placeholder="Documento, pagina e data"></label></details>
     <div id="scHeatingInfo" style="font-size:10.5px;color:#bbf7d0;background:rgba(22,163,74,0.12);border:1px solid rgba(34,197,94,0.4);border-radius:7px;padding:5px 8px;margin-bottom:10px;">
       🔥 Periodo riscaldamento (D.P.R. 74/2013): 15 Ottobre – 15 Aprile (max 14 h/giorno)
     </div>
@@ -1248,7 +1256,7 @@
     <div class="orPair"><button class="orLine" id="btnLauncherResume">Riprendi ultimo</button><button class="orLine" id="btnLauncherImport">Importa</button></div>
     <button type="button" class="ml-v3-arch-btn" id="btnLauncherArchive">Archivio: 0 rilievi</button>
     <div id="mlStatusText" class="ml-v3-status-note">Archivio sul dispositivo pronto.</div>
-    <div id="mlRecentRows" aria-label="Ultimi rilievi salvati sul dispositivo"></div>
+    <div id="mlRecentRows" role="group" aria-label="Ultimi rilievi salvati sul dispositivo"></div>
     <div style="text-align:right;margin-top:4px;display:none;" id="mlPaRevealWrap">
       <button type="button" class="btn sm" id="btnMlPaReveal" style="background:#f8fafc;color:#122c49;border-color:#cbd5e1;font-size:11px;">👁️ Mostra indirizzi localmente</button>
     </div>

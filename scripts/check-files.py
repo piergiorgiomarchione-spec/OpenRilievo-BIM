@@ -23,6 +23,10 @@ def check(p,b):
    assert len(doc)
    for page in doc:page.get_pixmap(matrix=fitz.Matrix(.5,.5))
    return f'resa PDF · {len(doc)} pagine'
+ if ext=='.zip':
+  assert p.as_posix()=='docs/Kit_PA.zip'
+  run(sys.executable,'scripts/kit-pa.py','--check')
+  return 'kit verificato sui file originali'
  s=b.decode('utf-8-sig')
  if ext in ['.js','.mjs'] or p.name=='run-tests':
   run('node','--input-type=commonjs' if ext=='.js' else '--input-type=module','--check',stdin=b)

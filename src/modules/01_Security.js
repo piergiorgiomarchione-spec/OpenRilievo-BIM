@@ -80,7 +80,7 @@ const Security = (() => {
     const s = (src && typeof src === "object") ? src : {};
     const walls = (Array.isArray(s.walls) ? s.walls : []).slice(0, 1500).map((w, i) => {
       const wid = safeId(w && w.id, "w" + i);
-      const rawLayers = Array.isArray(w && w.layers) ? w.layers.slice(0, 12).map(ly => ({
+      const rawLayers = Array.isArray(w && w.layers) ? w.layers.map(ly => ({
         name: safeStr(ly && ly.name, 64, "Strato"),
         thickness: safeNum(ly && ly.thickness, 0.001, 1.5, 0.10),
         lambda: safeNum(ly && ly.lambda, 0.01, 5.0, 0.45),
@@ -99,11 +99,11 @@ const Security = (() => {
         x2: safeNum(w && w.x2, -2000, 2000, 1, warnings, `${floorLabel}.${wid}.x2`),
         y2: safeNum(w && w.y2, -2000, 2000, 0, warnings, `${floorLabel}.${wid}.y2`),
         thickness: (() => {
-          const rawT = Number(w && w.thickness);
-          if (w && w.thickness !== undefined && (!Number.isFinite(rawT) || rawT < 0.05 || rawT > 1.5)) {
+          const rawT = Number(w && w.thickness), minThickness=w?.wallType==="parapet"?0.02:0.05;
+          if (w && w.thickness !== undefined && (!Number.isFinite(rawT) || rawT < minThickness || rawT > 1.5)) {
             if (Array.isArray(geometryWarnings)) geometryWarnings.push(`${floorLabel}.${wid}.thickness impossibile (${w.thickness}) -> normalizzato`);
           }
-          return safeNum(w && w.thickness, 0.05, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`);
+          return safeNum(w && w.thickness, minThickness, 1.5, 0.30, warnings, `${floorLabel}.${wid}.thickness`);
         })(),
         height: safeNum(w && w.height, 0.4, 8.0, 2.70, warnings, `${floorLabel}.${wid}.height`),
         wallType: ["external", "partition", "parapet", "boundary"].includes(w && w.wallType) ? w.wallType : "external",
@@ -170,12 +170,12 @@ const Security = (() => {
         photoOmissionNote: (rm && rm.photoOmissionNote) ? safeStr(rm.photoOmissionNote, 160) : undefined,
         hasPhoto360: !!(rm && rm.hasPhoto360),
         isTrueInner: typeof (rm && rm.isTrueInner) === "boolean" ? rm.isTrueInner : undefined,
-        poly: (Array.isArray(rm && rm.poly) ? rm.poly : []).slice(0, 64).map(pt => ({
+        poly: (Array.isArray(rm && rm.poly) ? rm.poly : []).map(pt => ({
           x: safeNum(pt && pt.x, -2000, 2000, 0),
           y: safeNum(pt && pt.y, -2000, 2000, 0),
           bind: (pt && pt.bind && wallIdSet.has(safeId(pt.bind.wallId))) ? { wallId: safeId(pt.bind.wallId), endIdx: pt.bind.endIdx === 2 ? 2 : 1, face: pt.bind.face === "outer" ? "outer" : "inner" } : null
         })),
-        edgeBinds: Array.isArray(rm && rm.edgeBinds) ? rm.edgeBinds.slice(0, 64).map(eb => (eb && wallIdSet.has(safeId(eb.wallId))) ? { wallId: safeId(eb.wallId), face: eb.face === "outer" ? "outer" : "inner" } : null) : undefined
+        edgeBinds: Array.isArray(rm && rm.edgeBinds) ? rm.edgeBinds.map(eb => (eb && wallIdSet.has(safeId(eb.wallId))) ? { wallId: safeId(eb.wallId), face: eb.face === "outer" ? "outer" : "inner" } : null) : undefined
       };
     });
     const openings = (Array.isArray(s.openings) ? s.openings : []).slice(0, 1000).filter(o => o && wallIdSet.has(safeId(o.hostWallId))).map((o, i) => {
@@ -204,7 +204,7 @@ const Security = (() => {
         hasShutterBox: !!o.hasShutterBox,
         shutterBoxType: ["filo_muro", "sporgente"].includes(o.shutterBoxType) ? o.shutterBoxType : "sporgente",
         frameMat: ["pvc", "legno", "alluminio"].includes(o.frameMat) ? o.frameMat : undefined,
-        glassType: ["singolo", "doppio", "triplo"].includes(o.glassType) ? o.glassType : undefined,
+        glassType: ["singolo", "doppio", "triplo"].includes(o.glassType) ? o.glassType : new Map([["single","singolo"],["double","doppio"],["triple","triplo"]]).get(o.glassType),
         swingDir: o.swingDir === "DX" ? "DX" : "SX",
         swingSense: o.swingSense === "tirare" ? "tirare" : "spingere",
         leaves: Number.isInteger(Number(o.leaves)) && Number(o.leaves) >= 1 && Number(o.leaves) <= 6 ? Number(o.leaves) : (o.kind === "door" || o.openMode === "vasistas" || Number(o.width) < 1.15 ? 1 : 2), archStyle: o.archStyle === "arch" ? "arch" : "rect",
@@ -372,6 +372,19 @@ const Security = (() => {
   }
   const MAX_PROJECT_JSON_CHARS = 16 * 1024 * 1024;
   const MAX_PORTABLE_BACKUP_CHARS = 48 * 1024 * 1024;
+  const MAX_ROOM_VERTICES = 256;
+  function checkRoomLimits(project) {
+    for(const level of [project,...(Array.isArray(project?.floors)?project.floors:[])]) {
+      if(Array.isArray(level?.walls)&&level.walls.some(w=>Array.isArray(w?.layers)&&w.layers.length>12))
+        throw new Error("Parete con più di 12 strati. Ridurre gli strati prima di importare.");
+      if(!Array.isArray(level?.rooms))continue;
+      for(const room of level.rooms){
+        if([room?.poly,room?.edgeBinds].some(list=>Array.isArray(list)&&list.length>MAX_ROOM_VERTICES)){
+          throw new Error("Vano oltre il limite di 256 vertici o lati. Suddividere il contorno. Nessun dato scritto.");
+        }
+      }
+    }
+  }
   function validateAndSanitizeProjectJSON(rawText, opts = {}) {
     if (typeof rawText !== "string" || rawText.length === 0) throw new Error("File JSON vuoto");
     const hasMediaMarker = rawText.includes('"mediaBundle"') || rawText.includes('"wallPhotosBundle"');
@@ -380,6 +393,7 @@ const Security = (() => {
       throw new Error(`File JSON superiore al limite di sicurezza (${Math.round(maxAllowed / (1024 * 1024))} MiB)`);
     }
     const rawObj = JSON.parse(rawText);
+    checkRoomLimits(rawObj);
     if (rawObj && typeof rawObj === "object" && !Array.isArray(rawObj)) {
       if (rawObj.mediaBundle) delete rawObj.mediaBundle;
       if (rawObj.wallPhotosBundle) delete rawObj.wallPhotosBundle;
@@ -448,7 +462,7 @@ const Security = (() => {
         cap: safeStr(stSite.cap, 12, ""), belfiore: safeStr(stSite.belfiore, 8, "").toUpperCase(),
         lat: siteNumber(stSite.lat, -90, 90), lon: siteNumber(stSite.lon, -180, 180),
         alt: siteNumber(stSite.alt, 0, 4500), zona: ["A", "B", "C", "D", "E", "F"].includes(stSite.zona) ? stSite.zona : "",
-        gg: siteNumber(stSite.gg, 0, 6500), tEst: siteNumber(stSite.tEst, -30, 15)
+        climateNote:safeStr(stSite.climateNote,160,""), gg: siteNumber(stSite.gg, 0, 6500), tEst: siteNumber(stSite.tEst, -30, 15)
       },
       station360: {
         x: safeNum(parsed.station360 && parsed.station360.x, -2000, 2000, 2),
@@ -612,6 +626,6 @@ const Security = (() => {
     }
     return plainText;
   }
-  return { escHtml, escAttr, escXml, safeId, isValidIfcGuid, generateIfcGuid, safeIfcGuid, deterministicIfcGuid, safeNum, safeStr, sanitizeFileName, csvSafeCell, validateAndSanitizeProjectJSON, validateMagicBytes, stripExifToDataUrl, sha256Hex, encryptProjectPayload, decryptProjectPayload };
+  return { checkRoomLimits, MAX_ROOM_VERTICES, escHtml, escAttr, escXml, safeId, isValidIfcGuid, generateIfcGuid, safeIfcGuid, deterministicIfcGuid, safeNum, safeStr, sanitizeFileName, csvSafeCell, validateAndSanitizeProjectJSON, validateMagicBytes, stripExifToDataUrl, sha256Hex, encryptProjectPayload, decryptProjectPayload };
 })();
 

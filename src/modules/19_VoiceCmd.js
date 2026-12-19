@@ -341,7 +341,7 @@ const VoiceCmd = (() => {
         lat: hit[4], lon: hit[5], alt: hit[6], zona: hit[7], gg: hit[8], tEst: hit[9]
       };
       ProjectStore.emit("voice_site");
-      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • CAP ${st.site.cap} • Zona ${hit[7]} • ${hit[8]??"N/D"} GG`, 2800);
+      Utils.toast(`📍 Comune impostato: ${hit[0]} (${hit[1]}) • CAP ${st.site.cap} • Zona ${hit[7]} • ${hit[8]??"N/D"} GG • T est. ${hit[9]??"N/D"}`, 2800);
       return { ok: true, intent: "site" };
     }
 

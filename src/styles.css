@@ -253,7 +253,7 @@ table.abaco tr.tot-row td { font-weight: 700; color: var(--accent); border-top: 
 
 #toast {
   position: fixed; top: 50px; left: 50%; transform: translateX(-50%);
-  background: rgba(14,165,233,0.95); color: #fff; padding: 6px 14px;
+  background: #065985; color: #fff; padding: 6px 14px;
   border-radius: 20px; font-size: 11.5px; font-weight: 600; z-index: 200;
   opacity: 0; pointer-events: none; transition: opacity 0.2s;
 }
@@ -1615,7 +1615,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 #surveyFlow canvas{display:block;position:static;width:100%;height:auto}
 #surveyFlow details,#sfData{background:#e5f3f5;border-radius:12px;padding:10px;margin:7px 0}
 #surveyFlow [hidden]{display:none}#sfMessage{color:#9e301f}
-/* v1.0.17 */
+/* v1.0.18 */
 #btnUndo,#btnRedo,#btnCmdUndo,#btnPassa3D,#btnBasicActRoom,#btnFit2D,#btnResetCam3D,#fitKitchen[hidden],#addSegment[hidden],#pane-plan2d>.hud-pill,#pane-view3d>.hud-pill{display:none!important}
 #floatingUndoRedo{display:flex;box-shadow:none}
 #center12{font:26px sans-serif}
@@ -1818,7 +1818,7 @@ dialog#wallDemo{margin:auto;padding:0;border:0;background:#fff;width:min(100%,47
 #surveyFlow.projB #moreKind:not([hidden]){position:static;width:100%;height:34px}
 #surveyFlow input:not([type=checkbox]),#surveyFlow select,#surveyFlow button,#surveyFlow.projB :is(select,input,button,label,h2,output),#surveyFlow.projB #kindIcons button,#floor3d,#pickSched,#selFloor2D{font-family:Arial,sans-serif!important}
 
-/* 1.0.17 – Selettore piano, avvio e quote a coppie */
+/* 1.0.18 – Selettore piano, avvio e quote a coppie */
 #installSheet,#installSheet h2,#installSheet :is(button,summary,details){font-family:Arial,sans-serif}
 #floorCtrlWrap{order:-2}
 body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#btnInstallApp[hidden],#installSheet [hidden]{display:none!important}

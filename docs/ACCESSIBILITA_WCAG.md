@@ -1,4 +1,10 @@
-# Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.9`
+# Accessibilità · v1.0.18 · 19 dicembre 2026
+
+Verifiche automatiche con Chromium su Linux e axe-core, con autorizzazione dello script di test nel profilo di misura. Nessuna violazione segnalata nelle 26 scansioni della versione corrente, comprese le viste di lavoro. Controllati anche larghezza del manuale e nomi dei comandi. Nel file storico autonomo 1.0.17 rimangono segnalazioni ARIA. La versione corrente si apre da app.html.
+
+Occorre ancora provare l’intero percorso con tastiera, ingrandimento, NVDA, VoiceOver e TalkBack su dispositivi fisici. Le prove automatiche non attestano conformità WCAG. Di seguito si conserva la scheda storica.
+
+## Archivio · Stato Tecnico Accessibilità — OpenRilievo BIM `v1.0.9`
 
 - **Software:** OpenRilievo BIM `v1.0.9` (revisione pre-pubblicazione 2026-12-12)
 - **Stato dichiarazione trasparente:** controlli automatici/strutturali aggiornati; **audit manuale con lettori di schermo (NVDA, VoiceOver, TalkBack) e verifica `axe-core` su browser reale ancora da completare prima di qualsiasi dichiarazione formale WCAG 2.1 AA** (`publiccode.yml: lineeGuidaDesign: false`).

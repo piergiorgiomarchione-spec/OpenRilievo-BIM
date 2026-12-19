@@ -1,3 +1,7 @@
+## Priorità dopo la 1.0.18
+
+Consolidare acquisizione, salvataggio, ripristino e scambio dei dati. Si cercano co-manutentori per accessibilità e formati aperti e uffici disponibili alla prova comparativa. Documentare separatamente prove sintetiche, test con persone e adozioni. Nessuna scadenza esterna o adozione presunta.
+
 # Roadmap & Politica di Stabilità — OpenRilievo BIM (`v1.0.0`)
 
 Con la release **`v1.0.0`** OpenRilievo BIM congela l'architettura core, i formati dati (`schemaVersion 1.8.0`) e gli esportatori OpenBIM dopo il ciclo rapido di consolidamento beta (`v1.46`–`v1.62`).

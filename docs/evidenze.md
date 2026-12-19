@@ -1,13 +1,17 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
-- **Data aggiornamento:** 17 dicembre 2026
-- **Versione corrente:** `v1.0.15`
+- **Data aggiornamento:** 19 dicembre 2026
+- **Versione corrente:** `v1.0.18`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://openrilievo.it/
 
 ---
  
+## Verifiche della v1.0.18 · 19 dicembre 2026
+
+[Scheda per chi valuta](../candidatura.html) e [metodi](v1.0.18.md). Una prova qualitativa, tre immobili, zero adozioni formali documentate. Tempi e test con persone esterne ancora in raccolta. Le misure sintetiche e gli esiti IFC non sono indicatori di adozione.
+
 ## Verifiche della v1.0.15 · 17 dicembre 2026
 
 La suite Node ha completato 20 gruppi. In Chromium 131 la prova di persistenza ha eseguito 1.000 riletture e 16 ricaricamenti. Le copie con 0, 2 e 8 allegati si sono riaperte. Su finestre da 390 e 1440 pixel il modulo Segnala ha scaricato il JSON locale. Nessuna segnalazione è stata spedita.

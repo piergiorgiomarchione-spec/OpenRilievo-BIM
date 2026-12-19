@@ -33,6 +33,24 @@ const ControlManage = (() => {
     let wallGross = 0, wallDeduct = 0, wallNet = 0, doorWidthSum = 0, openingCount = 0;
     const wallDetails = [];
     // Una faccia per lato del vano incluso. Una sola unità per infisso fisico.
+    // Project the covered portions onto the room edge and merge adjoining walls.
+    const unsupported=[];
+    function coveredLength(a,len,ux,uy){
+      const parts=[];
+      for(const w of st.walls||[]){
+        if(w.wallType==="parapet")continue;
+        const v=Utils.wallVec(w),off=Utils.getWallOffsets(w);
+        if(Math.abs(v.ux*ux+v.uy*uy)<.995)continue;
+        const near=(x,y)=>{const n=(a.x-x)*v.nx+(a.y-y)*v.ny;return [0,off.dIn,off.dOut,off.dMid].some(q=>Math.abs(n-q)<=.03)};
+        if(!near(w.x1,w.y1)||!near(w.x2,w.y2))continue;
+        const p=(w.x1-a.x)*ux+(w.y1-a.y)*uy,q=(w.x2-a.x)*ux+(w.y2-a.y)*uy;
+        const lo=Math.max(0,Math.min(p,q)),hi=Math.min(len,Math.max(p,q));
+        if(hi>lo)parts.push([lo,hi]);
+      }
+      let end=0,sum=0;
+      for(const [lo,hi] of parts.sort((p,q)=>p[0]-q[0])){sum+=Math.max(0,hi-Math.max(lo,end));end=Math.max(end,hi)}
+      return Math.min(sum,len);
+    }
     const seen = new Set(), hosts = new Map((st.walls||[]).map(w=>[w.id,w]));
     const hits = [];
     for(const o of st.openings||[]){
@@ -49,6 +67,11 @@ const ControlManage = (() => {
         const a=poly[i], b=poly[(i+1)%poly.length], len=Utils.dist2D(a,b);
         if(len<1e-6)continue;
         const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+        const covered=coveredLength(a,len,ux,uy),gap=len-covered;
+        if(gap>1e-5)unsupported.push({room:rm.code||rm.id,side:i+1,length:+gap.toFixed(4)});
+        const included=opts.onlyObserved?covered:len;
+        if(opts.onlyObserved)perimTot-=gap;
+        if(included<1e-6)continue;
         let deduct=0;
         for(const {o,w,v,d,x,y} of hits){
           if(counted.has(o)||Math.abs(v.ux*ux+v.uy*uy)<.995)continue;
@@ -60,16 +83,17 @@ const ControlManage = (() => {
           if(area>=dedThr-1e-9)deduct+=area;
           if(["door","french_door","aperture"].includes(o.kind))doorWidthSum+=o.width||0;
         }
-        const gross=len*h,net=Math.max(0,gross-deduct);
+        const gross=included*h,net=Math.max(0,gross-deduct);
         wallGross+=gross;wallDeduct+=gross-net;wallNet+=net;
         wallDetails.push({wallCode:(rm.code||rm.id)+" · lato "+(i+1),roomId:rm.id,faces:1,
-          len:+len.toFixed(2),h:+h.toFixed(2),gross:+gross.toFixed(2),deduct:+(gross-net).toFixed(2),
-          net:+net.toFixed(2),origin:rm.origin||"perimetro"});
+          len:+included.toFixed(2),h:+h.toFixed(2),gross:+gross.toFixed(2),deduct:+(gross-net).toFixed(2),
+          net:+net.toFixed(2),origin:gap>.00001&&!opts.onlyObserved?"Stima da perimetro":(rm.origin||"parete")});
       }
     }
     openingCount=seen.size;
     const unassigned=excludedRoomIds.size?[]:(st.openings||[]).filter(o=>!seen.has(o)).map(o=>o.code||o.id);
-    const notice=unassigned.length?"Aperture senza lato di vano interno, fuori computo — "+unassigned.join(", ")+". ":"";
+    const status=unsupported.length?(opts.onlyObserved?"Esclusi ":"Stima da perimetro inclusa per ")+unsupported.reduce((n,x)=>n+x.length,0).toFixed(2)+" m senza parete associata ("+unsupported.slice(0,5).map(x=>x.room+" lato "+x.side).join(", ")+(unsupported.length>5?"…":"")+"). ":"";
+    const notice=status+(unassigned.length?"Aperture senza lato di vano interno, fuori computo — "+unassigned.join(", ")+". ":"");
     const skirtingNet = Math.max(0, +(perimTot - doorWidthSum).toFixed(2));
     const lines = [];
     const addLine = (key, label, unit, netQ, wastePct, formula, originNote) => {
@@ -113,7 +137,7 @@ const ControlManage = (() => {
       rooms: roomRows,
       walls: wallDetails,
       lines,
-      notice, unassigned,
+      notice, unassigned, unsupported,
       disclaimer: notice+"Le quantità sono calcolate dal rilievo locale: verificare sempre le misure sul posto prima di confermare ordini o lavorazioni. Il confronto tra offerte di 3 imprese è distinto dalla stima del tempo risparmiato con l'app."
     };
   }
@@ -475,7 +499,7 @@ const ControlManage = (() => {
       wasteFloorPct: wfEl ? parseFloat(wfEl.value) : 10,
       wastePaintPct: wpEl ? parseFloat(wpEl.value) : 0,
       vatPct: vatEl ? parseFloat(vatEl.value) : 10,
-      categories: cats, excludedRoomIds
+      onlyObserved: !!document.getElementById("cmOnlyWalls")?.checked, categories: cats, excludedRoomIds
     };
   }
 

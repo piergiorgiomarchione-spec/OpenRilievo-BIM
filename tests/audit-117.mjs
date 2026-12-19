@@ -1,4 +1,4 @@
-// Regressioni pubblicazione 1.0.17. Avvio dalla radice con Playwright.
+// Regressioni pubblicazione 1.0.18. Avvio dalla radice con Playwright.
 import assert from "node:assert/strict"
 import {chromium} from "playwright"
 import {pathToFileURL} from "node:url"
