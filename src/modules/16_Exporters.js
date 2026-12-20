@@ -1162,7 +1162,7 @@ const Exporters = (() => {
     p(9,"$ACADVER"); p(1,"AC1015");
     p(9,"$HANDSEED"); p(5,"FFFFF");
     const scEl = document.getElementById("dxfScaleSel");
-    const dxfScale = parseFloat(scEl ? scEl.value : "50") || 50;
+    const dxfScale = parseFloat(scEl ? scEl.value : "100") || 100;
     const txtScale = dxfScale <= 1 ? 1.0 : (dxfScale / 50);
     p(9,"$INSUNITS"); p(70,6);
     p(9,"$MEASUREMENT"); p(70,1);
@@ -1469,7 +1469,7 @@ const Exporters = (() => {
   // A floor is passed to the renderer as a read-only view. No switchFloor,
   // focus change, underlay reset, history event or implicit save.
   function dxfName(st,floor,ordinal=''){
-    const scale=document.getElementById('dxfScaleSel')?.value || '50';
+    const scale=document.getElementById('dxfScaleSel')?.value || '100';
     const name=Security.sanitizeFileName(st.name || 'Rilievo','Rilievo').slice(0,95);
     const code=Security.sanitizeFileName(floor?.code || 'PT','Piano').slice(0,26);
     return ordinal+name+'_'+code+'_1-'+scale+'_BLOCCHI.dxf';
@@ -1863,7 +1863,8 @@ const Exporters = (() => {
     return out;
   }
 
-  async function downloadPortableZipWithPhotos() {
+  async function downloadPortableZipWithPhotos(options={}) {
+    ProjectStore.getAllFloorsData();
     const st = ProjectStore.state;
     const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
     const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
@@ -1873,6 +1874,7 @@ const Exporters = (() => {
       : { expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, items: [] };
 
     const projJson = JSON.stringify(st, null, 2);
+    if(st!==ProjectStore.state || pid!==ProjectStore.getActiveProjId())throw Error("Progetto cambiato durante il salvataggio");
     const entries = [{ name: "progetto.json", content: projJson }];
     const mediaManifest = [];
     let pIdx = 0;
@@ -1913,13 +1915,17 @@ const Exporters = (() => {
       photosExcluded: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial,
       media: mediaManifest
     };
+    if(options.portable20)await Archive20.extend(entries,manifestObj,options,st);
     entries.unshift({ name: "manifest.json", content: JSON.stringify(manifestObj, null, 2) });
 
     if (entries.length > 120 || new Blob([projJson]).size > 16 * 1024 * 1024 ||
         new Blob([JSON.stringify({ ...st,mediaBundle })]).size > 48 * 1024 * 1024)
       return Utils.toast("Copia ZIP troppo grande. Prova il backup JSON con foto o riduci gli allegati.", 5500);
-    const zipBlob = buildPortableZipBlob(entries);
-    const outName = `${safeName}_${APP_VERSION_TAG}_rev${String(rev).padStart(2,"0")}_copia_portabile.zip`;
+    let zipBlob = buildPortableZipBlob(entries);
+    if(options.password)zipBlob=await Archive20.protect(zipBlob,options.password);
+    if(zipBlob.size>64*1024*1024)throw Error("ZIP oltre il limite di riapertura di 64 MiB");
+    const suffix=options.complete?"completo":"copia_portabile";
+    const outName = options.password?"OpenRilievo_"+suffix+"_protetto.zip":`${safeName}_${APP_VERSION_TAG}_rev${String(rev).padStart(2,"0")}_${suffix}.zip`;
     const res = await saveWithPickerOrDownload(zipBlob, outName, "application/zip");
     const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} escluse)` : " (copia completa)";
     if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, ...res, manifest: manifestObj }; }
@@ -1967,6 +1973,7 @@ const Exporters = (() => {
         });
       }
     }
+    const sources20=manifest.extras ? Archive20.verify(files,manifest) : {};
     const projObj = JSON.parse(projTxt);
     if (items.length || manifest.isPartial) {
       projObj.mediaBundle = {
@@ -1976,7 +1983,7 @@ const Exporters = (() => {
         isPartial: missingPhotos > 0 || !!(manifest && manifest.isPartial), items
       };
     }
-    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true });
+    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true, sources20 });
     return { ...res, missingPhotos, manifest };
   }
 

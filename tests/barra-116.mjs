@@ -19,9 +19,11 @@ async function point(p,selector){
 }
 try{
  const m=await open(375,780)
- for(let i=1;i<=12;i++){
-  assert((await m.innerText('#prCoach b')).includes(i+' / 12'))
-  if(i>=11){
+ for(let i=1;i<=14;i++){
+  assert((await m.innerText('#prCoach b')).includes(i+' / 14'))
+  if(i===13)assert.equal(await m.getAttribute('#btnThemeToggle','aria-describedby'),'prStep');
+  if(i===14)await m.check('#noGuide20');
+  if(i>=11&&i<=12){
    assert.equal(await m.getAttribute('#btnFloatMic','aria-describedby'),'prStep')
    assert((await m.innerText('#prStep .prSay')).includes(i===11?'4 × 3':'140 × 160 su parete 1.1'))
    const [x,y]=await point(m,'#btnFloatMic'),ring=await m.locator('#prRing').boundingBox()
@@ -30,7 +32,7 @@ try{
   await m.tap('#prNext')
  }
  assert(!await m.isVisible('#prCoach'))
- assert.equal(await m.evaluate(()=>localStorage.getItem('or-guide-119')),'yes')
+ assert.equal(await m.evaluate(()=>localStorage.getItem('or-guide-120')),'yes')
  const client=await m.context().newCDPSession(m)
  const touch=(type,[x,y])=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
  await touch('touchStart',await point(m,'#slot2'));await m.waitForTimeout(425)
@@ -51,7 +53,7 @@ try{
  assert((await m.innerText('#bgPlanTitle')).includes('Carica PDF catastale'))
  assert(!(await m.innerText('body')).toUpperCase().includes("DOCFA"))
  await m.close()
- console.log('Guida 12/12, pressione touch, trascinamento, memoria, scomparsa e PDF OK')
+ console.log('Guida 14/14, pressione touch, trascinamento, memoria, scomparsa e PDF OK')
  const p=await open(1300,1024)
  await p.click('#prSkip')
  await p.click('#slot3',{button:'right'})

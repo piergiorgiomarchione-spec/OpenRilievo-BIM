@@ -76,7 +76,7 @@ async function recordGesture(browser, name, stepsFn, keepLauncher = false) {
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(String(e)));
 
-  await page.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
+  await page.addInitScript(()=>localStorage.setItem("or-guide-120","yes"));
   await page.goto(APP_URL, { waitUntil: "load" });
   await page.waitForTimeout(800);
   if (!keepLauncher) await enterExpertMode(page);
@@ -103,7 +103,7 @@ async function main() {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("app.html: " + String(e)));
 
-  await page.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
+  await page.addInitScript(()=>localStorage.setItem("or-guide-120","yes"));
   await page.goto(APP_URL, { waitUntil: "load" });
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.resolve(SHOTS_DIR, "00_launcher_basic_expert.png") });
@@ -178,6 +178,7 @@ async function main() {
     await startCleanSurvey(p);
     await p.waitForTimeout(2200);
     if (fs.existsSync(DEMO_CATASTO)) {
+      await p.click("#file20");
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(1800);
       await p.check("#pdfSheetChoice");

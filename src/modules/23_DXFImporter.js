@@ -1003,7 +1003,9 @@ const DXFImporter = (() => {
     });
   }
 
+  let pendingSource20=null;
   function loadDxfText(text, name = "Disegno.dxf") {
+    pendingSource20=null;
     document.getElementById("dxfDwgAlert").style.display = "none";
     fileName = Security.safeStr(name, 48, "Disegno.dxf");
     parsedDoc = parseDXF(text);
@@ -1036,7 +1038,7 @@ const DXFImporter = (() => {
     if (!/\bSECTION\b/.test(text) || !/\bENTITIES\b/.test(text)) {
       return Utils.toast("⚠️ Il file non sembra un DXF ASCII valido (manca sezione ENTITIES).", 3400);
     }
-    loadDxfText(text, file.name);
+    loadDxfText(text, file.name); pendingSource20=file;
     Utils.toast(`📐 DXF "${file.name}" analizzato!`);
   }
 
@@ -1068,8 +1070,9 @@ const DXFImporter = (() => {
     }
     const keepSheet = document.getElementById("dxfImpKeep2DSheet").checked;
     ProjectStore.dxfUnderlay = keepSheet ? a.underlay : null;
+    if(pendingSource20)ProjectStore.setSource20("dxf",pendingSource20);
     if (keepSheet) WebGL3D.setFloor2DSheet(true);
-    if (st.walls.length > 40) WebGL3D.setWallLabels(false); // Auto-clean 3D view on large buildings (toggleable via Quote Muri!)
+
     ProjectStore.bindRoomVerticesToWalls(true);
     ProjectStore.emit("dxf_import");
     UI.closeModals();

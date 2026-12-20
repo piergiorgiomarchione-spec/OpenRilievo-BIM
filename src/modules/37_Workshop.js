@@ -35,14 +35,16 @@ const Workshop=(()=>{
  }
  function init(){
   const p=$('qrPreset'),u=$('qrUse'),m=$('qrMat');
-  p.innerHTML=options(words([...uses,'Personalizzata']),'Soggiorno');
+  p.innerHTML=options(words([...uses,'Altro']),'Soggiorno');
   m.innerHTML=options(materials,'parquet');
   const auto=()=>{if(m.dataset.manual!=='1')m.value=mat(u.value)};
-  p.onchange=()=>{u.value=p.value==='Personalizzata'?'':p.value;if(!u.value)u.focus();auto()};
-  u.addEventListener('input',()=>{p.value=uses.includes(u.value)?u.value:'Personalizzata';auto()});
-  m.onchange=()=>m.dataset.manual='1';
-  const reset=document.createElement('button');reset.type='button';reset.className='btn sm';reset.textContent='Automatico';reset.onclick=()=>{delete m.dataset.manual;auto()};m.after(reset);
-  new MutationObserver(()=>{if(!$('modalQuickRoom').classList.contains('open')){delete m.dataset.manual;auto()}}).observe($('modalQuickRoom'),{attributes:true,attributeFilter:['class']});
+  function choose(){
+   const custom=p.value==='Altro';u.hidden=!custom;
+   u.value=custom?'':p.value;if(custom)u.focus();auto()
+  }
+  p.onchange=choose;u.addEventListener('input',auto);m.onchange=()=>m.dataset.manual='1';
+  const hint=document.createElement('small');hint.className='qrHint20';hint.textContent='Proposto in base alla destinazione. Puoi cambiarlo.';m.after(hint);
+  new MutationObserver(()=>{if(!$('modalQuickRoom').classList.contains('open')){delete m.dataset.manual;p.value='Soggiorno';choose()}}).observe($('modalQuickRoom'),{attributes:true,attributeFilter:['class']});
   window.addEventListener('keydown',e=>{if(e.key==='Home'&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.target.closest?.('input,textarea,select,button,[contenteditable=true]')&&!document.querySelector('dialog[open],.modal-backdrop.open')){e.preventDefault();fit()}});
   for(const canvas of [$('canvas2D'),$('canvas3D')]){
    let last=-1000;

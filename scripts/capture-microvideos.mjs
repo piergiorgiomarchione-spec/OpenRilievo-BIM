@@ -21,7 +21,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
   });
   const p = await ctx.newPage();
   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
-  await p.addInitScript(()=>localStorage.setItem("or-guide-116","yes"));
+  await p.addInitScript(()=>localStorage.setItem("or-guide-120","yes"));
   try {
     await p.goto(APP_URL, { waitUntil: "load" });
     await p.waitForSelector("#modeLauncher.open", { timeout: 10000 });
@@ -74,6 +74,7 @@ async function recordClip(browser, outName, viewport, runSteps) {
       await p.click("#btnLaunchExpert"); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
       await p.waitForTimeout(500);
       await p.evaluate(() => ProjectStore.resetEmptyImmediate({ roomHeight: 2.7 }));
+      await p.click("#file20");
       await p.click("#btnBgPlanModal");
       await p.waitForTimeout(600);
       if (fs.existsSync(DEMO_CATASTO)) {

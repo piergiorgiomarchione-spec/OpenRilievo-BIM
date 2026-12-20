@@ -26,7 +26,7 @@ try{
  assert.equal(new Set(data.slice(1).map(r=>r[2])).size,2);
  await p.evaluate(()=>document.getElementById('btnExportModal').click());
  for(const fmt of ['CSV','ODS']){
- const dl=await grab('asset'+fmt);const bytes=await readFile(await dl.path());
+ assert.equal(await p.locator('#asset'+fmt).count(),0);const [dl]=await Promise.all([p.waitForEvent('download'),p.evaluate(fmt=>Schedules.exportAssets(fmt),fmt)]);const bytes=await readFile(await dl.path());
  if(process.env.OUT15)await dl.saveAs(process.env.OUT15+'/'+width+'.'+fmt.toLowerCase());
  assert(bytes.length>300);if(fmt==='CSV')assert.match(bytes.toString(),/Netto m²/);else assert.equal(bytes.subarray(0,2).toString(),'PK');
  }

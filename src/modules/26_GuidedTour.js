@@ -40,7 +40,7 @@ function details(i,fromPlan=false){
   }
   d.close();ProjectStore.resetDemo(i);if(!fromPlan)UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
   document.querySelector('[data-tab="plan2d"]').click();
-   if(i){ProjectStore.state.layers.ABACHI_2D=false;by('btnAbaco2D')?.classList.remove('active');WebGL3D.setWallLabels(false);WebGL3D.setRoomLabels(false);WebGL3D.showAllFloors3D=false}
+   if(i){ProjectStore.state.layers.ABACHI_2D=false;by('btnAbaco2D')?.classList.remove('active');WebGL3D.showAllFloors3D=false}
    requestAnimationFrame(()=>{Plan2D.fitView();WebGL3D.resetCamera()});
  };
  d.showModal();
@@ -130,7 +130,7 @@ const GuidedTour=(()=>{
  ['Aggiungi una finestra','Esegui il comando di esempio sulla parete selezionata.','Esegui'],
  ['Inserisci la porta di ingresso','Sulla parete 1.1 inserisci una porta da 90 × 210 cm.','Inserisci porta'],
  ['Controlla il modello','Controlla la porta sulla 1.1 e la finestra sulla 1.2. Il vano misura 12,00 m² e 32,40 m³.','Passa al 3D'],
- ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova'],
+ ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva progetto.','Scarica ZIP di prova'],
  ...voiceSteps.map(([title,cmd,msg],i)=>[title,msg,i?'Fine':'Avanti →'])
  ];
  const courses=[
@@ -142,7 +142,7 @@ const GuidedTour=(()=>{
  ['Impianti e radiatori','Apri Impianti in Expert. Posiziona il terminale sul muro e controllane le proprietà.','Manca il radiatore nel modello. Come procedi?','Verifico se esistono altri terminali','Segno sempre il vano come freddo','Potrebbe esserci uno split o un altro terminale.'],
  ['Abachi e RAI','Controlla superficie del pavimento, superficie illuminante e parte apribile. Verifica i requisiti applicabili al caso reale.','Qual è il rapporto tra 1,50 m² apribili e 12 m² di pavimento?','1/8','1/12','Dividi la superficie apribile per quella del vano.'],
  ['Esporta DXF e IFC','In Expert apri Esporta. Controlla il file generato nel programma di destinazione.','Per scambiare un modello BIM con proprietà scegli…','IFC','DXF 2D','Il DXF 2D serve per la tavola CAD.'],
- ['Salvataggio e ripristino','In Salvataggio scegli Salva una copia. Conserva lo ZIP fuori dal browser. Controlla gli allegati e prova Importa.','Cosa rimane se cancelli i dati del sito?','Lo ZIP conservato nella cartella personale','L’archivio del browser','La cancellazione può rimuovere i dati locali.'],
+ ['Salvataggio e ripristino','In Salvataggio scegli Salva progetto. Conserva lo ZIP fuori dal browser. Controlla gli allegati e prova Importa.','Cosa rimane se cancelli i dati del sito?','Lo ZIP conservato nella cartella personale','L’archivio del browser','La cancellazione può rimuovere i dati locali.'],
  ['Misure e muri','Scegli il primo punto. Punta nella direzione voluta e digita la lunghezza. Invio conferma il segmento, ✓ conclude.','Come termini il muro concatenato?','Premo ✓ Fine','Aggiungo un altro vertice','Un nuovo vertice aggiunge un segmento.'],
  ['Infissi','Seleziona la parete. Imposta larghezza e altezza, poi verifica la quota del davanzale.','La finestra è alta 1,40 m, il davanzale è a 1 m. Dove arriva la sommità?','2,40 m','1,40 m','Somma altezza e quota del davanzale.'],
  ['Arredi','Seleziona un arredo per accedere alle proprietà. Per gli armadi, + e − modificano il numero di moduli.','Come accorci un armadio modulare?','Rimuovo un modulo con −','Cambio zoom','Lo zoom modifica solo la vista.']
@@ -190,7 +190,7 @@ const GuidedTour=(()=>{
  function help(){
   if(pick){stopPick();return}
   const d=sheet('Aiuto e percorsi guidati');
-  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 12 passi</button><button class="orGo" id="orTour">Primo rilievo · 8 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
+  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 14 passi</button><button class="orGo" id="orTour">Primo rilievo · 8 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
   by('orTour').onclick=()=>start();by('orReset').onclick=()=>{resetFeatureHints();close()};
   by('orExplain').onclick=()=>{close();pick=true;by('orHelp').setAttribute('aria-pressed','true');const p=document.createElement('button');p.id='orPick';p.textContent='Tocca un comando per scoprirlo · Annulla ×';p.onclick=stopPick;document.body.append(p)};
   courses.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=(seen()['lesson'+i]?'✓ ':'')+name+' ›';b.onclick=()=>lesson(i);d.append(b)});d.showModal()

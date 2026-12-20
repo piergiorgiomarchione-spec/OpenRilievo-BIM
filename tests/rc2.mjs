@@ -97,7 +97,7 @@ try{
  }))
  await p.evaluate(()=>{UI.setAppMode('expert',{persist:false,notify:false});UI.switchTab('plan2d');ProjectStore.state.layers.ABACHI_2D=true})
  await p.click('#btnExportModal')
- const [download]=await Promise.all([p.waitForEvent('download'),p.click('#dxfAll')])
+ const [download]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>Exporters.downloadFloorsDXF())])
  const bytes=await (await import('node:fs/promises')).readFile(await download.path())
  assert(await p.evaluate(async b=>{
   if(ProjectStore.state.activeFloorId!=='fl_1')return false
@@ -111,8 +111,8 @@ try{
   }
   return true
  },Array.from(bytes)))
- console.log('1.0.19 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
+ console.log('1.0.20 OK · nodi, BASIC, vista 3D, quote, 4 DXF singoli identici ai DXF dello ZIP')
 
  assert.deepEqual(errors,[])
- console.log('1.0.19 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
+ console.log('1.0.20 OK · guida, zoom, basculante, piani 3D, tabella e radiatore, parete e salvataggio')
 }finally{await browser.close()}

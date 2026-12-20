@@ -25,9 +25,10 @@ try{
  await p.evaluate(()=>{window.showSaveFilePicker=async()=>{throw new DOMException('Cancel','AbortError')}});
  const r=await p.evaluate(()=>Exporters.downloadPortableZipWithPhotos());
  assert.equal(r.status,'cancelled');assert.ok(await p.isVisible('#modalProject.open'));
- await p.click('#modalProject button:has-text("Esporta IFC")');
+ await p.evaluate(()=>UI.closeModals());
  for(const f of ['downloadIFC4X3','downloadExtended','downloadIFC4Thermal']){
  if(!await p.isVisible('#modalExport.open'))await p.click('#btnExportModal');
+ if(!await p.isVisible('#ifcSet20'))await p.click('#ifc20');
  const downloading=p.waitForEvent("download");await p.click('#modalExport button[onclick*="'+f+'"]');if(f==="downloadIFC4Thermal")await p.click("#btnConfirmCurrentNorth");const dl=await downloading;
  let name=dl.suggestedFilename();console.log(name);
  const data=fs.readFileSync(await dl.path(),'utf8');

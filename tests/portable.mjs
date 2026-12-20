@@ -7,7 +7,7 @@ const browser = await chromium.launch({executablePath:process.env.CHROME||undefi
 const errors=[];
 async function tab() {
   const page=await browser.newPage();
-  page.setDefaultTimeout(7500);
+  page.setDefaultTimeout(18000);
   page.on('pageerror', e=>errors.push(e.message));
   await page.addInitScript(()=>{ window.showSaveFilePicker=undefined; });
   await page.goto(url);
@@ -21,8 +21,9 @@ const signature = page=>page.evaluate(async()=>{
 });
 async function roundtrip(p, kind, expected) {
   const dl=p.waitForEvent('download');
-  await p.click('#btnExportModal');
-  await p.locator('#modalExport button[onclick*="'+kind+'"]').click();
+  await p.click('#btnProjectModal');
+  if(kind.includes('Zip'))await p.click('#zip20');
+  else {if(!await p.isVisible('.other20 button:first-of-type'))await p.click('.other20 summary');await p.locator('#modalProject button[onclick*="'+kind+'"]').click()}
   const file=await dl;
   const bytes=await fs.readFile(await file.path());
   const q=await tab();

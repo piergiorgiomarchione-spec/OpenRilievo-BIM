@@ -3064,6 +3064,7 @@ const Plan2D = (() => {
         if(!res)res=await selectPdfSheet(ab);
         if(!res)return;
         mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, scaleStatus: res.scaleStatus, scaleDetected: res.scaleDetected, scaleReason: res.scaleReason, placementResolved: res.placementResolved, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
+        ProjectStore.setSource20("pdf",file);
       } catch (err) {
         Utils.toast("⚠️ " + (err.message || "PDF non decodificabile"), 4200);
       }
@@ -3078,7 +3079,7 @@ const Plan2D = (() => {
         let cleanUrl = e.target.result;
         try { cleanUrl = Security.stripExifToDataUrl(img, 2400); } catch (err) { return Utils.toast("⚠️ " + err.message, 3000); }
         const cleanImg = new Image();
-        cleanImg.onload = () => mountBgImage(cleanImg, cleanUrl, file.name, { isPdf: false });
+        cleanImg.onload = () => { mountBgImage(cleanImg, cleanUrl, file.name, { isPdf: false }); ProjectStore.setSource20("image",new Blob([Uint8Array.from(atob(cleanUrl.split(",")[1]),c=>c.charCodeAt(0))],{type:"image/jpeg"})); };
         cleanImg.src = cleanUrl;
       };
       img.src = e.target.result;
@@ -3242,6 +3243,7 @@ const Plan2D = (() => {
     bgPlan.rotDeg = 0; bgPlan.scaleDenom = null; bgPlan.userCalibrated = false; bgPlan.heightM = null; bgPlan.pdfTexts = [];
     const fInp = document.getElementById("inputBgPlanFile"); if (fInp) fInp.value = "";
     stopBgTool(); syncBgUi(); render();
+    if (!silent) ProjectStore.setSource20("pdf",null);
     if (!silent) Utils.toast("🗑 Sfondo planimetria rimosso");
   }
   function setBgParam(k, v) {

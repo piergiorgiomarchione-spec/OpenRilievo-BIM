@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-CWGNFtOW0F6xXMrMJm7ytFIQXRWoJYb2ew7ZlGL8pws='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';">
-<title>Guida Strumenti, Icone e Micro-Video — OpenRilievo BIM v1.0.19</title>
-<meta name="description" content="Guida visuale completa a tutte le icone e gli strumenti di OpenRilievo BIM v1.0.19 con micro-video dimostrativi: Crea Vano vs Muro, Catasto automatico, Foto Parete, Infissi, Voce e 3D.">
+<title>Guida Strumenti, Icone e Micro-Video — OpenRilievo BIM v1.0.20</title>
+<meta name="description" content="Guida visuale completa a tutte le icone e gli strumenti di OpenRilievo BIM v1.0.20 con micro-video dimostrativi: Crea Vano vs Muro, Catasto automatico, Foto Parete, Infissi, Voce e 3D.">
 <style>
   :root { --ink:#0d1726; --soft:#46556b; --blue:#124ef2; --teal:#0b7a69; --bg:#ffffff; --tint:#f4f8fc; --border:#dde5f0; }
   * { box-sizing:border-box; }
@@ -98,7 +98,7 @@
       </div>
       <div class="start-card">
         <h3>🗺️ Hai già la planimetria catastale?</h3>
-        <p>Clicca <b>«Catasto»</b>: carica il PDF catastale o una foto della pianta. Il riconoscimento automatico traccia muri e aperture — <b>e se qualcosa non va bene puoi sempre spostarlo, ridimensionarlo o cancellarlo</b>.</p>
+        <p>Clicca <b>«Carica file → PDF catastale»</b>: carica il PDF catastale o una foto della pianta. Il riconoscimento automatico traccia muri e aperture — <b>e se qualcosa non va bene puoi sempre spostarlo, ridimensionarlo o cancellarlo</b>.</p>
         <a class="btn-out" href="./app.html">Apri App e carica PDF ↗</a>
       </div>
       <div class="start-card">
@@ -195,7 +195,11 @@
           <tr><td><b>Infissi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Inserisce porte interne, portoncini, finestre, porte-finestre e varchi liberi sulle pareti.</td><td>Scegli l'infisso dal mini-menu rapido a sinistra o dal catalogo; si aggancia automaticamente al muro più vicino.</td></tr>
           <tr><td><b>Arredi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Letti, divani, tavoli, cucina modulare, sanitari bagno e armadi per verificare gli ingombri.</td><td>Inserisci e trascina nella stanza; usa ↻ per ruotare di 90° o «Stile» per cambiare modello.</td></tr>
           <tr><td><b>Impianti</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Prese, interruttori, punti luce, termosifoni, split climatizzatore, caldaia e pompa di calore.</td><td>Posiziona lungo la parete o a soffitto; si contano automaticamente nell'abaco impianti.</td></tr>
-          <tr><td><b>Dati progetto</b></td><td>Pianta</td><td>Detta o scrivi «Comune di Sulmona» e «Proprietà Rossi Mario». Per ingrandire usa due dita o fai doppio clic sullo sfondo libero. In Expert apri le proprietà di una parete esterna per esplorare gli strati, la temperatura e il bilancio mensile della condensa.</td></tr>
+          <tr><td><b>Cubo</b></td><td>Intestazione</td><td>Cambia tema. Il sole indica il tema chiaro e la luna quello scuro. Scorri la prima riga per raggiungere gli altri comandi.</td></tr>
+          <tr><td><b>Vano</b></td><td>Pianta</td><td>La destinazione propone il pavimento. Una scelta manuale resta valida. Scegli Altro per scrivere il nome. Per un nuovo livello usa + Piano nell’elenco dei piani.</td></tr>
+          <tr><td><b>Carica file</b></td><td>Pianta</td><td>Scegli PDF catastale oppure DXF. Controlla la scala del riferimento.</td></tr>
+          <tr><td><b>Salva progetto</b></td><td>Progetti</td><td>Riapri direttamente lo ZIP con Apri progetto. Il completo include anche IFC, DXF e abachi CSV. L’eventuale password protegge il contenuto e va inserita in OpenRilievo.</td></tr>
+          <tr><td><b>Dati progetto</b></td><td>Seconda riga</td><td>Detta o scrivi «Comune di Sulmona» e «Proprietà Rossi Mario». Per ingrandire usa due dita o fai doppio clic sullo sfondo libero. In Expert apri le proprietà di una parete esterna per esplorare gli strati, la temperatura e il bilancio mensile della condensa.</td></tr>
           <tr><td><b>🎤 Voce / Comandi</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td><b>Tasto grande semplificato:</b> crea stanze e oggetti parlando o scrivendo in italiano.</td><td>Es. <i>«Disegna stanza 1 4x3»</i>, <i>«Aggiungi porta 80x210 su parete 1.1»</i>. Se il browser non trascrive, usa il 🎤 della tastiera nel campo testo.</td></tr>
           <tr><td><b>🗺️ Catasto</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Importa planimetria catastale (PDF catastale o foto) e riconosce muri e aperture.</td><td>Carica il file, imposta scala 1:200 / 1:100 o 2 punti, genera muri e rifinisci liberamente.</td></tr>
           <tr><td><b>Calcola (Misura Casa)</b></td><td><span class="badge b-basic">Basic + Expert</span></td><td>Calcola m² di pittura (2 mani + litri), pavimento (+10% sfrido), battiscopa e schede per 3 imprese.</td><td>Apri in qualsiasi momento per stampare il riepilogo o esportare il CSV comparativo.</td></tr>
@@ -212,7 +216,7 @@
 
 <footer>
   <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <span><b>OpenRilievo BIM v1.0.19</b> · © P. Marchione · Licenza EUPL-1.2 (Codice) / CC BY-SA 4.0 (Guide)</span>
+    <span><b>OpenRilievo BIM v1.0.20</b> · © P. Marchione · Licenza EUPL-1.2 (Codice) / CC BY-SA 4.0 (Guide)</span>
     <span><a href="./index.html">Home</a> · <a href="./app.html">Apri App</a> · <a href="./docs/manuale.html">Manuale</a></span>
   </div>
 </footer>

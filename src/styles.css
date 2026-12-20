@@ -2156,3 +2156,79 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
 .or19 footer span:not(:empty){flex-basis:100%}
 .or19 .prof19{padding:9px}
 }
+/* v1.0.20 · comandi e progetti */
+#app .topbar{height:50px!important;min-height:50px!important;max-height:50px!important;align-items:center;padding-block:2px!important;gap:4px}
+#app .topbar .brand-sub{font-style:italic!important;font-weight:400!important;font-size:9.5px!important}
+#app #btnThemeToggle{position:relative;display:grid;place-items:center;cursor:pointer;color:inherit;width:34px;height:31px;border:none;background:none;padding:0}
+#app #workspaceMark{height:31px;width:31px}
+#btnThemeToggle .sky20{position:absolute;width:14px;height:14px;left:10px;top:10px;color:#ffdd93}
+body:not(.theme-light) .sky20 g,body.theme-light .sky20 path{display:none}
+body.theme-light #btnThemeToggle .sky20{color:#955700}
+#app .topbar .top-actions{min-width:0;align-items:center;overflow-y:hidden;flex:1;justify-content:flex-start;scrollbar-width:none;flex-wrap:nowrap}
+#scrollTools20{cursor:pointer;flex:none;border:0;border-left:1px solid #5b809c;width:24px;padding:0;height:34px;border-radius:6px;color:#8ce4ff;background:#183c59;font:600 23px/1 system-ui}
+#scrollTools20[hidden],#app #qrUse[hidden],#fileChoices20[hidden],#modalExport [hidden]{display:none!important}
+#app .tabs-shell{display:flex;align-items:center}
+#app .tabs-shell .tabs{flex:1;min-width:0}
+#app .tabs-shell .tab-btn .ico,#data20 .ico{width:20px!important;height:20px!important;flex-shrink:0}
+#app #data20{margin:0 4px;line-height:1.04;flex:none;display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 8px;white-space:normal}
+#app #pane-plan2d .demo-bar{overflow-x:auto;overflow-y:hidden;max-width:calc(100% - 14px);align-items:center;flex-wrap:nowrap;scrollbar-width:none}
+#app #lblPreviewMode{line-height:1.03;font-weight:700;min-width:51px;padding:2px 6px!important}
+#app #floorCtrlWrap.singleFloor,#app #floorCtrlWrap{display:inline-flex!important}
+#app #selFloor2D{max-width:125px;min-height:34px}
+#app #btnAbaco2D,#app #btnRenderStyle{flex:none;padding:4px 8px;line-height:1.1;min-height:34px;gap:4px}
+#app #btnAbaco2D{display:inline-flex!important;align-items:center}
+#fileChoices20{margin:0;inset:auto;position:fixed;z-index:19000;background:#0f273c;border:1px solid #6590ae;border-radius:12px;padding:6px;box-shadow:0 7px 22px #001c3740}
+#fileChoices20 button{cursor:pointer;border:none;background:#204560;padding:6px;vertical-align:middle;border-radius:8px;color:white;min-width:74px;font-weight:600;min-height:46px}
+#fileChoices20 button:hover,#fileChoices20 button:focus-visible{background:#08786f}
+#modalExport .modal{max-width:530px}
+#modalExport .ex20grid,.save20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+#modalExport .tile20,.save20 .card-opt{min-width:0;width:100%;text-align:left;white-space:normal;border-radius:11px;padding:9px 10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:0;gap:4px;cursor:pointer;line-height:1.18}
+#modalExport .tile20 strong,.save20 strong{font-size:13px;font-weight:700}
+#modalExport .tile20 span,.save20 span,.format20 .card-opt span{font-size:11.5px;margin:0;color:#cbdeec}
+#modalExport .tile20 i{font:700 10.5px/1.1 system-ui;letter-spacing:.06em;color:#6ce4d5}
+#modalExport .ex20links{font-size:12px;line-height:1.7;margin:12px 0 0}
+#modalExport a,#prStep a{color:#84dafa;text-underline-offset:2px}
+.format20 .card-opt{display:block;width:100%;margin:7px 0;white-space:normal;text-align:left}
+.format20 h4{margin:12px 0 5px}
+.lock20,#hideGuide20{display:flex;align-items:center;gap:6px;font-size:12px;margin:10px 0;cursor:pointer;line-height:1.35}
+.lock20 input,#hideGuide20 input{accent-color:#07817f;width:17px;height:17px;flex-shrink:0}
+.other20 summary{cursor:pointer;padding:9px 0;font-weight:650;font-size:12px}
+.other20 button{display:block;width:100%;margin:6px 0}
+.qrHint20{display:block;margin:4px 0 0;font-size:11px;opacity:.88}
+body.theme-light #app .tabs-shell,body.theme-light #app .tabs{background:#f0f5fa!important}
+body.theme-light #app :is(.top-actions,.demo-bar,.mp-grid,#modalProject) :is(.btn,.tab-switch-btn,button.quick-btn,button.shadow-btn):not(.primary):not(#orHelp),body.theme-light #scrollTools20,body.theme-light #app #file20,body.theme-light #app #selFloor2D{background:#f5f9fd!important;color:#163d5b!important;border-color:#94afc6!important}
+body.theme-light #app .top-actions #btnModeSwitch{background:#dbf4ea!important;color:#065845!important;border-color:#69b89f!important}
+body.theme-light.mode-expert #app .top-actions #btnModeSwitch{background:#eee9ff!important;color:#4f3382!important}
+body.theme-light #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D).active{background:#c6eee9!important;color:#07524c!important;border-color:#50a298!important}
+body.theme-light #app .tabs-shell .tab-btn{color:#29455c!important;padding-inline:5px}
+body.theme-light #app .tabs-shell .tab-btn.active{color:#005d8a!important;background:#d3eaf8!important}
+body.theme-light #modalExport :is(.tile20 span,.format20 span),body.theme-light .save20 span,body.theme-light #app .qrHint20{color:#385267!important}
+body.theme-light #modalExport .tile20 i{color:#006c61}
+body.theme-light #modalExport #cad19 :is(span,i,strong){color:white!important}
+body.theme-light #modalExport a{color:#00547d}
+body.theme-light .backupHint20{color:#67430a!important}
+body.theme-light #modalProject :is(#recentProjectsBox,.btn:not(.primary),.card-opt span){color:#193d55!important}
+body.theme-light #modalProject [style*="22c55e"]{color:#126554!important}
+body.theme-light .or19 #editor19 :is(small,p,label,.muted19){color:#26435a}
+@media(max-width:600px){
+ #app #data20{max-width:82px;padding:4px;font-size:11px}
+ #app .tabs-shell .tab-btn{font-size:11px!important;gap:3px;padding-inline:4px!important;min-width:0;white-space:nowrap;flex-shrink:0}
+ #app .tabs-shell .tab-btn .ico{width:17px!important;height:17px!important}
+ #app #pane-plan2d .demo-bar{left:6px!important;right:6px;gap:5px}
+ #app #selFloor2D{max-width:88px;font-size:11px}
+ #app #btnAbaco2D span{display:inline!important;font-size:11px!important}
+ #app #file20{font-size:11px!important;padding:4px 8px!important}
+}
+#app #pane-plan2d #selFloor2D{max-width:107px;padding-inline:5px!important;font-size:11px!important}
+#app #pane-plan2d #btnAbaco2D{order:initial!important}
+#app #pane-plan2d .demo-bar>#btnRenderStyle{order:initial!important}
+body.theme-light #app .top-actions button#btnModeSwitch{background:#d6f1e7!important;color:#025842!important}
+body.theme-light.mode-expert #app .top-actions button#btnModeSwitch{background:#e8e4fd!important;color:#422e7e!important}
+body.theme-light #modalProject [style*="green"],body.theme-light #modalProject [style*="4ade80"],body.theme-light #modalProject [style*="22c55e"]{color:#0a6656!important}
+#app .topbar .brand-sub,#modeLauncher .or-author-signature{font-weight:400!important;font-style:italic}
+body:not(.theme-light) #app #data20{background:#1b324c;color:#f0f8ff;border-color:#58708c}
+body:not(.theme-light) #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D,#file20){background:#173d53!important;color:#f3faff!important;border-color:#4b8aa1!important}
+body:not(.theme-light) #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D).active{background:#0b5b59!important;border-color:#33c5b6!important}
+#app .topbar :is(#btnModeSwitch,#btnFeedbackQuick,#btnVoiceBar){flex-shrink:0}
+#app .tabs-shell .tab-btn svg{filter:drop-shadow(0 0 .1px currentColor)}
+.theme-light #app .tabs-shell .tab-btn svg{filter:saturate(1.35) brightness(.66)}

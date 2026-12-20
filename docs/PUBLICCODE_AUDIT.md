@@ -1,12 +1,12 @@
-# Catalogo Developers Italia · v1.0.19 · 20 dicembre 2026
+# Catalogo Developers Italia · v1.0.20 · 20 dicembre 2026
 
 Titolarità privata di Piergiorgio Marchione. Software di terzi destinato alla PA. Richiesta [n. 58](https://github.com/italia/catalogo-software/issues/58) indicata come aperta nella verifica del 19 dicembre. Maturità beta. Interfaccia in italiano, presentazione anche in inglese.
 
 Formato major 0. Le chiavi dismesse sono state rimosse e la situazione delle dichiarazioni italiane resta esplicita qui. Nessuna attestazione di conformità GDPR, accessibilità, linee guida di design, interoperabilità nazionale o misure minime di sicurezza. Nessuna integrazione SPID, CIE, pagoPA, IO o ANPR. Nessun codice IPA attribuito. I rapporti nel README hanno gli stessi ID nelle due descrizioni. [Output del parser ufficiale 5.6.0 senza rete](publiccode-1.0.18.json). Il controllo online viene ripetuto dalla CI. Nessun esito di ammissione implicito.
 
-## Verifica v1.0.19
+## Verifica v1.0.20
 
-Sul file publiccode.yml di questa versione sono riusciti il controllo locale e il parser ufficiale v5.6.0 in modalità senza rete. Il controllo completo si è fermato alla risoluzione DNS di github.com e openrilievo.it nell’ambiente di prova. Il workflow conserva la verifica degli URL in rete. La validazione dei metadati è distinta dall’ammissione al catalogo.
+Sul file publiccode.yml di questa versione sono riusciti il controllo locale e il parser ufficiale v5.6.0 in modalità senza rete. Il controllo completo si è fermato alla risoluzione DNS di github.com e openrilievo.it nell’ambiente di prova. Il controllo HTTP separato dei tre URL ha restituito 200 per ciascuno. Il workflow conserva la verifica degli URL in rete. La validazione dei metadati è distinta dall’ammissione al catalogo.
 
 ## Archivio del blocco nazionale precedente
 ```yaml

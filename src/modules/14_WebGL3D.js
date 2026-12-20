@@ -1090,7 +1090,7 @@ class ArchitecturalWebGL2Engine {
     }
   };
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = false, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
@@ -3048,7 +3048,7 @@ class ArchitecturalWebGL2Engine {
       rebuildScene();
       Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
     }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
-    setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
+    setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.setAttribute('aria-pressed',String(!!on));document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
     setStudio,
     setWallLabels(on){ measured.clear(); showWallLabels=!!on;el3('btn3DWallLabels')?.setAttribute('aria-pressed',String(showWallLabels)); const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); rebuildScene(); return showWallLabels; },

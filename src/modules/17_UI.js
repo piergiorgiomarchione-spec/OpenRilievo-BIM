@@ -960,7 +960,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       document.querySelectorAll(".tab-btn").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === b.dataset.tab ? "true" : "false"));
     }));
     const selFl = document.getElementById("selFloor2D");
-    if (selFl) selFl.addEventListener("change", e => { ProjectStore.switchFloor(e.target.value); Plan2D.fitView(); });
+    if (selFl) selFl.addEventListener("change", e => { if(e.target.value==="__new20"){selFl.value=ProjectStore.state.activeFloorId;ProjectStore.addFloor(true)}else ProjectStore.switchFloor(e.target.value); Plan2D.fitView(); });
     const btnAddFl = document.getElementById("btnAddFloor2D");
     if (btnAddFl) btnAddFl.addEventListener("click", () => { ProjectStore.addFloor(true); Plan2D.fitView(); });
     const btnDelFl = document.getElementById("btnDelFloor2D");
@@ -1004,7 +1004,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
       const isLight = document.body.classList.toggle("theme-light");
       try { localStorage.setItem("openrilievo_theme_v1_59", isLight ? "light" : "dark"); } catch (_) {}
-      Utils.toast(isLight ? "☀️ Tema Chiaro Cantiere attivo" : "🌙 Tema Scuro CAD attivo");
+      Utils.toast(isLight ? "☀️ Tema chiaro attivo" : "🌙 Tema scuro attivo");
     });
     const activateWallMode = (modeTool, msg) => {
       closeWallPopover(); closeToolsPopover();
@@ -1213,7 +1213,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnUndo").addEventListener("click", ProjectStore.undo);
     document.getElementById("btnRedo").addEventListener("click", ProjectStore.redo);
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
-    for(const fmt of ["CSV","ODS"])document.getElementById("asset"+fmt).onclick=()=>Schedules.exportAssets(fmt);
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
     document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
@@ -1264,6 +1263,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         }
         let mode = "copy";
         try {
+          ab=await Archive20.unlock(ab);
+          if(!ab)return;
           const parsedMap = await Exporters.parsePortableZip(ab);
           if (!parsedMap.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
           const pTxt = new TextDecoder().decode(parsedMap.get("progetto.json"));
@@ -1429,7 +1430,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnBgDetectOpeningsModal").addEventListener("click", runBgOpeningsStep2);
     document.getElementById("btnBgCalibrate2Pt").addEventListener("click", Plan2D.startBgCalibrate);
     document.getElementById("btnBgMoveMode").addEventListener("click", Plan2D.startBgMove);
-    document.getElementById("btnBgClear").addEventListener("click", Plan2D.clearBgPlan);
+    document.getElementById("btnBgClear").addEventListener("click", () => Plan2D.clearBgPlan());
     document.getElementById("btnBgCalibCancel").addEventListener("click", Plan2D.stopBgTool);
     document.getElementById("inputBgOpacity").addEventListener("input", e => Plan2D.setBgParam("opacity", Number(e.target.value) / 100));
     document.getElementById("inputBgRot").addEventListener("input", e => Plan2D.setBgParam("rotDeg", Number(e.target.value)));
@@ -1863,7 +1864,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       Utils.toast(on ? "Etichetta Finestre attiva" : "Etichetta Finestre nascosta");
     });
     document.getElementById("btn3DRoomLabels").addEventListener("click", e => {
-      const on = WebGL3D.toggleRoomLabels();
+      const on = WebGL3D.toggleRoomLabels();e.currentTarget.setAttribute("aria-pressed",String(on));
       e.target.classList.toggle("active", on);
       Utils.toast(on ? "Etichetta Vani attiva" : "Etichetta Vani nascosta");
     });
@@ -1942,7 +1943,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         return;
       }
       const code = document.getElementById("qrCode").value.trim() || "VANO 01";
-      const use = document.getElementById("qrUse").value.trim() || "Locale";
+      const use = document.getElementById("qrUse").value.trim();
+      if(!use){document.getElementById("qrUse").focus();return Utils.toast("Indica il nome del vano");}
       const mat = document.getElementById("qrMat").value || "parquet";
       const st = ProjectStore.state;
       closeModals();
@@ -2039,20 +2041,17 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const sig = allFl.map(f => `${f.id}:${f.code}:${f.elevation}`).join("|") + "::" + st.activeFloorId;
       if (flSel.dataset.sig !== sig) {
         flSel.dataset.sig = sig;
-        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>🏢 ${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(2).replace(".",",")} m)</option>`).join("");
+        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(2).replace(".",",")} m)</option>`).join("")+'<option value="__new20">+ Piano</option>';
       }
       if (flDel) flDel.style.display = allFl.length > 1 ? "inline-flex" : "none";
     }
     const wrap=document.getElementById("floorCtrlWrap");
     if(wrap)wrap.classList.toggle("singleFloor",allFl.length<2);
-    const dxfOne=document.getElementById("dxfOne"), dxfAll=document.getElementById("dxfAll");
-    if(dxfOne)dxfOne.textContent="DXF classico · Piano attivo "+(allFl.find(f=>f.id===st.activeFloorId)?.code||'PT');
-    if(dxfAll){dxfAll.hidden=allFl.length<2;dxfAll.textContent="ZIP classico · Tutti i piani ("+allFl.length+" DXF)";}
     const f3=document.getElementById("floor3d"); if(f3&&flSel){f3.innerHTML=flSel.innerHTML;f3.value=st.activeFloorId;f3.hidden=flSel.options.length<2}
     const bAllFl3D = document.getElementById("btnAllFloors3D");
     if(bAllFl3D){bAllFl3D.classList.toggle("active",!!WebGL3D.showAllFloors3D);bAllFl3D.setAttribute("aria-pressed",String(!!WebGL3D.showAllFloors3D));}
     const pm = document.getElementById("lblPreviewMode");
-    if (pm) { pm.textContent = "Carica DEMO"; pm.classList.toggle("live", !st.isDemo); }
+    if (pm) {  pm.classList.toggle("live", !st.isDemo); }
     const s360 = document.getElementById("selRoom360");
     if (s360) {
       const cur = s360.value;
@@ -2194,6 +2193,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
 
   let _raf3D = null;
   ProjectStore.subscribe((st, sel, reason) => {
+    if(reason==="load_proj"&&Plan2D.bgPlan?.img)Plan2D.clearBgPlan(true);
+    if(["reset","load_proj"].includes(reason)){ WebGL3D.setRoomLabels(true);WebGL3D.setWallLabels(true); }
     Plan2D.render(); Viewer360.render();
     if (!_raf3D) {
       _raf3D = requestAnimationFrame(() => { _raf3D = null; WebGL3D.rebuildScene(); });
@@ -2498,7 +2499,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
     const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
-    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(false); WebGL3D.syncFloor2DBtn(); }
+    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(true);WebGL3D.setRoomLabels(true); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     let isGuidedParam = false;
@@ -2817,7 +2818,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       box.textContent = "";
       if (!list.length) {
         const d = document.createElement("div"); d.style.cssText = "font-size:10px;color:var(--text-dim);padding:4px 2px;";
-        d.textContent = "Nessun file recente salvato. Premi 💾 Salva Corrente.";
+        d.textContent = "Nessun file recente salvato. Premi 💾 Salva nel browser.";
         box.appendChild(d); continue;
       }
       list.forEach((p, idx) => {
@@ -2868,7 +2869,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const d = document.createElement("div"); d.style.cssText = "font-size:11px;color:var(--text-dim);";
       d.textContent = q
         ? `Nessun rilievo corrisponde a "${filterQuery}".`
-        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva Corrente" o "📂 Importa Copia".';
+        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva nel browser" o "📂 Apri progetto".';
       box.appendChild(d); return;
     }
     for (const p of list) {

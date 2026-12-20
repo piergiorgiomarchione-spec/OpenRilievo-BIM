@@ -37,10 +37,10 @@
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="orBrandMark"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><span class="brand-badge">v__OR_VERSION__</span></span>
+      <span class="orBrandMark"><button type="button" id="btnThemeToggle" title="Cambia tema" aria-label="Cambia tema chiaro o scuro"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><svg class="sky20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16A9 9 0 0 1 8 5a8.6 8.6 0 1 0 12 11Z"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button><span class="brand-badge">v__OR_VERSION__</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
-        <span class="brand-sub">Ing. P.Marchione</span>
+        <span class="brand-sub">Ing. P. Marchione</span>
       </div>
     </div>
     <div class="top-actions">
@@ -48,15 +48,16 @@
       <button class="btn sm undo-red" id="btnUndo" aria-label="Annulla ultima azione" title="Annulla (Ctrl+Z)" style="opacity: 0.45;">↶</button>
       <button class="btn sm" id="btnRedo" aria-label="Ripeti azione" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;">↷</button>
       <button class="btn sm" id="btnUnit" title="Unità di misura (m / cm)" aria-label="Unità di misura">m</button>
-      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D (inclusi in DXF)"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
+
       <button class="btn sm" id="btnLayersModal" title="Gestione Layer CAD / BIM"><svg class="ico"><use href="#ico-layers"/></svg><span>Layer</span></button>
-      <button class="btn sm" id="btnThemeToggle" title="Alterna Tema Scuro CAD / Chiaro Cantiere" aria-label="Cambia tema chiaro o scuro"><svg class="ico"><use href="#ico-sun"/></svg></button>
+
       <button class="btn sm" id="btnVoiceBar" style="border-color:#38bdf8;color:#e0f2fe;" title="Barra Comandi CAD (digitazione 100% locale; la dettatura vocale usa il servizio del browser/dispositivo)">🎤 Comandi</button>
       <button class="btn sm primary" id="btnExportModal"><svg class="ico"><use href="#ico-export"/></svg><span>Esporta</span></button>
       <button class="btn sm" id="btnFeedbackQuick" style="border-color:#a855f7;color:#e9d5ff;" aria-label="Segnala un problema o proponi una funzione" title="Invia screenshot e nota vocale trascritta per problemi o nuove funzioni">💬 Segnala</button>
       <button class="btn sm" id="btnProjectModal" aria-label="Progetti Locali e Salvataggio" title="Progetti Locali &amp; Cartella OpenRilievo">💾</button>
       <button class="btn sm" id="btnMoreMenu" aria-label="Altro: strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
     </div>
+    <button id="scrollTools20" aria-label="Scorri i comandi a destra" type="button" hidden>›</button>
   </header>
   <!-- SECONDARY TOPBAR POPOVER ("Altro") — Preserves all DOM IDs for zero regressions! -->
   <div id="morePopover" role="menu" aria-label="Altri comandi">
@@ -86,7 +87,7 @@
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico" aria-hidden="true"><use href="#ico-table"/></svg><span>Abachi</span></button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico" aria-hidden="true"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
     </div>
-    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
+    <button type="button" id="data20" class="tab-switch-btn" onclick="SurveyFlow.start(true)" title="Dati progetto"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5Z M15 3v5h4 M8 12h8 M8 16h6"/></svg><span>Dati progetto</span></button>
   </div>
 
   <!-- WORKSPACE -->
@@ -193,17 +194,22 @@
         <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
-        <button class="demo-pill" id="lblPreviewMode">Carica DEMO</button>
-        <button class="quick-btn" onclick="SurveyFlow.start(true)">Dati progetto</button><button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
+        <button class="demo-pill" id="lblPreviewMode">Carica<br>DEMO</button>
+<button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
         <button class="new-btn" id="btnNewSurvey" title="Cancella tutto e inizia un rilievo da zero">🆕 Nuovo</button>
-        <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF catastale</button>
+<button type="button" class="quick-btn" id="file20" popovertarget="fileChoices20" aria-controls="fileChoices20" aria-expanded="false">Carica file ▾</button>
+<div id="fileChoices20" popover="auto" role="group" aria-label="Scegli il file">
+<button id="btnBgPlanModal" type="button">PDF<br>catastale</button>
+<button id="btnImportDxfBar" type="button">DXF</button></div>
         <button class="shadow-btn" id="btnTriangulateBar" title="Genera vano o angolo fuori squadro da lati + diagonale" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Sq.</button>
-        <button class="shadow-btn" id="btnImportDxfBar" title="Importa file DXF / DWG con riconoscimento automatico muri, aperture, vani e oggetti" style="border-color:#0ea5e9;color:#bae6fd;">📐 +DXF</button>
+
         <span id="floorCtrlWrap" class="singleFloor" style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" title="Gestione Piani Edificio (IfcBuildingStorey)">
           <select id="selFloor2D" aria-label="Seleziona piano edificio" style="background:rgba(15,23,36,0.94);color:#7dd3fc;border:1px solid #38bdf8;border-radius:999px;padding:2px 7px;font-size:9.3px;font-weight:700;cursor:pointer;"></select>
-          <button class="shadow-btn basic-hide" id="btnAddFloor2D" aria-label="Aggiungi piano superiore" title="Aggiungi Piano Superiore (IfcBuildingStorey, copia perimetro)" style="border-color:#22c55e;color:#bbf7d0;">+Piano</button>
+
           <button class="shadow-btn basic-hide" id="btnDelFloor2D" aria-label="Elimina piano corrente" title="Elimina Piano Corrente" style="display:none;border-color:#ef4444;color:#fecaca;padding:3px 5px;">🗑</button>
         </span>
+    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
+      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
         <button class="shadow-btn" id="btnQuickHeight" title="Modifica rapidamente l'altezza dell'appartamento o del vano" style="border-color:#38bdf8;color:#e0f2fe;">↕ H 2.70m</button>
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
       </div>
@@ -304,9 +310,9 @@
         <select id="floor3d" title="Scegli il piano attivo" aria-label="Piano attivo 3D"></select><button class="btn sm" id="btnFloor2D3D" disabled="" style="border-color:#38bdf8;color:#bae6fd;" title="Mostra catastale/DXF appoggiato a terra nel 3D (attivo dopo caricamento PDF/JPG o DXF)">📄 2D Terra</button>
         <button class="btn sm" id="btnReviewOpenings3D" style="border-color:#a855f7;color:#e9d5ff;" title="Apri la verifica interattiva aperture (Porta / Finestra / Porta-Finestra / Apertura / Chiudi muro)">🔍 Aperture</button>
         <button style="display:none" hidden class="btn sm active" id="btnStudio3D" aria-pressed="true" title="Alterna illuminazione solare e luce studio.">Luce studio</button>
-        <button class="btn sm" id="btn3DWallLabels" aria-pressed="false" title="Tocca un vano per misurarlo oppure mostra tutte le pareti">Quote</button>
+        <button class="btn sm active" id="btn3DWallLabels" aria-pressed="true" title="Tocca l’etichetta del vano per misurarlo oppure mostra tutte le pareti">Quote</button>
         <button class="btn sm" id="btnToggle3DLabels" title="Mostra/Nascondi Etichetta Finestre e Porte in 3D">Infissi</button>
-        <button type="button" class="btn sm" id="cs12" aria-pressed="false">Controsoffitti</button><button class="btn sm active" id="btn3DRoomLabels" title="Mostra/Nascondi Etichetta Vani in 3D">Vani</button>
+        <button type="button" class="btn sm" id="cs12" aria-pressed="false">Controsoffitti</button><button class="btn sm active" id="btn3DRoomLabels" aria-pressed="true" title="Mostra/Nascondi Etichetta Vani in 3D">Vani</button>
         <button class="btn sm light-on" id="btnBg3D" title="Alterna sfondo 3D Bianco / Nero">⬜ Sfondo</button>
         <button class="btn sm active" id="btnAllFloors3D" style="border-color:#22c55e;color:#bbf7d0;" title="Mostra/Nascondi tutti i piani impilati in 3D (IfcBuildingStorey)">Tutti i piani</button>
         <button class="btn sm" id="btnIfcSpatial3D" style="border-color:#f59e0b;color:#fde68a;" title="Visualizza anteprima IFC Spaziale (IfcSpace, involucro termico, volumi ed esposizioni) prima di esportare">🧊 IFC</button>
@@ -643,64 +649,68 @@
 
 <!-- MODAL: EXPORT -->
 <div class="modal-backdrop" id="modalExport" role="dialog" aria-modal="true" aria-label="Esportazione BIM, CAD e Render">
-  <div class="modal">
-    <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
-    <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-    </div>
-    <div class="modal-grid">
-      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>🏗️ IFC4X3_ADD2 · Reference View</strong><span>Coordinamento 3D · geometria a facce, senza confini termici</span></button>
-      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi estrusi e strati dal rilievo o convenzionali. Verifica gli scarti tra strati e geometria. Fuori dal profilo Reference View.</span></button>
-      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>🌡️ IFC4 Termico (Solo Involucro)</strong><span>Tutti i piani con quote, pareti, finestre, vani e Nord. Verifica gli spessori prima dello scambio.</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>
-      <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button>
-      <div class="card-opt" style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>DXF 2D · CAD</strong>
-          <select id="dxfScaleSel" aria-label="Scala esportazione DXF" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:700;">
-            <option value="1">Scala 1:1 (m)</option>
-            <option value="50" selected="">Scala 1:50</option>
-            <option value="100">Scala 1:100</option>
-            <option value="200">Scala 1:200</option>
-          </select>
-        </div>
-        <span>Disegno in metri 1:1, con layer e blocchi. La scala regola testi, quote e tratteggi.</span>
-        <button type="button" class="btn sm primary" id="cad19" onclick="Workshop.open('cad')">Configura il DXF</button>
-        <button type="button" class="btn sm" onclick="Workshop.open('doc')">DOCFA · sperimentale</button>
-        <button type="button" class="btn sm" onclick="Workshop.open('qty')">Quantità per artigiani</button>
-        <button type="button" class="btn sm" id="dxfOne" onclick="Exporters.downloadDXF()">DXF classico · Piano attivo</button>
-        <button type="button" class="btn sm" hidden id="dxfAll" onclick="Exporters.downloadFloorsDXF()">ZIP · Tutti i piani</button>
-      </div>
-      <div class="dxf-alert">
-        💡 <b>Non hai un visualizzatore DXF gratuito?</b> Scarica un CAD Open Source gratuito:
-        <a href="https://librecad.org/" target="_blank" rel="noopener">LibreCAD (Open Source)</a> oppure
-        <a href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener">QCAD Community</a>.
-      </div>
-      <button class="card-opt" onclick="Exporters.downloadPNG()"><strong>🖼️ Immagine HD (.PNG)</strong><span>Esporta la pianta 2D o la vista 3D</span></button>
-        <button class="card-opt" id="assetCSV"><strong>Patrimonio · CSV</strong><span>Un record per vano, tutti i piani</span></button>
-        <button class="card-opt" id="assetODS"><strong>Patrimonio · ODS</strong><span>Foglio di calcolo con superfici, volumi, aperture, RAI e impianti</span></button>
-      <button class="card-opt" onclick="Exporters.printPDFSheet()"><strong>📄 Tavola PDF Cliente</strong><span>Pianta + Cartiglio + Abachi pronti stampa</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.printFascicoloPA()"><strong>🏛️ Fascicolo SUE / Patrimonio PA</strong><span>Verbale tecnico Multi-Piano + RAI + U + Impronta SHA-256</span></button>
-      <button class="card-opt" onclick="Exporters.downloadOBJ()"><strong>🧊 Modello 3D (.OBJ)</strong><span>Geometria raggruppata</span></button>
-      <button class="card-opt" onclick="Exporters.downloadProjectZIP()"><strong>🗜️ Pacchetto Completo (.ZIP)</strong><span>App HTML + Istruzioni AI + IFC4X3 + DXF + CSV + JSON</span></button>
-      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>
-      <button class="card-opt" style="border-color:#057462;background:rgba(5,116,98,0.18);" onclick="Exporters.downloadPortableZipWithPhotos()"><strong>📦 Salva una copia… (.ZIP Dati + Foto)</strong><span>Scegli dove salvare (dispositivo o cartella cloud del sistema). Riapribile su profilo pulito.</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>
-      <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>
-    </div>
-  </div>
-</div>
+<div class="modal"><h3>Esporta <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+<div id="export20" class="ex20grid"><button type="button" id="cad19" class="card-opt tile20" onclick="Workshop.open('cad')" ><i aria-hidden="true">DXF</i><strong>Configura il DXF</strong><span>Layer e quote · 1:100</span></button><button type="button" id="ifc20" class="card-opt tile20" aria-controls="ifcSet20"><i aria-hidden="true">IFC</i><strong>Modello IFC</strong><span>Scegli tra 3 formati ›</span></button><button type="button" id="gb20" class="card-opt tile20" aria-controls="gbSet20"><i aria-hidden="true">XML</i><strong>gbXML</strong><span>6.01 o 7.03 ›</span></button><button type="button" id="doc20" class="card-opt tile20" onclick="Workshop.open('doc')" ><i aria-hidden="true">TEST</i><strong>DOCFA</strong><span>DXF con poligoni</span></button><button type="button" id="pdf20" class="card-opt tile20" onclick="Exporters.printPDFSheet()"><i aria-hidden="true">PDF</i><strong>Tavola PDF</strong><span>Pianta e abachi</span></button><button type="button" id="png20" class="card-opt tile20" onclick="Exporters.downloadPNG()"><i aria-hidden="true">PNG</i><strong>Immagine HD</strong><span>Vista corrente</span></button><button type="button" id="obj20" class="card-opt tile20" onclick="Exporters.downloadOBJ()"><i aria-hidden="true">OBJ</i><strong>Modello 3D</strong><span>Geometria</span></button><button type="button" id="pack20" class="card-opt tile20" onclick="UI.closeModals();document.getElementById('btnProjectModal').click()"><i aria-hidden="true">ZIP</i><strong>Salva progetto</strong><span>Semplice o completo</span></button></div>
+<section id="ifcSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta IFC</h4>      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>IFC4X3 · Reference View</strong><span>Coordinamento 3D a facce</span></button>      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi e strati · profilo sperimentale</span></button>      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>IFC4 · Termico</strong><span>Solo involucro, tutti i piani</span></button></section>
+<section id="gbSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta gbXML</h4>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>      <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button></section><div class="ex20links"><a target="_blank" rel="noopener" href="https://openrilievo.it/#report-ifc">Report buildingSMART</a> · <a target="_blank" rel="noopener" href="https://openrilievo.it/#archivio-ifc">Archivio</a><br>Strumenti CAD · <a target="_blank" rel="noopener" href="https://librecad.org/">LibreCAD</a> · <a target="_blank" rel="noopener" href="https://www.cadforum.cz/en/download.asp">CAD Studio / CAD Forum</a> · <a target="_blank" rel="noopener" href="https://qcad.org/">QCAD</a></div></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v__OR_VERSION__ <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
+    <h3>💾 Salvataggio · v__OR_VERSION__ <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -708,22 +718,25 @@
       <div class="field"><label for="inputRoomHeight">Altezza Piano Default (m)</label><input type="number" id="inputRoomHeight" step="0.001" min="1.8" max="6"></div>
       <div class="field"><label for="inputBuildingType">Tipologia Edificio (gbXML)</label><select id="inputBuildingType"><option value="SingleFamily">Residenziale Singolo</option><option value="MultiFamily">Condominio / Multi-U.I.</option><option value="Office">Uffici / PA</option><option value="SchoolOrUniversity">Scuola / Università</option><option value="Retail">Commerciale</option><option value="Hospital">Sanitario</option><option value="Hotel">Alberghiero</option><option value="Warehouse">Deposito / Industriale</option><option value="Unknown">Non specificata</option></select></div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-      <button class="btn primary" onclick="ProjectStore.saveNow(true)">💾 Salva Corrente</button>
+<div class="save20"><button type="button" class="card-opt" id="zip20" onclick="Archive20.save(false)"><strong>Salva progetto</strong><span>ZIP · Rilievo, foto e file sorgente</span></button>
+<button type="button" class="card-opt" id="full20" onclick="Archive20.save(true)"><strong>Salva progetto completo</strong><span>ZIP · Aggiunge IFC, DXF e abachi</span></button></div>
+<label class="lock20"><input aria-label="Proteggi con password" id="lock20" type="checkbox"> Proteggi con password anche le foto e gli allegati</label>
+<div id="zipInfo20" role="status"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button class="btn primary" onclick="ProjectStore.saveNow(true)">💾 Salva nel browser</button>
       <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.saveAsNewProject()">➕ Salva come Nuovo</button>
-      <button class="btn primary" style="background:#0f766e;border-color:#14b8a6;" onclick="Exporters.saveProjectFolder(false)" title="Crea o aggiorna la cartella OpenRilievo numerando progressivamente 01_, 02_...">📁 Salva in OpenRilievo/01_...</button>
-      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.saveProjectFolder(true)" title="Salva TUTTI i progetti locali dentro la cartella OpenRilievo (01_, 02_, 03_...)">📦 Tutti in OpenRilievo/</button>
-      <label class="btn" style="cursor:pointer;">📂 Importa Copia (.ZIP / .JSON)<input type="file" id="inputImportJSON" aria-label="Importa copia portabile ZIP, progetto JSON o archivio cifrato AES-256" accept=".zip,.json,.orsec.json,.dxf,.pdf,image/*,application/zip,application/json,application/pdf,application/dxf,text/plain" class="sr-file"></label>
-      <button class="btn primary" style="background:#057462;border-color:#10b981;" onclick="Exporters.downloadPortableZipWithPhotos()" title="Scegli dove salvare sul dispositivo o in una cartella cloud disponibile nel tuo sistema">📦 Salva una copia… (.ZIP + Foto)</button>
-      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.downloadEncryptedJSON()">🔐 Copia Cifrata AES-256 (solo dati)</button>
-      <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.loadDemoVilletta();UI.closeModals();">🏡 Demo Villetta 2P</button>
-      <button class="btn" style="border-color:#0ea5e9;color:#bae6fd;" onclick="UI.closeModals();DXFImporter.open();">📐 Importa DXF/DWG</button>
-      <button class="btn danger" onclick="ProjectStore.resetDemo()">🔄 Demo</button>
+
+
+      <label class="btn" style="cursor:pointer;">📂 Apri progetto · ZIP / JSON<input type="file" id="inputImportJSON" aria-label="Importa copia portabile ZIP, progetto JSON o archivio cifrato AES-256" accept=".zip,.json,.orsec.json,.dxf,.pdf,image/*,application/zip,application/json,application/pdf,application/dxf,text/plain" class="sr-file"></label>
+
+
+
+
+<details class="other20"><summary>Altre opzioni e recupero dati</summary>      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>      <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.saveProjectFolder(true)" title="Salva TUTTI i progetti locali dentro la cartella OpenRilievo (01_, 02_, 03_...)">📦 Tutti in OpenRilievo/</button></details>
     </div>
     <div style="font-size:10px;font-weight:700;color:#4ade80;text-transform:uppercase;margin-bottom:4px;">🕒 Apri Ultimi 3 File Recenti:</div>
     <div id="recentProjectsBox" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;"></div>
-    <div style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.38);border-radius:7px;padding:6px 8px;margin-bottom:8px;line-height:1.35;">
-      <b>ℹ️ Nota Persistenza &amp; Cartella OpenRilievo:</b> "Salva in OpenRilievo/01_..." crea la cartella <code>OpenRilievo</code> sul disco (o un archivio <code>.ZIP</code> strutturato su mobile) con tutti i progetti numerati progressivamente (<code>01_...</code>, <code>02_...</code>).
+    <div class="backupHint20" style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.38);border-radius:7px;padding:6px 8px;margin-bottom:8px;line-height:1.35;">
+Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, foto e originali di PDF e DXF. Per passare a un altro dispositivo usa uno ZIP e riaprilo con Apri progetto. Per gli archivi protetti serve la password in OpenRilievo. Conserva la password separatamente.
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;">Archivio sul dispositivo:</span><input type="search" id="inputArchiveSearch" aria-label="Cerca rilievo nell'archivio" placeholder="🔎 Cerca per nome, provincia o indirizzo…" style="background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10.5px;min-width:170px;"></div>
     <div id="projectsList" style="display:flex;flex-direction:column;gap:5px;max-height:210px;overflow-y:auto;"></div>
@@ -735,6 +748,7 @@
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <p><b>Dati progetto a voce</b> · In pianta attiva il microfono e detta «Comune di Sulmona» o «Proprietà Rossi Mario». Puoi scrivere gli stessi comandi. In modalità PA usa la tastiera.</p>
+<p><b>Pavimento del vano.</b> La destinazione propone una finitura. Se scegli tu un altro pavimento, il vano conserva la tua scelta. Con Altro puoi digitare un nome libero.</p>
     <p><b>Zoom</b> · Doppio clic sullo sfondo per avvicinarti, doppio clic su un oggetto per le proprietà. Con due dita allarga o stringi sul touchpad.</p>
     <p><b>Expert</b> · Apri una parete esterna e scegli Stratigrafia per cambiare materiali, clima e profili. Controlla sempre gli spessori e il clima di progetto.</p>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
@@ -745,18 +759,15 @@
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 Tecnica / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
+      <p><a target="_blank" rel="noopener" href="https://openrilievo.it/#report-ifc">Report buildingSMART</a> · <a target="_blank" rel="noopener" href="https://openrilievo.it/#archivio-ifc">Archivio</a></p>
+      
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
     </div>
     <div class="guide-step" style="border-left-color:#38bdf8;background:rgba(14,165,233,0.10);">
       <b>🔗 Link Utili (Software Gratuiti BIM / CAD &amp; Risorse):</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
         <a class="btn sm" href="https://bonsaibim.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🏗️ Bonsai / BlenderBIM (IFC4X3)</a>
+        <a class="btn sm" href="https://www.cadforum.cz/en/download.asp" target="_blank" rel="noopener">CAD Studio / CAD Forum</a>
         <a class="btn sm" href="https://librecad.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📐 LibreCAD (DXF Gratis)</a>
         <a class="btn sm" href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📏 QCAD Community</a>
         <a class="btn sm" href="https://www.blender.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧊 Blender 3D (.OBJ)</a>
@@ -793,7 +804,7 @@
     <h3>⚡ Genera Vano da Misure (Precisione 1 mm) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="insp-grid" style="margin-bottom:10px;">
       <div class="field"><label for="qrCode">Codice Vano</label><input type="text" id="qrCode" value="VANO 01"></div>
-      <div class="field"><label for="qrUse">Destinazione</label><select id="qrPreset" aria-label="Destinazione standard"></select><input type="text" id="qrUse" aria-label="Nome del vano" value="Soggiorno"></div>
+      <div class="field"><label for="qrPreset">Destinazione</label><select id="qrPreset" aria-label="Destinazione standard"></select><input type="text" id="qrUse" hidden placeholder="Nome del vano" aria-label="Nome del vano" value="Soggiorno"></div>
       <div class="field"><label for="qrL">Larghezza L (m)</label><input type="number" id="qrL" step="0.001" value="4.50"></div>
       <div class="field"><label for="qrP">Profondità P (m)</label><input type="number" id="qrP" step="0.001" value="3.80"></div>
       <div class="field"><label for="qrH">Altezza H (m)</label><input type="number" id="qrH" step="0.001" value="2.70"></div>
@@ -1155,7 +1166,7 @@
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="dxfImpUnits">Unità DXF</label>
         <select id="dxfImpUnits">
-          <option value="auto" selected="">Auto ($INSUNITS)</option>
+          <option value="auto" selected="">Automatico</option>
           <option value="1">Metri (m)</option>
           <option value="0.01">Centimetri (cm)</option>
           <option value="0.001">Millimetri (mm)</option>

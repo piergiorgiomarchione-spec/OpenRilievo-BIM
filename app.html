@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-lTvC6ZKBXiRUZ1kjwD4BHNJa+XUOqwhNsSecV52uOUQ=' 'unsafe-inline'; script-src-elem 'self' 'sha256-lTvC6ZKBXiRUZ1kjwD4BHNJa+XUOqwhNsSecV52uOUQ='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-599xFAsFfo+9FFu+kyDScbXD5446wg74lHP5IYIIi94=' 'unsafe-inline'; script-src-elem 'self' 'sha256-599xFAsFfo+9FFu+kyDScbXD5446wg74lHP5IYIIi94='; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.19 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.20 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -2166,6 +2166,82 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
 .or19 footer span:not(:empty){flex-basis:100%}
 .or19 .prof19{padding:9px}
 }
+/* v1.0.20 · comandi e progetti */
+#app .topbar{height:50px!important;min-height:50px!important;max-height:50px!important;align-items:center;padding-block:2px!important;gap:4px}
+#app .topbar .brand-sub{font-style:italic!important;font-weight:400!important;font-size:9.5px!important}
+#app #btnThemeToggle{position:relative;display:grid;place-items:center;cursor:pointer;color:inherit;width:34px;height:31px;border:none;background:none;padding:0}
+#app #workspaceMark{height:31px;width:31px}
+#btnThemeToggle .sky20{position:absolute;width:14px;height:14px;left:10px;top:10px;color:#ffdd93}
+body:not(.theme-light) .sky20 g,body.theme-light .sky20 path{display:none}
+body.theme-light #btnThemeToggle .sky20{color:#955700}
+#app .topbar .top-actions{min-width:0;align-items:center;overflow-y:hidden;flex:1;justify-content:flex-start;scrollbar-width:none;flex-wrap:nowrap}
+#scrollTools20{cursor:pointer;flex:none;border:0;border-left:1px solid #5b809c;width:24px;padding:0;height:34px;border-radius:6px;color:#8ce4ff;background:#183c59;font:600 23px/1 system-ui}
+#scrollTools20[hidden],#app #qrUse[hidden],#fileChoices20[hidden],#modalExport [hidden]{display:none!important}
+#app .tabs-shell{display:flex;align-items:center}
+#app .tabs-shell .tabs{flex:1;min-width:0}
+#app .tabs-shell .tab-btn .ico,#data20 .ico{width:20px!important;height:20px!important;flex-shrink:0}
+#app #data20{margin:0 4px;line-height:1.04;flex:none;display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 8px;white-space:normal}
+#app #pane-plan2d .demo-bar{overflow-x:auto;overflow-y:hidden;max-width:calc(100% - 14px);align-items:center;flex-wrap:nowrap;scrollbar-width:none}
+#app #lblPreviewMode{line-height:1.03;font-weight:700;min-width:51px;padding:2px 6px!important}
+#app #floorCtrlWrap.singleFloor,#app #floorCtrlWrap{display:inline-flex!important}
+#app #selFloor2D{max-width:125px;min-height:34px}
+#app #btnAbaco2D,#app #btnRenderStyle{flex:none;padding:4px 8px;line-height:1.1;min-height:34px;gap:4px}
+#app #btnAbaco2D{display:inline-flex!important;align-items:center}
+#fileChoices20{margin:0;inset:auto;position:fixed;z-index:19000;background:#0f273c;border:1px solid #6590ae;border-radius:12px;padding:6px;box-shadow:0 7px 22px #001c3740}
+#fileChoices20 button{cursor:pointer;border:none;background:#204560;padding:6px;vertical-align:middle;border-radius:8px;color:white;min-width:74px;font-weight:600;min-height:46px}
+#fileChoices20 button:hover,#fileChoices20 button:focus-visible{background:#08786f}
+#modalExport .modal{max-width:530px}
+#modalExport .ex20grid,.save20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+#modalExport .tile20,.save20 .card-opt{min-width:0;width:100%;text-align:left;white-space:normal;border-radius:11px;padding:9px 10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;margin:0;gap:4px;cursor:pointer;line-height:1.18}
+#modalExport .tile20 strong,.save20 strong{font-size:13px;font-weight:700}
+#modalExport .tile20 span,.save20 span,.format20 .card-opt span{font-size:11.5px;margin:0;color:#cbdeec}
+#modalExport .tile20 i{font:700 10.5px/1.1 system-ui;letter-spacing:.06em;color:#6ce4d5}
+#modalExport .ex20links{font-size:12px;line-height:1.7;margin:12px 0 0}
+#modalExport a,#prStep a{color:#84dafa;text-underline-offset:2px}
+.format20 .card-opt{display:block;width:100%;margin:7px 0;white-space:normal;text-align:left}
+.format20 h4{margin:12px 0 5px}
+.lock20,#hideGuide20{display:flex;align-items:center;gap:6px;font-size:12px;margin:10px 0;cursor:pointer;line-height:1.35}
+.lock20 input,#hideGuide20 input{accent-color:#07817f;width:17px;height:17px;flex-shrink:0}
+.other20 summary{cursor:pointer;padding:9px 0;font-weight:650;font-size:12px}
+.other20 button{display:block;width:100%;margin:6px 0}
+.qrHint20{display:block;margin:4px 0 0;font-size:11px;opacity:.88}
+body.theme-light #app .tabs-shell,body.theme-light #app .tabs{background:#f0f5fa!important}
+body.theme-light #app :is(.top-actions,.demo-bar,.mp-grid,#modalProject) :is(.btn,.tab-switch-btn,button.quick-btn,button.shadow-btn):not(.primary):not(#orHelp),body.theme-light #scrollTools20,body.theme-light #app #file20,body.theme-light #app #selFloor2D{background:#f5f9fd!important;color:#163d5b!important;border-color:#94afc6!important}
+body.theme-light #app .top-actions #btnModeSwitch{background:#dbf4ea!important;color:#065845!important;border-color:#69b89f!important}
+body.theme-light.mode-expert #app .top-actions #btnModeSwitch{background:#eee9ff!important;color:#4f3382!important}
+body.theme-light #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D).active{background:#c6eee9!important;color:#07524c!important;border-color:#50a298!important}
+body.theme-light #app .tabs-shell .tab-btn{color:#29455c!important;padding-inline:5px}
+body.theme-light #app .tabs-shell .tab-btn.active{color:#005d8a!important;background:#d3eaf8!important}
+body.theme-light #modalExport :is(.tile20 span,.format20 span),body.theme-light .save20 span,body.theme-light #app .qrHint20{color:#385267!important}
+body.theme-light #modalExport .tile20 i{color:#006c61}
+body.theme-light #modalExport #cad19 :is(span,i,strong){color:white!important}
+body.theme-light #modalExport a{color:#00547d}
+body.theme-light .backupHint20{color:#67430a!important}
+body.theme-light #modalProject :is(#recentProjectsBox,.btn:not(.primary),.card-opt span){color:#193d55!important}
+body.theme-light #modalProject [style*="22c55e"]{color:#126554!important}
+body.theme-light .or19 #editor19 :is(small,p,label,.muted19){color:#26435a}
+@media(max-width:600px){
+ #app #data20{max-width:82px;padding:4px;font-size:11px}
+ #app .tabs-shell .tab-btn{font-size:11px!important;gap:3px;padding-inline:4px!important;min-width:0;white-space:nowrap;flex-shrink:0}
+ #app .tabs-shell .tab-btn .ico{width:17px!important;height:17px!important}
+ #app #pane-plan2d .demo-bar{left:6px!important;right:6px;gap:5px}
+ #app #selFloor2D{max-width:88px;font-size:11px}
+ #app #btnAbaco2D span{display:inline!important;font-size:11px!important}
+ #app #file20{font-size:11px!important;padding:4px 8px!important}
+}
+#app #pane-plan2d #selFloor2D{max-width:107px;padding-inline:5px!important;font-size:11px!important}
+#app #pane-plan2d #btnAbaco2D{order:initial!important}
+#app #pane-plan2d .demo-bar>#btnRenderStyle{order:initial!important}
+body.theme-light #app .top-actions button#btnModeSwitch{background:#d6f1e7!important;color:#025842!important}
+body.theme-light.mode-expert #app .top-actions button#btnModeSwitch{background:#e8e4fd!important;color:#422e7e!important}
+body.theme-light #modalProject [style*="green"],body.theme-light #modalProject [style*="4ade80"],body.theme-light #modalProject [style*="22c55e"]{color:#0a6656!important}
+#app .topbar .brand-sub,#modeLauncher .or-author-signature{font-weight:400!important;font-style:italic}
+body:not(.theme-light) #app #data20{background:#1b324c;color:#f0f8ff;border-color:#58708c}
+body:not(.theme-light) #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D,#file20){background:#173d53!important;color:#f3faff!important;border-color:#4b8aa1!important}
+body:not(.theme-light) #app .demo-bar :is(#btnRenderStyle,#btnAbaco2D).active{background:#0b5b59!important;border-color:#33c5b6!important}
+#app .topbar :is(#btnModeSwitch,#btnFeedbackQuick,#btnVoiceBar){flex-shrink:0}
+#app .tabs-shell .tab-btn svg{filter:drop-shadow(0 0 .1px currentColor)}
+.theme-light #app .tabs-shell .tab-btn svg{filter:saturate(1.35) brightness(.66)}
 </style>
 </head>
 <body>
@@ -2205,10 +2281,10 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="orBrandMark"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><span class="brand-badge">v1.0.19</span></span>
+      <span class="orBrandMark"><button type="button" id="btnThemeToggle" title="Cambia tema" aria-label="Cambia tema chiaro o scuro"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><svg class="sky20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16A9 9 0 0 1 8 5a8.6 8.6 0 1 0 12 11Z"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button><span class="brand-badge">v1.0.20</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
-        <span class="brand-sub">Ing. P.Marchione</span>
+        <span class="brand-sub">Ing. P. Marchione</span>
       </div>
     </div>
     <div class="top-actions">
@@ -2216,15 +2292,16 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
       <button class="btn sm undo-red" id="btnUndo" aria-label="Annulla ultima azione" title="Annulla (Ctrl+Z)" style="opacity: 0.45;">↶</button>
       <button class="btn sm" id="btnRedo" aria-label="Ripeti azione" title="Ripeti (Ctrl+Y)" style="opacity: 0.45;">↷</button>
       <button class="btn sm" id="btnUnit" title="Unità di misura (m / cm)" aria-label="Unità di misura">m</button>
-      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D (inclusi in DXF)"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
+
       <button class="btn sm" id="btnLayersModal" title="Gestione Layer CAD / BIM"><svg class="ico"><use href="#ico-layers"/></svg><span>Layer</span></button>
-      <button class="btn sm" id="btnThemeToggle" title="Alterna Tema Scuro CAD / Chiaro Cantiere" aria-label="Cambia tema chiaro o scuro"><svg class="ico"><use href="#ico-sun"/></svg></button>
+
       <button class="btn sm" id="btnVoiceBar" style="border-color:#38bdf8;color:#e0f2fe;" title="Barra Comandi CAD (digitazione 100% locale; la dettatura vocale usa il servizio del browser/dispositivo)">🎤 Comandi</button>
       <button class="btn sm primary" id="btnExportModal"><svg class="ico"><use href="#ico-export"/></svg><span>Esporta</span></button>
       <button class="btn sm" id="btnFeedbackQuick" style="border-color:#a855f7;color:#e9d5ff;" aria-label="Segnala un problema o proponi una funzione" title="Invia screenshot e nota vocale trascritta per problemi o nuove funzioni">💬 Segnala</button>
       <button class="btn sm" id="btnProjectModal" aria-label="Progetti Locali e Salvataggio" title="Progetti Locali &amp; Cartella OpenRilievo">💾</button>
       <button class="btn sm" id="btnMoreMenu" aria-label="Altro: strumenti e opzioni" title="Altri comandi (Blocca Muri, Snap, Voce, Recenti, Tour, Guida)"><svg class="ico"><use href="#ico-more"/></svg><span>Altro</span></button>
     </div>
+    <button id="scrollTools20" aria-label="Scorri i comandi a destra" type="button" hidden>›</button>
   </header>
   <!-- SECONDARY TOPBAR POPOVER ("Altro") — Preserves all DOM IDs for zero regressions! -->
   <div id="morePopover" role="menu" aria-label="Altri comandi">
@@ -2254,7 +2331,7 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="schedules"><svg class="ico" aria-hidden="true"><use href="#ico-table"/></svg><span>Abachi</span></button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="photo360" title="Foto 360° e Foto Pareti"><svg class="ico" aria-hidden="true"><use href="#ico-photo"/></svg><span>Foto 360</span></button>
     </div>
-    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
+    <button type="button" id="data20" class="tab-switch-btn" onclick="SurveyFlow.start(true)" title="Dati progetto"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5Z M15 3v5h4 M8 12h8 M8 16h6"/></svg><span>Dati progetto</span></button>
   </div>
 
   <!-- WORKSPACE -->
@@ -2361,17 +2438,22 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
         <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
-        <button class="demo-pill" id="lblPreviewMode">Carica DEMO</button>
-        <button class="quick-btn" onclick="SurveyFlow.start(true)">Dati progetto</button><button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
+        <button class="demo-pill" id="lblPreviewMode">Carica<br>DEMO</button>
+<button id="fm12" class="quick-btn basic-hide" aria-pressed="false">Impianto FM</button>
         <button class="new-btn" id="btnNewSurvey" title="Cancella tutto e inizia un rilievo da zero">🆕 Nuovo</button>
-        <button class="shadow-btn" id="btnBgPlanModal" title="Carica PDF catastale con riconoscimento automatico muri e aperture" style="border-color:#a855f7;color:#e9d5ff;">🗺️ PDF catastale</button>
+<button type="button" class="quick-btn" id="file20" popovertarget="fileChoices20" aria-controls="fileChoices20" aria-expanded="false">Carica file ▾</button>
+<div id="fileChoices20" popover="auto" role="group" aria-label="Scegli il file">
+<button id="btnBgPlanModal" type="button">PDF<br>catastale</button>
+<button id="btnImportDxfBar" type="button">DXF</button></div>
         <button class="shadow-btn" id="btnTriangulateBar" title="Genera vano o angolo fuori squadro da lati + diagonale" style="border-color:#f59e0b;color:#fde68a;">📐 Fuori Sq.</button>
-        <button class="shadow-btn" id="btnImportDxfBar" title="Importa file DXF / DWG con riconoscimento automatico muri, aperture, vani e oggetti" style="border-color:#0ea5e9;color:#bae6fd;">📐 +DXF</button>
+
         <span id="floorCtrlWrap" class="singleFloor" style="display:inline-flex;align-items:center;gap:2px;flex-shrink:0;" title="Gestione Piani Edificio (IfcBuildingStorey)">
           <select id="selFloor2D" aria-label="Seleziona piano edificio" style="background:rgba(15,23,36,0.94);color:#7dd3fc;border:1px solid #38bdf8;border-radius:999px;padding:2px 7px;font-size:9.3px;font-weight:700;cursor:pointer;"></select>
-          <button class="shadow-btn basic-hide" id="btnAddFloor2D" aria-label="Aggiungi piano superiore" title="Aggiungi Piano Superiore (IfcBuildingStorey, copia perimetro)" style="border-color:#22c55e;color:#bbf7d0;">+Piano</button>
+
           <button class="shadow-btn basic-hide" id="btnDelFloor2D" aria-label="Elimina piano corrente" title="Elimina Piano Corrente" style="display:none;border-color:#ef4444;color:#fecaca;padding:3px 5px;">🗑</button>
         </span>
+    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
+      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
         <button class="shadow-btn" id="btnQuickHeight" title="Modifica rapidamente l'altezza dell'appartamento o del vano" style="border-color:#38bdf8;color:#e0f2fe;">↕ H 2.70m</button>
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
       </div>
@@ -2472,9 +2554,9 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
         <select id="floor3d" title="Scegli il piano attivo" aria-label="Piano attivo 3D"></select><button class="btn sm" id="btnFloor2D3D" disabled="" style="border-color:#38bdf8;color:#bae6fd;" title="Mostra catastale/DXF appoggiato a terra nel 3D (attivo dopo caricamento PDF/JPG o DXF)">📄 2D Terra</button>
         <button class="btn sm" id="btnReviewOpenings3D" style="border-color:#a855f7;color:#e9d5ff;" title="Apri la verifica interattiva aperture (Porta / Finestra / Porta-Finestra / Apertura / Chiudi muro)">🔍 Aperture</button>
         <button style="display:none" hidden class="btn sm active" id="btnStudio3D" aria-pressed="true" title="Alterna illuminazione solare e luce studio.">Luce studio</button>
-        <button class="btn sm" id="btn3DWallLabels" aria-pressed="false" title="Tocca un vano per misurarlo oppure mostra tutte le pareti">Quote</button>
+        <button class="btn sm active" id="btn3DWallLabels" aria-pressed="true" title="Tocca l’etichetta del vano per misurarlo oppure mostra tutte le pareti">Quote</button>
         <button class="btn sm" id="btnToggle3DLabels" title="Mostra/Nascondi Etichetta Finestre e Porte in 3D">Infissi</button>
-        <button type="button" class="btn sm" id="cs12" aria-pressed="false">Controsoffitti</button><button class="btn sm active" id="btn3DRoomLabels" title="Mostra/Nascondi Etichetta Vani in 3D">Vani</button>
+        <button type="button" class="btn sm" id="cs12" aria-pressed="false">Controsoffitti</button><button class="btn sm active" id="btn3DRoomLabels" aria-pressed="true" title="Mostra/Nascondi Etichetta Vani in 3D">Vani</button>
         <button class="btn sm light-on" id="btnBg3D" title="Alterna sfondo 3D Bianco / Nero">⬜ Sfondo</button>
         <button class="btn sm active" id="btnAllFloors3D" style="border-color:#22c55e;color:#bbf7d0;" title="Mostra/Nascondi tutti i piani impilati in 3D (IfcBuildingStorey)">Tutti i piani</button>
         <button class="btn sm" id="btnIfcSpatial3D" style="border-color:#f59e0b;color:#fde68a;" title="Visualizza anteprima IFC Spaziale (IfcSpace, involucro termico, volumi ed esposizioni) prima di esportare">🧊 IFC</button>
@@ -2811,64 +2893,68 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
 
 <!-- MODAL: EXPORT -->
 <div class="modal-backdrop" id="modalExport" role="dialog" aria-modal="true" aria-label="Esportazione BIM, CAD e Render">
-  <div class="modal">
-    <h3>⬇ Esportazione BIM / CAD / Render <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
-    <div style="background:rgba(22,163,74,0.14);border:1px solid rgba(34,197,94,0.55);border-radius:9px;padding:7px 10px;margin-bottom:9px;font-size:10.5px;color:#dcfce7;line-height:1.42;">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-    </div>
-    <div class="modal-grid">
-      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>🏗️ IFC4X3_ADD2 · Reference View</strong><span>Coordinamento 3D · geometria a facce, senza confini termici</span></button>
-      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi estrusi e strati dal rilievo o convenzionali. Verifica gli scarti tra strati e geometria. Fuori dal profilo Reference View.</span></button>
-      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>🌡️ IFC4 Termico (Solo Involucro)</strong><span>Tutti i piani con quote, pareti, finestre, vani e Nord. Verifica gli spessori prima dello scambio.</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>
-      <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button>
-      <div class="card-opt" style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>DXF 2D · CAD</strong>
-          <select id="dxfScaleSel" aria-label="Scala esportazione DXF" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--accent);border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:700;">
-            <option value="1">Scala 1:1 (m)</option>
-            <option value="50" selected="">Scala 1:50</option>
-            <option value="100">Scala 1:100</option>
-            <option value="200">Scala 1:200</option>
-          </select>
-        </div>
-        <span>Disegno in metri 1:1, con layer e blocchi. La scala regola testi, quote e tratteggi.</span>
-        <button type="button" class="btn sm primary" id="cad19" onclick="Workshop.open('cad')">Configura il DXF</button>
-        <button type="button" class="btn sm" onclick="Workshop.open('doc')">DOCFA · sperimentale</button>
-        <button type="button" class="btn sm" onclick="Workshop.open('qty')">Quantità per artigiani</button>
-        <button type="button" class="btn sm" id="dxfOne" onclick="Exporters.downloadDXF()">DXF classico · Piano attivo</button>
-        <button type="button" class="btn sm" hidden id="dxfAll" onclick="Exporters.downloadFloorsDXF()">ZIP · Tutti i piani</button>
-      </div>
-      <div class="dxf-alert">
-        💡 <b>Non hai un visualizzatore DXF gratuito?</b> Scarica un CAD Open Source gratuito:
-        <a href="https://librecad.org/" target="_blank" rel="noopener">LibreCAD (Open Source)</a> oppure
-        <a href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener">QCAD Community</a>.
-      </div>
-      <button class="card-opt" onclick="Exporters.downloadPNG()"><strong>🖼️ Immagine HD (.PNG)</strong><span>Esporta la pianta 2D o la vista 3D</span></button>
-        <button class="card-opt" id="assetCSV"><strong>Patrimonio · CSV</strong><span>Un record per vano, tutti i piani</span></button>
-        <button class="card-opt" id="assetODS"><strong>Patrimonio · ODS</strong><span>Foglio di calcolo con superfici, volumi, aperture, RAI e impianti</span></button>
-      <button class="card-opt" onclick="Exporters.printPDFSheet()"><strong>📄 Tavola PDF Cliente</strong><span>Pianta + Cartiglio + Abachi pronti stampa</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.printFascicoloPA()"><strong>🏛️ Fascicolo SUE / Patrimonio PA</strong><span>Verbale tecnico Multi-Piano + RAI + U + Impronta SHA-256</span></button>
-      <button class="card-opt" onclick="Exporters.downloadOBJ()"><strong>🧊 Modello 3D (.OBJ)</strong><span>Geometria raggruppata</span></button>
-      <button class="card-opt" onclick="Exporters.downloadProjectZIP()"><strong>🗜️ Pacchetto Completo (.ZIP)</strong><span>App HTML + Istruzioni AI + IFC4X3 + DXF + CSV + JSON</span></button>
-      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>
-      <button class="card-opt" style="border-color:#057462;background:rgba(5,116,98,0.18);" onclick="Exporters.downloadPortableZipWithPhotos()"><strong>📦 Salva una copia… (.ZIP Dati + Foto)</strong><span>Scegli dove salvare (dispositivo o cartella cloud del sistema). Riapribile su profilo pulito.</span></button>
-      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>
-      <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>
-    </div>
-  </div>
-</div>
+<div class="modal"><h3>Esporta <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+<div id="export20" class="ex20grid"><button type="button" id="cad19" class="card-opt tile20" onclick="Workshop.open('cad')" ><i aria-hidden="true">DXF</i><strong>Configura il DXF</strong><span>Layer e quote · 1:100</span></button><button type="button" id="ifc20" class="card-opt tile20" aria-controls="ifcSet20"><i aria-hidden="true">IFC</i><strong>Modello IFC</strong><span>Scegli tra 3 formati ›</span></button><button type="button" id="gb20" class="card-opt tile20" aria-controls="gbSet20"><i aria-hidden="true">XML</i><strong>gbXML</strong><span>6.01 o 7.03 ›</span></button><button type="button" id="doc20" class="card-opt tile20" onclick="Workshop.open('doc')" ><i aria-hidden="true">TEST</i><strong>DOCFA</strong><span>DXF con poligoni</span></button><button type="button" id="pdf20" class="card-opt tile20" onclick="Exporters.printPDFSheet()"><i aria-hidden="true">PDF</i><strong>Tavola PDF</strong><span>Pianta e abachi</span></button><button type="button" id="png20" class="card-opt tile20" onclick="Exporters.downloadPNG()"><i aria-hidden="true">PNG</i><strong>Immagine HD</strong><span>Vista corrente</span></button><button type="button" id="obj20" class="card-opt tile20" onclick="Exporters.downloadOBJ()"><i aria-hidden="true">OBJ</i><strong>Modello 3D</strong><span>Geometria</span></button><button type="button" id="pack20" class="card-opt tile20" onclick="UI.closeModals();document.getElementById('btnProjectModal').click()"><i aria-hidden="true">ZIP</i><strong>Salva progetto</strong><span>Semplice o completo</span></button></div>
+<section id="ifcSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta IFC</h4>      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>IFC4X3 · Reference View</strong><span>Coordinamento 3D a facce</span></button>      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi e strati · profilo sperimentale</span></button>      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>IFC4 · Termico</strong><span>Solo involucro, tutti i piani</span></button></section>
+<section id="gbSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta gbXML</h4>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>      <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button></section><div class="ex20links"><a target="_blank" rel="noopener" href="https://openrilievo.it/#report-ifc">Report buildingSMART</a> · <a target="_blank" rel="noopener" href="https://openrilievo.it/#archivio-ifc">Archivio</a><br>Strumenti CAD · <a target="_blank" rel="noopener" href="https://librecad.org/">LibreCAD</a> · <a target="_blank" rel="noopener" href="https://www.cadforum.cz/en/download.asp">CAD Studio / CAD Forum</a> · <a target="_blank" rel="noopener" href="https://qcad.org/">QCAD</a></div></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v1.0.19 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3><button class="btn primary" onclick="UI.closeModals();document.getElementById('btnExportModal').click()">Esporta IFC / DXF</button>
+    <h3>💾 Salvataggio · v1.0.20 <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -2876,22 +2962,25 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
       <div class="field"><label for="inputRoomHeight">Altezza Piano Default (m)</label><input type="number" id="inputRoomHeight" step="0.001" min="1.8" max="6"></div>
       <div class="field"><label for="inputBuildingType">Tipologia Edificio (gbXML)</label><select id="inputBuildingType"><option value="SingleFamily">Residenziale Singolo</option><option value="MultiFamily">Condominio / Multi-U.I.</option><option value="Office">Uffici / PA</option><option value="SchoolOrUniversity">Scuola / Università</option><option value="Retail">Commerciale</option><option value="Hospital">Sanitario</option><option value="Hotel">Alberghiero</option><option value="Warehouse">Deposito / Industriale</option><option value="Unknown">Non specificata</option></select></div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-      <button class="btn primary" onclick="ProjectStore.saveNow(true)">💾 Salva Corrente</button>
+<div class="save20"><button type="button" class="card-opt" id="zip20" onclick="Archive20.save(false)"><strong>Salva progetto</strong><span>ZIP · Rilievo, foto e file sorgente</span></button>
+<button type="button" class="card-opt" id="full20" onclick="Archive20.save(true)"><strong>Salva progetto completo</strong><span>ZIP · Aggiunge IFC, DXF e abachi</span></button></div>
+<label class="lock20"><input aria-label="Proteggi con password" id="lock20" type="checkbox"> Proteggi con password anche le foto e gli allegati</label>
+<div id="zipInfo20" role="status"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button class="btn primary" onclick="ProjectStore.saveNow(true)">💾 Salva nel browser</button>
       <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.saveAsNewProject()">➕ Salva come Nuovo</button>
-      <button class="btn primary" style="background:#0f766e;border-color:#14b8a6;" onclick="Exporters.saveProjectFolder(false)" title="Crea o aggiorna la cartella OpenRilievo numerando progressivamente 01_, 02_...">📁 Salva in OpenRilievo/01_...</button>
-      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.saveProjectFolder(true)" title="Salva TUTTI i progetti locali dentro la cartella OpenRilievo (01_, 02_, 03_...)">📦 Tutti in OpenRilievo/</button>
-      <label class="btn" style="cursor:pointer;">📂 Importa Copia (.ZIP / .JSON)<input type="file" id="inputImportJSON" aria-label="Importa copia portabile ZIP, progetto JSON o archivio cifrato AES-256" accept=".zip,.json,.orsec.json,.dxf,.pdf,image/*,application/zip,application/json,application/pdf,application/dxf,text/plain" class="sr-file"></label>
-      <button class="btn primary" style="background:#057462;border-color:#10b981;" onclick="Exporters.downloadPortableZipWithPhotos()" title="Scegli dove salvare sul dispositivo o in una cartella cloud disponibile nel tuo sistema">📦 Salva una copia… (.ZIP + Foto)</button>
-      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.downloadEncryptedJSON()">🔐 Copia Cifrata AES-256 (solo dati)</button>
-      <button class="btn" style="border-color:#38bdf8;color:#e0f2fe;" onclick="ProjectStore.loadDemoVilletta();UI.closeModals();">🏡 Demo Villetta 2P</button>
-      <button class="btn" style="border-color:#0ea5e9;color:#bae6fd;" onclick="UI.closeModals();DXFImporter.open();">📐 Importa DXF/DWG</button>
-      <button class="btn danger" onclick="ProjectStore.resetDemo()">🔄 Demo</button>
+
+
+      <label class="btn" style="cursor:pointer;">📂 Apri progetto · ZIP / JSON<input type="file" id="inputImportJSON" aria-label="Importa copia portabile ZIP, progetto JSON o archivio cifrato AES-256" accept=".zip,.json,.orsec.json,.dxf,.pdf,image/*,application/zip,application/json,application/pdf,application/dxf,text/plain" class="sr-file"></label>
+
+
+
+
+<details class="other20"><summary>Altre opzioni e recupero dati</summary>      <button class="card-opt" onclick="Exporters.downloadJSON()"><strong>📦 Backup Emergenza (.JSON)</strong><span>Solo dati progetto (indipendente da IFC/gbXML)</span></button>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadEncryptedJSON()"><strong>🔐 Backup Cifrato AES-256 (.orsec.json)</strong><span>Cifratura locale AES-256-GCM + PBKDF2-SHA256 con passphrase</span></button>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadPortableBackupWithPhotos()"><strong>📷 Backup Portabile + Foto (.JSON)</strong><span>Progetto + allegati 360° verificati SHA-256</span></button>      <button class="card-opt" style="border-color:var(--accent);" onclick="Exporters.downloadSelfHTML()"><strong>📲 Scarica App (.HTML)</strong><span>Salva l'app in Download per condividerla</span></button>      <button class="btn" style="border-color:#22c55e;color:#bbf7d0;" onclick="Exporters.saveProjectFolder(true)" title="Salva TUTTI i progetti locali dentro la cartella OpenRilievo (01_, 02_, 03_...)">📦 Tutti in OpenRilievo/</button></details>
     </div>
     <div style="font-size:10px;font-weight:700;color:#4ade80;text-transform:uppercase;margin-bottom:4px;">🕒 Apri Ultimi 3 File Recenti:</div>
     <div id="recentProjectsBox" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;"></div>
-    <div style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.38);border-radius:7px;padding:6px 8px;margin-bottom:8px;line-height:1.35;">
-      <b>ℹ️ Nota Persistenza &amp; Cartella OpenRilievo:</b> "Salva in OpenRilievo/01_..." crea la cartella <code>OpenRilievo</code> sul disco (o un archivio <code>.ZIP</code> strutturato su mobile) con tutti i progetti numerati progressivamente (<code>01_...</code>, <code>02_...</code>).
+    <div class="backupHint20" style="font-size:10px;color:#fde68a;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.38);border-radius:7px;padding:6px 8px;margin-bottom:8px;line-height:1.35;">
+Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, foto e originali di PDF e DXF. Per passare a un altro dispositivo usa uno ZIP e riaprilo con Apri progetto. Per gli archivi protetti serve la password in OpenRilievo. Conserva la password separatamente.
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;"><span style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;">Archivio sul dispositivo:</span><input type="search" id="inputArchiveSearch" aria-label="Cerca rilievo nell'archivio" placeholder="🔎 Cerca per nome, provincia o indirizzo…" style="background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:10.5px;min-width:170px;"></div>
     <div id="projectsList" style="display:flex;flex-direction:column;gap:5px;max-height:210px;overflow-y:auto;"></div>
@@ -2903,28 +2992,26 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
   <div class="modal">
     <h3>❓ Guida Rapida &amp; Risorse <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <p><b>Dati progetto a voce</b> · In pianta attiva il microfono e detta «Comune di Sulmona» o «Proprietà Rossi Mario». Puoi scrivere gli stessi comandi. In modalità PA usa la tastiera.</p>
+<p><b>Pavimento del vano.</b> La destinazione propone una finitura. Se scegli tu un altro pavimento, il vano conserva la tua scelta. Con Altro puoi digitare un nome libero.</p>
     <p><b>Zoom</b> · Doppio clic sullo sfondo per avvicinarti, doppio clic su un oggetto per le proprietà. Con due dita allarga o stringi sul touchpad.</p>
     <p><b>Expert</b> · Apri una parete esterna e scegli Stratigrafia per cambiare materiali, clima e profili. Controlla sempre gli spessori e il clima di progetto.</p>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.19 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.20 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
     <div class="guide-step" style="border-left-color:#a855f7;"><b>📷 Rilievo con Fotocamera 360° &amp; Foto Parete:</b> Per risultati metrici affidabili con camera 360° (Insta360, Ricoh Theta, ecc.) <b>posizionala al centro della stanza</b> su treppiede in bolla a <b>H = 1,40–1,60 m</b> (imposta l'altezza esatta in <code>Hcam</code>). Premi <b>📐 Rileva</b> per tracciare gli spigoli e <b>Arredi e pavimento 360°</b> (oppure <b>🖼️ Parete→Foto</b> per estrarre una singola parete piana).</div>
     <div class="guide-step"><b>3. Doppia Vista 2D + 3D:</b> Usa <b>📐 Tecnica / 🎨 Materiali</b> per passare dalla vista renderizzata al CAD UNI/CEI. Clicca direttamente sulle quote in 2D o 3D per modificarle al volo.</div>
     <div class="guide-step" style="border-left-color:#22c55e;background:rgba(22,163,74,0.14);">
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Report buildingSMART · demo v1.0.17 · 19/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso sulla vista MVD personalizzata. Gli esiti riguardano solo i tre campioni indicati nei PDF. Le esportazioni 1.0.18 hanno verifiche locali distinte.</p><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r318936743</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r411184305</a><a href="./docs/ifc/v1.0.17/DEMO_Appartamento_Completo_v1.0.17_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r865060524</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
-      <details style="font-size:13px;line-height:1.45"><summary style="cursor:pointer;font-weight:700">Archivio buildingSMART · demo v1.0.13 · 15/12/2026</summary>
-      <p>Reference View e Termico hanno zero errori e zero avvisi. Esteso ha zero errori e un avviso per il profilo MVD non dichiarato. Gli esiti riguardano solo questi tre campioni.</p><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 · Reference View · PDF r273856499</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4_Termico-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4 Termico · PDF r819980280</a><a href="./docs/ifc/v1.0.13/DEMO_Appartamento_Completo_v1.0.13_IFC4X3_Esteso-validation-report.pdf" download style="display:block;padding:5px 0;color:inherit;text-decoration:underline">↓ IFC4X3 Esteso · PDF r366104061</a>
-      <small>Per aprire i PDF offline, conserva la cartella docs dello ZIP accanto all’HTML.</small></details>
+      <p><a target="_blank" rel="noopener" href="https://openrilievo.it/#report-ifc">Report buildingSMART</a> · <a target="_blank" rel="noopener" href="https://openrilievo.it/#archivio-ifc">Archivio</a></p>
+      
       <span style="font-size:10px;color:#cbd5e1;">Verifica eseguita sul <a href="https://validate.buildingsmart.org/" target="_blank" rel="noopener" style="color:#4ade80;font-weight:700;">buildingSMART Validation Service</a> (controllo di conformità IFC, non certificazione commerciale).</span>
     </div>
     <div class="guide-step" style="border-left-color:#38bdf8;background:rgba(14,165,233,0.10);">
       <b>🔗 Link Utili (Software Gratuiti BIM / CAD &amp; Risorse):</b>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
         <a class="btn sm" href="https://bonsaibim.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🏗️ Bonsai / BlenderBIM (IFC4X3)</a>
+        <a class="btn sm" href="https://www.cadforum.cz/en/download.asp" target="_blank" rel="noopener">CAD Studio / CAD Forum</a>
         <a class="btn sm" href="https://librecad.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📐 LibreCAD (DXF Gratis)</a>
         <a class="btn sm" href="https://qcad.org/en/qcad-downloads-trial" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">📏 QCAD Community</a>
         <a class="btn sm" href="https://www.blender.org/" target="_blank" rel="noopener" style="text-decoration:none;border-color:#38bdf8;">🧊 Blender 3D (.OBJ)</a>
@@ -2961,7 +3048,7 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
     <h3>⚡ Genera Vano da Misure (Precisione 1 mm) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div class="insp-grid" style="margin-bottom:10px;">
       <div class="field"><label for="qrCode">Codice Vano</label><input type="text" id="qrCode" value="VANO 01"></div>
-      <div class="field"><label for="qrUse">Destinazione</label><select id="qrPreset" aria-label="Destinazione standard"></select><input type="text" id="qrUse" aria-label="Nome del vano" value="Soggiorno"></div>
+      <div class="field"><label for="qrPreset">Destinazione</label><select id="qrPreset" aria-label="Destinazione standard"></select><input type="text" id="qrUse" hidden placeholder="Nome del vano" aria-label="Nome del vano" value="Soggiorno"></div>
       <div class="field"><label for="qrL">Larghezza L (m)</label><input type="number" id="qrL" step="0.001" value="4.50"></div>
       <div class="field"><label for="qrP">Profondità P (m)</label><input type="number" id="qrP" step="0.001" value="3.80"></div>
       <div class="field"><label for="qrH">Altezza H (m)</label><input type="number" id="qrH" step="0.001" value="2.70"></div>
@@ -3323,7 +3410,7 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="dxfImpUnits">Unità DXF</label>
         <select id="dxfImpUnits">
-          <option value="auto" selected="">Auto ($INSUNITS)</option>
+          <option value="auto" selected="">Automatico</option>
           <option value="1">Metri (m)</option>
           <option value="0.01">Centimetri (cm)</option>
           <option value="0.001">Millimetri (mm)</option>
@@ -3416,7 +3503,7 @@ body.mode-pa.theme-light .orBrandMark .brand-badge::after{color:#006753}
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v1.0.19</small></div>
+      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v1.0.20</small></div>
       <div>
         <em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
@@ -6378,7 +6465,7 @@ const VillaTools=(()=>{
    document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
    document.addEventListener('change',e=>{
     if(e.target.id==='pickSched'){ProjectStore.switchFloor(e.target.value);Schedules.render()}
-    if(e.target.id==='floor3d'){const all=ProjectStore.getAllFloorsData(),z=id=>all.find(f=>f.id===id)?.elevation||0;
+    if(e.target.id==='floor3d'){if(e.target.value==='__new20'){e.target.value=ProjectStore.state.activeFloorId;ProjectStore.addFloor(true);Plan2D.fitView();return}const all=ProjectStore.getAllFloorsData(),z=id=>all.find(f=>f.id===id)?.elevation||0;
      const before=z(ProjectStore.state.activeFloorId);
      if(ProjectStore.switchFloor(e.target.value)){
        Plan2D.fitView();
@@ -6792,7 +6879,7 @@ const ProjectStore = (() => {
   function createDemoVillettaState(){return RCModel.build(false,createEmptyState)}
   function loadDemoVilletta() {
     ephemeralMode = false;
-    state = createDemoVillettaState();
+    sources20={}; state = createDemoVillettaState();
     state.layers.ABACHI_2D=false;document.getElementById("btnAbaco2D")?.classList.remove("active");
     activeProjId = "proj_demo_villetta";
     selected = null; inspectorOpen = false;
@@ -6821,6 +6908,7 @@ const ProjectStore = (() => {
     };
   }
 
+  let sources20 = {};
   let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
   let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set(), showGhostLowerFloor = true;
   const listeners = new Set(), historyByProject = new Map();
@@ -8854,7 +8942,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     const validated = Security.validateAndSanitizeProjectJSON(JSON.stringify(hit.data));
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
-    state = validated;
+    state = validated; sources20 = hit.sources20 || projectList.find(p=>p.id===(projId||activeProjId))?.sources20 || {}; dxfUnderlay=null;
     activeProjId = projId || state.projectId || activeProjId;
     state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
@@ -8927,7 +9015,7 @@ const ProjectStore = (() => {
             const rec = projectList.find(p => p && p.id === lastId && p.data && !p.data.isDemo);
             if (rec) {
               const sanitized = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data));
-              state = sanitized;
+              state = sanitized; sources20 = rec.sources20 || {};
               activeProjId = rec.id;
               state.projectId = rec.id;
               switchHistoryBucket(activeProjId);
@@ -9102,7 +9190,7 @@ const ProjectStore = (() => {
     const contentSha256 = Security.sha256Hex(JSON.stringify(snapData));
     const rec = {
       id: targetProjId, rev: targetRev, updatedAt: state.updatedAt,
-      contentSha256, data: snapData
+      contentSha256, sources20: {...sources20}, data: snapData
     };
     saveStatus = { ...saveStatus, state: "saving", lastError: null };
     updateSaveIndicator();
@@ -9117,7 +9205,8 @@ const ProjectStore = (() => {
         } catch (err) { idbErr = err; }
       } else { idbErr = new Error("IndexedDB non disponibile"); }
 
-      if (attachments.length && !idbOk) {
+      if ((attachments.length || Object.keys(rec.sources20||{}).length) && !idbOk) {
+        Utils.toast("Impossibile salvare tutti gli allegati nel browser. Conserva lo ZIP su disco.",5500);
         return {ok:false, error: idbConflict ? "Conflitto tra versioni. Importa una copia separata." :
           (idbErr?.message || "Archivio non disponibile per le foto")};
       }
@@ -9224,7 +9313,7 @@ const ProjectStore = (() => {
     }
     clearTimeout(saveT);
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
-    state = validated;
+    state = validated; sources20 = rec.sources20 || {}; dxfUnderlay=null;
     activeProjId = rec.id; state.projectId = rec.id;
     switchHistoryBucket(activeProjId);
     committedRev = Number(rec.rev || state.revision || 1);
@@ -9256,7 +9345,7 @@ const ProjectStore = (() => {
 
   async function importProjectJSON(rawText, opts = {}) {
     const prevSnapshot = {
-      state: JSON.parse(JSON.stringify(state)),
+      sources20, dxfUnderlay, state: JSON.parse(JSON.stringify(state)),
       activeProjId,
       ephemeralMode,
       committedRev,
@@ -9301,7 +9390,7 @@ const ProjectStore = (() => {
         throw new Error("Backup parziale. Importalo come copia separata.");
       const mediaReport = { restored: attachments.length, failed:0 };
       ephemeralMode = false;
-      state = clean;
+      state = clean; sources20 = opts.sources20 || {}; dxfUnderlay=null;
       activeProjId = targetId;
       state.projectId = targetId;
       state.isDemo = false;
@@ -9325,7 +9414,7 @@ const ProjectStore = (() => {
         saveRes
       };
     } catch (err) {
-      state = prevSnapshot.state;
+      state = prevSnapshot.state; sources20=prevSnapshot.sources20; dxfUnderlay=prevSnapshot.dxfUnderlay;
       activeProjId = prevSnapshot.activeProjId;
       ephemeralMode = prevSnapshot.ephemeralMode;
       committedRev = prevSnapshot.committedRev;
@@ -9416,7 +9505,7 @@ const ProjectStore = (() => {
     ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = previewDemo(index);
+    sources20={}; state = previewDemo(index);
     activeProjId = "proj_demo"; state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
     clearHistoryBucket(activeProjId);
@@ -9584,7 +9673,7 @@ const ProjectStore = (() => {
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     ephemeralMode = false;
     const newId = Utils.uid("proj");
-    state = createEmptyState(); dxfUnderlay = null;
+    sources20={}; state = createEmptyState(); dxfUnderlay = null;
     state.projectId = newId; activeProjId = newId;
     switchHistoryBucket(newId); clearHistoryBucket(newId);
     committedRev = 0; dirtyRev = 0;
@@ -10072,7 +10161,7 @@ const ProjectStore = (() => {
     ephemeralMode = true;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = createEmptyState();
+    sources20={}; state = createEmptyState();
     state.isDemo = false;
     state.name = sandboxName;
     activeProjId = "proj_guided_ephemeral";
@@ -10090,7 +10179,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     ephemeralMode = !!opts.ephemeral;
     dxfUnderlay = null;
-    state = createEmptyState();
+    sources20={}; state = createEmptyState();
     if (opts.roomHeight !== undefined) state.roomHeight = Number(opts.roomHeight);
     if (opts.northDeg !== undefined) state.northDeg = Number(opts.northDeg);
     activeProjId = opts.projectId || (ephemeralMode ? "proj_guided_ephemeral" : Utils.uid("proj"));
@@ -10119,7 +10208,13 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    getSources20:()=>({...sources20}), setSource20(kind,file){
+      if(!['pdf','dxf','image'].includes(kind))return;
+      if(file instanceof Blob)sources20[kind]=file;else delete sources20[kind];
+      if(kind==='pdf')delete sources20.image;
+      if(kind==='image')delete sources20.pdf;
+      scheduleAutoSave();
+    }, get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 
@@ -13822,6 +13917,7 @@ const Plan2D = (() => {
         if(!res)res=await selectPdfSheet(ab);
         if(!res)return;
         mountBgImage(res.img, res.dataUrl, file.name, { isPdf: true, scaleDenom: res.scaleDenom, scaleStatus: res.scaleStatus, scaleDetected: res.scaleDetected, scaleReason: res.scaleReason, placementResolved: res.placementResolved, heightM: res.heightM, pageW_m: res.pageW_m, pageH_m: res.pageH_m, imgW_m: res.imgW_m, imgH_m: res.imgH_m, pdfTexts: res.pdfTexts });
+        ProjectStore.setSource20("pdf",file);
       } catch (err) {
         Utils.toast("⚠️ " + (err.message || "PDF non decodificabile"), 4200);
       }
@@ -13836,7 +13932,7 @@ const Plan2D = (() => {
         let cleanUrl = e.target.result;
         try { cleanUrl = Security.stripExifToDataUrl(img, 2400); } catch (err) { return Utils.toast("⚠️ " + err.message, 3000); }
         const cleanImg = new Image();
-        cleanImg.onload = () => mountBgImage(cleanImg, cleanUrl, file.name, { isPdf: false });
+        cleanImg.onload = () => { mountBgImage(cleanImg, cleanUrl, file.name, { isPdf: false }); ProjectStore.setSource20("image",new Blob([Uint8Array.from(atob(cleanUrl.split(",")[1]),c=>c.charCodeAt(0))],{type:"image/jpeg"})); };
         cleanImg.src = cleanUrl;
       };
       img.src = e.target.result;
@@ -14000,6 +14096,7 @@ const Plan2D = (() => {
     bgPlan.rotDeg = 0; bgPlan.scaleDenom = null; bgPlan.userCalibrated = false; bgPlan.heightM = null; bgPlan.pdfTexts = [];
     const fInp = document.getElementById("inputBgPlanFile"); if (fInp) fInp.value = "";
     stopBgTool(); syncBgUi(); render();
+    if (!silent) ProjectStore.setSource20("pdf",null);
     if (!silent) Utils.toast("🗑 Sfondo planimetria rimosso");
   }
   function setBgParam(k, v) {
@@ -15752,7 +15849,7 @@ class ArchitecturalWebGL2Engine {
     }
   };
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = false, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
@@ -17710,7 +17807,7 @@ class ArchitecturalWebGL2Engine {
       rebuildScene();
       Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
     }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
-    setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
+    setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.setAttribute('aria-pressed',String(!!on));document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
     setStudio,
     setWallLabels(on){ measured.clear(); showWallLabels=!!on;el3('btn3DWallLabels')?.setAttribute('aria-pressed',String(showWallLabels)); const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); rebuildScene(); return showWallLabels; },
@@ -18066,7 +18163,7 @@ const Schedules = (() => {
 
 ;
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.19";
+  const APP_VERSION_NUM = "1.0.20";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -19176,7 +19273,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.19 — Scope: All measured storeys, thermal model with analytical junctions (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.20 — Scope: All measured storeys, thermal model with analytical junctions (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="${version==="7.03"?"7.03":"6.01"}">
   <Campus id="campus_1">
     ${[site.lat,site.lon,site.alt].every(Number.isFinite) ? `<Location>
@@ -19229,7 +19326,7 @@ const Exporters = (() => {
     p(9,"$ACADVER"); p(1,"AC1015");
     p(9,"$HANDSEED"); p(5,"FFFFF");
     const scEl = document.getElementById("dxfScaleSel");
-    const dxfScale = parseFloat(scEl ? scEl.value : "50") || 50;
+    const dxfScale = parseFloat(scEl ? scEl.value : "100") || 100;
     const txtScale = dxfScale <= 1 ? 1.0 : (dxfScale / 50);
     p(9,"$INSUNITS"); p(70,6);
     p(9,"$MEASUREMENT"); p(70,1);
@@ -19536,7 +19633,7 @@ const Exporters = (() => {
   // A floor is passed to the renderer as a read-only view. No switchFloor,
   // focus change, underlay reset, history event or implicit save.
   function dxfName(st,floor,ordinal=''){
-    const scale=document.getElementById('dxfScaleSel')?.value || '50';
+    const scale=document.getElementById('dxfScaleSel')?.value || '100';
     const name=Security.sanitizeFileName(st.name || 'Rilievo','Rilievo').slice(0,95);
     const code=Security.sanitizeFileName(floor?.code || 'PT','Piano').slice(0,26);
     return ordinal+name+'_'+code+'_1-'+scale+'_BLOCCHI.dxf';
@@ -19579,7 +19676,7 @@ const Exporters = (() => {
       "1. VERIFICA DELL'ESISTENTE: Ispeziona sempre il codice reale dei sorgenti allegati prima di scrivere patch. Non riscrivere sezioni alla cieca e NON inserire mai tag letterali di apertura/chiusura script dentro template string JS (troncano il parser HTML).",
       "2. VINCOLI ARCHITETTONICI INDEROGABILI:",
       "   - Architettura 100% single-file HTML5 + CSS3 + Vanilla JS + Canvas 2D + WebGL 1.0, zero dipendenze esterne/CDN, CSP attiva con `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`.",
-      "   - Preserva integralmente tutti i moduli (00..37 in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
+      "   - Preserva integralmente tutti i moduli (00..38 in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
       "   - Zero output audio / sintesi vocale (non usare mai `speechSynthesis`) e zero dialoghi nativi browser (`alert`, `confirm`, `prompt`).",
       "   - Avvio con launcher bianco. Demo visibili e richiudibili, stanza guidata e tour separati dai progetti personali.",
       "   - Regola infissi: tra due vani interni solo Porte (`IfcDoor`); Porte-Finestre (`PF`) solo tra vano interno ed esterno/balcone; Finestre (`F`) sui muri perimetrali esterni.",
@@ -19602,7 +19699,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei località rapide italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.19`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.20`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
       "",
       "---",
       "",
@@ -19640,14 +19737,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.19_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.20_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.19_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.20_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -19707,7 +19804,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.19.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.20.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -19750,7 +19847,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.19 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.20 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -19762,7 +19859,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.19 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.20 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -19930,7 +20027,8 @@ const Exporters = (() => {
     return out;
   }
 
-  async function downloadPortableZipWithPhotos() {
+  async function downloadPortableZipWithPhotos(options={}) {
+    ProjectStore.getAllFloorsData();
     const st = ProjectStore.state;
     const safeName = Security.sanitizeFileName(st.name || "Rilievo", "Rilievo");
     const pid = ProjectStore.getActiveProjId ? ProjectStore.getActiveProjId() : (st.projectId || "proj");
@@ -19940,6 +20038,7 @@ const Exporters = (() => {
       : { expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, items: [] };
 
     const projJson = JSON.stringify(st, null, 2);
+    if(st!==ProjectStore.state || pid!==ProjectStore.getActiveProjId())throw Error("Progetto cambiato durante il salvataggio");
     const entries = [{ name: "progetto.json", content: projJson }];
     const mediaManifest = [];
     let pIdx = 0;
@@ -19980,13 +20079,17 @@ const Exporters = (() => {
       photosExcluded: mediaBundle.excludedCount, isPartial: mediaBundle.isPartial,
       media: mediaManifest
     };
+    if(options.portable20)await Archive20.extend(entries,manifestObj,options,st);
     entries.unshift({ name: "manifest.json", content: JSON.stringify(manifestObj, null, 2) });
 
     if (entries.length > 120 || new Blob([projJson]).size > 16 * 1024 * 1024 ||
         new Blob([JSON.stringify({ ...st,mediaBundle })]).size > 48 * 1024 * 1024)
       return Utils.toast("Copia ZIP troppo grande. Prova il backup JSON con foto o riduci gli allegati.", 5500);
-    const zipBlob = buildPortableZipBlob(entries);
-    const outName = `${safeName}_${APP_VERSION_TAG}_rev${String(rev).padStart(2,"0")}_copia_portabile.zip`;
+    let zipBlob = buildPortableZipBlob(entries);
+    if(options.password)zipBlob=await Archive20.protect(zipBlob,options.password);
+    if(zipBlob.size>64*1024*1024)throw Error("ZIP oltre il limite di riapertura di 64 MiB");
+    const suffix=options.complete?"completo":"copia_portabile";
+    const outName = options.password?"OpenRilievo_"+suffix+"_protetto.zip":`${safeName}_${APP_VERSION_TAG}_rev${String(rev).padStart(2,"0")}_${suffix}.zip`;
     const res = await saveWithPickerOrDownload(zipBlob, outName, "application/zip");
     const partLbl = mediaBundle.isPartial ? ` ⚠️ PARZIALE (${mediaBundle.excludedCount} escluse)` : " (copia completa)";
     if (res.status === "cancelled") { Utils.toast("ℹ️ Salvataggio annullato: nessun file scritto.", 3400); return { ok: false, ...res, manifest: manifestObj }; }
@@ -20034,6 +20137,7 @@ const Exporters = (() => {
         });
       }
     }
+    const sources20=manifest.extras ? Archive20.verify(files,manifest) : {};
     const projObj = JSON.parse(projTxt);
     if (items.length || manifest.isPartial) {
       projObj.mediaBundle = {
@@ -20043,7 +20147,7 @@ const Exporters = (() => {
         isPartial: missingPhotos > 0 || !!(manifest && manifest.isPartial), items
       };
     }
-    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true });
+    const res = await ProjectStore.importProjectJSON(JSON.stringify(projObj), { mode: opts.mode || "copy", strictMedia: true, sources20 });
     return { ...res, missingPhotos, manifest };
   }
 
@@ -20103,8 +20207,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.19.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.19.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.20.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.20.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -20140,7 +20244,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.19 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.20 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -20165,7 +20269,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.19.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.20.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -20182,7 +20286,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.19.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.20.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -20313,12 +20417,12 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     </style></head><body>
       <div class="hdr">
         <div>
-          <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO · v1.0.19</h1>
+          <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO · v1.0.20</h1>
           <div><b>Intervento / Immobile:</b> ${E(st.name)} (rev.${snap.rev}) • <b>Autore modello:</b> ${E(st.modelAuthor||"Non specificato")} (${E(st.modelOrg||"Organizzazione n.d.")}) • <b>Comune:</b> ${E(site.comune||"")} (${E(site.prov||"")})</div>
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"ND")} • ${E(site.gg??"ND")} GG • T<sub>est</sub>=${E(site.tEst??"ND")}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.19</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.20</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -21325,7 +21429,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       document.querySelectorAll(".tab-btn").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === b.dataset.tab ? "true" : "false"));
     }));
     const selFl = document.getElementById("selFloor2D");
-    if (selFl) selFl.addEventListener("change", e => { ProjectStore.switchFloor(e.target.value); Plan2D.fitView(); });
+    if (selFl) selFl.addEventListener("change", e => { if(e.target.value==="__new20"){selFl.value=ProjectStore.state.activeFloorId;ProjectStore.addFloor(true)}else ProjectStore.switchFloor(e.target.value); Plan2D.fitView(); });
     const btnAddFl = document.getElementById("btnAddFloor2D");
     if (btnAddFl) btnAddFl.addEventListener("click", () => { ProjectStore.addFloor(true); Plan2D.fitView(); });
     const btnDelFl = document.getElementById("btnDelFloor2D");
@@ -21369,7 +21473,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
       const isLight = document.body.classList.toggle("theme-light");
       try { localStorage.setItem("openrilievo_theme_v1_59", isLight ? "light" : "dark"); } catch (_) {}
-      Utils.toast(isLight ? "☀️ Tema Chiaro Cantiere attivo" : "🌙 Tema Scuro CAD attivo");
+      Utils.toast(isLight ? "☀️ Tema chiaro attivo" : "🌙 Tema scuro attivo");
     });
     const activateWallMode = (modeTool, msg) => {
       closeWallPopover(); closeToolsPopover();
@@ -21578,7 +21682,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnUndo").addEventListener("click", ProjectStore.undo);
     document.getElementById("btnRedo").addEventListener("click", ProjectStore.redo);
             document.getElementById("btnExportModal").addEventListener("click", () => openModal("modalExport"));
-    for(const fmt of ["CSV","ODS"])document.getElementById("asset"+fmt).onclick=()=>Schedules.exportAssets(fmt);
     document.getElementById("btnExportCSV").addEventListener("click", Schedules.exportCSV);
     document.getElementById("btnPrintSheet").addEventListener("click", Exporters.printPDFSheet);
     document.getElementById("btnProjectModal").addEventListener("click", () => { openProjectModal({ realOnly: true }); });
@@ -21629,6 +21732,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         }
         let mode = "copy";
         try {
+          ab=await Archive20.unlock(ab);
+          if(!ab)return;
           const parsedMap = await Exporters.parsePortableZip(ab);
           if (!parsedMap.has("progetto.json")) throw new Error("Archivio ZIP privo di progetto.json");
           const pTxt = new TextDecoder().decode(parsedMap.get("progetto.json"));
@@ -21794,7 +21899,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnBgDetectOpeningsModal").addEventListener("click", runBgOpeningsStep2);
     document.getElementById("btnBgCalibrate2Pt").addEventListener("click", Plan2D.startBgCalibrate);
     document.getElementById("btnBgMoveMode").addEventListener("click", Plan2D.startBgMove);
-    document.getElementById("btnBgClear").addEventListener("click", Plan2D.clearBgPlan);
+    document.getElementById("btnBgClear").addEventListener("click", () => Plan2D.clearBgPlan());
     document.getElementById("btnBgCalibCancel").addEventListener("click", Plan2D.stopBgTool);
     document.getElementById("inputBgOpacity").addEventListener("input", e => Plan2D.setBgParam("opacity", Number(e.target.value) / 100));
     document.getElementById("inputBgRot").addEventListener("input", e => Plan2D.setBgParam("rotDeg", Number(e.target.value)));
@@ -22228,7 +22333,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       Utils.toast(on ? "Etichetta Finestre attiva" : "Etichetta Finestre nascosta");
     });
     document.getElementById("btn3DRoomLabels").addEventListener("click", e => {
-      const on = WebGL3D.toggleRoomLabels();
+      const on = WebGL3D.toggleRoomLabels();e.currentTarget.setAttribute("aria-pressed",String(on));
       e.target.classList.toggle("active", on);
       Utils.toast(on ? "Etichetta Vani attiva" : "Etichetta Vani nascosta");
     });
@@ -22307,7 +22412,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         return;
       }
       const code = document.getElementById("qrCode").value.trim() || "VANO 01";
-      const use = document.getElementById("qrUse").value.trim() || "Locale";
+      const use = document.getElementById("qrUse").value.trim();
+      if(!use){document.getElementById("qrUse").focus();return Utils.toast("Indica il nome del vano");}
       const mat = document.getElementById("qrMat").value || "parquet";
       const st = ProjectStore.state;
       closeModals();
@@ -22404,20 +22510,17 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const sig = allFl.map(f => `${f.id}:${f.code}:${f.elevation}`).join("|") + "::" + st.activeFloorId;
       if (flSel.dataset.sig !== sig) {
         flSel.dataset.sig = sig;
-        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>🏢 ${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(2).replace(".",",")} m)</option>`).join("");
+        flSel.innerHTML = allFl.map(f => `<option value="${Security.escAttr(f.id)}" ${f.id === st.activeFloorId ? "selected" : ""}>${Security.escHtml(f.code)} (${f.elevation >= 0 ? "+" : ""}${(f.elevation||0).toFixed(2).replace(".",",")} m)</option>`).join("")+'<option value="__new20">+ Piano</option>';
       }
       if (flDel) flDel.style.display = allFl.length > 1 ? "inline-flex" : "none";
     }
     const wrap=document.getElementById("floorCtrlWrap");
     if(wrap)wrap.classList.toggle("singleFloor",allFl.length<2);
-    const dxfOne=document.getElementById("dxfOne"), dxfAll=document.getElementById("dxfAll");
-    if(dxfOne)dxfOne.textContent="DXF classico · Piano attivo "+(allFl.find(f=>f.id===st.activeFloorId)?.code||'PT');
-    if(dxfAll){dxfAll.hidden=allFl.length<2;dxfAll.textContent="ZIP classico · Tutti i piani ("+allFl.length+" DXF)";}
     const f3=document.getElementById("floor3d"); if(f3&&flSel){f3.innerHTML=flSel.innerHTML;f3.value=st.activeFloorId;f3.hidden=flSel.options.length<2}
     const bAllFl3D = document.getElementById("btnAllFloors3D");
     if(bAllFl3D){bAllFl3D.classList.toggle("active",!!WebGL3D.showAllFloors3D);bAllFl3D.setAttribute("aria-pressed",String(!!WebGL3D.showAllFloors3D));}
     const pm = document.getElementById("lblPreviewMode");
-    if (pm) { pm.textContent = "Carica DEMO"; pm.classList.toggle("live", !st.isDemo); }
+    if (pm) {  pm.classList.toggle("live", !st.isDemo); }
     const s360 = document.getElementById("selRoom360");
     if (s360) {
       const cur = s360.value;
@@ -22559,6 +22662,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
 
   let _raf3D = null;
   ProjectStore.subscribe((st, sel, reason) => {
+    if(reason==="load_proj"&&Plan2D.bgPlan?.img)Plan2D.clearBgPlan(true);
+    if(["reset","load_proj"].includes(reason)){ WebGL3D.setRoomLabels(true);WebGL3D.setWallLabels(true); }
     Plan2D.render(); Viewer360.render();
     if (!_raf3D) {
       _raf3D = requestAnimationFrame(() => { _raf3D = null; WebGL3D.rebuildScene(); });
@@ -22863,7 +22968,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
     const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
-    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(false); WebGL3D.syncFloor2DBtn(); }
+    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(true);WebGL3D.setRoomLabels(true); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     let isGuidedParam = false;
@@ -23182,7 +23287,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       box.textContent = "";
       if (!list.length) {
         const d = document.createElement("div"); d.style.cssText = "font-size:10px;color:var(--text-dim);padding:4px 2px;";
-        d.textContent = "Nessun file recente salvato. Premi 💾 Salva Corrente.";
+        d.textContent = "Nessun file recente salvato. Premi 💾 Salva nel browser.";
         box.appendChild(d); continue;
       }
       list.forEach((p, idx) => {
@@ -23233,7 +23338,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const d = document.createElement("div"); d.style.cssText = "font-size:11px;color:var(--text-dim);";
       d.textContent = q
         ? `Nessun rilievo corrisponde a "${filterQuery}".`
-        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva Corrente" o "📂 Importa Copia".';
+        : 'Nessun rilievo personale salvato ancora. Premi "💾 Salva nel browser" o "📂 Apri progetto".';
       box.appendChild(d); return;
     }
     for (const p of list) {
@@ -30943,7 +31048,9 @@ const DXFImporter = (() => {
     });
   }
 
+  let pendingSource20=null;
   function loadDxfText(text, name = "Disegno.dxf") {
+    pendingSource20=null;
     document.getElementById("dxfDwgAlert").style.display = "none";
     fileName = Security.safeStr(name, 48, "Disegno.dxf");
     parsedDoc = parseDXF(text);
@@ -30976,7 +31083,7 @@ const DXFImporter = (() => {
     if (!/\bSECTION\b/.test(text) || !/\bENTITIES\b/.test(text)) {
       return Utils.toast("⚠️ Il file non sembra un DXF ASCII valido (manca sezione ENTITIES).", 3400);
     }
-    loadDxfText(text, file.name);
+    loadDxfText(text, file.name); pendingSource20=file;
     Utils.toast(`📐 DXF "${file.name}" analizzato!`);
   }
 
@@ -31008,8 +31115,9 @@ const DXFImporter = (() => {
     }
     const keepSheet = document.getElementById("dxfImpKeep2DSheet").checked;
     ProjectStore.dxfUnderlay = keepSheet ? a.underlay : null;
+    if(pendingSource20)ProjectStore.setSource20("dxf",pendingSource20);
     if (keepSheet) WebGL3D.setFloor2DSheet(true);
-    if (st.walls.length > 40) WebGL3D.setWallLabels(false); // Auto-clean 3D view on large buildings (toggleable via Quote Muri!)
+
     ProjectStore.bindRoomVerticesToWalls(true);
     ProjectStore.emit("dxf_import");
     UI.closeModals();
@@ -31337,7 +31445,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.19",
+      appVersion: "v1.0.20",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -31397,9 +31505,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.19 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.20 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.19",
+      "Segnalazione utente — OpenRilievo BIM v1.0.20",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -31424,7 +31532,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.19)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.20)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -31516,7 +31624,7 @@ function details(i,fromPlan=false){
   }
   d.close();ProjectStore.resetDemo(i);if(!fromPlan)UI.setAppMode(i?'expert':'basic',{persist:false,notify:false});
   document.querySelector('[data-tab="plan2d"]').click();
-   if(i){ProjectStore.state.layers.ABACHI_2D=false;by('btnAbaco2D')?.classList.remove('active');WebGL3D.setWallLabels(false);WebGL3D.setRoomLabels(false);WebGL3D.showAllFloors3D=false}
+   if(i){ProjectStore.state.layers.ABACHI_2D=false;by('btnAbaco2D')?.classList.remove('active');WebGL3D.showAllFloors3D=false}
    requestAnimationFrame(()=>{Plan2D.fitView();WebGL3D.resetCamera()});
  };
  d.showModal();
@@ -31606,7 +31714,7 @@ const GuidedTour=(()=>{
  ['Aggiungi una finestra','Esegui il comando di esempio sulla parete selezionata.','Esegui'],
  ['Inserisci la porta di ingresso','Sulla parete 1.1 inserisci una porta da 90 × 210 cm.','Inserisci porta'],
  ['Controlla il modello','Controlla la porta sulla 1.1 e la finestra sulla 1.2. Il vano misura 12,00 m² e 32,40 m³.','Passa al 3D'],
- ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva una copia.','Scarica ZIP di prova'],
+ ['Conserva una copia','La finestra è sul lato destro. Crea uno ZIP di esercitazione. Nei tuoi progetti usa Salvataggio → Salva progetto.','Scarica ZIP di prova'],
  ...voiceSteps.map(([title,cmd,msg],i)=>[title,msg,i?'Fine':'Avanti →'])
  ];
  const courses=[
@@ -31618,7 +31726,7 @@ const GuidedTour=(()=>{
  ['Impianti e radiatori','Apri Impianti in Expert. Posiziona il terminale sul muro e controllane le proprietà.','Manca il radiatore nel modello. Come procedi?','Verifico se esistono altri terminali','Segno sempre il vano come freddo','Potrebbe esserci uno split o un altro terminale.'],
  ['Abachi e RAI','Controlla superficie del pavimento, superficie illuminante e parte apribile. Verifica i requisiti applicabili al caso reale.','Qual è il rapporto tra 1,50 m² apribili e 12 m² di pavimento?','1/8','1/12','Dividi la superficie apribile per quella del vano.'],
  ['Esporta DXF e IFC','In Expert apri Esporta. Controlla il file generato nel programma di destinazione.','Per scambiare un modello BIM con proprietà scegli…','IFC','DXF 2D','Il DXF 2D serve per la tavola CAD.'],
- ['Salvataggio e ripristino','In Salvataggio scegli Salva una copia. Conserva lo ZIP fuori dal browser. Controlla gli allegati e prova Importa.','Cosa rimane se cancelli i dati del sito?','Lo ZIP conservato nella cartella personale','L’archivio del browser','La cancellazione può rimuovere i dati locali.'],
+ ['Salvataggio e ripristino','In Salvataggio scegli Salva progetto. Conserva lo ZIP fuori dal browser. Controlla gli allegati e prova Importa.','Cosa rimane se cancelli i dati del sito?','Lo ZIP conservato nella cartella personale','L’archivio del browser','La cancellazione può rimuovere i dati locali.'],
  ['Misure e muri','Scegli il primo punto. Punta nella direzione voluta e digita la lunghezza. Invio conferma il segmento, ✓ conclude.','Come termini il muro concatenato?','Premo ✓ Fine','Aggiungo un altro vertice','Un nuovo vertice aggiunge un segmento.'],
  ['Infissi','Seleziona la parete. Imposta larghezza e altezza, poi verifica la quota del davanzale.','La finestra è alta 1,40 m, il davanzale è a 1 m. Dove arriva la sommità?','2,40 m','1,40 m','Somma altezza e quota del davanzale.'],
  ['Arredi','Seleziona un arredo per accedere alle proprietà. Per gli armadi, + e − modificano il numero di moduli.','Come accorci un armadio modulare?','Rimuovo un modulo con −','Cambio zoom','Lo zoom modifica solo la vista.']
@@ -31666,7 +31774,7 @@ const GuidedTour=(()=>{
  function help(){
   if(pick){stopPick();return}
   const d=sheet('Aiuto e percorsi guidati');
-  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 12 passi</button><button class="orGo" id="orTour">Primo rilievo · 8 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
+  d.insertAdjacentHTML('beforeend','<button class="orGo" id="orToolbarTour">Barra degli strumenti · 14 passi</button><button class="orGo" id="orTour">Primo rilievo · 8 passi</button><button id="orExplain">Spiegami uno strumento</button><button id="orReset">Riattiva suggerimenti</button><h3>Impara facendo</h3><small>Mini lezioni con una domanda di verifica</small>');
   by('orTour').onclick=()=>start();by('orReset').onclick=()=>{resetFeatureHints();close()};
   by('orExplain').onclick=()=>{close();pick=true;by('orHelp').setAttribute('aria-pressed','true');const p=document.createElement('button');p.id='orPick';p.textContent='Tocca un comando per scoprirlo · Annulla ×';p.onclick=stopPick;document.body.append(p)};
   courses.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=(seen()['lesson'+i]?'✓ ':'')+name+' ›';b.onclick=()=>lesson(i);d.append(b)});d.showModal()
@@ -31868,7 +31976,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.19",
+      version: "v1.0.20",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -31894,7 +32002,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.19 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.20 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -31995,7 +32103,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.19",
+      version: "v1.0.20",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -32040,7 +32148,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.19_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.20_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -33437,7 +33545,7 @@ function put(pt){
  else obj.distanceFromStart=+(d-(v.width||0)/2).toFixed(3);
  cancelTool(false);ProjectStore.emit('place');Utils.toast(tools[id].title+' · inserimento completato',1450);
 }
-const flag='or-guide-119',coach=$('prCoach'),ring=$('prRing');
+const flag='or-guide-120',coach=$('prCoach'),ring=$('prRing');
 let guidePos=-1,highlight,seenNow=false;
 const guiding=()=>guidePos>=0;
 const steps=[
@@ -33451,13 +33559,15 @@ const steps=[
  ['[data-tab="view3d"]','Passa al modello 3D','Trascina per ruotare il modello. Con più piani puoi scegliere il livello da modificare.'],
  ['[data-tab="schedules"]','Controlla le superfici','Apri gli abachi per controllare aree e volumi. Torna in pianta per continuare il rilievo.'],
  ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.'],
- ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg])
+ ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg]),
+ ['#btnThemeToggle','Cambia tema','Tocca il cubo per passare dal tema chiaro al tema scuro e viceversa.'],
+ ['#orHelp','La guida completa','Se vuoi saperne di più, <a href="https://openrilievo.it/guida-strumenti.html" target="_blank" rel="noopener">guarda la pagina dedicata</a>.<label id="hideGuide20"><input type="checkbox" id="noGuide20"> Non ripetere più queste istruzioni</label>']
 ];
 function stopGuide(done=false){
  if(!guiding())return;
  guidePos=-1;coach.hidden=ring.hidden=true;seenNow=true;
  highlight?.removeAttribute('aria-describedby');highlight=null;
- try{if(done)localStorage.setItem(flag,'yes')}catch{}
+ try{if(done){if($('noGuide20')?.checked)localStorage.setItem(flag,'yes');else if($('noGuide20')||localStorage.getItem(flag)!=='yes')localStorage.removeItem(flag)}}catch{}
 }
 function startGuide(pos=0){
  clearPress();closeMenu();hideHint();stopGuide();
@@ -33485,13 +33595,14 @@ function showStep(){
  if(!highlight||!highlight.offsetWidth){stepBy(1);return}
  highlight.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  highlight.setAttribute('aria-describedby','prStep');
- try{localStorage.setItem(flag,String(guidePos))}catch{}
+ try{if(localStorage.getItem(flag)!=='yes')localStorage.setItem(flag,String(guidePos))}catch{}
  coach.hidden=ring.hidden=false;
  coach.innerHTML='<header><b>Guida &nbsp; '+(guidePos+1)+' / '+steps.length+'</b><button id="prSkip" '+(end?'hidden':'')+'>Salta</button></header>'+
  '<div id="prStep" aria-live="polite"><strong>'+name+'</strong><p>'+text+'</p></div>'+
  '<footer><button id="prPrev" aria-label="Passaggio precedente" '+(!guidePos?'hidden':'')+'>←</button>'+
  '<div>'+steps.map((s,i)=>'<i class="'+(i===guidePos?'now':'')+'"></i>').join('')+'</div>'+
  '<button id="prNext">'+(end?'Fine ✓':'Avanti →')+'</button></footer>';
+ if(end){const check=$('noGuide20');try{check.checked=localStorage.getItem(flag)==='yes'}catch{}check.onchange=()=>{try{if(check.checked)localStorage.setItem(flag,'yes');else localStorage.removeItem(flag)}catch{}}}
  $('prSkip').onclick=()=>stopGuide(true);
  $('prNext').onclick=()=>stepBy(1);$('prPrev').onclick=()=>stepBy(-1);
  positionGuide();$('prNext').focus({preventScroll:true})
@@ -33982,7 +34093,7 @@ const Workshop=(()=>{
  }
  function sheet(title){
   const d=document.createElement('dialog');d.className='or19';d.setAttribute('aria-label',title);
-  d.innerHTML='<header><div><small>OpenRilievo BIM &nbsp; / &nbsp; v1.0.19</small><h2>'+esc(title)+'</h2></div><button aria-label="Chiudi" class="out19">✕</button></header><main></main><footer></footer>';
+  d.innerHTML='<header><div><small>OpenRilievo BIM &nbsp; / &nbsp; v1.0.20</small><h2>'+esc(title)+'</h2></div><button aria-label="Chiudi" class="out19">✕</button></header><main></main><footer></footer>';
   document.body.appendChild(d);d.querySelector('.out19').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();return d
  }
  function floor(id){
@@ -33999,14 +34110,16 @@ const Workshop=(()=>{
  }
  function init(){
   const p=$('qrPreset'),u=$('qrUse'),m=$('qrMat');
-  p.innerHTML=options(words([...uses,'Personalizzata']),'Soggiorno');
+  p.innerHTML=options(words([...uses,'Altro']),'Soggiorno');
   m.innerHTML=options(materials,'parquet');
   const auto=()=>{if(m.dataset.manual!=='1')m.value=mat(u.value)};
-  p.onchange=()=>{u.value=p.value==='Personalizzata'?'':p.value;if(!u.value)u.focus();auto()};
-  u.addEventListener('input',()=>{p.value=uses.includes(u.value)?u.value:'Personalizzata';auto()});
-  m.onchange=()=>m.dataset.manual='1';
-  const reset=document.createElement('button');reset.type='button';reset.className='btn sm';reset.textContent='Automatico';reset.onclick=()=>{delete m.dataset.manual;auto()};m.after(reset);
-  new MutationObserver(()=>{if(!$('modalQuickRoom').classList.contains('open')){delete m.dataset.manual;auto()}}).observe($('modalQuickRoom'),{attributes:true,attributeFilter:['class']});
+  function choose(){
+   const custom=p.value==='Altro';u.hidden=!custom;
+   u.value=custom?'':p.value;if(custom)u.focus();auto()
+  }
+  p.onchange=choose;u.addEventListener('input',auto);m.onchange=()=>m.dataset.manual='1';
+  const hint=document.createElement('small');hint.className='qrHint20';hint.textContent='Proposto in base alla destinazione. Puoi cambiarlo.';m.after(hint);
+  new MutationObserver(()=>{if(!$('modalQuickRoom').classList.contains('open')){delete m.dataset.manual;p.value='Soggiorno';choose()}}).observe($('modalQuickRoom'),{attributes:true,attributeFilter:['class']});
   window.addEventListener('keydown',e=>{if(e.key==='Home'&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.target.closest?.('input,textarea,select,button,[contenteditable=true]')&&!document.querySelector('dialog[open],.modal-backdrop.open')){e.preventDefault();fit()}});
   for(const canvas of [$('canvas2D'),$('canvas3D')]){
    let last=-1000;
@@ -34202,6 +34315,128 @@ const Workshop=(()=>{
 })();
 
 ;
+// Archivi portabili. Le tavole derivate non sostituiscono il modello modificabile.
+const Archive20=(()=>{
+ const $=id=>document.getElementById(id);
+ const paths={pdf:'allegati/planimetria.pdf',image:'allegati/sfondo.jpg',dxf:'allegati/riferimento.dxf'};
+ const schema={$schema:'https://json-schema.org/draft/2020-12/schema',title:'OpenRilievo BIM · struttura minima',type:'object',required:['rooms','walls','openings'],properties:{
+  projectId:{type:'string'},name:{type:'string'},rooms:{type:'array'},walls:{type:'array'},openings:{type:'array'},floors:{type:'array',items:{type:'object'}}}};
+ function csv(f){
+  const cell=v=>typeof v==='number'?v.toFixed(2).replace('.',','):Security.csvSafeCell(String(v??''));
+  const keys=['code','use','mat','net','ceil','gross','cuts','face','base','open'];
+  return '\uFEFFVano;Uso;Finitura;Pavimento m²;Soffitto m²;Pareti lorde m²;Fori m²;Pareti nette m²;Battiscopa m;Aperture\r\n'+Cad19.takeoff(f).map(r=>keys.map(k=>cell(r[k])).join(';')).join('\r\n')
+ }
+ async function extend(entries,m,opt,st){
+  if(m.isPartial)throw Error('Foto escluse dal backup. Riduci il peso delle immagini e riprova.');
+  m.profile=opt.complete?'completo':'progetto';m.extras=[];
+  const add=(name,value)=>{
+   const bytes=typeof value==='string'?new TextEncoder().encode(value):value;
+   entries.push({name,bytes});m.extras.push({path:name,bytes:bytes.length,sha256:Security.sha256Hex(bytes)})
+  };
+  add('LEGGIMI.txt','Apri lo ZIP senza estrarlo da Progetti → Apri progetto in OpenRilievo BIM.\r\nprogetto.json contiene il rilievo modificabile. schema.json descrive la struttura minima. Geometrie in metri.\r\nmanifest.json elenca foto, allegati e impronte SHA-256. Gli allegati sono copie dei file sorgente. Per visualizzarli come sfondo occorre ricaricarli e verificarne la scala.\r\nGli eventuali elaborati sono copie di consultazione, non dati da reimportare. I CSV sono in UTF-8. DXF in metri, annotazioni 1:100. Verifica le quantità prima dell’uso.\r\n');
+  add('schema.json',JSON.stringify(schema,null,2));
+  if(opt.complete){
+   add('elaborati/modello.ifc',Exporters.buildIFC4X3String());
+   ProjectStore.getAllFloorsData().forEach((f,i)=>{
+    const stem='elaborati/'+String(i+1).padStart(2,'0')+'_'+Security.safeId(f.code,'piano').replace(/[^a-zA-Z0-9_-]/g,'_');
+    add(stem+'.dxf',Cad19.write(Cad19.model(f,Cad19.standard(),100)));
+    add(stem+'.csv',csv(f))
+   })
+  }
+  const cv=$('canvas2D');
+  if(cv?.clientWidth&&cv.width&&cv.height&&st.rooms.length){
+   Plan2D.render();
+   const c=document.createElement('canvas'),s=Math.min(1,1200/Math.max(cv.width,cv.height));
+   c.width=Math.max(1,cv.width*s);c.height=Math.max(1,cv.height*s);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
+   const img=await new Promise(r=>c.toBlob(r,'image/png'));if(img)add('anteprima.png',new Uint8Array(await img.arrayBuffer()))
+  }
+  for(const [k,v] of Object.entries(ProjectStore.getSources20())){
+   if(!paths[k]||!(v instanceof Blob))throw Error('Allegato non disponibile. Ricarica il file sorgente.');
+   add(paths[k],new Uint8Array(await v.arrayBuffer()))
+  }
+  if(ProjectStore.state!==st||m.projectId!==ProjectStore.getActiveProjId())throw Error('Il progetto è cambiato durante il salvataggio')
+ }
+ function verify(files,m){
+  if(!Array.isArray(m.extras)||m.extras.length>120)throw Error('Elenco allegati non valido');
+  const src={},seen=new Set();
+  for(const e of m.extras){
+   const b=files.get(e.path);
+   if(seen.has(e.path)||!b||b.length!==e.bytes||Security.sha256Hex(b)!==e.sha256)throw Error('Allegato mancante o danneggiato in archivio');
+   seen.add(e.path);
+   for(const [k,path] of Object.entries(paths))if(e.path===path)src[k]=new Blob([b],{type:{pdf:'application/pdf',image:'image/jpeg',dxf:'application/dxf'}[k]})
+  }
+  return src
+ }
+ async function protect(blob,pwd){
+  if(blob.size>36*1024*1024)throw Error('Per la protezione con password riduci la copia sotto 36 MiB.');
+  const bytes=new Uint8Array(await blob.arrayBuffer());let txt='';
+  for(let i=0;i<bytes.length;i+=24576)txt+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+  const content=await Security.encryptProjectPayload(txt,pwd);
+  return Exporters.buildPortableZipBlob([{name:'contenuto.orsec.json',content}])
+ }
+ async function unlock(ab,pwd){
+  const files=await Exporters.parsePortableZip(ab),enc=files.get('contenuto.orsec.json');
+  if(!enc)return ab;
+  if(files.size!==1)throw Error('Archivio protetto non valido');
+  pwd=pwd??await UI.askInput('Apri progetto protetto','Password del progetto','','password');
+  if(!pwd)return null;
+  const raw=await Security.decryptProjectPayload(new TextDecoder().decode(enc),pwd);
+  return Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer
+ }
+ let busy=false;
+ async function save(complete){
+  if(busy)return;busy=true;
+  const msg=$('zipInfo20');
+  try{
+   let password='';
+   if($('lock20').checked){
+    password=await UI.askInput('Proteggi il progetto','Password di almeno 8 caratteri. Non è recuperabile.','','password');
+    if(!password)return;
+    if(password.length<8)throw Error('Inserisci almeno 8 caratteri');
+    if(password!==await UI.askInput('Conferma password','Ripeti la password','','password'))throw Error('Le password non coincidono')
+   }
+   msg.textContent='Preparazione del progetto…';
+   return await Exporters.downloadPortableZipWithPhotos({portable20:true,complete,password})
+  }catch(e){Utils.toast(e.message,5500)}finally{busy=false;msg.textContent=''}
+ }
+ function init(){
+  const show=(id='',focus=true)=>{
+   $('export20').hidden=!!id;
+   for(const f of ['ifc','gb']){
+    $(f+'Set20').hidden=f!==id;$(f+'20').setAttribute('aria-expanded',String(f===id))
+   }
+   if(focus)(id?$(id+'Set20').querySelector('button'):$('cad19')).focus()
+  };
+  for(const f of ['ifc','gb'])$(f+'20').onclick=()=>show(f);
+  document.querySelectorAll('.back20').forEach(b=>b.onclick=()=>show());
+  $('btnExportModal').addEventListener('click',()=>show('',false));
+  const box=$('fileChoices20'),file=$('file20');
+  function position(open){
+   file.setAttribute('aria-expanded',String(open));if(!open)return;
+   const r=file.getBoundingClientRect();
+   box.style.left=Math.max(4,Math.min(innerWidth-175,r.left))+'px';box.style.top=Math.min(innerHeight-105,r.bottom+5)+'px'
+  }
+  if(box.showPopover){
+   box.onbeforetoggle=e=>position(e.newState==='open');
+   box.onclick=()=>box.hidePopover()
+  }else{
+   document.body.append(box);box.hidden=true;
+   file.onclick=()=>{box.hidden=!box.hidden;position(!box.hidden)};
+   document.addEventListener('click',e=>{if(e.target!==file){box.hidden=true;position(false)}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'){box.hidden=true;position(false)}})
+  }
+  const bar=document.querySelector('.top-actions'),next=$('scrollTools20');
+  const update=()=>{next.hidden=bar.scrollWidth<=bar.clientWidth+(next.hidden?0:28)+1;
+   const end=bar.scrollLeft+bar.clientWidth>=bar.scrollWidth-3;
+   next.textContent=end?'‹':'›';next.setAttribute('aria-label',end?'Torna ai primi comandi':'Scorri i comandi a destra')};
+  next.onclick=()=>bar.scrollBy({left:next.textContent==='‹'?-bar.scrollWidth:bar.clientWidth*.8,behavior:'smooth'});
+  bar.addEventListener('scroll',update);new ResizeObserver(update).observe(bar);
+  new MutationObserver(update).observe(bar,{childList:true,attributes:true,subtree:true});update()
+ }
+ return {init,save,extend,verify,protect,unlock}
+})();
+
+;
 (function captureCleanDistributionTemplate() {
   try {
     if (typeof document !== "undefined" && document.documentElement) {
@@ -34217,7 +34452,7 @@ const Workshop=(()=>{
   } catch (_) {}
 })();
 window.addEventListener("DOMContentLoaded", () => {
-  UI.boot(); WallPhoto.init(); Triangulate.init(); DXFImporter.init(); OpeningReview.init(); FeedbackHub.init(); GuidedTour.init(); SurveyToolbar.init(); Workshop.init();
+  UI.boot(); WallPhoto.init(); Triangulate.init(); DXFImporter.init(); OpeningReview.init(); FeedbackHub.init(); GuidedTour.init(); SurveyToolbar.init(); Workshop.init(); Archive20.init();
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }

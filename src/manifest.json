@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.19",
+  "version": "v1.0.20",
   "modules": [
     "src/modules/00_header.js",
     "src/modules/01_Security.js",
@@ -38,6 +38,7 @@
     "src/modules/34_SurveyToolbar.js",
     "src/modules/35_Clip.js",
     "src/modules/36_Cad.js",
-    "src/modules/37_Workshop.js"
+    "src/modules/37_Workshop.js",
+    "src/modules/38_Archive.js"
   ]
 }

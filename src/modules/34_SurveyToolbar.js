@@ -260,7 +260,7 @@ function put(pt){
  else obj.distanceFromStart=+(d-(v.width||0)/2).toFixed(3);
  cancelTool(false);ProjectStore.emit('place');Utils.toast(tools[id].title+' · inserimento completato',1450);
 }
-const flag='or-guide-119',coach=$('prCoach'),ring=$('prRing');
+const flag='or-guide-120',coach=$('prCoach'),ring=$('prRing');
 let guidePos=-1,highlight,seenNow=false;
 const guiding=()=>guidePos>=0;
 const steps=[
@@ -274,13 +274,15 @@ const steps=[
  ['[data-tab="view3d"]','Passa al modello 3D','Trascina per ruotare il modello. Con più piani puoi scegliere il livello da modificare.'],
  ['[data-tab="schedules"]','Controlla le superfici','Apri gli abachi per controllare aree e volumi. Torna in pianta per continuare il rilievo.'],
  ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.'],
- ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg])
+ ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg]),
+ ['#btnThemeToggle','Cambia tema','Tocca il cubo per passare dal tema chiaro al tema scuro e viceversa.'],
+ ['#orHelp','La guida completa','Se vuoi saperne di più, <a href="https://openrilievo.it/guida-strumenti.html" target="_blank" rel="noopener">guarda la pagina dedicata</a>.<label id="hideGuide20"><input type="checkbox" id="noGuide20"> Non ripetere più queste istruzioni</label>']
 ];
 function stopGuide(done=false){
  if(!guiding())return;
  guidePos=-1;coach.hidden=ring.hidden=true;seenNow=true;
  highlight?.removeAttribute('aria-describedby');highlight=null;
- try{if(done)localStorage.setItem(flag,'yes')}catch{}
+ try{if(done){if($('noGuide20')?.checked)localStorage.setItem(flag,'yes');else if($('noGuide20')||localStorage.getItem(flag)!=='yes')localStorage.removeItem(flag)}}catch{}
 }
 function startGuide(pos=0){
  clearPress();closeMenu();hideHint();stopGuide();
@@ -308,13 +310,14 @@ function showStep(){
  if(!highlight||!highlight.offsetWidth){stepBy(1);return}
  highlight.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  highlight.setAttribute('aria-describedby','prStep');
- try{localStorage.setItem(flag,String(guidePos))}catch{}
+ try{if(localStorage.getItem(flag)!=='yes')localStorage.setItem(flag,String(guidePos))}catch{}
  coach.hidden=ring.hidden=false;
  coach.innerHTML='<header><b>Guida &nbsp; '+(guidePos+1)+' / '+steps.length+'</b><button id="prSkip" '+(end?'hidden':'')+'>Salta</button></header>'+
  '<div id="prStep" aria-live="polite"><strong>'+name+'</strong><p>'+text+'</p></div>'+
  '<footer><button id="prPrev" aria-label="Passaggio precedente" '+(!guidePos?'hidden':'')+'>←</button>'+
  '<div>'+steps.map((s,i)=>'<i class="'+(i===guidePos?'now':'')+'"></i>').join('')+'</div>'+
  '<button id="prNext">'+(end?'Fine ✓':'Avanti →')+'</button></footer>';
+ if(end){const check=$('noGuide20');try{check.checked=localStorage.getItem(flag)==='yes'}catch{}check.onchange=()=>{try{if(check.checked)localStorage.setItem(flag,'yes');else localStorage.removeItem(flag)}catch{}}}
  $('prSkip').onclick=()=>stopGuide(true);
  $('prNext').onclick=()=>stepBy(1);$('prPrev').onclick=()=>stepBy(-1);
  positionGuide();$('prNext').focus({preventScroll:true})

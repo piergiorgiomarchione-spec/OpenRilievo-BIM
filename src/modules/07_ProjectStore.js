@@ -132,7 +132,7 @@ const VillaTools=(()=>{
    document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
    document.addEventListener('change',e=>{
     if(e.target.id==='pickSched'){ProjectStore.switchFloor(e.target.value);Schedules.render()}
-    if(e.target.id==='floor3d'){const all=ProjectStore.getAllFloorsData(),z=id=>all.find(f=>f.id===id)?.elevation||0;
+    if(e.target.id==='floor3d'){if(e.target.value==='__new20'){e.target.value=ProjectStore.state.activeFloorId;ProjectStore.addFloor(true);Plan2D.fitView();return}const all=ProjectStore.getAllFloorsData(),z=id=>all.find(f=>f.id===id)?.elevation||0;
      const before=z(ProjectStore.state.activeFloorId);
      if(ProjectStore.switchFloor(e.target.value)){
        Plan2D.fitView();
@@ -546,7 +546,7 @@ const ProjectStore = (() => {
   function createDemoVillettaState(){return RCModel.build(false,createEmptyState)}
   function loadDemoVilletta() {
     ephemeralMode = false;
-    state = createDemoVillettaState();
+    sources20={}; state = createDemoVillettaState();
     state.layers.ABACHI_2D=false;document.getElementById("btnAbaco2D")?.classList.remove("active");
     activeProjId = "proj_demo_villetta";
     selected = null; inspectorOpen = false;
@@ -575,6 +575,7 @@ const ProjectStore = (() => {
     };
   }
 
+  let sources20 = {};
   let state = createDemoState(), selected = null, wallPreview = null, dxfUnderlay = null, lastOpWarn = "", microGapDiag = null, uncoveredRegions = [];
   let wallsLocked = false, multiWallMode = false, joinPickMode = false, selectedWallIds = new Set(), showGhostLowerFloor = true;
   const listeners = new Set(), historyByProject = new Map();
@@ -2608,7 +2609,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     const validated = Security.validateAndSanitizeProjectJSON(JSON.stringify(hit.data));
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
-    state = validated;
+    state = validated; sources20 = hit.sources20 || projectList.find(p=>p.id===(projId||activeProjId))?.sources20 || {}; dxfUnderlay=null;
     activeProjId = projId || state.projectId || activeProjId;
     state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
@@ -2681,7 +2682,7 @@ const ProjectStore = (() => {
             const rec = projectList.find(p => p && p.id === lastId && p.data && !p.data.isDemo);
             if (rec) {
               const sanitized = Security.validateAndSanitizeProjectJSON(JSON.stringify(rec.data));
-              state = sanitized;
+              state = sanitized; sources20 = rec.sources20 || {};
               activeProjId = rec.id;
               state.projectId = rec.id;
               switchHistoryBucket(activeProjId);
@@ -2856,7 +2857,7 @@ const ProjectStore = (() => {
     const contentSha256 = Security.sha256Hex(JSON.stringify(snapData));
     const rec = {
       id: targetProjId, rev: targetRev, updatedAt: state.updatedAt,
-      contentSha256, data: snapData
+      contentSha256, sources20: {...sources20}, data: snapData
     };
     saveStatus = { ...saveStatus, state: "saving", lastError: null };
     updateSaveIndicator();
@@ -2871,7 +2872,8 @@ const ProjectStore = (() => {
         } catch (err) { idbErr = err; }
       } else { idbErr = new Error("IndexedDB non disponibile"); }
 
-      if (attachments.length && !idbOk) {
+      if ((attachments.length || Object.keys(rec.sources20||{}).length) && !idbOk) {
+        Utils.toast("Impossibile salvare tutti gli allegati nel browser. Conserva lo ZIP su disco.",5500);
         return {ok:false, error: idbConflict ? "Conflitto tra versioni. Importa una copia separata." :
           (idbErr?.message || "Archivio non disponibile per le foto")};
       }
@@ -2978,7 +2980,7 @@ const ProjectStore = (() => {
     }
     clearTimeout(saveT);
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
-    state = validated;
+    state = validated; sources20 = rec.sources20 || {}; dxfUnderlay=null;
     activeProjId = rec.id; state.projectId = rec.id;
     switchHistoryBucket(activeProjId);
     committedRev = Number(rec.rev || state.revision || 1);
@@ -3010,7 +3012,7 @@ const ProjectStore = (() => {
 
   async function importProjectJSON(rawText, opts = {}) {
     const prevSnapshot = {
-      state: JSON.parse(JSON.stringify(state)),
+      sources20, dxfUnderlay, state: JSON.parse(JSON.stringify(state)),
       activeProjId,
       ephemeralMode,
       committedRev,
@@ -3055,7 +3057,7 @@ const ProjectStore = (() => {
         throw new Error("Backup parziale. Importalo come copia separata.");
       const mediaReport = { restored: attachments.length, failed:0 };
       ephemeralMode = false;
-      state = clean;
+      state = clean; sources20 = opts.sources20 || {}; dxfUnderlay=null;
       activeProjId = targetId;
       state.projectId = targetId;
       state.isDemo = false;
@@ -3079,7 +3081,7 @@ const ProjectStore = (() => {
         saveRes
       };
     } catch (err) {
-      state = prevSnapshot.state;
+      state = prevSnapshot.state; sources20=prevSnapshot.sources20; dxfUnderlay=prevSnapshot.dxfUnderlay;
       activeProjId = prevSnapshot.activeProjId;
       ephemeralMode = prevSnapshot.ephemeralMode;
       committedRev = prevSnapshot.committedRev;
@@ -3170,7 +3172,7 @@ const ProjectStore = (() => {
     ephemeralMode = false;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = previewDemo(index);
+    sources20={}; state = previewDemo(index);
     activeProjId = "proj_demo"; state.projectId = activeProjId;
     switchHistoryBucket(activeProjId);
     clearHistoryBucket(activeProjId);
@@ -3338,7 +3340,7 @@ const ProjectStore = (() => {
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     ephemeralMode = false;
     const newId = Utils.uid("proj");
-    state = createEmptyState(); dxfUnderlay = null;
+    sources20={}; state = createEmptyState(); dxfUnderlay = null;
     state.projectId = newId; activeProjId = newId;
     switchHistoryBucket(newId); clearHistoryBucket(newId);
     committedRev = 0; dirtyRev = 0;
@@ -3826,7 +3828,7 @@ const ProjectStore = (() => {
     ephemeralMode = true;
     if (typeof CV360 !== "undefined" && CV360.resetForContext) CV360.resetForContext();
     dxfUnderlay = null;
-    state = createEmptyState();
+    sources20={}; state = createEmptyState();
     state.isDemo = false;
     state.name = sandboxName;
     activeProjId = "proj_guided_ephemeral";
@@ -3844,7 +3846,7 @@ const ProjectStore = (() => {
     clearTimeout(saveT);
     ephemeralMode = !!opts.ephemeral;
     dxfUnderlay = null;
-    state = createEmptyState();
+    sources20={}; state = createEmptyState();
     if (opts.roomHeight !== undefined) state.roomHeight = Number(opts.roomHeight);
     if (opts.northDeg !== undefined) state.northDeg = Number(opts.northDeg);
     activeProjId = opts.projectId || (ephemeralMode ? "proj_guided_ephemeral" : Utils.uid("proj"));
@@ -3873,7 +3875,13 @@ const ProjectStore = (() => {
     startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
-    get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
+    getSources20:()=>({...sources20}), setSource20(kind,file){
+      if(!['pdf','dxf','image'].includes(kind))return;
+      if(file instanceof Blob)sources20[kind]=file;else delete sources20[kind];
+      if(kind==='pdf')delete sources20.image;
+      if(kind==='image')delete sources20.pdf;
+      scheduleAutoSave();
+    }, get dxfUnderlay() { return dxfUnderlay; }, set dxfUnderlay(u) { dxfUnderlay = u; listeners.forEach(fn => fn(state, selected, "underlay")); }, previewCloseRoom, commitWallPreview, setSelected, deleteSelected, initDB, saveNow, saveAsNewProject, loadProjectById, importProjectJSON, deleteProjectById, refreshProjectList, getRevisionHistory, restoreRevision, getLastReconciliationInfo: () => lastReconciliationInfo, reorderFloor, syncElevatorsAfterFloorChange, getProjectList: () => projectList, getActiveProjId: () => activeProjId, isEphemeralMode: () => ephemeralMode, enterEphemeralSandbox, resetEmptyImmediate, createEmptyState, previewDemo, resetDemo, loadDemoVilletta, clearAllForNewSurvey, getSaveStatus: () => ({ ...saveStatus }), getLastMicroGapReport: () => lastMicroGapReport, getLastUncoveredScanInfo: () => lastUncoveredScanInfo
   };
 })();
 

@@ -37,7 +37,7 @@ async function open(mode='',mobile=false){
  await page.waitForSelector('#prCoach')
  await page.click('#prSkip')
  await page.evaluate(()=>{UI.setAppMode('expert',{persist:false,notify:false});UI.switchTab('view3d')})
- await page.click('#btn3DWallLabels')
+ await page.waitForSelector('.wall-red');await page.click('#btn3DWallLabels');await page.waitForSelector('.wall-red',{state:'hidden'});await page.click('#btn3DWallLabels')
  await page.waitForSelector('.wall-red')
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))))
  return page

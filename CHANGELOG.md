@@ -1,3 +1,10 @@
+## v1.0.20 · 20 dicembre 2026
+
+- Due salvataggi ZIP riapribili, con protezione facoltativa. Il completo aggiunge IFC, DXF e abachi.
+- Barra più compatta, tema dal cubo, gestione dei piani e guida in 14 passaggi.
+- Vani e quote attivi nelle demo 3D, pavimenti automatici e destinazione libera con Altro.
+- Esportazione per famiglie, DXF a 1:100 e collegamenti ai report storici.
+
 ## v1.0.19 · 20 dicembre 2026
 
 - Motore WebGL 2 con vista multipiano, selezione per etichetta e finiture dei vani.
