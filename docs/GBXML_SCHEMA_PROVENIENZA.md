@@ -1,4 +1,4 @@
-# Verifica 1.0.18
+# Verifica 1.0.19
 
 La procedura verifica i due XSD e le loro impronte prima di convalidare gli esempi. Gli schemi rimangono presso l’editore. Le impronte sono calcolate sui byte dei file scaricati, prima della lettura XML. Per il 6.01 si conservano anche i ritorni a capo CRLF e l’istruzione xml-stylesheet. Il confronto con la copia locale usata in precedenza ha confermato che le regole dello schema sono identiche.
 

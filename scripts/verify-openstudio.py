@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 import openstudio as os
 ns="{http://www.gbxml.org/schema}"
 for name,expected in [("Appartamento",(1,7,39,13)),("Villetta",(2,18,107,32)),("Palazzina",(4,60,328,94))]:
-    path=Path("examples",name+"_v1.0.18_gbXML_703.xml")
+    path=Path("examples",name+"_v1.0.19_gbXML_703.xml")
     xml=ET.parse(path)
     items=lambda k:xml.findall(".//"+ns+k)
     assert xml.getroot().get('version')=='7.03'

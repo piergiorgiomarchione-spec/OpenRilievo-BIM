@@ -144,6 +144,10 @@ const UI = (() => {
     mm.style.left = Utils.clamp(pos.x, 112, Math.max(112, ws.width - 112)) + "px";
     mm.style.top = Utils.clamp(pos.y, 48, Math.max(80, ws.height - 56)) + "px";
 
+    if(activeTab==="plan2d"&&sel.type==="room"){
+      mm.style.top="0px";mm.style.left="62px";
+      mm.style.transform="translate(-50%, 52px)";
+    }
     const isBgSel = sel.type === "bgplan";
     const isNorthSel = sel.type === "north";
     const canRot = (!isBgSel && (isNorthSel || sel.type === "furniture" || sel.type === "column" || sel.type === "stair" || (sel.type === "opening" && obj.kind === "door" && obj.doorType!=="basculante")));
@@ -546,16 +550,18 @@ const UI = (() => {
       bDiv.style.display = "flex"; bDiv.style.flexDirection = "row"; bDiv.style.gap = "6px"; bDiv.style.flexWrap = "wrap";
       const okBtn = document.createElement("button"); okBtn.className = "btn sm primary"; okBtn.textContent = "✓ Conferma Orientamento Nord";
       okBtn.onclick = () => { ProjectStore.snapshot(); st.northConfirmed = true; ProjectStore.emit("north_ok"); Utils.toast("🧭 Nord confermato (" + Math.round(st.northDeg||0) + "°)"); };
-      const rstBtn = document.createElement("button"); rstBtn.className = "btn sm"; rstBtn.textContent = "↺ Ripristina Posizione";
-      rstBtn.onclick = () => { ProjectStore.snapshot(); st.northPos = null; ProjectStore.emit("north_rst"); Utils.toast("🧭 Posizione Nord ripristinata"); };
+      const rstBtn = document.createElement("button"); rstBtn.className = "btn sm"; rstBtn.textContent = "↺ Azimut 0°";
+      rstBtn.onclick = () => { ProjectStore.snapshot(); st.northDeg=0; st.northConfirmed=true; ProjectStore.emit("north_rst"); Utils.toast("🧭 Nord a 0°"); };
       bDiv.append(okBtn, rstBtn); body.appendChild(bDiv);
     } else if (sel.type === "room" || sel.type === "room_vertex") {
       const m = Utils.computeRoomNetArea(obj, st.walls, st.columns), isExt = Utils.isRoomExternal(obj);
-      const curMat = Textures.resolveKey(obj.floorMat || "parquet");
+      const curMat = obj.floorMat==="gres"?"gres":Textures.resolveKey(obj.floorMat || "parquet");
       const rai = Utils.computeRoomRAI(obj, st.walls, st.openings, st.rooms, Schedules.getRaiRatio(), Schedules.getGlassFactor());
       title.textContent = `🏷️ ${obj.code} • S=${m.netArea.toFixed(2)} m²`;
-      addT("Codice",obj.code,v=>obj.code=v); addT("Destinazione",obj.use,v=>obj.use=v);
-      addS("Superficie / Pavimento", curMat, [["ceramica","Ceramica"],["parquet","Parquet"],["marmo","Marmo"],["cotto","Cotto / Esterno"],["altro","Altro"]], v => obj.floorMat = v);
+      addT("Codice",obj.code,v=>obj.code=v); addS("Destinazione",obj.use,[...new Set([obj.use,...Workshop.uses,"Altro"])].map(k=>[k,k]),v=>Workshop.changeUse(obj,v));
+      if(obj.use==="Altro"||!Workshop.uses.includes(obj.use))addT("Nome personalizzato",obj.use,v=>Workshop.changeUse(obj,v));
+      addS("Superficie / Pavimento", curMat, [["gres","Gres"],["ceramica","Ceramica"],["parquet","Parquet"],["marmo","Marmo"],["cotto","Cotto / Esterno"],["altro","Altro"]], v => {obj.floorMat=v;obj.floorManual=true});
+      addS("Associazione",obj.floorManual?"manual":"auto",[["auto","Automatica"],["manual","Manuale"]],v=>{obj.floorManual=v==="manual";if(!obj.floorManual)Workshop.changeUse(obj,obj.use)});
       if (curMat === "altro") addT("Specifica Pavimento", obj.floorMatCustom || "", v => obj.floorMatCustom = v);
       addN("Altezza (m)",obj.height,0.05,v=>obj.height=Utils.clamp(v,1.5,6));
       if (!isExt) {
@@ -1505,10 +1511,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       if (tp && tp.classList.contains("open") && !tp.contains(e.target) && !e.target.closest("#btnToolsMenu")) closeToolsPopover();
     });
     document.getElementById("btnGoSetNorth2D").addEventListener("click", () => {
-      closeModals(); switchTab("plan2d");
+      closeModals(); switchTab("view3d");
       ProjectStore.setSelected({ type: "north", id: "north" }, true);
-      Plan2D.fitView();
-      Utils.toast("🧭 Ruota la Freccia Nord sul 2D o inserisci l'azimut, poi conferma!", 3200);
+      Utils.toast("Imposta l’azimut del Nord e conferma.",3200);
     });
     document.getElementById("btnConfirmCurrentNorth").addEventListener("click", () => {
       ProjectStore.snapshot(); ProjectStore.state.northConfirmed = true; ProjectStore.emit("north_confirm");
@@ -1864,7 +1869,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     });
     document.getElementById("btn3DWallLabels").addEventListener("click", () => {
       const on = WebGL3D.toggleWallLabels();
-      Utils.toast(on ? "Quote Muri 3D visibili" : "Quote Muri 3D nascoste (vista pulita)");
+      Utils.toast(on ? "Quote di tutte le pareti" : "Tocca un vano per misurarlo");
     });
     document.getElementById("btnFloor2D3D").addEventListener("click", () => {
       const on = WebGL3D.toggleFloor2DSheet();
@@ -1962,7 +1967,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       st.rooms.push({
         id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
         code, use, isExternal: /balcon|terraz|loggi|patio|estern|portic/i.test(use+" "+code),
-        floorMat: mat, height: H, dimSource: "observed",
+        floorMat: mat, floorManual:document.getElementById("qrMat").dataset.manual==="1", height: H, dimSource: "observed",
         poly: [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]
       });
       ProjectStore.emit("quick_room"); Plan2D.fitView();
@@ -2041,8 +2046,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const wrap=document.getElementById("floorCtrlWrap");
     if(wrap)wrap.classList.toggle("singleFloor",allFl.length<2);
     const dxfOne=document.getElementById("dxfOne"), dxfAll=document.getElementById("dxfAll");
-    if(dxfOne)dxfOne.textContent="DXF · Piano attivo "+(allFl.find(f=>f.id===st.activeFloorId)?.code||'PT');
-    if(dxfAll){dxfAll.hidden=allFl.length<2;dxfAll.textContent="ZIP · Tutti i piani ("+allFl.length+" DXF)";}
+    if(dxfOne)dxfOne.textContent="DXF classico · Piano attivo "+(allFl.find(f=>f.id===st.activeFloorId)?.code||'PT');
+    if(dxfAll){dxfAll.hidden=allFl.length<2;dxfAll.textContent="ZIP classico · Tutti i piani ("+allFl.length+" DXF)";}
     const f3=document.getElementById("floor3d"); if(f3&&flSel){f3.innerHTML=flSel.innerHTML;f3.value=st.activeFloorId;f3.hidden=flSel.options.length<2}
     const bAllFl3D = document.getElementById("btnAllFloors3D");
     if(bAllFl3D){bAllFl3D.classList.toggle("active",!!WebGL3D.showAllFloors3D);bAllFl3D.setAttribute("aria-pressed",String(!!WebGL3D.showAllFloors3D));}
@@ -2493,7 +2498,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
     const bAb0 = document.getElementById("btnAbaco2D"); if (bAb0) bAb0.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));
-    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(true); WebGL3D.syncFloor2DBtn(); }
+    if (typeof WebGL3D !== "undefined") { WebGL3D.setBgTheme3D("light"); WebGL3D.setWallLabels(false); WebGL3D.syncFloor2DBtn(); }
     let savedMode = null;
     try { savedMode = localStorage.getItem("openrilievo_app_mode_v1_48"); } catch (_) {}
     let isGuidedParam = false;

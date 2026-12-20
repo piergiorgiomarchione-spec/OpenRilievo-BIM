@@ -1,4 +1,4 @@
-// Regressioni pubblicazione 1.0.18. Avvio dalla radice con Playwright.
+// Regressioni pubblicazione 1.0.19. Avvio dalla radice con Playwright.
 import assert from "node:assert/strict"
 import {chromium} from "playwright"
 import {pathToFileURL} from "node:url"
@@ -8,7 +8,7 @@ try{
  const p=await b.newPage({viewport:{width:320,height:680},hasTouch:true,isMobile:true})
  p.on('pageerror',e=>errors.push(String(e)))
  p.setDefaultTimeout(7500)
- await p.addInitScript(()=>{localStorage.setItem('orRC2_intro','1');localStorage.setItem('or-guide-116','yes')})
+ await p.addInitScript(()=>{localStorage.setItem('orRC2_intro','1');localStorage.setItem('or-guide-119','yes')})
  await p.goto(pathToFileURL('app.html').href)
  await p.waitForSelector('#modeLauncher.open')
  await p.evaluate(()=>{UI.setAppMode('expert',{closeLauncher:true,notify:false,persist:false});UI.switchTab('plan2d');ProjectStore.resetDemo(0)})

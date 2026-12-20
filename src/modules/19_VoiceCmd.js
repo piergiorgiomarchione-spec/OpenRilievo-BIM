@@ -494,7 +494,8 @@ const VoiceCmd = (() => {
         const rawU = mUse[1].trim();
         const niceU = rawU[0].toUpperCase() + rawU.slice(1);
         ProjectStore.snapshot();
-        rRes.room.use = niceU;
+        if(typeof Workshop!=='undefined')Workshop.changeUse(rRes.room,niceU);
+        else rRes.room.use = niceU;
         rRes.room.isExternal = /balcon|terraz|loggi|estern/.test(rawU);
         ProjectStore.emit("voice_room_rename");
         Utils.toast(`🏷️ ${rRes.room.code} rinominato in "${rRes.room.use}"`);
@@ -510,7 +511,7 @@ const VoiceCmd = (() => {
       }
       if (rRes.room && mat) {
         ProjectStore.snapshot();
-        rRes.room.floorMat = mat;
+        rRes.room.floorMat = mat; rRes.room.floorManual = true;
         ProjectStore.emit("voice_room_mat");
         Utils.toast(`🎨 Pavimento ${rRes.room.code} impostato su ${Textures.getMaterial(mat).label}`);
         return { ok: true, intent: "room_mat" };

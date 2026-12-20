@@ -939,7 +939,7 @@ const DXFImporter = (() => {
     sumEl.className = "tri-status ok";
     const skipTxt = parsedDoc.skippedLayoutCount ? ` • -${parsedDoc.skippedLayoutCount} Layout` : "";
     const ignTxt = a.ignoredSingleCount ? ` • -${a.ignoredSingleCount} linee sing./X` : "";
-    sumEl.textContent = `✅ ${a.walls.length} muri • ${nDoors} porte • ${nWins} fin./varchi • ${nObjs} ogg. • ${a.rooms.length} vani (${a.planW.toFixed(1)}×${a.planH.toFixed(1)}m • ${uLbl}${skipTxt}${ignTxt})`;
+    sumEl.textContent = `✅ ${a.walls.length} muri • ${nDoors} porte • ${nWins} fin./aperture • ${nObjs} ogg. • ${a.rooms.length} vani (${a.planW.toFixed(1)}×${a.planH.toFixed(1)}m • ${uLbl}${skipTxt}${ignTxt})`;
     if(a.omitted)sumEl.textContent+=" · Sfondo limitato a 14.000 segmenti. Esclusi "+a.omitted+".";
     if(a.complexRooms)sumEl.textContent+=" · Contorni complessi da tracciare manualmente — "+a.complexRooms;
     if(a.rooms.length)sumEl.textContent+=" · Verifica i contorni stimati prima di confermare.";
@@ -1078,7 +1078,7 @@ const DXFImporter = (() => {
     const nObj = a.furniture.length + a.electrical.length + a.columns.length + a.stairs.length;
     if (document.getElementById("dxfImpReviewStep").checked && st.openings.length > 0) {
       OpeningReview.start(true);
-      Utils.toast(`🔍 Verifica Varchi attiva (${st.openings.length} varchi): tocca un box colorato in 2D o 3D per cambiare tipo, oppure premi ✅ Accetta Tutto!`, 4400);
+      Utils.toast(`🔍 Verifica Aperture attiva (${st.openings.length} aperture): tocca un box colorato in 2D o 3D per cambiare tipo, oppure premi ✅ Accetta Tutto!`, 4400);
     } else {
       Utils.toast(`✅ DXF importato: ${a.walls.length} muri, ${a.openings.length} aperture, ${nObj} oggetti, ${a.rooms.length} vani! (↶ Annulla)`, 3800);
     }

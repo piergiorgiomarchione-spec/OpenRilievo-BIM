@@ -30,7 +30,7 @@ try{
   await m.tap('#prNext')
  }
  assert(!await m.isVisible('#prCoach'))
- assert.equal(await m.evaluate(()=>localStorage.getItem('or-guide-116')),'yes')
+ assert.equal(await m.evaluate(()=>localStorage.getItem('or-guide-119')),'yes')
  const client=await m.context().newCDPSession(m)
  const touch=(type,[x,y])=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
  await touch('touchStart',await point(m,'#slot2'));await m.waitForTimeout(425)
@@ -107,10 +107,11 @@ try{
   return Math.abs(w.height-.20-Number(e.dataset.elevation))<.001 && Number(e.dataset.offset)===Utils.getWallOffsets(w).dIn
  }))
  assert(checks.length>=10&&checks.every(Boolean))
- for(const yes of [true,false]){
-  await p.click('#btnStudio3D')
+ assert.equal(await p.getAttribute("#btnStudio3D","aria-pressed"),"true")
+ for(const yes of [false,true]){
+  assert.equal(await p.isVisible('#btnStudio3D'),false);await p.evaluate(()=>document.getElementById('btnStudio3D').click())
   assert.equal(await p.getAttribute('#btnStudio3D','aria-pressed'),String(yes))
-  assert.equal(await p.evaluate(()=>canvas3D.getContext('webgl').getError()),0)
+  assert.equal(await p.evaluate(()=>(canvas3D.getContext('webgl2')||canvas3D.getContext('webgl')).getError()),0)
  }
  console.log('Filo interno e quota -20 cm su '+checks.length+' pareti, Luce studio e vista veloce OK')
  await p.evaluate(()=>{UI.switchTab('plan2d');ProjectStore.resetDemo(0);UI.switchTab('view3d');WebGL3D.setRoomLabels(false);WebGL3D.setWallLabels(true);WebGL3D.resetCamera()})

@@ -1,3 +1,9 @@
+## v1.0.19 · 20 dicembre 2026
+
+- Motore WebGL 2 con vista multipiano, selezione per etichetta e finiture dei vani.
+- Configuratore DXF, standard CAD locale, quantità e planimetrie sperimentali per DOCFA. [Uso e limiti](docs/v1.0.19.md).
+- Guida al primo utilizzo, comandi di centratura e aggiornamenti del sito.
+
 ## v1.0.18 · 19 dicembre 2026
 
 - Revisione interfaccia. Demo visibili e richiudibili, logo dalla pianta al volume e ritorno, versione sotto il simbolo. Impronte allineate ai file della revisione ce328f8.

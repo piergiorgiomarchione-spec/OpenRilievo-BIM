@@ -337,6 +337,84 @@ const Utils = (() => {
     const m = polygonMetrics(poly);
     return m.area > 0.20 ? poly : null;
   }
+  // Vani: punti di ancoraggio e quote del contorno, comuni alle due viste.
+  function roomAnchor(rm) {
+    const poly=rm.poly, m=polygonMetrics(poly);
+    const center={x:m.cx,y:m.cy};
+    let best=center, clearance=-1;
+    function test(x,y){
+      if(!pointInPoly(x,y,poly))return;
+      let d=Infinity;
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length];
+        d=Math.min(d,projectPointOnSegment(x,y,a.x,a.y,b.x,b.y).dist);
+      }
+      if(d>clearance){best={x,y};clearance=d}
+    }
+    test(center.x,center.y);
+    if(clearance>.32)return best;
+    // Scan through the interior, including narrow and concave rooms.
+    const ys=[...new Set(poly.map(p=>p.y))].sort((a,b)=>a-b);
+    for(let i=1;i<ys.length;i++){
+      const y=(ys[i-1]+ys[i])/2,xs=[];
+      poly.forEach((a,j)=>{
+        const b=poly[(j+1)%poly.length];
+        if((a.y>y)!==(b.y>y))xs.push(a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y));
+      });
+      xs.sort((a,b)=>a-b);
+      for(let j=1;j<xs.length;j+=2)test((xs[j-1]+xs[j])/2,y);
+    }
+    return best;
+  }
+  function roomDimensions(rm,walls) {
+    const pts=rm.poly;
+    const sign=Math.sign(pts.reduce((s,p,i)=>{
+      const q=pts[(i+1)%pts.length];return s+p.x*q.y-q.x*p.y;
+    },0))||1;
+    const sides=pts.map((a,i)=>{
+      const b=pts[(i+1)%pts.length],len=dist2D(a,b)||1e-8;
+      const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,nx=-uy*sign,ny=ux*sign;
+      const at=(x,y)=>(x-a.x)*ux+(y-a.y)*uy;
+      const matches=[];
+      for(const w of walls){
+        const s=at(w.x1,w.y1),t=at(w.x2,w.y2);
+        const lo=Math.max(0,Math.min(s,t)),hi=Math.min(len,Math.max(s,t));
+        if(hi-lo<.025||Math.abs((w.x2-w.x1)*nx+(w.y2-w.y1)*ny)>.02)continue;
+        const d=(w.x1-a.x)*nx+(w.y1-a.y)*ny;
+        const off=getWallOffsets(w),v=wallVec(w),dir=v.nx*nx+v.ny*ny;
+        const face=d+Math.max(off.dIn*dir,off.dOut*dir);
+        if(Math.abs(face)>.04&&(rm.isTrueInner||Math.abs(d)>.035))continue;
+        matches.push({w,lo,hi,face});
+      }
+      matches.sort((p,q)=>Math.abs(p.face)-Math.abs(q.face)||q.hi-q.lo-(p.hi-p.lo));
+      const shift=rm.isTrueInner?0:Math.max(0,matches[0]?.face||0);
+      return {a:{x:a.x+nx*shift,y:a.y+ny*shift},ux,uy,nx,ny,matches};
+    });
+    const corners=sides.map(({a,ux,uy},i)=>{
+      const {a:b,ux:v,uy:t}=sides[(i+sides.length-1)%sides.length];
+      const p=lineIntersect(a.x,a.y,a.x+ux,a.y+uy,b.x,b.y,b.x+v,b.y+t);
+      return p&&dist2D(p,a)<1?p:a;
+    });
+    return sides.map((s,i)=>{
+      const a=corners[i],b=corners[(i+1)%sides.length];
+      return {...s,a,b,len:dist2D(a,b)};
+    }).filter(e=>e.len>.025);
+  }
+  // Nearest usable stretch of masonry to the centre, in metres along the wall.
+  function wallCardPosition(w,ops,lo,hi){
+    let start=lo,best=null,score=Infinity;
+    function consider(end){
+      if(end-start<.16)return;
+      const mid=(lo+hi)/2,p=clamp(mid,start+Math.min(.24,(end-start)/2),end-Math.min(.24,(end-start)/2));
+      const cost=Math.abs(p-mid)+Math.max(0,.48-(end-start));
+      if(cost<score){score=cost;best=p}
+    }
+    for(const o of ops.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart)){
+      consider(Math.min(hi,o.distanceFromStart));
+      start=Math.max(start,o.distanceFromStart+o.width);
+    }
+    consider(hi);return best;
+  }
   function computeRoomNetArea(rm, walls, columns) {
     const m = polygonMetrics(rm && rm.poly);
     if (!rm || !rm.poly || rm.poly.length < 3) return { grossArea: 0, netArea: 0, deductedArea: 0, perim: 0, cx: 0, cy: 0 };
@@ -1453,7 +1531,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { roomAnchor, roomDimensions, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

@@ -1,10 +1,16 @@
 # Risultati e Sperimentazioni (Evidenze) — OpenRilievo BIM
 
-- **Data aggiornamento:** 19 dicembre 2026
-- **Versione corrente:** `v1.0.18`
+- **Data aggiornamento:** 20 dicembre 2026
+- **Versione corrente:** `v1.0.19`
 - **Stato raccolta evidenze:** **In fase di raccolta** *(coerente con la domanda di partecipazione ai Premi Agenda Digitale 2026)*
 - **Provenienza:** progetto open-source autofinanziato a titolo personale (Piergiorgio Marchione, `piergiorgiomarchione@gmail.com`)
 - **URL per Agenda Digitale 2026:** https://openrilievo.it/
+
+## Controlli tecnici del 20 dicembre 2026
+
+Le 20 sezioni di test automatici e i 21 script per Chromium includono prove sul configuratore CAD a 390 e 1280 pixel. Il confronto delle 1.400 scene sintetiche con il riferimento RC3 ha riprodotto le stesse classificazioni e annotazioni geometriche. Sono prove di regressione su un insieme noto. L’accuratezza su nuovi rilievi e il risparmio di tempo sul campo richiedono misure indipendenti.
+
+La lettura con ezdxf di 40 esportazioni, incluse più scale e ripetizioni, ha dato zero errori e zero riparazioni. I campioni DXF per DOCFA rimangono sperimentali. Gli esempi gbXML 7.03 delle tre demo sono stati importati in OpenStudio 3.11.0 senza errori o avvisi del traduttore. [Istruzioni e limiti](v1.0.19.md).
 
 ---
  

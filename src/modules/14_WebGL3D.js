@@ -1,7 +1,1096 @@
 const WebGL3D = (() => {
-  const canvas = document.getElementById("canvas3D"), gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: true });
+  const canvas=document.getElementById("canvas3D");
+  const opts={antialias:true,alpha:false,depth:true,preserveDrawingBuffer: true};
+  const gl2=canvas.getContext("webgl2",opts),isGL2=!!gl2,gl=gl2||canvas.getContext("webgl",opts);
+const WebGL3D_IntegrationContract = {
+  // Mapping 10-float (vecchio motore / Desktop12.ceiling) -> 12-float (nuovo WebGL2 Engine)
+  upgradeLegacyTris10To12(tris10, matId = 0, pickId = 0, targetArray = [], start = 0, end = tris10.length, dz = 0) {
+    for (let i = start; i + 9 < end; i += 10) {
+      targetArray.push(
+        tris10[i], tris10[i+1]+dz, tris10[i+2],       // x, y_up, z (= -planY)
+        tris10[i+3], tris10[i+4], tris10[i+5],     // nx, ny, nz
+        tris10[i+6], tris10[i+7], tris10[i+8], tris10[i+9], // r, g, b, a
+        matId, pickId
+      );
+    }
+    return targetArray;
+  },
+
+  // Mapping materiali OpenRilievo (rm.floorMat) -> matId procedurale GLSL
+  floorMatToShaderId(floorMat) {
+    switch (String(floorMat || "").toLowerCase()) {
+      case "parquet":  return [1, [0.76, 0.60, 0.42, 1]];
+      case "ceramica": return [2, [0.85, 0.89, 0.91, 1]];
+      case "marmo": return [9, [0.88, 0.87, 0.84, 1]];
+      case "cotto":    return [3, [0.74, 0.56, 0.46, 1]];
+      default:         return [0, [0.86, 0.87, 0.88, 1]];
+    }
+  },
+
+  // Lettura orientamento Nord da ProjectStore.state (compatibile con modalNorthAlert / SiteClimate)
+  getNorthDeg(state) {
+    const v = Number(state?.northDeg ?? state?.site?.northDeg ?? 0);
+    return Number.isFinite(v) ? ((v % 360) + 360) % 360 : 0;
+  },
+
+};
+const M4 = {
+  create: () => new Float32Array(16),
+  identity(out = new Float32Array(16)) {
+    out.fill(0); out[0] = out[5] = out[10] = out[15] = 1; return out;
+  },
+  multiply(out, a, b) {
+    const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],
+          a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+    for (let i = 0; i < 4; i++) {
+      const b0=b[i*4],b1=b[i*4+1],b2=b[i*4+2],b3=b[i*4+3];
+      out[i*4]   = b0*a00 + b1*a10 + b2*a20 + b3*a30;
+      out[i*4+1] = b0*a01 + b1*a11 + b2*a21 + b3*a31;
+      out[i*4+2] = b0*a02 + b1*a12 + b2*a22 + b3*a32;
+      out[i*4+3] = b0*a03 + b1*a13 + b2*a23 + b3*a33;
+    }
+    return out;
+  },
+  perspective(out, fovy, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovy * 0.5), nf = 1 / (near - far);
+    out.fill(0);
+    out[0] = f / aspect; out[5] = f;
+    out[10] = (far + near) * nf; out[11] = -1;
+    out[14] = 2 * far * near * nf;
+    return out;
+  },
+  ortho(out, l, r, b, t, n, f) {
+    const lr = 1 / (l - r), bt = 1 / (b - t), nf = 1 / (n - f);
+    out.fill(0);
+    out[0] = -2 * lr; out[5] = -2 * bt; out[10] = 2 * nf;
+    out[12] = (l + r) * lr; out[13] = (t + b) * bt; out[14] = (f + n) * nf; out[15] = 1;
+    return out;
+  },
+  lookAt(out, eye, center, up) {
+    let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
+    let len = Math.hypot(zx, zy, zz) || 1; zx/=len; zy/=len; zz/=len;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    len = Math.hypot(xx, xy, xz);
+    if (len < 1e-6) { xx=1; xy=0; xz=0; } else { xx/=len; xy/=len; xz/=len; }
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    out[0]=xx; out[1]=yx; out[2]=zx; out[3]=0;
+    out[4]=xy; out[5]=yy; out[6]=zy; out[7]=0;
+    out[8]=xz; out[9]=yz; out[10]=zz; out[11]=0;
+    out[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);
+    out[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);
+    out[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);
+    out[15]=1;
+    return out;
+  },
+  project(m, x, y, z, w, h) {
+    const cx = m[0]*x + m[4]*y + m[8]*z + m[12];
+    const cy = m[1]*x + m[5]*y + m[9]*z + m[13];
+    const cz = m[2]*x + m[6]*y + m[10]*z + m[14];
+    const cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+    if (cw <= 0.05) return null;
+    const ndcX = cx / cw, ndcY = cy / cw, ndcZ = cz / cw;
+    if (ndcZ < -1 || ndcZ > 1) return null;
+    return { x: (ndcX * 0.5 + 0.5) * w, y: (1.0 - (ndcY * 0.5 + 0.5)) * h, z: ndcZ };
+  }
+};
+
+/* ============================================================================
+   2. WEBGL2 ARCHITECTURAL SHADERS (GLSL 300 es)
+   Vertex layout (12 floats = 48 bytes):
+     loc 0: vec3 aPos (x, y_up, z = -planY)
+     loc 1: vec3 aNor
+     loc 2: vec4 aCol (r, g, b, a)
+     loc 3: vec2 aMeta (x = materialId, y = pickId)
+   Material IDs:
+     0 = Plaster / Wall matte
+     1 = Parquet wood planks (world-space procedural)
+     2 = Ceramic tiles (world-space procedural)
+     3 = Cotto / Balcony stone
+     4 = Wood furniture / Door leaf
+     5 = Metal / Frames / Sanitary glossy
+     6 = Glass Fresnel (separate transparent pass)
+     7 = Plaster Cut / North Accent / Matte fabric
+   ============================================================================ */
+const SHADERS = {
+  shadowVS: `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    uniform mat4 uLightVP;
+    uniform float uClipZ;
+    out float vWorldY;
+    void main() {
+      vWorldY = aPos.y;
+      gl_Position = uLightVP * vec4(aPos, 1.0);
+    }`,
+  shadowFS: `#version 300 es
+    precision highp float;
+    in float vWorldY;
+    uniform float uClipZ;
+    void main() {
+      if (vWorldY > uClipZ) discard;
+    }`,
+
+  gbufVS: `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNor;
+    uniform mat4 uView;
+    uniform mat4 uProj;
+    out vec3 vViewPos;
+    out vec3 vViewNor;
+    out float vWorldY;
+    void main() {
+      vec4 vp = uView * vec4(aPos, 1.0);
+      vViewPos = vp.xyz;
+      vViewNor = mat3(uView) * aNor;
+      vWorldY = aPos.y;
+      gl_Position = uProj * vp;
+    }`,
+  gbufFS: `#version 300 es
+    precision highp float;
+    in vec3 vViewPos;
+    in vec3 vViewNor;
+    in float vWorldY;
+    uniform float uClipZ;
+    out vec4 fragColor;
+    void main() {
+      if (vWorldY > uClipZ) discard;
+      vec3 n = normalize(vViewNor);
+      if (!gl_FrontFacing) n = -n;
+      // Pack view normal (octahedral/simple) in RGB and linear depth (-viewZ) in A
+      fragColor = vec4(n * 0.5 + 0.5, -vViewPos.z);
+    }`,
+
+  quadVS: `#version 300 es
+    precision highp float;
+    out vec2 vUV;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUV = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }`,
+
+  ssaoFS: `#version 300 es
+    precision highp float;
+    in vec2 vUV;
+    uniform sampler2D uGBuf;
+    uniform mat4 uProj;
+    uniform vec2 uInvProjScale;
+    uniform vec2 uResolution;
+    uniform vec3 uSamples[16];
+    out vec4 fragColor;
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    vec3 reconstructViewPos(vec2 uv, float linDepth) {
+      vec2 ndc = uv * 2.0 - 1.0;
+      return vec3(ndc * uInvProjScale * linDepth, -linDepth);
+    }
+
+    void main() {
+      vec4 g = texture(uGBuf, vUV);
+      float depth = g.a;
+      if (depth <= 0.001) { fragColor = vec4(1.0); return; }
+      vec3 pos = reconstructViewPos(vUV, depth);
+      vec3 nor = normalize(g.rgb * 2.0 - 1.0);
+
+      float ang = hash12(gl_FragCoord.xy) * 6.2831853;
+      vec3 randVec = vec3(cos(ang), sin(ang), 0.0);
+      vec3 tangent = normalize(randVec - nor * dot(randVec, nor));
+      vec3 bitangent = cross(nor, tangent);
+      mat3 TBN = mat3(tangent, bitangent, nor);
+
+      float radius = 0.42;
+      float bias = 0.025;
+      float occ = 0.0;
+      for (int i = 0; i < 16; i++) {
+        vec3 sPos = pos + (TBN * uSamples[i]) * radius;
+        vec4 off = uProj * vec4(sPos, 1.0);
+        vec2 sUV = (off.xy / off.w) * 0.5 + 0.5;
+        if (sUV.x < 0.0 || sUV.x > 1.0 || sUV.y < 0.0 || sUV.y > 1.0) continue;
+        float sDepth = texture(uGBuf, sUV).a;
+        if (sDepth <= 0.001) continue;
+        float rangeCheck = smoothstep(0.0, 1.0, radius / max(abs(depth - sDepth), 0.0001));
+        occ += (sDepth <= (-sPos.z - bias) ? 1.0 : 0.0) * rangeCheck;
+      }
+      float ao = 1.0 - (occ / 16.0);
+      ao = pow(clamp(ao, 0.0, 1.0), 1.45);
+      fragColor = vec4(ao, ao, ao, 1.0);
+    }`,
+
+  blurFS: `#version 300 es
+    precision highp float;
+    in vec2 vUV;
+    uniform sampler2D uTex;
+    uniform sampler2D uGBuf;
+    uniform vec2 uDir;
+    out vec4 fragColor;
+    void main() {
+      float centerD = texture(uGBuf, vUV).a;
+      if (centerD <= 0.001) { fragColor = vec4(1.0); return; }
+      float sum = 0.0, wsum = 0.0;
+      const float w[5] = float[5](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+      for (int i = -4; i <= 4; i++) {
+        vec2 uv = vUV + uDir * float(i);
+        float d = texture(uGBuf, uv).a;
+        float depthWeight = exp(-abs(d - centerD) * 4.5);
+        float weight = w[abs(i)] * depthWeight;
+        sum += texture(uTex, uv).r * weight;
+        wsum += weight;
+      }
+      float v = wsum > 0.0001 ? sum / wsum : 1.0;
+      fragColor = vec4(v, v, v, 1.0);
+    }`,
+
+  mainVS: `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNor;
+    layout(location=2) in vec4 aCol;
+    layout(location=3) in vec2 aMeta;
+    uniform mat4 uVP;
+    uniform float uClipZ;
+    uniform mat4 uLightVP;
+    out vec3 vWorldPos;
+    out vec3 vNor;
+    out vec4 vCol;
+    out vec2 vMeta;
+    out vec4 vLightPos;
+    void main() {
+      vec3 pos=aPos;
+      if(aMeta.x==11. && uClipZ>aNor.x && uClipZ<aPos.y)pos.y=uClipZ-.0002;
+      else if(aMeta.x==11.)pos.y=1.e7;
+      vWorldPos = pos;
+      vNor = aNor;
+      vCol = aCol;
+      vMeta = aMeta;
+      vLightPos = uLightVP * vec4(aPos, 1.0);
+      gl_Position = uVP * vec4(pos, 1.0);
+    }`,
+
+  mainFS: `#version 300 es
+    precision highp float;
+    in vec3 vWorldPos;
+    in vec3 vNor;
+    in vec4 vCol;
+    in vec2 vMeta;
+    in vec4 vLightPos;
+
+    uniform vec3 uCamPos;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunColor;
+    uniform vec3 uSkyColor;
+    uniform vec3 uGroundColor;
+    uniform float uClipZ;
+    uniform int uRenderMode; // 0=Render, 1=Clay, 2=Technical
+    uniform int uUseSSAO;
+    uniform int uUseShadow;
+    uniform float uSelectedId;
+    uniform vec2 uViewport;
+    uniform sampler2D uShadowMap;
+    uniform sampler2D uSSAOTex;
+
+    out vec4 fragColor;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float calcShadow(vec4 lp, vec3 N, vec3 L) {
+      if (uUseShadow == 0) return 1.0;
+      vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
+      if (proj.z > 0.999 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
+      float ndotl = max(dot(N, L), 0.0);
+      float bias = max(0.0018 * (1.0 - ndotl), 0.00055);
+      vec2 texel = vec2(1.0 / 2048.0);
+      float lit = 0.0;
+      for (int x = -2; x <= 2; x++) {
+        for (int y = -2; y <= 2; y++) {
+          float pcfDepth = texture(uShadowMap, proj.xy + vec2(x, y) * texel * 1.15).r;
+          lit += (proj.z - bias <= pcfDepth) ? 1.0 : 0.0;
+        }
+      }
+      return lit / 25.0;
+    }
+
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    void main() {
+      if (vWorldPos.y > uClipZ) discard;
+      vec3 N = normalize(vNor);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L = normalize(uSunDir);
+      vec3 H = normalize(L + V);
+
+      int matId = int(vMeta.x + 0.5);
+      bool isMeasured=matId>=20;
+      if(isMeasured)matId-=20;
+      if (uRenderMode==3 || matId==8 || matId==11) {fragColor = vCol;return;}
+      vec3 baseCol = vCol.rgb;
+      float roughness = 0.78;
+      float metallic = 0.0;
+
+      // Procedural world-space architectural materials (Render mode)
+      if (uRenderMode == 0) {
+        if (matId == 0) {
+          // Subtle matte plaster grain
+          float gr = (hash21(floor(vWorldPos.xz * 28.0 + vWorldPos.y * 28.0)) - 0.5) * 0.025;
+          baseCol += gr;
+          roughness = 0.88;
+        } else if (matId == 1) {
+          // Procedural oak parquet planks
+          vec2 uv = vWorldPos.xz;
+          float row = floor(uv.y / 0.14);
+          float col = floor((uv.x + mod(row, 2.0) * 0.45) / 0.90);
+          float plankVar = (hash21(vec2(col, row)) - 0.5) * 0.10;
+          float grain = sin((uv.x * 18.0 + hash21(vec2(col, row)) * 10.0) + sin(uv.y * 45.0) * 0.4) * 0.025;
+          float seamX = smoothstep(0.0, 0.008, fract((uv.x + mod(row, 2.0) * 0.45) / 0.90));
+          float seamY = smoothstep(0.0, 0.015, fract(uv.y / 0.14));
+          float seam = mix(0.76, 1.0, seamX * seamY);
+          baseCol = (baseCol + plankVar + grain) * seam;
+          roughness = 0.46;
+        } else if (matId == 2) {
+          // Ceramic tiles 40x40cm with grout
+          vec2 t = fract(vWorldPos.xz / 0.40);
+          float grout = smoothstep(0.012, 0.028, t.x) * smoothstep(0.012, 0.028, t.y) *
+                        smoothstep(0.012, 0.028, 1.0 - t.x) * smoothstep(0.012, 0.028, 1.0 - t.y);
+          float tileVar = (hash21(floor(vWorldPos.xz / 0.40)) - 0.5) * 0.03;
+          baseCol = mix(baseCol * 0.72, baseCol + tileVar, grout);
+          roughness = mix(0.85, 0.28, grout);
+        } else if (matId == 3) {
+          // Balcony outdoor cotto / stone pavers 30x30cm
+          vec2 t = fract(vWorldPos.xz / 0.30);
+          float grout = smoothstep(0.018, 0.038, t.x) * smoothstep(0.018, 0.038, t.y);
+          float tv = (hash21(floor(vWorldPos.xz / 0.30)) - 0.5) * 0.055;
+          baseCol = mix(baseCol * 0.65, baseCol + tv, grout);
+          roughness = 0.76;
+        } else if (matId == 9) {
+          vec2 uv=vWorldPos.xz;
+          float vein=sin(uv.x*6.2 + uv.y*2.7 + sin(uv.y*5.0+uv.x)*.55 + .12*sin(uv.x*18.0+uv.y*13.0));
+          baseCol-=vec3(.17)*smoothstep(.85,1.,vein);
+          roughness=.24;
+        } else if (matId == 10) {
+          float u=dot(vWorldPos.xz,vec2(-N.z,N.x));
+          float v=vWorldPos.y;
+          float grain=u*88.+sin(v*3.+u*7.)*.52+sin(u*25.+v)*.76;
+          baseCol+=vec3(.044,.038,.03)*(sin(grain)+.62*sin(grain*2.7)+.33*sin(grain*4.3));
+          roughness=.61;
+        } else if (matId == 4) {
+          // Wood furniture / doors
+          float grain = sin(vWorldPos.x * 24.0 + vWorldPos.y * 14.0 + vWorldPos.z * 24.0) * 0.02;
+          baseCol += grain;
+          roughness = 0.52;
+        } else if (matId == 5) {
+          // Metal / frames / glossy ceramic sanitary
+          roughness = 0.22;
+          metallic = 0.25;
+        }
+      } else if (uRenderMode == 1) {
+        // Architectural Studio Clay (Plastico Bianco)
+        baseCol = (matId == 7) ? vCol.rgb : vec3(0.92, 0.915, 0.90);
+        roughness = 0.86;
+        metallic = 0.0;
+      } else {
+        // Technical BIM mode
+        baseCol = mix(vec3(0.88, 0.91, 0.94), vCol.rgb, 0.38);
+        roughness = 0.90;
+      }
+
+      // Highlight section-cut rim cleanly
+      if (abs(vWorldPos.y - uClipZ) < 0.018) {
+        fragColor=vec4(.02,.02,.02,1.);return;
+      }
+
+      // Convert baseCol to linear
+      vec3 albedo = pow(max(baseCol, vec3(0.0)), vec3(2.2));
+
+      // SSAO lookup
+      float ao = 1.0;
+      if (uUseSSAO == 1) {
+        vec2 screenUV = gl_FragCoord.xy / uViewport;
+        ao = texture(uSSAOTex, screenUV).r;
+      }
+
+      // Hemisphere IBL + Directional Sun + Blinn-GGX Specular
+      float ndotl = max(dot(N, L), 0.0);
+      float shadow = calcShadow(vLightPos, N, L);
+      float hemi = N.y * 0.5 + 0.5;
+      vec3 ambient = mix(uGroundColor, uSkyColor, hemi) * 0.68 * ao;
+
+      // Secondary cool fill light opposite sun for architectural legibility
+      vec3 Lfill = normalize(vec3(-L.x, 0.55, -L.z));
+      float fill = max(dot(N, Lfill), 0.0) * 0.20 * ao;
+
+      // Specular (simplified GGX-like PBR)
+      float ndoth = max(dot(N, H), 0.0);
+      float specExp = mix(140.0, 10.0, roughness * roughness);
+      float specNorm = (specExp + 8.0) / 25.1327;
+      vec3 F0 = mix(vec3(0.04), albedo, metallic);
+      float fres = pow(1.0 - max(dot(H, V), 0.0), 5.0);
+      vec3 F = F0 + (1.0 - F0) * fres;
+      vec3 spec = F * pow(ndoth, specExp) * specNorm * 0.16 * (1.0 - roughness * 0.7);
+
+      vec3 diffuse = albedo * (1.0 - metallic);
+      vec3 color = diffuse * (ambient + uSunColor * (ndotl * shadow * 1.15) + uSkyColor * fill)
+                 + spec * uSunColor * ndotl * shadow;
+
+      // Selection rim highlight
+      if (uSelectedId > 0.5 && abs(vMeta.y - uSelectedId) < 0.5) {
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+        color = mix(color, vec3(0.05, 0.65, 1.0), 0.22 + rim * 0.35);
+      }
+
+      if(isMeasured)color=mix(color,vec3(.012,.43,.33),.68);
+      // ACES Filmic + sRGB gamma
+      color = acesToneMap(color);
+      color = pow(color, vec3(1.0 / 2.2));
+      fragColor = vec4(color, vCol.a);
+    }`,
+
+  glassFS: `#version 300 es
+    precision highp float;
+    in vec3 vWorldPos;
+    in vec3 vNor;
+    in vec4 vCol;
+    in vec2 vMeta;
+    uniform vec3 uCamPos;
+    uniform vec3 uSunDir;
+    uniform vec3 uSkyColor;
+    uniform float uClipZ;
+    uniform float uSelectedId;
+    out vec4 fragColor;
+    void main() {
+      if (vWorldPos.y > uClipZ) discard;
+      vec3 N = normalize(vNor);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 L = normalize(uSunDir);
+      vec3 H = normalize(L + V);
+      float ndotv = max(dot(N, V), 0.0);
+      if (abs(vMeta.x-6.0)>.5) {fragColor = vCol;return;}
+      float fresnel = 0.12 + 0.75 * pow(1.0 - ndotv, 3.2);
+      float spec = pow(max(dot(N, H), 0.0), 96.0) * 1.15;
+      vec3 col = mix(vCol.rgb * 0.75, uSkyColor * 1.15, fresnel) + vec3(spec);
+      if (uSelectedId > 0.5 && abs(vMeta.y - uSelectedId) < 0.5) {
+        col = mix(col, vec3(0.1, 0.75, 1.0), 0.35);
+      }
+      fragColor = vec4(clamp(col, 0.0, 1.0), clamp(0.24 + fresnel * 0.48, 0.22, 0.78));
+    }`,
+
+  lineVS: `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec4 aCol;
+    uniform mat4 uVP;
+    out vec4 vCol;
+    out float vWorldY;
+    void main() {
+      vCol = aCol;
+      vWorldY = aPos.y;
+      vec4 p = uVP * vec4(aPos, 1.0);
+      p.z -= 0.00045 * p.w; // slight bias against z-fighting
+      gl_Position = p;
+    }`,
+  lineFS: `#version 300 es
+    precision highp float;
+    in vec4 vCol;
+    in float vWorldY;
+    uniform float uClipZ;
+    out vec4 fragColor;
+    void main() {
+      if (vWorldY > uClipZ + 0.004) discard;
+      fragColor = vCol;
+    }`,
+
+  pickVS: `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNor;
+    layout(location=3) in vec2 aMeta;
+    uniform mat4 uVP;
+    uniform float uClipZ;
+    out float vPickId;
+    out float vWorldY;
+    void main() {
+      vec3 pos=aPos;
+      if(aMeta.x==11. && uClipZ>aNor.x && uClipZ<aPos.y)pos.y=uClipZ-.0002;
+      else if(aMeta.x==11.)pos.y=1.e7;
+      vPickId = aMeta.y;
+      vWorldY = pos.y;
+      gl_Position = uVP * vec4(pos, 1.0);
+    }`,
+  pickFS: `#version 300 es
+    precision highp float;
+    in float vPickId;
+    in float vWorldY;
+    uniform float uClipZ;
+    out vec4 fragColor;
+    void main() {
+      if (vWorldY > uClipZ) discard;
+      if(vPickId < .5) discard;
+      int id = int(vPickId + 0.5);
+      float r = float(id & 255) / 255.0;
+      float g = float((id >> 8) & 255) / 255.0;
+      float b = float((id >> 16) & 255) / 255.0;
+      fragColor = vec4(r, g, b, 1.0);
+    }`
+};
+class ArchitecturalWebGL2Engine {
+  constructor(canvas) {
+    this.canvas=canvas;
+    this.gl=gl;
+    if (!this.gl) throw new Error("WebGL2 non supportato dal browser.");
+    this.extFloat = this.gl.getExtension("EXT_color_buffer_float");
+
+    this.state = {
+      renderMode: 0, hour: 10.5, northDeg: 0, clipZ: 3.20,
+      useSSAO: true, useShadow: true, showEdges: true,
+      darkBg: false, selectedId: 0
+    };
+    this.lightVP = M4.create();
+
+    this.initPrograms();
+    this.initSSAOKernel();
+    this.initShadowResources();
+    this.initScreenFBOs(1, 1);
+    this.initBuffers();
+  }
+  compile(type, src) {
+    const gl = this.gl, sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  link(vs, fs) {
+    const gl = this.gl, p = gl.createProgram();
+    gl.attachShader(p, this.compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, this.compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    gl.getAttachedShaders(p).forEach(sh=>gl.deleteShader(sh));
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  initPrograms() {
+    this.progShadow = this.link(SHADERS.shadowVS, SHADERS.shadowFS);
+    this.progGBuf   = this.link(SHADERS.gbufVS,   SHADERS.gbufFS);
+    this.progSSAO   = this.link(SHADERS.quadVS,   SHADERS.ssaoFS);
+    this.progBlur   = this.link(SHADERS.quadVS,   SHADERS.blurFS);
+    this.progMain   = this.link(SHADERS.mainVS,   SHADERS.mainFS);
+    this.progGlass  = this.link(SHADERS.mainVS,   SHADERS.glassFS);
+    this.progLines  = this.link(SHADERS.lineVS,   SHADERS.lineFS);
+    this.progPick   = this.link(SHADERS.pickVS,   SHADERS.pickFS);
+    this.emptyVao   = this.gl.createVertexArray();
+  }
+
+  initSSAOKernel() {
+    const k = [];
+    let seed = 42;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 16; i++) {
+      let x = rand() * 2 - 1, y = rand() * 2 - 1, z = rand() * 0.85 + 0.15;
+      const len = Math.hypot(x, y, z) || 1;
+      let sc = i / 16; sc = 0.15 + 0.85 * sc * sc;
+      k.push((x/len)*sc, (y/len)*sc, (z/len)*sc);
+    }
+    this.ssaoSamples = new Float32Array(k);
+  }
+
+  initShadowResources() {
+    const gl = this.gl;
+    this.shadowSize = 2048;
+    this.shadowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, this.shadowSize, this.shadowSize, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    this.shadowFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowTex, 0);
+    gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    this.checkTarget();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  checkTarget(){
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)
+      throw Error("Framebuffer 3D incompleto");
+  }
+  mkColorTex(w, h, internalFmt, fmt, type, filter) {
+    const gl = this.gl, t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, fmt, type, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+
+  initScreenFBOs(w, h) {
+    const gl = this.gl;
+    this.fboW = Math.max(1, w); this.fboH = Math.max(1, h);
+    const halfW = Math.max(1, Math.floor(this.fboW * 0.65));
+    const halfH = Math.max(1, Math.floor(this.fboH * 0.65));
+    this.ssaoW = halfW; this.ssaoH = halfH;
+
+    // Clean previous
+    ["gbufFBO","ssaoFBO","blurHFBO","blurVFBO","pickFBO"].forEach(k => { if (this[k]) gl.deleteFramebuffer(this[k]); });
+    ["gbufTex","ssaoTex","blurHTex","blurVTex","pickTex"].forEach(k => { if (this[k]) gl.deleteTexture(this[k]); });
+    ["gbufDepth","pickDepth"].forEach(k => { if (this[k]) gl.deleteRenderbuffer(this[k]); });
+
+    // G-Buffer (Half-float if supported, else RGBA8 fallback)
+    const gInternal = this.extFloat ? gl.RGBA16F : gl.RGBA8;
+    const gType = this.extFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+    this.gbufTex = this.mkColorTex(halfW, halfH, gInternal, gl.RGBA, gType, gl.NEAREST);
+    this.gbufDepth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.gbufDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, halfW, halfH);
+    this.gbufFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.gbufFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.gbufTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.gbufDepth);this.checkTarget();
+
+    // SSAO + Separable Bilateral Blur FBOs
+    const mkPass = () => {
+      const tex = this.mkColorTex(halfW, halfH, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      this.checkTarget();return [fbo, tex];
+    };
+    [this.ssaoFBO, this.ssaoTex] = mkPass();
+    [this.blurHFBO, this.blurHTex] = mkPass();
+    [this.blurVFBO, this.blurVTex] = mkPass();
+
+    // Pick FBO
+    this.pickTex = this.mkColorTex(this.fboW, this.fboH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
+    this.pickDepth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.pickDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, this.fboW, this.fboH);
+    this.pickFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.pickFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.pickTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.pickDepth);this.checkTarget();
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  initBuffers() {
+    const gl = this.gl;
+    const mkMeshVAO = () => {
+      const vao = gl.createVertexArray(), vbo = gl.createBuffer();
+      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      const stride = 12 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, stride, 40);
+      gl.bindVertexArray(null);
+      return { vao, vbo, count: 0 };
+    };
+    this.meshOpaque = mkMeshVAO();
+    this.meshGlass  = mkMeshVAO();
+
+    const lVao = gl.createVertexArray(), lVbo = gl.createBuffer();
+    gl.bindVertexArray(lVao); gl.bindBuffer(gl.ARRAY_BUFFER, lVbo);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 7 * 4, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 7 * 4, 12);
+    gl.bindVertexArray(null);
+    this.meshLines = { vao: lVao, vbo: lVbo, count: 0 };
+  }
+
+
+  upload(g) {
+    this.pickMap = g.pickMap; this.fixedLines=g.lines.length/7;
+    append(g.lines,g.edges);
+    this.bounds = g.bounds;
+    this.shadowKey = null;
+    const upload = (slot, data, floatsPerVtx) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, slot.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      slot.count = data.length / floatsPerVtx;
+    };
+    upload(this.meshOpaque, g.opaque, 12);
+    upload(this.meshGlass,  g.glass,  12);
+    upload(this.meshLines,  g.lines,  7);
+  }
+  getSunVector() {
+    // Solar altitude & azimuth synced with North orientation
+    const h = this.state.hour;
+    const t = (h - 6.0) / 12.0; // 0 at sunrise, 0.5 at solar noon, 1 at sunset
+    const alt = Math.max(0.18, Math.sin(Math.max(0.05, Math.min(0.95, t)) * Math.PI) * 1.15);
+    // Azimuth from East -> South -> West, rotated by northDeg
+    const azGeo = Math.PI * 0.5 + t * Math.PI + (this.state.northDeg * Math.PI) / 180;
+    const sx = Math.sin(azGeo) * Math.cos(alt);
+    const sy = Math.sin(alt);
+    const sz = -Math.cos(azGeo) * Math.cos(alt);
+    return [sx, sy, sz];
+  }
+
+
+  render(vp,view,projection,eye) {
+    const gl=this.gl, W=canvas.width, H=canvas.height, st=this.state;
+    if(this.fboW!==W||this.fboH!==H) this.initScreenFBOs(W,H);
+    this.vp=vp;this.view=view;this.proj=projection;
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    const sunDir=this.getSunVector(), {center,radius:r}=this.bounds;
+    const lightEye=center.map((v,i)=>v+sunDir[i]*r*2);
+    M4.multiply(this.lightVP,M4.ortho(M4.create(),-r,r,-r,r,.1,4*r),M4.lookAt(M4.create(),lightEye,center,[0,1,0]));
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.disable(gl.CULL_FACE);
+
+    // PASS 1: Shadow Map
+    const key=[st.hour,st.northDeg,st.clipZ].join("/");
+    if (st.useShadow && key!==this.shadowKey) {
+      this.shadowKey=key;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFBO);
+      gl.viewport(0, 0, this.shadowSize, this.shadowSize);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(2.0, 4.0);
+      gl.useProgram(this.progShadow);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progShadow, "uLightVP"), false, this.lightVP);
+      gl.uniform1f(gl.getUniformLocation(this.progShadow, "uClipZ"), st.clipZ);
+      gl.bindVertexArray(this.meshOpaque.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+    }
+
+    // PASS 2, 3, 4: G-Buffer + SSAO + Bilateral Blur
+    if (st.useSSAO && this.extFloat) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.gbufFBO);
+      gl.viewport(0, 0, this.ssaoW, this.ssaoH);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(this.progGBuf);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGBuf, "uView"), false, this.view);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGBuf, "uProj"), false, this.proj);
+      gl.uniform1f(gl.getUniformLocation(this.progGBuf, "uClipZ"), st.clipZ);
+      gl.bindVertexArray(this.meshOpaque.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
+
+      // SSAO
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.ssaoFBO);
+      gl.useProgram(this.progSSAO);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.gbufTex);
+      gl.uniform1i(gl.getUniformLocation(this.progSSAO, "uGBuf"), 0);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progSSAO, "uProj"), false, this.proj);
+      gl.uniform2f(gl.getUniformLocation(this.progSSAO, "uInvProjScale"), 1.0 / this.proj[0], 1.0 / this.proj[5]);
+      gl.uniform2f(gl.getUniformLocation(this.progSSAO, "uResolution"), this.ssaoW, this.ssaoH);
+      gl.uniform3fv(gl.getUniformLocation(this.progSSAO, "uSamples"), this.ssaoSamples);
+      gl.bindVertexArray(this.emptyVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Blur H
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurHFBO);
+      gl.useProgram(this.progBlur);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ssaoTex);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.gbufTex);
+      gl.uniform1i(gl.getUniformLocation(this.progBlur, "uTex"), 0);
+      gl.uniform1i(gl.getUniformLocation(this.progBlur, "uGBuf"), 1);
+      gl.uniform2f(gl.getUniformLocation(this.progBlur, "uDir"), 1.0 / this.ssaoW, 0.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Blur V
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurVFBO);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.blurHTex);
+      gl.uniform2f(gl.getUniformLocation(this.progBlur, "uDir"), 0.0, 1.0 / this.ssaoH);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+    }
+
+    // PASS 5: Main Architectural Render
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    if (st.darkBg) gl.clearColor(0.08, 0.11, 0.16, 1.0);
+    else           gl.clearColor(1, 1, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const warmFactor = Math.max(0, 1.0 - sunDir[1] * 1.35);
+    const sunCol = studio ? [.74,.74,.74] : [1.0, 0.96 - warmFactor * 0.16, 0.90 - warmFactor * 0.30];
+    const skyCol = studio ? [0.98,0.98,1.0] : st.darkBg ? [0.55, 0.70, 0.90] : [0.78, 0.88, 1.0];
+    const grdCol = st.darkBg ? [0.22, 0.24, 0.28] : [0.62, 0.58, 0.54];
+
+    gl.useProgram(this.progMain);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.progMain, "uVP"), false, this.vp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.progMain, "uLightVP"), false, this.lightVP);
+    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uCamPos"), eye);
+    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSunDir"), sunDir);
+    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSunColor"), sunCol);
+    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSkyColor"), skyCol);
+    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uGroundColor"), grdCol);
+    gl.uniform1f(gl.getUniformLocation(this.progMain, "uClipZ"), st.clipZ);
+    gl.uniform1i(gl.getUniformLocation(this.progMain, "uRenderMode"), st.renderMode);
+    gl.uniform1i(gl.getUniformLocation(this.progMain, "uUseSSAO"), (st.useSSAO && this.extFloat) ? 1 : 0);
+    gl.uniform1i(gl.getUniformLocation(this.progMain, "uUseShadow"), st.useShadow ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(this.progMain, "uSelectedId"), st.selectedId);
+    gl.uniform2f(gl.getUniformLocation(this.progMain, "uViewport"), W, H);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
+    gl.uniform1i(gl.getUniformLocation(this.progMain, "uShadowMap"), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.blurVTex);
+    gl.uniform1i(gl.getUniformLocation(this.progMain, "uSSAOTex"), 1);
+
+    gl.bindVertexArray(this.meshOpaque.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
+
+    // Architectural Lines & CAD Sheet
+    if (this.meshLines.count) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(this.progLines);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progLines, "uVP"), false, this.vp);
+      gl.uniform1f(gl.getUniformLocation(this.progLines, "uClipZ"), st.clipZ);
+      gl.bindVertexArray(this.meshLines.vao);
+      gl.drawArrays(gl.LINES, 0, st.showEdges ? this.meshLines.count : this.fixedLines);
+      gl.disable(gl.BLEND);
+    }
+
+    // Transparent Fresnel Glass Pass
+    if (this.meshGlass.count > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.useProgram(this.progGlass);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGlass, "uVP"), false, this.vp);
+      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uCamPos"), eye);
+      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uSunDir"), sunDir);
+      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uSkyColor"), skyCol);
+      gl.uniform1f(gl.getUniformLocation(this.progGlass, "uClipZ"), st.clipZ);
+      gl.uniform1f(gl.getUniformLocation(this.progGlass, "uSelectedId"), st.selectedId);
+      gl.bindVertexArray(this.meshGlass.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, this.meshGlass.count);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+
+    gl.bindVertexArray(null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.BLEND);
+  }
+  // PASS 6: GPU ID-Buffer Picking
+  pickAt(clientX, clientY) {
+    const gl = this.gl, rect = this.canvas.getBoundingClientRect();
+    const dpr = this.canvas.width / Math.max(1, rect.width);
+    const px = Math.floor((clientX - rect.left) * dpr);
+    const py = this.canvas.height - 1 - Math.floor((clientY - rect.top) * this.canvas.height/Math.max(1,rect.height));
+    if (px < 0 || py < 0 || px >= this.canvas.width || py >= this.canvas.height) return 0;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.pickFBO);
+    gl.disable(gl.DITHER); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.SCISSOR_TEST);gl.scissor(px,py,1,1);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(this.progPick);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.progPick, "uVP"), false, this.vp);
+    gl.uniform1f(gl.getUniformLocation(this.progPick, "uClipZ"), this.state.clipZ);
+
+    gl.bindVertexArray(this.meshOpaque.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
+    gl.bindVertexArray(this.meshGlass.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.meshGlass.count);
+
+    const out = new Uint8Array(4);
+    gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindVertexArray(null); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DITHER); gl.enable(gl.BLEND);
+    return out[0] + (out[1] << 8) + (out[2] << 16);
+  }
+
+}
+  // Geometry is built once per model change. Camera, light and cut move independently.
+  const el3 = id=>document.getElementById(id);
+  const {upgradeLegacyTris10To12,floorMatToShaderId,getNorthDeg}=WebGL3D_IntegrationContract;
+  const prefs={mode:0,hour:10.5,cut:null,ao:true,shadow:true,gap:0};
+  let engine=null, initialized=false, layout3=null, lastIndex=null;
+  function append(out,a){for(let i=0;i<a.length;i++)out.push(a[i])}
+  function storeys(){
+    const st=ProjectStore.state, fs=ProjectStore.getAllFloorsData();
+    const list=showAllFloors3D?fs:fs.filter(f=>f.id===st.activeFloorId);
+    let zBase=0;
+    const levels=list.map((f,i)=>{
+      const h=Number(f.height)||2.7;
+      const base=Number.isFinite(f.elevation)?f.elevation:zBase;
+      zBase=base+h;
+      return {f,base,height:(f.walls||[]).reduce((a,w)=>Math.max(a,+w.height||0),h)};
+    }).sort((a,b)=>a.base-b.base);
+    const index=Math.max(0,levels.findIndex(l=>l.f.id===st.activeFloorId));
+    const gap=engine?prefs.gap:0;
+    const bottom=levels[0].base;
+    levels.forEach((v,i)=>{v.z=v.base-bottom+i*gap});
+    const origin=levels[index].z;
+    const height=Math.ceil(Math.max(...levels.map(l=>l.z+l.height))*100)/100;
+    return {levels,origin,index,height};
+  }
+  function markGeometry(g,active,dz,tris,transTris) {
+    // Each run carries the same picking ID in all render passes, including ceilings.
+    let a=0,b=0,id=0,mat=0;
+    function flush(src,from,transparent){
+      for(let j=from;j<src.length;j+=30){
+        const alpha=src[j+9];
+        const glass=!transparent && !thermalMode3D && alpha<.65 && src[j+8]>src[j+6];
+        const out=transparent||glass||alpha<.9?g.glass:g.opaque;
+        upgradeLegacyTris10To12(src,glass?6:mat,id,out,j,j+30,dz);
+      }
+    }
+    return function mark(type,obj,m=0,endIdx){
+      flush(tris,a,false);flush(transTris,b,true);a=tris.length;b=transTris.length;
+      id=0;mat=m;
+      if(type&&active&&obj?.id!=null){
+        id=g.pickMap.push({type,id:obj.id,endIdx})-1;
+        const s=ProjectStore.selected;
+        if(type!=='room'&&s&&s.id===obj.id&&s.type===type&&s.endIdx===endIdx)g.selected=id;
+      }
+      return id;
+    };
+  }
+  function buildEngineScene(st){
+    layout3=storeys();
+    if(showAllFloors3D&&lastIndex!=null)orbit.ty+=(lastIndex-layout3.index)*prefs.gap;
+    lastIndex=showAllFloors3D?layout3.index:null;
+    const {levels,index,origin,height}=layout3;
+    const g={pickMap:[null],selected:0,opaque:[],glass:[],lines:[],edges:[],x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity};
+    pickables=[];
+    for(const [i,l] of levels.entries()){
+      const f=l.f,active=i===index;
+      const level=active?st:{...st,...f,activeFloorId:f.id,roomHeight:f.height,
+        openings:f.openings||[],walls:f.walls||[],rooms:f.rooms||[],electrical:f.electrical||[],furniture:f.furniture||[]};
+      // With the stack closed, keep the active storey editable through the ghost floors.
+      if(!active && !prefs.gap){
+        const dz=l.z-origin, ghost=[];
+        for(const w of level.walls){
+          if(!ProjectStore.isLayerOn(w.wallType==="partition"?"MURI_INTERNI_TRAMEZZI":"MURI_ESTERNI"))continue;
+          const m=Utils.computeWallMiter(w,level.walls), top=dz+(w.height||f.height||2.7);
+          pushQuadPrism(ghost,m.in1,m.in2,m.ext2,m.ext1,dz,top,[.61,.71,.81,.19]);
+          for(const y of [dz,top])g.edges.push(m.in1.x,y,-m.in1.y,.27,.54,.74,.66,m.in2.x,y,-m.in2.y,.27,.54,.74,.66);
+        }
+        for(const rm of level.rooms.filter(r=>r.poly?.length>=3).flatMap(VillaTools.tiles)){
+          const m=Utils.polygonMetrics(rm.poly);
+          for(let j=0;j<rm.poly.length;j++){
+            const a=rm.poly[j],b=rm.poly[(j+1)%rm.poly.length];
+            for(const q of [{x:m.cx,y:m.cy},a,b])ghost.push(q.x,dz,-q.y,0,1,0,.71,.78,.85,.23);
+          }
+        }
+        upgradeLegacyTris10To12(ghost,0,0,g.glass);
+      }else buildLevel(level,active,l.z-origin,g);
+    }
+    if(!Number.isFinite(g.x0))Object.assign(g,{x0:0,x1:5,y0:0,y1:4});
+    const north=getNorthDeg(st);
+
+    if(showFloor2DSheet&&!thermalMode3D){
+      for(const s of ProjectStore.dxfUnderlay?.segs||[]){
+        if(s.length>=4&&[s[0],s[1],s[2],s[3]].every(Number.isFinite))
+          g.lines.push(s[0],.014,-s[1],.13,.31,.43,1,s[2],.014,-s[3],.13,.31,.43,1);
+      }
+    }
+    g.bounds={center:[(g.x0+g.x1)/2,height/2-origin,-(g.y0+g.y1)/2],
+      radius:Math.max(3,Math.hypot(g.x1-g.x0,g.y1-g.y0,height)*.54+1)};
+    // Keep axes and wall guides together, so a clean view hides both.
+    for(const [x,y,z,r,b,c] of [[1.15,.025,0,.92,.19,.21],[0,.025,-1.15,.12,.76,.35],[0,1.15,0,.17,.48,.96]])
+      g.edges.push(0,.025,0,r,b,c,1,x,y,z,r,b,c,1);
+    engine.upload(g);
+    engine.state.northDeg=north;
+    engine.state.selectedId=g.selected;
+    el3('cut3').max=height;
+    if(prefs.cut>=height)prefs.cut=null;
+    el3('gap3').disabled=levels.length<2;
+    el3('gap3Help').hidden=levels.length>1;
+    if(showFloor2DSheet)rebuildFloor2DSheet();
+    if(showPhotoMesh)buildPhotogrammetricMesh();
+  }
+  function updateHUD(mvp){
+    const n=engine.state.northDeg;
+    el3('needle3').style.transform='rotate('+(n+orbit.yaw*180/Math.PI)+'deg)';
+    el3('deg3').textContent='N '+Number(n.toFixed(1))+'°';
+    el3('cut3').value=prefs.cut??layout3.height;
+    el3('cutValue3').textContent=prefs.cut===null?'Intero · '+layout3.height.toFixed(2)+' m':prefs.cut.toFixed(2)+' m';
+    el3('gapValue3').textContent=prefs.gap.toFixed(2)+' m';
+    el3('hourValue3').textContent=String(Math.floor(prefs.hour)).padStart(2,'0')+':'+String(Math.round(prefs.hour*60)%60).padStart(2,'0');
+    el3('mode3').value=prefs.mode;
+    el3('hour3').value=prefs.hour;el3('gap3').value=prefs.gap;
+    el3('ao3').checked=!!engine.extFloat&&prefs.ao;
+    el3('sun3').checked=prefs.shadow;
+    el3('dark3').checked=bgTheme3D==='dark';
+    el3('edges3').checked=showWallBases;
+  }
+  function drawEngine(mvp,eye){
+    if(getNorthDeg(ProjectStore.state)!==engine.state.northDeg)buildEngineScene(ProjectStore.state);
+    Object.assign(engine.state,{renderMode:thermalMode3D?3:prefs.mode,
+      clipZ:prefs.cut===null?1e6:prefs.cut-layout3.origin, hour:prefs.hour,
+      useShadow:prefs.shadow&&!thermalMode3D, useSSAO:prefs.ao&&!thermalMode3D,
+      darkBg:bgTheme3D==='dark',showEdges:showWallBases||thermalMode3D||OpeningReview.active});
+    engine.render(mvp,viewMat,projMat,eye);
+    if(!thermalMode3D){
+      if(showFloor2DSheet&&engine.state.clipZ>=.008)drawTex(floor2DBuf,floor2DCount,mvp,.94,texFloor2D);
+      if(showPhotoMesh)drawTex(photoMeshBuf,photoMeshCount,mvp,.92,tex360);
+      if(sphereOpacity>.01&&sphereBuf){gl.depthMask(false);drawTex(sphereBuf,sphereCount,mvp,sphereOpacity,tex360);gl.depthMask(true)}
+    }
+    updateHUD(mvp);
+    render3DOverlayPills(mvp);
+  }
+  function fallback3(err){
+    engine=null;
+    if(err)console.warn("Vista base 3D",err);
+    if(gl&&isGL2){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.depthMask(true);
+    }
+    for(const id of ['viewOptions3','compassHud','panel3'])el3(id).hidden=true;
+    const msg=el3('fallback3');msg.hidden=false;
+    msg.textContent=gl?'Vista 3D base · effetti WebGL2 non disponibili':'Vista 3D non disponibile. Attiva l’accelerazione grafica nel browser. La pianta 2D resta disponibile.';
+  }
+  function startEngine(){
+    if(!isGL2){fallback3();return}
+    try{
+      engine=new ArchitecturalWebGL2Engine(canvas);
+      el3('fallback3').hidden=true;
+      el3('viewOptions3').hidden=el3('compassHud').hidden=false;
+      el3('ao3').disabled=!engine.extFloat;
+      el3('aoNote3').hidden=!!engine.extFloat;
+    } catch(err){fallback3(err)}
+  }
+  const controls3={
+    setRenderMode(m){prefs.mode=Utils.clamp(Math.round(+m||0),0,2);render()},
+    setSunHour(h){prefs.hour=Math.round(Utils.clamp(+h||0,6.5,18.5)*4)/4;render()},
+    setClipZ(z){prefs.cut=z==null||!Number.isFinite(+z)||+z>=layout3?.height?null:Math.max(0,+z);render()},
+    setDarkBackground(b){return WebGL3D.setBgTheme3D(b?'dark':'light')},
+    setSSAO(b){prefs.ao=!!b;render()},
+    setShadows(b){prefs.shadow=!!b;render()},
+    setFloorExplosion(v){
+      const old=prefs.gap;prefs.gap=Utils.clamp(+v||0,0,5);
+      if(showAllFloors3D&&engine){
+        const d=prefs.gap-old;
+        if(!old&&prefs.gap>0)orbit.pitch=Math.min(.57,orbit.pitch);
+        orbit.ty+=d*((layout3.levels.length-1)/2-layout3.index);
+        rebuildScene();
+      }
+    }
+  };
   let orbit = { yaw: 0.58, pitch: 0.62, dist: 10.6, tx: 4.4, ty: 1.0, tz: -2.8 };
-  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = true, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
+  let showWallBases = true, sphereOpacity = 0.0, showPhotoMesh = false, showWallLabels = false, showOpeningLabels = false, showRoomLabels = true, thermalMode3D = false, showFloor2DSheet = false, showAllFloors3D = false;
   let bgTheme3D = "light", parHold3D = null; // bgTheme3D: "light" (Bianco default) | "dark" (Nero)
   let pickables = [], projMat = Utils.Mat4.identity(), viewMat = Utils.Mat4.identity(), rotStartDeg = 0;
   let drag3D = null, stretchGuide3D = null, draw3DMode = false, draw3DStart = null;
@@ -11,7 +1100,7 @@ const WebGL3D = (() => {
   function prog(vs,fs) { const p=gl.createProgram(); gl.attachShader(p,compile(gl.VERTEX_SHADER,vs)); gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return p; }
   // Optional WebGL 1 shading. Contact term in plan space shared by all
   // floor textures. Regenerate only for a new footprint, never on orbit.
-  let studio=false, studioMask=null, maskKey='', maskUV=[0,0,1];
+  let studio=true, studioMask=null, maskKey='', maskUV=[0,0,1];
   function releaseMask(){
     if(studioMask && gl && !gl.isContextLost())gl.deleteTexture(studioMask);
     maskKey='';studioMask=null;
@@ -62,6 +1151,7 @@ const WebGL3D = (() => {
     studio=!!on;
     const b=document.getElementById('btnStudio3D');
     if(b){b.setAttribute('aria-pressed',String(studio));b.classList.toggle('active',studio)}
+
     if(!studio)releaseMask();
     rebuildScene();render();return studio;
   }
@@ -130,17 +1220,20 @@ const WebGL3D = (() => {
   let photoMeshBuf = null, photoMeshCount = 0, sceneBuf = null, sceneCount = 0, transBuf = null, transCount = 0, lineBuf = null, lineCount = 0, axisBuf = null, axisCount = 0;
 
   function initGL() {
+    if(initialized)return;
+    if(!gl){fallback3();return}
     if (!gl || (gl.isContextLost && gl.isContextLost())) return;
     if (!contextListenersBound && canvas) {
       contextListenersBound = true;
       canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); }, false);
       canvas.addEventListener("webglcontextrestored", () => {
         studioMask=null;maskKey='';floorMeshes = []; floorTexMap = {}; sceneBuf = null; transBuf = null; lineBuf = null; axisBuf = null; sphereBuf = null; floor2DBuf = null; photoMeshBuf = null;
-        initShaders(); initGL(); resize();
+        initialized=false;engine=null;initShaders(); initGL(); resize();
       }, false);
     }
     if (!progLit || !progTex) initShaders();
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    initialized=true;startEngine();
     tex360 = gl.createTexture(); update360Texture();
     texFloor2D = gl.createTexture();
     for (const [k, m] of Object.entries(Textures.materials)) {
@@ -357,6 +1450,13 @@ const WebGL3D = (() => {
     return { pN, rd };
   }
   function hitPickables(sx, sy) {
+    if(engine&&engine.pickMap&&engine.fboW===canvas.width&&engine.fboH===canvas.height&&!gl.isContextLost()){
+      const r=canvas.getBoundingClientRect();
+      const id=engine.pickAt(sx+r.left,sy+r.top);
+      const hit=engine.pickMap[id];
+      if(!hit)return null;
+      return pickables.find(p=>p.type===hit.type&&p.id===hit.id&&p.endIdx===hit.endIdx)||hit;
+    }
     const { pN, rd } = screenRay(sx, sy);
     let best = null;
     for (const pk of pickables) {
@@ -372,18 +1472,34 @@ const WebGL3D = (() => {
     const r=canvas.getBoundingClientRect(); return { x:((mvp[0]*x+mvp[4]*y+mvp[8]*z+mvp[12])/w*0.5+0.5)*r.width, y:(0.5-(mvp[1]*x+mvp[5]*y+mvp[9]*z+mvp[13])/w*0.5)*r.height };
   }
 
-  function rebuildScene() {
-    if (!gl || (gl.isContextLost && gl.isContextLost())) return;
-    const st=ProjectStore.state, sel=ProjectStore.selected, tris=[], transTris=[], lines=[]; pickables=[];
-    const hiCol=[0.14,0.72,0.98,1], wallCol=[0.95,0.95,0.94,1];
+
+  function rebuildScene(){
+    syncMeasures(ProjectStore.state);
+    if(!gl||!initialized||gl.isContextLost())return;
+    if(engine){
+      try{buildEngineScene(ProjectStore.state);render();return}
+      catch(e){fallback3(e)}
+    }
+    pickables=[];
+    buildLevel(ProjectStore.state,true,0,null);
+  }
+  function buildLevel(st,active,dz,g,objects=active?pickables:[]){
+    const sel=active?ProjectStore.selected:null, tris=[], transTris=[], lines=[];
+
+    const mark=g?markGeometry(g,active,dz,tris,transTris):()=>0;
+    const hiCol=[0.14,0.72,0.98,1], wallCol=[0.90,0.885,0.855,1];
 
     let minX=0,maxX=5,minY=0,maxY=4;
     if(st.walls.length){minX=1e9;maxX=-1e9;minY=1e9;maxY=-1e9;for(const w of st.walls){minX=Math.min(minX,w.x1,w.x2);maxX=Math.max(maxX,w.x1,w.x2);minY=Math.min(minY,w.y1,w.y2);maxY=Math.max(maxY,w.y1,w.y2);}}
+    if(g){
+      g.x0=Math.min(minX,g.x0);g.x1=Math.max(maxX,g.x1);g.y0=Math.min(minY,g.y0);g.y1=Math.max(maxY,g.y1);
+    }
     for (const fm of floorMeshes) if (fm.buf) gl.deleteBuffer(fm.buf);
     floorMeshes = [];
     const rms = (st.rooms && st.rooms.length) ? st.rooms.filter(r => r.poly && r.poly.length >= 3) : [];
     const slabCol = [0.82, 0.84, 0.87, 1];
     for (const rm of rms.flatMap(VillaTools.tiles)) {
+      const roomID=mark("room",rm);
       const freq=rm.floorMat==="cotto"?1/1.8:rm.floorMat==="parquet"?1/2.16:1/1.8;
       const fPoly = rm.poly, fm = Utils.polygonMetrics(fPoly), fVerts = [];
       const isExtRm = Utils.isRoomExternal(rm);
@@ -394,6 +1510,9 @@ const WebGL3D = (() => {
       for (let i = 0; i < fPoly.length; i++) {
         const a = fPoly[i], b = fPoly[(i+1)%fPoly.length];
         fVerts.push(fm.cx, 0.004, -fm.cy, fm.cx*freq, fm.cy*freq, a.x, 0.004, -a.y, a.x*freq, a.y*freq, b.x, 0.004, -b.y, b.x*freq, b.y*freq);
+        if(!g&&active&&measured.has(rm.id)&&!thermalMode3D){
+          for(const pt of [fm,a,b])transTris.push(pt.x??pt.cx,.012,-(pt.y??pt.cy),0,1,0,.03,.67,.54,.42);
+        }
         if (thermalMode3D) {
           tris.push(fm.cx, 0.002, -fm.cy, 0,1,0,...flatSlabTop, a.x, 0.002, -a.y, 0,1,0,...flatSlabTop, b.x, 0.002, -b.y, 0,1,0,...flatSlabTop);
         }
@@ -402,28 +1521,25 @@ const WebGL3D = (() => {
         const p1=[a.x,-0.08,-a.y], p2=[b.x,-0.08,-b.y], p3=[b.x,0.002,-b.y], p4=[a.x,0.002,-a.y];
         for (const pt of [p1,p2,p3,p1,p3,p4]) tris.push(pt[0],pt[1],pt[2],nx,0,-ny,...slabCol);
       }
+      if(g){
+        if(!thermalMode3D){
+          const [mat,col]=floorMatToShaderId(Textures.resolveKey(rm.floorMat||"parquet"));
+          for(let j=0;j<fVerts.length;j+=5)
+            g.opaque.push(fVerts[j],fVerts[j+1]+dz,fVerts[j+2],0,1,0,...col,mat+(active&&measured.has(rm.id)?20:0),roomID);
+        }
+        continue;
+      }
       const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(fVerts), gl.STATIC_DRAW);
       floorMeshes.push({ buf, count: fVerts.length / 5, mat: Textures.resolveKey(rm.floorMat || "parquet") });
     }
 
-    // Red Editable Floor Polyline & Vertex Handles in 3D!
-    if (ProjectStore.isLayerOn("VANI_LOCALI")) {
-      for (const rm of (st.rooms || [])) {
-        if (!rm.poly || rm.poly.length < 3) continue;
-        const rCol = [0.95, 0.22, 0.22, 1.0];
-        for (let i = 0; i < rm.poly.length; i++) {
-          const a = rm.poly[i], b = rm.poly[(i+1)%rm.poly.length];
-          lines.push(a.x, 0.02, -a.y, 0,1,0,...rCol, b.x, 0.02, -b.y, 0,1,0,...rCol);
-        }
-      }
-    }
-
     // Walls (in IFC Spaziale mode: high transparency into transTris + crisp wireframe so net IfcSpace volumes are crystal clear!)
     const visWalls = st.walls.filter(w=>ProjectStore.isLayerOn(w.wallType==="partition"?"MURI_INTERNI_TRAMEZZI":"MURI_ESTERNI"));
-    updateMask(st,visWalls,minX,minY,maxX,maxY);
+    if(!g)updateMask(st,visWalls,minX,minY,maxX,maxY);
     for (const w of visWalls) {
-      const isSel=(sel&&(sel.type==="wall"||sel.type==="wall_endpoint")&&sel.id===w.id)||ProjectStore.selectedWallIds.has(w.id), m=Utils.computeWallMiter(w,visWalls), v=m.v;
+        const wallID=mark("wall",w);
+      const isSel=(sel&&(sel.type==="wall"||sel.type==="wall_endpoint")&&sel.id===w.id)||(active&&ProjectStore.selectedWallIds.has(w.id)), m=Utils.computeWallMiter(w,visWalls), v=m.v;
       const isPar = w.wallType === "parapet";
       const col=isSel?hiCol:(thermalMode3D
         ? (isPar ? [0.50,0.56,0.64,0.16] : (w.wallType==="partition" ? [0.64,0.68,0.74,0.11] : [0.46,0.52,0.60,0.16]))
@@ -433,9 +1549,14 @@ const WebGL3D = (() => {
       const wOff = m.off || Utils.getWallOffsets(w);
       const addSeg=(d0,d1,z0,z1)=>{ if(d1-d0<=0.01||z1-z0<=0.01)return; const i1=d0<0.005?m.in1:{x:w.x1+v.ux*d0+v.nx*wOff.dIn,y:w.y1+v.uy*d0+v.ny*wOff.dIn},i2=d1>v.len-0.005?m.in2:{x:w.x1+v.ux*d1+v.nx*wOff.dIn,y:w.y1+v.uy*d1+v.ny*wOff.dIn},e1=d0<0.005?m.ext1:{x:i1.x+m.ox,y:i1.y+m.oy},e2=d1>v.len-0.005?m.ext2:{x:i2.x+m.ox,y:i2.y+m.oy}; const first=wallTarget.length;
         pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col);
-        if(studio&&col===wallCol&&z1>=w.height-.001){
+        // Cap a cut through this solid interval only, keeping openings clear.
+        if(g&&!thermalMode3D&&!isPar){
+          for(const pt of [i1,i2,e2,i1,e2,e1])
+            g.opaque.push(pt.x,z1+dz,-pt.y,z0+dz,1,0,.02,.02,.02,1,11,wallID);
+        }
+        if(col===wallCol&&z1>=w.height-.001){
           for(let j=first;j<first+60;j+=10){
-            wallTarget[j+4]=1;wallTarget[j+6]=.16;wallTarget[j+7]=.225;wallTarget[j+8]=.27;
+            wallTarget[j+4]=1;wallTarget[j+6]=.018;wallTarget[j+7]=.018;wallTarget[j+8]=.018;
           }
         } };
       if(VillaTools.demo()&&isPar&&w.railingType==="ringhiera"){
@@ -447,7 +1568,7 @@ const WebGL3D = (() => {
       let cur=0; for(const op of ops){addSeg(cur,op.distanceFromStart,0,w.height);if(op.zElevation>0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,0,op.zElevation);if(op.zElevation+op.height<w.height-0.01)addSeg(op.distanceFromStart,op.distanceFromStart+op.width,op.zElevation+op.height,w.height);cur=op.distanceFromStart+op.width;} addSeg(cur,v.len,0,w.height);
       }
       const offN = wOff.dMid;
-      pickables.push({type:"wall",id:w.id,priority:3,cx:(w.x1+w.x2)/2+v.nx*offN,cy:w.height/2,cz:-((w.y1+w.y2)/2+v.ny*offN),hx:v.len/2,hy:w.height/2,hz:w.thickness/2,yaw:v.angle});
+      objects.push({type:"wall",id:w.id,priority:3,cx:(w.x1+w.x2)/2+v.nx*offN,cy:w.height/2,cz:-((w.y1+w.y2)/2+v.ny*offN),hx:v.len/2,hy:w.height/2,hz:w.thickness/2,yaw:v.angle});
       const bCol=isSel?[0.1,0.8,1,1]:(thermalMode3D?[0.34,0.40,0.48,0.68]:[0.22,0.74,0.97,0.8]), zB=0.016, ln=(a,b,z,c)=>lines.push(a.x,z,-a.y,0,1,0,...c,b.x,z,-b.y,0,1,0,...c);
       ln(m.in1,m.in2,zB,bCol); ln(m.ext1,m.ext2,zB,bCol);
       if (thermalMode3D) {
@@ -458,14 +1579,15 @@ const WebGL3D = (() => {
         for (const pt of [m.in1, m.in2, m.ext1, m.ext2]) lines.push(pt.x, zB, -pt.y, 0,1,0,...wWire, pt.x, w.height, -pt.y, 0,1,0,...wWire);
       } else {
         // A selected wall already has a cyan fill. Keep the cap clear.
-        const showCorners = isSel || (showWallLabels && visWalls.length <= 24);
+        const showCorners = active && (isSel || (showWallLabels && visWalls.length <= 24));
         if (showCorners) {
           for (const [eIdx, ex, ey] of [[1, w.x1, w.y1], [2, w.x2, w.y2]]) {
-            const already = pickables.some(p => p.type === "wall_endpoint" && Math.hypot(p.cx - ex, -p.cz - ey) < 0.08);
+            const already = objects.some(p => p.type === "wall_endpoint" && Math.hypot(p.cx - ex, -p.cz - ey) < 0.08);
             const isAct = sel && sel.type === "wall_endpoint" && sel.id === w.id && sel.endIdx === eIdx;
             if (!already || isAct) {
+        mark("wall_endpoint",w,7,eIdx);
               pushBox(tris, ex, ey, w.height + 0.05, isAct ? 0.18 : 0.13, isAct ? 0.18 : 0.13, 0.10, 0, isAct ? [1,1,1,1] : (isSel ? [0.14,0.88,1,1] : [0.95,0.28,0.28,0.95]));
-              pickables.push({ type: "wall_endpoint", id: w.id, endIdx: eIdx, priority: -2, cx: ex, cy: w.height + 0.05, cz: -ey, hx: 0.22, hy: 0.18, hz: 0.22, yaw: 0 });
+              objects.push({ type: "wall_endpoint", id: w.id, endIdx: eIdx, priority: -2, cx: ex, cy: w.height + 0.05, cz: -ey, hx: 0.22, hy: 0.18, hz: 0.22, yaw: 0 });
             }
           }
         }
@@ -475,11 +1597,13 @@ const WebGL3D = (() => {
     // Columns
     if (ProjectStore.isLayerOn("COLONNE_PILASTRI")) {
       for (const c of (st.columns||[])) {
+        mark("column",c);
         const isSel=sel&&sel.type==="column"&&sel.id===c.id, col=isSel?hiCol:(thermalMode3D?[0.42,0.46,0.52,1]:[0.88,0.89,0.91,1]);
         if (c.kind==="column_round") pushCyl(tris,c.x,c.y,0,c.H,c.L/2,16,col); else pushBox(tris,c.x,c.y,c.H/2,c.L,c.P,c.H,(c.rotDeg||0)*Math.PI/180,col);
-        pickables.push({type:"column",id:c.id,priority:1,cx:c.x,cy:c.H/2,cz:-c.y,hx:c.L/2,hy:c.H/2,hz:c.P/2,yaw:(c.rotDeg||0)*Math.PI/180});
+        objects.push({type:"column",id:c.id,priority:1,cx:c.x,cy:c.H/2,cz:-c.y,hx:c.L/2,hy:c.H/2,hz:c.P/2,yaw:(c.rotDeg||0)*Math.PI/180});
       }
       for (const sr of VillaTools.visibleSteps(st)) {
+        if(g&&showAllFloors3D&&sr.lower)continue; mark(sr.lower?null:"stair",sr);
         const isSel = !sr.lower && sel && sel.type === "stair" && sel.id === sr.id;
         const yaw = (sr.rotDeg || 0) * Math.PI / 180, c = Math.cos(yaw), s = Math.sin(yaw);
         const flipY = sr.climbDir === "DX" ? -1 : 1;
@@ -541,19 +1665,20 @@ const WebGL3D = (() => {
             if(endL>.05)landing(-x-wide/2,-y-endL/2,wide,endL,H)
           }
         }
-        if(!sr.lower)pickables.push({ type: "stair", id: sr.id, priority: 1, cx: sr.x, cy: H / 2, cz: -sr.y, hx: sr.L / 2, hy: H / 2, hz: sr.P / 2, yaw });
+        if(!sr.lower)objects.push({ type: "stair", id: sr.id, priority: 1, cx: sr.x, cy: H / 2, cz: -sr.y, hx: sr.L / 2, hy: H / 2, hz: sr.P / 2, yaw });
       }
     }
 
     // Openings (clamped safely inside stretched wall length in 3D!)
     for (const op of st.openings) {
+        mark("opening",op,op.kind==="door"&&op.doorType!=="basculante"?10:5);
       const lyr=op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE"); if(!ProjectStore.isLayerOn(lyr))continue;
-      const w=ProjectStore.getWallById(op.hostWallId); if(!w)continue;
+      const w=st.walls.find(w=>w.id===op.hostWallId); if(!w)continue;
       const isSel=sel&&sel.type==="opening"&&sel.id===op.id, v=Utils.wallVec(w), wOffO=Utils.getWallOffsets(w), offN=wOffO.dMid;
       const effW = Math.min(op.width, Math.max(0.25, v.len - 0.04));
       const d0 = Utils.clamp(op.distanceFromStart, 0.02, Math.max(0.02, v.len - effW - 0.02)), d1 = d0 + effW;
       const cx=w.x1+v.ux*(d0+effW/2)+v.nx*offN, cy=w.y1+v.uy*(d0+effW/2)+v.ny*offN, cz=op.zElevation+op.height/2;
-      if (typeof OpeningReview !== "undefined" && OpeningReview.active) {
+      if (active && typeof OpeningReview !== "undefined" && OpeningReview.active) {
         const stInfo = OpeningReview.styleOf(op);
         const boxH = OpeningReview.view(op)._revState === "none" ? w.height : OpeningReview.view(op).height;
         const boxZ = OpeningReview.view(op)._revState === "none" ? (w.height / 2) : (OpeningReview.view(op).zElevation + OpeningReview.view(op).height / 2);
@@ -596,18 +1721,22 @@ const WebGL3D = (() => {
           pushBox(transTris, cx, cy, cz, effW, 0.03, op.height, v.angle, [0.96, 0.85, 0.22, 0.28]);
         }
       } else if (op.kind !== "aperture") {
-        const fCol=isSel?hiCol:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
+        const oak=op.kind==="door"&&op.doorType!=="basculante";
+        const leaf=isSel?hiCol:oak?[.73,.54,.345,1]:[.48,.54,.60,1];
+        const fCol=isSel?hiCol:oak?[.55,.37,.22,1]:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
         pushBox(tris,cx-v.ux*hw,cy-v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
         pushBox(tris,cx+v.ux*hw,cy+v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
         pushBox(tris,cx,cy,op.zElevation+op.height-ft/2,op.width,w.thickness+0.02,ft,v.angle,fCol);
         if (op.kind==="door") {
-          if (op.doorType === "scorrevole") {
-            pushBox(tris, cx + v.ux*(op.width*0.22), cy + v.uy*(op.width*0.22), cz, op.width-ft*1.6, 0.045, op.height-ft, v.angle, isSel?hiCol:[0.92,0.91,0.89,1]);
+          if(op.doorType==="basculante"){
+            pushBox(tris,cx,cy,cz,effW-ft,.05,op.height-ft,v.angle,leaf);
+          }else if (op.doorType === "scorrevole") {
+            pushBox(tris, cx + v.ux*(op.width*0.22), cy + v.uy*(op.width*0.22), cz, op.width-ft*1.6, 0.045, op.height-ft, v.angle, leaf);
           } else {
             const hStart=op.swingDir==="SX", oSign=(op.swingSense==="spingere"?1:-1)*w.innerSide;
             const hx=hStart?w.x1+v.ux*d0:w.x1+v.ux*d1, hy=hStart?w.y1+v.uy*d0:w.y1+v.uy*d1;
             const leafYaw=v.angle+(hStart?1:-1)*oSign*(38*Math.PI/180), dir=hStart?1:-1;
-            pushBox(tris, hx+Math.cos(leafYaw)*dir*(op.width/2), hy+Math.sin(leafYaw)*dir*(op.width/2), cz, op.width-ft*1.8, 0.042, op.height-ft, leafYaw, isSel?hiCol:[0.92,0.91,0.89,1]);
+            pushBox(tris, hx+Math.cos(leafYaw)*dir*(op.width/2), hy+Math.sin(leafYaw)*dir*(op.width/2), cz, op.width-ft*1.8, 0.042, op.height-ft, leafYaw, leaf);
           }
         } else {
           pushBox(tris,cx,cy,op.zElevation+0.025,op.width+0.04,w.thickness+0.05,0.05,v.angle,fCol);
@@ -659,13 +1788,14 @@ const WebGL3D = (() => {
           for (const pt of [q1, q2, q3, q1, q3, q4]) tris.push(pt[0], pt[1], pt[2], enx, 0, -eny, ...arrCol);
         }
       }
-      pickables.push({type:"opening",id:op.id,priority:1,cx,cy:cz,cz:-cy,hx:op.width/2,hy:op.height/2,hz:Math.max(0.14,w.thickness/2),yaw:v.angle});
+      objects.push({type:"opening",id:op.id,priority:1,cx,cy:cz,cz:-cy,hx:op.width/2,hy:op.height/2,hz:Math.max(0.14,w.thickness/2),yaw:v.angle});
     }
 
     // MEP / Impianti 3D (hidden in Thermal/IFC Volumes mode to keep thermal envelope clean!)
     for (const el of (thermalMode3D ? [] : st.electrical)) {
+        mark("electrical",el,5);
       const lyr=el.layer||"IMPIANTI_LUCE"; if(!ProjectStore.isLayerOn(lyr))continue;
-      const isSel=sel&&sel.type==="electrical"&&sel.id===el.id, p=ProjectStore.getHostedWorld(el);
+      const isSel=sel&&sel.type==="electrical"&&sel.id===el.id, p=ProjectStore.getHostedWorld(el,st.walls);
       const off=el.hostWallId?Utils.getWallMountedOffset(p.wall, el.side, /^caldaia/.test(el.kind)?.16:.06):0, ex=p.x+p.nx*off, ey=p.y+p.ny*off;
       const L=el.L||0.14, H=el.H||0.10;
       if (el.kind==="ceiling_light") {
@@ -768,14 +1898,22 @@ const WebGL3D = (() => {
         pushCyl(tris,ex,ey,st.roomHeight-0.06,st.roomHeight,0.025,8,isSel?hiCol:[0.78,0.82,0.86,1]);
         pushCyl(tris,ex,ey,st.roomHeight-0.09,st.roomHeight-0.07,0.055,10,[0.15,0.58,0.90,1]);
       } else {
-        pushBox(tris,ex,ey,el.zElevation,0.14,0.04,0.10,p.angle,el.inVoid?[0.98,0.15,0.15,1]:(isSel?hiCol:[0.95,0.96,0.98,1]));
+        if(["switch","outlet"].includes(el.kind)){
+          const side=el.side===-1?-1:1;
+          pushBox(tris,ex,ey,el.zElevation,L,.034,H,p.angle,isSel?hiCol:[.12,.18,.23,1]);
+          const button=(u,z,sx,sz,c)=>pushBox(tris,ex+p.nx*.021*side+p.ux*u,ey+p.ny*.021*side+p.uy*u,el.zElevation+z,sx,.013,sz,p.angle,c);
+          button(0,0,L*.78,H*.76,[.89,.9,.87,1]);
+          if(el.kind==="outlet"){for(const u of [-.022,0,.022])button(u,0,.009,.012,[.03,.05,.07,1])}
+          else button(0,-.013,.036,.006,[.02,.37,.55,1]);
+        }else pushBox(tris,ex,ey,el.zElevation,0.14,0.04,0.10,p.angle,el.inVoid?[0.98,0.15,0.15,1]:(isSel?hiCol:[0.95,0.96,0.98,1]));
       }
-      pickables.push({type:"electrical",id:el.id,priority:0,cx:ex,cy:el.zElevation,cz:-ey,hx:Math.max(0.14,L/2),hy:Math.max(0.12,H/2),hz:0.16,yaw:p.angle});
+      objects.push({type:"electrical",id:el.id,priority:0,cx:ex,cy:el.zElevation,cz:-ey,hx:Math.max(0.14,L/2),hy:Math.max(0.12,H/2),hz:0.16,yaw:p.angle});
     }
 
     // Photorealistic High-Detail Multi-Part Furniture & Sanitary Fixtures (hidden in Thermal/IFC Volumes mode!)
     if (!thermalMode3D && ProjectStore.isLayerOn("ARREDI")) {
       for (const f of st.furniture) {
+        mark("furniture",f,/table|armadio|wardrobe|chair|desk|cucin|kitchen|mobile|wood/.test(f.kind)?4:7);
         const isSel=sel&&sel.type==="furniture"&&sel.id===f.id, yaw=f.rotDeg*Math.PI/180, c=Math.cos(yaw), s=Math.sin(yaw);
         const preserveMatOnSel = (f.kind === "kitchen" || f.kind === "wardrobe");
         const lb=(lx,ly,lz,sx,sy,sz,col)=>pushBox(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,lz,sx,sy,sz,yaw,(isSel && !preserveMatOnSel)?hiCol:col);
@@ -1048,15 +2186,16 @@ const WebGL3D = (() => {
         } else {
           lb(0, 0, f.H/2, f.L, f.P, f.H, [0.92,0.92,0.91,1]);
         }
-        pickables.push({type:"furniture",id:f.id,priority:f.kind==="rug"?2:1,cx:f.x,cy:f.H/2,cz:-f.y,hx:f.L/2,hy:Math.max(0.08,f.H/2),hz:f.P/2,yaw});
+        objects.push({type:"furniture",id:f.id,priority:f.kind==="rug"?2:1,cx:f.x,cy:f.H/2,cz:-f.y,hx:f.L/2,hy:Math.max(0.08,f.H/2),hz:f.P/2,yaw});
       }
     }
 
     // 3D Wall Creation Start Marker & Translucent 3D Ghost Wall Preview (Chiudi Vano / +Muro 3D)!
-    if (draw3DStart) {
+    mark(null);
+    if (active && draw3DStart) {
       pushBox(tris, draw3DStart.x, draw3DStart.y, 1.35, 0.16, 0.16, 2.70, 0, [0.14, 0.90, 0.55, 0.72]);
     }
-    if (ProjectStore.wallPreview) {
+    if (active && ProjectStore.wallPreview) {
       const wp = ProjectStore.wallPreview;
       const pm = Utils.computeWallMiter(wp, [...visWalls, { ...wp, id: "__preview__" }]);
       const pv = pm.v;
@@ -1072,7 +2211,7 @@ const WebGL3D = (() => {
     }
 
     // 3D Parallel Stretch Dashed Guide Lines (a terra + in testa al muro!)
-    if (stretchGuide3D) {
+    if (active && stretchGuide3D) {
       const sg = stretchGuide3D, gCol = [0.14, 0.98, 0.62, 1.0];
       const pushDashed3D = (ax, ay, az, bx, by, bz) => {
         const dx = bx - ax, dy = by - ay, dz = bz - az, tot = Math.hypot(dx, dy, dz);
@@ -1148,9 +2287,11 @@ const WebGL3D = (() => {
         }
       }
       // Put IfcSpace volumes BEFORE transparent walls in transTris
-      transTris.unshift(...spTris);
+      if(g)append(transTris,spTris);else transTris.unshift(...spTris);
     }
 
+
+    if(!g){
     // PRIORITÀ 4: MULTI-STOREY 3D STACKED CONTEXT (renders all non-active storeys at their exact Z elevation!)
     const allFloors = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [];
     if (showAllFloors3D && allFloors.length > 1) {
@@ -1182,12 +2323,20 @@ const WebGL3D = (() => {
       }
     }
 
+
+    }
     // Draw 3D Selection Gizmo Box around selected item!
     if (sel) {
-      const spk = pickables.find(p => p.type === sel.type && p.id === sel.id && (sel.vIdx === undefined || p.vIdx === sel.vIdx));
+      const spk = objects.find(p => p.type === sel.type && p.id === sel.id && (sel.vIdx === undefined || p.vIdx === sel.vIdx));
       if (spk) pushGizmoBox(lines, spk.cx, spk.cy, spk.cz, spk.hx + 0.04, spk.hy + 0.04, spk.hz + 0.04, spk.yaw);
     }
 
+
+    if(g){
+      mark(null);
+      for(let j=0;j<lines.length;j+=10)g.edges.push(lines[j],lines[j+1]+dz,lines[j+2],lines[j+6],lines[j+7],lines[j+8],lines[j+9]);
+      return;
+    }
     if (sceneBuf) { gl.deleteBuffer(sceneBuf); sceneBuf = null; }
     if (transBuf) { gl.deleteBuffer(transBuf); transBuf = null; }
     if (lineBuf) { gl.deleteBuffer(lineBuf); lineBuf = null; }
@@ -1198,19 +2347,30 @@ const WebGL3D = (() => {
     if (showPhotoMesh) buildPhotogrammetricMesh(); render();
   }
 
-  function resize() { if(!gl)return; const dpr=window.devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height)return; canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr); gl.viewport(0,0,canvas.width,canvas.height); render(); }
+
+  function resize(){
+    if(!gl)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2), r=canvas.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h}
+    gl.viewport(0,0,w,h);render();
+  }
   function render() {
     if (!gl || (gl.isContextLost && gl.isContextLost()) || !progLit || !canvas.width || !canvas.height) return;
-    const isR = ProjectStore.renderStyle === "render";
+    if(!canvas.clientWidth||!canvas.clientHeight)return;
     if (bgTheme3D === "light") gl.clearColor(1.0, 1.0, 1.0, 1);
     else if (thermalMode3D) gl.clearColor(0.93, 0.945, 0.965, 1);
     else gl.clearColor(0.035, 0.048, 0.072, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if(!engine)gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     projMat = Utils.Mat4.perspective(46*Math.PI/180, canvas.width/canvas.height, 0.08, 450);
     const eye = [orbit.tx+orbit.dist*Math.cos(orbit.pitch)*Math.sin(orbit.yaw), orbit.ty+orbit.dist*Math.sin(orbit.pitch), orbit.tz+orbit.dist*Math.cos(orbit.pitch)*Math.cos(orbit.yaw)];
     viewMat = Utils.Mat4.lookAt(eye, [orbit.tx, orbit.ty, orbit.tz], [0,1,0]);
     const mvp = Utils.Mat4.multiply(projMat, viewMat);
 
+    if(engine&&engine.pickMap){
+      try{drawEngine(mvp,eye);return}catch(e){fallback3(e);rebuildScene();return}
+    }
     // ZERO textures in IFC Spaziale mode! Floor textures OR 2D Paper Sheet on ground drawn in standard 3D view
     if (!thermalMode3D) {
       if (showFloor2DSheet && floor2DBuf && floor2DCount > 0 && texFloor2D) {
@@ -1260,6 +2420,7 @@ const WebGL3D = (() => {
   }
 
   function projectToScreen3D(wx, wy, wz, mvp) {
+    if(engine&&wz>engine.state.clipZ+.005)return null;
     const x = wx, y = wz, z = -wy;
     const w = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
     if (w <= 0.1) return null;
@@ -1267,6 +2428,42 @@ const WebGL3D = (() => {
     return { x: ((mvp[0]*x+mvp[4]*y+mvp[8]*z+mvp[12])/w*0.5+0.5)*r.width, y: (0.5-(mvp[1]*x+mvp[5]*y+mvp[9]*z+mvp[13])/w*0.5)*r.height };
   }
 
+  // Visual selection is scoped to the current project/floor. No changes to the BIM data.
+  const measured=new Set();
+  let measuredState=null, measuredFloor=null;
+  function syncMeasures(st){
+    if(measuredState!==st||measuredFloor!==st.activeFloorId){
+      measured.clear();measuredState=st;measuredFloor=st.activeFloorId;
+    }
+    for(const id of measured)if(!st.rooms.some(r=>r.id===id))measured.delete(id);
+  }
+  function toggleMeasure(id){
+    syncMeasures(ProjectStore.state);
+    if(measured.has(id))measured.delete(id);else measured.add(id);
+    showWallLabels=false;
+    const b=el3('btn3DWallLabels');
+    b.classList.remove('active');b.setAttribute('aria-pressed','false');
+    const last=Array.from(measured).pop();
+    ProjectStore.setSelected(last==null?null:{type:'room',id:last},false);
+    render();
+  }
+  function tapRoom(pt,hit){
+    if(OpeningReview.active||ProjectStore.multiWallMode||draw3DMode||thermalMode3D)return false;
+    const rect=canvas.getBoundingClientRect();
+    for(const node of el3('overlay3DLabels').querySelectorAll('[data-room-tap]')){
+      const q=node.getBoundingClientRect(),x=pt.x+rect.x,y=pt.y+rect.y;
+      if(x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom){
+        toggleMeasure(node.dataset.roomTap);return true;
+      }
+    }
+    if(hit?.type==='room'){Workshop.floor(hit.id);return true}
+    if(!engine&&!hit){
+      const {pN,rd}=screenRay(pt.x,pt.y),p=Utils.rayPlaneY(pN,rd,.004);
+      const r=p&&ProjectStore.state.rooms.find(r=>r.poly&&Utils.pointInPoly(p[0],-p[2],r.poly));
+      if(r){Workshop.floor(r.id);return true}
+    }
+    return false;
+  }
   function render3DOverlayPills(mvp) {
     const box = document.getElementById("overlay3DLabels");
     if (!box) return;
@@ -1289,40 +2486,123 @@ const WebGL3D = (() => {
       svgLines.push(head(p1.x, p1.y, -ux, -uy));
     };
 
-    const wallTags=[], reserved=[];
-    for (const w of (showWallLabels ? st.walls : [])) {
-      if (!ProjectStore.isLayerOn(w.wallType==="external"?"MURI_ESTERNI":"MURI_INTERNI_TRAMEZZI")) continue;
-      const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dIn;
-      const cs=Utils.getWallClearSpan(w,st.walls);
-      const z=Math.max(.01,w.height-.20);
-      const pos=t=>projectToScreen3D(w.x1+v.ux*t+v.nx*off,w.y1+v.uy*t+v.ny*off,z,mvp);
-      const pStart=pos(cs.startTrim),pEnd=pos(v.len-cs.endTrim),pMid=pos(cs.startTrim+cs.clearLen/2);
-      if(!pStart||!pEnd||!pMid)continue;
-      const active=sel?.type==='wall' && sel.id===w.id;
-      const span=Math.hypot(pStart.x-pEnd.x,pStart.y-pEnd.y);
-      if(span<29&&!active)continue;
-      svgLines.push('<g data-inner-wall="'+Security.escAttr(w.id)+'" data-elevation="'+z.toFixed(3)+'" data-offset="'+off+'" data-length="'+cs.clearLen.toFixed(3)+'">');
-      addArrowLine(pStart,pEnd,active?'#063e51':'#ffffffae',active?4:2.9);
-      addArrowLine(pStart,pEnd,active?'#ffcd59':'#0e4256',active?2.2:1.35);
+    syncMeasures(st);
+    const wallTags=[],reserved=[],cards=[],movingCut=engine?engine.state.clipZ:Infinity;
+    const review=OpeningReview.active;
+    const rooms=(st.rooms||[]).filter(r=>r.poly?.length>=3);
+    const picked=Array.from(measured,id=>rooms.find(r=>r.id===id)).filter(Boolean);
+    const visible=w=>ProjectStore.isLayerOn(w.wallType==='partition'?'MURI_INTERNI_TRAMEZZI':'MURI_ESTERNI');
+    function dimension(a,b,z,len,w,room,off){
+      const pos=p=>projectToScreen3D(p.x,p.y,z,mvp);
+      const pStart=pos(a),pEnd=pos(b),pMid=pos({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+      if(!pStart||!pEnd||!pMid)return;
+      const span=Math.hypot(pEnd.x-pStart.x,pEnd.y-pStart.y);
+      if(span<8)return;
+      svgLines.push('<g '+(room?'data-room-edge="'+Security.escAttr(room.id)+'"':'data-inner-wall="'+Security.escAttr(w.id)+'"')+' data-elevation="'+z.toFixed(3)+'" data-offset="'+off+'" data-length="'+len.toFixed(3)+'">');
+      addArrowLine(pStart,pEnd,'#d5182c',1.8,'6 4');
       svgLines.push('</g>');
-      wallTags.push({w,pStart,pEnd,pMid,active,len:cs.clearLen,span});
+      wallTags.push({w,pStart,pEnd,pMid,len,room,span});
     }
-
-    // 2. OPENINGS vs ROOMS 3D TOGGLE (Stacked 3-line room badges + RAI dot + Thermal exposures, all XSS-escaped!):
-    if (showRoomLabels || thermalMode3D) {
-      const shown=[];
-      for (const rm of (st.rooms || [])) {
-        if (!rm.poly || rm.poly.length < 3) continue;
-        const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
-        const rai = Utils.computeRoomRAI(rm, st.walls, st.openings, st.rooms, Schedules.getRaiRatio(), Schedules.getGlassFactor());
-        const dotCol = rai.status==="pending" ? "#f59e0b" : rai.status === "ok" ? "#22c55e" : (rai.status === "ko" ? "#ef4444" : "#94a3b8");
-        const spot=VillaTools.tag(rm,m),spR = projectToScreen3D(spot.x, spot.y, thermalMode3D ? (rm.height || st.roomHeight) * 0.55 : 0.45, mvp);
-        if (spR) {
-          if(shown.some(p=>Math.abs(p.x-spR.x)<120&&Math.abs(p.y-spR.y)<56))continue
-          shown.push(spR);reserved.push({...spR,w:Math.max(108,String(rm.use||"").length*6.6+21),h:54})
-          const volLine = thermalMode3D && !Utils.isRoomExternal(rm) ? ` • ${(m.netArea*(rm.height||st.roomHeight)).toFixed(1)}m³` : "";
-          htmlPills += `<div class="dim3d-pill room-3d" style="left:${spR.x.toFixed(1)}px;top:${spR.y.toFixed(1)}px;"><span class="r-code">${Security.escHtml(rm.code)}</span><span class="r-use">${Security.escHtml(rm.use)}</span><span class="r-sub"><span style="width:6px;height:6px;border-radius:50%;background:${dotCol};display:inline-block;"></span>${m.netArea.toFixed(2).replace(".", ",")} m²${volLine}</span></div>`;
+    function card(w,lo,hi,sign,off){
+      if(!w.wallCode||!visible(w))return;
+      const vec=Utils.wallVec(w),face=t=>projectToScreen3D(w.x1+vec.ux*t+vec.nx*off,w.y1+vec.uy*t+vec.ny*off,Math.min(w.height,movingCut),mvp);
+      for(const t of [lo,hi]){
+        const a=face(t),b=projectToScreen3D(w.x1+vec.ux*t+vec.nx*off,w.y1+vec.uy*t+vec.ny*off,.03,mvp);
+        if(a&&b)svgLines.push('<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#303945" stroke-width="1.25" stroke-dasharray="4 4"/>')
+      }
+      const v=Utils.wallVec(w),t=Utils.wallCardPosition(w,st.openings,lo,hi);
+      if(t==null)return;
+      const z=Math.min(w.height,movingCut)*.48;
+      const p=k=>projectToScreen3D(w.x1+v.ux*k+v.nx*(off+sign*.30),w.y1+v.uy*k+v.ny*(off+sign*.30),z,mvp);
+      const a=p(t-.1),b=p(t+.1),mid=p(t);
+      if(a&&b&&mid)cards.push({w,pStart:a,pEnd:b,pMid:mid,t});
+    }
+    if(!review&&!thermalMode3D&&movingCut>=0){
+      if(picked.length){
+        for(const r of picked){
+          for(const e of Utils.roomDimensions(r,st.walls)){
+            const w=e.matches[0]?.w,top=Math.min(w?.height||r.height||st.roomHeight,movingCut);
+            dimension(e.a,e.b,Math.max(0,top-.20),e.len,w,r,0);
+            for(const {w} of e.matches){
+              const v=Utils.wallVec(w),off=Utils.getWallOffsets(w);
+              const along=p=>(p.x-w.x1)*v.ux+(p.y-w.y1)*v.uy;
+              const a=along(e.a),b=along(e.b),sign=Math.sign(e.nx*v.nx+e.ny*v.ny);
+              card(w,Math.max(0,Math.min(a,b)),Math.min(v.len,Math.max(a,b)),sign,off.sIn===sign?off.dIn:off.dOut);
+            }
+          }
         }
+      }else if(showWallLabels){
+        for(const w of st.walls){
+          if(!visible(w))continue;
+          const v=Utils.wallVec(w),off=Utils.getWallOffsets(w),cs=Utils.getWallClearSpan(w,st.walls);
+          const pos=t=>({x:w.x1+v.ux*t+v.nx*off.dIn,y:w.y1+v.uy*t+v.ny*off.dIn});
+          dimension(pos(cs.startTrim),pos(v.len-cs.endTrim),Math.max(0,Math.min(w.height,movingCut)-.20),cs.clearLen,w,null,off.dIn);
+          if(sel?.id===w.id)card(w,cs.startTrim,v.len-cs.endTrim,off.sIn,off.dIn);
+        }
+      }
+    }
+    if(ProjectStore.contact){
+      const {a,b}=ProjectStore.contact,p=projectToScreen3D(a.x,a.y,.045,mvp),q=projectToScreen3D(b.x,b.y,.045,mvp);
+      if(p&&q)svgLines.push('<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#00b989" stroke-width="4"/>')
+    }
+    const bounds=box.getBoundingClientRect();
+    const strip=el3('roomStats3');
+    const summaries=[];
+    const num=n=>n.toFixed(2).replace('.',',');
+    if(!review&&!thermalMode3D&&movingCut>=0){
+      for(const rm of picked){
+        const m=Utils.computeRoomNetArea(rm,st.walls,st.columns);
+        const h=Utils.getRoomEffectiveHeight(rm,st.roomHeight).hm;
+        const vol=Utils.isRoomExternal(rm)?'esterno':num(m.netArea*h)+' m³';
+        const dims=Utils.roomDimensions(rm,st.walls).map(e=>String(Utils.fmtDim(e.len,st.unit)).replace('.',','));
+        const title=Security.escHtml([rm.code,rm.use].filter(Boolean).join(' · '));
+        summaries.push('<div data-mat="'+Security.escAttr(rm.id)+'"><b>'+title+'</b><span>'+num(m.netArea)+' m² · '+vol+'</span><small>'+Security.escHtml(dims.join(' · ')+' '+st.unit)+'</small><button type="button" aria-label="Deseleziona '+Security.escAttr(rm.code||'vano')+'">×</button></div>');
+      }
+    }
+    const content=summaries.join('');
+    if(strip._content!==content){
+      strip._content=content;strip.innerHTML=content;strip.hidden=!content;
+      strip.scrollLeft=strip.scrollWidth;
+    }
+    if(content){
+      const bar=el3('bar3DControls').getBoundingClientRect();
+      strip.style.top=Math.round(bar.bottom-bounds.top+6)+'px';
+    }
+    for(const node of document.querySelectorAll('#roomStats3,#bar3DControls,#miniMenu,#pane-view3d .left-dock,#badge3D,#prBar,#floatingUndoRedo,#prMenu,#prTask,#compassHud')){
+      const q=node.getBoundingClientRect();
+      if(q.width&&q.height)reserved.push({x:q.x-bounds.x+q.width/2,y:q.y-bounds.y+q.height/2,w:q.width,h:q.height});
+    }
+    const fits=(x,y,w,h)=>x>w/2&&x<bounds.width-w/2&&y>h/2&&y<bounds.height-h/2&&
+      !reserved.some(a=>Math.abs(a.x-x)<(a.w+w)/2+2&&Math.abs(a.y-y)<(a.h+h)/2+2);
+    // Anchor inside the volume, close to the open top. On narrow rooms reduce text rather than moving the point.
+    if(!review&&movingCut>=0&&(picked.length||showRoomLabels||thermalMode3D)){
+      const list=thermalMode3D?rooms:[...picked,...rooms.filter(r=>showRoomLabels&&!measured.has(r.id))];
+      for(const rm of list){
+        const selected=measured.has(rm.id),spot=Utils.roomAnchor(rm);
+        const p=projectToScreen3D(spot.x,spot.y,Math.min(movingCut,rm.height||st.roomHeight)*.76,mvp);
+        if(!p)continue;
+        const {x,y}=p,code=Security.escHtml(rm.code||'Vano'),name=Security.escHtml(rm.use||'');
+        let sub='';
+        if(thermalMode3D){
+          const m=Utils.computeRoomNetArea(rm,st.walls,st.columns);
+          const h=Utils.getRoomEffectiveHeight(rm,st.roomHeight).hm;
+          const number=n=>n.toFixed(2).replace('.',',');
+          sub='<span class="r-sub">'+number(m.netArea)+' m²'+(Utils.isRoomExternal(rm)?' · est.':' · '+number(m.netArea*h)+' m³')+'</span>';
+        }
+        let w=sub?132:Math.min(116,Math.max(58,name.length*6.4+10,code.length*7+10)),h=sub?46:32;
+        const compact=!sub&&(picked.length>0||!fits(x,y,w,h));
+        let short=compact?code.replace(/^VANO\s+(?=\d)/i,''):code;
+        if(compact){
+          w=short.length*6.3+11;h=20;
+          if(!fits(x,y,w,h)){
+            // Floor is already named in the selector. Retain the local identifier.
+            short=short.replace(/^(?:PT|P[0-9]+|S[0-9]+)-(?=[AB]\d+$)/,'');
+            w=short.length*6.3+11;
+          }
+        }
+        if(!fits(x,y,w,h))continue;
+        reserved.push({x,y,w,h});
+        htmlPills+='<div class="dim3d-pill room-3d'+(selected?' measured':'')+'" data-room-tap="'+Security.escAttr(rm.id)+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px"><span class="r-code">'+short+'</span>'+(compact?'':'<span class="r-use">'+name+'</span>')+sub+'</div>';
       }
     }
     if (thermalMode3D) {
@@ -1342,7 +2622,7 @@ const WebGL3D = (() => {
         const sp = projectToScreen3D(w.x1 + v.ux * midA, w.y1 + v.uy * midA, (OpeningReview.view(op)._revState === "none" ? w.height * 0.5 : OpeningReview.view(op).zElevation + OpeningReview.view(op).height * 0.55), mvp);
         if (!sp) continue;
         const stInfo = OpeningReview.styleOf(op);
-        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" onclick="OpeningReview.cycleOpening('${Security.escAttr(op.id)}')">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
+        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" data-review="${Security.escAttr(op.id)}">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
       }
     }
     for (const op of (!_revOn && showOpeningLabels ? st.openings : [])) {
@@ -1354,7 +2634,7 @@ const WebGL3D = (() => {
       const sp = projectToScreen3D(p.x, p.y, op.zElevation + op.height * 0.55, mvp);
       if (sp) {
         const style = isOpSel ? "border-color:#38bdf8;background:rgba(3,105,161,0.92);color:#fff;" : "opacity:0.88;border-color:#94a3b8;";
-        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;${style}" onclick="UI.editOpeningDimsInline('${Security.safeId(op.id)}')"><span class="op-code">${Security.escHtml(op.code)}</span><span class="op-dim">${Utils.fmtDim(op.width,st.unit)}×${Utils.fmtDim(op.height,st.unit)}</span></button>`;
+        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;${style}" data-opening="${Security.escAttr(op.id)}"><span class="op-code">${Security.escHtml(op.code)}</span><span class="op-dim">${Utils.fmtDim(op.width,st.unit)}×${Utils.fmtDim(op.height,st.unit)}</span></button>`;
       }
       if (isOpSel && w) {
         const v = Utils.wallVec(w), offIn = 0.06 * w.innerSide;
@@ -1405,7 +2685,7 @@ const WebGL3D = (() => {
             else if (obj.variant === "sq_90") dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.L,st.unit)} ${st.unit})`;
             else dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.P,st.unit)} ${st.unit})`;
           }
-          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;" onclick="UI.editObjDimsInline()"><span class="op-code">${Security.escHtml(obj.label)}</span><span class="op-dim">${Security.escHtml(dimTxt)}</span></button>`;
+          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;" data-object="1"><span class="op-code">${Security.escHtml(obj.label)}</span><span class="op-dim">${Security.escHtml(dimTxt)}</span></button>`;
         }
         const dists3D = Utils.computeObjectWallDistances(obj, st.walls);
         const zDim = Math.min(Math.max(0.35, (obj.H || 0.8) * 0.45), 1.35);
@@ -1430,7 +2710,7 @@ const WebGL3D = (() => {
           let mainTitle = obj.label, sub = `(H=${Utils.fmtDim(obj.zElevation,st.unit)} ${st.unit})`;
           if (isBoiler) { mainTitle = "Caldaia"; sub = obj.kw ? `${obj.kw} kW` : ""; }
           else if (isWaterH) sub = `(${obj.liters || 80} L • ${obj.kw || "1.5"} kW)`;
-          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" onclick="ProjectStore.inspectorOpen=true"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
+          reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" data-inspect="1"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
         }
         if (p.wall) {
           const wv = Utils.wallVec(p.wall), offIn = 0.08 * (p.wall.innerSide || 1);
@@ -1466,6 +2746,7 @@ const WebGL3D = (() => {
       if (spW) htmlPills += `<span class="dim3d-pill" style="left:${spW.x.toFixed(1)}px;top:${spW.y.toFixed(1)}px;background:rgba(6,78,59,0.92);border-color:#4ade80;color:#bbf7d0;">🔗 Anteprima: ${Utils.fmtDim(wv.len, st.unit)} ${st.unit}</span>`;
     }
     // Non-editable 3D Origin Axis Labels (X=Red, Y=Green, Z=Blue)
+    if(showWallBases||!engine){
     const pO = projectToScreen3D(0, 0, 0.03, mvp);
     const pX = projectToScreen3D(1.24, 0, 0.03, mvp);
     const pY = projectToScreen3D(0, 1.24, 0.03, mvp);
@@ -1475,49 +2756,28 @@ const WebGL3D = (() => {
     if (pX) htmlPills += `<span class="axis3d-lbl" style="left:${pX.x.toFixed(1)}px;top:${pX.y.toFixed(1)}px;color:#ef4444;">X</span>`;
     if (pY) htmlPills += `<span class="axis3d-lbl" style="left:${pY.x.toFixed(1)}px;top:${pY.y.toFixed(1)}px;color:#22c55e;">Y</span>`;
     if (pZ) htmlPills += `<span class="axis3d-lbl" style="left:${pZ.x.toFixed(1)}px;top:${pZ.y.toFixed(1)}px;color:#3b82f6;">Z</span>`;
-    // Each number and its length stay inside one button. Try several positions
-    // along the projected wall before suppressing a label in a dense view.
-    if(wallTags.length) {
-      const area=box.getBoundingClientRect();
-      const taken=[];
-      const reserve=(x,y,w,h)=>taken.push({x,y,w,h});
-      for(const node of document.querySelectorAll('#bar3DControls,#miniMenu,#pane-view3d .left-dock,#btnPassa2D,#badge3D,#prBar,#floatingUndoRedo,#prMenu,#prTask')) {
-        const q=node.getBoundingClientRect();
-        if(q.width && q.height)reserve(q.x-area.x+q.width/2,q.y-area.y+q.height/2,q.width,q.height);
-      }
-      for(const p of reserved)reserve(p.x,p.y,p.w,p.h);
-      const free=(x,y,width,height)=>x>=width/2+3 && x<=area.width-width/2-3 &&
-        y>=height/2+3 && y<=area.height-height/2-3 &&
-        !taken.some(a=>Math.abs(a.x-x)<(a.w+width)/2+4 && Math.abs(a.y-y)<(a.h+height)/2+4);
-      wallTags.sort((a,b)=>Number(b.active)-Number(a.active)||b.span-a.span);
-      for(const tag of wallTags){
-        const {w,pStart,pEnd,pMid,active,len}=tag;
-        const code=String(w.wallCode||''), label=String(Utils.fmtDim(len,st.unit)).replace('.',',')+' '+st.unit;
-        const width=Math.ceil((code.length+label.length)*7.5)+29, height=27;
-        const dx=pEnd.x-pStart.x,dy=pEnd.y-pStart.y;
-        let pos=null;
-        const offsets=active?[0,-31,31,-62,62,-93,93]:[0,-31,31];
-        for(const h of offsets){
-          for(const k of [0,-.17,.17,-.31,.31]){
-            const x=pMid.x+k*dx,y=pMid.y+k*dy+h;
-            if(free(x,y,width,height)){pos={x,y,h};break}
-          }
-          if(pos)break;
-        }
-        if(!pos)continue;
-        const {x,y,h}=pos;
-        reserve(x,y,width,height);
-        if(h)svgLines.push('<line x1="'+x+'" x2="'+x+'" y1="'+(y-h)+'" y2="'+y+'" stroke="#0e4256" stroke-width="1"/>');
-        htmlPills+='<button type="button" class="dim3d-pill wall-red wallMeasure'+(active?' selectedMeasure':'')+
-          '" data-wall="'+Security.escAttr(w.id)+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+
-          'px" title="'+Security.escAttr('Modifica lunghezza parete '+code)+
-          '" onclick="UI.editWallLengthInline(\''+Security.safeId(w.id)+'\')">'+
-          (code?'<span class="dim3d-wall-id">'+Security.escHtml(code)+'</span> ':'')+
-          '<span class="wallMeasureValue">'+Security.escHtml(label)+'</span></button>';
+    }
+    // Fixed world anchors. A card never hops between candidate screen positions.
+    for(const tag of [...wallTags,...cards]){
+      const {w,pStart:a,pEnd:b,pMid:{x,y},len,room}=tag;
+      const isCode=tag.t!=null;
+      const label=isCode?String(w.wallCode):String(Utils.fmtDim(len,st.unit)).replace('.',',')+' '+st.unit;
+      let ang=Math.atan2(b.y-a.y,b.x-a.x);
+      if(Math.abs(ang)>Math.PI/2)ang+=ang>0?-Math.PI:Math.PI;
+      const width=label.length*6.8+11,height=21,c=Math.abs(Math.cos(ang)),s=Math.abs(Math.sin(ang));
+      const bw=width*c+height*s,bh=width*s+height*c;
+      if(!fits(x,y,bw,bh))continue;
+      reserved.push({x,y,w:bw,h:bh});
+      const style='left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;transform:translate(-50%,-50%) rotate('+ang.toFixed(5)+'rad)';
+      if(room){
+        htmlPills+='<span class="dim3d-pill roomLength" data-length-for="'+Security.escAttr(room.id)+'" style="'+style+'">'+Security.escHtml(label)+'</span>';
+      }else{
+        const title='Modifica lunghezza parete '+(w.wallCode||'');
+        htmlPills+='<button type="button" class="dim3d-pill wall-red '+(isCode?'wallCard':'wallMeasure')+'" data-wall="'+Security.escAttr(w.id)+'" '+(isCode?'data-along="'+tag.t.toFixed(3)+'"':'')+' style="'+style+'" title="'+Security.escAttr(title)+'"><span class="'+(isCode?'dim3d-wall-id':'wallMeasureValue')+'">'+Security.escHtml(label)+'</span></button>';
       }
     }
-
-    box.innerHTML = `<svg id="svg3DDims">${svgLines.join("")}</svg>` + htmlPills;
+    const html=`<svg id="svg3DDims">${svgLines.join("")}</svg>`+htmlPills;
+    if(html!==box._lastHTML){box._lastHTML=html;box.innerHTML=html}
   }
   function drawTex(buf,cnt,mvp,alpha,tex,floor=false) {
     if (!progTex || !buf || cnt <= 0 || !tex) return;
@@ -1534,6 +2794,42 @@ const WebGL3D = (() => {
     if (aP >= 0) gl.disableVertexAttribArray(aP);
     if (aU >= 0) gl.disableVertexAttribArray(aU);
   }
+
+  function togglePanel3(open){
+    el3('panel3').hidden=!open;
+    el3('viewOptions3').setAttribute('aria-expanded',String(open));
+  }
+  el3('viewOptions3').addEventListener('click',()=>togglePanel3(el3('panel3').hidden));
+  el3('close3').addEventListener('click',()=>{togglePanel3(false);el3('viewOptions3').focus()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el3('panel3').hidden)el3('close3').click()});
+  canvas.addEventListener('pointerdown',()=>togglePanel3(false));
+  el3('edges3').addEventListener('change',()=>{
+    showWallBases=el3('edges3').checked;
+    el3('btnWallBases3D').classList.toggle('active',showWallBases);
+    render();
+  });
+  el3('roomStats3').addEventListener('click',e=>{
+    const row=e.target.closest('button')?.closest('[data-mat]');
+    if(row)toggleMeasure(row.dataset.mat);
+  });
+  el3('editNorth3').addEventListener('click',()=>{togglePanel3(false);ProjectStore.setSelected({type:"north",id:"north"},true)});
+  el3('compassHud').addEventListener('click',()=>{orbit.yaw=-getNorthDeg(ProjectStore.state)*Math.PI/180;render();UI.positionMiniMenu()});
+  el3('btnStudio3D').addEventListener('click',()=>setStudio(!studio));
+  for(const [id,method] of Object.entries({mode3:'setRenderMode',hour3:'setSunHour',cut3:'setClipZ',gap3:'setFloorExplosion',ao3:'setSSAO',sun3:'setShadows',dark3:'setDarkBackground'})){
+    const input=el3(id);
+    input.addEventListener('input',()=>controls3[method](input.type==='checkbox'?input.checked:input.value));
+  }
+  el3('pane-view3d').querySelectorAll('[data-catalog3]').forEach(b=>b.addEventListener('click',()=>UI.openCatalog(b.dataset.catalog3)));
+  el3('overlay3DLabels').addEventListener('click',e=>{
+    const b=e.target.closest('button.dim3d-pill');
+    if(!b)return;
+    const d=b.dataset;
+    if(d.wall)UI.editWallLengthInline(d.wall);
+    else if(d.review)OpeningReview.cycleOpening(d.review);
+    else if(d.opening)UI.editOpeningDimsInline(d.opening);
+    else if(d.object)UI.editObjDimsInline();
+    else if(d.inspect)ProjectStore.inspectorOpen=true;
+  });
 
   // DIRECT 3D OBJECT DRAGGING: Touch & drag on a selected 3D object moves it directly in 3D space (floor plane for furniture, wall plane for MEP)!
   new PointerController(canvas, {
@@ -1578,7 +2874,7 @@ const WebGL3D = (() => {
           }, 340);
         }
       }
-      if (hit && !((hit.type === "wall" || hit.type === "wall_endpoint") && ProjectStore.wallsLocked) && ((sel && hit.type === sel.type && hit.id === sel.id) || hit.type === "wall_endpoint")) {
+      if (hit && Number.isFinite(hit.cy) && !((hit.type === "wall" || hit.type === "wall_endpoint") && ProjectStore.wallsLocked) && ((sel && hit.type === sel.type && hit.id === sel.id) || hit.type === "wall_endpoint")) {
         const { pN, rd } = screenRay(pt.x, pt.y);
         const g = Utils.rayPlaneY(pN, rd, hit.cy);
         if (g) {
@@ -1653,7 +2949,7 @@ const WebGL3D = (() => {
         const depthBoost = Math.min(2.2, 1 / Math.max(0.42, Math.sin(orbit.pitch)));
         orbit.tx += (-dx * cosY - dy * sinY * depthBoost) * sp;
         orbit.tz += ( dx * sinY - dy * cosY * depthBoost) * sp;
-      } else { orbit.yaw-=dx*0.007; orbit.pitch=Utils.clamp(orbit.pitch+dy*0.007,0.05,1.48); }
+      } else { orbit.yaw-=dx*0.0037; orbit.pitch=Utils.clamp(orbit.pitch+dy*0.0037,0.05,1.48); }
       render(); UI.positionMiniMenu();
     },
     onSingleUp() { clearTimeout(parHold3D);
@@ -1708,10 +3004,14 @@ const WebGL3D = (() => {
         }
         return;
       }
+      if(hit?.type==="electrical"){ProjectStore.setSelected({type:"electrical",id:hit.id},true);return}
+      if(tapRoom(pt,hit))return;
       ProjectStore.setSelected(hit ? { type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx } : null, false);
     },
     onDoubleTap(pt) {
       const hit = hitPickables(pt.x, pt.y);
+      if(hit?.type==="electrical"){ProjectStore.setSelected({type:"electrical",id:hit.id},true);return}
+      if(tapRoom(pt,hit))return;
       if (hit) ProjectStore.setSelected({ type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx }, true); else this.onZoom(1.6);
     }
   });
@@ -1720,11 +3020,12 @@ const WebGL3D = (() => {
     if (draw3DMode) { canvas.style.cursor = "crosshair"; return; }
     if (e.buttons !== 0) { canvas.style.cursor = (drag3D && drag3D.mode === "move_obj") ? "move" : "grabbing"; return; }
     const rect = canvas.getBoundingClientRect();
+    if(engine){canvas.style.cursor="grab";return}
     const hit = hitPickables(e.clientX - rect.left, e.clientY - rect.top);
     canvas.style.cursor = hit ? "pointer" : "default";
   });
   canvas.addEventListener("pointerup", () => { canvas.style.cursor = draw3DMode ? "crosshair" : "default"; });
-  return { canvas, initGL, resize, render, rebuildScene, update360Texture, getSelectedScreenPos,
+  return { ...controls3, canvas, init:initGL, initGL, resize, render, rebuildScene, update360Texture, getSelectedScreenPos,
     toggleDrawWall3D() {
       draw3DMode = !draw3DMode; draw3DStart = null;
       if (!draw3DMode) ProjectStore.setWallPreview(null);
@@ -1750,14 +3051,14 @@ const WebGL3D = (() => {
     setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
     setStudio,
-    setWallLabels(on){ showWallLabels=!!on; const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); render(); return showWallLabels; },
+    setWallLabels(on){ measured.clear(); showWallLabels=!!on;el3('btn3DWallLabels')?.setAttribute('aria-pressed',String(showWallLabels)); const b=document.getElementById("btn3DWallLabels"); if(b) b.classList.toggle("active", showWallLabels); rebuildScene(); return showWallLabels; },
     toggleWallLabels(){ return WebGL3D.setWallLabels(!showWallLabels); },
     zoomBy(f){orbit.dist=Utils.clamp(orbit.dist/f,1.2,160);render()},
     followStorey(dz){orbit.ty+=dz;rebuildScene();UI.positionMiniMenu()},
     get showFloor2DSheet() { return showFloor2DSheet; }, get showAllFloors3D() { return showAllFloors3D; }, set showAllFloors3D(v) { showAllFloors3D = !!v; rebuildScene(); },
     has2DSource() { return !!((typeof Plan2D !== "undefined" && Plan2D.bgPlan && Plan2D.bgPlan.img) || ProjectStore.dxfUnderlay); },
     syncFloor2DBtn() { const b = document.getElementById("btnFloor2D3D"); if (!b) return; const ok = WebGL3D.has2DSource(); b.disabled = !ok; if (!ok && showFloor2DSheet) { showFloor2DSheet = false; b.classList.remove("active"); } },
-    setFloor2DSheet(on) { if (on && !WebGL3D.has2DSource()) { Utils.toast("ℹ️ Carica prima una planimetria catastale (PDF/JPG) o un file DXF per attivare 2D Terra"); return false; } showFloor2DSheet = !!on; const b = document.getElementById("btnFloor2D3D"); if (b) b.classList.toggle("active", showFloor2DSheet); rebuildFloor2DSheet(); render(); return showFloor2DSheet; },
+    setFloor2DSheet(on) { if (on && !WebGL3D.has2DSource()) { Utils.toast("ℹ️ Carica prima una planimetria catastale (PDF/JPG) o un file DXF per attivare 2D Terra"); return false; } showFloor2DSheet = !!on; const b = document.getElementById("btnFloor2D3D"); if (b) b.classList.toggle("active", showFloor2DSheet); rebuildScene(); return showFloor2DSheet; },
     toggleFloor2DSheet() { return WebGL3D.setFloor2DSheet(!showFloor2DSheet); },
     get bgTheme3D() { return bgTheme3D; },
     setBgTheme3D(mode) {
@@ -1785,8 +3086,11 @@ const WebGL3D = (() => {
             minY=Math.min(minY,w.y1,w.y2);maxY=Math.max(maxY,w.y1,w.y2);
           }
         }
+        if(engine&&floors.length>1){
+          const l=storeys();center=l.height/2-l.origin;extra=l.height*.62;
+        }
         const span=Math.max(3, Math.hypot(maxX-minX, maxY-minY))+extra;
-        orbit={yaw:canvas.clientWidth<600?.12:.35,pitch:canvas.clientWidth<600?1.13:1.04,dist:Utils.clamp(span*Math.max(1.18,(canvas.clientWidth<600?1.44:1.19)*canvas.clientHeight/Math.max(1,canvas.clientWidth)),4.5,140),tx:(minX+maxX)/2,ty:center,tz:-(minY+maxY)/2};
+        orbit={yaw:canvas.clientWidth<600?.12:.35,pitch:showAllFloors3D&&engine&&prefs.gap>0?.57:(canvas.clientWidth<600?1.13:1.04),dist:Utils.clamp(span*Math.max(1.18,(canvas.clientWidth<600?1.44:1.19)*canvas.clientHeight/Math.max(1,canvas.clientWidth)),4.5,140),tx:(minX+maxX)/2,ty:center,tz:-(minY+maxY)/2};
       } else { orbit={yaw:0.58,pitch:0.62,dist:8.0,tx:2.5,ty:1.0,tz:-2.0}; }
       render(); UI.positionMiniMenu();
     } };

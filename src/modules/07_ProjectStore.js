@@ -148,7 +148,10 @@ const VillaTools=(()=>{
     if(document.querySelector('dialog[open],.modal-backdrop.open,#introVilla')||!$('canvas2D')?.getClientRects().length||$('modeLauncher')?.classList.contains('open')||document.getElementById("inspector")?.classList.contains("open"))return
     guide()
    }
-   const trigger=()=>setTimeout(first,620)
+   let timer;
+   const trigger=()=>{clearTimeout(timer);timer=setTimeout(first,450)}
+   new MutationObserver(trigger).observe($('modeLauncher'),{attributes:true,attributeFilter:['class']})
+   new MutationObserver(trigger).observe($('pane-plan2d'),{attributes:true,attributeFilter:['class']})
    document.addEventListener('close',trigger,true)
    document.addEventListener('click',e=>{if(e.target.closest('#openDemo,#btnLaunchExpert,#btnLaunchBasic,#btnLaunchNew,#btnLaunchStart,[data-tab="plan2d"],#btnSwitchMode,.mode-launcher-backdrop'))trigger()})
    trigger()
@@ -1467,7 +1470,7 @@ const ProjectStore = (() => {
       })(),
       use: opts.use || "Locale",
       isExternal: isExtRoom,
-      floorMat: opts.mat || (isExtRoom ? "cotto" : "parquet"),
+      floorMat: opts.mat || (isExtRoom ? "cotto" : /cucin|bagno|w\.?c/i.test(opts.use||"")?"ceramica":/disimp|corrido|scala/i.test(opts.use||"")?"marmo":"parquet"),
       height: H,
       poly
     };
@@ -2146,7 +2149,31 @@ const ProjectStore = (() => {
     snapshot();applyWallPreset(obj,k);emit("wall_type");
   }
 
+  let contact=null;
   function snapFurnitureToWall(f, dwx, dwy) {
+    contact=null;
+    if(wallMagnet&&['stair','sofa','kitchen','wardrobe'].includes(f.kind)){
+      let best;
+      for(const w of state.walls){
+        const v=Utils.wallVec(w),o=Utils.getWallOffsets(w);
+        for(const [off,k] of [[o.dIn,o.sIn],[o.dOut,-o.sIn]]){
+          const u=(f.x-w.x1)*v.ux+(f.y-w.y1)*v.uy,dist=k*((f.x-w.x1)*v.nx+(f.y-w.y1)*v.ny-off);
+          if(dist<=0||k*(dwx*v.nx+dwy*v.ny)>.006)continue;
+          for(const [side,extent,span] of (f.kind==='stair'?[[0,f.P,f.L],[90,f.L,f.P],[180,f.P,f.L],[270,f.L,f.P]]:[[0,f.P,f.L]])){
+            let rot=(v.angle*180/Math.PI+(k>0?180:0)+side+360)%360;
+            const change=Math.abs(((rot-(f.rotDeg||0)+540)%360)-180);
+            const gap=dist-extent/2,lo=Math.max(0,u-span/2),hi=Math.min(v.len,u+span/2);
+            if(Math.abs(gap)>.17||hi-lo<Math.min(span*.3,.32)||change>(f.kind==='stair'?20:52))continue;
+            const score=Math.abs(gap)+change*.002;
+            if(best&&score>=best.score)continue;
+            const pt=t=>({x:w.x1+v.ux*t+v.nx*off,y:w.y1+v.uy*t+v.ny*off});
+            best={score,rot,x:f.x-k*v.nx*gap,y:f.y-k*v.ny*gap,a:pt(lo),b:pt(hi)}
+          }
+        }
+      }
+      if(best){f.x=best.x;f.y=best.y;f.rotDeg=best.rot;contact={id:f.id,a:best.a,b:best.b}}
+      return
+    }
     if (!wallMagnet || f.kind === "rug" || f.kind === "plant") return;
     const isOrthoPref = (f.kind === "kitchen" || f.kind === "wardrobe");
     const maxSpeed = isOrthoPref ? 0.055 : 0.032;
@@ -2280,6 +2307,7 @@ const ProjectStore = (() => {
       snapColumnToWalls(obj, dwx, dwy);
     } else if (selected.type === "stair") {
       obj.x = +(obj.x + dwx).toFixed(3); obj.y = +(obj.y + dwy).toFixed(3);
+      if(obj.kind==="stair")snapFurnitureToWall(obj,dwx,dwy);
     } else if (selected.type === "room" || selected.type === "room_vertex") {
       return;
     } else if (selected.type === "wall_endpoint") {
@@ -3834,7 +3862,7 @@ const ProjectStore = (() => {
     get angleSnapStep() { return angleSnapStep; }, set angleSnapStep(v) { angleSnapStep = v; },
     get inspectorOpen() { return inspectorOpen; }, set inspectorOpen(v) { inspectorOpen = v; listeners.forEach(fn => fn(state, selected, "insp")); },
     get renderStyle() { return renderStyle; }, set renderStyle(v) { renderStyle = v; listeners.forEach(fn => fn(state, selected, "style")); },
-    get wallMagnet() { return wallMagnet; }, set wallMagnet(v) { wallMagnet = v; },
+    get contact(){return contact?.id===selected?.id&&wallMagnet?contact:null}, releaseContact(){contact=null}, get wallMagnet() { return wallMagnet; }, set wallMagnet(v) { wallMagnet = v; },
     get showFireRadius() { return showFireRadius; }, set showFireRadius(v) { showFireRadius = v; listeners.forEach(fn => fn(state, selected, "fire")); },
     get shadowsOn() { return shadowsOn; }, set shadowsOn(v) { shadowsOn = false; listeners.forEach(fn => fn(state, selected, "shadow")); },
     get shadowDirIdx() { return shadowDirIdx; }, set shadowDirIdx(v) { shadowDirIdx = ((v % 4) + 4) % 4; listeners.forEach(fn => fn(state, selected, "shadow")); },

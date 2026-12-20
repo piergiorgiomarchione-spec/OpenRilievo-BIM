@@ -260,7 +260,7 @@ function put(pt){
  else obj.distanceFromStart=+(d-(v.width||0)/2).toFixed(3);
  cancelTool(false);ProjectStore.emit('place');Utils.toast(tools[id].title+' · inserimento completato',1450);
 }
-const flag='or-guide-116',coach=$('prCoach'),ring=$('prRing');
+const flag='or-guide-119',coach=$('prCoach'),ring=$('prRing');
 let guidePos=-1,highlight,seenNow=false;
 const guiding=()=>guidePos>=0;
 const steps=[
@@ -276,24 +276,24 @@ const steps=[
  ['#orHelp','La guida resta qui','Tocca il punto interrogativo e scegli Barra degli strumenti. Sul computer usa anche il clic destro per aprire i gruppi.'],
  ...GuidedTour.voiceSteps.map(([title,cmd,msg])=>['#btnFloatMic',title,'<span class="prSay">«'+cmd+'»</span>'+msg])
 ];
-function stopGuide(){
+function stopGuide(done=false){
  if(!guiding())return;
  guidePos=-1;coach.hidden=ring.hidden=true;seenNow=true;
  highlight?.removeAttribute('aria-describedby');highlight=null;
- try{localStorage.setItem(flag,'yes')}catch{}
+ try{if(done)localStorage.setItem(flag,'yes')}catch{}
 }
-function startGuide(){
+function startGuide(pos=0){
  clearPress();closeMenu();hideHint();stopGuide();
- plan();fold(false);guidePos=0;showStep()
+ plan();fold(false);guidePos=Number.isInteger(pos)&&pos>=0&&pos<steps.length?pos:0;showStep()
 }
 function firstUse(){
  if(seenNow||guiding()||hold||!menu.hidden||armed||Plan2D.activeTool!=='select'||UI.getActiveTab()!=='plan2d'||!bar.offsetWidth||document.querySelector('.modal-backdrop.open,dialog[open],.orHint,#inspector.open,.orTour,#orPick'))return;
  try{if(localStorage.getItem(flag)==='yes')return}catch{}
- startGuide()
+ let pos=0;try{pos=Number(localStorage.getItem(flag))||0}catch{}startGuide(pos)
 }
 function stepBy(n){
  guidePos=Math.max(0,guidePos+n);
- if(guidePos>=steps.length){const target=highlight||$('orHelp');stopGuide();target.focus({preventScroll:true});return}
+ if(guidePos>=steps.length){const target=highlight||$('orHelp');stopGuide(true);target.focus({preventScroll:true});return}
  showStep()
 }
 function showStep(){
@@ -308,13 +308,14 @@ function showStep(){
  if(!highlight||!highlight.offsetWidth){stepBy(1);return}
  highlight.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  highlight.setAttribute('aria-describedby','prStep');
+ try{localStorage.setItem(flag,String(guidePos))}catch{}
  coach.hidden=ring.hidden=false;
  coach.innerHTML='<header><b>Guida &nbsp; '+(guidePos+1)+' / '+steps.length+'</b><button id="prSkip" '+(end?'hidden':'')+'>Salta</button></header>'+
  '<div id="prStep" aria-live="polite"><strong>'+name+'</strong><p>'+text+'</p></div>'+
  '<footer><button id="prPrev" aria-label="Passaggio precedente" '+(!guidePos?'hidden':'')+'>←</button>'+
  '<div>'+steps.map((s,i)=>'<i class="'+(i===guidePos?'now':'')+'"></i>').join('')+'</div>'+
  '<button id="prNext">'+(end?'Fine ✓':'Avanti →')+'</button></footer>';
- $('prSkip').onclick=()=>stopGuide();
+ $('prSkip').onclick=()=>stopGuide(true);
  $('prNext').onclick=()=>stepBy(1);$('prPrev').onclick=()=>stepBy(-1);
  positionGuide();$('prNext').focus({preventScroll:true})
 }

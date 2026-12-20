@@ -1,4 +1,4 @@
-## Priorità dopo la 1.0.18
+## Priorità dopo la 1.0.19
 
 Consolidare acquisizione, salvataggio, ripristino e scambio dei dati. Si cercano co-manutentori per accessibilità e formati aperti e uffici disponibili alla prova comparativa. Documentare separatamente prove sintetiche, test con persone e adozioni. Nessuna scadenza esterna o adozione presunta.
 

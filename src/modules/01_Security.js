@@ -150,6 +150,7 @@ const Security = (() => {
         use: safeStr(rm && rm.use, 48, "Locale"),
         isExternal: typeof (rm && rm.isExternal) === "boolean" ? rm.isExternal : undefined,
         floorMat: ["parquet", "ceramica", "gres", "marmo", "cotto", "altro"].includes(rm && rm.floorMat) ? rm.floorMat : "parquet",
+        floorManual: rm?.floorManual===true,
         floorMatCustom: safeStr(rm && rm.floorMatCustom, 48, ""),
         heatSurvey:["yes","no"].includes(rm?.heatSurvey)?rm.heatSurvey:"",
         ...(["tile","full"].includes(rm?.ceilingType)&&Number.isFinite(rm.hcs)&&rm.hcs>0&&rm.hcs<8?{ceilingType:rm.ceilingType,hcs:rm.hcs}:{}),

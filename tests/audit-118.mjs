@@ -9,7 +9,7 @@ try {
  const errors=[];
  p.on('pageerror',e=>errors.push(String(e)));
  p.on('dialog',d=>d.accept());
- await p.addInitScript(()=>{localStorage.setItem('or-guide-116','yes');localStorage.setItem('orRC2_intro','1')});
+ await p.addInitScript(()=>{localStorage.setItem('or-guide-119','yes');localStorage.setItem('orRC2_intro','1')});
  await p.goto(pathToFileURL('app.html').href);
  await p.waitForTimeout(500);
  assert.equal(await p.evaluate(()=>typeof globalThis.openLocalPdf),"undefined","PDF.js must be initialized only when requested");

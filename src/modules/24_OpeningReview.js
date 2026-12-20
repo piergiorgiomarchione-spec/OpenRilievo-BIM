@@ -9,7 +9,7 @@ const OpeningReview = (() => {
     door:        { short: "🟠 Porta",   fill2D: "rgba(249,115,22,0.44)",  stroke2D: "#f97316", badgeBg: "rgba(194,65,12,0.94)",  glCol: [0.98, 0.45, 0.09, 0.56], glEdge: [0.99, 0.58, 0.22, 1] },
     window:      { short: "🔵 Fin.",    fill2D: "rgba(14,165,233,0.44)",  stroke2D: "#0ea5e9", badgeBg: "rgba(3,105,161,0.94)",  glCol: [0.06, 0.65, 0.94, 0.56], glEdge: [0.35, 0.82, 1.00, 1] },
     french_door: { short: "🟣 PF",      fill2D: "rgba(168,85,247,0.44)",  stroke2D: "#a855f7", badgeBg: "rgba(126,34,206,0.94)", glCol: [0.66, 0.33, 0.97, 0.56], glEdge: [0.80, 0.52, 1.00, 1] },
-    aperture:    { short: "🟢 Varco",   fill2D: "rgba(34,197,94,0.40)",   stroke2D: "#22c55e", badgeBg: "rgba(21,128,61,0.94)",  glCol: [0.13, 0.78, 0.37, 0.46], glEdge: [0.32, 0.92, 0.52, 1] },
+    aperture:    { short: "🟢 Apertura",   fill2D: "rgba(34,197,94,0.40)",   stroke2D: "#22c55e", badgeBg: "rgba(21,128,61,0.94)",  glCol: [0.13, 0.78, 0.37, 0.46], glEdge: [0.32, 0.92, 0.52, 1] },
     none:        { short: "✖️ Muro",    fill2D: "rgba(239,68,68,0.42)",   stroke2D: "#ef4444", badgeBg: "rgba(153,27,27,0.94)",  glCol: [0.58, 0.16, 0.16, 0.52], glEdge: [0.96, 0.32, 0.32, 1] }
   };
 
@@ -56,14 +56,14 @@ const OpeningReview = (() => {
 
   function start(fromImport = false) {
     const ops = ProjectStore.state.openings || [];
-    if (!ops.length) return Utils.toast("Nessun varco o infisso da verificare nel rilievo.");
+    if (!ops.length) return Utils.toast("Nessuna apertura da verificare nel rilievo.");
     session=ops;draft.clear();
     active = true;
     ProjectStore.setSelected(null, false);
     updateHud();
     Plan2D.render();
     WebGL3D.rebuildScene();
-    if (!fromImport) Utils.toast("🔍 Verifica Varchi attiva! Clicca su qualsiasi box colorato in 2D o 3D per cambiare tipo.", 3200);
+    if (!fromImport) Utils.toast("🔍 Verifica Aperture attiva! Clicca su qualsiasi box colorato in 2D o 3D per cambiare tipo.", 3200);
   }
 
   function cycleOpening(opId) {
@@ -104,7 +104,7 @@ const OpeningReview = (() => {
     updateHud();
     Plan2D.render();
     WebGL3D.rebuildScene();
-    Utils.toast(`✅ Aggiornati ${n} varchi su muri ${targetWallType === "external" ? "esterni" : "interni"} → ${STYLES[newKind].short}`);
+    Utils.toast(`✅ Aggiornate ${n} aperture su muri ${targetWallType === "external" ? "esterni" : "interni"} → ${STYLES[newKind].short}`);
   }
 
   function acceptAll() {
@@ -125,7 +125,7 @@ const OpeningReview = (() => {
     st.openings.splice(0,st.openings.length,...kept);
     reset();
     ProjectStore.emit("opening_review_accept");
-    Utils.toast(`✅ Confermati ${kept.length} infissi/varchi${removed ? ` (${removed} chiusi come muro pieno)` : ""}!`, 3000);
+    Utils.toast(`✅ Confermati ${kept.length} infissi/aperture${removed ? ` (${removed} chiusi come muro pieno)` : ""}!`, 3000);
   }
 
   function cancel() {
@@ -133,7 +133,7 @@ const OpeningReview = (() => {
     reset();
     Plan2D.render();
     WebGL3D.rebuildScene();
-    Utils.toast("Verifica varchi chiusa");
+    Utils.toast("Verifica aperture chiusa");
   }
 
   function init() {
