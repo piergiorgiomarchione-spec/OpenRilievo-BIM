@@ -1,11 +1,11 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.21)
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.22)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.0.21 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM v1.0.22 Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -52,7 +52,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.21.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.21.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.22.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.22.html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/20] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -426,13 +426,13 @@ assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraRea
 console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
 
 // [19/20] v1.0.6 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
-assert.ok(markup.includes('class="ml-shell"') && markup.includes('<footer class="ml-v3-aedes" aria-disabled="true"><strong>AEDES</strong> - rilievo nell’emergenza sismica (in sviluppo)</footer>'), "v1.0.21 white launcher must preserve ml-shell and non-operational AeDES footer");
+assert.ok(markup.includes('class="ml-shell"') && markup.includes('<footer class="ml-v3-aedes" aria-disabled="true"><strong>AEDES</strong> - rilievo nell’emergenza sismica (in sviluppo)</footer>'), "v1.0.22 white launcher must preserve ml-shell and non-operational AeDES footer");
 assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") && html.includes("clampPhysicalBox"), "3D entrance arrow must use triangular prism and WallPhoto must enforce physical fancoil height limits");
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");
 const snapVer = Exporters.buildReleaseSnapshot();
-assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.21_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.21_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.21");
-assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.21_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.21_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.21");
+assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.22_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.22_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.22");
+assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.22_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.22_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.22");
 console.log("✔ [19/20] v1.0.6 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
 
 // [20/20] v1.0.6 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
@@ -692,7 +692,7 @@ assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8"
 assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="bbRoom"') && html.includes("Crea vano") && html.includes("Aggiungi apertura") && !html.includes('id="btnBasicActQty"') && html.includes('id="btnQuickRoom"'), "Basic: PA mode, responsive room controls, one quality action");
 
 
-// 20k. v1.0.21 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 8-step tour, white launcher
+// 20k. v1.0.22 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 8-step tour, white launcher
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:500 H=2.70 m").scaleDenom, null, "1:500 MUST NOT match 1:50");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:1000 H=2.70 m").scaleDenom, null, "1:1000 MUST NOT match 1:100");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:2000 H=2.70 m").scaleDenom, null, "1:2000 MUST NOT match 1:200");
@@ -708,8 +708,8 @@ assert.equal(Exporters.crc32(new TextEncoder().encode("123456789")), 0xCBF43926,
   assert.ok(zipBlob && zipBlob.size > 40, "buildPortableZipBlob must build valid ZIP blob using shared crc32");
   const ifcFull = Exporters.buildIFC4X3String();
   const ifcTh = Exporters.buildIFC4ThermalString();
-  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - 1.0.21"), "IFC4X3 FILE_NAME must use single-source version 1.0.21 with no 1.0.6 residue");
-  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - 1.0.21"), "IFC4 Thermal FILE_NAME must use single-source version 1.0.21 with no 1.0.6 residue");
+  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - 1.0.22"), "IFC4X3 FILE_NAME must use single-source version 1.0.22 with no 1.0.6 residue");
+  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - 1.0.22"), "IFC4 Thermal FILE_NAME must use single-source version 1.0.22 with no 1.0.6 residue");
 }
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:100 H=2.70 m").scaleDenom, 100);
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:200 H=3.15 m").scaleDenom, 200);
@@ -736,9 +736,9 @@ const voiceOpening=ProjectStore.state.openings[0];
 assert.equal(voiceOpening.width,1.4);
 assert.equal(voiceOpening.height,1.6);
 assert.equal(ProjectStore.state.walls.find(w=>w.id===voiceOpening.hostWallId).wallCode,'1.1');
-assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.21 launcher archive, WallPhoto save/export & portable ZIP must exist");
+assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.22 launcher archive, WallPhoto save/export & portable ZIP must exist");
 
-console.log("✔ [20/20] v1.0.21 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
+console.log("✔ [20/20] v1.0.22 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
 
 // Release candidate checks on the assembled modules.
 {
@@ -786,4 +786,43 @@ console.log("✔ [20/20] v1.0.21 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Ope
  const ref=Envelope.flux([{sd:0,p:1800},{sd:1,ps:1000},{sd:2,p:600}],[0,0,0])
  assert.ok(Math.abs(ref.rate[1]-.00008)<1e-10)
  console.log('RC2 OK · demo, scale, aperture, involucro multipiano e bilancio di massa')
+}
+
+// v1.0.22. Regressioni su salvati, configuratore e geometria delle rampe.
+{
+ const {VillaTools}=vctx.__EXPORT;
+ const wall={id:"w1",x1:0,x2:6,y1:0,y2:0,thickness:.25};
+ const k={id:"kc",kind:"kitchen",L:3.6,P:.6,H:.9,modTypes:["sink","hob","sink","hob"],modWidths:[.9,.9,.9,.9]};
+ const step={id:"st12",kind:"stair",config:"2_rampe_u",H:3.03,L:4,P:2.55,rampW:1.1,tread12:28.2,riseGoal12:16.5,gap12:.35,midLandingL:1.35};
+ const q=Security.validateAndSanitizeProjectJSON(JSON.stringify({walls:[wall],furniture:[k,{id:"bed",kind:"bed",nightstands:"both"}],stairs:[step]}));
+ assert.deepEqual(Array.from(q.furniture[0].modTypes),["sink","hob","base60","base60"]);
+ assert.equal(q.furniture[1].nightstands,"both");
+ for(const key of ["gap12","tread12","riseGoal12"])assert.equal(q.stairs[0][key],step[key]);
+ const arr=ProjectStore.state.furniture;
+ arr.push(q.furniture[0]);
+ assert.equal(ProjectStore.setKitchenModuleType("kc",2,"sink"),false);
+ assert.equal(ProjectStore.setKitchenModuleType("kc",2,"hob"),false);
+ assert.equal(ProjectStore.toggleKitchenWallCabinet("kc",1),false);
+ assert.equal(ProjectStore.toggleKitchenWallCabinet("kc",2),true);
+ assert.equal(ProjectStore.setKitchenModuleType("kc",1,"base60"),true);
+ assert.equal(ProjectStore.setKitchenModuleType("kc",2,"hob"),true);
+ assert.equal(q.furniture[0].wallCabinets[2],false);
+ arr.pop();
+ for(let j=30;j<=720;j++){
+   const k=ProjectStore.kitchenLayout11(j/100);
+   for(const func of ["hob","sink"]){
+     const picks=ProjectStore.getKitchenModules(k).filter(m=>m.type===func);
+     assert(picks.length<=1&&picks.every(m=>m.width===.9));
+   }
+ }
+let count12=0;
+for(const config of ['1_rampa','2_rampe_u','2_rampe_l'])for(const H of [2.67,3,3.21,4.35])for(const rampW of [.85,1.3])for(const riseGoal12 of [15.2,17])for(const tread12 of [26,29.3,32]){
+ const model={config,H,rampW,riseGoal12,tread12,gap12:.34,endLandingL:.88,midLandingL:1.55};
+ VillaTools.fit(model);let q=VillaTools.stairs(model);
+ assert(Math.abs(q.a*q.n-100*H)<1e-6&&q.a<=17.00001);
+ assert(Math.abs(q.p1-tread12)<1e-6&&Math.abs(q.p2-tread12)<1e-6);
+ if(config==='2_rampe_u')assert(Math.abs(model.P-2*rampW-.34)<1e-6);
+ count12++
+}
+console.log(count12,'configurazioni scala OK');
 }

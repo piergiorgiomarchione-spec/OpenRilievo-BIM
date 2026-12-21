@@ -415,6 +415,12 @@ const SHADERS = {
           float grain=oakVeins(q,fwidth(q.x));
           baseCol+=vec3(1.,.93,.84)*grain*.86;
           roughness=.58;
+        } else if(matId==14){
+          vec2 uv=vec2(vWorldPos.x+.68*vWorldPos.z,vWorldPos.y+.83*vWorldPos.z);
+          float detail=1.-smoothstep(.001,.006,length(fwidth(uv)));
+          float weave=sin(uv.x*1280.)*sin(uv.y*1230.);
+          baseCol*=1.+.105*(oakNoise(uv*86.)-.5)+detail*(.060*weave+.18*(oakNoise(uv*305.)-.5));
+          roughness=.98;
         } else if (matId == 4) {
           // Wood furniture / doors
           float grain = sin(vWorldPos.x * 24.0 + vWorldPos.y * 14.0 + vWorldPos.z * 24.0) * 0.02;
@@ -1466,7 +1472,7 @@ class ArchitecturalWebGL2Engine {
   }
   // Draw 3D Selection Gizmo Box around any selected object so user can touch & drag anywhere inside it!
   function pushGizmoBox(lines, cx, cy, cz, hx, hy, hz, yaw) {
-    const col = [0.14, 0.85, 1.0, 1.0];
+    const col = [0.04, 0.66, .90, 1.0];
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const pt = (lx, ly, lz) => [cx + lx*c - lz*s, cy + ly, cz - (lx*s + lz*c)];
     const p = [
@@ -1678,25 +1684,48 @@ class ArchitecturalWebGL2Engine {
           sb(0, sr.P/2 - 0.06, Math.min(1.10, (sr.H || 2.70) * 0.45), sr.L - 0.18, 0.05, Math.min(2.10, (sr.H || 2.70) - 0.15), cabCol);
           for (let fli = 0; fli < flCount; fli++) {
             const zBase = fli * flH;
-            sb(0, -sr.P/2 + 0.04, zBase + 1.05, Math.min(0.95, sr.L * 0.68), 0.06, 2.10, doorCol);
+            const dw=Math.min(1.05,sr.L*.69),y=-sr.P/2-.025,dh=Math.min(2.1,flH-.2);
+            const face=(x,d,z,w,t,h,col)=>sb(x,y-d,zBase+z,w,t,h,col);
+            face(0,0,dh/2,dw+.14,.06,dh+.08,[.12,.16,.22,1]);
+            for(const sign of [-1,1]){
+              face(sign*dw/4,.04,dh/2,dw/2-.013,.025,dh,sign<0?[.58,.65,.71,1]:[.67,.73,.77,1]);
+              face(sign*(dw/2+.033),.05,dh/2,.057,.046,dh,[.32,.39,.45,1])
+            }
+            face(0,.063,dh/2,.017,.013,dh,[.085,.11,.14,1]);
+            face(0,.05,dh+.04,dw+.14,.05,.08,[.28,.33,.41,1]);
+            face(0,.085,dh+.04,.19,.023,.067,[.03,.12,.17,1]);
+            face(0,.102,dh+.04,.023,.012,.046,[.1,1,.6,1]);
+            face(dw/2+.108,.018,1.05,.065,.045,.19,[.13,.19,.22,1]);
+            face(dw/2+.108,.048,1.07,.04,.021,.04,[1,.76,.2,1]);
             sb(0, 0, zBase + flH - 0.04, sr.L, sr.P, 0.08, frameCol);
           }
           // Translucent shaft enclosure
-          pushBox(tris, sr.x, sr.y, totH / 2, sr.L - 0.04, sr.P - 0.04, totH, yaw, isSel ? hiCol : glassCol);
+          pushBox(tris, sr.x, sr.y, totH / 2, sr.L - 0.04, sr.P - 0.04, totH, yaw, glassCol);
+          if(!sr.lower)objects.push({type:"stair",id:sr.id,priority:1,cx:sr.x,cy:totH/2,cz:-sr.y,hx:sr.L/2,hy:totH/2,hz:sr.P/2,yaw});
           continue;
         }
         const H = sr.H || st.roomHeight, rw = Utils.clamp(sr.rampW || 1.05, 0.70, sr.P);
         const midL = Math.max(0, sr.midLandingL || 0), endL = Math.max(0, sr.endLandingL || 0);
-        const stepCol = [0.84, 0.86, 0.89, 1], landCol = [0.76, 0.79, 0.83, 1];
+        const stepCol = [.71,.73,.75,1], landCol = [.62,.65,.68,1];
         const nTot = VillaTools.stairs(sr).n;
-        const rise=H/nTot,landing=(x,y,L,P,h)=>sb(x,y,h-.085,L,P,.17,landCol)
+        const rise=H/nTot,landing=(x,y,L,P,h)=>sb(x,y,h-.125,L,P,.25,landCol)
         const flight=(x,y,dx,dy,run,width,base,count)=>{
-          const step=run/(count-1)
-          for(let i=0;i<count;i++){
-            const z=(base+i+1)*rise,px=x+i*step*dx,py=y+i*step*dy
-            sb(px+dx*.012,py+dy*.012,z-rise/2,dx?.024:width,dy?.024:width,rise,stepCol)
-            if(i<count-1)sb(px+dx*step/2,py+dy*step/2,z-.0275,dx?step:width,dy?step:width,.055,stepCol)
+          const step=run/(count-1),slope=rise/step,drop=.25*Math.hypot(1,slope);
+          const ax=dx*c-dy*flipY*s,ay=dx*s+dy*flipY*c;
+          for(let i=0;i<count-1;i++){
+            const z=(base+i+1)*rise,px=x+(i+.5)*step*dx,py=y+(i+.5)*step*dy;
+            // Estradosso a gradini. Intradosso continuo a 25 cm misurati lungo la normale.
+            const block=[];
+            pushBox(block,sr.x+px*c-py*flipY*s,sr.y+px*s+py*flipY*c,z-drop/2-(sr.lower?sr.H:0),dx?step:width,dy?step:width,drop,yaw,isSel?hiCol:stepCol);
+            const cx=sr.x+px*c-py*flipY*s,cy=sr.y+px*s+py*flipY*c;
+            for(let k=0;k<block.length;k+=10){
+              if(block[k+1]<z-(sr.lower?sr.H:0)-drop/2)block[k+1]+=slope*((block[k]-cx)*ax+(-block[k+2]-cy)*ay)-rise/2;
+              if(block[k+4]<-.5){const mag=Math.hypot(1,slope);block[k+3]=ax*slope/mag;block[k+4]=-1/mag;block[k+5]=-ay*slope/mag}
+            }
+            tris.push(...block);
+            sb(x+dx*(i*step+.019),y+dy*(i*step+.019),z+.001,dx?.038:width,dy?.038:width,.003,[.34,.40,.45,1])
           }
+          sb(x+dx*(run-.012),y+dy*(run-.012),(base+count-.5)*rise,dx?.024:width,dy?.024:width,rise,stepCol)
         }
         let x=-sr.L/2,y=-sr.P/2
         if(sr.config==='1_rampa'){
@@ -1707,7 +1736,7 @@ class ArchitecturalWebGL2Engine {
           }else flight(x,0,1,0,run,sr.P,0,nTot)
           if(endL>.05)landing(-x-endL/2,0,endL,sr.P,H)
         }else{
-          const u=sr.config==='2_rampe_u',wide=Math.min(rw,sr.P*.49),ml=Math.max(midL,wide),len=Math.max(.2,sr.L-ml)
+          const u=sr.config==='2_rampe_u',wide=Math.min(rw,u?sr.P*.5:sr.P),ml=Math.max(midL,wide),len=Math.max(.2,sr.L-ml)
           flight(x,y+wide/2,1,0,len,wide,0,nTot/2)
           landing(-x-ml/2,u?0:y+wide/2,ml,u?sr.P:wide,H/2)
           if(u){
@@ -1776,15 +1805,15 @@ class ArchitecturalWebGL2Engine {
       } else if (op.kind !== "aperture") {
         const oak=op.kind==="door"&&op.doorType!=="basculante";
         const leaf=oak?[.671,.519,.388,1]:isSel?hiCol:[.48,.54,.60,1];
-        const fCol=oak?[.596,.449,.321,1]:isSel?hiCol:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
+        const fCol=oak?[.596,.449,.321,1]:op.doorType==="basculante"?[.643,.706,.748,1]:isSel?hiCol:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
         pushBox(tris,cx-v.ux*hw,cy-v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
         pushBox(tris,cx+v.ux*hw,cy+v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
-        if(oak){
+        if(oak||op.doorType==="basculante"){
           for(const side of [-1,1])for(const end of [-1,1]){
             const out=side*(w.thickness/2+.011),along=end*(op.width/2+.008);
             pushBox(tris,cx+v.ux*along+v.nx*out,cy+v.uy*along+v.ny*out,cz,.062,.016,op.height,v.angle,fCol);
           }
-          mark.material?.(12);
+          mark.material?.(oak?12:5);
           for(const side of [-1,1]){
             const out=side*(w.thickness/2+.011);
             pushBox(tris,cx+v.nx*out,cy+v.ny*out,op.zElevation+op.height+.025,op.width+.078,.016,.05,v.angle,fCol);
@@ -1794,7 +1823,15 @@ class ArchitecturalWebGL2Engine {
         if(oak)mark.material?.(10);
         if (op.kind==="door") {
           if(op.doorType==="basculante"){
-            pushBox(tris,cx,cy,cz,effW-ft,.05,op.height-ft,v.angle,leaf);
+            const z=op.zElevation,h=op.height-ft;
+            pushBox(tris,cx,cy,z+h/2,effW-2*ft,.05,h,v.angle,[.375,.443,.502,1]);
+            for(let i=1;i<13;i++)pushBox(tris,cx,cy,z+h*i/13,effW-2*ft,.058,.013,v.angle,[.193,.238,.29,1]);
+            for(let side of [-1,1]){
+              const part=(x,d,w,t,h,col)=>pushBox(tris,cx+x*v.ux+side*d*v.nx,cy+x*v.uy+side*d*v.ny,z+op.height*.41,w,t,h,v.angle,col);
+              part(0,.034,.261,.017,.089,[.13,.16,.19,1]);
+              for(let i of [-1,1])part(i*.088,.059,.022,.04,.031,fCol);
+              part(0,.087,.213,.019,.028,fCol);
+            }
           }else if (op.doorType === "scorrevole") {
             pushBox(tris, cx + v.ux*(op.width*0.22), cy + v.uy*(op.width*0.22), cz, op.width-ft*1.6, 0.045, op.height-ft, v.angle, leaf);
           } else {
@@ -1883,8 +1920,11 @@ class ArchitecturalWebGL2Engine {
         pushCyl(tris,ex,ey,st.roomHeight-0.24,st.roomHeight-0.17,0.18,14,isSel?hiCol:(ProjectStore.renderStyle==="render"?[1,0.97,0.82,1]:[.75,.75,.75,1]));
       } else if (el.kind==="radiator") {
         const mat = el.mat || "Alluminio";
-        const rCol = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : (mat==="Ghisa" ? [0.80,0.78,0.74,1] : (mat==="Acciaio" ? [0.64,0.69,0.74,1] : [0.94,0.95,0.97,1])));
-        if (mat === "Termoarredo") {
+        const rCol = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : (mat==="Ghisa" ? [.91,.824,.55,1] : (mat==="Acciaio" ? [0.64,0.69,0.74,1] : [0.94,0.95,0.97,1])));
+        if(mat==="Acciaio"){
+          pushBox(tris,ex,ey,el.zElevation,L,.081,H,p.angle,rCol);
+          for(let k=1;k<16;k++)pushBox(tris,ex+p.ux*L*(k/16-.5),ey+p.uy*L*(k/16-.5),el.zElevation,.009,.087,H*.90,p.angle,rCol);
+        }else if (mat === "Termoarredo") {
           const nT = Math.max(5, Math.min(14, Math.round(L / 0.065)));
           for (const zc of [el.zElevation - H*0.44, el.zElevation, el.zElevation + H*0.44]) {
             pushBox(tris, ex, ey, zc, L, 0.045, 0.032, p.angle, rCol);
@@ -1908,16 +1948,17 @@ class ArchitecturalWebGL2Engine {
       } else if (el.kind==="ac_split" || el.kind==="fancoil") {
         const bodyC = el.inVoid ? [0.98,0.15,0.15,1] : (isSel ? hiCol : [0.95,0.96,0.98,1]);
         pushBox(tris, ex, ey, el.zElevation, L, 0.20, H, p.angle, bodyC);
-        const dirOut = (el.side || 1) >= 0 ? (p.wall ? p.wall.innerSide : 1) : -(p.wall ? p.wall.innerSide : 1);
+        const dirOut = (el.side<0?-1:1)*(p.wall?.innerSide||1);
         const outX = p.nx * dirOut, outY = p.ny * dirOut;
         pushBox(tris, ex + outX*0.10, ey + outY*0.10, el.zElevation - H*0.25, L*0.86, 0.03, 0.04, p.angle, [0.18,0.22,0.28,1]);
         const hMode = el.hvacMode || "both";
         const drawAirArrow = (uOff, colA) => {
           const zA = el.zElevation - (el.kind === "ac_split" ? H*0.28 : -H*0.22);
-          const ax0 = ex + p.ux * uOff + outX * 0.24, ay0 = ey + p.uy * uOff + outY * 0.24;
-          const aYaw = Math.atan2(outY, outX);
-          pushBox(tris, ax0, ay0, zA, 0.22, 0.045, 0.045, aYaw, colA);
-          pushBox(tris, ax0 + outX * 0.14, ay0 + outY * 0.14, zA, 0.11, 0.11, 0.055, aYaw + Math.PI / 4, colA);
+          mark.material?.(13);
+          const A=(dist,w)=>({x:ex+outX*dist-outY*(w+uOff),y:ey+outY*dist+outX*(w+uOff)});
+          const piece=(a,b,c,d)=>pushQuadPrism(tris,a,b,c,d,zA-.032,zA+.032,colA);
+          piece(A(.10,-.032),A(.48,-.032),A(.48,.032),A(.10,.032));
+          piece(A(.48,-.117),A(.69,-.005),A(.69,.005),A(.48,.117));
         };
         if (hMode === "cool") drawAirArrow(0, [0.06, 0.56, 0.96, 1]);
         else if (hMode === "heat") drawAirArrow(0, [0.92, 0.18, 0.18, 1]);
@@ -1946,7 +1987,7 @@ class ArchitecturalWebGL2Engine {
         pushCyl(tris, ex, ey, el.zElevation-0.05, el.zElevation+0.05, 0.045, 10, isSel?hiCol:[0.98,0.82,0.08,1]);
         pushBox(tris, ex, ey, el.zElevation, 0.16, 0.06, 0.04, p.angle, isSel?hiCol:[0.98,0.82,0.08,1]);
       } else if (el.kind==="ext_polv" || el.kind==="ext_co2") {
-        pushCyl(tris,ex,ey,el.zElevation-H/2,el.zElevation+H/2-0.08,0.085,12,el.inVoid?[1,0.1,0.1,1]:(isSel?hiCol:[0.86,0.12,0.12,1]));
+        pushCyl(tris,ex,ey,el.zElevation-H/2,el.zElevation+H/2-0.08,L/2,16,el.inVoid?[1,0.1,0.1,1]:(isSel?hiCol:[0.86,0.12,0.12,1]));
         pushCyl(tris,ex,ey,el.zElevation+H/2-0.08,el.zElevation+H/2,0.03,8,[0.15,0.15,0.15,1]);
       } else if (el.kind==="idrante_45") {
         pushBox(tris,ex,ey,el.zElevation,L,0.18,H,p.angle,el.inVoid?[1,0.1,0.1,1]:(isSel?hiCol:[0.86,0.12,0.12,1]));
@@ -1992,50 +2033,98 @@ class ArchitecturalWebGL2Engine {
     // Photorealistic High-Detail Multi-Part Furniture & Sanitary Fixtures (hidden in Thermal/IFC Volumes mode!)
     if (!thermalMode3D && ProjectStore.isLayerOn("ARREDI")) {
       for (const f of st.furniture) {
-        mark("furniture",f,/table|armadio|wardrobe|chair|desk|cucin|kitchen|mobile|wood/.test(f.kind)?4:7);
+        mark("furniture",f,["wardrobe","kitchen"].includes(f.kind)?4:7);
         const isSel=sel&&sel.type==="furniture"&&sel.id===f.id, yaw=f.rotDeg*Math.PI/180, c=Math.cos(yaw), s=Math.sin(yaw);
-        const preserveMatOnSel = (f.kind === "kitchen" || f.kind === "wardrobe");
+        const preserveMatOnSel = true;
         const lb=(lx,ly,lz,sx,sy,sz,col)=>pushBox(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,lz,sx,sy,sz,yaw,(isSel && !preserveMatOnSel)?hiCol:col);
         const lc=(lx,ly,z0,z1,rad,segs,col)=>pushCyl(tris,f.x+lx*c-ly*s,f.y+lx*s+ly*c,z0,z1,rad,segs,(isSel && !preserveMatOnSel)?hiCol:col);
         const wood=[0.66,0.48,0.31,1], woodD=[0.46,0.32,0.20,1], dark=[0.18,0.21,0.26,1], chrome=[0.78,0.82,0.86,1];
         const fab=[0.88,0.89,0.91,1], fab2=[0.94,0.95,0.96,1], cer=[0.97,0.98,0.99,1], cerIn=[0.86,0.89,0.92,1];
 
+        // R11. Superellissoidi con normali analitiche e curvatura locale dello schienale.
+        const steel=[.31,.36,.39,1], brass=[.62,.66,.68,1], timber=[.63,.465,.33,1];
+        function soft(x,y,z,w,d,h,col,e=.36,ang=0,bend=0,tilt=0,steps=20,flat=false){
+          const ca=Math.cos(yaw+ang),sa=Math.sin(yaw+ang),X=f.x+x*c-y*s,Y=f.y+x*s+y*c;
+          const pow=(a,b)=>Math.sign(a)*Math.pow(Math.abs(a)<1e-10?0:Math.abs(a),b);
+          function point(i,j){
+            const u=2*Math.PI*i/steps,v=Math.PI*(j/10-.5),A=Math.cos(u)*Math.cos(v),B=Math.sin(u)*Math.cos(v),C=Math.sin(v);
+            const lat=flat?.17:e,k=flat&&Math.abs(Math.cos(v))>1e-8?Math.pow(Math.abs(Math.cos(v)),lat-e):1;
+            const l=k*pow(A,e)*w/2,t=pow(C,lat)*h/2,b=k*pow(B,e)*d/2-bend*l*l+tilt*t;
+            let ny=pow(B,2-e)/d/k,nx=pow(A,2-e)/w/k+2*bend*l*ny,nz=pow(C,2-lat)/h-tilt*ny;
+            const r=Math.hypot(nx,ny,nz)||1;
+            return [X+l*ca-b*sa,z+t,-Y-l*sa-b*ca,(nx*ca-ny*sa)/r,nz/r,-(nx*sa+ny*ca)/r,...col];
+          }
+          let row=Array.from({length:steps+1},(_,i)=>point(i,0));
+          for(let j=1;j<=10;j++){
+            const next=row.map((_,i)=>point(i,j));
+            for(let i=0;i<steps;i++){
+              if(j>1)tris.push(...row[i],...row[i+1],...next[i+1]);
+              if(j<10)tris.push(...row[i],...next[i+1],...next[i]);
+            }
+            row=next;
+          }
+        }
+        function diningChair(x,y,a,office=false){
+          const C=Math.cos(a),S=Math.sin(a),pos=(u,v)=>[x+u*C-v*S,y+u*S+v*C];
+          mark.material?.(5);
+          for(let i of [-1,1])for(let j of [-1,1])lc(...pos(i*.164,j*.164),0,j>0?.642:.455,.014,9,steel);
+          mark.material?.(14);
+          soft(x,y,.455,.448,.437,.071,office?[.21,.26,.29,1]:[.30,.42,.42,1],.38,a);
+          soft(...pos(0,.202),.743,.46,.066,.329,office?[.24,.29,.32,1]:[.34,.455,.45,1],.43,a,1.12,.148);
+          mark.material?.(7);
+        }
         if (f.kind==="rug") {
           lb(0,0,0.008,f.L,f.P,0.014,[0.93,0.91,0.87,1]);
         } else if (f.kind==="sofa") {
-          const mP=(f.variant==="isola"||f.variant==="pouf")?f.P*0.58:f.P, yOff=(f.P-mP)/2;
-          // 4 wooden feet + base frame
-          for (const sx of [-1,1]) for (const sy of [-1,1]) lb(sx*(f.L/2-0.08), yOff+sy*(mP/2-0.08), 0.04, 0.06, 0.06, 0.08, woodD);
-          lb(0, yOff, 0.16, f.L*0.96, mP*0.96, 0.16, fab);
-          // Individual seat cushions
-          const nS = f.variant==="1p"?1:(f.variant==="2p"?2:3), cw = (f.L*0.78)/nS;
-          for (let i=0;i<nS;i++) lb(-f.L*0.39 + (i+0.5)*cw, yOff-mP*0.04, 0.30, cw-0.03, mP*0.74, 0.14, fab2);
-          // Backrest & armrests
-          lb(0, yOff+mP*0.38, f.H*0.58, f.L*0.96, mP*0.22, f.H*0.64, fab);
-          lb(-f.L*0.44, yOff, f.H*0.44, f.L*0.12, mP, f.H*0.46, fab);
-          lb( f.L*0.44, yOff, f.H*0.44, f.L*0.12, mP, f.H*0.46, fab);
-          // Decorative throw pillows
-          lb(-f.L*0.30, yOff+mP*0.22, 0.50, 0.30, 0.12, 0.28, [0.52,0.68,0.75,1]);
-          lb( f.L*0.30, yOff+mP*0.22, 0.50, 0.30, 0.12, 0.28, [0.38,0.52,0.68,1]);
-          if (f.variant==="isola") lb((f.mirrorX ? -1 : 1) * f.L*0.30, -f.P*0.18, 0.22, f.L*0.36, f.P*0.60, 0.28, fab2);
-          if (f.variant==="pouf")  lb(0, -f.P*0.34, 0.20, f.L*0.40, f.P*0.30, 0.32, fab2);
+          const L=f.L,H=f.H,P=f.P,p=L<1.3,ext=['isola','pouf'].includes(f.variant),D=ext?P*.56:P,Y=(P-D)/2;
+          const fabric=p?[.63,.303,.205,1]:f.variant==="2p"?[.21,.39,.395,1]:f.variant==="isola"?[.36,.42,.32,1]:[.25,.335,.445,1];
+          const lighter=fabric.map((v,i)=>i===3?1:v*1.1);
+          const feet=(x,y,w,d)=>{mark.material?.(5);for(let i of [-1,1])for(let j of [-1,1])lc(x+w*i*.405,y+d*j*.394,0,H*.16,.024,10,steel);mark.material?.(14)};
+          feet(0,Y,L,D);
+          soft(0,Y,H*.22,L*.98,D*.97,H*.22,fabric,.27);
+          soft(0,Y+D*.38,.59*H,.981*L,.216*D,.73*H,fabric,.33);
+          const arm=Math.min(.155,L*.145),n=p?1:f.variant==="2p"?2:3,W=(L-2*arm)/n;
+          for(let i of [-1,1])soft(i*(L-arm)/2,Y-D*.024,H*.456,arm,.95*D,H*.56,fabric,.4);
+          for(let j=0;j<n;j++){
+            const X=(j+.5-n/2)*W;
+            soft(X,Y-.126*D,.402*H,W*.988,.747*D,H*.227,lighter,.37);
+            soft(X,Y+.227*D,.731*H,W*.993,.254*D,.538*H,lighter,.4,0,.033,.15);
+          }
+          if(!p)for(const i of [-1,1])soft(i*(L*.5-arm-.205),Y-.025*D,H*.667,.35,.174,.322,i>0?[.77,.55,.291,1]:[.72,.657,.532,1],.61,i*.26,0,.26);
+          if(ext){
+            const island=f.variant==='isola',x=island?(f.mirrorX?-1:1)*.295*L:0,y=-P*(island?.28:.32),w=.399*L,d=P*(island?.438:.35);
+            feet(x,y,w,d);soft(x,y,.22*H,w,d,H*.22,fabric,.3);soft(x,y,.402*H,w,d,H*.227,lighter,.38)
+          }
         } else if (f.kind==="bed") {
-          // Bed frame + 4 legs + headboard + mattress + duvet + 2 pillows
-          for (const sx of [-1,1]) for (const sy of [-1,1]) lb(sx*(f.L/2-0.05), sy*(f.P/2-0.05), 0.07, 0.07, 0.07, 0.14, woodD);
-          lb(0, 0, 0.20, f.L, f.P, 0.14, wood);
-          lb(0, +f.P*0.47, 0.58, f.L+0.06, 0.08, 0.96, woodD);
-          lb(0, -0.02, 0.36, f.L*0.94, f.P*0.92, 0.20, [0.96,0.96,0.95,1]);
-          // Folded duvet / blanket on lower 65% of bed
-          lb(0, -f.P*0.16, 0.41, f.L*0.96, f.P*0.62, 0.14, [0.80,0.85,0.90,1]);
-          if (f.variant==="single" || f.variant==="bunk") {
-            lb(0, +f.P*0.31, 0.50, f.L*0.68, 0.38, 0.13, [0.99,0.99,0.99,1]);
-            if (f.variant==="bunk") {
-              lb(0, 0, 1.32, f.L, f.P, 0.22, [0.95,0.95,0.94,1]);
-              for (const sx of [-1,1]) for (const sy of [-1,1]) lb(sx*(f.L/2-0.04), sy*(f.P/2-0.04), 0.85, 0.06, 0.06, 1.70, woodD);
+          const W=f.L,D=f.P,bunk=f.variant==="bunk",pair=f.variant!=="single"&&!bunk;
+          const linen=[.94,.915,.852,1],marine=[.24,.435,.46,1],clay=[.69,.363,.24,1];
+          for(const dx of [-1,1])for(const dy of [-1,1])lb(dx*(W/2-.046),dy*(D/2-.046),bunk?.88:.085,.062,.062,bunk?1.76:.17,steel);
+          if(!bunk)soft(0,D*.466,.592,W,.107,.95,[.40,.32,.27,1],.21);
+          if(bunk){
+            for(const z of [1.50,1.66])lb(0,D*.477,z,W,.05,.068,timber);
+            for(const u of [.05,.36])lb(W*.51,-D*.5+u,.817,.032,.035,1.62,steel);
+            for(let j=1;j<=6;j++)lb(W*.51,-D*.5+.205,j*.235,.057,.31,.033,timber)
+          }
+          for(const base of bunk?[0,.95]:[0]){
+            mark.material?.(7);lb(0,0,base+.194,W,D,.125,timber);
+            mark.material?.(14);
+            soft(0,-D*.013,base+.352,W*.97,D*.91,.213,linen,.22);
+            const quilt=pair?marine:base?marine:clay;
+            soft(0,-D*.165,base+.473,W*1.014,D*.671,.102,quilt,.24);
+            soft(0,D*.124,base+.527,W*.999,D*.095,.074,linen,.36);
+            soft(0,-D*.328,base+.528,W*1.025,D*.169,.061,pair?clay:marine,.26);
+            for(const d of pair?[-1,1]:[0]){
+              const x=d*W*.234;
+              soft(x,D*.301,base+.546,W*(pair?.435:.777),D*.207,.19,linen,.58,-d*.044,.045,.36,28)
             }
-          } else {
-            lb(-f.L*0.23, +f.P*0.31, 0.50, f.L*0.38, 0.38, 0.13, [0.99,0.99,0.99,1]);
-            lb( f.L*0.23, +f.P*0.31, 0.50, f.L*0.38, 0.38, 0.13, [0.99,0.99,0.99,1]);
+          }
+          for(const d of [-1,1])if(f.nightstands==="both"||f.nightstands===(d<0?"sx":"dx")){
+            const x=d*(W/2+.24),y=D/2-.23;
+            mark.material?.(7);lb(x,y,.27,.42,.4,.406,timber);
+            lb(x,y,.473,.428,.408,.028,woodD);
+            for(const z of [.174,.369]){lb(x,y-.2,z,.396,.012,.183,wood);lb(x,y-.217,z,.115,.016,.013,brass)}
+            lc(x,y,.49,.517,.077,18,steel);lc(x,y,.511,.718,.011,12,brass);
+            lc(x,y,.656,.806,.096,24,[.99,.85,.61,1])
           }
         } else if (f.kind==="wardrobe") {
           // Carcass + base plinth + 60cm doors + vertical metallic handles
@@ -2051,23 +2140,16 @@ class ArchitecturalWebGL2Engine {
         } else if (f.kind==="table") {
           const isRound = f.variant==="round_110"||f.variant==="coffee_80";
           const isOval = f.variant==="oval_180";
-          if (isRound) {
-            lc(0, 0, f.H-0.045, f.H, f.L/2, 22, [0.56,0.66,0.61,1]);
-            lc(0, 0, 0.03, f.H-0.045, f.L*0.07, 12, dark);
-            lc(0, 0, 0, 0.03, f.L*0.28, 16, dark);
-          } else if (isOval) {
-            // Smooth oval tabletop (central slab + 2 rounded end caps) + 2 pedestal legs
-            const capR = f.P / 2, midL = Math.max(0.10, f.L - f.P);
-            lb(0, 0, f.H-0.025, midL, f.P, 0.05, wood);
-            lc(-midL/2, 0, f.H-0.05, f.H, capR, 18, wood);
-            lc( midL/2, 0, f.H-0.05, f.H, capR, 18, wood);
-            lc(-midL*0.42, 0, 0, f.H-0.05, 0.07, 10, dark);
-            lc( midL*0.42, 0, 0, f.H-0.05, 0.07, 10, dark);
-          } else {
-            lb(0, 0, f.H-0.025, f.L, f.P, 0.05, wood);
-            lb(0, 0, f.H-0.075, f.L-0.12, f.P-0.12, 0.05, woodD);
-            for (const sx of [-1,1]) for (const sy of [-1,1]) lb(sx*(f.L/2-0.06), sy*(f.P/2-0.06), (f.H-0.05)/2, 0.055, 0.055, f.H-0.05, dark);
+          const L=f.L,D=f.P,H=f.H;
+          soft(0,0,H-.025,L,D,.05,timber,isRound||isOval?1:.155,0,0,0,48,true);
+          mark.material?.(5);
+          if(isRound){
+            lc(0,0,.018,H-.041,.051,24,steel);
+            lc(0,0,0,.022,L*.28,42,steel);
+          }else{
+            for(let i of [-1,1])for(let j of [-1,1])lc(i*L*(isOval?.32:.418),j*D*(isOval?.295:.398),0,H-.025,.022,12,steel);
           }
+          mark.material?.(7);
           const nCh = f.hasChairs ? Utils.clamp(f.chairCount !== undefined ? f.chairCount : (isRound ? 3 : 4), 0, 4) : 0;
           const setting3D = [];
           if (nCh > 0) {
@@ -2076,32 +2158,21 @@ class ArchitecturalWebGL2Engine {
               for (let ci = 0; ci < nCh; ci++) {
                 const a = (ci * Math.PI * 2) / nCh;
                 const cx = Math.cos(a) * radC, cy = Math.sin(a) * radC;
-                const wcx = f.x + cx*c - cy*s, wcy = f.y + cx*s + cy*c, chYaw = yaw + a - Math.PI/2;
-                pushBox(tris, wcx, wcy, 0.44, 0.42, 0.42, 0.045, chYaw, isSel?hiCol:fab2);
-                const cc = Math.cos(chYaw), ss = Math.sin(chYaw);
-                for (const sx of [-0.16, 0.16]) for (const sy of [-0.16, 0.16]) pushBox(tris, wcx+sx*cc-sy*ss, wcy+sx*ss+sy*cc, 0.21, 0.032, 0.032, 0.42, chYaw, isSel?hiCol:dark);
-                pushBox(tris, wcx - 0.19*ss, wcy + 0.19*cc, 0.68, 0.40, 0.035, 0.44, chYaw, isSel?hiCol:wood);
+                const chYaw=yaw+a-Math.PI/2;diningChair(cx,cy,a-Math.PI/2);
                 setting3D.push({ wx: f.x + (Math.cos(a)*radS)*c - (Math.sin(a)*radS)*s, wy: f.y + (Math.cos(a)*radS)*s + (Math.sin(a)*radS)*c, ang: chYaw });
               }
             } else if (f.variant === "sq_90") {
               const sqPos = [[0, f.P/2+0.26, 0], [0, -f.P/2-0.26, Math.PI], [f.L/2+0.26, 0, -Math.PI/2], [-f.L/2-0.26, 0, Math.PI/2]].slice(0, nCh);
               const sqSet = [[0, f.P*0.26, 0], [0, -f.P*0.26, Math.PI], [f.L*0.26, 0, -Math.PI/2], [-f.L*0.26, 0, Math.PI/2]].slice(0, nCh);
               sqPos.forEach(([cx, cy, da], idx) => {
-                const wcx = f.x + cx*c - cy*s, wcy = f.y + cx*s + cy*c, chYaw = yaw + da;
-                pushBox(tris, wcx, wcy, 0.44, 0.42, 0.42, 0.045, chYaw, isSel?hiCol:fab2);
-                const cc = Math.cos(chYaw), ss = Math.sin(chYaw);
-                for (const sx of [-0.16, 0.16]) for (const sy of [-0.16, 0.16]) pushBox(tris, wcx+sx*cc-sy*ss, wcy+sx*ss+sy*cc, 0.21, 0.032, 0.032, 0.42, chYaw, isSel?hiCol:dark);
-                pushBox(tris, wcx - 0.19*ss, wcy + 0.19*cc, 0.68, 0.40, 0.035, 0.44, chYaw, isSel?hiCol:wood);
+                const chYaw=yaw+da;diningChair(cx,cy,da);
                 const [sx, sy] = sqSet[idx];
                 setting3D.push({ wx: f.x + sx*c - sy*s, wy: f.y + sx*s + sy*c, ang: chYaw });
               });
             } else {
               const cPos = [[-f.L*0.24, f.P/2+0.26, 0], [f.L*0.24, f.P/2+0.26, 0], [-f.L*0.24, -f.P/2-0.26, 1], [f.L*0.24, -f.P/2-0.26, 1]].slice(0, nCh);
               for (const [cx, cy, dir] of cPos) {
-                lb(cx, cy, 0.44, 0.42, 0.42, 0.045, fab2);
-                for (const sx of [-0.17, 0.17]) for (const sy of [-0.17, 0.17]) lb(cx+sx, cy+sy, 0.21, 0.032, 0.032, 0.42, dark);
-                if (dir === 0) lb(cx, cy+0.19, 0.68, 0.40, 0.035, 0.44, wood);
-                else lb(cx, cy-0.19, 0.68, 0.40, 0.035, 0.44, wood);
+                diningChair(cx,cy,dir===0?0:Math.PI);
                 const sy = dir === 0 ? f.P*0.28 : -f.P*0.28;
                 setting3D.push({ wx: f.x + cx*c - sy*s, wy: f.y + cx*s + sy*c, ang: yaw + (dir === 0 ? 0 : Math.PI) });
               }
@@ -2125,22 +2196,17 @@ class ArchitecturalWebGL2Engine {
             }
           }
         } else if (f.kind==="chair_sq") {
-          for (const sx of [-1,1]) for (const sy of [-1,1]) lb(sx*(f.L/2-0.04), sy*(f.P/2-0.04), 0.22, 0.035, 0.035, 0.44, dark);
-          lb(0, 0, 0.45, f.L*0.92, f.P*0.92, 0.05, wood);
-          lb(0, +f.P*0.42, 0.68, f.L*0.90, 0.04, 0.40, wood);
+          diningChair(0,0,0);
         } else if (f.kind==="desk") {
-          for (const sx of [-1, 1]) for (const sy of [-1, 1]) lb(sx*(f.L/2 - 0.05), sy*(f.P/2 - 0.05), (f.H - 0.03)/2, 0.04, 0.04, f.H - 0.03, dark);
-          lb(0, 0, f.H - 0.02, f.L, f.P, 0.04, wood);
-          lb(f.L*0.33, 0, (f.H - 0.04)/2, f.L*0.30, f.P*0.88, f.H - 0.08, woodD);
-          if (f.hasChair !== false) {
-            const cyC = -f.P*0.56;
-            lc(0, cyC, 0.0, 0.04, 0.24, 10, dark);
-            lc(0, cyC, 0.04, 0.44, 0.03, 8, chrome);
-            lb(0, cyC, 0.46, 0.44, 0.42, 0.055, [0.18, 0.22, 0.28, 1]);
-            lb(0, cyC - 0.19, 0.72, 0.42, 0.05, 0.46, [0.15, 0.19, 0.25, 1]);
-          }
+          const corner=f.variant==="desk_corner",dep=corner?f.P*.5:f.P,off=(f.P-dep)/2;
+          lb(0,off,f.H-.022,f.L,dep,.044,timber);
+          if(corner)lb(f.L*.31,-dep/2,f.H-.022,.38*f.L,dep,.044,timber);
+          mark.material?.(5);
+          for(const i of [-1,1])for(const j of [-1,1])lc(i*(f.L/2-.066),off+j*(dep/2-.064),0,f.H-.035,.023,12,steel);
+          if(corner)for(let i of [.16,.46])lc(i*f.L,-f.P*.45,0,f.H-.034,.023,12,steel);
+          if(f.hasChair!==false)diningChair(corner?-.175*f.L:0,off-dep*.66,Math.PI,true);
           if (f.hasNotebook !== false) {
-            const nx = -f.L*0.08, ny = 0.02;
+            const nx = -f.L*(corner?.175:.08), ny = off;
             lb(nx, ny, f.H + 0.01, 0.34, 0.23, 0.016, [0.78, 0.82, 0.88, 1]);
             lb(nx, ny + 0.11, f.H + 0.12, 0.34, 0.014, 0.22, [0.10, 0.14, 0.22, 1]);
             lb(nx, ny + 0.102, f.H + 0.12, 0.31, 0.008, 0.19, [0.22, 0.56, 0.86, 1]);
@@ -2152,8 +2218,11 @@ class ArchitecturalWebGL2Engine {
         } else if (f.kind==="tv_unit") {
           lb(0, 0, f.H*0.22, f.L, f.P, f.H*0.36, wood);
           lb(0, -f.P*0.48, f.H*0.22, f.L*0.92, 0.02, f.H*0.28, woodD);
-          lb(0, 0, f.H*0.44, f.L*0.28, f.P*0.35, 0.04, dark);
-          lb(0, 0, f.H*0.74, f.L*0.82, 0.045, f.H*0.52, [0.06,0.08,0.12,1]);
+          const screenW=46*.0254*16/Math.hypot(16,9),screenH=screenW*9/16,top=f.H*.4;
+          lb(0,0,top+.011,.39,.22,.022,dark);
+          lb(0,0,top+.069,.086,.055,.098,steel);
+          lb(0,0,top+.111+screenH/2,screenW+.018,.034,screenH+.018,[.04,.05,.06,1]);
+          lb(0,-.018,top+.111+screenH/2,screenW,.004,screenH,[.087,.133,.182,1]);
         } else if (f.kind==="wc") {
           const wt = f.wcType || "cassetta", baseZ = wt === "sospeso" ? 0.14 : 0.0;
           // Ceramic pedestal + contoured bowl + seat ring + lid + optional cistern
@@ -2175,8 +2244,9 @@ class ArchitecturalWebGL2Engine {
           lb(0, +f.P*0.22, 0.47, 0.03, 0.10, 0.025, chrome);
         } else if (f.kind==="sink") {
           if (f.sinkShape === "round") {
-            lc(0, 0, f.H-0.16, f.H, f.L/2, 18, cer);
-            lc(0, -0.02, f.H-0.02, f.H+0.005, f.L*0.36, 14, cerIn);
+            soft(0,0,f.H-.08,f.L,f.P,.16,cer,.47,0,0,0,32);
+            soft(0,-f.P*.053,f.H-.003,f.L*.801,f.P*.64,.024,cerIn,.57,0,0,0,32);
+            lc(0,0,f.H+.007,f.H+.012,.018,12,chrome);
           } else {
             lb(0, 0, f.H-0.08, f.L, f.P, 0.16, cer);
             lb(0, -0.03, f.H-0.005, f.L*0.78, f.P*0.64, 0.02, cerIn);
@@ -2221,12 +2291,39 @@ class ArchitecturalWebGL2Engine {
             if (!sides.right)  { lb( f.L/2 - 0.015, 0, 0.08 + gH/2, 0.022, f.P, gH, glass); lb( f.L/2 - 0.015, 0, 0.08 + gH, 0.032, f.P, 0.03, chrome); }
           }
         } else if (f.kind==="plant") {
-          lc(0, 0, 0, f.H*0.28, f.L*0.30, 14, [0.66,0.38,0.24,1]);
-          lc(0, 0, f.H*0.26, f.H*0.62, 0.035, 8, woodD);
-          lc(0, 0, f.H*0.52, f.H*0.86, f.L*0.44, 12, [0.16,0.52,0.28,1]);
-          lc(0, 0, f.H*0.76, f.H*1.00, f.L*0.30, 10, [0.22,0.62,0.34,1]);
+          mark.material?.(7);
+          const R=Math.min(f.L,f.P),H=f.H;
+          const world=([x,y,z])=>[f.x+x*c-y*s,z,-(f.y+x*s+y*c)];
+          function face(a,b,d,col,both=false){
+            const A=world(a),B=world(b),D=world(d),sub=v=>v.map((q,i)=>q-A[i]),[u,v,w]=sub(B),[i,j,k]=sub(D);
+            let n=[v*k-w*j,w*i-u*k,u*j-v*i],r=Math.hypot(...n)||1;n=n.map(t=>t/r);
+            for(let t of [A,B,D])tris.push(...t,...n,...col);
+            if(both)for(let t of [D,B,A])tris.push(...t,...n.map(k=>-k),...col)
+          }
+          const terra=[.687,.416,.29,1],rim=[.773,.53,.399,1];
+          for(let j=0;j<32;j++){
+            const p=(a,r,h)=>[R*r*Math.cos(a*Math.PI/16),R*r*Math.sin(a*Math.PI/16),H*h];
+            let a=p(j,.168,0),b=p(j+1,.168,0),d=p(j+1,.241,.234),e=p(j,.241,.234);
+            face(a,b,d,terra);face(a,d,e,terra)
+          }
+          lc(0,0,H*.22,H*.245,.25*R,32,rim);lc(0,0,H*.244,H*.248,.222*R,32,[.152,.107,.081,1]);
+          for(let j=0;j<23;j++){
+            const a=j*2.39996,T=j/22,U=Math.cos(a),V=Math.sin(a),spread=(.48-.285*T)*R,top=(.46+.534*T)*H;
+            const col=[[.073,.311,.169,1],[.134,.413,.218,1],[.265,.465,.20,1],[.097,.344,.225,1]][j%4];
+            const node=(t,side)=>{
+              const blade=Math.max(0,(t-.39)/.61),e=Math.sin(blade*Math.PI),w=side*R*(.005*(1-t)+.094*Math.pow(Math.max(0,e),.78));
+              const r=R*.065+spread*(.88*t*t+.06*t)-.05*R*t;
+              return [U*r-V*w,V*r+U*w,H*.244+(top-H*.244)*t-H*(.22-.19*T)*blade**3-Math.abs(w)*.36]
+            };
+            for(let t=0;t<12;t++)for(let side of [-1,1]){
+              const p=node(t/12,0),q=node(t/12,side),r=node((t+1)/12,side),b=node((t+1)/12,0);
+              const tone=side>0?col:col.map((v,i)=>i===3?1:v*.775);
+              face(p,q,r,tone,true);face(p,r,b,tone,true)
+            }
+          }
         } else if (f.kind==="kitchen") {
           lb(0, 0, 0.05, f.L, f.P*0.92, 0.10, dark);
+          mark.material?.(7);
           const mods = ProjectStore.getKitchenModules(f);
           const actK = typeof f.activeModIdx === "number" ? f.activeModIdx : -1;
           mods.forEach((mod, mi) => {
@@ -2251,16 +2348,29 @@ class ArchitecturalWebGL2Engine {
             } else {
               lb(mx, 0, f.H - 0.025, mL + 0.008, f.P + 0.02, 0.05, isActM ? [0.55,0.84,0.98,1] : [0.85,0.84,0.82,1]);
               lb(mx, 0, 0.10 + (f.H - 0.15)/2, Math.max(0.06, mL - 0.012), f.P*0.94, f.H - 0.15, isActM ? [0.76,0.91,0.98,1] : (mod.type === "dishwasher" ? [0.88,0.90,0.92,1] : [0.95,0.95,0.94,1]));
-              if (Array.isArray(f.wallCabinets) && f.wallCabinets[mi]) {
+              if(mod.type==="hob"){
+                mark.material?.(5);
+                lb(mx,f.P*.065,f.H+.718,mL*.952,.487,.068,brass);
+                lb(mx,f.P*.065,f.H+.679,mL*.86,.396,.012,steel);
+                lb(mx,f.P*.279,f.H+1.012,.309,.226,.527,brass);
+                lb(mx,f.P*.065-.246,f.H+.708,mL*.917,.012,.027,dark);
+                for(const d of [-1,1])lb(mx+d*mL*.29,0,f.H+.668,.075,.05,.01,[1,.91,.7,1]);
+                mark.material?.(7);
+              }else if (Array.isArray(f.wallCabinets) && f.wallCabinets[mi]) {
                 const cabY = f.P * 0.5 - 0.175;
                 lb(mx, cabY, 1.83, Math.max(0.06, mL - 0.012), 0.35, 0.70, isActM ? [0.74,0.90,0.98,1] : [0.95,0.94,0.92,1]);
                 lb(mx, cabY - 0.18, 1.54, mL * 0.42, 0.018, 0.018, chrome);
               }
               lb(mx, -f.P*0.48, f.H - 0.16, mL * 0.45, 0.02, 0.022, chrome);
               if (mod.type === "sink") {
-                lb(mx, 0, f.H + 0.005, mL * 0.72, f.P * 0.68, 0.02, chrome);
+                lb(mx,0,f.H+.007,mL*.72,f.P*.68,.02,chrome);lb(mx,0,f.H+.018,mL*.643,f.P*.584,.01,steel);
+                lc(mx,f.P*.397,f.H,f.H+.253,.018,12,brass);lb(mx,f.P*.25,f.H+.241,.027,.207,.026,brass);
               } else if (mod.type === "hob") {
-                lb(mx, 0, f.H + 0.006, mL * 0.76, f.P * 0.72, 0.02, [0.10,0.12,0.15,1]);
+                lb(mx,0,f.H+.006,mL*.76,f.P*.72,.02,[.10,.12,.15,1]);
+                for(let i of [-1,1])for(let t of [-1,1]){
+                  lc(mx+i*.175,t*.1,f.H+.016,f.H+.019,t>0?.089:.074,24,brass);
+                  lc(mx+i*.175,t*.1,f.H+.019,f.H+.022,t>0?.083:.068,24,dark)
+                }
               } else if (mod.type === "dishwasher") {
                 lb(mx, -f.P*0.49, f.H - 0.10, mL * 0.86, 0.018, 0.06, [0.22,0.26,0.32,1]);
               }
@@ -2411,7 +2521,8 @@ class ArchitecturalWebGL2Engine {
     // Draw 3D Selection Gizmo Box around selected item!
     if (sel) {
       const spk = objects.find(p => p.type === sel.type && p.id === sel.id && (sel.vIdx === undefined || p.vIdx === sel.vIdx));
-      if (spk) pushGizmoBox(lines, spk.cx, spk.cy, spk.cz, spk.hx + 0.04, spk.hy + 0.04, spk.hz + 0.04, spk.yaw);
+      if (spk) {const gap=spk.type==="furniture"&&st.furniture.some(o=>o.id===spk.id&&o.kind==="sofa")?.001:.04;
+      pushGizmoBox(lines,spk.cx,spk.cy,spk.cz,spk.hx+gap,spk.hy+gap,spk.hz+gap,spk.yaw);}
     }
 
 
@@ -2777,13 +2888,32 @@ class ArchitecturalWebGL2Engine {
       }
     }
 
+    const k12=sel?.type==="furniture"&&ProjectStore.getSelectedObj();
+    if(k12?.kind==="kitchen"&&!thermalMode3D&&ProjectStore.isLayerOn("ARREDI")){
+      const rad=(k12.rotDeg||0)*Math.PI/180, c=Math.cos(rad), sn=Math.sin(rad),placed=[];
+      const btn=(m,z,isCab)=>{
+        const x=m.xCenter, y=-k12.P*.48,pt=projectToScreen3D(k12.x+x*c-y*sn,k12.y+x*sn+y*c,z,mvp);
+        if(!pt)return;
+        const has=k12.wallCabinets?.[m.index],id="M"+(m.index+1);
+        const title=isCab?(has?"Rimuovi pensile ":"Aggiungi pensile "):"Modifica modulo ";
+        const bg=isCab?(has?"#b31c36":"#027044"):(k12.activeModIdx===m.index?"#016392":"#132e42");
+        for(let n=0;n<12&&placed.some(p=>Math.abs(p.x-pt.x)<35&&Math.abs(p.y-pt.y)<34);n++)pt.y+=isCab?-35:35;
+        placed.push(pt);reserved.push({...pt,w:34,h:33});
+        htmlPills+='<button type="button" class="dim3d-pill cab12" aria-label="'+title+id+'" title="'+title+id+'" data-host="'+Security.escAttr(k12.id)+'" data-'+(isCab?"cab12":"unit12")+'="'+m.index+'" style="left:'+pt.x.toFixed(1)+'px;top:'+pt.y.toFixed(1)+'px;--cab-bg:'+bg+'">'+(isCab?(has?"−":"+"):id)+'</button>';
+      };
+      const mods=ProjectStore.getKitchenModules(k12);
+      for(const m of mods)if(!["hob","oven","fridge"].includes(m.type))btn(m,1.52,true);
+      for(const m of mods)btn(m,.65,false);
+    }
     // 3. Selected Furniture / Column: omit height for Rug and Tables; single Ø for Round, single L for Square!
-    if (sel && (sel.type === "furniture" || sel.type === "column")) {
+    if (sel && (sel.type === "furniture" || sel.type === "column") && k12?.kind!=="kitchen") {
       const obj = ProjectStore.getSelectedObj();
       if (obj) {
         const sp = projectToScreen3D(obj.x, obj.y, obj.H + 0.14, mvp);
         if (sp) {
           let dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.P,st.unit)}×${Utils.fmtDim(obj.H,st.unit)} ${st.unit})`;
+          if(obj.kind==="kitchen")dimTxt="Configura i moduli";
+          if(obj.kind==="sofa")dimTxt=["L","P","H"].map(k=>k+" "+Utils.fmtDim(obj[k],st.unit)).join(" · ")+" "+st.unit;
           if (obj.kind === "rug") dimTxt = `(${Utils.fmtDim(obj.L,st.unit)}×${Utils.fmtDim(obj.P,st.unit)} ${st.unit})`;
           else if (obj.kind === "table") {
             if (obj.variant === "round_110" || obj.variant === "coffee_80") dimTxt = `(Ø ${Utils.fmtDim(obj.L,st.unit)} ${st.unit})`;
@@ -2930,6 +3060,13 @@ class ArchitecturalWebGL2Engine {
     const b=e.target.closest('button.dim3d-pill');
     if(!b)return;
     const d=b.dataset;
+    if(d.cab12!=null||d.unit12!=null){
+      const o=ProjectStore.getSelectedObj(),idx=Number(d.cab12??d.unit12);
+      if(!o||o.kind!=="kitchen"||o.id!==d.host||!ProjectStore.getKitchenModules(o)[idx])return;
+      if(d.cab12!=null)ProjectStore.toggleKitchenWallCabinet(o.id,idx);
+      else{o.activeModIdx=idx;ProjectStore.setSelected({type:"furniture",id:o.id},true);document.getElementById("inspector").scrollTop=0}
+      return;
+    }
     if(d.hinge){
       const o=ProjectStore.getSelectedObj();
       if(ProjectStore.selected?.type!=="opening"||o?.id!==d.host||o.kind!=="door")return;
@@ -2940,7 +3077,10 @@ class ArchitecturalWebGL2Engine {
     if(d.wall)UI.editDimByMeta({kind:'wall_total',wallId:d.wall});
     else if(d.review)OpeningReview.cycleOpening(d.review);
     else if(d.opening)UI.editOpeningDimsInline(d.opening);
-    else if(d.object)UI.editObjDimsInline();
+    else if(d.object){
+      if(ProjectStore.getSelectedObj()?.kind==="kitchen")ProjectStore.inspectorOpen=true;
+      else UI.editObjDimsInline()
+    }
     else if(d.inspect)ProjectStore.inspectorOpen=true;
   });
 

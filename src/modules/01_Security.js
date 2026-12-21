@@ -279,7 +279,10 @@ const Security = (() => {
             modTypes.push("dishwasher"); modWidths.push(0.60); hasCustomW = true;
             if (warnings) warnings.push(`${floorLabel}.${fid}.modTypes[${mi}]: migrato dw60 -> dishwasher (0.60 m)`);
           } else if (["base60", "base45", "sink", "hob", "fridge", "oven", "dishwasher"].includes(t)) {
-            modTypes.push(t);
+            if((t==="hob"||t==="sink")&&modTypes.includes(t)){
+              modTypes.push("base60");
+              warnings?.push(floorLabel+"."+fid+" modulo "+(mi+1)+" duplicato convertito in base, larghezza invariata")
+            }else modTypes.push(t);
             const wVal = existingW[mi];
             modWidths.push(Number.isFinite(Number(wVal)) && Number(wVal) >= 0.20 ? safeNum(wVal, 0.20, 1.50, 0.60) : null);
           } else {
@@ -302,7 +305,7 @@ const Security = (() => {
         hasChairs: !!(f && f.hasChairs), chairCount: (f && f.chairCount !== undefined) ? safeNum(f.chairCount, 0, 4, 4) : undefined,
         hasChair: (f && f.hasChair !== undefined) ? !!f.hasChair : undefined,
         hasNotebook: (f && f.hasNotebook !== undefined) ? !!f.hasNotebook : undefined,
-        tableware: !!(f && f.tableware), mirrorX: !!(f && f.mirrorX), doors: (f && f.doors) ? safeNum(f.doors, 1, 12, 2) : undefined,
+        tableware: !!(f && f.tableware), nightstands:["sx","dx","both"].includes(f?.nightstands)?f.nightstands:"none", mirrorX: !!(f && f.mirrorX), doors: (f && f.doors) ? safeNum(f.doors, 1, 12, 2) : undefined,
         doorType: (f && f.doorType === "scorrevole") ? "scorrevole" : "battente",
         wcType: (f && f.wcType) ? safeStr(f.wcType, 20) : undefined, bidetType: (f && f.bidetType) ? safeStr(f.bidetType, 20) : undefined,
         sinkShape: (f && f.sinkShape) ? safeStr(f.sinkShape, 20) : undefined, sinkPedestal: (f && f.sinkPedestal) ? safeStr(f.sinkPedestal, 20) : undefined,
@@ -334,9 +337,12 @@ const Security = (() => {
         config: isElev ? safeStr(st0 && st0.config, 24, "elev_4p") : (["1_rampa", "2_rampe_u", "2_rampe_l"].includes(st0 && st0.config) ? st0.config : "1_rampa"),
         label: safeStr(st0 && st0.label, 48, isElev ? "Ascensore" : "Vano Scala"),
         x: safeNum(st0 && st0.x, -2000, 2000, 0), y: safeNum(st0 && st0.y, -2000, 2000, 0), z: 0,
-        L: safeNum(st0 && st0.L, isElev ? 0.80 : 1.2, 12, isElev ? 1.40 : 3.4),
-        P: safeNum(st0 && st0.P, 0.8, 8, isElev ? 1.50 : 1.1),
+        L: safeNum(st0 && st0.L, isElev ? 0.80 : 1.2, isElev?12:30, isElev ? 1.40 : 3.4),
+        P: safeNum(st0 && st0.P, isElev?.8:.7, isElev?8:20, isElev ? 1.50 : 1.1),
         rampW: safeNum(st0 && st0.rampW, 0.7, 3, 1.05),
+        tread12:st0?.tread12?safeNum(st0.tread12,26,32,28):undefined,
+        riseGoal12:st0?.riseGoal12?safeNum(st0.riseGoal12,10,17,17):undefined,
+        gap12:Number.isFinite(st0?.gap12)?safeNum(st0.gap12,0,4,.1):undefined,
         midLandingL: safeNum(st0 && st0.midLandingL, 0, 4, 0), endLandingL: safeNum(st0 && st0.endLandingL, 0, 4, 1.0),
         H: safeNum(st0 && st0.H, 0.8, 6, 2.7), climbDir: (st0 && st0.climbDir === "DX") ? "DX" : "SX",
         autoFloors: isElev ? (st0.autoFloors !== false) : undefined,

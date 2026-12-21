@@ -1,3 +1,11 @@
+## v1.0.22 · 21 dicembre 2026
+
+- Seleziona la cucina in 3D. Tocca M1, M2 o un altro modulo per modificarlo. Il più verde aggiunge il pensile, il meno rosso lo rimuove. La cappa segue i fuochi. Ogni cucina può avere un lavello e un piano cottura, ciascuno su una base da 90 cm.
+- Seleziona una scala e apri Proprietà con l'ingranaggio. Regola dislivello, alzata richiesta, pedata, larghezza e pianerottoli. Per due rampe a U imposta anche il distacco. Controlla l'alzata effettiva e l'ingombro nel riepilogo. La soletta in 3D ha spessore di 25 cm.
+- I letti hanno cuscini arrotondati e una coperta. In Proprietà scegli i comodini a sinistra, a destra o su entrambi i lati.
+- Il menu degli arredi ha una fascia dedicata sotto il disegno. La pianta distingue i quadri per numero di moduli, mostra la caldaia con diagonali tratteggiate e ridimensiona i presidi antincendio con lo zoom.
+- In 3D sono visibili la porta dell'ascensore e le frecce di caldo e freddo. Il pannello impianti è più semplice.
+
 ## v1.0.21 · 21 dicembre 2026
 
 - In Seleziona tocca i muri da raggruppare. Un secondo tocco toglie il muro dal gruppo. Con due muri puoi usare Cim/Raccorda per uno spigolo vivo o una giunzione a T. Come copia la tipologia del primo muro sugli altri. Una guida tratteggiata di 2 m accompagna il trascinamento.

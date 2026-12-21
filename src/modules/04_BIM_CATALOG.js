@@ -37,9 +37,7 @@ const BIM_CATALOG = {
     {
       family: "kitchen_fam", icon: "🍳", name: "Cucina", sub: "Polilinea su parete", ifcClass: "IfcFurnishingElement",
       variants: [
-        { id: "kitchen_poly_60", label: "Mod. 60", svg: "kitchen", modStep: 0.60, P: 0.60, H: 0.90 },
-        { id: "kitchen_poly_45", label: "Mod. 45", svg: "kitchen", modStep: 0.45, P: 0.60, H: 0.90 },
-        { id: "kitchen_poly_30", label: "Mod. 30", svg: "kitchen", modStep: 0.30, P: 0.60, H: 0.90 }
+        { id:"kitchen_poly", label:"Cucina modulare", svg:"kitchen", P:.60,H:.90 }
       ]
     },
     {
@@ -60,31 +58,30 @@ const BIM_CATALOG = {
     {
       family: "sink", group: "bagno", icon: "🧼", name: "Lavabo", ifcClass: "IfcSanitaryTerminal", predefinedType: "WASHHANDBASIN",
       variants: [
-        { id: "sink_rect", label: "Rettang.", svg: "sink_rc", L: 0.65, P: 0.48, H: 0.85, sinkShape: "rect", sinkPedestal: "semicolonna" },
-        { id: "sink_round", label: "Circolare", svg: "sink_rd", L: 0.50, P: 0.50, H: 0.85, sinkShape: "round", sinkPedestal: "colonna" }
+        { id: "sink_rect", label: "Rettang.", svg: "sink_rc", L: 0.60, P: 0.48, H: 0.85, sinkShape: "rect", sinkPedestal: "semicolonna" },
+        { id: "sink_round", label: "Stondato", svg: "sink_rd", L: 0.60, P: 0.48, H: 0.85, sinkShape: "round", sinkPedestal: "colonna" }
       ]
     },
     {
-      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"170 × 70",svg:"shw_tray",L:1.70,P:.70,H:.55}]
+      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"Vasca da bagno",svg:"shw_tray",L:1.70,P:.70,H:.55}]
     },{
       family: "shower", group: "bagno", icon: "🚿", name: "Doccia", ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER",
       variants: [
-        { id: "shower_box", label: "Cabina Box", svg: "shw_box", L: 0.90, P: 0.90, H: 2.05, hasCabin: true },
-        { id: "shower_tray", label: "Solo Piatto", svg: "shw_tray", L: 0.90, P: 0.90, H: 0.08, hasCabin: false }
+        { id: "shower_box", label: "Box Doccia", svg: "shw_box", L: 0.90, P: 0.90, H: 2.05, hasCabin: true },
+        { id: "shower_tray", label: "Piatto Doccia", svg: "shw_tray", L: 0.90, P: 0.90, H: 0.08, hasCabin: false }
       ]
     },
     {
       family: "desk", icon: "💻", name: "Scrivania", sub: "Sedia + Notebook ON", ifcClass: "IfcFurnishingElement",
       variants: [
-        { id: "desk_120", label: "120×65", svg: "desk_120", L: 1.20, P: 0.65, H: 0.75, hasChair: true, hasNotebook: true },
-        { id: "desk_140", label: "140×70", svg: "desk_140", L: 1.40, P: 0.70, H: 0.75, hasChair: true, hasNotebook: true },
-        { id: "desk_160", label: "160×80", svg: "desk_160", L: 1.60, P: 0.80, H: 0.75, hasChair: true, hasNotebook: true }
+        { id: "desk_140", label: "Scrivania", svg: "desk_140", L: 1.4, P: .7, H: .75, hasChair:true, hasNotebook:true },
+        { id: "desk_corner", label: "Scrivania ad angolo", svg: "desk_corner", L: 1.65, P: 1.35, H: .75, hasChair:true, hasNotebook:true }
       ]
     },
     {
       family: "other_fu", icon: "🪴", name: "Altro", ifcClass: "IfcFurnishingElement",
       variants: [
-        { id: "tv_unit", label: "Mobile TV", svg: "tv_rc", L: 1.60, P: 0.45, H: 1.25 },
+        { id: "tv_unit", label: "Mobile TV 46″", svg: "tv_rc", L: 1.60, P: 0.45, H: 1.25 },
         { id: "rug", label: "Tappeto", svg: "rug", L: 2.40, P: 1.60, H: 0.02 },
         { id: "plant", label: "Pianta", svg: "plant", L: 0.48, P: 0.48, H: 1.38 }
       ]
@@ -104,7 +101,7 @@ const BIM_CATALOG = {
       variants: [
         { id: "ghisa", label: "Ghisa", svg: "rad_gh", mat: "Ghisa", elements: 8, L: 0.80, H: 0.68 },
         { id: "alluminio", label: "Allum.", svg: "rad_al", mat: "Alluminio", elements: 8, L: 0.80, H: 0.60 },
-        { id: "altro_rad", label: "Altro", svg: "rad_ot", mat: "Altro", elements: 8, L: 0.80, H: 0.60 },
+        { id: "acciaio_pannello", label: "Acciaio a pannello", svg: "rad_ot", mat: "Acciaio", elements: 8, L: 0.80, H: 0.60 },
         { id: "termoarredo", label: "Termoar.", svg: "rad_ta", mat: "Termoarredo", elements: 12, L: 0.50, H: 1.20, defaultZ: 1.20 }
       ]
     },

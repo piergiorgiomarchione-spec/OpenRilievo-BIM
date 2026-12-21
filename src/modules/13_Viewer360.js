@@ -477,7 +477,8 @@ const Viewer360 = (() => {
     } else if (isKitchen360) {
       if (rm.use === "Rilievo 360°" || rm.use === "Locale") rm.use = "Cucina (360°)";
       const kL = +Math.min(3.60, Math.max(2.40, rL - 0.60)).toFixed(2);
-      addF("kitchen_fam", "kitchen_poly_60", "kitchen", `Cucina ${kL.toFixed(2)}m (360°)`, cx, maxY - 0.32, kL, 0.60, 0.90, 0, { modStep: 0.60, modTypes: ["fridge", "sink", "base60", "hob", "base60"], wallCabinets: [false, true, true, false, true] });
+      const pack12=ProjectStore.kitchenLayout11(kL);
+      addF("kitchen_fam","kitchen_poly_60","kitchen","Cucina "+pack12.L.toFixed(2)+" m (360°)",cx,maxY-.32,pack12.L,.60,.90,0,{...pack12,wallCabinets:pack12.modTypes.map(t=>t!=="hob")});
       addF("table", "round_110", "table", "Tavolo Pranzo (360°)", maxX - Math.min(1.15, rL * 0.28), minY + Math.min(1.20, rP * 0.40), 1.15, 1.15, 0.75, 0, { hasChairs: true, chairCount: 4 });
       count = 2;
     } else if (!Utils.isRoomExternal(rm)) {

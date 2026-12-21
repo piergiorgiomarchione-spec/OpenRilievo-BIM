@@ -477,11 +477,11 @@ const Exporters = (() => {
             items.push(prism([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>({x:x+i*w/2,y:yy+j*d/2})),t,h-t,true))
           }
           for(let j=0;j<count;j++){
-            box(-sr.L/2+(j+.5)*p1/100,(wide-sr.P)/2,p1/100,wide,(j+1)*a/100,a/100)
-            box(sr.L/2-mid-(j+.5)*p2/100,(sr.P-wide)/2,p2/100,wide,(n/2+j+1)*a/100,a/100)
+            box(-sr.L/2+(j+.5)*p1/100,(wide-sr.P)/2,p1/100,wide,(j+1)*a/100,a/100+.25*Math.hypot(1,a/p1))
+            box(sr.L/2-mid-(j+.5)*p2/100,(sr.P-wide)/2,p2/100,wide,(n/2+j+1)*a/100,a/100+.25*Math.hypot(1,a/p2))
           }
-          box((sr.L-mid)/2,0,mid,sr.P,sr.H/2,.17)
-          if(end>0)box((end-sr.L)/2,(sr.P-wide)/2,end,wide,sr.H,.17)
+          box((sr.L-mid)/2,0,mid,sr.P,sr.H/2,.25)
+          if(end>0)box((end-sr.L)/2,(sr.P-wide)/2,end,wide,sr.H,.25)
           const shape=add("IFCSHAPEREPRESENTATION("+subBody+",'Body','Tessellation',("+items.join(',')+"))")
           sRep=add("IFCPRODUCTDEFINITIONSHAPE($,$,("+shape+"))")
         }else sRep=makeRectExtrusion(sr.L,sr.P,liftStops.length?liftStops.at(-1).elevation+liftStops.at(-1).height-flElev:sr.H||flH,0,0);
@@ -1596,7 +1596,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei località rapide italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v__OR_VERSION__`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Adatta a parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v__OR_VERSION__`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Centra su parete`.",
       "",
       "---",
       "",
@@ -1625,7 +1625,7 @@ const Exporters = (() => {
       "- **Muri & Parapetti:** verifica mitering su angoli acuti/ottusi, blocco muri (`🔒 Muri`), conversione `30↔10` e stili parapetto (`Muratura`, `Ringhiera`, `Vetro`).",
       "- **Infissi & Varchi:** verifica quote `SX`/`L`/`DX` cliccabili, porta ingresso `P0` con freccia esterna, vasistas, cassonetto e revisione rapida varchi.",
       "- **Vani & Polilinee:** verifica polilinee rosse vincolate ai muri, detrazione pilastri/tramezzi, calcolo RAI 1/8 e volumi netti riscaldati.",
-      "- **Cucina Modulare & Arredi:** verifica moduli centrali `60/45 cm`, adattamento automatico delle testate (`*`), scambio diretto moduli (`Lavello`/`Cottura`/`Base`), `↔ Adatta a parete`, tavolo con stoviglie e scrivania.",
+      "- **Cucina Modulare & Arredi:** verifica moduli centrali `60/45 cm`, adattamento automatico delle testate (`*`), scambio diretto moduli (`Lavello`/`Cottura`/`Base`), `↔ Centra su parete`, tavolo con stoviglie e scrivania.",
       "- **Sanitari & Impianti MEP:** verifica box doccia dinamico (vetro solo sui lati liberi), WC filo muro/sospeso con cassetta incassata, termosifoni (elementi × 10 cm), auto-rilevamento caldaia Int/Est e clash detection nel vuoto varchi.",
       "- **Sicurezza Antincendio:** verifica raggio copertura 15m/20m su estintori, idranti UNI 45, naspi, rilevatori fumo/gas, sprinkler e uscite di emergenza.",
       "- **Scale & Pilastri:** verifica scale 1 rampa / 2 rampe U e L con calcolo alzate e pilastri rettangolari/circolari.",

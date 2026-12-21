@@ -52,6 +52,9 @@ def check(p,b):
   return f'STEP · {len(rows)} ID e riferimenti'
  if ext=='.html':
   if p.name=='tail.html':assert '</html>' in s;return 'chiusura HTML'
+  if p.as_posix()=='src/landing.html':
+   version=json.loads(P('src/manifest.json').read_text(encoding='utf8'))['version']
+   s=s.replace('__OR_VERSION__',version.removeprefix('v'))
   doc=html.fromstring(s)
   ids=doc.xpath('//@id')
   bad=[x for x in set(ids) if ids.count(x)>1]

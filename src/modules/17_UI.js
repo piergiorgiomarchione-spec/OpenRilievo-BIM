@@ -134,9 +134,11 @@ const UI = (() => {
   function positionMiniMenu() {
     syncWallJoinHud();
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
+    const dock12=["furniture","stair","electrical","column"].includes(sel?.type);
+    mm.classList.toggle("dock12",dock12);
     document.getElementById("fitKitchen").hidden=obj?.kind!=="kitchen";
     if (!sel || sel.type === "north" || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
-    const pos=(activeTab==="plan2d"?Plan2D.getSelectedScreenPos():WebGL3D.getSelectedScreenPos())||(sel.type==="wall"&&ProjectStore.selectedWallIds.size>1?{x:0,y:0}:null);
+    const pos=dock12?{x:0,y:0}:(activeTab==="plan2d"?Plan2D.getSelectedScreenPos():WebGL3D.getSelectedScreenPos())||(sel.type==="wall"&&ProjectStore.selectedWallIds.size>1?{x:0,y:0}:null);
     if(!pos && !(sel.type==="wall"&&ProjectStore.selectedWallIds.size>1)){mm.classList.remove("open");return}
     const ws = document.getElementById("workspace").getBoundingClientRect();
     document.getElementById("mmMeasures5").hidden=!(sel.type==="opening"&&activeTab==="plan2d");
@@ -279,6 +281,7 @@ const UI = (() => {
       ward_2: mode==="scorrevole" ? `<rect x="4" y="5" width="24" height="14" ${sf}/><line x1="6" y1="16" x2="17" y2="16" stroke="#fbbf24" stroke-width="1.8"/><line x1="15" y1="18" x2="26" y2="18" stroke="#fbbf24" stroke-width="1.8"/>` : `<rect x="4" y="5" width="24" height="14" ${sf}/><line x1="16" y1="5" x2="16" y2="19" ${sc}/><line x1="4" y1="5" x2="16" y2="19" ${sc}/><line x1="16" y1="5" x2="28" y2="19" ${sc}/>`,
       ward_lin: mode==="scorrevole" ? `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="4" y1="15" x2="16" y2="15" stroke="#fbbf24" stroke-width="1.8"/><line x1="14" y1="17" x2="28" y2="17" stroke="#fbbf24" stroke-width="1.8"/>` : `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="9" y1="6" x2="9" y2="18" ${sc}/><line x1="16" y1="6" x2="16" y2="18" ${sc}/><line x1="23" y1="6" x2="23" y2="18" ${sc}/>`,
       desk_120: `<rect x="4" y="4" width="24" height="11" rx="1.5" ${sf}/><rect x="11" y="6" width="8" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><rect x="12" y="16" width="8" height="5" rx="2" ${sc}/>`,
+      desk_corner:'<path d="M3 3H29V21H20V12H3Z" stroke="#408899" fill="#b5dedc"/><rect x="7" y="13" width="8" height="6" rx="2" fill="#68999e"/>',
       desk_140: `<rect x="3" y="4" width="26" height="11" rx="1.5" ${sf}/><rect x="10" y="6" width="9" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><line x1="23" y1="4" x2="23" y2="15" ${sc}/><rect x="11" y="16" width="9" height="5" rx="2" ${sc}/>`,
       desk_160: `<rect x="2" y="4" width="28" height="11" rx="1.5" ${sf}/><rect x="9" y="6" width="10" height="6" rx="0.8" fill="#0f172a" stroke="#7dd3fc" stroke-width="1"/><line x1="24" y1="4" x2="24" y2="15" ${sc}/><rect x="11" y="16" width="10" height="5" rx="2" ${sc}/>`,
       tv_rc: `<rect x="3" y="7" width="26" height="11" rx="1.5" ${sf}/><line x1="6" y1="12" x2="26" y2="12" stroke="#f8fafc" stroke-width="2"/>`,
@@ -288,7 +291,7 @@ const UI = (() => {
       bid_filo: `<path d="M10 4h12v10a6 6 0 0 1-12 0z" ${sf}/><circle cx="16" cy="7" r="1.4" fill="#38bdf8"/>`,
       bid_sosp: `<path d="M10 5h12v9a6 6 0 0 1-12 0z" ${sf}/><circle cx="16" cy="8" r="1.4" fill="#38bdf8"/><line x1="10" y1="5" x2="22" y2="5" stroke="#fbbf24" stroke-dasharray="2,2"/>`,
       sink_rc: `<rect x="5" y="5" width="22" height="14" rx="2" ${sf}/><rect x="8" y="8" width="16" height="8" rx="1" ${sc}/><circle cx="16" cy="6.5" r="1.1" fill="#38bdf8"/>`,
-      sink_rd: `<circle cx="16" cy="12" r="8.5" ${sf}/><circle cx="16" cy="13" r="5.5" ${sc}/><line x1="16" y1="4.5" x2="16" y2="9.5" stroke="#e2e8f0" stroke-width="1.8"/><circle cx="16" cy="13" r="1.1" fill="#38bdf8"/>`,
+      sink_rd:'<rect x="3" y="3" width="26" height="18" rx="6" stroke="#438595" fill="#e2f2f5"/><rect x="7" y="7" width="18" height="11" rx="4" fill="#84b2ba"/><path d="M16 3V10" stroke="#475763" stroke-width="2"/>',
       rug: `<rect x="3" y="5" width="26" height="14" rx="1.5" ${sf}/><rect x="6" y="8" width="20" height="8" ${sc} stroke-dasharray="2,2"/><line x1="1" y1="7" x2="3" y2="7" ${sc}/><line x1="1" y1="12" x2="3" y2="12" ${sc}/><line x1="1" y1="17" x2="3" y2="17" ${sc}/><line x1="29" y1="7" x2="31" y2="7" ${sc}/><line x1="29" y1="12" x2="31" y2="12" ${sc}/><line x1="29" y1="17" x2="31" y2="17" ${sc}/>`,
       kitchen: `<rect x="2" y="6" width="28" height="12" ${sf}/><line x1="11" y1="6" x2="11" y2="18" ${sc}/><line x1="21" y1="6" x2="21" y2="18" ${sc}/><rect x="13" y="8" width="6" height="8" rx="1" ${sc}/><circle cx="24" cy="10" r="1.2" fill="#38bdf8"/><circle cx="27.5" cy="10" r="1.2" fill="#38bdf8"/><circle cx="24" cy="14" r="1.2" fill="#38bdf8"/><circle cx="27.5" cy="14" r="1.2" fill="#38bdf8"/>`,
       plant: `<circle cx="16" cy="12" r="8" fill="rgba(34,197,94,0.22)" stroke="#4ade80" stroke-width="1.2"/><path d="M16 4v16M8 12h16M10.5 6.5l11 11M21.5 6.5l-11 11" stroke="#4ade80" stroke-width="1.3"/>`,
@@ -470,7 +473,7 @@ const UI = (() => {
       const obj = {
         id: Utils.uid("el"), globalId: Utils.ifcGuid(), ifcClass: v.ifcClass || fam.ifcClass,
         family: fam.family, variant: v.id, kind, layer: v.layer || fam.layer,
-        label: v.boxType ? `Presa ${v.boxType}` : (fam.family==="radiator" ? (v.mat==="Alluminio"?"term.allum.":(v.mat==="Ghisa"?"term.ghisa":(v.mat==="Acciaio"?"term.acciaio":(v.mat==="Termoarredo"?"termoarr.":"term.altro")))) : (fam.family==="boiler"&&v.id!=="gas"?"Caldaia":`${fam.name} (${v.label})`)), L: v.L || 0.14, H: v.H || 0.10,
+        label: kind==="panel"?"Q.E. "+(v.modules||6)+"mod":v.boxType ? `Presa ${v.boxType}` : (fam.family==="radiator" ? (v.mat==="Alluminio"?"term.allum.":(v.mat==="Ghisa"?"term.ghisa":(v.mat==="Acciaio"?"term.acciaio":(v.mat==="Termoarredo"?"termoarr.":"term.altro")))) : (fam.family==="boiler"&&v.id!=="gas"?"Caldaia":`${fam.name} (${v.label})`)), L: v.L || 0.14, H: v.H || 0.10,
         modules: v.modules, mat: v.mat, elements: v.elements, install: v.install, liters: v.liters, kw: v.kw, radius: v.radius, extType: v.extType, kg: v.kg, boxType: v.boxType, predefinedType: v.predefinedType || fam.predefinedType,
         hostWallId: isCeil ? null : wid, distanceFromStart: +(len * 0.4).toFixed(2),
         x: st.station360.x, y: st.station360.y,
@@ -481,11 +484,9 @@ const UI = (() => {
       if (fam.family === "kitchen_fam" || String(v.id).startsWith("kitchen_poly")) {
         closeModals(); closeFlyout();
         if (activeTab !== "plan2d") switchTab("plan2d");
-        const kSel = document.getElementById("kdModSel");
-        if (kSel && v.modStep) kSel.value = v.modStep.toFixed(2);
         Plan2D.setTool("draw-kitchen");
         document.getElementById("btnToolSelect").classList.remove("active");
-        Utils.toast(`🍳 Cucina Mod. ${Math.round((v.modStep||0.60)*100)} cm: tocca 2 punti lungo una parete!`, 3400);
+        Utils.toast("Tocca due punti sulla parete. Regola i moduli nelle proprietà.",3400);
         return;
       }
       const kind = fam.family === "other_fu" ? v.id : fam.family;
@@ -509,7 +510,7 @@ const UI = (() => {
       }
       const obj = {
         id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: fam.ifcClass,
-        family: fam.family, predefinedType:fam.predefinedType, variant: v.id, kind, label: `${fam.name} ${v.label}`,
+        family: fam.family, predefinedType:fam.predefinedType, variant: v.id, kind, label: (["desk","other_fu","shower","bath"].includes(fam.family)||v.id==="1p"?v.label:`${fam.name} ${v.label}`),
         x: px, y: py, z: 0, L: v.L, P: v.P, H: v.H,
         doors: v.doors, doorType: dType, wcType: v.wcType, bidetType: v.bidetType,
         sinkShape: v.sinkShape, sinkPedestal: v.sinkPedestal, hasCabin: v.hasCabin, hasChairs: v.hasChairs, chairCount: v.chairCount, hasChair: v.hasChair, hasNotebook: v.hasNotebook, rotDeg: 0
@@ -767,10 +768,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       title.textContent = `⚡ ${obj.label} (${obj.ifcClass})`;
       addT("Etichetta",obj.label,v=>obj.label=v);
       if (obj.kind !== "ceiling_light" && obj.kind !== "ril_fumo" && obj.kind !== "sprinkler") addN("Quota H (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0.15,5));
-      if (obj.kind === "panel") addN("N° Moduli", obj.modules||6, 1, m => { obj.modules=Utils.clamp(Math.round(m),1,48); obj.L=+(0.08+obj.modules*0.022).toFixed(2); obj.label=`Quadro ${obj.modules}M`; });
+      if (obj.kind === "panel") addN("N° Moduli", obj.modules||6, 1, m => { obj.modules=Utils.clamp(Math.round(m),1,48); obj.L=+(0.08+obj.modules*0.022).toFixed(2); obj.label=`Q.E. ${obj.modules}mod`; });
       if (obj.kind === "radiator") {
         const shortRad = m => m==="Alluminio"?"term.allum.":(m==="Ghisa"?"term.ghisa":(m==="Acciaio"?"term.acciaio":(m==="Termoarredo"?"termoarr.":"term.altro")));
-        addS("Tipologia", obj.mat||"Alluminio", [["Alluminio","Alluminio"],["Ghisa","Ghisa"],["Acciaio","Acciaio"],["Termoarredo","Termoarredo Bagno"],["Altro","Altro"]], m => { obj.mat=m; obj.label=shortRad(m); });
+        addS("Tipologia", obj.mat||"Alluminio", [["Alluminio","Alluminio"],["Ghisa","Ghisa"],["Acciaio","Acciaio"],["Termoarredo","Termoarredo Bagno"]], m => { obj.mat=m; obj.label=shortRad(m); });
         addN("N° Elementi (10cm/el.)", obj.elements||8, 1, n => { obj.elements=Utils.clamp(Math.round(n),2,30); if(obj.mat!=="Termoarredo") obj.L=+(obj.elements*0.10).toFixed(2); obj.label=shortRad(obj.mat||"Alluminio"); });
         addN("H elementi (m, opz.)", obj.H||0.60, 0.05, val => { obj.H = Utils.clamp(val, 0.25, 2.20); });
       }
@@ -805,10 +806,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         addS("Fonte Potenza", obj.powerSource || ((obj.kwCool !== undefined || obj.kwHeat !== undefined) ? "datasheet" : "missing"), [
           ["missing","ND (mancante)"],["catalog_default","Default catalogo (non misurato)"],["estimated","Stimata"],["datasheet","Scheda / Targa"],["measured","Verificata in campo"]
         ], v => { obj.powerSource = v; });
-        addT("Incertezza (±%, opz.)", obj.powerUncertaintyPct !== undefined ? String(obj.powerUncertaintyPct) : "", v => {
-          const t = String(v || "").trim().replace(",", ".");
-          obj.powerUncertaintyPct = t && Number.isFinite(parseFloat(t)) ? Utils.clamp(parseFloat(t), 0, 100) : undefined;
-        });
       }
       if (obj.kind === "caldaia_int" || obj.kind === "caldaia_est" || obj.kind === "caldaia") {
         addS("Lato Parete (Auto Int/Est)", String(obj.side||1), [["1","Lato Interno muro"],["-1","Lato Esterno muro"]], v => { obj.side = parseInt(v, 10); });
@@ -832,8 +829,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       let fam = BIM_CATALOG.arredi.find(f => f.family === obj.family);
       if(fam?.family==="other_fu" && obj.kind==="cabinet_low")
         fam={...fam,variants:[{id:"cabinet_low",label:"Mobile basso",L:obj.L,P:obj.P,H:obj.H},...fam.variants]};
-      if (fam && fam.variants.length > 1) {
-        addS("Modello / Swap", obj.variant, fam.variants.map(v => [v.id, v.label]), vid => {
+      if (fam && fam.variants.length > 1 && !["desk","sink","shower","kitchen"].includes(obj.kind)) {
+        addS("Modello", obj.variant, fam.variants.map(v => [v.id, v.label]), vid => {
           const nv = fam.variants.find(x => x.id === vid);
           if (nv) {
             obj.variant=nv.id;
@@ -862,15 +859,19 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         body.appendChild(wActDiv);
       }
       if (obj.kind === "kitchen") {
-        addS("Passo Centrale", String(obj.modStep||0.60), [["0.60","60 cm"],["0.45","45 cm"]], v=>{ obj.modStep = parseFloat(v); obj.modTypes = null; ProjectStore.refreshKitchenLabel(obj); });
         const kMods = ProjectStore.getKitchenModules(obj);
         const kIdx = Utils.clamp(typeof obj.activeModIdx === "number" ? obj.activeModIdx : 0, 0, Math.max(0, kMods.length - 1));
         addS("Modulo", String(kIdx), kMods.map((m, i) => [String(i), `M${i+1} (${Math.round(m.width*100)}cm)`]), v => { obj.activeModIdx = parseInt(v, 10); });
-        addS("Tipo Modulo", kMods[kIdx] ? kMods[kIdx].type : "base60", [["base60","Base 60cm"],["base45","Base 45cm"],["sink","Lavello"],["hob","Cottura"],["dishwasher","Lavastoviglie 45/60"],["fridge","Colonna Frigo (60×210)"],["oven","Colonna Forno (60×210)"]], v => { ProjectStore.setKitchenModuleType(obj.id, kIdx, v); });
+        const current=kMods[kIdx];
+        const allowed=[["base60","Base"],["dishwasher","Lavastoviglie"],["fridge","Frigo"],["oven","Forno"]];
+        for(const item of [["sink","Lavello"],["hob","Fuochi + cappa"]])
+          if((current.width===.9||current.type===item[0])&&!kMods.some((m,i)=>i!==kIdx&&m.type===item[0]))allowed.push(item);
+        addS("Funzione",current.type==="base45"?"base60":current.type,allowed,v=>ProjectStore.setKitchenModuleType(obj.id,kIdx,v));
         const curMW = kMods[kIdx] ? kMods[kIdx].width : 0.60;
         const stdMW = curMW <= 0.37 ? "0.30" : (curMW <= 0.52 ? "0.45" : (curMW >= 0.75 ? "0.90" : "0.60"));
-        addS("Largh. Modulo", stdMW, [["0.30","30 cm"],["0.45","45 cm"],["0.60","60 cm"],["0.90","90 cm"]], v => { ProjectStore.setKitchenModuleWidth(obj.id, kIdx, parseFloat(v)); });
-        if (kMods[kIdx] && kMods[kIdx].type !== "fridge" && kMods[kIdx].type !== "oven") {
+        const fixed=["hob","sink"].includes(current.type)&&current.width===.9;
+        addS(fixed?"Per ridurre scegli Base":"Larghezza · fuochi e lavello a 90",stdMW,(fixed?["0.90"]:["0.90","0.60","0.45","0.30"]).map(x=>[x,Math.round(x*100)+" cm"]),v=>ProjectStore.setKitchenModuleWidth(obj.id,kIdx,+v));
+        if (current.type!=="hob" && kMods[kIdx].type !== "fridge" && kMods[kIdx].type !== "oven") {
           const hasCab = !!(Array.isArray(obj.wallCabinets) && obj.wallCabinets[kIdx]);
           addC("Pensile sopra modulo", hasCab, () => { ProjectStore.toggleKitchenWallCabinet(obj.id, kIdx); });
         }
@@ -879,23 +880,24 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx - 1 + kMods.length) % Math.max(1, kMods.length)})">← SX</button>
           <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx + 1) % Math.max(1, kMods.length)})">→ DX</button>
           <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" onclick="ProjectStore.snapDishwasherNextToSink('${obj.id}')">🍽️ Lavast. accanto Lavello</button>
-          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.fitKitchenToNearestWall('${obj.id}')">↔ Adatta a parete</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.fitKitchenToNearestWall('${obj.id}')">↔ Centra su parete</button>
         </div>`;
         body.appendChild(kActDiv);
       }
       if (obj.kind === "wc") addS("Tipo W.C.", obj.wcType||"cassetta", [["cassetta","A cassetta"],["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.wcType=v);
       if (obj.kind === "bidet") addS("Tipo Bidet", obj.bidetType||"filo_muro", [["filo_muro","Filo muro"],["sospeso","Sospeso"]], v=>obj.bidetType=v);
       if (obj.kind === "sink") {
-        addS("Forma", obj.sinkShape||"rect", [["rect","Rettangolare"],["round","Circolare"]], v=>obj.sinkShape=v);
+        addS("Forma", obj.sinkShape||"rect", [["rect","Rettangolare"],["round","Stondato"]], v=>{obj.sinkShape=v;obj.label=v==="round"?"Lavabo stondato":"Lavabo rettangolare";obj.variant=v==="round"?"sink_round":"sink_rect"});
         addS("Supporto", obj.sinkPedestal||"semicolonna", [["colonna","Colonna"],["semicolonna","Semicolonna"],["sospeso","Sospeso"]], v=>obj.sinkPedestal=v);
       }
       if (obj.kind === "shower") {
-        addC("Cabina Doccia (Box dinamico)", !!obj.hasCabin, v => { obj.hasCabin = v; obj.H = v ? 2.05 : 0.08; });
+        addC("Cabina Doccia (Box dinamico)", !!obj.hasCabin, v => { obj.hasCabin = v; obj.H = v ? 2.05 : 0.08; obj.variant=v?"shower_box":"shower_tray";obj.label=v?"Box Doccia":"Piatto Doccia"; });
       }
       if (obj.kind === "desk") {
         addC("Sedia Scrivania", obj.hasChair !== false, v => { obj.hasChair = v; });
         addC("Notebook / PC", obj.hasNotebook !== false, v => { obj.hasNotebook = v; });
       }
+      if(obj.kind==="bed")addS("Comodini",obj.nightstands||"none",[["none","Nessuno"],["sx","Sinistra"],["dx","Destra"],["both","Entrambi"]],v=>obj.nightstands=v);
       if (obj.kind === "table") {
         const curCh = obj.hasChairs ? Utils.clamp(obj.chairCount !== undefined ? obj.chairCount : 4, 0, 4) : 0;
         addS("Numero Sedie", String(curCh), [["0","0 sedie"],["1","1 sedia"],["2","2 sedie"],["3","3 sedie"],["4","4 sedie"]], v => {
@@ -910,7 +912,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       } else if (obj.kind === "table" && obj.variant === "sq_90") {
         addN("Lato L (m)", obj.L, 0.05, v => { const d = Utils.clamp(v, 0.4, 3.5); obj.L = d; obj.P = d; });
       } else {
-        addN("L (m)",obj.L,0.05,v=>obj.L=Utils.clamp(v,0.2,5)); addN("P (m)",obj.P,0.05,v=>obj.P=Utils.clamp(v,0.2,5));
+        if(obj.kind==="sink")addN("L (m) · 0,40–1,20",obj.L,.01,v=>obj.L=Utils.clamp(v,.4,1.2));
+        else if(obj.kind!=="kitchen")addN("L (m)",obj.L,.01,v=>obj.L=Utils.clamp(v,.2,5));
+        addN("P (m)",obj.P,0.05,v=>obj.P=Utils.clamp(v,0.2,5));
       }
       addN("H (m)",obj.H,0.05,v=>obj.H=Utils.clamp(v,0.02,5)); addN("Rot (°)",obj.rotDeg||0,5,v=>obj.rotDeg=((v%360)+360)%360);
     } else if (sel.type === "column") {
@@ -957,17 +961,21 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const kin=VillaTools.stairs(obj),nSteps=kin.n;
       title.textContent = obj.label+" · "+nSteps+" alzate · "+(kin.ok?"Passo regolare":"Controlla ingombro");
       addS("Configurazione", obj.config||"1_rampa", [["1_rampa","1 Rampa dritta"],["2_rampe_u","2 Rampe a U"],["2_rampe_l","2 Rampe a L"]], v=>{ obj.config=v; obj.label="Vano Scala "+(v==="1_rampa"?"1 Rampa":(v==="2_rampe_u"?"2 Rampe U":"2 Rampe L")); if(v!=="1_rampa"&&obj.P<2.0)obj.P=2.30; if(v==="1_rampa"){obj.P=obj.rampW;obj.midLandingL=0;}VillaTools.fit(obj); });
-      addN("Lunghezza L (m)", obj.L, 0.05, v => obj.L = Utils.clamp(v, 1.40, 12));
-      addN("Larghezza P (m)", obj.P, 0.05, v => obj.P = Utils.clamp(v, 0.80, 8));
-      addN("Largh. Rampa (m)", obj.rampW||1.05, 0.05, v => obj.rampW = Utils.clamp(v, 0.70, 3.0));
-      addN("Pianer. Interm. (m)", obj.midLandingL||0, 0.05, v => obj.midLandingL = Utils.clamp(v, 0, 4.0));
-      addN("Pianer. Finale (m)", obj.endLandingL??1.00, 0.05, v => obj.endLandingL = Utils.clamp(v, 0, 4.0));
-      addN("Dislivello H (m)", obj.H||st.roomHeight, 0.05, v => obj.H = Utils.clamp(v, 0.80, 6.0));
+      const param12=(label,key,value,lo,hi)=>addN(label,value,.01,v=>{
+        ProjectStore.snapshot();obj[key]=Utils.clamp(v,lo,hi);VillaTools.fit(obj)
+      },true);
+      param12("Dislivello (m)","H",obj.H||st.roomHeight,.8,6);
+      param12("Alzata richiesta (cm)","riseGoal12",obj.riseGoal12||kin.a,10,17);
+      param12("Pedata (cm)","tread12",obj.tread12||kin.p1,26,32);
+      param12("Larghezza rampa (m)","rampW",obj.rampW||1.05,.7,3);
+      param12("Profondità pianerottolo (m)","midLandingL",obj.midLandingL||0,0,4);
+      if(obj.config==="2_rampe_u")param12("Distanza tra rampe (m)","gap12",obj.gap12??Math.max(0,obj.P-2*obj.rampW),0,4);
+      else param12("Pianerottolo finale (m)","endLandingL",obj.endLandingL??1,0,4);
       if(obj.config!=="1_rampa")addS("Svolta salendo", obj.climbDir||"SX", [["SX","A sinistra"],["DX","A destra"]], v => obj.climbDir = v);
       const note=document.createElement("div");note.style.cssText="padding:10px;background:#eff5fa;color:#142d41;margin:8px 0;font-size:13px;border-radius:8px;line-height:1.55";
-      note.textContent="Alzata "+kin.a.toFixed(2)+" cm · pedata "+kin.p1.toFixed(1)+(Math.abs(kin.p1-kin.p2)>.02?" / "+kin.p2.toFixed(1):"")+" cm · 2a+p "+(2*kin.a+kin.p1).toFixed(2)+" cm. "+(kin.ok?"":"Rivedi le misure. ")+"Obiettivo 62–64 cm, a ≤ 17, p 26–32 cm. Verificare sempre lo spazio disponibile.";
-      const adapt=document.createElement("button");adapt.className="btn";adapt.textContent="Adatta la lunghezza";adapt.style.cssText="margin-top:8px;background:#23527e;color:white";
-      adapt.onclick=()=>{ProjectStore.snapshot();VillaTools.fit(obj);ProjectStore.emit("p")};note.appendChild(adapt);title.parentElement.after(note);note.classList.add("stairHint");
+      note.textContent="Ingombro "+obj.L.toFixed(2)+" × "+obj.P.toFixed(2)+" m · "+kin.n+" alzate da "+kin.a.toFixed(2)+" cm · pedata "+kin.p1.toFixed(1)+(Math.abs(kin.p1-kin.p2)>.02?" / "+kin.p2.toFixed(1):"")+" cm · 2a+p "+(2*kin.a+kin.p1).toFixed(2)+" cm. "+(kin.ok?"":"Rivedi le misure. ")+"Obiettivo 62–64 cm, a ≤ 17, p 26–32 cm. Verificare sempre lo spazio disponibile.";
+      const adapt=document.createElement("button");adapt.className="btn";adapt.textContent="Ripristina passo automatico";adapt.style.cssText="margin-top:8px;background:#23527e;color:white";
+      adapt.onclick=()=>{ProjectStore.snapshot();delete obj.riseGoal12;delete obj.tread12;VillaTools.fit(obj);ProjectStore.emit("p")};note.appendChild(adapt);title.parentElement.after(note);note.classList.add("stairHint");
       addN("Rotazione (°)", obj.rotDeg||0, 15, v => obj.rotDeg = ((v%360)+360)%360);
     }
   }
@@ -1964,7 +1972,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const obj = ProjectStore.getSelectedObj(); if (!obj) { closeModals(); return; }
       ProjectStore.snapshot();
       const elL = document.getElementById("qoL"), elP = document.getElementById("qoP"), elH = document.getElementById("qoH");
-      if (elL && !isNaN(parseFloat(elL.value))) obj.L = Utils.clamp(parseFloat(elL.value), 0.15, 6);
+      if (elL && obj.kind!=="kitchen" && !isNaN(parseFloat(elL.value))) obj.L = obj.kind==="sink"?Utils.clamp(parseFloat(elL.value),.40,1.20):Utils.clamp(parseFloat(elL.value),.15,6);
       if (obj.kind === "table" && (obj.variant === "round_110" || obj.variant === "coffee_80" || obj.variant === "sq_90")) {
         obj.P = obj.L;
       } else if (elP && !isNaN(parseFloat(elP.value))) {
@@ -1974,6 +1982,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const elCh = document.getElementById("qoChairs"), elTw = document.getElementById("qoTableware");
       if (elCh) { const n = parseInt(elCh.value, 10); obj.chairCount = n; obj.hasChairs = n > 0; }
       if (elTw) { obj.tableware = (elTw.value === "on"); }
+      const sides=document.getElementById("bedSides12");if(obj.kind==="bed"&&sides)obj.nightstands=sides.value;
       ProjectStore.emit("obj_inline");
       closeModals();
       Utils.toast("✅ Oggetto aggiornato!");
@@ -2047,6 +2056,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("cmdInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); VoiceCmd.run(); } });
 
     if (window.ResizeObserver) new ResizeObserver(() => { Plan2D.resize(); Viewer360.resize(); WebGL3D.resize(); positionMiniMenu(); }).observe(document.getElementById("workspace"));
+    if(window.ResizeObserver){
+      const obs12=new ResizeObserver(()=>{if(activeTab==="plan2d")Plan2D.resize();if(activeTab==="view3d")WebGL3D.resize()});
+      for(const id of ["pane-plan2d","pane-view3d"])obs12.observe(document.getElementById(id))
+    }
     window.addEventListener("resize", () => { Plan2D.resize(); Viewer360.resize(); WebGL3D.resize(); positionMiniMenu(); });
     window.addEventListener("keydown", e => {
       if ((e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
@@ -2281,6 +2294,15 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           <div class="field"><label>H (m)</label><input type="number" id="qoH" step="0.05" value="${Number(obj.H).toFixed(2)}"></div>
         </div>`;
     }
+    if(obj.kind==="bed"){
+      const field=document.createElement("label");field.className="field";field.textContent="Comodini";
+      const choice=document.createElement("select");choice.id="bedSides12";
+      for(const [key,name] of [["none","Nessuno"],["sx","Sinistra"],["dx","Destra"],["both","Entrambi"]])choice.add(new Option(name,key));
+      choice.value=obj.nightstands||"none";field.append(choice);body.append(field)
+    }
+    const width11=body.querySelector("#qoL");
+    if(width11&&obj.kind==="sink"){width11.min=".40";width11.max="1.20";width11.step=".01"}
+    if(width11&&obj.kind==="kitchen"){width11.readOnly=true;width11.parentElement.querySelector("label").textContent="Totale moduli (m)"}
     openModal("modalQuickObj");
   }
 
@@ -2710,21 +2732,21 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           });
         });
         items.push(
-          { id: "m_base60", label: "🗄️ Base 60", svg: tileSVG("ward_1"), active: curMod.type === "base60", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "base60"); } },
-          { id: "m_base45", label: "🗄️ Base 45", svg: tileSVG("ward_1"), active: curMod.type === "base45", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "base45"); } },
+          ...(["hob","sink"].includes(curMod.type)?[]:[90,60,45,30]).map(cm=>({id:"wide"+cm,label:cm+" cm",svg:tileSVG("kitchen"),active:curMod.width===cm/100,apply:o=>ProjectStore.setKitchenModuleWidth(o.id,aIdx,cm/100)})),
+          {id:"m_base60",label:"Base",svg:tileSVG("ward_1"),active:curMod.type.startsWith("base"),apply:o=>ProjectStore.setKitchenModuleType(o.id,aIdx,"base60")},
           { id: "m_sink", label: "🚰 Lavello", svg: tileSVG("sink_rc"), active: curMod.type === "sink", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "sink"); } },
-          { id: "m_hob", label: "🔥 Cottura", svg: tileSVG("kitchen"), active: curMod.type === "hob", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "hob"); } },
+          { id: "m_hob", label: "Fuochi + cappa", svg: tileSVG("kitchen"), active: curMod.type === "hob", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "hob"); } },
           { id: "m_dw", label: "🍽️ Lavastov.", svg: tileSVG("kitchen"), active: curMod.type === "dishwasher", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "dishwasher"); } },
           { id: "m_fridge", label: "🧊 Col. Frigo", svg: tileSVG("ward_1"), active: curMod.type === "fridge", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "fridge"); } },
           { id: "m_oven", label: "♨️ Col. Forno", svg: tileSVG("ward_1"), active: curMod.type === "oven", apply: (o) => { ProjectStore.setKitchenModuleType(o.id, aIdx, "oven"); } },
           { id: "m_snap_dw", label: "🧲 DW↔Lavello", svg: tileSVG("sink_rc"), active: false, apply: (o) => { ProjectStore.snapDishwasherNextToSink(o.id); } },
           { id: "m_swap_sx", label: "← Sposta SX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const prv = (aIdx - 1 + mods.length) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, prv); } },
           { id: "m_swap_dx", label: "→ Sposta DX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const nxt = (aIdx + 1) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, nxt); } },
-          { id: "m_fit_wall", label: "↔ Adatta a parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
+          { id: "m_fit_wall", label: "↔ Centra su parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
         );
-        return { title: `🍳 Cucina — Mod. ${aIdx + 1}/${mods.length} (testate auto)`, items };
+        return { title: `🍳 Cucina — Mod. ${aIdx + 1}/${mods.length} · fuochi e lavello a 90 cm`, items:items.filter(i=>!["m_hob","m_sink"].includes(i.id)||(curMod.width===.9&&!mods.some(m=>"m_"+m.type===i.id))) };
       }
-      if (k === "wc" || k === "bidet" || k === "sink" || k === "shower" || k === "desk") {
+      if (k === "wc" || k === "bidet" || k === "sink" || k === "shower") {
         const fam = BIM_CATALOG.arredi.find(x => x.family === k);
         if (!fam) return null;
         return {
@@ -2732,7 +2754,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           items: fam.variants.map(v => ({
             id: v.id, label: v.label, svg: tileSVG(v.svg), active: obj.variant === v.id,
             apply: (o) => {
-              o.variant = v.id; o.label = `${fam.name} ${v.label}`;
+              o.variant = v.id; o.label = (["desk","other_fu","shower","bath"].includes(fam.family)||v.id==="1p"?v.label:`${fam.name} ${v.label}`);
               o.L = v.L; o.P = v.P; o.H = v.H;
               if (v.wcType !== undefined) o.wcType = v.wcType;
               if (v.bidetType !== undefined) o.bidetType = v.bidetType;
@@ -2857,7 +2879,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           title: "🎛️ Moduli Quadro",
           items: fam.variants.map(v => ({
             id: v.id, label: v.label, svg: tileSVG(v.svg), active: Number(obj.modules) === v.modules,
-            apply: (o) => { o.variant = v.id; o.modules = v.modules; o.label = `Quadro ${v.modules}M`; o.L = v.L; o.H = v.H; }
+            apply: (o) => { o.variant = v.id; o.modules = v.modules; o.label = `Q.E. ${v.modules}mod`; o.L = v.L; o.H = v.H; }
           }))
         };
       }

@@ -83,6 +83,10 @@ const VillaTools=(()=>{
   const u=s.config==='2_rampe_u',l=s.config==='2_rampe_l',h=100*s.H, rw=s.rampW||1,mid=+s.midLandingL||0,end=+s.endLandingL||0
   const flights=u||l||mid>.05
   let n=Math.max(flights?4:2,Math.ceil(h/17-1e-8))
+  if(s.riseGoal12>0){
+    const q=flights?2:1;
+    n=Math.max(n,q*Math.round(h/Math.max(10,s.riseGoal12)/q))
+  }
   if(flights&&n%2)n++
   let a=h/n,pp=63-2*a,count=flights?n/2-1:n-1
   let run1=u?s.L-mid:l?s.L-mid:flights?(s.L-mid-end)/2:s.L-end,run2=u?run1-end:l?s.P-rw-end:run1
@@ -91,10 +95,13 @@ const VillaTools=(()=>{
   return {n,a,count,p1,p2,ok,pp}
  }
  function fit(s){
-  const f=stairs(s),p=Math.max(26,Math.min(32,f.pp)),run=f.count*p/100,rw=s.rampW||1
-  if(s.config==='2_rampe_u'){s.endLandingL=0;s.midLandingL=Math.max(rw,s.midLandingL||0);s.L=run+s.midLandingL;s.P=Math.max(2*rw+.1,s.P)}
-  else if(s.config==='2_rampe_l'){s.midLandingL=rw;s.L=run+rw;s.P=run+rw+(s.endLandingL||0)}
-  else s.L=run*(s.midLandingL>.05?2:1)+(s.midLandingL||0)+(s.endLandingL||0)
+  const f=stairs(s),p=Math.max(26,Math.min(32,s.tread12||f.pp)),run=f.count*p/100,rw=s.rampW||1
+  if(s.config==='2_rampe_u'){
+    if(!Number.isFinite(s.gap12))s.gap12=Math.max(0,Math.min(4,(s.P||0)-2*rw))
+    s.endLandingL=0;s.midLandingL=Math.max(rw,s.midLandingL||0);s.L=run+s.midLandingL;s.P=2*rw+s.gap12
+  }
+  else if(s.config==='2_rampe_l'){s.midLandingL=Math.max(rw,s.midLandingL||0);s.L=run+s.midLandingL;s.P=run+rw+(s.endLandingL||0)}
+  else {s.P=rw;s.L=run*(s.midLandingL>.05?2:1)+(s.midLandingL||0)+(s.endLandingL||0)}
   return s
  }
  function tag(r,m){
@@ -255,7 +262,7 @@ const RCModel=(()=>{
    const rad=(w,d,L=.8,face=1)=>f.electrical.push(VillaTools.rad(id+'_e'+(++num),w.id,d,face,L))
    const light=(x,y)=>mep(null,0,'ceiling_light',h,1,{x:X(x),y,kw:.015})
    const sw=(w,d,face=1)=>mep(w,d,'switch',1.1,face),plug=(w,d,face=1,z=.3)=>mep(w,d,'outlet',z,face)
-   const kitchen=(x,y)=>furnish('kitchen',x,y,3.6,.6,.9,180,'Cucina attrezzata',{variant:'kitchen_poly_60',family:'kitchen_fam',modStep:.6,modTypes:['fridge','sink','dishwasher','base60','hob','oven'],activeModIdx:0})
+   const kitchen=(x,y)=>furnish('kitchen',x,y,3.6,.6,.9,180,'Cucina attrezzata',{variant:'kitchen_poly_60',family:'kitchen_fam',modWidths:[.6,.9,.3,.3,.9,.6],modTypes:['fridge','sink','dishwasher','base60','hob','oven'],activeModIdx:0})
    const table=(x,y)=>furnish('table',x,y,1.35,.8,.76,0,'Pranzo',{variant:'rect_160',hasChairs:true,chairCount:4})
    const bed=(x,y)=>furnish('bed',x,y,1.7,2.1,.55,90,'Matrimoniale',{variant:'double'})
    const closet=(x,y,L,ang=0)=>furnish('wardrobe',x,y,L,.6,2.32,ang,'Armadio',{variant:'4a',doors:4,doorType:'scorrevole'})
@@ -365,7 +372,7 @@ const RCModel=(()=>{
       open(g1,.30,2.60,1,'bas',0,2.3);open(outside,3.48,.92,4,'door',0,2.1,'tirare','DX')
       win(g3,1.05,1.1,4,1.54,.8)
       const ang=kitchen(1.28,5.46)
-      ang.L=2.4;ang.modTypes=['hob','base60','sink','fridge'];ang.label='Angolo cottura'
+      ang.L=2.4;ang.modWidths=[.9,.3,.9,.3];ang.modTypes=['hob','base60','sink','fridge'];ang.label='Angolo cottura'
       table(1.98,3.84)
       furnish('sofa',.55,1.92,1.98,.91,.84,90,'Divano',{variant:'3p'})
       furnish('desk',1.45,6.36,1.53,.61,.77,0,'Scrivania',{hasChair:true})
@@ -530,7 +537,7 @@ const ProjectStore = (() => {
         { id: "fu_2", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "tv_unit", variant: "tv_160", kind: "tv_unit", label: "Mobile TV 160", x: 4.12, y: 1.45, z: 0, L: 1.60, P: 0.45, H: 1.25, rotDeg: 270 },
         { id: "fu_3", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: "round_110", kind: "table", label: "Tavolo Circ.", hasChairs: true, chairCount: 3, x: 2.85, y: 2.65, z: 0, L: 1.10, P: 1.10, H: 0.75, rotDeg: 0 },
         { id: "fu_5", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "other_fu", variant: "plant", kind: "plant", label: "Pianta", x: 3.95, y: 0.42, z: 0, L: 0.48, P: 0.48, H: 1.38, rotDeg: 0 },
-        { id: "fu_kitchen", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: "Cucina 2.40m (4 mod. 60cm)", modStep: 0.60, modTypes: ["base60", "sink", "hob", "base60"], activeModIdx: 1, x: 4.82, y: 1.65, z: 0, L: 2.40, P: 0.60, H: 0.90, rotDeg: 90 },
+        { id: "fu_kitchen", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "kitchen_fam", variant: "kitchen_poly_60", kind: "kitchen", label: "Cucina 2,40 m · 4 moduli", modWidths:[.3,.9,.9,.3], modTypes: ["base60", "sink", "hob", "base60"], activeModIdx: 1, x: 4.82, y: 1.65, z: 0, L: 2.40, P: 0.60, H: 0.90, rotDeg: 90 },
         { id: "fu_kit_tbl", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "table", variant: "rect_160", kind: "table", label: "Tavolo Cucina", hasChairs: true, chairCount: 4, x: 7.15, y: 1.65, z: 0, L: 1.40, P: 0.85, H: 0.75, rotDeg: 0 },
         { id: "fu_bed", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "bed", variant: "double", kind: "bed", label: "Letto Matrimoniale", x: 11.65, y: 1.65, z: 0, L: 1.70, P: 2.10, H: 0.55, rotDeg: 270 },
         { id: "fu_ward", globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement", family: "wardrobe", variant: "4a", kind: "wardrobe", label: "Armadio 4 Ante", doors: 4, doorType: "battente", x: 9.02, y: 1.45, z: 0, L: 2.20, P: 0.60, H: 2.40, rotDeg: 90 },
@@ -812,153 +819,72 @@ const ProjectStore = (() => {
   // MODULAR KITCHEN ENGINE:
   // Single object (kind === "kitchen") with individual modules (base60, base45, sink, hob)
   // Central modules keep 60 or 45 cm; end-caps (SX & DX) adapt automatically to total L!
-  function getKitchenModules(f) {
-    const L = Math.max(0.45, Number(f.L) || 2.40);
-    const baseStep = (f.modStep === 0.45 || f.modStep === 0.30) ? f.modStep : 0.60;
-    const hasExplicit = Array.isArray(f.modTypes) && f.modTypes.length > 0;
-    const nMods = hasExplicit ? Math.min(24, f.modTypes.length) : Math.max(1, Math.round(L / baseStep));
-    let customTypes = hasExplicit ? f.modTypes.slice(0, nMods) : [];
-    while (customTypes.length < nMods) {
-      if (nMods >= 3 && customTypes.length === 1) customTypes.push("sink");
-      else if (nMods >= 3 && customTypes.length === 2) customTypes.push("hob");
-      else if (nMods === 2 && customTypes.length === 1) customTypes.push("sink");
-      else if (nMods === 1 && customTypes.length === 0) customTypes.push("hob");
-      else customTypes.push(baseStep === 0.45 ? "base45" : "base60");
+  function kitchenLayout11(length){
+    let u=Math.min(144,Math.max(2,Math.floor((length+.00001)/.15)));
+    let widths=[];
+    while(u){
+      const size=[6,4,3,2].find(x=>x<=u&&u-x!==1);
+      widths.push(+(size*.15).toFixed(2));u-=size;
     }
-
-    const isTall = (t) => t === "fridge" || t === "oven";
-    const isFixed = (t) => t === "base60" || t === "base45" || t === "fridge" || t === "oven" || t === "dishwasher";
-    const fixedSize = (t) => (t === "base45" ? 0.45 : (t === "dishwasher" ? (baseStep === 0.45 ? 0.45 : 0.60) : 0.60));
-
-    const explicitWidths = Array.isArray(f.modWidths) ? f.modWidths : [];
-    const widths = customTypes.map((t, idx) => {
-      const isEnd = (idx === 0 || idx === nMods - 1);
-      if (nMods === 1) return L;
-      const ew = Number(explicitWidths[idx]);
-      if (Number.isFinite(ew) && ew >= 0.20) return +ew.toFixed(3);
-      if (isTall(t)) return 0.60;
-      if (!isEnd && isFixed(t)) return fixedSize(t);
-      if (!isEnd) return baseStep;
-      return null;
+    const types=widths.map(()=> "base60");
+    const large=widths.map((w,i)=>w===.9?i:-1).filter(i=>i>=0);
+    if(large.length)types[large[0]]="sink";
+    if(large.length>=2)types[large[large.length-1]]="hob";
+    return {modTypes:types,modWidths:widths,L:+widths.reduce((a,b)=>a+b,0).toFixed(2)};
+  }
+  function getKitchenModules(f){
+    const src=Array.isArray(f.modTypes)&&f.modTypes.length?f:kitchenLayout11(Number(f.L)||2.4);
+    const n=Math.min(24,src.modTypes.length);
+    let widths=src.modTypes.slice(0,n).map((t,i)=>Number(src.modWidths?.[i])||(t==="base45"?.45:Number(src.modStep)||.60));
+    // Vecchie composizioni senza larghezze esplicite restano leggibili nel loro ingombro.
+    if(src===f&&!src.modWidths){
+      const total=widths.reduce((a,b)=>a+b,0);
+      if(f.L&&Math.abs(total-f.L)>.001)widths=widths.map(w=>w*f.L/total);
+    }
+    let x=-widths.reduce((a,b)=>a+b,0)/2;
+    return widths.map((width,i)=>{
+      const type=src.modTypes[i],m={index:i,type,width,xStart:+x.toFixed(5),xCenter:+(x+width/2).toFixed(5),isEnd:i===0||i===n-1,height:['fridge','oven'].includes(type)?2.10:Number(f.H)||.9};
+      x+=width;return m
     });
-    // If both ends are tall columns (no null end-caps), absorb any residual into a non-tall module
-    if (!widths.includes(null) && nMods > 1) {
-      const sumW = widths.reduce((a, b) => a + b, 0);
-      const diff = +(L - sumW).toFixed(3);
-      if (Math.abs(diff) > 0.005) {
-        const flexIdx = customTypes.findIndex(t => !isTall(t));
-        const target = flexIdx >= 0 ? flexIdx : (nMods - 1);
-        widths[target] = +Math.max(0.20, widths[target] + diff).toFixed(3);
-      }
-    }
-
-    let fixedSum = 0;
-    for (let i = 0; i < nMods; i++) if (widths[i] !== null) fixedSum += widths[i];
-    const remForEnds = Math.max(0.10, L - fixedSum);
-    const endIndices = [];
-    for (let i = 0; i < nMods; i++) if (widths[i] === null) endIndices.push(i);
-
-    if (endIndices.length === 1) {
-      widths[endIndices[0]] = +remForEnds.toFixed(3);
-    } else if (endIndices.length >= 2) {
-      const halfEnd = +(remForEnds / 2).toFixed(3);
-      widths[endIndices[0]] = halfEnd;
-      widths[endIndices[endIndices.length - 1]] = +(remForEnds - halfEnd).toFixed(3);
-    }
-
-    const out = [];
-    let curX = -L / 2;
-    for (let i = 0; i < nMods; i++) {
-      const w = widths[i];
-      out.push({
-        index: i,
-        type: customTypes[i],
-        width: w,
-        xStart: +curX.toFixed(3),
-        xCenter: +(curX + w / 2).toFixed(3),
-        isEnd: (i === 0 || i === nMods - 1),
-        height: (customTypes[i] === "fridge" || customTypes[i] === "oven") ? 2.10 : (Number(f.H) || 0.90)
-      });
-      curX += w;
-    }
-    return out;
   }
-
-  function refreshKitchenLabel(f) {
-    const mods = getKitchenModules(f);
-    const stepCm = Math.round((f.modStep || 0.60) * 100);
-    f.label = `Cucina ${Number(f.L).toFixed(2)}m (${mods.length} mod. ${stepCm}cm)`;
+  function refreshKitchenLabel(f){
+    f.label="Cucina · "+getKitchenModules(f).length+" moduli · "+Number(f.L).toFixed(2).replace(".",",")+" m";
   }
-
-  function setKitchenModuleType(fuId, modIdx, newType) {
-    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
-    if (!f) return false;
-    snapshot();
-    const mods = getKitchenModules(f);
-    const types = mods.map(m => m.type);
-    if (modIdx < 0 || modIdx >= types.length) return false;
-    types[modIdx] = newType;
-    if (newType === "base60" || newType === "base45" || newType === "fridge" || newType === "oven" || newType === "dishwasher") {
-      const targetW = newType === "base45" ? 0.45 : (newType === "dishwasher" ? (f.modStep === 0.45 ? 0.45 : 0.60) : 0.60);
-      // Keep central modules on 60/45cm and adjust L so end-caps stay valid
-      const isEnd = (modIdx === 0 || modIdx === types.length - 1);
-      if (!isEnd) {
-        const oldW = mods[modIdx].width;
-        f.L = +Math.max(0.60, (f.L || 2.40) + (targetW - oldW)).toFixed(3);
-      }
-    }
-    f.modTypes = types;
-    f.activeModIdx = modIdx;
+  function moveModule11(f,mods,a,b){
+    const pens=mods.map((_,i)=>!!f.wallCabinets?.[i]);
+    [mods[a],mods[b]]=[mods[b],mods[a]];[pens[a],pens[b]]=[pens[b],pens[a]];
+    f.modTypes=mods.map(m=>m.type);f.modWidths=mods.map(m=>m.width);f.wallCabinets=pens;f.activeModIdx=b;
     refreshKitchenLabel(f);
-    emit("kitchen_mod_type");
-    return true;
   }
-
-  function swapKitchenModules(fuId, idxA, idxB) {
-    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
-    if (!f) return false;
-    const mods = getKitchenModules(f);
-    if (idxA < 0 || idxB < 0 || idxA >= mods.length || idxB >= mods.length || idxA === idxB) return false;
-    snapshot();
-    const types = mods.map(m => m.type);
-    const tmp = types[idxA]; types[idxA] = types[idxB]; types[idxB] = tmp;
-    f.modTypes = types;
-    f.activeModIdx = idxB;
-    refreshKitchenLabel(f);
-    emit("kitchen_swap");
-    Utils.toast(`🔄 Modulo ${idxA + 1} spostato al posto del modulo ${idxB + 1}`);
-    return true;
-  }
-
-  function snapDishwasherNextToSink(fuId) {
-    const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
-    if (!f) return false;
-    const mods = getKitchenModules(f);
-    if (mods.length < 2) { Utils.toast("⚠️ Servono almeno 2 moduli cucina per affiancare la lavastoviglie"); return false; }
-    const types = mods.map(m => m.type);
-    const sinkIdx = types.indexOf("sink");
-    if (sinkIdx < 0) { Utils.toast("⚠️ Inserisci prima un modulo Lavello nella cucina"); return false; }
-    snapshot();
-    // Pick best adjacent slot next to sink (prefer non-hob, non-tall)
-    const cand = [sinkIdx + 1, sinkIdx - 1].filter(i => i >= 0 && i < types.length);
-    const bestSlot = cand.find(i => types[i] === "base60" || types[i] === "base45" || types[i] === "dishwasher") ?? cand[0];
-    const existingDw = types.indexOf("dishwasher");
-    if (existingDw >= 0 && existingDw !== bestSlot) {
-      const tmp = types[bestSlot];
-      types[bestSlot] = "dishwasher";
-      types[existingDw] = tmp;
-    } else {
-      types[bestSlot] = "dishwasher";
+  function setKitchenModuleType(fuId,modIdx,newType){
+    const f=state.furniture.find(x=>x.id===fuId&&x.kind==="kitchen");
+    if(!f||!["hob","sink","base45","base60","oven","dishwasher","fridge"].includes(newType))return false;
+    const mods=getKitchenModules(f),m=mods[modIdx];if(!m)return false;
+    if(["hob","sink"].includes(newType)&&m.width!==.90){Utils.toast("Per fuochi o lavello scegli prima 90 cm");return false}
+    if(m.type===newType)return false;
+    if(["hob","sink"].includes(newType)&&mods.some(other=>other.type===newType)){
+      Utils.toast(newType==="hob"?"Fuochi già presenti":"Lavello già presente");return false
     }
-    f.modTypes = types;
-    f.activeModIdx = bestSlot;
-    refreshKitchenLabel(f);
-    emit("kitchen_snap_dw");
-    const dwCm = f.modStep === 0.45 ? 45 : 60;
-    Utils.toast(`🍽️ Lavastoviglie ${dwCm} cm agganciata accanto al Lavello (M${bestSlot + 1})!`);
-    return true;
+    snapshot();m.type=newType;
+    if(["hob","oven","fridge"].includes(newType)&&f.wallCabinets)f.wallCabinets[modIdx]=false;
+    f.modTypes=mods.map(m=>m.type);f.modWidths=mods.map(m=>m.width);f.activeModIdx=modIdx;
+    refreshKitchenLabel(f);emit("kitchen_mod_type");return true
   }
-
+  function swapKitchenModules(fuId,a,b){
+    const f=state.furniture.find(x=>x.id===fuId&&x.kind==="kitchen");
+    if(!f)return false;const mods=getKitchenModules(f);
+    if(!mods[a]||!mods[b]||a===b)return false;
+    snapshot();moveModule11(f,mods,a,b);emit("kitchen_swap");return true
+  }
+  function snapDishwasherNextToSink(id){
+    const f=state.furniture.find(x=>x.id===id&&x.kind==="kitchen");
+    if(!f)return false;const mods=getKitchenModules(f),sink=mods.findIndex(m=>m.type==="sink"),dw=mods.findIndex(m=>m.type==="dishwasher");
+    if(sink<0){Utils.toast("Inserisci prima il lavello");return false}
+    if(dw>=0&&Math.abs(dw-sink)===1)return true;
+    const near=[sink+1,sink-1].find(i=>mods[i]?.type.startsWith("base")&&(dw>=0||[.45,.60].includes(mods[i].width)));
+    if(near==null){Utils.toast("Serve una base da 45 o 60 cm accanto al lavello");return false}
+    return dw<0?setKitchenModuleType(id,near,"dishwasher"):swapKitchenModules(id,dw,near);
+  }
   function fitKitchenToNearestWall(fuId) {
     const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
     if (!f || !state.walls.length) return false;
@@ -976,14 +902,13 @@ const ProjectStore = (() => {
     const signed = (f.x - bestPr.x) * v.nx + (f.y - bestPr.y) * v.ny;
     const side = signed >= 0 ? 1 : -1;
     const depth = f.P || 0.60;
+    if(f.L>spanLen+.001){Utils.toast("La cucina non entra. Riduci i moduli.");return false}
     snapshot();
-    f.L = spanLen;
     f.P = depth;
     f.x = +(midX + v.nx * side * (depth / 2 + 0.01)).toFixed(3);
     f.y = +(midY + v.ny * side * (depth / 2 + 0.01)).toFixed(3);
     const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
     f.rotDeg = Math.round(((deg % 360) + 360) % 360);
-    f.modTypes = null;
     refreshKitchenLabel(f);
     emit("kitchen_fit_wall");
     Utils.toast(`↔ Cucina adattata al centro parete ${bestW.wallCode || ""} (${spanLen.toFixed(2)} m)`);
@@ -993,9 +918,10 @@ const ProjectStore = (() => {
   function setKitchenModuleWidth(fuId, modIdx, newWidthM) {
     const f = (state.furniture || []).find(x => x.id === fuId && x.kind === "kitchen");
     if (!f) return false;
-    const wVal = Utils.clamp(+Number(newWidthM).toFixed(2), 0.30, 1.20);
+    const wVal=Number(newWidthM);if(![.3,.45,.6,.9].includes(wVal))return false;
     const mods = getKitchenModules(f);
     if (modIdx < 0 || modIdx >= mods.length) return false;
+    if(wVal!==.9&&["sink","hob"].includes(mods[modIdx].type)){Utils.toast("Scegli Base prima di ridurre il modulo da 90 cm");return false}
     snapshot();
     f.modTypes = mods.map(m => m.type);
     const curW = mods.map(m => m.width);
@@ -1014,6 +940,7 @@ const ProjectStore = (() => {
     if (!f) return false;
     const mods = getKitchenModules(f);
     if (modIdx < 0 || modIdx >= mods.length) return false;
+    if(mods[modIdx].type==="hob"){Utils.toast("Cappa integrata");return false}
     if (mods[modIdx].type === "fridge" || mods[modIdx].type === "oven") {
       Utils.toast("ℹ️ Le colonne alte (Frigo/Forno 210 cm) non prevedono pensile.");
       return false;
@@ -1022,7 +949,7 @@ const ProjectStore = (() => {
     if (!Array.isArray(f.wallCabinets)) f.wallCabinets = mods.map(() => false);
     while (f.wallCabinets.length < mods.length) f.wallCabinets.push(false);
     f.wallCabinets[modIdx] = !f.wallCabinets[modIdx];
-    emit("kitchen_cabinet");
+    f.activeModIdx=modIdx;emit("kitchen_cabinet");
     Utils.toast(f.wallCabinets[modIdx] ? `🗄️ Pensile aggiunto sopra modulo M${modIdx + 1}` : `🗄️ Pensile rimosso da modulo M${modIdx + 1}`);
     return true;
   }
@@ -2339,10 +2266,7 @@ const ProjectStore = (() => {
           for (let i = 0; i < mods.length; i++) {
             if (i === obj.activeModIdx) continue;
             if (targetLocalX >= mods[i].xStart && targetLocalX <= mods[i].xStart + mods[i].width) {
-              const types = mods.map(m => m.type);
-              const tmp = types[obj.activeModIdx]; types[obj.activeModIdx] = types[i]; types[i] = tmp;
-              obj.modTypes = types;
-              obj.activeModIdx = i;
+              moveModule11(obj,mods,obj.activeModIdx,i);
               obj._kSwapAcc = 0;
               refreshKitchenLabel(obj);
               break;
@@ -3922,7 +3846,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     copyWallType10, startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, kitchenLayout11, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     getSources20:()=>({...sources20}), setSource20(kind,file){
       if(!['pdf','dxf','image'].includes(kind))return;

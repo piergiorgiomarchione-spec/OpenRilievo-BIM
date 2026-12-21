@@ -547,7 +547,8 @@ const Plan2D = (() => {
           ctx.fillStyle = isSel ? "rgba(56,189,248,0.22)" : (isR ? "rgba(241,237,228,0.88)" : "rgba(148,163,184,0.10)");
           rr(-pw/2,-pd/2,pw,pd,4); ctx.fill(); ctx.stroke();
         } else if (f.kind === "sofa") {
-          ctx.fillStyle = isSel ? "rgba(56,189,248,0.22)" : (isR ? "#e2e5ea" : "rgba(255,255,255,0.65)");
+          const upholstery=({"1p":"#c87955","2p":"#4f8887","isola":"#85936e"})[f.variant]||"#627e9c";
+          ctx.fillStyle = isSel ? "rgba(56,189,248,0.22)" : (isR ? upholstery : "rgba(255,255,255,0.65)");
           const mainD = (f.variant === "isola" || f.variant === "pouf") ? pd * 0.58 : pd;
           rr(-pw/2, -pd/2, pw, mainD, 7); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           const armW = Math.max(6, pw * 0.11);
@@ -555,13 +556,13 @@ const Plan2D = (() => {
           const nSeats = f.variant === "1p" ? 1 : (f.variant === "2p" ? 2 : 3);
           const innerW = pw - armW * 2;
           // Backrest + seat divisions
-          ctx.fillStyle = isR ? "#cfd5dd" : "rgba(241,245,249,0.5)";
+          ctx.fillStyle = isR ? upholstery : "rgba(241,245,249,0.5)";
           rr(-pw/2 + armW, -pd/2 + 2, innerW, backH, 4); ctx.fill(); ctx.stroke();
           // Left & Right Armrests
           rr(-pw/2 + 2, -pd/2 + 2, armW - 2, mainD - 4, 4); ctx.fill(); ctx.stroke();
           rr(pw/2 - armW, -pd/2 + 2, armW - 2, mainD - 4, 4); ctx.fill(); ctx.stroke();
           // Individual Seat Cushions & Backrest Dividers
-          ctx.fillStyle = isR ? "#f3f5f7" : "rgba(148,163,184,0.22)";
+          ctx.fillStyle = isR ? upholstery : "rgba(148,163,184,0.22)";
           const cw = innerW / nSeats;
           for (let i = 0; i < nSeats; i++) {
             const cx0 = -pw/2 + armW + i * cw;
@@ -636,6 +637,11 @@ const Plan2D = (() => {
             ctx.restore();
           }
         } else if (f.kind === "bed") {
+          for(const d of [-1,1])if(f.nightstands==="both"||f.nightstands===(d<0?"sx":"dx")){
+            ctx.save();ctx.translate(d*(pw/2+.24*cam.scale),-pd/2+.23*cam.scale);
+            ctx.fillStyle=isR?"#b09476":"#fafafa";rr(-.21*cam.scale,-.20*cam.scale,.42*cam.scale,.40*cam.scale,2);
+            ctx.fill();ctx.stroke();ctx.fillStyle="#fff6de";ctx.beginPath();ctx.arc(0,0,.088*cam.scale,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()
+          }
           ctx.fillStyle = isR ? "#f8fafc" : "rgba(148,163,184,0.22)"; rr(-pw/2,-pd/2,pw,pd,5); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           ctx.fillStyle = isR ? "#b08968" : "#696969"; rr(-pw/2,-pd/2,pw,pd*0.09,2); ctx.fill();
           ctx.fillStyle = isR ? "#e2e8f0" : "rgba(255,255,255,0.2)";
@@ -740,9 +746,9 @@ const Plan2D = (() => {
           ctx.fillStyle = "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           if (f.sinkShape === "round") {
             const rad = Math.min(pw, pd) / 2;
-            ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
+            rr(-pw/2,-pd/2,pw,pd,rad*.48);ctx.fill();ctx.stroke();ctx.shadowColor="transparent";
             ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff";
-            ctx.beginPath(); ctx.arc(0, rad*0.10, rad*0.72, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            rr(-pw*.4,-pd*.27,pw*.8,pd*.64,rad*.43);ctx.fill();ctx.stroke();
             ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(0, -rad*0.68, Math.max(2.2, rad*0.13), 0, Math.PI*2); ctx.fill();
             ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = Math.max(1.8, rad*0.10);
             ctx.beginPath(); ctx.moveTo(0, -rad*0.68); ctx.lineTo(0, -rad*0.28); ctx.stroke();
@@ -813,7 +819,7 @@ const Plan2D = (() => {
               ctx.fillStyle = "#334155"; ctx.font = "800 7.0px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
               ctx.fillText("DW", mcx, -1);
             }
-            const hasCab = !!(Array.isArray(f.wallCabinets) && f.wallCabinets[mi] && mod.type !== "fridge" && mod.type !== "oven");
+            const hasCab = !!(Array.isArray(f.wallCabinets) && f.wallCabinets[mi] && mod.type!=="hob" && mod.type !== "fridge" && mod.type !== "oven");
             if (hasCab) {
               const cabD = Math.min(pd * 0.62, 0.35 * cam.scale);
               ctx.save();
@@ -823,7 +829,8 @@ const Plan2D = (() => {
               ctx.strokeRect(x0 + 1, -pd/2 + 1, mw - 2, cabD);
               ctx.restore();
             }
-            if (isSel && mod.type !== "fridge" && mod.type !== "oven") {
+            if(mod.type==="hob"){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle="#165d77";ctx.strokeRect(x0+.04*mw,-pd*.46,.92*mw,pd*.82);ctx.restore()}
+            if (isSel && mod.type !== "hob" && mod.type !== "fridge" && mod.type !== "oven") {
               const radK = (f.rotDeg || 0) * Math.PI / 180, ckR = Math.cos(radK), skR = Math.sin(radK);
               const lxB = mod.xCenter;
               const lyB = hasCab ? (f.P * 0.5 - 0.17) : (f.P * 0.5 + Math.max(0.18, 14 / cam.scale));
@@ -835,7 +842,7 @@ const Plan2D = (() => {
               ctx.fillStyle = isActM ? "#0369a1" : "#555555";
               ctx.font = isActM ? "800 7.0px ui-monospace, monospace" : "600 6.5px ui-monospace, monospace";
               ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-              const tag = mod.isEnd ? `${Math.round(mod.width*100)}*` : `${Math.round(mod.width*100)}`;
+              const tag = String(Math.round(mod.width*100));
               ctx.fillText(tag, mcx, pd/2 - 2);
             }
           });
@@ -870,12 +877,18 @@ const Plan2D = (() => {
             ctx.save(); ctx.shadowColor = "transparent";
             ctx.fillStyle = isR ? "#334155" : "rgba(241,245,249,0.90)";
             ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = 0.9;
-            rr(-chW/2, pd/2 - chD*0.15, chW, chD, 5); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = isR ? "#1e293b" : "#cbd5e1";
-            rr(-chW*0.46, pd/2 + chD*0.58, chW*0.92, chD*0.24, 3); ctx.fill(); ctx.stroke();
+            const cx=f.variant==="desk_corner"?-.175*pw:0,cy=f.variant==="desk_corner"?0:pd/2;
+            rr(cx-chW/2,cy-chD*.15,chW,chD,5);ctx.fill();ctx.stroke();
+            ctx.fillStyle=isR?"#1e293b":"#cbd5e1";rr(cx-chW*.46,cy+chD*.58,chW*.92,chD*.24,3);ctx.fill();ctx.stroke();
             ctx.restore();
           }
           // Desktop surface + side drawer seam
+          if(f.variant==="desk_corner"){
+            ctx.fillStyle=isR?"#c8a27a":"white";ctx.beginPath();
+            for(const [a,b] of [[-.5,-.5],[.5,-.5],[.5,.5],[.12,.5],[.12,0],[-.5,0]])ctx.lineTo(a*pw,b*pd);
+            ctx.closePath();ctx.fill();ctx.stroke();
+            if(f.hasNotebook!==false){ctx.fillStyle="#294259";rr(-pw*.28,-pd*.34,pw*.21,pd*.17,2);ctx.fill()}
+          }else{
           ctx.fillStyle = isR ? "#c8a27a" : "rgba(255,255,255,0.82)";
           rr(-pw/2, -pd/2, pw, pd, 3); ctx.fill(); ctx.stroke(); ctx.shadowColor = "transparent";
           ctx.strokeStyle = isSel ? "#0ea5e9" : "rgba(71,85,105,0.45)"; ctx.lineWidth = 0.75;
@@ -891,12 +904,13 @@ const Plan2D = (() => {
             ctx.fillStyle = "#475569";
             ctx.fillRect(-nbW*0.36 - pw*0.08, -nbD*0.18, nbW*0.72, nbD*0.45);
           }
+          }
         } else if (f.kind === "cabinet_low") {
           ctx.fillStyle=isR?"#b58b65":"#eee";rr(-pw/2,-pd/2,pw,pd,2);ctx.fill();ctx.stroke();
           ctx.beginPath();ctx.moveTo(-pw*.48,-pd*.39);ctx.lineTo(pw*.48,-pd*.39);ctx.stroke();
         } else if (f.kind === "tv_unit") {
           ctx.fillStyle = isR ? "#8b6343" : "rgba(255,255,255,0.7)"; rr(-pw/2,-pd/2,pw,pd,3); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
-          ctx.fillStyle = "#0f172a"; rr(-pw*0.42,-pd*0.12,pw*0.84,Math.max(3.5,pd*0.16),2); ctx.fill();
+          ctx.fillStyle = "#0f172a"; rr(-.50918*cam.scale,-pd*.12,1.01836*cam.scale,Math.max(3.5,pd*.16),2); ctx.fill();
         } else {
           ctx.fillStyle = isR ? "#e2e8f0" : "rgba(148,163,184,0.20)"; rr(-pw/2,-pd/2,pw,pd,3); ctx.fill(); ctx.stroke();
         }
@@ -1192,14 +1206,14 @@ const Plan2D = (() => {
           }
         };
         const drawArrow = (pts) => {
-          ctx.strokeStyle = isSel ? "#0284c7" : "#131313"; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 1.35;
-          ctx.beginPath(); pts.forEach((p, i) => i===0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])); ctx.stroke();
+          ctx.save();ctx.lineJoin="round";ctx.strokeStyle = isSel ? "#0284c7" : "#131313"; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 3.2;
+          ctx.beginPath(); pts.forEach((p, i) => i===0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));ctx.strokeStyle="#fff";ctx.lineWidth=5.8;ctx.stroke();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3.2;ctx.stroke();
           ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 3.2, 0, Math.PI*2); ctx.fill();
-          const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1]-a[1], b[0]-a[0]), ah = 7;
+          const a = pts[pts.length - 2], b = pts[pts.length - 1], ang = Math.atan2(b[1]-a[1], b[0]-a[0]), ah = 14;
           ctx.beginPath(); ctx.moveTo(b[0], b[1]);
           ctx.lineTo(b[0] - Math.cos(ang-0.45)*ah, b[1] - Math.sin(ang-0.45)*ah);
           ctx.lineTo(b[0] - Math.cos(ang+0.45)*ah, b[1] - Math.sin(ang+0.45)*ah);
-          ctx.closePath(); ctx.fill();
+          ctx.closePath(); ctx.fill();ctx.restore();
         };
         if (sr.kind === "elevator") {
           // Architectural Elevator Shaft (IfcTransportElement): outer shaft, X diagonals, inner cabin, door opening & auto-floors badge!
@@ -1215,9 +1229,9 @@ const Plan2D = (() => {
           ctx.moveTo(-pw/2, -pd/2); ctx.lineTo(pw/2, pd/2);
           ctx.moveTo(pw/2, -pd/2); ctx.lineTo(-pw/2, pd/2);
           ctx.stroke();
-          // Sliding door bar at front (-pd/2)
+          // Fronte cabina, coordinata locale Y negativa nello spazio 3D.
           ctx.fillStyle = "#0284c7";
-          ctx.fillRect(-pw*0.30, -pd/2 - 2.5, pw*0.60, 4.5);
+          ctx.fillRect(-pw*0.30, pd/2 - 2.5, pw*0.60, 4.5);
           // Live badge showing floor count linked to building storeys
           ctx.fillStyle = "rgba(15,23,42,0.88)";
           const bw = Math.max(46, Math.min(pw * 0.92, 74)), bh = 16;
@@ -1227,10 +1241,10 @@ const Plan2D = (() => {
           ctx.restore();
           continue;
         }
-        const treadPx = 0.28 * cam.scale;
+        const treadPx = VillaTools.stairs(sr).p1*.01*cam.scale;
         if (sr.config === "1_rampa") {
           const xEndLand = pw/2 - endL;
-          if (midL > 4) {
+          if (sr.midLandingL > .05) {
             const xM0 = -(midL+endL)/2, xM1 = (midL-endL)/2;
             drawTreads(-pw/2, -pd/2, xM0, pd/2, true, treadPx);
             ctx.fillStyle = "rgba(148,163,184,0.18)"; ctx.fillRect(xM0, -pd/2, midL, pd); ctx.strokeRect(xM0, -pd/2, midL, pd);
@@ -1241,7 +1255,7 @@ const Plan2D = (() => {
           if (endL > 4) { ctx.fillStyle = "rgba(148,163,184,0.22)"; ctx.fillRect(xEndLand, -pd/2, endL, pd); ctx.strokeRect(xEndLand, -pd/2, endL, pd); }
           drawArrow([[-pw/2 + 8, 0], [pw/2 - 8, 0]]);
         } else if (sr.config === "2_rampe_u") {
-          const rW2 = Math.min(rw, pd * 0.48);
+          const rW2 = Math.min(rw, pd * 0.5);
           const xMid = pw/2 - Math.max(midL, 0.70 * cam.scale);
           const xEnd = -pw/2 + endL;
           drawTreads(-pw/2, pd/2 - rW2, xMid, pd/2, true, treadPx);
@@ -1252,7 +1266,7 @@ const Plan2D = (() => {
           ctx.strokeRect(-pw/2, -pd/2 + rW2, xMid + pw/2, Math.max(2, pd - rW2*2));
           drawArrow([[-pw/2 + 8, pd/2 - rW2/2], [(xMid + pw/2)/2, pd/2 - rW2/2], [(xMid + pw/2)/2, -pd/2 + rW2/2], [-pw/2 + 8, -pd/2 + rW2/2]]);
         } else {
-          const rW2 = Math.min(rw, Math.min(pw, pd) * 0.48);
+          const rW2 = Math.min(rw, Math.min(pw, pd));
           const ml = Math.max(midL, rW2);
           const xCorner = pw/2 - ml, yCorner = pd/2 - rW2;
           drawTreads(-pw/2, yCorner, xCorner, pd/2, true, treadPx);
@@ -1849,16 +1863,20 @@ const Plan2D = (() => {
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.3)" : "rgba(255,255,255,0.9)";
         ctx.fillRect(-wPx/2, -6, wPx, 12); ctx.strokeRect(-wPx/2, -6, wPx, 12);
         ctx.beginPath(); ctx.moveTo(-wPx/2,-6); ctx.lineTo(wPx/2,6); ctx.stroke();
-        ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillStyle="#26313d";ctx.fillText("QE",0,-9);
+        const legend="Q.E. "+(el.modules||6)+"mod";
+        ctx.save();if(Math.cos(p.angle)<-.01)ctx.rotate(Math.PI);
+        ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillStyle="#102a43";ctx.lineWidth=3.5;ctx.strokeStyle="white";ctx.strokeText(legend,0,-10);ctx.fillText(legend,0,-10);ctx.restore();
       } else if (el.kind === "caldaia" || el.kind === "caldaia_int" || el.kind === "caldaia_est") {
         const bW = Math.max(18, (el.L || 0.50) * cam.scale);
         const bD = Math.max(12, 0.32 * cam.scale);
         ctx.fillStyle = isSel ? "rgba(56,189,248,0.28)" : "rgba(255,255,255,0.96)";
         ctx.strokeStyle = isSel ? "#0284c7" : "#222222"; ctx.lineWidth = isSel ? 1.8 : 1.3;
         ctx.fillRect(-bW/2, -bD/2, bW, bD); ctx.strokeRect(-bW/2, -bD/2, bW, bD);
-        ctx.fillStyle = "#0f172a"; ctx.font = `800 ${Math.max(9, Math.min(14, bD * 0.65)).toFixed(1)}px ui-monospace, monospace`;
+        ctx.save();ctx.lineWidth=1.1;ctx.setLineDash([3,3]);ctx.beginPath();
+        ctx.moveTo(-bW/2,-bD/2);ctx.lineTo(bW/2,bD/2);ctx.moveTo(-bW/2,bD/2);ctx.lineTo(bW/2,-bD/2);ctx.stroke();ctx.restore();
+        ctx.fillStyle = "#0f172a"; ctx.font = `800 ${Math.max(12, bD * .79).toFixed(1)}px ui-monospace, monospace`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("C", 0, 0.5);
+        ctx.save();ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeText("C",0,.5);ctx.restore();ctx.fillText("C",0,.5);
       } else if (el.kind === "ceiling_light") {
         ctx.fillStyle = (isR?"rgba(250, 204, 21, 0.35)":"#555"); ctx.strokeStyle = isSel ? "#0ea5e9" : (isR?"#eab308":"#555"); ctx.lineWidth = isSel ? 2.1 : 1.7;
         ctx.beginPath(); ctx.arc(0,0,6.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -1880,18 +1898,20 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.moveTo(7,-5); ctx.lineTo(0,0); ctx.lineTo(7,5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
       } else if (el.kind === "ext_polv" || el.kind === "ext_co2") {
-        const eR = Math.max(10.5, Math.min(18, 0.22 * cam.scale));
+        const eR = Math.max(5, (el.L||.22)*cam.scale/2);
         ctx.fillStyle = "#dc2626"; ctx.strokeStyle = isSel ? "#0ea5e9" : "#131313"; ctx.lineWidth = isSel ? 2.2 : 1.5;
         ctx.beginPath(); ctx.arc(0, 0, eR, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#ffffff"; ctx.fillRect(-eR*0.36, -eR*0.74, eR*0.72, eR*0.26);
         ctx.font = `800 ${Math.max(9, eR * 0.88).toFixed(1)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("E", 0, eR * 0.14);
       } else if (el.kind === "idrante_45") {
+        const scale12=Math.max(.78,wPx/16);ctx.scale(scale12,scale12);
         ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.3;
         ctx.fillRect(-8, -6, 16, 12); ctx.strokeRect(-8, -6, 16, 12);
         ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.moveTo(-5, 3); ctx.lineTo(5, -3); ctx.stroke();
         ctx.fillStyle = "#ffffff"; ctx.font = "800 6px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("H45", 0, 2.5);
       } else if (el.kind === "naspo") {
+        const scale12=Math.max(.78,wPx/15);ctx.scale(scale12,scale12);
         ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3;
@@ -2598,21 +2618,19 @@ const Plan2D = (() => {
           if (len >= 0.30) {
             const dx = kpt.x - drawStart.x, dy = kpt.y - drawStart.y, l = Math.hypot(dx, dy);
             const ux = dx / l, uy = dy / l, nx = -uy, ny = ux;
-            const depth = 0.60, modStep = parseFloat((document.getElementById("kdModSel")||{}).value) || 0.60;
+            const depth=.60, layout=ProjectStore.kitchenLayout11(len);
             const cx = (drawStart.x + kpt.x) / 2 - nx * drawInnerSide * (depth / 2);
             const cy = (drawStart.y + kpt.y) / 2 - ny * drawInnerSide * (depth / 2);
             const deg = Math.round(((Math.atan2(uy, ux) * 180 / Math.PI) % 360 + 360) % 360);
             ProjectStore.snapshot();
             st.furniture.push({
               id: Utils.uid("fu"), globalId: Utils.ifcGuid(), ifcClass: "IfcFurnishingElement",
-              family: "other_fu", variant: "kitchen_poly", kind: "kitchen",
-              label: `Cucina ${len.toFixed(2)}m (Mod.${Math.round(modStep*100)})`,
-              modStep, x: +cx.toFixed(3), y: +cy.toFixed(3), z: 0,
-              L: +len.toFixed(2), P: depth, H: 0.90, rotDeg: deg
+              family:"kitchen_fam",variant:"kitchen_poly",kind:"kitchen",label:"Cucina · "+layout.L+" m",
+              ...layout,activeModIdx:0,x:cx+ux*(layout.L-len)/2,y:cy+uy*(layout.L-len)/2,z:0,P:depth,H:.90,rotDeg:deg
             });
             drawStart = kpt; hoverSnap = { ...kpt, guides: [] };
             ProjectStore.emit("kitchen_seg");
-            Utils.toast(`🍳 Tratto cucina ${len.toFixed(2)}m aggiunto (moduli ${Math.round(modStep*100)}cm)! Continua o premi ✓ Fine.`);
+            Utils.toast("Cucina · "+layout.L.toFixed(2)+" m. Configura i singoli moduli con ⚙");
           }
         }
         render(); return;
