@@ -5,6 +5,9 @@ import fs from 'node:fs';
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
 try{
  const p=await b.newPage({viewport:{width:1440,height:850}});
+ const issues=[];
+ p.on('pageerror',e=>issues.push(e.message));
+ p.on('console',m=>{if(m.type()==='error')issues.push(m.text())});
  p.setDefaultTimeout(7500);
  await p.goto(pathToFileURL('app.html').href);
  await p.click('#orDemo0'); await p.click('#openDemo');
@@ -29,7 +32,7 @@ try{
  for(const f of ['downloadIFC4X3','downloadExtended','downloadIFC4Thermal']){
  if(!await p.isVisible('#modalExport.open'))await p.click('#btnExportModal');
  if(!await p.isVisible('#ifcSet20'))await p.click('#ifc20');
- const downloading=p.waitForEvent("download");await p.click('#modalExport button[onclick*="'+f+'"]');if(f==="downloadIFC4Thermal")await p.click("#btnConfirmCurrentNorth");const dl=await downloading;
+ const downloading=p.waitForEvent("download");await p.click('#modalExport button[data-or-click*="'+f+'"]');if(f==="downloadIFC4Thermal")await p.click("#btnConfirmCurrentNorth");const dl=await downloading;
  let name=dl.suggestedFilename();console.log(name);
  const data=fs.readFileSync(await dl.path(),'utf8');
  assert.ok(data.includes(name));
@@ -41,4 +44,6 @@ try{
  }else assert.ok(data.includes('ReferenceView_V1.2'));
  if(process.env.IFC_DEMO_DIR)await dl.saveAs(process.env.IFC_DEMO_DIR+'/'+name);
  }
+
+ assert.deepEqual(issues,[]);
 }finally{await b.close()}

@@ -21,17 +21,15 @@ const Archive20=(()=>{
   if(opt.complete){
    add('elaborati/modello.ifc',Exporters.buildIFC4X3String());
    ProjectStore.getAllFloorsData().forEach((f,i)=>{
+    if(!['walls','rooms','furniture','electrical','stairs','columns'].some(key=>f[key]?.length))return;
     const stem='elaborati/'+String(i+1).padStart(2,'0')+'_'+Security.safeId(f.code,'piano').replace(/[^a-zA-Z0-9_-]/g,'_');
     add(stem+'.dxf',Cad19.write(Cad19.model(f,Cad19.standard(),100)));
     add(stem+'.csv',csv(f))
    })
   }
-  const cv=$('canvas2D');
-  if(cv?.clientWidth&&cv.width&&cv.height&&st.rooms.length){
-   Plan2D.render();
-   const c=document.createElement('canvas'),s=Math.min(1,1200/Math.max(cv.width,cv.height));
-   c.width=Math.max(1,cv.width*s);c.height=Math.max(1,cv.height*s);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
-   const img=await new Promise(r=>c.toBlob(r,'image/png'));if(img)add('anteprima.png',new Uint8Array(await img.arrayBuffer()))
+  if(st.rooms.length&&typeof Plan2D.captureFloor==='function'){
+   const data=Plan2D.captureFloor();
+   if(data.startsWith('data:image/png;base64,'))add('anteprima.png',decodeBytes(data.split(',')[1]));
   }
   for(const [k,v] of Object.entries(ProjectStore.getSources20())){
    if(!paths[k]||!(v instanceof Blob))throw Error('Allegato non disponibile. Ricarica il file sorgente.');
@@ -46,14 +44,24 @@ const Archive20=(()=>{
    const b=files.get(e.path);
    if(seen.has(e.path)||!b||b.length!==e.bytes||Security.sha256Hex(b)!==e.sha256)throw Error('Allegato mancante o danneggiato in archivio');
    seen.add(e.path);
-   for(const [k,path] of Object.entries(paths))if(e.path===path)src[k]=new Blob([b],{type:{pdf:'application/pdf',image:'image/jpeg',dxf:'application/dxf'}[k]})
+   for(const [k,path] of Object.entries(paths))if(e.path===path)src[k]=new Blob([b],{type:{pdf:'application/pdf',image:b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71?'image/png':
+     b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70&&b[8]===87&&b[9]===69&&b[10]===66&&b[11]===80?'image/webp':'image/jpeg',dxf:'application/dxf'}[k]})
   }
   return src
+ }
+ function decodeBytes(str){
+  const n=str.length*3/4-(str.endsWith('==')?2:str.endsWith('=')?1:0);
+  const bytes=new Uint8Array(n);
+  for(let i=0,j=0;i<str.length;i+=4096){
+   const part=atob(str.slice(i,i+4096));
+   for(let k=0;k<part.length;k++)bytes[j++]=part.charCodeAt(k);
+  }
+  return bytes
  }
  async function protect(blob,pwd){
   if(blob.size>36*1024*1024)throw Error('Per la protezione con password riduci la copia sotto 36 MiB.');
   const bytes=new Uint8Array(await blob.arrayBuffer());let txt='';
-  for(let i=0;i<bytes.length;i+=24576)txt+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)));
+  for(let i=0;i<bytes.length;i+=3072)txt+=btoa(String.fromCharCode(...bytes.subarray(i,i+3072)));
   const content=await Security.encryptProjectPayload(txt,pwd);
   return Exporters.buildPortableZipBlob([{name:'contenuto.orsec.json',content}])
  }
@@ -64,7 +72,7 @@ const Archive20=(()=>{
   pwd=pwd??await UI.askInput('Apri progetto protetto','Password del progetto','','password');
   if(!pwd)return null;
   const raw=await Security.decryptProjectPayload(new TextDecoder().decode(enc),pwd);
-  return Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer
+  return decodeBytes(raw).buffer
  }
  let busy=false;
  async function save(complete){

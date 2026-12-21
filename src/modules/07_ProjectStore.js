@@ -1535,6 +1535,7 @@ const ProjectStore = (() => {
     return Utils.getWallClearSpan(w,state.walls).clearLen;
   }
   function setWallLengthTopology(wallId, newLen) {
+    if(wallsLocked)return false;
     const w = getWallById(wallId);
     if (!w || !Number.isFinite(newLen) || newLen < 0.25) return false;
     const v = Utils.wallVec(w);

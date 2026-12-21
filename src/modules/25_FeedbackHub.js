@@ -47,7 +47,7 @@ const FeedbackHub = (() => {
     if (btn) { btn.classList.remove("listening"); btn.textContent = "🎤 Detta nota"; }
   }
 
-  function toggleDictation() {
+  async function toggleDictation() {
     if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) { Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud bloccata. Digita la nota localmente.", 3800); return; }
     if (fbListening) { stopDictation(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -57,6 +57,8 @@ const FeedbackHub = (() => {
       return;
     }
     try {
+      if(!await UI.askConfirm('Dettatura','Il servizio vocale del dispositivo può inviare audio a terzi. Avviare la dettatura?','Avvia'))return;
+      if(UI.isPaMode()||!document.getElementById('modalFeedback').classList.contains('open'))return;
       fbRec = new SR();
       fbRec.lang = "it-IT";
       fbRec.continuous = false;
@@ -252,5 +254,5 @@ const FeedbackHub = (() => {
     document.getElementById("btnFbGitHub").addEventListener("click", openGitHubPipelineIssue);
   }
 
-  return { open, init, analyzeFeedback, toggleDictation, sendFeedbackEmail };
+  return { open, init, stopDictation, analyzeFeedback, toggleDictation, sendFeedbackEmail };
 })();

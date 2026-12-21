@@ -53,7 +53,7 @@ const CV360 = (() => {
       v.loop=true;v.muted=true;v.playsInline=true;
       v.onerror=()=>{if(videoEl===v){releaseVideo();Utils.toast("Video non leggibile.")}};
       v.onloadeddata=async()=>{if(myTok!==loadToken||videoEl!==v)return;
-        try{await v.play();if(v!==videoEl)return;isVideo=true;Utils.toast("Video locale caricato")}
+        try{await v.play();if(v!==videoEl)return;isVideo=true;window.dispatchEvent(new Event("or-video-start"));Utils.toast("Video locale caricato")}
         catch{if(v===videoEl){releaseVideo();Utils.toast("Riproduzione video non disponibile.")}}
       };
       v.src=videoUrl=URL.createObjectURL(file);

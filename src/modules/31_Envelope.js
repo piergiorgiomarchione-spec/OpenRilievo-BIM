@@ -191,22 +191,36 @@ function open(id){
   const b=e.target.closest('[data-action],[data-do]')
   if(b)action(b.dataset.action||b.dataset.do)
  }
- pane.onchange=e=>{
+ pane.onchange=async e=>{
   const el=e.target
   if(el.id==='preset'){
-   if(dirty&&!confirm('Sostituire gli strati in prova con il preset?')){el.value=mode;return}
+   if(dirty&&!await confirmLayers('Sostituire gli strati in prova con il preset?')){el.value=mode;return}
    mode=+el.value;layers=make(mode);origin=labels[mode];dirty=true;tabName='wall';render()
   }
   if(el.id==='month'){month=+el.value;render()}
  }
  render();host.showModal()
 }
-function close(){if(!dirty||confirm('Chiudere senza applicare le modifiche alla parete?'))host.close()}
+function confirmLayers(message){
+ return new Promise(resolve=>{
+  const dlg=document.createElement('dialog'),text=document.createElement('p');
+  dlg.id='confirmLayers24';text.textContent=message;dlg.append(text);
+  for(const [name,value] of [['Annulla','no'],['Conferma','yes']]){
+   const b=document.createElement('button');b.textContent=name;b.dataset.choice=value;b.className='btn'+(value==='yes'?' primary':'');
+   b.addEventListener('click',()=>dlg.close(value));dlg.append(b)
+  }
+  dlg.addEventListener('close',()=>{dlg.remove();resolve(dlg.returnValue==='yes')},{once:true});
+  document.body.append(dlg);dlg.showModal()
+ })
+}
+async function close(){if(!dirty||await confirmLayers('Chiudere senza applicare le modifiche alla parete?'))host.close()}
 const series=(z,raw=false)=>'<table><thead><tr><th>cm</th><th>°C</th><th>pᵥ Pa</th><th>pₛₐₜ Pa</th>'+(raw?'':'<th>p* Pa</th>')+'</tr></thead><tbody>'+z.joints.map((v,i)=>'<tr><td>'+G(v.a)+'</td><td>'+F(v.t)+'</td><td>'+F(v.p,0)+'</td><td>'+F(v.ps,0)+'</td>'+(raw?'':'<td>'+F(annual.months.find(a=>a.m===month).pv[i],0)+'</td>')+'</tr>').join('')+'</tbody></table>'
 const monthly=()=>'<h3>Condensa interstiziale · g/m²</h3><div class="stats">'+[['Deposito',annual.deposit],['Evaporata',annual.evap],['Residuo',annual.residue]].map(([k,v])=>'<span>'+k+'<b>'+F(v,2)+'</b></span>').join('')+'</div><p class="note">Picco '+F(annual.peak,2)+' g/m² · '+(annual.residue>.0001?'Residuo a fine ciclo. Approfondire.':annual.peak>.0001?'Rievaporazione nel ciclo.':'Nessun deposito alle interfacce considerate.')+'</p><table><tr><th>Mese</th><th>Deposito</th><th>Evap.</th><th>Residuo</th></tr>'+annual.months.map(r=>'<tr class="'+(r.m===month?'chosen':'')+'"><td>'+btn('mo'+r.m,M[r.m].slice(0,3),'small')+'</td><td>'+F(r.gain,2)+'</td><td>'+F(r.loss,2)+'</td><td>'+F(r.stock,2)+'</td></tr>').join('')+'</table><p>Avvio a secco dal primo mese critico dopo un periodo asciutto, altrimenti gennaio. Il residuo passa al mese seguente. Ciclo di 365 giorni, δₐ = 2 × 10⁻¹⁰ kg/(m·s·Pa). Controllo preliminare mensile delle interfacce, esclusi capillarità, ponti termici e fenomeni dinamici.</p>'+btn('csv','Esporta bilancio CSV','primary')
 function render(){
- annual=balance()
- const z=calc(),gap=Math.abs(z.tot-100*wall.thickness)>.05,src=JSON.stringify(climate)===JSON.stringify(climates())?'Rossana · B3':'Dati manuali'
+ let z;
+ try{annual=balance();z=calc();if(!Number.isFinite(z.tot))throw Error('strati')}
+ catch{pane.innerHTML='<header><h2>Controlla gli strati e i valori climatici</h2>'+btn('close','Chiudi')+'</header>';return}
+ const gap=Math.abs(z.tot-100*wall.thickness)>.05,src=JSON.stringify(climate)===JSON.stringify(climates())?'Rossana · B3':'Dati manuali'
  const tab=tabName==='wall'
  pane.innerHTML='<header><div><small>OPENRILIEVO &nbsp; / &nbsp; EXPERT</small><h2>Parete '+esc(wall.wallCode)+' <em>'+G(wall.thickness*100)+' cm</em></h2></div>'+btn('close','Chiudi')+'</header>'+
  '<section><div class="row"><select aria-label="Stratigrafia" id="preset">'+['Rossana · ME_01b','Variante · PIR μ 63','Senza cappotto','Personalizzata'].map((l,i)=>'<option value="'+i+'" '+(i===mode?'selected ':'')+(i===3?'disabled':'')+'>'+l+'</option>').join('')+'</select><select id="month" aria-label="Mese">'+M.map((s,i)=>'<option value="'+i+'" '+(i===month?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
@@ -226,7 +240,7 @@ function render(){
 function download(name,data,type){
  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
-function action(a){
+async function action(a){
  if(a==='close')return close()
  const n=parseInt(a.slice(4),10)
  if(a==='off'||a==='p'||a==='T'){tabName='wall';curve=a;expand=false}
@@ -238,10 +252,10 @@ function action(a){
  if(a==='json')return download('Studio_parete.json',JSON.stringify({wall:wall.wallCode,origin,layers:data,climate,units:'m, W/mK, kg/m³, Ti URi Te URe (°C, %), g/m²',annual},null,2),'application/json')
  if(a==='apply'){
   if(ProjectStore.getWallById(wall.id)!==wall)return close()
-  if(!confirm('Applicare gli strati e il clima di prova a '+wall.wallCode+'? Il rilievo resta di '+G(wall.thickness*100)+' cm. Il calcolo userà '+G(thick(layers))+' cm.'+(wall.uDeclared?' La U dichiarata sarà sostituita dal calcolo.':'')))return
+  if(!await confirmLayers('Applicare gli strati e il clima di prova a '+wall.wallCode+'? Il rilievo resta di '+G(wall.thickness*100)+' cm. Il calcolo userà '+G(thick(layers))+' cm.'+(wall.uDeclared?' La U dichiarata sarà sostituita dal calcolo.':'')))return
   ProjectStore.snapshot()
   wall.layers=data;wall.stratigraphy='Multistrato · '+G(thick(layers))+' cm';wall.layerSource=origin;wall.thermalClimate=climate;delete wall.uDeclared
-  ProjectStore.emit('p');host.close();UI.buildInspector?.();Utils.toast('Strati applicati. Esporta da gbXML.');return
+  ProjectStore.emit('p');host.close();Utils.toast('Strati applicati. Esporta da gbXML.');return
  }
  const input=(v,min,max)=>'<input type="number" step="any" min="'+min+'" max="'+max+'" required value="'+v+'">'
  if(a==='weather'||a.startsWith('edit')||a==='add'){
@@ -253,7 +267,8 @@ function action(a){
    if(b)b.onclick=e=>{e.stopPropagation();layers.splice(n,1);if(what!=='del')layers.splice(n+(what==='prev'?-1:1),0,l);alter()}
   }
   $('form').onsubmit=e=>{
-   e.preventDefault();const inputs=[...pane.querySelectorAll('input')].map(el=>el.value)
+   e.preventDefault();const inputs=[...pane.querySelectorAll('input')].map(el=>el.type==='number'?el.value.trim().replace(',','.'):el.value);
+   if(inputs.slice(w?0:1).some(v=>!v||!Number.isFinite(Number(v))))return Utils.toast('Controlla i valori numerici')
    if(w){climate=climate.map((_,j)=>inputs.slice(j*4,j*4+4).map(Number));dirty=true;render()}
    else{const [s,t,mu,rho]=inputs.slice(1).map(Number);layers[layers[n]?n:layers.length]={...l,name:inputs[0].trim()||'Strato',s,l:t,mu,rho};alter()}
   }

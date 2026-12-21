@@ -156,12 +156,21 @@ const CadastralAI = (() => {
     if (typeof DecompressionStream === "undefined") throw new Error("Browser senza DecompressionStream per PDF Flate");
     for (const fmt of ["deflate", "deflate-raw"]) {
       try {
-        const ds = new DecompressionStream(fmt);
-        const writer = ds.writable.getWriter();
-        writer.write(raw); writer.close();
-        const ab = await new Response(ds.readable).arrayBuffer();
-        return new Uint8Array(ab);
-      } catch (_) {}
+        const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream(fmt)).getReader();
+        const chunks=[];let total=0;
+        for(;;){
+          const {value,done}=await reader.read();if(done)break;
+          total+=value.byteLength;
+          if(total>32*1024*1024){
+            await reader.cancel().catch(()=>{});
+            throw new RangeError("Flusso PDF oltre 32 MiB");
+          }
+          chunks.push(value);
+        }
+        const data=new Uint8Array(total);let at=0;
+        for(const chunk of chunks){data.set(chunk,at);at+=chunk.length}
+        return data;
+      } catch (e) {if(e instanceof RangeError)throw e}
     }
     throw new Error("Decompressione stream PDF Flate fallita");
   }
@@ -712,6 +721,24 @@ const CadastralAI = (() => {
     return map;
   }
 
+  function dictionaryBeforeStream(text,start,end){
+    let depth=0,quote=0,first=-1,last=-1,stop=-1;
+    for(let i=start;i<end;i++){
+      const c=text[i],next=text[i+1];
+      if(quote){
+        if(c==='\\')i++;
+        else if(c==='(')quote++;
+        else if(c===')')quote--;
+        continue;
+      }
+      if(c==='%'){while(i<end&&!/[\n\r]/.test(text[i]))i++;continue}
+      if(c==='('){quote=1;continue}
+      if(c==='<'&&next==='<'){if(!depth++)first=i;i++;continue}
+      if(c==='<'){while(i<end&&text[i]!=='>')i++;continue}
+      if(c==='>'&&next==='>'&&depth>0){if(!--depth){last=first;stop=i+2}i++}
+    }
+    return last<0||depth>0?null:{start:last,dict:text.slice(last,stop)};
+  }
   async function extractImageFromPDF(arrayBuffer) {
     const u8 = new Uint8Array(arrayBuffer);
     if (u8.length > 35 * 1024 * 1024) throw new Error("PDF troppo grande (max 35 MB)");
@@ -762,8 +789,9 @@ const CadastralAI = (() => {
     while (pos < txt.length) {
       const sIdx = txt.indexOf("stream", pos);
       if (sIdx < 0) break;
-      const dictStart = Math.max(0, txt.lastIndexOf("<<", sIdx));
-      const dict = txt.slice(dictStart, sIdx);
+      const entry=dictionaryBeforeStream(txt,pos,sIdx);
+      if(!entry||!/\s/.test(txt[sIdx+6]||"")){pos=sIdx+6;continue}
+      const {start:dictStart,dict}=entry;
       const objNum = findObjNumBefore(dictStart);
       let dataStart = sIdx + 6;
       if (u8[dataStart] === 13 && u8[dataStart + 1] === 10) dataStart += 2;
@@ -2827,9 +2855,13 @@ const CadastralAI = (() => {
       const X=v=>ax*k+round(v-ax),Y=v=>ay*k+round(v-ay);
       for(const w of wallObjs){
         w.x1=X(w.x1);w.x2=X(w.x2);w.y1=Y(w.y1);w.y2=Y(w.y2);
-        w.thickness=w._measThick=w.thickness*k;
-        w.stratigraphy="Muratura "+Math.round(w.thickness*100)+" cm";
-        if(w.wallType!=="parapet")w.wallType=w.thickness>=.24?"external":"partition";
+        delete w._measThick;
+        if(w.wallType==="parapet"){w.thickness=.12}
+        else {
+          w.thickness*=k;
+          if(w.wallType!=="boundary")w.wallType=w.thickness>=.24?"external":"partition";
+          w.stratigraphy="Muratura "+Math.round(w.thickness*100)+" cm";
+        }
         w.cadastralScale={factor:k,measured:n,reference:wall.wallCode,grid:snap?.05:0};
       }
       const seen=new Set();
@@ -2985,7 +3017,7 @@ const CadastralAI = (() => {
     const toOx = x => Utils.clamp(Math.floor((x - gMinX) / gCell), 0, occW - 1);
     const toOy = y => Utils.clamp(Math.floor((y - gMinY) / gCell), 0, occH - 1);
     for (const w of st.walls) {
-      const v = Utils.wallVec(w), cs = -w.innerSide * (w.thickness * 0.5);
+      const v = Utils.wallVec(w), cs = Utils.getWallOffsets(w).dMid;
       const stp = Math.max(2, Math.ceil(v.len / (gCell * 0.45)));
       const rg = Math.max(1, Math.round((w.thickness * 0.55) / gCell));
       for (let s = 0; s <= stp; s++) {
@@ -3027,7 +3059,7 @@ const CadastralAI = (() => {
       if (nSteps < 16) continue;
       const solidProf = new Float32Array(nSteps + 1);
       const borderProf = new Float32Array(nSteps + 1);
-      const centerShift = -w.innerSide * (w.thickness * 0.5);
+      const centerShift = Utils.getWallOffsets(w).dMid;
       const halfSpan = Math.max(0.08, w.thickness * 0.54);
       const probes = [];
       for (let k = 0; k < 9; k++) probes.push(-halfSpan + (2 * halfSpan * k) / 8);
@@ -3178,7 +3210,7 @@ const CadastralAI = (() => {
           let bestW = null, bestPr = null;
           for (const w of st.walls) {
             if (w.wallType === "parapet") continue;
-            const v = Utils.wallVec(w), cs = -w.innerSide * w.thickness * 0.5;
+            const v = Utils.wallVec(w), cs = Utils.getWallOffsets(w).dMid;
             const pr = Utils.projectPointOnSegment(wp.x, wp.y, w.x1 + v.nx * cs, w.y1 + v.ny * cs, w.x2 + v.nx * cs, w.y2 + v.ny * cs);
             if (pr.dist <= 1.05 && pr.t > 0.08 && pr.t < 0.92 && (!bestPr || pr.dist < bestPr.dist)) { bestW = w; bestPr = pr; }
           }
@@ -3363,8 +3395,8 @@ const CadastralAI = (() => {
       for (const w of (st.walls || [])) {
         const v = Utils.wallVec(w);
         const halfTh = (w.thickness || 0.20) * 0.5;
-        const cShiftX = -v.nx * w.innerSide * halfTh;
-        const cShiftY = -v.ny * w.innerSide * halfTh;
+        const cShiftX = v.nx * Utils.getWallOffsets(w).dMid;
+        const cShiftY = v.ny * Utils.getWallOffsets(w).dMid;
         const prC = Utils.projectPointOnSegment(wx, wy, w.x1 + cShiftX, w.y1 + cShiftY, w.x2 + cShiftX, w.y2 + cShiftY);
         const faceDist = Math.max(0, prC.dist - halfTh);
         if (faceDist <= maxDist && (!best || faceDist < best.dist)) {
@@ -3492,7 +3524,7 @@ const CadastralAI = (() => {
 
     for (const w of st.walls) {
       const v = Utils.wallVec(w);
-      const centerShift = -w.innerSide * (w.thickness * 0.5);
+      const centerShift = Utils.getWallOffsets(w).dMid;
       const steps = Math.max(2, Math.ceil(v.len / (cell * 0.45)));
       const radG = Math.max(1, Math.round((w.thickness * 0.50) / cell));
       for (let s = 0; s <= steps; s++) {
@@ -3646,7 +3678,7 @@ const CadastralAI = (() => {
             const ux = bL + t.nx * wWB, uy = bT - t.ny * hWB;
             const dx = ux - bg.x, dy = uy - bg.y;
             const wxT = bg.x + dx * cR - dy * sR, wyT = bg.y + dx * sR + dy * cR;
-            if (Utils.pointInPoly(wxT, wyT, poly) || (wxT >= pMinX && wxT <= pMaxX && wyT >= pMinY && wyT <= pMaxY)) {
+            if (Utils.pointInPoly(wxT, wyT, poly)) {
               const d = t.docfa;
               if (d.cat === "STAIR" || d.cat === "EXTERIOR" || d.cat === "NEIGHBOR") { skipRoom = true; break; }
               if (d.cat === "BALCONY") { rExt = true; rUse = d.label; rMat = "cotto"; break; }

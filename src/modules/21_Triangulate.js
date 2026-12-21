@@ -52,13 +52,13 @@ const Triangulate = (() => {
 
   function readInputs() {
     return {
-      L1: parseFloat(document.getElementById("triL1").value) || 0,
-      L2: parseFloat(document.getElementById("triL2").value) || 0,
-      L3: parseFloat(document.getElementById("triL3").value) || 0,
-      L4: parseFloat(document.getElementById("triL4").value) || 0,
-      D:  parseFloat(document.getElementById("triDiag").value) || 0,
+      L1: Number(document.getElementById("triL1").value.trim().replace(",",".")) || 0,
+      L2: Number(document.getElementById("triL2").value.trim().replace(",",".")) || 0,
+      L3: Number(document.getElementById("triL3").value.trim().replace(",",".")) || 0,
+      L4: Number(document.getElementById("triL4").value.trim().replace(",",".")) || 0,
+      D:  Number(document.getElementById("triDiag").value.trim().replace(",",".")) || 0,
       diagType: document.getElementById("triDiagType").value || "13",
-      H:  Utils.clamp(parseFloat(document.getElementById("triH").value) || ProjectStore.state.roomHeight, 1.8, 6.0),
+      H:  Utils.clamp(Number(document.getElementById("triH").value.trim().replace(",",".")) || ProjectStore.state.roomHeight, 1.8, 6.0),
       code: (document.getElementById("triCode").value || "").trim() || "VANO 01",
       use:  (document.getElementById("triUse").value || "").trim() || "Locale",
       anchor: document.getElementById("triAnchor").value || "auto"
@@ -148,8 +148,9 @@ const Triangulate = (() => {
     if (anchorMode === "wall" && sel && (sel.type === "wall" || sel.type === "wall_endpoint")) {
       const w = ProjectStore.getWallById(sel.id);
       if (w) {
-        const wv = Utils.wallVec(w), outSign = -w.innerSide;
-        const bx = w.x1, by = w.y1, ux = wv.ux, uy = wv.uy, nx = wv.nx * outSign, ny = wv.ny * outSign;
+        const wv=Utils.wallVec(w),off=Utils.getWallOffsets(w),sign=-off.sIn;
+        const ux=sign*wv.ux,uy=sign*wv.uy,nx=-uy,ny=ux;
+        const bx=(sign<0?w.x2:w.x1)+wv.nx*off.dOut,by=(sign<0?w.y2:w.y1)+wv.ny*off.dOut;
         return pts.map(p => ({ x: +(bx + ux * p.x + nx * p.y).toFixed(3), y: +(by + uy * p.x + ny * p.y).toFixed(3) }));
       }
     }

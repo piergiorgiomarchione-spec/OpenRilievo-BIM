@@ -60,6 +60,8 @@ try {
  console.log('A03 A04',demos);
  await p.evaluate(()=>{ProjectStore.resetDemo(0);Envelope.open(ProjectStore.state.walls.find(w=>w.wallCode==='1.1').id)});
  await p.locator('#wallDemo [data-action=apply]').click({timeout:5000});
+ await p.click('#confirmLayers24 [data-choice=yes]');
+ await p.waitForSelector('#wallDemo',{state:'hidden'});
  const more=await p.evaluate(()=>{
   const s=ProjectStore.state,w=s.walls.find(w=>w.wallCode==='1.1');
   const hasPIR=[Exporters.buildIFC4X3String(),Exporters.buildIFC4X3String(true),Exporters.buildIFC4ThermalString(),Exporters.buildGbXMLString("7.03")].every(x=>x.includes('Isolante PIR Class SK'));

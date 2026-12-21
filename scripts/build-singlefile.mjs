@@ -1,22 +1,24 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.23 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.24 (EUPL-1.2)
 import fs from "node:fs";
 import crypto from "node:crypto";
 
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
 const stamp = text => text.replaceAll("__OR_VERSION__",manifest.version.slice(1)).replaceAll("__OR_MODULE_LAST__",String(manifest.modules.length-1));
 const sw = fs.readFileSync("sw.js","utf8");
-const nextSw = sw.replace(/OpenRilievo BIM v1\.0\.\d+/g, "OpenRilievo BIM "+manifest.version)
-  .replace(/(CACHE_PREFIX\})v1\.0\.\d+/g,"$1"+manifest.version);
+const nextSw = sw.replace(/OpenRilievo BIM v\d+\.\d+\.\d+/g, "OpenRilievo BIM "+manifest.version)
+  .replace(/(CACHE_PREFIX\})v\d+\.\d+\.\d+/g,"$1"+manifest.version);
 if(sw!==nextSw)fs.writeFileSync("sw.js",nextSw,"utf8");
 const rawLanding = stamp(fs.readFileSync("src/landing.html", "utf8"));
 const rawHead = stamp(fs.readFileSync("src/head.html", "utf8"));
 const css = fs.readFileSync("src/styles.css", "utf8");
 const body = stamp(fs.readFileSync("src/body.html", "utf8"));
 const mods = stamp(manifest.modules.map((p) => fs.readFileSync(p, "utf8")).join("\n;\n"));
-const boot = fs.readFileSync("src/boot.js", "utf8");
-const tail = fs.readFileSync("src/tail.html", "utf8");
+const boot = stamp(fs.readFileSync("src/boot.js", "utf8"));
+const tail = stamp(fs.readFileSync("src/tail.html", "utf8"));
 
 const appScript = `${mods}\n;\n${boot}`;
+if (/<\/script[\s/>]/i.test(appScript)) throw Error('Chiusura script non consentita nel sorgente');
+if (/\son[a-z]+\s*=/i.test(body)) throw Error('Attributo evento nel corpo HTML');
 const appScriptHash = "sha256-" + crypto.createHash("sha256").update(appScript, "utf8").digest("base64");
 const head = rawHead.replaceAll("__APP_SCRIPT_SHA256__", appScriptHash);
 const appOut = `${head}<style>${css}</style>${body}<script>${appScript}</script>${tail}`;
@@ -70,3 +72,15 @@ if(oldEntries.length){
 }
 const candidates=fs.readdirSync('.').filter(older);
 console.log('Verifica HTML superata per '+verFile+'. Precedenti da rimuovere dalla radice insieme al nuovo manifesto',candidates);
+
+// Aggiorna solo i file generati. Gli altri scostamenti restano rilevabili in CI.
+const generated=new Set(['index.html','app.html','sw.js',verFile]);
+for(const row of inventory.files){
+ if(!generated.has(row.file))continue;
+ const buf=fs.readFileSync(row.file);
+ row.bytes=buf.length;row.sha256=crypto.createHash('sha256').update(buf).digest('hex');
+}
+inventory.cspAppScriptHash=appScriptHash;
+inventory.cspLandingScriptHash=landScriptHash;
+const updated=JSON.stringify(inventory,null,2)+'\n';
+if(updated!==fs.readFileSync(checksumPath,'utf8'))fs.writeFileSync(checksumPath,updated);

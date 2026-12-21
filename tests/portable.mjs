@@ -33,7 +33,7 @@ async function roundtrip(p, kind, expected) {
     const details=modal.locator('details.other20');
     if(!await details.evaluate(el=>el.open)) await details.locator('summary').click();
   }
-  const action=modal.locator(zip?'#zip20':'button[onclick*="'+kind+'"]');
+  const action=modal.locator(zip?'#zip20':'button[data-or-click*="'+kind+'"]');
   await action.waitFor({state:'visible'});
   const [file]=await Promise.all([p.waitForEvent('download'),action.click()]);
   const bytes=await fs.readFile(await file.path());

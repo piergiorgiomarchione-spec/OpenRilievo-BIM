@@ -5,6 +5,9 @@ import {readFileSync} from 'node:fs';
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
 try{
  const p=await b.newPage({viewport:{width:390,height:844}});
+ const issues=[];
+ p.on('pageerror',e=>issues.push(e.message));
+ p.on('console',m=>{if(m.type()==='error')issues.push(m.text())});
  await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchBasic',{timeout:5000}); await p.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
  const data=await p.evaluate(async pdf=>{
   ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});
@@ -24,4 +27,6 @@ try{
   return [second,st.rooms[1].floorMat,before,len('3.3'),len('3.1'),st.rooms.every(r=>r.poly.every((a,i)=>{let b=r.poly[(i+1)%r.poly.length];return a.x===b.x||a.y===b.y})),info.img.naturalWidth,info.img.naturalHeight];
  },readFileSync('docs/home/rilievo/planimetria.pdf','base64'));
  console.log(data);assert.deepEqual(data,[[3,3,true],'cotto',3.5,3,3,true,1697,2400]);
+
+ assert.deepEqual(issues,[]);
 }finally{await b.close()}

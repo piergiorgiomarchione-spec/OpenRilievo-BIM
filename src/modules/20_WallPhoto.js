@@ -179,6 +179,7 @@ function indizi(rgba,W,H){
     const lim=param.soglie.slice();lim[0]=.60;
     const lab=proposte(boxes.sort((a,b)=>b.prob-a.prob),L,H,lim);
     for(const it of lab)it.label=meta[it.kind].lbl;
+    // The LAB classes replace the noisy first pass. Keep complementary classes.
     const resto=lista.filter(it=>!param.c.includes(it.kind));
     lista.splice(0,lista.length,...resto,...lab);
     return true;
@@ -291,7 +292,7 @@ const WallPhoto = (() => {
     wallL = +Utils.wallVec(w).len.toFixed(2);
     wallH = +(w.height || ProjectStore.state.roomHeight).toFixed(2);
     syncControls();
-    document.getElementById("wpModalTitle").innerHTML = `📷 Foto Parete ${Security.escHtml(w.wallCode || "")} (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
+    document.getElementById("wpModalTitle").innerHTML = `📷 Foto Parete ${Security.escHtml(w.wallCode || "")} (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" data-or-click="close">✕</button>`;
     document.getElementById("modalWallPhoto").classList.add("open");
     requestAnimationFrame(() => { resize(); render(); });
   }
@@ -378,7 +379,7 @@ const WallPhoto = (() => {
     const h = solveLinear8(A, b);
     return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
   }
-  function rectifyWall() {
+  async function rectifyWall() {
     if (!srcImg) return;
     if(!corners.every((a,i)=>{
       const b=corners[(i+1)%4],c=corners[(i+2)%4];
@@ -397,30 +398,12 @@ const WallPhoto = (() => {
     const wallRatio = wallL / Math.max(0.5, wallH);
     const ratioDiff = Math.abs(photoRatio - wallRatio) / Math.max(0.2, wallRatio);
     const warning = ratioDiff>.32 ? "Proporzioni molto diverse dalla parete. Una foto parziale può falsare le quote." : "";
-    if(warning && !window.confirm(warning+"\n\nVerifica che i quattro punti coincidano con gli angoli della parete intera ("+wallL.toFixed(2)+" × "+wallH.toFixed(2)+" m).\n\nOK per rettificare comunque. Annulla per correggere gli spigoli."))return;
-    if(items.length && !window.confirm("Ricalcolare il prospetto? I riquadri della rettifica precedente verranno rimossi."))return;
+    if(warning && !await UI.askConfirm("Foto parete",warning+"\n\nVerifica che i quattro punti coincidano con gli angoli della parete intera ("+wallL.toFixed(2)+" × "+wallH.toFixed(2)+" m).\n\nOK per rettificare comunque. Annulla per correggere gli spigoli."))return;
+    if(items.length && !await UI.askConfirm("Foto parete","Ricalcolare il prospetto? I riquadri della rettifica precedente verranno rimossi."))return;
     items=[];
     aspectWarnMsg=warning;
     const H = computeHomography([[0,0],[1,0],[1,1],[0,1]], corners.map(c => [c.x * sw, c.y * sh]));
     photoSavedToStore = false;
-    rectCanvas = document.createElement("canvas"); rectCanvas.width = outW; rectCanvas.height = outH;
-    const rctx = rectCanvas.getContext("2d"), dstData = rctx.createImageData(outW, outH), dd = dstData.data;
-    for (let y = 0; y < outH; y++) {
-      const v = y / (outH - 1);
-      for (let x = 0; x < outW; x++) {
-        const u = x / (outW - 1);
-        const den = H[6]*u + H[7]*v + H[8];
-        const sx = Math.round((H[0]*u + H[1]*v + H[2]) / den);
-        const sy = Math.round((H[3]*u + H[4]*v + H[5]) / den);
-        const di = (y * outW + x) * 4;
-        if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
-          const si = (sy * sw + sx) * 4;
-          dd[di] = sd[si]; dd[di+1] = sd[si+1]; dd[di+2] = sd[si+2]; dd[di+3] = 255;
-        } else { dd[di] = 15; dd[di+1] = 23; dd[di+2] = 42; dd[di+3] = 255; }
-      }
-    }
-    rctx.putImageData(dstData, 0, 0);
-    detector=rectCanvas;
     const scale=Math.min(2048/Math.max(wallL,wallH),Math.max(640,sw)/wallL);
     const nx=Math.max(2,Math.round(wallL*scale)),ny=Math.max(2,Math.round(wallH*scale));
     rectCanvas=document.createElement('canvas');rectCanvas.width=nx;rectCanvas.height=ny;
@@ -433,6 +416,10 @@ const WallPhoto = (() => {
       pix[t+3]=255;
     }
     hd.putImageData(buf,0,0);
+    detector=document.createElement("canvas"); detector.width=outW;detector.height=outH;
+    const reduced=detector.getContext("2d",{willReadFrequently:true});
+    reduced.imageSmoothingQuality='high';
+    reduced.drawImage(rectCanvas,0,0,outW,outH);
     stage = "rectified";
     syncControls(); render();
     Utils.toast(aspectWarnMsg ? "Verifica gli spigoli e le dimensioni prima di inserire." : "✨ Parete raddrizzata! Premi 🔍 Rileva Censiti o adatta i box con gli angoli.", 3400);
@@ -1064,21 +1051,6 @@ const WallPhoto = (() => {
           foundList.push({kind:'fancoil',label:'Ventilconvettore',dist:cm(best.start/sx),z:cm((H-best.z)/sy),height:cm((best.z-best.y)/sy),width:cm(best.span/sx),isAuto:true,weak:true});
       }
     }
-    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind))){
-      let best=0;
-      const dx=Math.max(2,Math.round(.085*W/wallL));
-      for(let x=Math.floor((it.dist+it.width*.36)*W/wallL);x<(it.dist+it.width*.64)*W/wallL;x++){
-        if(x<dx||x+dx>=W)continue;
-        let votes=0;
-        for(let n=2;n<19;n++){
-          const y=Math.floor(H*(1-(it.z+it.height*n/20)/wallH)),k=y*W+x;
-          const contrast=p=>Math.max(Math.abs(R[p]-R[k]),Math.abs(B[p]-B[k]),Math.abs(G[p]-G[k]));
-          if(contrast(k-dx)>19 && contrast(k+dx)>19)votes++;
-        }
-        best=Math.max(votes,best);
-      }
-      it.leaves=best>=11?2:1;
-    }
     // Un solo comando. Manteniamo le proposte complementari e, in caso di
     // errore o input insufficiente, i risultati di base già calcolati.
     let completo=false;
@@ -1160,6 +1132,21 @@ const WallPhoto = (() => {
     }
 
     for(const it of foundList)OpeningSizes.propose(it,wallL,wallH);
+    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind))){
+      let best=0;
+      const dx=Math.max(2,Math.round(.085*W/wallL));
+      for(let x=Math.floor((it.dist+it.width*.36)*W/wallL);x<(it.dist+it.width*.64)*W/wallL;x++){
+        if(x<dx||x+dx>=W)continue;
+        let votes=0;
+        for(let n=2;n<19;n++){
+          const y=Math.floor(H*(1-(it.z+it.height*n/20)/wallH)),k=y*W+x;
+          const contrast=p=>Math.max(Math.abs(R[p]-R[k]),Math.abs(B[p]-B[k]),Math.abs(G[p]-G[k]));
+          if(contrast(k-dx)>19 && contrast(k+dx)>19)votes++;
+        }
+        best=Math.max(votes,best);
+      }
+      it.leaves=best>=11?2:1;
+    }
     foundList.sort((a,b)=>a.dist-b.dist);
     const nuove=foundList.filter(o=>!items.some(m=>{
       if(m.kind===o.kind&&Math.abs(m.dist-o.dist)<Math.max(.16,o.width*.55)&&Math.abs(m.z-o.z)<.38)return true;
@@ -1480,11 +1467,11 @@ const WallPhoto = (() => {
     }
   }
 
-  function commitItems() {
+  async function commitItems() {
     const w = ProjectStore.getWallById(wallId), st = ProjectStore.state;
     if (!w || !items.length || stage!=="rectified") return;
     if(aspectWarnMsg && items.some(it=>it.isAuto&&!it.edited) &&
-       !window.confirm("Le proporzioni della foto sono dubbie. Controlla le stime con Quote prima di inserirle. Procedere comunque?"))return;
+       !await UI.askConfirm("Foto parete","Le proporzioni della foto sono dubbie. Controlla le stime con Quote prima di inserirle. Procedere comunque?"))return;
     ProjectStore.snapshot();
     const v = Utils.wallVec(w);
     // SOLO FOTO INTERNE (osservatore dentro il vano che guarda la faccia interna della parete):
@@ -1511,7 +1498,7 @@ const WallPhoto = (() => {
         const wallStart = mapBoxStart(it.dist, opW);
         st.openings.push({
           id: Utils.uid("op"), globalId: Utils.ifcGuid(),
-          ifcClass: baseKind === "door" ? "IfcDoor" : "IfcWindow",
+          ifcClass: isAp ? "IfcOpeningElement" : baseKind === "door" ? "IfcDoor" : "IfcWindow",
           kind: baseKind, code, origin:"photo", verifiedState:"to_verify", isEntrance: it.kind === "door_entrance", hostWallId: w.id,
           distanceFromStart: +Utils.clamp(wallStart, 0.05, Math.max(0.05, v.len - opW - 0.05)).toFixed(3),
           width: +opW.toFixed(2), height: +opH.toFixed(2),
@@ -1530,8 +1517,8 @@ const WallPhoto = (() => {
         const sStart = mapBoxStart(it.dist, L);
         const midS = Utils.clamp(sStart + L / 2, L / 2, Math.max(L / 2, v.len - L / 2));
         const targetDist = P / 2 + 0.02;
-        const fx = +(w.x1 + v.ux * midS + v.nx * side * targetDist).toFixed(3);
-        const fy = +(w.y1 + v.uy * midS + v.ny * side * targetDist).toFixed(3);
+        const fx = +(w.x1 + v.ux * midS + v.nx * (Utils.getWallOffsets(w).dIn+side*targetDist)).toFixed(3);
+        const fy = +(w.y1 + v.uy * midS + v.ny * (Utils.getWallOffsets(w).dIn+side*targetDist)).toFixed(3);
         const deg = (Math.atan2(-v.ny * side, -v.nx * side) * 180 / Math.PI) - 90;
         const rotDeg = Math.round(((deg % 360) + 360) % 360);
         const fuBase = {
@@ -1568,8 +1555,8 @@ const WallPhoto = (() => {
         const P = L;
         const sStart = mapBoxStart(it.dist, L);
         const midS = Utils.clamp(sStart + L / 2, L / 2, Math.max(L / 2, v.len - L / 2));
-        const cx = +(w.x1 + v.ux * midS + v.nx * side * (P / 2)).toFixed(3);
-        const cy = +(w.y1 + v.uy * midS + v.ny * side * (P / 2)).toFixed(3);
+        const cx = +(w.x1 + v.ux * midS + v.nx * (Utils.getWallOffsets(w).dIn+side*(P / 2))).toFixed(3);
+        const cy = +(w.y1 + v.uy * midS + v.ny * (Utils.getWallOffsets(w).dIn+side*(P / 2))).toFixed(3);
         st.columns.push({
           id: Utils.uid("col"), globalId: Utils.ifcGuid(), ifcClass: "IfcColumn",
           kind: it.kind, label: `${meta.lbl} ${(st.columns||[]).length+1}`,
@@ -1596,7 +1583,7 @@ const WallPhoto = (() => {
           outlet_504:      { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_504",      layer: "IMPIANTI_FM",           L: 0.15, H: 0.08, boxType: "504",       side: 1, label: "Presa 504" },
           outlet_505:      { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_505",      layer: "IMPIANTI_FM",           L: 0.18, H: 0.08, boxType: "505",       side: 1, label: "Presa 505" },
           outlet_circ:     { kind: "outlet",          ifcClass: "IfcOutlet",                   predefinedType: "POWEROUTLET",       family: "outlets",      variant: "outlet_circ",     layer: "IMPIANTI_FM",           L: 0.08, H: 0.08, boxType: "Circolare", side: 1, label: "Presa Circ." },
-          panel:           { kind: "panel",           ifcClass: "IfcElectricDistributionBoard",predefinedType: "DISTRIBUTIONBOARD", family: "panel",        variant: "q_9",             layer: "IMPIANTI_FM",           L: boxW, H: boxH, modules: panelMod, side: 1, label: `Quadro ${panelMod}M` },
+          panel:           { kind: "panel",           ifcClass: "IfcDistributionBoard",predefinedType: "DISTRIBUTIONBOARD", family: "panel",        variant: "q_9",             layer: "IMPIANTI_FM",           L: boxW, H: boxH, modules: panelMod, side: 1, label: `Quadro ${panelMod}M` },
           fancoil:         { kind: "fancoil",         ifcClass: "IfcUnitaryEquipment",         predefinedType: "FANCOIL",           family: "hvac",         variant: "fancoil",         layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, kw: "2.5", side: 1, label: "Fancoil" },
           ac_split:        { kind: "ac_split",        ifcClass: "IfcUnitaryEquipment",         predefinedType: "SPLITSYSTEM",       family: "hvac",         variant: "ac_split",        layer: "IMPIANTI_IDRAULICI",    L: boxW, H: boxH, kw: "3.5", side: 1, label: "Clima Split" },
           radiator:        { kind: "radiator",        ifcClass: "IfcSpaceHeater",              predefinedType: "RADIATOR",          family: "radiator",     variant: "alluminio",       layer: "IMPIANTI_IDRAULICI",    L: +(radEl*0.10).toFixed(2), H: boxH, mat: "Alluminio",   elements: radEl, side: 1, label: "term.allum." },
@@ -1776,7 +1763,7 @@ const WallPhoto = (() => {
         if (dragItem.role === "bl" || dragItem.role === "br") z0 = Math.min(zm, z1 - 0.25);
         it.dist = +x0.toFixed(2); it.width = +(x1 - x0).toFixed(2);
         it.z = +z0.toFixed(2); it.height = +(z1 - z0).toFixed(2);
-        syncControls(); render();
+        render();
       } else if (stage === "rectified" && boxStart) {
         boxCur = pt; render();
       }
@@ -1823,7 +1810,7 @@ const WallPhoto = (() => {
     srcImg = preRectCanvas;
     rectCanvas = preRectCanvas; detector=null;seeking=false;
     stage = "rectified";
-    document.getElementById("wpModalTitle").innerHTML = `📷 Parete ${Security.escHtml(w.wallCode || "")} da 360° (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" onclick="WallPhoto.close()">✕</button>`;
+    document.getElementById("wpModalTitle").innerHTML = `📷 Parete ${Security.escHtml(w.wallCode || "")} da 360° (${wallL.toFixed(2)} × ${wallH.toFixed(2)} m) <button class="btn sm" data-or-click="close">✕</button>`;
     document.getElementById("modalWallPhoto").classList.add("open");
     syncControls();
     if (customNote) { const h = document.getElementById("wpHint"); if (h) h.innerHTML = `✨ <b>${Security.escHtml(customNote)}</b> — Premi <b>🔍 Rileva Censiti</b> oppure traccia un riquadro/punto!`; }

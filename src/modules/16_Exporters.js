@@ -168,7 +168,7 @@ const Exporters = (() => {
     if (geoKnown) {
     const utm = latLonToUtmWgs84(siteObj.lat, siteObj.lon);
     const projCrs = add(`IFCPROJECTEDCRS(${ifcStr("EPSG:" + utm.epsg)},${ifcStr("WGS 84 / UTM zone " + utm.zone + utm.hemi)},$,$,${ifcStr("Transverse Mercator")},${ifcStr(utm.zone + utm.hemi)},${uLen})`);
-    add(`IFCMAPCONVERSION(${ctx3D},${projCrs},${fNum(utm.easting)},${fNum(utm.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    add(`IFCMAPCONVERSION(${ctx3D},${projCrs},${fNum(utm.easting)},${fNum(utm.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(nRad))},${fNum(Math.sin(nRad))},1.)`);
     }
 
     const proj = add(`IFCPROJECT('${ensureGuid(st.projectGuid, "project")}',${owner},${ifcStr(st.name)},$,$,$,$,(${ctx3D}),${unitAssign})`);
@@ -847,7 +847,7 @@ const Exporters = (() => {
     if (geoKnown) {
     const utmT = latLonToUtmWgs84(siteObj.lat, siteObj.lon);
     const projCrsT = add(`IFCPROJECTEDCRS(${ifcStr("EPSG:" + utmT.epsg)},${ifcStr("WGS 84 / UTM zone " + utmT.zone + utmT.hemi)},$,$,${ifcStr("Transverse Mercator")},${ifcStr(utmT.zone + utmT.hemi)},${uLenT})`);
-    add(`IFCMAPCONVERSION(${ctx3D},${projCrsT},${fNum(utmT.easting)},${fNum(utmT.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(-nRad))},${fNum(Math.sin(-nRad))},1.)`);
+    add(`IFCMAPCONVERSION(${ctx3D},${projCrsT},${fNum(utmT.easting)},${fNum(utmT.northing)},${fNum(siteObj.alt)},${fNum(Math.cos(nRad))},${fNum(Math.sin(nRad))},1.)`);
     }
     const proj = add(`IFCPROJECT('${ensureGuid(st.projectGuid, "project")}',${owner},${ifcStr(st.name + " (Termico)")},$,$,$,$,(${ctx3D}),${unitAssign})`);
     const toDMS = (deg) => { const sg = deg < 0 ? -1 : 1, a = Math.abs(deg); let d = Math.floor(a), m = Math.floor((a-d)*60), s = Math.round(((a-d)*60-m)*60); if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; d++; } return `(${sg*d},${sg*m},${sg*s})`; };
@@ -920,6 +920,14 @@ const Exporters = (() => {
       const rS = sched.rooms[idx], isExt = Utils.isRoomExternal(rm), h = rS?.h || rm.height || st.roomHeight;
       const pts = rm.poly.map(pt => add(`IFCCARTESIANPOINT((${fNum(pt.x)},${fNum(pt.y)}))`)); pts.push(pts[0]);
       const rep = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${add(`IFCEXTRUDEDAREASOLID(${add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${add(`IFCPOLYLINE((${pts.join(",")}))`)})`)},${axis0},${dirZ},${fNum(h)})`)}))`)}))`);
+      if(!isExt){
+        // Conventional floor build-up below the finished storey level.
+        const depth=.25;
+        const slabBody = add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${add(`IFCSHAPEREPRESENTATION(${subBody},${ifcStr("Body")},${ifcStr("SweptSolid")},(${add(`IFCEXTRUDEDAREASOLID(${add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${add(`IFCPOLYLINE((${pts.join(",")}))`)})`)},${axis0},${dirZ},${fNum(depth)})`)}))`)}))`);
+        const slabKey="thermal-floor:"+rKey;
+        const slab=add(`IFCSLAB('${dGuid(slabKey)}',${owner},${ifcStr('Solaio '+rm.code)},${ifcStr('Spessore convenzionale 25 cm')},$,${mkPl(storeyPl,0,0,-depth)},${slabBody},${ifcStr(slabKey)},.FLOOR.)`);
+        contained.push(slab);
+      }
       const spRef = add(`IFCSPACE('${ensureGuid(rm.globalId, rKey)}',${owner},${ifcStr(rm.code)},${ifcStr(rm.use)},$,${storeyPl},${rep},${ifcStr(rm.use)},.ELEMENT.,${isExt?".EXTERNAL.":".INTERNAL."},$)`);
       const qset = add(`IFCELEMENTQUANTITY('${dGuid("qto:" + rKey)}',${owner},${ifcStr("Qto_SpaceBaseQuantities")},$,${ifcStr("BaseQuantities")},(${add(`IFCQUANTITYAREA(${ifcStr("NetFloorArea")},$,$,${fNum(rS ? rS.floor : Utils.polygonMetrics(rm.poly).area)},$)`)},${add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(rS ? rS.vol : 0)},$)`)}))`);
       add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relq:" + rKey)}',${owner},$,$,(${spRef}),${qset})`);
@@ -1094,7 +1102,8 @@ const Exporters = (() => {
           const ref=door?'constructionIdRef="'+ensureConstruction('door'+uw.uw,'Porta',uw.note,uw.uw,.05):'windowTypeIdRef="'+ensureWindowType('win'+uw.uw,'Serramento',uw.note,uw.uw)
           ops+='<Opening id="op_'+used.size+'" openingType="'+type+'" '+ref+'"><Name>'+E(f.code+' · '+o.code+' · '+used.size)+'</Name>'+geom(quad(edge.at(start),edge.at(end),zz,zz+o.height))+'</Opening>'
         }
-        emit(rs.length===2?(w?'InteriorWall':'Air'):'ExteriorWall',rs,quad(a,b,z,top),construction(w),f.code+' '+(w?.wallCode||'limite analitico'),ops)
+        const boundary=w?.wallType==='boundary';
+        emit(boundary?'InteriorWall':rs.length===2?(w?'InteriorWall':'Air'):'ExteriorWall',rs,quad(a,b,z,top),construction(w),f.code+' '+(w?.wallCode||'limite analitico')+(boundary?' · confine adiabatico':''),ops)
       }
     }
     const slab=ensureConstruction('floor','Solaio','Convenzionale',.95,.3),roof=ensureConstruction('roof','Copertura','Convenzionale',.85,.25)
@@ -1204,328 +1213,14 @@ const Exporters = (() => {
 
   // COMPLETE AUTOCAD & LIBRECAD COMPLIANT DXF EXPORTER (AC1015)
   function buildDXFString(floor=null) {
-    const active=ProjectStore.state;
-    const st=floor ? {...active, activeFloorId:floor.id, roomHeight:floor.height || active.roomHeight,
-        ...Object.fromEntries(['walls','columns','stairs','rooms','electrical','openings','furniture'].map(k=>[k,floor[k]||[]]))} : active;
-    if(floor) {
-      st.rooms=st.rooms.map(r=>({...r}));
-      Utils.autoNumberDuplicateRooms(st.rooms);
-    }
-    const out = [], p = (c, v) => { out.push(String(c), String(v)); };
-    let minX = 0, minY = 0, maxX = 10, maxY = 10;
-    if (st.walls.length) {
-      minX = 1e9; minY = 1e9; maxX = -1e9; maxY = -1e9;
-      for (const w of st.walls) { minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2); maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); }
-    }
-    let hCounter = 0x100;
-    const nextH = () => (hCounter++).toString(16).toUpperCase();
-    p(0,"SECTION"); p(2,"HEADER");
-    p(9,"$ACADVER"); p(1,"AC1015");
-    p(9,"$HANDSEED"); p(5,"FFFFF");
-    const scEl = document.getElementById("dxfScaleSel");
-    const dxfScale = parseFloat(scEl ? scEl.value : "100") || 100;
-    const txtScale = dxfScale <= 1 ? 1.0 : (dxfScale / 50);
-    p(9,"$INSUNITS"); p(70,6);
-    p(9,"$MEASUREMENT"); p(70,1);
-    p(9,"$DIMSCALE"); p(40, txtScale.toFixed(3));
-    p(9,"$LTSCALE"); p(40, (0.5 * txtScale).toFixed(3));
-    p(9,"$EXTMIN"); p(10,(minX-2).toFixed(4)); p(20,(minY-2).toFixed(4)); p(30,0);
-    p(9,"$EXTMAX"); p(10,(maxX+7).toFixed(4)); p(20,(maxY+2).toFixed(4)); p(30,0);
-    p(0,"ENDSEC");
-
-    p(0,"SECTION"); p(2,"TABLES");
-    const hLtypeTbl = nextH();
-    p(0,"TABLE"); p(2,"LTYPE"); p(5,hLtypeTbl); p(330,"0"); p(100,"AcDbSymbolTable"); p(70,4);
-    const addLtype = (nm, desc, pat) => {
-      p(0,"LTYPE"); p(5,nextH()); p(330,hLtypeTbl); p(100,"AcDbSymbolTableRecord"); p(100,"AcDbLinetypeTableRecord");
-      p(2,nm); p(70,0); p(3,desc); p(72,65); p(73,pat.length); p(40, pat.reduce((s,v)=>s+Math.abs(v),0).toFixed(4));
-      for (const seg of pat) { p(49, seg.toFixed(4)); p(74, 0); }
-    };
-    addLtype("BYBLOCK", "", []);
-    addLtype("BYLAYER", "", []);
-    addLtype("CONTINUOUS", "Solid line", []);
-    addLtype("DASHED", "Dashed __ __ __", [0.15, -0.10]);
-    p(0,"ENDTAB");
-
-    const hLayerTbl = nextH();
-    const allDxfLayers = [{ id: "0", cadColor: 7, lw: 25 }, { id: "NORD_PROGETTO", cadColor: 1, lw: 25 }, ...LAYERS_DEF.map(l => ({ id: l.id, cadColor: l.cadColor, lw: Math.round(ProjectStore.getLayerWeightMm(l.id) * 100) }))];
-    p(0,"TABLE"); p(2,"LAYER"); p(5,hLayerTbl); p(330,"0"); p(100,"AcDbSymbolTable"); p(70, allDxfLayers.length);
-    for (const l of allDxfLayers) {
-      p(0,"LAYER"); p(5,nextH()); p(330,hLayerTbl); p(100,"AcDbSymbolTableRecord"); p(100,"AcDbLayerTableRecord");
-      p(2,l.id); p(70,0); p(62,l.cadColor); p(6,"CONTINUOUS"); p(290,1); p(370, l.lw);
-    }
-    p(0,"ENDTAB");
-
-    const hStyleTbl = nextH();
-    p(0,"TABLE"); p(2,"STYLE"); p(5,hStyleTbl); p(330,"0"); p(100,"AcDbSymbolTable"); p(70,1);
-    p(0,"STYLE"); p(5,nextH()); p(330,hStyleTbl); p(100,"AcDbSymbolTableRecord"); p(100,"AcDbTextStyleTableRecord");
-    p(2,"STANDARD"); p(70,0); p(40,0.0); p(41,1.0); p(50,0.0); p(71,0); p(42,0.20); p(3,"txt"); p(4,"");
-    p(0,"ENDTAB");
-    p(0,"ENDSEC");
-
-    // BLOCKS SECTION (Reusable CAD Blocks for Furniture, Sanitary & MEP!)
-    p(0,"SECTION"); p(2,"BLOCKS");
-    const defBlk = (name, drawFn) => {
-      p(0,"BLOCK"); p(8,"0"); p(2,name); p(70,0); p(10,0); p(20,0); p(30,0); p(3,name);
-      drawFn();
-      p(0,"ENDBLK"); p(8,"0");
-    };
-    const bln = (x1,y1,x2,y2) => { p(0,"LINE"); p(8,"0"); p(10,x1.toFixed(4)); p(20,y1.toFixed(4)); p(30,0); p(11,x2.toFixed(4)); p(21,y2.toFixed(4)); p(31,0); };
-    const bcirc = (cx,cy,r) => { p(0,"CIRCLE"); p(8,"0"); p(10,cx.toFixed(4)); p(20,cy.toFixed(4)); p(30,0); p(40,r.toFixed(4)); };
-    const furnitureBlocks=new Map();
-    const rect=(a,b,c,d)=>{bln(a,b,c,b);bln(c,b,c,d);bln(c,d,a,d);bln(a,d,a,b)};
-    for(const f of st.furniture){
-      const name=("OR_"+[f.kind,f.variant||f.family||"STD",Math.round(f.L*1000),Math.round(f.P*1000)].join("_")).toUpperCase().replace(/[^A-Z0-9_]/g,"_").slice(0,200);
-      if(furnitureBlocks.has(name))continue;
-      furnitureBlocks.set(name,true);
-      defBlk(name,()=>{
-        rect(-.5,-.5,.5,.5);
-        if(f.kind==="sofa"){rect(-.5,-.5,-.41,.5);rect(.41,-.5,.5,.5);bln(-.41,.29,.41,.29);bln(0,.29,0,-.5)}
-        if(f.kind==="bed"){rect(-.43,.17,-.04,.43);rect(.04,.17,.43,.43);bln(-.5,.1,.5,.1)}
-        if(f.kind==="wardrobe"||f.kind==="kitchen"){const n=Math.min(10,Math.max(1,f.doors||Math.round(f.L/.6)));for(let i=0;i<n;i++){let x=i/n-.5;rect(x,-.5,x+1/n,.5);bln(x,-.5,x+1/n,.5)}}
-        if(f.kind==="table")for(let i of [-.42,.42])for(let j of [-.42,.42])bcirc(i,j,.035);
-        if(f.kind==="chair")bln(-.5,.37,.5,.37);
-      });
-    }
-    defBlk("BLK_UNIT_BOX", () => { bln(-0.5,-0.5,0.5,-0.5); bln(0.5,-0.5,0.5,0.5); bln(0.5,0.5,-0.5,0.5); bln(-0.5,0.5,-0.5,-0.5); });
-    defBlk("BLK_UNIT_CIRC", () => { bcirc(0,0,0.5); });
-    defBlk("BLK_WC", () => { bln(-0.45,-0.5,0.45,-0.5); bln(0.45,-0.5,0.45,0.1); bln(-0.45,-0.5,-0.45,0.1); bcirc(0,0.1,0.45); bcirc(0,0.1,0.26); });
-    defBlk("BLK_BIDET", () => { bln(-0.45,-0.5,0.45,-0.5); bln(0.45,-0.5,0.45,0.1); bln(-0.45,-0.5,-0.45,0.1); bcirc(0,0.1,0.45); bcirc(0,-0.3,0.08); });
-    defBlk("BLK_LAVABO", () => { bln(-0.5,-0.5,0.5,-0.5); bln(0.5,-0.5,0.5,0.5); bln(0.5,0.5,-0.5,0.5); bln(-0.5,0.5,-0.5,-0.5); bln(-0.38,-0.25,0.38,-0.25); bln(0.38,-0.25,0.38,0.38); bln(0.38,0.38,-0.38,0.38); bln(-0.38,0.38,-0.38,-0.25); bcirc(0,-0.35,0.05); });
-    defBlk("BLK_DOCCIA", () => { bln(-0.5,-0.5,0.5,-0.5); bln(0.5,-0.5,0.5,0.5); bln(0.5,0.5,-0.5,0.5); bln(-0.5,0.5,-0.5,-0.5); bln(-0.45,-0.45,0.45,0.45); bln(0.45,-0.45,-0.45,0.45); bcirc(0,0,0.07); });
-    defBlk("BLK_SCRIVANIA", () => { bln(-0.5,-0.5,0.5,-0.5); bln(0.5,-0.5,0.5,0.5); bln(0.5,0.5,-0.5,0.5); bln(-0.5,0.5,-0.5,-0.5); bln(0.24,-0.5,0.24,0.5); bln(-0.24,-0.16,0.08,-0.16); bln(0.08,-0.16,0.08,0.16); bln(0.08,0.16,-0.24,0.16); bln(-0.24,0.16,-0.24,-0.16); bln(-0.20,0.5,0.20,0.5); bln(0.20,0.5,0.20,0.95); bln(0.20,0.95,-0.20,0.95); bln(-0.20,0.95,-0.20,0.5); });
-    p(0,"ENDSEC");
-
-    p(0,"SECTION"); p(2,"ENTITIES");
-    const insBlk = (lyr, name, x, y, sx, sy, deg = 0) => {
-      p(0,"INSERT"); p(8,lyr); p(2,name);
-      p(10,x.toFixed(4)); p(20,y.toFixed(4)); p(30,0);
-      p(41,sx.toFixed(4)); p(42,sy.toFixed(4)); p(43,1);
-      if (Math.abs(deg)>0.1) { p(50,deg.toFixed(2)); }
-    };
-    const ln = (lyr, x1, y1, x2, y2, ltype = null) => {
-      p(0,"LINE"); p(8,lyr); if (ltype) { p(6,ltype); }
-      p(10,x1.toFixed(4)); p(20,y1.toFixed(4)); p(30,0);
-      p(11,x2.toFixed(4)); p(21,y2.toFixed(4)); p(31,0);
-    };
-    const circ = (lyr, cx, cy, r, ltype = null) => {
-      p(0,"CIRCLE"); p(8,lyr); if (ltype) { p(6,ltype); }
-      p(10,cx.toFixed(4)); p(20,cy.toFixed(4)); p(30,0); p(40,r.toFixed(4));
-    };
-    const arc = (lyr, cx, cy, r, a0Deg, a1Deg, ltype = null) => {
-      p(0,"ARC"); p(8,lyr); if (ltype) { p(6,ltype); }
-      p(10,cx.toFixed(4)); p(20,cy.toFixed(4)); p(30,0); p(40,r.toFixed(4));
-      p(50,(((a0Deg%360)+360)%360).toFixed(2)); p(51,(((a1Deg%360)+360)%360).toFixed(2));
-    };
-    const txt = (lyr, x, y, h, s, rotDeg = 0) => {
-      p(0,"TEXT"); p(8,lyr); p(10,x.toFixed(4)); p(20,y.toFixed(4)); p(30,0);
-      p(40,(h * txtScale).toFixed(3)); p(1,String(s)); if (Math.abs(rotDeg)>0.1) { p(50,rotDeg.toFixed(2)); }
-    };
-    const box2D = (lyr, cx, cy, L, P, deg = 0, ltype = null) => {
-      const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), hx = L/2, hy = P/2;
-      const pts = [[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]].map(([lx,ly]) => [cx + lx*c - ly*s, cy + lx*s + ly*c]);
-      for (let i=0;i<4;i++) ln(lyr, pts[i][0], pts[i][1], pts[(i+1)%4][0], pts[(i+1)%4][1], ltype);
-    };
-    const dxfDim = (x1, y1, x2, y2, off, label) => {
-      const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<0.04) return;
-      const nx=-dy/len, ny=dx/len;
-      const ax=x1+nx*off, ay=y1+ny*off, bx=x2+nx*off, by=y2+ny*off;
-      ln("QUOTE_UNI", x1, y1, ax, ay); ln("QUOTE_UNI", x2, y2, bx, by); ln("QUOTE_UNI", ax, ay, bx, by);
-      const ang = Math.atan2(by-ay, bx-ax), tk = 0.05;
-      for (const [px,py] of [[ax,ay],[bx,by]]) { const a=ang+Math.PI/4; ln("QUOTE_UNI", px-Math.cos(a)*tk, py-Math.sin(a)*tk, px+Math.cos(a)*tk, py+Math.sin(a)*tk); }
-      let deg = ang * 180 / Math.PI; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
-      txt("QUOTE_UNI", (ax+bx)/2 + nx*0.04, (ay+by)/2 + ny*0.04, 0.09, label, deg);
-    };
-
-    // 1. WALLS (cleanly segmented at every opening!) + UNI DIMENSIONS
-    for (const w of st.walls) {
-      const m = Utils.computeWallMiter(w, st.walls), v = m.v, wOffD = m.off || Utils.getWallOffsets(w);
-      const lyr = w.wallType === "external" ? "MURI_ESTERNI" : "MURI_INTERNI_TRAMEZZI";
-      const ops = st.openings.filter(o => o.hostWallId === w.id).sort((a,b) => a.distanceFromStart - b.distanceFromStart);
-      const segs = []; let cur = 0;
-      for (const op of ops) { if (op.distanceFromStart > cur) segs.push([cur, op.distanceFromStart]); cur = op.distanceFromStart + op.width; }
-      if (cur < v.len) segs.push([cur, v.len]);
-      for (const [d0, d1] of segs) {
-        const isF = d0 < 0.005, isL = d1 > v.len - 0.005;
-        const i1 = isF ? m.in1 : { x: w.x1 + v.ux * d0 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d0 + v.ny * wOffD.dIn };
-        const i2 = isL ? m.in2 : { x: w.x1 + v.ux * d1 + v.nx * wOffD.dIn, y: w.y1 + v.uy * d1 + v.ny * wOffD.dIn };
-        const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
-        const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
-        ln(lyr, i1.x, i1.y, i2.x, i2.y);
-        ln(w.thicknessKnown ? lyr : "MURI_SPESSORE_IGNOTO", e1.x, e1.y, e2.x, e2.y, w.thicknessKnown ? null : "DASHED");
-        ln(lyr, i1.x, i1.y, e1.x, e1.y);
-        ln(lyr, i2.x, i2.y, e2.x, e2.y);
-      }
-      // UNI Dimensions
-      const outSign = -wOffD.sIn, baseOff = wOffD.dOut + outSign * 0.52;
-      if (ops.length) {
-        let prev = 0;
-        for (const op of ops) {
-          if (op.distanceFromStart - prev > 0.05) dxfDim(w.x1+v.ux*prev, w.y1+v.uy*prev, w.x1+v.ux*op.distanceFromStart, w.y1+v.uy*op.distanceFromStart, baseOff, Utils.fmtDim(op.distanceFromStart-prev, st.unit));
-          dxfDim(w.x1+v.ux*op.distanceFromStart, w.y1+v.uy*op.distanceFromStart, w.x1+v.ux*(op.distanceFromStart+op.width), w.y1+v.uy*(op.distanceFromStart+op.width), baseOff, Utils.fmtDim(op.width, st.unit));
-          prev = op.distanceFromStart + op.width;
-        }
-        if (v.len - prev > 0.05) dxfDim(w.x1+v.ux*prev, w.y1+v.uy*prev, w.x2, w.y2, baseOff, Utils.fmtDim(v.len-prev, st.unit));
-        dxfDim(w.x1, w.y1, w.x2, w.y2, wOffD.dOut + outSign*0.82, Utils.fmtDim(v.len, st.unit));
-      } else {
-        dxfDim(w.x1, w.y1, w.x2, w.y2, baseOff, Utils.fmtDim(v.len, st.unit));
-      }
-    }
-
-    // 2. COLUMNS & STAIRS
-    for (const c of (st.columns || [])) {
-      if (c.kind === "column_round") circ("COLONNE_PILASTRI", c.x, c.y, c.L / 2);
-      else box2D("COLONNE_PILASTRI", c.x, c.y, c.L, c.P, c.rotDeg || 0);
-    }
-    for (const sr of VillaTools.visibleSteps(st)) {
-      box2D("COLONNE_PILASTRI", sr.x, sr.y, sr.L, sr.P, sr.rotDeg || 0);
-      if (sr.kind === "elevator") {
-        const nFl = sr.servedFloorIds?.length || (sr.autoFloors!==false?ProjectStore.getAllFloorsData().length:sr.floorsCount||1);
-        const rad = (sr.rotDeg || 0) * Math.PI / 180, cR = Math.cos(rad), sR = Math.sin(rad);
-        const pt = (lx, ly) => [sr.x + lx*cR - ly*sR, sr.y + lx*sR + ly*cR];
-        const [a, b, c0, d0] = [pt(-sr.L/2,-sr.P/2), pt(sr.L/2,-sr.P/2), pt(sr.L/2,sr.P/2), pt(-sr.L/2,sr.P/2)];
-        ln("COLONNE_PILASTRI", a[0], a[1], c0[0], c0[1]);
-        ln("COLONNE_PILASTRI", b[0], b[1], d0[0], d0[1]);
-        txt("COLONNE_PILASTRI", sr.x - 0.35, sr.y, 0.10, `ASCENSORE ${nFl}P`);
-      } else {
-        if(sr.config==='2_rampe_u'&&VillaTools.stairs(sr).ok){
-          const {count,p1,p2}=VillaTools.stairs(sr),a=(sr.rotDeg||0)*Math.PI/180
-          for(const j of [0,1])for(let k=0;k<=count;k++){
-            const l=-sr.L/2+(j?(sr.endLandingL||0):0)+k*(j?p2:p1)/100
-            const p=d=>{let v=(j?1:-1)*(sr.P/2-d)*(sr.climbDir==='DX'?-1:1);return [sr.x+l*Math.cos(a)-v*Math.sin(a),sr.y+l*Math.sin(a)+v*Math.cos(a)]}
-            ln("COLONNE_PILASTRI",...p(0),...p(sr.rampW))
-          }
-        }
-        txt("COLONNE_PILASTRI", sr.x - 0.35, sr.y, 0.10, `SCALA ${sr.L.toFixed(2)}x${sr.P.toFixed(2)}`);
-      }
-    }
-
-    // 3. OPENINGS (Doors with swing arc / sliding leaf, Windows with glass centerline, Apertures)
-    for (const op of st.openings) {
-      const w = st.walls.find(w=>w.id===op.hostWallId); if (!w) continue;
-      const v = Utils.wallVec(w), wOffOp = Utils.getWallOffsets(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const ox = -v.nx * wOffOp.sIn * wOffOp.th, oy = -v.ny * wOffOp.sIn * wOffOp.th;
-      const p0 = { x: w.x1 + v.ux*d0 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d0 + v.ny*wOffOp.dIn }, p1 = { x: w.x1 + v.ux*d1 + v.nx*wOffOp.dIn, y: w.y1 + v.uy*d1 + v.ny*wOffOp.dIn };
-      const e0 = { x: p0.x + ox, y: p0.y + oy }, e1 = { x: p1.x + ox, y: p1.y + oy };
-      if (op.kind === "aperture") {
-        ln("INFISSI_APERTURE", p0.x, p0.y, p1.x, p1.y, "DASHED");
-        ln("INFISSI_APERTURE", e0.x, e0.y, e1.x, e1.y, "DASHED");
-      } else if (op.kind === "door") {
-        if (op.doorType==="basculante"){
-          ln("INFISSI_PORTE",p0.x,p0.y,p1.x,p1.y);
-          const dx=v.nx*wOffOp.sIn*op.height,dy=v.ny*wOffOp.sIn*op.height;
-          const q0={x:p0.x+dx,y:p0.y+dy},q1={x:p1.x+dx,y:p1.y+dy};
-          for(const [a,b] of [[p0,q0],[q0,q1],[p1,q1],[p0,q1],[p1,q0]])ln("INFISSI_PORTE",a.x,a.y,b.x,b.y,"DASHED");
-        }else if (op.doorType === "scorrevole") {
-          const mx0=(p0.x+e0.x)/2, my0=(p0.y+e0.y)/2, mx1=(p1.x+e1.x)/2, my1=(p1.y+e1.y)/2;
-          ln("INFISSI_PORTE", mx0, my0, mx1, my1, "DASHED");
-          ln("INFISSI_PORTE", mx0 + (mx1-mx0)*0.25, my0 + (my1-my0)*0.25, mx1 + (mx1-mx0)*0.25, my1 + (my1-my0)*0.25);
-        } else {
-          const hStart = op.swingDir === "SX", oSign = (op.swingSense === "spingere" ? 1 : -1) * w.innerSide;
-          const hx = hStart ? p0.x : p1.x, hy = hStart ? p0.y : p1.y;
-          const lx = hx + v.nx * oSign * op.width, ly = hy + v.ny * oSign * op.width;
-          ln("INFISSI_PORTE", hx, hy, lx, ly);
-          const cPt = hStart ? p1 : p0;
-          const aC = Math.atan2(cPt.y - hy, cPt.x - hx) * 180 / Math.PI;
-          const aO = Math.atan2(ly - hy, lx - hx) * 180 / Math.PI;
-          let diff = aO - aC; while (diff > 180) diff -= 360; while (diff < -180) diff += 360;
-          arc("INFISSI_PORTE", hx, hy, op.width, diff >= 0 ? aC : aO, diff >= 0 ? aO : aC, "DASHED");
-        }
-        if (op.isEntrance) {
-          const midA = d0 + op.width / 2, inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
-          const bx = w.x1 + v.ux*midA - inX*(w.thickness + 0.44), by = w.y1 + v.uy*midA - inY*(w.thickness + 0.44);
-          const tx = w.x1 + v.ux*midA - inX*(w.thickness + 0.04), ty = w.y1 + v.uy*midA - inY*(w.thickness + 0.04);
-          ln("INFISSI_PORTE", bx, by, tx, ty);
-          ln("INFISSI_PORTE", tx, ty, tx - inX*0.16 + v.ux*0.10, ty - inY*0.16 + v.uy*0.10);
-          ln("INFISSI_PORTE", tx, ty, tx - inX*0.16 - v.ux*0.10, ty - inY*0.16 - v.uy*0.10);
-        }
-        txt("INFISSI_PORTE", (p0.x+p1.x)/2 + v.nx*w.innerSide*0.35, (p0.y+p1.y)/2 + v.ny*w.innerSide*0.35, 0.08, `${op.code} (${Utils.fmtDim(op.width,st.unit)}x${Utils.fmtDim(op.height,st.unit)})`);
-      } else {
-        ln("INFISSI_FINESTRE", p0.x, p0.y, p1.x, p1.y);
-        ln("INFISSI_FINESTRE", e0.x, e0.y, e1.x, e1.y);
-        ln("INFISSI_FINESTRE", (p0.x+e0.x)/2, (p0.y+e0.y)/2, (p1.x+e1.x)/2, (p1.y+e1.y)/2);
-        txt("INFISSI_FINESTRE", (p0.x+p1.x)/2 + v.nx*w.innerSide*0.32, (p0.y+p1.y)/2 + v.ny*w.innerSide*0.32, 0.08, op.code);
-        txt("INFISSI_FINESTRE", (p0.x+p1.x)/2 + ox - v.nx*w.innerSide*0.22, (p0.y+p1.y)/2 + oy - v.ny*w.innerSide*0.22, 0.08, `${Utils.fmtDim(op.width,st.unit)}x${Utils.fmtDim(op.height,st.unit)}`);
-      }
-    }
-
-    // 4. FURNITURE & BATHROOM FIXTURES (Exported as named CAD BLOCK/INSERT!)
-    for (const f of st.furniture) {
-      const deg = f.rotDeg || 0;
-      if (f.kind === "wc") insBlk("ARREDI", "BLK_WC", f.x, f.y, f.L, f.P, deg);
-      else if (f.kind === "bidet") insBlk("ARREDI", "BLK_BIDET", f.x, f.y, f.L, f.P, deg);
-      else if (f.kind === "sink") insBlk("ARREDI", f.sinkShape==="round" ? "BLK_UNIT_CIRC" : "BLK_LAVABO", f.x, f.y, f.L, f.P, deg);
-      else if (f.kind === "shower") insBlk("ARREDI", "BLK_DOCCIA", f.x, f.y, f.L, f.P, deg);
-      else if (f.kind === "desk") insBlk("ARREDI", "BLK_SCRIVANIA", f.x, f.y, f.L, f.P, deg);
-      else if ((f.kind === "table" && (f.variant === "round_110" || f.variant === "coffee_80")) || f.kind === "plant") insBlk("ARREDI", "BLK_UNIT_CIRC", f.x, f.y, f.L, f.L, deg);
-      else insBlk("ARREDI", ("OR_"+[f.kind,f.variant||f.family||"STD",Math.round(f.L*1000),Math.round(f.P*1000)].join("_")).toUpperCase().replace(/[^A-Z0-9_]/g,"_").slice(0,200), f.x, f.y, f.L, f.P, deg);
-    }
-
-    // 5. MEP & FIRE SAFETY SYMBOLS
-    for (const el of st.electrical) {
-      const lyr = el.layer || "IMPIANTI_LUCE";
-      const p = ProjectStore.getHostedWorld(el,st.walls);
-      const off = el.hostWallId ? Utils.getWallMountedOffset(p.wall, el.side, 0.10) : 0;
-      const ex = p.x + p.nx * off, ey = p.y + p.ny * off;
-      const symbolLength=el.kind==="radiator" && el.mat!=="Termoarredo" ?
-        Utils.clamp(Math.round(el.elements||8),2,30)/10 : el.L;
-      if (symbolLength && symbolLength > 0.25) box2D(lyr, ex, ey, symbolLength, 0.10, p.angle * 180 / Math.PI);
-      else circ(lyr, ex, ey, 0.06);
-    }
-
-    // 6. ROOM POLYLINES & ROOM LABELS
-    for (const rm of (st.rooms || [])) {
-      if (!rm.poly || rm.poly.length < 3) continue;
-      for (let i = 0; i < rm.poly.length; i++) {
-        const a = rm.poly[i], b = rm.poly[(i + 1) % rm.poly.length];
-        ln("VANI_LOCALI", a.x, a.y, b.x, b.y, "DASHED");
-      }
-      const m = Utils.computeRoomNetArea(rm, st.walls, st.columns);
-      txt("VANI_LOCALI", m.cx - 0.35, m.cy + 0.12, 0.11, rm.code);
-      txt("VANI_LOCALI", m.cx - 0.35, m.cy - 0.02, 0.09, `(${rm.use})`);
-      txt("VANI_LOCALI", m.cx - 0.35, m.cy - 0.16, 0.09, Utils.isRoomExternal(rm) ? `S=${m.netArea.toFixed(2)} mq (Est.)` : `S=${m.netArea.toFixed(2)} mq  V=${(m.netArea*(rm.height||st.roomHeight)).toFixed(2)} mc`);
-    }
-
-    // 7. IN-DRAWING SCHEDULES
-    if (ProjectStore.isLayerOn("ABACHI_2D") && st.walls.length) {
-      const tbData = Schedules.buildInDrawingTables(st);
-      let curY = tbData.yTop;
-      const rowH = 0.28, titleH = 0.34, gapY = 0.40;
-      for (const tbl of tbData.tables) {
-        const totW = tbl.cols.reduce((a, b) => a + b, 0);
-        const totH = titleH + rowH * (1 + tbl.rows.length);
-        const x0 = tbData.x0, x1 = x0 + totW, y0 = curY, y1 = curY - totH;
-        ln("ABACHI_2D", x0, y0, x1, y0); ln("ABACHI_2D", x1, y0, x1, y1);
-        ln("ABACHI_2D", x1, y1, x0, y1); ln("ABACHI_2D", x0, y1, x0, y0);
-        txt("ABACHI_2D", x0 + 0.06, y0 - titleH * 0.68, 0.12, tbl.title);
-        const allRows = [tbl.headers, ...tbl.rows];
-        for (let rIdx = 0; rIdx < allRows.length; rIdx++) {
-          const ry = y0 - titleH - rIdx * rowH;
-          ln("ABACHI_2D", x0, ry, x1, ry);
-          let cx = x0;
-          for (let cIdx = 0; cIdx < tbl.cols.length; cIdx++) {
-            if (rIdx === 0 && cIdx > 0) ln("ABACHI_2D", cx, y0 - titleH, cx, y1);
-            txt("ABACHI_2D", cx + 0.05, ry - rowH * 0.68, 0.10, allRows[rIdx][cIdx] || "");
-            cx += tbl.cols[cIdx];
-          }
-        }
-        curY -= (totH + gapY);
-      }
-    }
-
-    // 7. NORTH COMPASS ARROW (NORD_PROGETTO)
-    (() => {
-      const nx0 = (st.northPos && Number.isFinite(st.northPos.x)) ? st.northPos.x : (maxX + 0.85);
-      const ny0 = (st.northPos && Number.isFinite(st.northPos.y)) ? st.northPos.y : (maxY + 0.55);
-      const rad = ((st.northDeg || 0) * Math.PI) / 180;
-      const tipX = nx0 + Math.sin(rad) * 0.45, tipY = ny0 + Math.cos(rad) * 0.45;
-      circ("NORD_PROGETTO", nx0, ny0, 0.35);
-      ln("NORD_PROGETTO", nx0, ny0, tipX, tipY);
-      txt("NORD_PROGETTO", tipX + 0.08, tipY + 0.08, 0.16, `N ${Math.round(st.northDeg || 0)}°`);
-    })();
-
-    p(0,"ENDSEC"); p(0,"EOF");
-    return out.join("\n");
+    const st=ProjectStore.state;
+    const level=floor||ProjectStore.getAllFloorsData().find(f=>f.id===st.activeFloorId)||st;
+    const view={...level,height:level.height||st.roomHeight||2.7};
+    for(const k of ['walls','rooms','furniture','electrical','stairs','columns','openings'])view[k]=level[k]||[];
+    view.rooms=view.rooms.map(r=>({...r}));
+    Utils.autoNumberDuplicateRooms(view.rooms);
+    const scale=Number(document.getElementById('dxfScaleSel')?.value)||100;
+    return Cad19.write(Cad19.model(view,Cad19.standard(),scale));
   }
   // A floor is passed to the renderer as a read-only view. No switchFloor,
   // focus change, underlay reset, history event or implicit save.
@@ -1807,7 +1502,9 @@ const Exporters = (() => {
           throw new Error("Verifica copia non riuscita");
         return { status: "saved_verified", method: "file_picker", bytes: blob.size, filename };
       } catch (err) {
-        if (err && err.name === "AbortError") return { status: "cancelled", method: "file_picker", bytes: blob.size, filename };
+        if (err?.name === "AbortError") return { status: "cancelled", method: "file_picker", bytes: blob.size, filename };
+        Utils.toast("Copia non verificata. Conserva il file originale.",5000);
+        throw err;
       }
     }
     save(blob, filename, mimeType);
@@ -2055,6 +1752,8 @@ const Exporters = (() => {
     const mediaBundle = (typeof MediaStore !== "undefined" && MediaStore.exportProjectMediaBundle)
       ? await MediaStore.exportProjectMediaBundle(pid)
       : { format: "OpenRilievo_MediaBundle_v2", projectId: pid, expectedCount: 0, includedCount: 0, excludedCount: 0, isPartial: false, count: 0, items: [] };
+    if(ProjectStore.getActiveProjId()!==pid||st!==ProjectStore.state)throw Error('Rilievo cambiato durante il salvataggio');
+    ProjectStore.getAllFloorsData();
     const payload = { ...JSON.parse(JSON.stringify(st)), mediaBundle };
     const content = JSON.stringify(payload, null, 2);
     if (new Blob([content]).size > 48 * 1024 * 1024) return Utils.toast("Backup oltre 48 MiB. Riduci gli allegati.", 5000);
@@ -2072,33 +1771,8 @@ const Exporters = (() => {
     if (typeof window !== "undefined" && typeof window.__OPENRILIEVO_CLEAN_HTML__ === "string" && window.__OPENRILIEVO_CLEAN_HTML__.includes("<!DOCTYPE html>")) {
       return window.__OPENRILIEVO_CLEAN_HTML__;
     }
-    if (typeof document === "undefined" || !document.documentElement) return "";
-    const clone = document.documentElement.cloneNode(true);
-    if (clone.querySelectorAll) {
-      clone.querySelectorAll("script[src], link[href]").forEach(el => {
-        const attr = el.getAttribute("src") || el.getAttribute("href") || "";
-        if (/kaspersky|me\.kis\.v2\.scr|extension|chrome-extension|moz-extension/i.test(attr) || (el.tagName === "SCRIPT" && el.hasAttribute("src") && !attr.startsWith("./") && !attr.startsWith("blob:"))) {
-          el.remove();
-        }
-      });
-      const cspEl = clone.querySelector('meta[http-equiv="Content-Security-Policy"]');
-      if (cspEl) {
-        cspEl.setAttribute("content", "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';");
-      }
-      const c2d = clone.querySelector("#canvas2D");
-      if (c2d) { c2d.removeAttribute("width"); c2d.removeAttribute("height"); }
-      ["overlay3DLabels", "projectsList", "recentProjectsBox", "recentPopoverList", "fbHistoryBox", "inspBody", "tblStoreys", "tblRooms", "tblWalls", "tblMEP", "tblRoomsControls", "tblWallsControls", "schedKPI", "dockFlyout", "selRoom360", "wpDetectedList", "dxfLayersBox", "mlStatusText"].forEach(id => {
-        const el = clone.querySelector("#" + id);
-        if (el) el.innerHTML = id === "overlay3DLabels" ? '<svg id="svg3DDims"></svg>' : "";
-      });
-      ["inputProjName", "fbText", "cmdInput", "scSearchCap"].forEach(id => {
-        const el = clone.querySelector("#" + id);
-        if (el) { el.removeAttribute("value"); if ("value" in el) el.value = ""; if (el.tagName === "TEXTAREA") el.textContent = ""; }
-      });
-      clone.querySelectorAll(".modal-backdrop, #inspector, #miniMenu, #wallPopover, #parapetFigureMenu, #objStyleMenu, #recentPopover, #cmdBar, #cmdChips, #hud360Bar, #kitchenDrawHud, #closeWallHud, #wallJoinHud, #openingReviewHud, #tourOverlay, #tourCard").forEach(el => el.classList.remove("open"));
-      const t = clone.querySelector("#toast"); if (t) { t.classList.remove("show"); t.textContent = ""; }
-    }
-    return "<!DOCTYPE html>\n" + (clone.outerHTML || "");
+    // A live document may contain survey data. Never copy it as a distribution.
+    throw Error("Copia pulita non disponibile. Usa il file originale della distribuzione.");
   }
   const downloadSelfHTML = () => {
     UI.closeModals();
@@ -2260,7 +1934,8 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
 <tr><td>Strutture &amp; Scale</td><td>Pilastri, Colonne, Parapetti (Muratura/Ringhiera/Vetro), Vani Scala (1 rampa, 2 rampe U/L)</td><td>IfcColumn / IfcRailing / IfcStair</td></tr></table>
 <h2>6. Formati di Esportazione Aperti</h2>
 <div class="box"><b>IFC4X3_ADD2</b> (modello completo) • <b>IFC4 Termico</b> (solo involucro) • <b>gbXML</b> (analisi energetica) • <b>DXF</b> (blocchi nominati e layer UNI/CEI) • <b>Tavola PDF</b> • <b>CSV</b> • <b>OBJ</b> • <b>Pacchetto ZIP completo</b>.</div>
-<scr` + `ipt>window.onload=()=>setTimeout(()=>window.print(),250);<\/scr` + `ipt></body></html>`);
+</body></html>`);
+    win.addEventListener("load",()=>setTimeout(()=>win.print(),250),{once:true});
     win.document.close();
   }
   function printFascicoloPA() {

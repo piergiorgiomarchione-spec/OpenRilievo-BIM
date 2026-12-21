@@ -1,5 +1,6 @@
 const WalkScanner = (() => {
-  const round5cm = v => +(Math.round(v * 20) / 20).toFixed(2);
+  const round5cm=Utils.round5cm;
+  let sequence=0;
   let stream = null, running = false, raf = null, stepIdx = 0;
   let scanned = { walls: [], openings: [], furniture: [], L: 0, P: 0, H: 2.70 };
 
@@ -42,13 +43,16 @@ const WalkScanner = (() => {
     if (running) raf = requestAnimationFrame(drawHUD);
   }
   async function start() {
+    const session=++sequence;
     running = true; stepIdx = 0; scanned = { walls: [], openings: [], furniture: [], L: 0, P: 0, H: 2.70 };
     document.getElementById("scanLog").innerHTML = "";
     const hasXR = !!(navigator.xr);
-    document.getElementById("scanStatus").textContent = hasXR ? "Attivo • WebXR LiDAR + Camera" : "Attivo • Camera / Walk-Through";
+    document.getElementById("scanStatus").textContent = hasXR ? "Simulazione • Camera" : "Simulazione • Percorso guidato";
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        if(session!==sequence||!running){nextStream.getTracks().forEach(t=>t.stop());return}
+        stream=nextStream;
         document.getElementById("scanVideo").srcObject = stream;
         log("Fotocamera posteriore avviata. Cammina e premi '➕ Rileva Parete / Oggetto' sui target.");
       } catch (_) {
@@ -75,22 +79,22 @@ const WalkScanner = (() => {
   }
   async function importToProject() {
     const L = round5cm(scanned.L || 4.50), P = round5cm(scanned.P || 3.80), H = round5cm(scanned.H || 2.70);
-    const st = ProjectStore.state;
-    if (!st.isDemo && st.walls.length > 0 && !(await UI.askConfirm("📱 Demo AR / LiDAR", "Sostituire il rilievo attuale con la scansione demo? (Puoi usare Annulla ↶)", "Importa"))) return;
-    ProjectStore.snapshot();
-    const layers = {}; for (const l of LAYERS_DEF) layers[l.id] = l.defaultOn!==false;
-    const wIds = [Utils.uid("w"), Utils.uid("w"), Utils.uid("w"), Utils.uid("w")];
-    ProjectStore.state = {
-      isDemo: false, name: "Rilievo LiDAR/AR", unit: "m", roomHeight: H,
-      station360: { x: L/2, y: P/2, z: 1.50 }, layers,
-      walls: [
-        { id: wIds[0], globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: 0, x2: L, y2: 0, thickness: 0.30, height: H, wallType: "external", thicknessKnown: true, stratigraphy: "Rilevata LiDAR", innerSide: 1 },
-        { id: wIds[1], globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: L, y1: 0, x2: L, y2: P, thickness: 0.30, height: H, wallType: "external", thicknessKnown: true, stratigraphy: "Rilevata LiDAR", innerSide: 1 },
-        { id: wIds[2], globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: L, y1: P, x2: 0, y2: P, thickness: 0.10, height: H, wallType: "partition", thicknessKnown: true, stratigraphy: "Rilevata LiDAR", innerSide: 1 },
-        { id: wIds[3], globalId: Utils.ifcGuid(), ifcClass: "IfcWall", x1: 0, y1: P, x2: 0, y2: 0, thickness: 0.10, height: H, wallType: "partition", thicknessKnown: true, stratigraphy: "Rilevata LiDAR", innerSide: 1 }
-      ],
-      columns: [],
-      rooms: [{ id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace", code: "VANO 01", use: "Rilievo LiDAR", floorMat: "parquet", height: H, poly: [{x:0,y:0},{x:L,y:0},{x:L,y:P},{x:0,y:P}] }],
+    const current=ProjectStore.state;
+    if(ProjectStore.wallsLocked)return Utils.toast("Sblocca prima le pareti.");
+    if(!current.isDemo&&(current.walls.length||current.rooms.length||current.floors?.length>1)){
+      if(!await UI.askConfirm("Esempio di scansione","Salvare il rilievo corrente e aprire la simulazione in un nuovo progetto?","Continua"))return;
+      if(current!==ProjectStore.state)return;
+      const result=await ProjectStore.saveNow(false);
+      if(!result?.ok||current!==ProjectStore.state)return Utils.toast("Salva prima una copia del rilievo.");
+    }
+    const st=ProjectStore.resetEmptyImmediate({roomHeight:H});
+    st.isDemo=false;st.name="Esempio scansione simulata";
+    st.station360={x:L/2,y:P/2,z:1.5};
+    const created=ProjectStore.addRoomWithSharedWalls([{x:0,y:0},{x:L,y:0},{x:L,y:P},{x:0,y:P}],
+      {rNum:1,code:"VANO 01",use:"Simulazione",H,mat:"parquet"});
+    if(!created?.room||st.walls.length!==4)return Utils.toast("Controlla il contorno della simulazione");
+    const wIds=st.walls.map(w=>w.id);
+    Object.assign(st,{
       openings: scanned.openings.map(o => ({
         id: Utils.uid("op"), globalId: Utils.ifcGuid(), ifcClass: o.kind==="door"?"IfcDoor":"IfcWindow",
         kind: o.kind, code: o.code, hostWallId: wIds[o.wallIdx], distanceFromStart: round5cm(((o.wallIdx%2===0?L:P)-o.width)/2),
@@ -103,13 +107,16 @@ const WalkScanner = (() => {
         x: round5cm(L * (i===0 ? 0.45 : 0.72)), y: round5cm(P * (i===0 ? 0.78 : 0.35)), z: 0,
         L: f.L, P: f.P, H: f.H, rotDeg: 0
       }))
-    };
+    });
+    ProjectStore.getAllFloorsData();
     close(); ProjectStore.setSelected(null); ProjectStore.emit("lidar_import"); Plan2D.fitView();
-    Utils.toast(`Rilievo LiDAR importato (${L.toFixed(2)}×${P.toFixed(2)}m, snap 5 cm)!`);
+    Utils.toast(`Esempio simulato importato (${L.toFixed(2)}×${P.toFixed(2)}m, snap 5 cm)!`);
   }
   function close() {
+    ++sequence;
     running = false; if (raf) cancelAnimationFrame(raf);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    document.getElementById("scanVideo").srcObject=null;
     UI.closeModals();
   }
   return { start, detectStep, reset, importToProject, close, round5cm };

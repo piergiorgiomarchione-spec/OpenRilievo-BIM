@@ -1,3 +1,8 @@
+## v1.0.24 · 21 dicembre 2026
+
+- Controlli sui file salvati, esportazioni IFC e DXF, interazioni, foto e comandi vocali.
+- [Note di prova e limiti](docs/v1.0.24.md).
+
 ## v1.0.23 · 21 dicembre 2026
 
 - Corretto il test dei download consecutivi. I backup riaperti conservano anche le etichette dei prospetti.

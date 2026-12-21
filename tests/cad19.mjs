@@ -1,3 +1,5 @@
+import {tmpdir} from "node:os";
+import {join as tempJoin} from "node:path";
 // Regressioni su copie locali della demo, eseguite da root con Playwright.
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
@@ -24,7 +26,7 @@ for(const width of [390,1280]){
  assert(await page.isVisible('#canvas19 svg'))
  const out=await get('export')
  assert.match(out.toString(),/AcDbAlignedDimension/);assert(!/davanzale/i.test(out.toString()))
- await fs.writeFile('/tmp/OR19_CAD_'+width+'.dxf',out)
+ await fs.writeFile(tempJoin(tmpdir(),'OR19_CAD_')+width+'.dxf',out)
  await cmd('step3');await page.fill('#n_MURI','STUDIO_PARETI');await page.press('#n_MURI','Tab');await cmd('save')
  await click('.out19');await page.waitForSelector('dialog.or19',{state:'detached'});await go('cad');await cmd('step3');assert.equal(await page.inputValue('#n_MURI'),'STUDIO_PARETI')
  const data=(await get('export')).toString()
@@ -36,14 +38,14 @@ for(const width of [390,1280]){
  await click('.out19');await page.waitForSelector('dialog.or19',{state:'detached'});await go('qty');await check()
  const qty=await get('export')
  assert(qty.toString().includes('Totale piano'))
- await fs.writeFile('/tmp/OR19_Quantita_'+width+'.csv',qty)
+ await fs.writeFile(tempJoin(tmpdir(),'OR19_Quantita_')+width+'.csv',qty)
  await cmd('step1');await page.fill('#coats','3');await page.press('#coats','Tab')
  assert((await get('export')).toString().includes('Pittura'))
  await click('.out19');await page.waitForSelector('dialog.or19',{state:'detached'});await go('doc');await check()
  assert.match(await page.innerText('#summary19'),/89,54.*4,76/)
  await cmd('step2');await click('#ok19')
  const doc=await get('export');assert(doc.toString().includes('Docfa_Poligoni'))
- await fs.writeFile('/tmp/OR19_DOCFA_'+width+'.dxf',doc)
+ await fs.writeFile(tempJoin(tmpdir(),'OR19_DOCFA_')+width+'.dxf',doc)
  await click('.out19')
  const result=await page.evaluate(()=>{
   const st=ProjectStore.state;
@@ -55,7 +57,7 @@ for(const width of [390,1280]){
  assert.deepEqual(result,[.5,0,0])
  await page.evaluate(()=>ProjectStore.resetDemo(2));await go('cad')
  const zz=await get('all');assert.equal(zz.readUInt16LE(0),0x4b50)
- await fs.writeFile('/tmp/OR19_Piani_'+width+'.zip',zz)
+ await fs.writeFile(tempJoin(tmpdir(),'OR19_Piani_')+width+'.zip',zz)
  assert.deepEqual(errors,[]);await page.close();console.log(width,'px · DXF, profili, materiali, quantità, poligoni, aggancio e ZIP OK')
 }
 }finally{await b.close()}

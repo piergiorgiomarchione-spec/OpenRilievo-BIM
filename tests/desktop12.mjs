@@ -1,7 +1,8 @@
+import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";import assert from "node:assert/strict";(async()=>{
 let b=await chromium.launch({executablePath:process.env.CHROME||undefined});try{
  const p=await b.newPage({viewport:{width:1440,height:800}});let errors=[];p.on('pageerror',err=>errors.push(err.message));p.on('pageerror',e=>console.log("error",e.message,e.stack.slice(0,200)));p.setDefaultTimeout(4000);
- await p.goto('file://'+process.cwd()+'/app.html');await p.click('#btnLaunchExpert');await p.evaluate(()=>{document.querySelector("#surveyFlow[open]")?.close();ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});document.querySelector("#btnPickWallChain").click()});
+ await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchExpert');await p.evaluate(()=>{document.querySelector("#surveyFlow[open]")?.close();ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});document.querySelector("#btnPickWallChain").click()});
  const m=p.mouse;await m.click(380,380);await m.move(600,380);await p.keyboard.type('3,50');await p.keyboard.press('Enter');await m.move(600,160);await p.keyboard.type('2,15');await p.click('#btnWallCommit');await m.move(700,300);await m.click(650,300);
  assert.deepEqual(await p.evaluate(()=>ProjectStore.state.walls.map(w=>Math.round(Math.hypot(w.x2-w.x1,w.y2-w.y1)*100))),[350,215]);console.log('chain',await p.evaluate(()=>[ProjectStore.state.walls.map(w=>[w.x1,w.y1,w.x2,w.y2]),document.querySelector('#wallDrawHud').className]));
  console.log(await p.evaluate(()=>{ProjectStore.resetDemo();Plan2D.fitView();return [Desktop12.missing().map(r=>r.use),VoiceCmd.run("controsoffitto a lastre quota 2,40 vano 1"),ProjectStore.state.rooms[0].hcs]}));

@@ -1,11 +1,15 @@
-// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM v1.0.23)
+import {tmpdir} from "node:os";
+import {join as tempJoin} from "node:path";
+import {readFileSync as versionFile} from "node:fs";
+const releaseTag=JSON.parse(versionFile("src/manifest.json","utf8")).version;
+// tests/run-tests.mjs — Automated QA, Regression & IFC4X3/gbXML E2E Test Suite (OpenRilievo BIM versione corrente)
 import fs from "node:fs";
 import vm from "node:vm";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
-console.log("=== OpenRilievo BIM v1.0.23 Automated Test Suite ===");
+console.log("=== OpenRilievo BIM " + releaseTag + " Automated Test Suite ===");
 
 const landingHtml = fs.readFileSync("index.html", "utf8");
 const landingSrc = fs.readFileSync("src/landing.html", "utf8");
@@ -52,7 +56,7 @@ assert.equal(pwaMan.start_url, "./app.html", "PWA start_url must launch ./app.ht
 const swTxt = fs.readFileSync("sw.js", "utf8");
 assert.ok(swTxt.includes("CACHE_PREFIX") && swTxt.includes("k.startsWith(CACHE_PREFIX)") && swTxt.includes("./app.html"), "sw.js must scope cache cleanup and precache ./app.html");
 const wfTxt = fs.readFileSync(".github/workflows/build-app.yml", "utf8");
-assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.23.html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.23.html || true"), "CI workflow must enforce strict git diff gate without bypass");
+assert.ok(wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_" + releaseTag + ".html") && !wfTxt.includes("git diff --exit-code index.html app.html OpenRilievo_BIM_" + releaseTag + ".html || true"), "CI workflow must enforce strict git diff gate without bypass");
 console.log("✔ [4/20] PWA, governance, migration docs & strict CI gate OK");
 
 const noop = () => {};
@@ -111,7 +115,7 @@ const coreFiles = [
   "src/modules/07_ProjectStore.js", "src/modules/08_MediaStore.js", "src/modules/15_Schedules.js",
   "src/modules/16_Exporters.js", "src/modules/22_CadastralAI.js", "src/modules/19_VoiceCmd.js",
   "src/modules/26_GuidedTour.js",
-  "src/modules/27_ControlManage.js","src/modules/31_Envelope.js"
+  "src/modules/27_ControlManage.js","src/modules/31_Envelope.js","src/modules/35_Clip.js","src/modules/36_Cad.js"
 ];
 const bundleSrc = coreFiles.map((p) => stamp(fs.readFileSync(p, "utf8"))).join("\n") + "\n;globalThis.__EXPORT = { Security, SiteClimate, Utils, ProjectStore, MediaStore, Exporters, Schedules, CadastralAI, VoiceCmd, GuidedTour, ControlManage, Envelope, CheckRC, VillaTools };";
 const vctx = vm.createContext(Object.assign(sandbox,{btoa,atob,TextDecoder,Blob}));
@@ -197,12 +201,12 @@ const snap1 = Exporters.buildReleaseSnapshot(true), snap2 = Exporters.buildRelea
 assert.equal(snap1.manifest.files.length, 8);
 for (let i = 0; i < snap1.manifest.files.length; i++) assert.equal(snap1.manifest.files[i].sha256, snap2.manifest.files[i].sha256);
 assert.ok(snap1.files.ifc4x3.content.includes("Bianchi") && !snap1.files.ifc4x3.content.includes("IFCPERSON($,'Marchione'"));
-fs.writeFileSync("/tmp/demo_v155.ifc", snap1.files.ifc4x3.content, "utf8");
-fs.writeFileSync("/tmp/demo_v155_thermal.ifc", snap1.files.ifc4Thermal.content, "utf8");
-fs.writeFileSync("/tmp/demo_v155_gbxml.xml", snap1.files.gbxml.content, "utf8");
-fs.writeFileSync("/tmp/demo_v155.dxf", snap1.files.dxf.content, "utf8");
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v155.ifc"], { encoding: "utf8" })).ok, true);
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/demo_v155_thermal.ifc"], { encoding: "utf8" })).ok, true);
+fs.writeFileSync(tempJoin(tmpdir(),'demo_v155.ifc'), snap1.files.ifc4x3.content, "utf8");
+fs.writeFileSync(tempJoin(tmpdir(),'demo_v155_thermal.ifc'), snap1.files.ifc4Thermal.content, "utf8");
+fs.writeFileSync(tempJoin(tmpdir(),'demo_v155_gbxml.xml'), snap1.files.gbxml.content, "utf8");
+fs.writeFileSync(tempJoin(tmpdir(),'demo_v155.dxf'), snap1.files.dxf.content, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'demo_v155.ifc')], { encoding: "utf8" })).ok, true);
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'demo_v155_thermal.ifc')], { encoding: "utf8" })).ok, true);
 console.log("✔ [9/20] P0.6/P0.7 Elevator auto-floors, decoupled JSON, 8/8 SHA-256 & model author separation OK");
 
 ProjectStore.resetDemo();
@@ -225,12 +229,12 @@ ProjectStore.state.walls = [
 ProjectStore.state.rooms = [{ id: "rm_p1", globalId: Utils.ifcGuid(), code: "VANO 02", use: "Camera", floorMat: "parquet", height: 2.70, poly: [{x:0,y:0},{x:2.20,y:0},{x:2.20,y:3.40},{x:0,y:3.40}] }];
 ProjectStore.emit("setback_test");
 const ifcSetback = Exporters.buildIFC4X3String();
-fs.writeFileSync("/tmp/setback_v155.ifc", ifcSetback, "utf8");
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/setback_v155.ifc"], { encoding: "utf8" })).ok, true);
+fs.writeFileSync(tempJoin(tmpdir(),'setback_v155.ifc'), ifcSetback, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'setback_v155.ifc')], { encoding: "utf8" })).ok, true);
 assert.ok(ifcSetback.includes("Copertura VANO 01") && ifcSetback.includes("7.48"));
 console.log("✔ [10/20] Setback multi-storey IFC (exact 7.48 m² residual roof) OK");
 
-const gbXml = fs.readFileSync("/tmp/demo_v155_gbxml.xml", "utf8");
+const gbXml = fs.readFileSync(tempJoin(tmpdir(),'demo_v155_gbxml.xml'), "utf8");
 assert.ok(gbXml.includes("<ZipcodeOrPostalCode>20121</ZipcodeOrPostalCode>") && !gbXml.includes("<SpaceBoundary/>") && gbXml.includes('surfaceType="Roof"'));
 assert.equal(Utils.getWallThermalSemantic({ wallType: "boundary", thermalBoundary: "unknown" }).gbSurfaceType, "InteriorWall");
 assert.equal(CadastralAI.fuzzyMatchDocfaWord("BAGNO").label, "Bagno");
@@ -282,8 +286,8 @@ assert.ok(Math.abs(ProjectStore.state.openings[0].distanceFromStart - 4.0) < 0.0
 const arcSegs = ProjectStore.addArcWall({ x: 0, y: 4 }, { x: 4, y: 4 }, { x: 2, y: 5.2 }, { wallType: "external", thickness: 0.30, referenceLine: "outer" });
 assert.ok(arcSegs.length >= 4, "Arc wall must create smooth faceted segments");
 const ifcV159 = Exporters.buildIFC4X3String();
-fs.writeFileSync("/tmp/v159_fili_fissi.ifc", ifcV159, "utf8");
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v159_fili_fissi.ifc"], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
+fs.writeFileSync(tempJoin(tmpdir(),'v159_fili_fissi.ifc'), ifcV159, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'v159_fili_fissi.ifc')], { encoding: "utf8" })).ok, true, "IFC4X3 with mixed referenceLines & arc wall must pass with 0 errors");
 assert.ok(html.includes('id="btnPickWallArc"') && html.includes('id="toolsPopover"') && html.includes('id="modalMisuraCasa"') && landingHtml.includes('id="foto-parete"'), "v1.59 UI & landing markers must exist");
 console.log("✔ [13/20] v1.59_2026 Fili Fissi, Muro ad Arco, Riunificazione 1.3a+1.3b->1.3, Abachi 2D & IFC4X3 PASSED");
 // [14/20] v1.0.6: Finestre Legno/PVC/Alluminio + Singolo/Doppio/Triplo in IFC4X3 & IFC4 Termico, Armadio +/- ante, Cucina pensili + specchia moduli, HVAC BTU/Volume
@@ -296,10 +300,10 @@ const ifc160 = Exporters.buildIFC4X3String();
 const ifc160T = Exporters.buildIFC4ThermalString();
 assert.ok(ifc160.includes("OR_WindowThermalSpec") && ifc160.includes("LEGNO") && ifc160.includes("triplo"), "IFC4X3 must include window frame/glass/shutter specs");
 assert.ok(ifc160T.includes("Pset_WindowCommon") && ifc160T.includes("ThermalTransmittance"), "IFC4 Thermal must include Pset_WindowCommon ThermalTransmittance");
-fs.writeFileSync("/tmp/v160_full.ifc", ifc160, "utf8");
-fs.writeFileSync("/tmp/v160_thermal.ifc", ifc160T, "utf8");
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v160_full.ifc"], { encoding: "utf8" })).ok, true, "v1.60 IFC4X3 must pass with 0 errors");
-assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", "/tmp/v160_thermal.ifc"], { encoding: "utf8" })).ok, true, "v1.60 IFC4 Thermal must pass with 0 errors");
+fs.writeFileSync(tempJoin(tmpdir(),'v160_full.ifc'), ifc160, "utf8");
+fs.writeFileSync(tempJoin(tmpdir(),'v160_thermal.ifc'), ifc160T, "utf8");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'v160_full.ifc')], { encoding: "utf8" })).ok, true, "v1.60 IFC4X3 must pass with 0 errors");
+assert.equal(JSON.parse(execFileSync("python3", ["scripts/validate-ifc.py", tempJoin(tmpdir(),'v160_thermal.ifc')], { encoding: "utf8" })).ok, true, "v1.60 IFC4 Thermal must pass with 0 errors");
 const wFu = ProjectStore.state.furniture.find(f => f.kind === "wardrobe");
 const beforeL = wFu.L;
 ProjectStore.addWardrobeDoor(wFu.id, "dx", 0.60);
@@ -426,13 +430,13 @@ assert.ok(fs.existsSync("examples/DemoCameraReale.jpg"), "examples/DemoCameraRea
 console.log("✔ [18/20] v1.0.6 LTS Bugfix: WebGL3D Mobile Fix, WallPhoto Strict, Door Rule, Compact Menu, Tab Order & Mobile CTA PASSED");
 
 // [19/20] v1.0.6 UX & Field Fixes: Compact Square Launcher, 3D Triangular Arrow, Strict Fire-Red & Fancoil Height Clamp, iPhone Floor Protection & DWG Gray-Fill Vectorization
-assert.ok(markup.includes('class="ml-shell"') && markup.includes('<footer class="ml-v3-aedes" aria-disabled="true"><strong>AEDES</strong> - rilievo nell’emergenza sismica (in sviluppo)</footer>'), "v1.0.23 white launcher must preserve ml-shell and non-operational AeDES footer");
+assert.ok(markup.includes('class="ml-shell"') && markup.includes('<footer class="ml-v3-aedes" aria-disabled="true"><strong>AEDES</strong> - rilievo nell’emergenza sismica (in sviluppo)</footer>'), "" + releaseTag + " white launcher must preserve ml-shell and non-operational AeDES footer");
 assert.ok(html.includes("pTip.x, z1, -pTip.y") && html.includes("MAX_REAL_H") && html.includes("clampPhysicalBox"), "3D entrance arrow must use triangular prism and WallPhoto must enforce physical fancoil height limits");
 assert.ok(html.includes("hasGrayCadFill") && html.includes("needScaleFactor"), "CadastralAI must detect gray CAD wall fills and auto-scale uncalibrated DWG JPG plans");
 assert.ok(html.includes("Elimina Vano") && html.includes("room_restore"), "iPhone room/floor safeguard (delete confirm + empty-room tap restore) must be present");
 const snapVer = Exporters.buildReleaseSnapshot();
-assert.ok(snapVer.files.ifc4x3.name.includes("_v1.0.23_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_v1.0.23_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag v1.0.23");
-assert.ok(snapVer.files.ifc4x3.content.includes("_v1.0.23_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_v1.0.23_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag v1.0.23");
+assert.ok(snapVer.files.ifc4x3.name.includes("_" + releaseTag + "_IFC4X3.ifc") && snapVer.files.ifc4Thermal.name.includes("_" + releaseTag + "_IFC4_Termico.ifc"), "Exported IFC filenames must always include version tag " + releaseTag + "");
+assert.ok(snapVer.files.ifc4x3.content.includes("_" + releaseTag + "_IFC4X3.ifc") && snapVer.files.ifc4Thermal.content.includes("_" + releaseTag + "_IFC4_Termico.ifc"), "IFC FILE_NAME headers must include version tag " + releaseTag + "");
 console.log("✔ [19/20] v1.0.6 UX & Field Fixes: Square Launcher, 3D Arrow, WallPhoto Fancoil/Fire, iPhone Floor, DWG JPG & Versioned IFC Filenames PASSED");
 
 // [20/20] v1.0.6 Full Audit Regressions (All 5 points of Correzioni_Neon_103.md)
@@ -692,7 +696,7 @@ assert.ok(fs.existsSync("guida-offline.html") && fs.readFileSync("sw.js", "utf8"
 assert.ok(html.includes('id="btnPaModeToggle"') && html.includes('id="bbRoom"') && html.includes("Crea vano") && html.includes("Aggiungi apertura") && !html.includes('id="btnBasicActQty"') && html.includes('id="btnQuickRoom"'), "Basic: PA mode, responsive room controls, one quality action");
 
 
-// 20k. v1.0.23 Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 8-step tour, white launcher
+// 20k. versione corrente Masterprompt v3 Regressions: PDF strict scale & FormXob CTM, 17MiB portable photo backup, atomic rollback, 8-step tour, white launcher
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:500 H=2.70 m").scaleDenom, null, "1:500 MUST NOT match 1:50");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:1000 H=2.70 m").scaleDenom, null, "1:1000 MUST NOT match 1:100");
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:2000 H=2.70 m").scaleDenom, null, "1:2000 MUST NOT match 1:200");
@@ -708,8 +712,8 @@ assert.equal(Exporters.crc32(new TextEncoder().encode("123456789")), 0xCBF43926,
   assert.ok(zipBlob && zipBlob.size > 40, "buildPortableZipBlob must build valid ZIP blob using shared crc32");
   const ifcFull = Exporters.buildIFC4X3String();
   const ifcTh = Exporters.buildIFC4ThermalString();
-  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - 1.0.23"), "IFC4X3 FILE_NAME must use single-source version 1.0.23 with no 1.0.6 residue");
-  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - 1.0.23"), "IFC4 Thermal FILE_NAME must use single-source version 1.0.23 with no 1.0.6 residue");
+  assert.ok(!ifcFull.includes("1.0.6") && ifcFull.includes("OpenRilievo - OpenRilievo BIM - " + releaseTag.slice(1) + ""), "IFC4X3 FILE_NAME must use single-source version " + releaseTag.slice(1) + " with no 1.0.6 residue");
+  assert.ok(!ifcTh.includes("1.0.6") && ifcTh.includes("OpenRilievo - OpenRilievo BIM - " + releaseTag.slice(1) + ""), "IFC4 Thermal FILE_NAME must use single-source version " + releaseTag.slice(1) + " with no 1.0.6 residue");
 }
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:100 H=2.70 m").scaleDenom, 100);
 assert.equal(CadastralAI.extractDocfaScaleStrict("PROVA Scala 1:200 H=3.15 m").scaleDenom, 200);
@@ -736,9 +740,9 @@ const voiceOpening=ProjectStore.state.openings[0];
 assert.equal(voiceOpening.width,1.4);
 assert.equal(voiceOpening.height,1.6);
 assert.equal(ProjectStore.state.walls.find(w=>w.id===voiceOpening.hostWallId).wallCode,'1.1');
-assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "v1.0.23 launcher archive, WallPhoto save/export & portable ZIP must exist");
+assert.ok(html.includes('id="btnLauncherArchive"') && html.includes('id="btnWpSaveRect"') && html.includes('id="btnWpExportJpg"') && html.includes('downloadPortableZipWithPhotos'), "" + releaseTag + " launcher archive, WallPhoto save/export & portable ZIP must exist");
 
-console.log("✔ [20/20] v1.0.23 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
+console.log("✔ [20/20] " + releaseTag + " FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Opening/HVAC Sanitizer, Strict Economic ND/Simulazione, Isolated Guided 4x3, WCAG & Mobile Anti-Overflow");
 
 // Release candidate checks on the assembled modules.
 {
@@ -788,7 +792,7 @@ console.log("✔ [20/20] v1.0.23 FULL AUDIT REGRESSIONS PASSED: P0 VoiceCmd, Ope
  console.log('RC2 OK · demo, scale, aperture, involucro multipiano e bilancio di massa')
 }
 
-// v1.0.23. Regressioni su salvati, configuratore e geometria delle rampe.
+// versione corrente. Regressioni su salvati, configuratore e geometria delle rampe.
 {
  const {VillaTools}=vctx.__EXPORT;
  const wall={id:"w1",x1:0,x2:6,y1:0,y2:0,thickness:.25};

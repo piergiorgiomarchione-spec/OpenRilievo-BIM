@@ -23,7 +23,7 @@ const SurveyFlow=(()=>{
      await new Promise(resolve=>{consent.onclose=resolve;consent.showModal()});
      consent.remove();
      if(!d.open||consent.returnValue!=="yes"||UI.isPaMode?.())return;
-     d.rec?.abort();const r=d.rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+     d.rec?.abort();let r;try{r=d.rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)()}catch{by("sfMessage").textContent="Dettatura non disponibile";return}
      r.lang="it-IT";r.interimResults=true;
      r.onresult=e=>{
        if(!d.open||r!==d.rec)return;
@@ -33,12 +33,13 @@ const SurveyFlow=(()=>{
      };
      r.onerror=()=>{if(d.open&&r===d.rec)by("sfMessage").textContent="Voce non disponibile. Digita il dato."};
      r.onend=()=>b.textContent="🎙 Parla";
-     b.textContent="In ascolto…";r.start();
+     b.textContent="In ascolto…";try{r.start()}catch{b.textContent="🎙 Parla";by("sfMessage").textContent="Dettatura non disponibile. Scrivi il dato."}
    };
  }
+ function skipped(){try{return localStorage.getItem("or.skipPractice")==="1"}catch{return false}}
  function start(force=false){
    const st=ProjectStore.state;
-   if(by("surveyFlow")||(!force&&(st.walls.length||st.practice?.type||localStorage.getItem("or.skipPractice")==="1")))return;
+   if(by("surveyFlow")||(!force&&(st.walls.length||st.practice?.type||skipped())))return;
    document.querySelector("#introVilla button")?.click();
    const d=panel("Dati progetto",`
 <label class="projLabel">Nome del rilievo<input id="sfName" autocomplete="off" name="titoloRilievo" maxlength="120" type="text" placeholder="Es. Alloggio B · Piano 1"></label>
@@ -80,8 +81,8 @@ const SurveyFlow=(()=>{
 
    by("sfNow").onclick=()=>d.close();by("sfNow").hidden=true;
    by("sfBack").textContent=force?"Annulla":"Salta";
-   by("sfSkip").checked=localStorage.getItem("or.skipPractice")==="1";
-   by("sfSkip").onchange=e=>localStorage.setItem("or.skipPractice",e.target.checked?"1":"0");
+   by("sfSkip").checked=skipped();
+   by("sfSkip").onchange=e=>{try{localStorage.setItem("or.skipPractice",e.target.checked?"1":"0")}catch{by("sfMessage").textContent="Preferenze non disponibili."}};
 
    let choices=[],gps=null,request=0,proposta=null;
    const elenco=by('sfElenco'),locate=by('sfGPS'),notice=by('sfGeoInfo'),accept=by('sfUseGPS');
@@ -95,10 +96,12 @@ const SurveyFlow=(()=>{
      elenco.textContent=on?'Chiudi elenco':'Elenco Comuni';
    }
    function resetGPS(){
-     ++request;gps=null;proposta=null;notice.textContent='';by("sfConfirmGPS").hidden=true;locate.disabled=false;
+     ++request;gps=null;proposta=null;notice.textContent='';by("sfConfirmGPS").hidden=true;locate.disabled=UI.isPaMode();
    }
    function rows(list,index,show){
-     choices=list;
+     choices=list.slice(0,100);
+     if(index>=100){choices[99]=list[index];index=99}
+     if(list.length>100)notice.textContent="Primi 100 risultati. Scrivi alcune lettere del Comune per restringere la ricerca.";
      const frag=document.createDocumentFragment();
      for(const c of choices)frag.append(new Option(c[0]+' ('+c[1]+') · '+c[3],c[3]));
      choice.replaceChildren(frag);choice.selectedIndex=index;mostra(show&&!!choices.length);info();
@@ -121,25 +124,27 @@ const SurveyFlow=(()=>{
      if(proposta||locate.disabled)resetGPS();
      if(!choice.hidden){mostra(false);return}
      const old=choices[choice.selectedIndex];
-     const all=SiteClimate.getAllComuni().slice().sort((a,b)=>a[0].localeCompare(b[0],'it')||a[1].localeCompare(b[1]));
+     const all=(city.value.trim()?SiteClimate.searchComuni(city.value.trim(),101):SiteClimate.getAllComuni().slice()).sort((a,b)=>a[0].localeCompare(b[0],'it')||a[1].localeCompare(b[1]));
      rows(all,old?all.findIndex(c=>c[3]===old[3]):-1,true);
      choice.focus();
      try{if(choice.showPicker)choice.showPicker()}catch(e){}
    };
+   locate.disabled=UI.isPaMode();
    locate.onclick=()=>{
+     if(UI.isPaMode())return;
      resetGPS();
      if(!window.isSecureContext||!navigator.geolocation){notice.textContent='GPS non disponibile in questa pagina. Usa l’elenco offline o apri l’app in HTTPS.';return}
      const n=request;locate.disabled=true;notice.textContent='Ricerca posizione…';
-     const live=()=>d.open&&n===request&&st===ProjectStore.state;
+     const live=()=>!UI.isPaMode()&&d.open&&n===request&&st===ProjectStore.state;
      const fail=e=>{
        if(!live())return;
-       locate.disabled=false;
+       locate.disabled=UI.isPaMode();
        notice.textContent=(e?.code===1?'Permesso GPS negato. ':e?.code===3?'Tempo GPS scaduto. ':'GPS non disponibile. ')+'Puoi usare Elenco Comuni.';
      };
      try{
        navigator.geolocation.getCurrentPosition(p=>{
          if(!live())return;
-         locate.disabled=false;
+         locate.disabled=UI.isPaMode();
          const {latitude:lat,longitude:lon,accuracy}=p.coords;
          if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return fail();
          const {comune:c,distKm}=SiteClimate.nearestComune(lat,lon);
@@ -194,7 +199,7 @@ const SurveyFlow=(()=>{
     <canvas id="sfPreview" width="600" height="230" aria-label="Schema del muro e del vano adiacente"></canvas>
     <strong id="sfArea"></strong><button class="go" id="sfConfirm">Conferma vano</button>`);
    const depth=by("sfDepth"),span=by("sfSpan"),offset=by("sfOffset"),confirmBtn=by("sfConfirm");
-   depth.value=P??"";span.value=L;mic(d,"sfDepth",t=>VoiceCmd.normalizeSpokenItalian(t).replace(/\s*metr[io]$/,""));
+   depth.value=P??"";span.value=L;mic(d,"sfDepth",t=>VoiceCmd.normalizeSpokenItalian(t).replace(/\s*(?:metr[io]|m)$/i,""));
    const num=e=>Number(e.value.replace(",","."));
    function preview(){
      const a=num(span),b=num(depth),o=num(offset),can=by("sfPreview"),ctx=can.getContext("2d");ctx.clearRect(0,0,600,230);

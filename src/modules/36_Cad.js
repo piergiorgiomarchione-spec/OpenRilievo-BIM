@@ -14,11 +14,19 @@ const ring=p=>{let q=p.map(([x,y])=>[fixed(x),fixed(y)]).filter((v,i,a)=>!i||dis
 const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const trs=([x,y],a)=>{const c=Math.cos(a),s=Math.sin(a);return ([u,v])=>[x+c*u-s*v,y+s*u+c*v]};
 const along=(w,t,o=0)=>{const v=Utils.wallVec(w);return [w.x1+v.ux*t+v.nx*o,w.y1+v.uy*t+v.ny*o]};
+function clip(op,...paths){
+ const reduce=x=>Array.isArray(x)?x.map(reduce):Math.round(x*1e4)/1e4;
+ try{return ORClip[op](...paths)}
+ catch(err){
+  try{return ORClip[op](...paths.map(reduce))}
+  catch{throw Error('Geometria CAD non valida. Verifica contorni e incroci tra le pareti.',{cause:err})}
+ }
+}
 function union(p){
  const parts=p.map(ring).filter(q=>q.length>2&&area(q)>1e-8).map(q=>[q]);
  if(!parts.length)return [];
  let merged=[];
- for(let i=0;i<parts.length;i+=160)merged=ORClip.union(merged,...parts.slice(i,i+160));
+ for(let i=0;i<parts.length;i+=160)merged=clip('union',merged,...parts.slice(i,i+160));
  return merged.map(p=>p.map(ring))
 }
 function masonry(f,full=false){
@@ -45,15 +53,15 @@ function roomPoly(r,f){
  let p=Utils.roomDimensions(r,f.walls).map(e=>pt(e.a));
  if(p.length<3)p=r.poly.map(pt);
  const cols=f.columns.filter(c=>c.L&&c.P).map(c=>[rect(-c.L/2,-c.P/2,c.L,c.P).map(trs(pt(c),(c.rotDeg||0)*Math.PI/180))]);
- return cols.length?ORClip.difference([p],...cols).map(p=>p.map(ring)):[[p]]
+ return cols.length?clip('difference',[p],...cols).map(p=>p.map(ring)):[[p]]
 }
 function suggest(f){
  const ext=f.rooms.filter(Utils.isRoomExternal),inside=f.rooms.filter(r=>!Utils.isRoomExternal(r));
  if(!inside.length&&!ext.length)return [];
  const structure=masonry(f,true);
- let fp=ORClip.union(structure,...inside.map(r=>[r.poly.map(pt)]));
+ let fp=clip('union',structure,...inside.map(r=>[r.poly.map(pt)]));
  // The outer envelope includes internal partitions, not the parapet of an open balcony.
- if(ext.length)fp=ORClip.difference(fp,...ext.map(r=>[r.poly.map(pt)]));
+ if(ext.length)fp=clip('difference',fp,...ext.map(r=>[r.poly.map(pt)]));
  return [...fp.map(part=>({kind:'A',p:ring(part[0]),holes:part.length-1})),...ext.map(r=>({kind:/balcon|terraz|loggi/i.test(r.use)?'D':'F',p:r.poly.map(pt)}))]
 }
 function takeoff(f,{deduct=true,min=0,waste=0,coats=1,coverage=10}={}){
@@ -121,7 +129,7 @@ function model(f,s=standard(),scale=100,keys=profiles.Completo){
   }
  }
  for(const o of f.openings){
-  const w=mapWall.get(o.hostWallId);if(!w)throw Error('Apertura senza parete · '+o.code);
+  const w=mapWall.get(o.hostWallId);if(!w)continue;
   const a=Utils.wallVec(w).angle,off=Utils.getWallOffsets(w),t=off.dOut-off.dIn,W=o.width,H=o.height,d=o.distanceFromStart,door=o.kind==='door',left=o.swingDir==='SX',u=left?1:-1,z=(o.swingSense==='tirare'?-1:1)*off.sIn;
   const k=door||o.kind==='aperture'?'PORTE':'FINESTRE',G=[];
   const hinged=door&&(!o.doorType||o.doorType==='battente');
@@ -157,9 +165,9 @@ function model(f,s=standard(),scale=100,keys=profiles.Completo){
  for(const e of [...f.columns,...f.furniture,...f.stairs,...f.electrical]){
   const el=f.electrical.includes(e),k=e.kind,L=e.L||.16,P=e.P||.12,x=L/2,y=P/2,p=el?ProjectStore.getHostedWorld(e,f.walls):e,angle=el?p.angle:(e.rotDeg||0)*Math.PI/180;
   const G=[],box=(a,b,c,d)=>G.push(['p',rect(a,b,c,d)]),line=(a,b,c,d)=>G.push(['l',[a,b],[c,d]]),circle=(a,b,r)=>G.push(['c',[a,b],r]);
-  const category=el?(/radiator|fancoil|caldaia|ac_split/.test(k)?'TERMICO':/ANTINCENDIO|SICUREZZ/.test(e.layer)?'SICUREZZA':/LUCE|FM|ELETT/.test(e.layer)||['outlet','switch','ceiling_light'].includes(k)?'ELETTRICO':'IMPIANTI'):f.columns.includes(e)?'PILASTRI':f.stairs.includes(e)?'SCALE':/^(sink|wc|bidet|shower|bathtub|washbasin)$/.test(k)?'SANITARI':'ARREDI';
+  const category=el?(/radiator|fancoil|caldaia|ac_split/.test(k)?'TERMICO':/ANTINCENDIO|SICUREZZ/.test(e.layer)?'SICUREZZA':/LUCE|FM|ELETT/.test(e.layer)||['outlet','switch','ceiling_light'].includes(k)?'ELETTRICO':'IMPIANTI'):f.columns.includes(e)?'PILASTRI':f.stairs.includes(e)?'SCALE':/^(sink|wc|bidet|shower|bath|bathtub|washbasin)$/.test(k)?'SANITARI':'ARREDI';
   const base=el&&p.wall?along(p.wall,e.distanceFromStart,Utils.getWallMountedOffset(p.wall,e.side,0)):pt(p);
-  const a=angle+(el&&e.side===-1?Math.PI:0);
+  const a=angle+(el&&p.wall&&(e.side||1)*(p.wall.innerSide||1)<0?Math.PI:0);
   let mods;
   if(el){
    if(['TERMICO'].includes(category)||k==='panel'){

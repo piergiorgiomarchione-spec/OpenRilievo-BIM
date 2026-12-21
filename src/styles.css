@@ -1888,7 +1888,7 @@ body.mode-basic #floorCtrlWrap.singleFloor, #floor3d[hidden],#dxfAll[hidden],#bt
 #modeLauncher #btnInstallApp:hover{background:#d4f5ea}
 #installSheet details{padding:10px 0;border-top:1px solid #dfe9ef;font-size:14px}
 #installSheet summary{font-weight:750;color:#164468;cursor:pointer;padding:5px 0}
-#installSheet .installLink{color:#07537a;font-weight:650;word-break:break-all;text-underline-offset:3px}
+#installSheet .installLink{-webkit-user-select:text;user-select:text;color:#07537a;font-weight:650;word-break:break-all;text-underline-offset:3px}
 #installSheet small{display:block;color:#546873;line-height:1.45;margin-top:8px}
 #installSheet [role=status]{font-size:13px;margin:6px 0}
 @media(max-width:470px){

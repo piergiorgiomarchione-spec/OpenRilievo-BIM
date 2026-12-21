@@ -9,7 +9,7 @@ const UI = (() => {
     requestAnimationFrame(() => {
       if (tab === "plan2d") Plan2D.resize();
       if (tab === "photo360") Viewer360.resize();
-      if (tab === "view3d") { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); requestAnimationFrame(() => { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); }); }
+      if (tab === "view3d") { WebGL3D.resize(); WebGL3D.rebuildScene(); WebGL3D.resetCamera(); requestAnimationFrame(() => WebGL3D.resize()); }
       if (tab === "schedules") Schedules.render();
       positionMiniMenu();
     });
@@ -26,6 +26,7 @@ const UI = (() => {
     if (foc && typeof foc.focus === "function") setTimeout(() => { try { foc.focus(); } catch (_) {} }, 20);
   };
   const closeModals = () => {
+    FeedbackHub.stopDictation();
     document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
     const prev = _lastFocusedBeforeModal;
     _lastFocusedBeforeModal = null;
@@ -36,11 +37,18 @@ const UI = (() => {
   if (typeof document !== "undefined") {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (e.defaultPrevented) return;
+        if(e.defaultPrevented||document.querySelector("dialog[open]"))return;
+        e.preventDefault();
         if (_cdResolve) return _closeCompactDialog(null);
-        if (document.getElementById("modalWallPhoto")?.classList.contains("open")) return WallPhoto.close();
-        if (document.querySelector(".modal-backdrop.open")) closeModals();
-        else { closeMorePopover(); closeWallPopover(); closeToolsPopover(); closeFlyout(); }
+        const open=id=>document.getElementById(id)?.classList.contains("open");
+        if(open("modalWallPhoto"))return WallPhoto.close();
+        if(open("modalScanner"))return WalkScanner.close();
+        if(document.querySelector(".modal-backdrop.open"))return closeModals();
+        if(open("wallDrawHud"))return Plan2D.stopWallDraw();
+        if(document.querySelector("#morePopover.open,#wallPopover.open,#toolsPopover.open,#dockFlyout.open,#recentPopover.open,#objStyleMenu.open,#parapetFigureMenu.open")){
+          closeMorePopover();closeWallPopover();closeToolsPopover();closeFlyout();closeParapetMenu();closeObjectStyleMenu();closeRecentPopover();return;
+        }
+        if(ProjectStore.selected)ProjectStore.setSelected(null,false);
       }
     });
   }
@@ -371,12 +379,12 @@ const UI = (() => {
       const curMode = fam.hasSlideToggle ? (catSlideMode[fam.family] || "battente") : null;
       const toggleHtml = fam.hasSlideToggle ? `
         <div class="cat-mode-toggle">
-          <button class="${curMode==='battente'?'active':''}" onclick="UI.setCatSlideMode('${fam.family}','battente')">Battente</button>
-          <button class="${curMode==='scorrevole'?'active':''}" onclick="UI.setCatSlideMode('${fam.family}','scorrevole')">Scorrevole</button>
+          <button class="${curMode==='battente'?'active':''}" data-or-click="setCatSlideMode" data-p0="${Security.escAttr(String(fam.family))}">Battente</button>
+          <button class="${curMode==='scorrevole'?'active':''}" data-or-click="setCatSlideMode2" data-p0="${Security.escAttr(String(fam.family))}">Scorrevole</button>
         </div>` : "";
       const subHtml = fam.sub ? `<div class="cat-row-sub">${fam.sub}</div>` : "";
       const tilesHtml = fam.variants.map((v, vi) => `
-        <button class="cat-tile" onclick="UI.insertCatalogVariant('${cat}',${idx},${vi})" title="${fam.name} — ${v.label}">
+        <button class="cat-tile" data-or-click="insertCatalogVariant" data-p0="${Security.escAttr(String(cat))}" data-p1="${Security.escAttr(String(idx))}" data-p2="${Security.escAttr(String(vi))}" title="${fam.name} — ${v.label}">
           ${tileSVG(v.svg, curMode)}
           <span>${v.label}</span>
         </button>`).join("");
@@ -534,19 +542,19 @@ const UI = (() => {
     }
     let itemsHtml = "";
     if (key === "muro") {
-      itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" onclick="UI.closeFlyout()">✕</button></div>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallSingle').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-single"/></svg><span>Singolo</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallChain').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-chain"/></svg><span>Concat.</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickWallArc').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-arc"/></svg><span>Arco</span></button>
-        <button class="cat-tile" onclick="document.getElementById('btnPickRectRoom').click();UI.closeFlyout()"><svg viewBox="0 0 28 28"><use href="#ico-wall-room"/></svg><span>Vano</span></button>`;
+      itemsHtml = `<div class="fly-title"><span>⚡ Disegna Muro</span><button class="btn sm" data-or-click="closeFlyout">✕</button></div>
+        <button class="cat-tile" data-or-click="control10"><svg viewBox="0 0 28 28"><use href="#ico-wall-single"/></svg><span>Singolo</span></button>
+        <button class="cat-tile" data-or-click="control11"><svg viewBox="0 0 28 28"><use href="#ico-wall-chain"/></svg><span>Concat.</span></button>
+        <button class="cat-tile" data-or-click="control12"><svg viewBox="0 0 28 28"><use href="#ico-wall-arc"/></svg><span>Arco</span></button>
+        <button class="cat-tile" data-or-click="control13"><svg viewBox="0 0 28 28"><use href="#ico-wall-room"/></svg><span>Vano</span></button>`;
     } else {
       const fams = BIM_CATALOG[key] || [];
       const tiles = [];
       fams.forEach((fam, fi) => {
         const v0 = fam.variants[0];
-        tiles.push(`<button class="cat-tile" onclick="UI.insertCatalogVariant('${key}',${fi},0)">${tileSVG(v0.svg, catSlideMode[fam.family])}<span>${fam.name.split(" ")[0]}</span></button>`);
+        tiles.push(`<button class="cat-tile" data-or-click="insertCatalogVariant2" data-p0="${Security.escAttr(String(key))}" data-p1="${Security.escAttr(String(fi))}">${tileSVG(v0.svg, catSlideMode[fam.family])}<span>${fam.name.split(" ")[0]}</span></button>`);
       });
-      itemsHtml = `<div class="fly-title"><span>⚡ Rapido (${key.toUpperCase()})</span><button class="btn sm" onclick="UI.openCatalog('${key}');UI.closeFlyout()">Tutto ▸</button></div>` + tiles.join("");
+      itemsHtml = `<div class="fly-title"><span>⚡ Rapido (${key.toUpperCase()})</span><button class="btn sm" data-or-click="openCatalog6" data-p0="${Security.escAttr(String(key))}">Tutto ▸</button></div>` + tiles.join("");
     }
     fly.innerHTML = itemsHtml;
     fly.classList.add("open");
@@ -558,7 +566,7 @@ const UI = (() => {
       const on = ProjectStore.isLayerOn(l.id);
       const lw = ProjectStore.getLayerWeightMm(l.id);
       const opts = LW_OPTS.map(v => `<option value="${v}" ${Math.abs(v-lw)<0.005?'selected':''}>${v.toFixed(2)} mm</option>`).join("");
-      return `<div class="layer-row"><div><span class="layer-dot" style="background:${l.color}"></span><b>${l.label}</b></div><div style="display:flex;align-items:center;gap:5px;"><select onchange="UI.setLayerWeight('${l.id}',this.value)" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--border);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;" title="Spessore CAD/2D memorizzato">${opts}</select><button class="btn sm ${on?'active':''}" onclick="UI.toggleLayer('${l.id}')">${on?'👁':'🚫'}</button></div></div>`;
+      return `<div class="layer-row"><div><span class="layer-dot" style="background:${l.color}"></span><b>${l.label}</b></div><div style="display:flex;align-items:center;gap:5px;"><select data-or-change="setLayerWeight" data-p0="${Security.escAttr(String(l.id))}" style="background:var(--bg-input);color:#38bdf8;border:1px solid var(--border);border-radius:6px;padding:2px 5px;font-size:10px;font-weight:700;" title="Spessore CAD/2D memorizzato">${opts}</select><button class="btn sm ${on?'active':''}" data-or-click="toggleLayer" data-p0="${Security.escAttr(String(l.id))}">${on?'👁':'🚫'}</button></div></div>`;
     }).join("");
   }
   function toggleLayer(id) { ProjectStore.state.layers[id] = !ProjectStore.isLayerOn(id); renderLayersModal(); ProjectStore.emit("layer"); }
@@ -622,7 +630,7 @@ const UI = (() => {
       const raiDiv = document.createElement("div"); raiDiv.className = "field"; raiDiv.style.gridColumn = "1 / -1";
       const cls = rai.status==="pending"?"rai-pending":rai.status === "ok" ? "rai-ok" : (rai.status === "ko" ? "rai-ko" : "rai-na");
       const atticBadge = hEff.isAttic ? `<div class="rai-badge ${hEff.dmOk ? 'rai-ok' : 'rai-ko'}" style="padding:4px 9px;border-radius:8px;margin-bottom:4px;white-space:normal;">📐 <b>Altezza Media Ponderata:</b> Hm = ${hEff.hm.toFixed(2)} m (h<sub>min</sub>=${hEff.hMin.toFixed(2)} • h<sub>max</sub>=${hEff.hMax.toFixed(2)}) — ${Security.escHtml(hEff.note)}</div>` : "";
-      const balcBtn = isExt ? `<div style="margin-top:5px;"><button class="btn sm primary" style="background:#0284c7;" onclick="ProjectStore.closeBalconyParapets('${obj.id}')">⊞ Chiudi Balcone (Genera Parapetti 1-Tap)</button></div>` : "";
+      const balcBtn = isExt ? `<div style="margin-top:5px;"><button class="btn sm primary" style="background:#0284c7;" data-or-click="closeBalconyParapets" data-p0="${Security.escAttr(String(obj.id))}">⊞ Chiudi Balcone (Genera Parapetti 1-Tap)</button></div>` : "";
       raiDiv.innerHTML = `${atticBadge}<div class="rai-badge ${cls}" style="padding:5px 9px;border-radius:8px;white-space:normal;line-height:1.35;">☀️ <b>Verifica RAI (1/${rai.ratio}):</b> ${Security.escHtml(rai.label)} • S<sub>fin</sub>=${rai.glazedArea.toFixed(2)} m² (min. ${rai.reqArea.toFixed(2)} m²${rai.winCodes.length ? " • " + Security.escHtml(rai.winCodes.join(", ")) : ""})${rai.minAreaNote ? " • " + Security.escHtml(rai.minAreaNote) : ""}</div>${balcBtn}`;
       body.appendChild(raiDiv);
     } else if (sel.type === "wall") {
@@ -674,10 +682,10 @@ const UI = (() => {
       const uHtml = uInfo.u > 0 ? `<div class="rai-badge rai-na" style="padding:4px 8px;border-radius:7px;margin-bottom:4px;">🌡️ <b>Trasmittanza stimata:</b> U ≈ ${uInfo.u.toFixed(2)} W/m²K (${Security.escHtml(uInfo.note)})</div>` : "";
       const actDiv = document.createElement("div"); actDiv.className = "field"; actDiv.style.gridColumn = "1 / -1";
       actDiv.innerHTML = `${uHtml}<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
-        <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" onclick="ProjectStore.straightenWall90('${obj.id}')">📐 Raddrizza 90° (att. ${degW}°)</button>
-        <button class="btn sm" style="border-color:#38bdf8;color:#e0f2fe;" onclick="WallPhoto.open('${obj.id}')">📷 Foto Parete (Prospetto)</button>
-        <button class="btn sm" onclick="ProjectStore.toggleMultiWallMode()">🧱 Multi-Muro (${ProjectStore.selectedWallIds.size})</button>
-        <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.detectWallMicroGaps(0.25,true)">🔍 Micro-Gap</button>
+        <button class="btn sm" style="border-color:#f59e0b;color:#fde68a;" data-or-click="straightenWall90" data-p0="${Security.escAttr(String(obj.id))}">📐 Raddrizza 90° (att. ${degW}°)</button>
+        <button class="btn sm" style="border-color:#38bdf8;color:#e0f2fe;" data-or-click="open4" data-p0="${Security.escAttr(String(obj.id))}">📷 Foto Parete (Prospetto)</button>
+        <button class="btn sm" data-or-click="toggleMultiWallMode">🧱 Multi-Muro (${ProjectStore.selectedWallIds.size})</button>
+        <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="detectWallMicroGaps">🔍 Micro-Gap</button>
       </div>`;
       if(obj.wallType==="external"&&document.body.classList.contains("mode-expert")){
         const b=document.createElement("button");b.id="heatOpen";b.textContent="Stratigrafia · U e Glaser";b.type="button";b.onclick=()=>Envelope.open(obj.id);actDiv.prepend(b)
@@ -853,9 +861,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         addS("Largh. Anta", nearestStd, [["0.45","45 cm"],["0.60","60 cm"],["0.90","90 cm"]], v => { ProjectStore.setWardrobeDoorWidth(obj.id, dIdx, parseFloat(v)); });
         const wActDiv = document.createElement("div"); wActDiv.className = "field"; wActDiv.style.gridColumn = "1 / -1";
         wActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
-          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.addWardrobeDoor('${obj.id}','sx',0.60)">+ Anta SX</button>
-          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.addWardrobeDoor('${obj.id}','dx',0.60)">+ Anta DX</button>
-          ${wDoors.length > 1 ? `<button class="btn sm danger" onclick="ProjectStore.removeWardrobeDoor('${obj.id}',${dIdx})">− Elimina Anta ${dIdx+1}</button>` : ""}
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="addWardrobeDoor" data-p0="${Security.escAttr(String(obj.id))}">+ Anta SX</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="addWardrobeDoor2" data-p0="${Security.escAttr(String(obj.id))}">+ Anta DX</button>
+          ${wDoors.length > 1 ? `<button class="btn sm danger" data-or-click="removeWardrobeDoor" data-p0="${Security.escAttr(String(obj.id))}" data-p1="${Security.escAttr(String(dIdx))}">− Elimina Anta ${dIdx+1}</button>` : ""}
         </div>`;
         body.appendChild(wActDiv);
       }
@@ -878,10 +886,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         }
         const kActDiv = document.createElement("div"); kActDiv.className = "field"; kActDiv.style.gridColumn = "1 / -1";
         kActDiv.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
-          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx - 1 + kMods.length) % Math.max(1, kMods.length)})">← SX</button>
-          <button class="btn sm" onclick="ProjectStore.swapKitchenModules('${obj.id}', ${kIdx}, ${(kIdx + 1) % Math.max(1, kMods.length)})">→ DX</button>
-          <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" onclick="ProjectStore.snapDishwasherNextToSink('${obj.id}')">🍽️ Lavast. accanto Lavello</button>
-          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" onclick="ProjectStore.fitKitchenToNearestWall('${obj.id}')">↔ Centra su parete</button>
+          <button class="btn sm" data-or-click="swapKitchenModules" data-p0="${Security.escAttr(String(obj.id))}" data-p1="${Security.escAttr(String(kIdx))}" data-p2="${Security.escAttr(String((kIdx - 1 + kMods.length) % Math.max(1, kMods.length)))}">← SX</button>
+          <button class="btn sm" data-or-click="swapKitchenModules" data-p0="${Security.escAttr(String(obj.id))}" data-p1="${Security.escAttr(String(kIdx))}" data-p2="${Security.escAttr(String((kIdx + 1) % Math.max(1, kMods.length)))}">→ DX</button>
+          <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" data-or-click="snapDishwasherNextToSink" data-p0="${Security.escAttr(String(obj.id))}">🍽️ Lavast. accanto Lavello</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="fitKitchenToNearestWall" data-p0="${Security.escAttr(String(obj.id))}">↔ Centra su parete</button>
         </div>`;
         body.appendChild(kActDiv);
       }
@@ -1024,13 +1032,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     });
     document.addEventListener("keydown", e => {
       const inInput = /INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || "");
-      if (e.key === "Escape") {
-        const hadDraw = document.getElementById("wallDrawHud")?.classList.contains("open");
-        if (hadDraw) Plan2D.stopWallDraw();
-        closeModals(); closeWallPopover(); closeToolsPopover(); closeMorePopover(); closeParapetMenu(); closeObjectStyleMenu(); closeRecentPopover();
-        if (!hadDraw && ProjectStore.selected) ProjectStore.setSelected(null, false);
-        return;
-      }
       if (inInput) return;
       if ((e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey) {
         if (ProjectStore.selected && ProjectStore.selected.type !== "north" && ProjectStore.selected.type !== "bgplan") {
@@ -1129,7 +1130,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnWallStop").addEventListener("click", Plan2D.stopWallDraw);
     document.getElementById("wallLenInput").addEventListener("keydown", e => {
       if (e.key === "Enter") { e.preventDefault(); Plan2D.commitWallByLength(e.target.value); }
-      else if (e.key === "Escape") Plan2D.stopWallDraw();
     });
 
     document.getElementById("btnRenderStyle").addEventListener("click", e => {
@@ -1614,7 +1614,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const sum = document.getElementById("scOfflineSummary");
       if (sum) sum.textContent = `📍 ${comune || "Località"} (${prov || ""}) · ${Number(lat).toFixed(4)}° N, ${Number(lon).toFixed(4)}° E`;
     };
+    let mapTimer;
     const renderSiteMap = () => {
+      clearTimeout(mapTimer);
+      if(isPaMode())return;
       const vp = document.getElementById("scMapViewport");
       const baseEl = document.getElementById("scMapBase"), catEl = document.getElementById("scMapCatasto");
       const hudC = document.getElementById("scMapCoordsHud"), hudS = document.getElementById("scMapStatusHud");
@@ -1817,6 +1820,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     (() => {
       const vp = document.getElementById("scMapViewport");
       if (!vp) return;
+      const shift=(x,y)=>{for(const id of ['scMapBase','scMapCatasto']){
+        const el=document.getElementById(id);if(el)el.style.transform=(x||y)?'translate3d('+x+'px,'+y+'px,0)':'';
+      }};
       let drag = null;
       vp.addEventListener("pointerdown", e => {
         if (e.target.closest("button")) return;
@@ -1827,14 +1833,17 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         if (!drag || e.pointerId !== drag.id) return;
         const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
         if (Math.hypot(dx, dy) > 4) drag.moved = true;
-        const worldPx = Math.pow(2, scMapState.zoom) * 256;
-        scMapState.lon = Utils.clamp(_unmercLon(drag.mx0 - dx / worldPx), -180, 180);
-        scMapState.lat = Utils.clamp(_unmercLat(drag.my0 - dy / worldPx), -85, 85);
-        syncMapCoordsToInputs();
-        renderSiteMap();
+        if(drag.moved)shift(dx,dy);
       });
-      const endDrag = e => {
-        if (!drag || e.pointerId !== drag.id) return;
+      const endDrag=e=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        shift(0,0);
+        if(drag.moved){
+          const world=2**scMapState.zoom*256;
+          scMapState.lon=Utils.clamp(_unmercLon(drag.mx0-(e.clientX-drag.sx)/world),-180,180);
+          scMapState.lat=Utils.clamp(_unmercLat(drag.my0-(e.clientY-drag.sy)/world),-85,85);
+          syncMapCoordsToInputs();renderSiteMap();
+        }
         if (!drag.moved) {
           const r = vp.getBoundingClientRect();
           const offX = (e.clientX - r.left) - r.width / 2, offY = (e.clientY - r.top) - r.height / 2;
@@ -1847,7 +1856,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         drag = null;
       };
       vp.addEventListener("pointerup", endDrag);
-      vp.addEventListener("pointercancel", () => { drag = null; });
+      for(const type of ["pointercancel","lostpointercapture"]) vp.addEventListener(type,()=>{drag=null;shift(0,0)});
       vp.addEventListener("dblclick", e => {
         if (e.target.closest("button")) return;
         scMapState.zoom = Utils.clamp(scMapState.zoom + 1, 5, 19);
@@ -1856,7 +1865,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       vp.addEventListener("wheel", e => {
         e.preventDefault();
         scMapState.zoom = Utils.clamp(scMapState.zoom + (e.deltaY < 0 ? 1 : -1), 5, 19);
-        renderSiteMap();
+        clearTimeout(mapTimer);mapTimer=setTimeout(renderSiteMap,250);
       }, { passive: false });
     })();
 
@@ -1924,7 +1933,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       ProjectStore.emit("site_update");
       closeModals();
     });
-    window.addEventListener("keydown", e => { if (e.key === "Escape") { if (_cdResolve) _closeCompactDialog(null); else closeModals(); } });
     document.getElementById("btnToggle3DLabels").addEventListener("click", e => {
       const on = WebGL3D.toggleOpeningLabels();
       e.target.classList.toggle("active", on);
@@ -1948,6 +1956,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       else OpeningReview.start();
     });
     document.getElementById("selRoom360").addEventListener("change", async e => {
+      Viewer360.resetPts();
       const rm = (ProjectStore.state.rooms || []).find(r => r.id === e.target.value);
       const tok = CV360.resetForContext();
       if (rm) {
@@ -2261,7 +2270,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   function editObjDimsInline() {
     const obj = ProjectStore.getSelectedObj(); if (!obj) return;
     const title = document.getElementById("qoTitle"), body = document.getElementById("qoBody");
-    title.innerHTML = `${obj.kind === "table" ? "🪑" : "📦"} ${Security.escHtml(obj.label)} <button class="btn sm" onclick="UI.closeModals()">✕</button>`;
+    title.innerHTML = `${obj.kind === "table" ? "🪑" : "📦"} ${Security.escHtml(obj.label)} <button class="btn sm" data-or-click="closeModals">✕</button>`;
     if (obj.kind === "table") {
       const isRound = obj.variant === "round_110" || obj.variant === "coffee_80";
       const isSq = obj.variant === "sq_90";
@@ -2430,6 +2439,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   function isPaMode() { return paModeActive; }
   function setPaMode(on, notify = true) {
     paModeActive = !!on;
+    if(paModeActive)FeedbackHub.stopDictation();
+    renderRecentFiles();
     try { localStorage.setItem("openrilievo_pa_mode_v1_06", paModeActive ? "1" : "0"); } catch (_) {}
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("mode-pa", paModeActive);
@@ -2609,7 +2620,134 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     openModal("modalMisuraCasa");
   }
 
+  // Only named actions defined in the source are callable from controls.
+  const controls24 = new Map([
+    ["closeMorePopover", (el,values)=>{UI.closeMorePopover()}],
+    ["closeMorePopover2", (el,values)=>{UI.closeMorePopover();UI.openMisuraCasa();}],
+    ["closeMorePopover3", (el,values)=>{UI.closeMorePopover();GuidedTour.resetFeatureHints();}],
+    ["start", (el,values)=>{SurveyFlow.start(true)}],
+    ["openCatalog", (el,values)=>{UI.openCatalog('infissi')}],
+    ["openCatalog2", (el,values)=>{UI.openCatalog('arredi')}],
+    ["openCatalog3", (el,values)=>{UI.openCatalog('impianti')}],
+    ["openCatalog4", (el,values)=>{UI.openCatalog('antincendio')}],
+    ["openCatalog5", (el,values)=>{UI.openCatalog('strutture')}],
+    ["control", (el,values)=>{document.getElementById('bbMic').click()}],
+    ["control2", (el,values)=>{document.getElementById('bbCatasto').click()}],
+    ["control3", (el,values)=>{document.getElementById('bbCalcCasa').click()}],
+    ["control4", (el,values)=>{document.getElementById('bbSave').click()}],
+    ["closeWallPopover", (el,values)=>{UI.closeWallPopover()}],
+    ["closeToolsPopover", (el,values)=>{UI.closeToolsPopover()}],
+    ["closeToolsPopover2", (el,values)=>{UI.closeToolsPopover();ControlManage.openSiteChecklist();}],
+    ["commitWallByDir", (el,values)=>{Plan2D.commitWallByDir(0,1)}],
+    ["commitWallByDir2", (el,values)=>{Plan2D.commitWallByDir(0,-1)}],
+    ["commitWallByDir3", (el,values)=>{Plan2D.commitWallByDir(-1,0)}],
+    ["commitWallByDir4", (el,values)=>{Plan2D.commitWallByDir(1,0)}],
+    ["openMisuraCasa", (el,values)=>{UI.openMisuraCasa()}],
+    ["printFascicoloPA", (el,values)=>{Exporters.printFascicoloPA()}],
+    ["open", (el,values)=>{Workshop.open('qty')}],
+    ["closeParapetMenu", (el,values)=>{UI.closeParapetMenu()}],
+    ["applyParapetStyle", (el,values)=>{UI.applyParapetStyle('muratura')}],
+    ["applyParapetStyle2", (el,values)=>{UI.applyParapetStyle('ringhiera')}],
+    ["applyParapetStyle3", (el,values)=>{UI.applyParapetStyle('vetro')}],
+    ["closeObjectStyleMenu", (el,values)=>{UI.closeObjectStyleMenu()}],
+    ["prefill", (el,values)=>{const field=document.getElementById('cmdInput');field.value='Comune di ';field.focus()}],
+    ["prefill2", (el,values)=>{const field=document.getElementById('cmdInput');field.value='Proprietà ';field.focus()}],
+    ["prefill3", (el,values)=>{const field=document.getElementById('cmdInput');field.value='Inserisci porta di ingresso su 1.1';field.focus()}],
+    ["run", (el,values)=>{VoiceCmd.run('Pavimento in cotto')}],
+    ["run2", (el,values)=>{VoiceCmd.run('Disegna muro 4,50 est')}],
+    ["run3", (el,values)=>{VoiceCmd.run('Disegna stanza 1 3x5,50')}],
+    ["run4", (el,values)=>{VoiceCmd.run('Aggiungi porta battente 80x210 su parete 1.1')}],
+    ["run5", (el,values)=>{VoiceCmd.run('Aggiungi finestra su parete 1.2 alta 150 larga 100 a 1 battente')}],
+    ["run6", (el,values)=>{VoiceCmd.run('Aggiungi 2 interruttori su parete 1.3')}],
+    ["run7", (el,values)=>{VoiceCmd.run('Aggiungi 2 punti luce distanti 50 cm a soffitto')}],
+    ["run8", (el,values)=>{VoiceCmd.run('Altezza appartamento 3 metri')}],
+    ["run9", (el,values)=>{VoiceCmd.run('Pavimento in parquet')}],
+    ["run10", (el,values)=>{VoiceCmd.run('Pavimento in ceramica')}],
+    ["run11", (el,values)=>{VoiceCmd.run('Pavimento in marmo')}],
+    ["run12", (el,values)=>{VoiceCmd.run('Imposta comune Roma')}],
+    ["run13", (el,values)=>{VoiceCmd.run('Inserisci divano 3 posti')}],
+    ["run14", (el,values)=>{VoiceCmd.run('Aggiungi split 12000 btu caldo freddo su parete 1.2')}],
+    ["run15", (el,values)=>{VoiceCmd.run('Aggiungi termosifone 10 elementi alluminio su parete 1.2')}],
+    ["closeModals", (el,values)=>{UI.closeModals()}],
+    ["renderControlManageModal", (el,values)=>{ControlManage.renderControlManageModal()}],
+    ["printThreeOffersPDF", (el,values)=>{ControlManage.printThreeOffersPDF(ControlManage.computeQuantitySheet(ControlManage.getModalOpts()))}],
+    ["downloadThreeOffersCSV", (el,values)=>{ControlManage.downloadThreeOffersCSV(ControlManage.getModalOpts())}],
+    ["exportSiteChecklistJSON", (el,values)=>{ControlManage.exportSiteChecklistJSON()}],
+    ["closeModals2", (el,values)=>{UI.closeModals();ControlManage.openControlManageModal();}],
+    ["closeModals3", (el,values)=>{UI.closeModals();document.getElementById('btnQuickRoom')?.click();}],
+    ["printPDFSheet", (el,values)=>{Exporters.printPDFSheet()}],
+    ["open2", (el,values)=>{Workshop.open('cad')}],
+    ["open3", (el,values)=>{Workshop.open('doc')}],
+    ["downloadPNG", (el,values)=>{Exporters.downloadPNG()}],
+    ["downloadOBJ", (el,values)=>{Exporters.downloadOBJ()}],
+    ["closeModals4", (el,values)=>{UI.closeModals();document.getElementById('btnProjectModal').click()}],
+    ["downloadIFC4X3", (el,values)=>{Exporters.downloadIFC4X3()}],
+    ["downloadExtended", (el,values)=>{Exporters.downloadExtended()}],
+    ["downloadIFC4Thermal", (el,values)=>{Exporters.downloadIFC4Thermal()}],
+    ["downloadGbXML", (el,values)=>{Exporters.downloadGbXML()}],
+    ["downloadGbXML2", (el,values)=>{Exporters.downloadGbXML('7.03')}],
+    ["save", (el,values)=>{Archive20.save(false)}],
+    ["save2", (el,values)=>{Archive20.save(true)}],
+    ["saveNow", (el,values)=>{ProjectStore.saveNow(true)}],
+    ["saveAsNewProject", (el,values)=>{ProjectStore.saveAsNewProject()}],
+    ["downloadJSON", (el,values)=>{Exporters.downloadJSON()}],
+    ["downloadEncryptedJSON", (el,values)=>{Exporters.downloadEncryptedJSON()}],
+    ["downloadPortableBackupWithPhotos", (el,values)=>{Exporters.downloadPortableBackupWithPhotos()}],
+    ["downloadSelfHTML", (el,values)=>{Exporters.downloadSelfHTML()}],
+    ["saveProjectFolder", (el,values)=>{Exporters.saveProjectFolder(true)}],
+    ["closeModals5", (el,values)=>{UI.closeModals();GuidedTour.start();}],
+    ["printManualPDF", (el,values)=>{Exporters.printManualPDF()}],
+    ["downloadProjectZIP", (el,values)=>{Exporters.downloadProjectZIP()}],
+    ["closeModals6", (el,values)=>{UI.closeModals();document.getElementById('cmdInput').focus();}],
+    ["control5", (el,values)=>{document.getElementById('inputQuickH').value='2.40'}],
+    ["control6", (el,values)=>{document.getElementById('inputQuickH').value='2.70'}],
+    ["control7", (el,values)=>{document.getElementById('inputQuickH').value='2.80'}],
+    ["control8", (el,values)=>{document.getElementById('inputQuickH').value='3.00'}],
+    ["control9", (el,values)=>{document.getElementById('inputQuickH').value='3.20'}],
+    ["close", (el,values)=>{WallPhoto.close()}],
+    ["close2", (el,values)=>{WalkScanner.close()}],
+    ["startBgCalibrate", (el,values)=>{Plan2D.startBgCalibrate(true)}],
+    ["closeRecentPopover", (el,values)=>{UI.closeRecentPopover()}],
+    ["closeRecentPopover2", (el,values)=>{UI.closeRecentPopover();Exporters.saveProjectFolder(false);}],
+    ["closeRecentPopover3", (el,values)=>{UI.closeRecentPopover();document.getElementById('btnProjectModal').click();}],
+    ["startGuidedRoom4x3", (el,values)=>{ControlManage.startGuidedRoom4x3()}],
+    ["setCatSlideMode", (el,values)=>{UI.setCatSlideMode(values[0],'battente')}],
+    ["setCatSlideMode2", (el,values)=>{UI.setCatSlideMode(values[0],'scorrevole')}],
+    ["insertCatalogVariant", (el,values)=>{UI.insertCatalogVariant(values[0],Number(values[1]),Number(values[2]))}],
+    ["closeFlyout", (el,values)=>{UI.closeFlyout()}],
+    ["control10", (el,values)=>{document.getElementById('btnPickWallSingle').click();UI.closeFlyout()}],
+    ["control11", (el,values)=>{document.getElementById('btnPickWallChain').click();UI.closeFlyout()}],
+    ["control12", (el,values)=>{document.getElementById('btnPickWallArc').click();UI.closeFlyout()}],
+    ["control13", (el,values)=>{document.getElementById('btnPickRectRoom').click();UI.closeFlyout()}],
+    ["insertCatalogVariant2", (el,values)=>{UI.insertCatalogVariant(values[0],Number(values[1]),0)}],
+    ["openCatalog6", (el,values)=>{UI.openCatalog(values[0]);UI.closeFlyout()}],
+    ["setLayerWeight", (el,values)=>{UI.setLayerWeight(values[0],el.value)}],
+    ["toggleLayer", (el,values)=>{UI.toggleLayer(values[0])}],
+    ["closeBalconyParapets", (el,values)=>{ProjectStore.closeBalconyParapets(values[0])}],
+    ["straightenWall90", (el,values)=>{ProjectStore.straightenWall90(values[0])}],
+    ["open4", (el,values)=>{WallPhoto.open(values[0])}],
+    ["toggleMultiWallMode", (el,values)=>{ProjectStore.toggleMultiWallMode()}],
+    ["detectWallMicroGaps", (el,values)=>{ProjectStore.detectWallMicroGaps(0.25,true)}],
+    ["addWardrobeDoor", (el,values)=>{ProjectStore.addWardrobeDoor(values[0],'sx',0.60)}],
+    ["addWardrobeDoor2", (el,values)=>{ProjectStore.addWardrobeDoor(values[0],'dx',0.60)}],
+    ["removeWardrobeDoor", (el,values)=>{ProjectStore.removeWardrobeDoor(values[0],Number(values[1]))}],
+    ["swapKitchenModules", (el,values)=>{ProjectStore.swapKitchenModules(values[0], Number(values[1]), Number(values[2]))}],
+    ["snapDishwasherNextToSink", (el,values)=>{ProjectStore.snapDishwasherNextToSink(values[0])}],
+    ["fitKitchenToNearestWall", (el,values)=>{ProjectStore.fitKitchenToNearestWall(values[0])}],
+    ["applyObjectStyle", (el,values)=>{UI.applyObjectStyle(Number(values[0]))}],
+  ]);
+  function controlEvent(event) {
+    const key='data-or-'+event.type;
+    const el=event.target?.closest?.('['+key+']');
+    if(!el||el.disabled||event.defaultPrevented)return;
+    const action=controls24.get(el.getAttribute(key));
+    if(!action)return;
+    const values=[el.dataset.p0,el.dataset.p1,el.dataset.p2];
+    action(el,values);
+  }
   async function boot() {
+    document.addEventListener("click",controlEvent);
+    document.addEventListener("change",controlEvent);
     initEvents(); initDualModeControls(); CV360.generateSynthetic360(); WebGL3D.initGL();
     try { if (localStorage.getItem("openrilievo_theme_v1_59") === "light") document.body.classList.add("theme-light"); } catch (_) {}
     await ProjectStore.initDB(); ProjectStore.bindRoomVerticesToWalls(true); ProjectStore.syncRoomsFromWalls(); Plan2D.resize(); Plan2D.fitView();
@@ -2629,8 +2767,16 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       setAppMode("expert", { closeLauncher: false, notify: false });
       openModeLauncher();
     }
-    function tick() { if (CV360.isVideo) { Viewer360.render(); if (activeTab==="view3d") { WebGL3D.update360Texture(); WebGL3D.render(); } } requestAnimationFrame(tick); }
-    requestAnimationFrame(tick);
+    let videoFrame=0;
+    function tick(){
+      videoFrame=0;
+      if(!CV360.isVideo)return;
+      Viewer360.render();
+      if(activeTab==="view3d"){WebGL3D.update360Texture();WebGL3D.render()}
+      videoFrame=requestAnimationFrame(tick);
+    }
+    window.addEventListener('or-video-start',()=>{if(!videoFrame)videoFrame=requestAnimationFrame(tick)});
+    if(CV360.isVideo)videoFrame=requestAnimationFrame(tick);
   }
   function openCatalog(cat) { renderCatalog(cat); openModal("modalAddObj"); }
   let _parapetMenuWallId = null;
@@ -2898,7 +3044,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     if (!el || !grid) return;
     if (ttl) ttl.textContent = opts.title;
     grid.innerHTML = opts.items.map((it, idx) =>
-      `<button class="pfm-card${it.active ? " active" : ""}" onclick="UI.applyObjectStyle(${idx})">${it.svg}<span>${Security.escHtml(it.label)}</span></button>`
+      `<button class="pfm-card${it.active ? " active" : ""}" data-or-click="applyObjectStyle" data-p0="${Security.escAttr(String(idx))}">${it.svg}<span>${Security.escHtml(it.label)}</span></button>`
     ).join("");
     const ws = document.getElementById("workspace").getBoundingClientRect();
     el.style.left = Utils.clamp(sx, 145, Math.max(150, ws.width - 145)) + "px";
@@ -2944,7 +3090,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         btn.className = "rec-item" + (isCur ? " active" : "");
         const left = document.createElement("div");
         const b = document.createElement("b"); b.style.fontSize = "10.8px";
-        b.textContent = `${String(idx + 1).padStart(2, "0")}_ ${(p.data && p.data.name) || "Rilievo"}`;
+        b.textContent = isPaMode()?("Rilievo "+(idx+1)):`${String(idx + 1).padStart(2, "0")}_ ${(p.data && p.data.name) || "Rilievo"}`;
         const sub = document.createElement("div"); sub.style.cssText = "font-size:9px;color:var(--text-dim);";
         sub.textContent = `${nR} vani • ${nW} muri • ${dt}`;
         left.append(b, sub);

@@ -34,14 +34,17 @@ const InstallLauncher=(()=>{
     '<details data-kind="android"><summary>Android</summary>Apri il link in Chrome. Dal menu ⋮ scegli Aggiungi a schermata Home e poi Installa. Se compare Crea scorciatoia, usala per salvare il collegamento.</details>'+
     '<details data-kind="pc"><summary>Notebook e computer</summary>Apri il link in Chrome o Edge. Usa l’icona di installazione nella barra degli indirizzi. In Chrome puoi anche usare ⋮ → Trasmetti, salva e condividi → Installa questa pagina come app. In alternativa salva il link tra i preferiti.</details>'+
     '<small>Per portare i rilievi su un altro dispositivo o browser, esporta e importa lo ZIP con gli allegati.</small>');
-   if(UI.isPaMode?.())d.querySelector(".installLink").replaceWith(address+" (link disattivato in modalità PA)");
+   if(UI.isPaMode?.()){
+    const txt=document.createElement('span');txt.className='installLink';txt.textContent=address;
+    d.querySelector('.installLink').replaceWith(txt);
+   }
    d.querySelector('[data-kind="'+target+'"]').open=true;
    const native=d.querySelector('[data-native]');
    native.hidden=!pending;native.onclick=()=>{d.close();open()};
    d.querySelector('[data-copy]').onclick=async()=>{
      const msg=d.querySelector('[role=status]');
      try{await navigator.clipboard.writeText(address);msg.textContent='Link copiato.'}
-     catch{const selection=window.getSelection();selection.removeAllRanges();const range=document.createRange();range.selectNodeContents(d.querySelector('a'));selection.addRange(range);msg.textContent='Usa Copia oppure tieni premuto sul link.'}
+     catch{const selection=window.getSelection();selection.removeAllRanges();const range=document.createRange();range.selectNodeContents(d.querySelector('.installLink'));selection.addRange(range);msg.textContent='Usa Copia oppure tieni premuto sul link.'}
    };
    d.showModal();
  }

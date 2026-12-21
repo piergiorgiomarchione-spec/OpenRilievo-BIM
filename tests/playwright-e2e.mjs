@@ -1,3 +1,6 @@
+import {pathToFileURL} from "node:url";
+import {readFileSync as versionFile} from "node:fs";
+const releaseTag=JSON.parse(versionFile("src/manifest.json","utf8")).version;
 // tests/playwright-e2e.mjs — Browser E2E (Desktop + Mobile + Persistence + Archive + 8-Step Tour)
 import fs from "node:fs";
 import path from "node:path";
@@ -5,8 +8,8 @@ import assert from "node:assert/strict";
 
 const { chromium } = await import("playwright");
 const smokeOnly = process.argv.includes("--smoke");
-const htmlUrl = "file://" + path.resolve("OpenRilievo_BIM_v1.0.23.html");
-const landUrl = "file://" + path.resolve("index.html");
+const htmlUrl = pathToFileURL(path.resolve("OpenRilievo_BIM_" + releaseTag + ".html")).href;
+const landUrl = pathToFileURL(path.resolve("index.html")).href;
 const outDir = path.resolve(process.env.OR_SCREENSHOTS_DIR || (await import("node:os")).tmpdir(), "openrilievo-e2e");
 fs.mkdirSync(outDir, { recursive: true });
 

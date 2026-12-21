@@ -1,3 +1,5 @@
+import {readFileSync as versionFile} from "node:fs";
+const releaseTag=JSON.parse(versionFile("src/manifest.json","utf8")).version;
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
@@ -8,7 +10,7 @@ try{
  p.setDefaultTimeout(7500);p.on('pageerror',err=>errors.push(err.message));
  const fresh=async()=>{await p.goto(pathToFileURL('app.html').href);await p.waitForSelector('#modeLauncher.open')};
  await fresh();
- assert.equal(await p.innerText('#mlVersionText'),'v1.0.23');
+ assert.equal(await p.innerText('#mlVersionText'),releaseTag);
  for(const mode of ['Basic','Expert']){
   const card=p.locator('#btnLaunch'+mode);
   assert.match(await card.innerText(),new RegExp('Rilievo '+mode,'i'));
@@ -30,7 +32,7 @@ try{
   await p.click('#orDemo'+i);
   const summary=await p.innerText('.orSheet');assert(summary.includes('m²')&&summary.includes('m³')&&summary.includes('H 2,70 m'));
   await p.click('#openDemo');
-  assert(await p.isVisible('#workspaceMark'));assert.equal(await p.innerText('.brand-badge'),'v1.0.23');
+  assert(await p.isVisible('#workspaceMark'));assert.equal(await p.innerText('.brand-badge'),releaseTag);
   const data=await p.evaluate(()=>StartScreen.stats(ProjectStore.state));
   assert.equal(data.length,[1,2,4][i]);assert.equal(data.reduce((s,f)=>s+f.rooms,0),[7,16,53][i]);
   console.log(i,data);

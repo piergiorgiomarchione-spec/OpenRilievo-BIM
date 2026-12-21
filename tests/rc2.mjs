@@ -62,6 +62,8 @@ try{
  await p.click('#wallDemo form .primary')
  p.once('dialog',d=>d.accept())
  await p.click('#wallDemo [data-action=apply]')
+ await p.click('#confirmLayers24 [data-choice=yes]');
+ await p.waitForSelector('#wallDemo',{state:'hidden'});
  assert(await p.evaluate(()=>{
   const st=Security.validateAndSanitizeProjectJSON(JSON.stringify(ProjectStore.state))
   const w=st.walls.find(w=>w.layers?.[3]?.mu===63)

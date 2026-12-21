@@ -256,7 +256,10 @@ function put(pt,wallHit7=null){
  if(cat==='arredi'){
   if(!st.rooms.some(r=>Utils.pointInPoly(pt.x,pt.y,r.poly)))return Utils.toast('Indica un punto interno a un vano.')
  }else{
-  const match=wallHit7||st.walls.filter(w=>w.wallType!=='parapet').map(w=>({w,...Utils.projectPointOnSegment(pt.x,pt.y,w.x1,w.y1,w.x2,w.y2)})).sort((a,b)=>a.dist-b.dist)[0];
+  const match=wallHit7||st.walls.filter(w=>w.wallType!=='parapet').map(w=>{
+    const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dMid,dx=v.nx*off,dy=v.ny*off;
+    return {w,...Utils.projectPointOnSegment(pt.x,pt.y,w.x1+dx,w.y1+dy,w.x2+dx,w.y2+dy)}
+  }).sort((a,b)=>a.dist-b.dist)[0];
   if(!match||(!wallHit7&&match.dist*Plan2D.scale>26))return Utils.toast('Tocca più vicino alla parete.');
   wall=match.w;const len=Utils.wallVec(wall).len, size=v.width||v.L;
   if(len<size+.099 || (v.height||0)+(v.zElevation||0)>wall.height+.001)return Utils.toast('Serve una parete più grande.');
@@ -265,6 +268,7 @@ function put(pt,wallHit7=null){
   d=clamp(match.t*len,size/2+.05+(wallHit7?span7.startTrim:0),len-size/2-.05-(wallHit7?span7.endTrim:0));
   if(cat==='infissi'&&st.openings.some(o=>o.hostWallId===wall.id&&Math.abs(d-o.distanceFromStart-o.width/2)<(o.width+size)/2+.04))
     return Utils.toast('Qui c’è già un’apertura. Scegli un tratto libero.');
+  if(cat==='infissi'&&Utils.hasOpeningTWallClash({distanceFromStart:d-size/2,width:size},wall,st.walls))return Utils.toast('Una parete incrocia questa apertura.');
   ProjectStore.setSelected({type:'wall',id:wall.id},false)
  }
  UI.insertCatalogVariant(cat,idx,vi);
@@ -314,6 +318,7 @@ function stepBy(n){
 }
 function showStep(){
  let [selector,name,text,trial]=steps[guidePos],end=guidePos===steps.length-1;
+ if(end&&UI.isPaMode())text='In modalità PA puoi consultare i suggerimenti locali. Il collegamento esterno è disattivato.';
  if(Number.isInteger(trial) && chosen[trial]!==initial[trial]){
   name=sets[trial].name;
   text="Ora vedi "+tools[chosen[trial]].title+". Tieni premuto per cambiare strumento. La nuova icona prenderà il suo posto."
@@ -361,15 +366,28 @@ setButtons();refreshView();
 more.innerHTML=icon('four')+'<span>Altri</span>';
 more.onclick=()=>{if(shown===-1)closeMenu();else openMenu(-1,true)};
 more.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openMenu(-1,true,e.key==='ArrowUp')}};
+const pendingTouches=new Set();
+let pendingTap=null;
 document.addEventListener('pointerdown',e=>{
  if(guiding()&&!coach.contains(e.target))stopGuide();
  if(!task.hidden&&!e.target.closest('#prBar,#prTask,#prMenu,#prExtra,#workspace'))cancelTool();
- if(armed && e.target===Plan2D.canvas && e.button===0){
-   e.stopImmediatePropagation();e.preventDefault();
-   const r=e.target.getBoundingClientRect();
-   put(Plan2D.screenToWorld(e.clientX-r.left,e.clientY-r.top))
- }
+ if(!armed||e.target!==Plan2D.canvas||e.button!==0)return;
+ pendingTouches.add(e.pointerId);
+ pendingTap=pendingTouches.size===1&&e.isPrimary?{x:e.clientX,y:e.clientY,id:e.pointerId,tool:armed}:null;
 },true);
+document.addEventListener('pointermove',e=>{
+ if(pendingTap?.id===e.pointerId&&Math.hypot(e.clientX-pendingTap.x,e.clientY-pendingTap.y)>7)pendingTap=null;
+},true);
+function endTap(e){
+ if(!pendingTouches.delete(e.pointerId))return;
+ const prev=pendingTap;pendingTap=null;
+ if(e.type!=='pointerup'||!prev||prev.tool!==armed||prev.id!==e.pointerId||Math.hypot(e.clientX-prev.x,e.clientY-prev.y)>7)return;
+ const r=Plan2D.canvas.getBoundingClientRect();
+ const point=Plan2D.screenToWorld(e.clientX-r.left,e.clientY-r.top);
+ queueMicrotask(()=>{if(armed===prev.tool)put(point)});
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,endTap,true);
+window.addEventListener('blur',()=>{pendingTap=null;pendingTouches.clear()});
 document.addEventListener('click',e=>{
  if(e.target.closest('#btnWallStop,#btnWallCommit,#btnQrCancel,#btnQrConfirm'))setTimeout(()=>cancelTool(),0);
  if(e.target.closest('#orToolbarTour')){GuidedTour.close();setTimeout(startGuide,25)}

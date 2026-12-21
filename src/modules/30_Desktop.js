@@ -90,8 +90,9 @@ const Desktop12=(()=>{
     const del=document.createElement("button");del.type="button";del.textContent="Elimina foto";del.onclick=e=>{e.preventDefault();ProjectStore.snapshot();delete o.boardPhoto;ProjectStore.emit("p");};label.append(del);
    }
    input.onchange=async()=>{try{
-    const f=input.files[0];if(!f)return;if(f.size>20e6||!/^image\/(png|jpeg)$/.test(f.type))throw Error();
-    const im=await createImageBitmap(f),c=document.createElement("canvas"),k=Math.min(1,1200/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);im.close();
+    const f=input.files[0];if(!f)return;if(f.size>20e6||!(await Security.validateMagicBytes(f)).ok||!/^image\/(png|jpeg)$/.test(f.type))throw Error();
+    const im=await createImageBitmap(f),c=document.createElement("canvas"),k=Math.min(1,1200/Math.max(im.width,im.height));if(!im.width||!im.height||im.width*im.height>40000000){im.close();throw Error('Dimensione foto non valida')}
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);im.close();
     if(!st().electrical.includes(o))return;ProjectStore.snapshot();o.boardPhoto=c.toDataURL("image/jpeg",.76);ProjectStore.emit("p");
    }catch{Utils.toast("Foto non leggibile o oltre 20 MB");}};body.append(label);
   }
@@ -110,9 +111,9 @@ const Desktop12=(()=>{
  }
  function missing(){
   const s=st(),sources=s.electrical.filter(e=>["radiator","ac_split","fancoil"].includes(e.kind)&&e.hvacMode!=="cool").map(e=>{
-   const p=ProjectStore.getHostedWorld(e),d=Utils.getWallMountedOffset(p.wall,e.side,.12);
+   const p=ProjectStore.getHostedWorld(e);if(!p?.wall)return null;const d=Utils.getWallMountedOffset(p.wall,e.side,.12);
    return [p.x+p.nx*d,p.y+p.ny*d];
-  });
+  }).filter(Boolean);
   return s.rooms.filter(r=>!Utils.isRoomExternal(r)&&r.poly?.length&&!sources.some(([x,y])=>Utils.pointInPoly(x,y,r.poly)));
  }
  function review(){
@@ -166,7 +167,7 @@ const Desktop12=(()=>{
   let frame=0;function update(){
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
     const n=expert()?missing().filter(r=>!r.heatSurvey).length:0;
-    $("review12").textContent=n?"Calore da verificare · "+n:"Controllo qualità";$("review12").classList.toggle("warn12",n>0);
+    if($("review12")){$("review12").textContent=n?"Calore da verificare · "+n:"Controllo qualità";$("review12").classList.toggle("warn12",n>0);}
    });
   }
   ProjectStore.subscribe(update);update();

@@ -4,6 +4,9 @@ import {pathToFileURL} from 'node:url';
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
+ const issues=[];
+ page.on('pageerror',e=>issues.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')issues.push(m.text())});
  await page.addInitScript(()=>{window.SpeechRecognition=class {
    start(){window.testMic=this; this.onstart()}
    say(transcript,isFinal){this.onresult({results:[Object.assign([{transcript}],{isFinal})]});if(isFinal)this.onend()}
@@ -44,4 +47,6 @@ try{
  console.log(result);
  const first='1.1/1.2/1.3/1.4';
  assert.deepEqual(result,{sizes:[[7,8,first],[3,4,first],[3,4,first],[3.5,4,first],[4,3,'5.1/5.2/5.3/5.4']],blocked:['window',1,3,1],normal:[1,1.3],tall:[1,3],interim:true,end:true,cleared:true,last:'2.4'});
+
+ assert.deepEqual(issues,[]);
 }finally{await browser.close()}

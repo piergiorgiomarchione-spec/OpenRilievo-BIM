@@ -71,13 +71,14 @@ const VoiceCmd = (() => {
     let s = String(raw || "").toLowerCase().trim();
     s = s.replace(/[’'`]/g, "'");
     s = s.replace(/\bparede\b/g,"parete");
-    s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
+    s = s.replace(/\bvirgola\b/g, ",");
     s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
     s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
     s = s.replace(/[a-zàèéìòù]+/g, (tok) => {
       const v = parseItalianNumberWord(tok);
       return Number.isFinite(v) ? String(v) : tok;
     });
+    s = s.replace(/(\d)\s+punto\s+(?=\d)/g,"$1.");
     s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
     s = s.replace(/(\d)\s*\.\s*(\d)/g, "$1.$2");
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
@@ -251,7 +252,7 @@ const VoiceCmd = (() => {
       ProjectStore.emit("practice");Utils.toast("Proprietà salvata nei dati progetto");
       return {ok:true,intent:"owner"};
     }
-    if(/contro\s*soffitto/i.test(txt))return Desktop12.voice(txt.toLowerCase(),findRoomByQuery);
+    if(/contro\s*soffitto/i.test(txt))return Desktop12.voice(s,findRoomByQuery);
     const st = ProjectStore.state;
 
     if (isNegatedCommand(s)) {
@@ -259,6 +260,9 @@ const VoiceCmd = (() => {
       return { ok: false, reason: "negated" };
     }
 
+    if(ProjectStore.wallsLocked&&/\b(mur[oi]|tramezz[oi]|pareti|stanza|vano|camera|soggiorno|locale|autorimessa|lunghezza|spessore|altezza appartamento)\b/.test(s)&&!/\b(porta|finestra|presa|luce|pulsante|termosifone|interruttore|seleziona)\b/.test(s)){
+      Utils.toast("Muri bloccati. Sblocca prima di modificare la geometria.");return {ok:false,reason:"walls_locked"};
+    }
     const catalog=s.match(/^(?:inserisci )?catalogo (\d{1,3})[.!]?$/);
     if(catalog){
       let n=Number(catalog[1]);
@@ -373,12 +377,15 @@ const VoiceCmd = (() => {
     }
     if (/(vai|passa|sposta).*\bpiano\b/.test(s)) {
       const fls = ProjectStore.getAllFloorsData();
-      if (/terra|pt|\b0\b/.test(s) && fls[0]) { ProjectStore.switchFloor(fls[0].id); return { ok: true, intent: "switch_floor" }; }
-      const mF = s.match(/piano\s+(\d+)/);
-      if (mF) {
-        const idx = parseInt(mF[1], 10);
-        if (fls[idx]) { ProjectStore.switchFloor(fls[idx].id); return { ok: true, intent: "switch_floor" }; }
-      }
+      const n=s.match(/\bpiano\s+([+-]?\d+)\b/);
+      const idx=/\b(terra|pt)\b/.test(s)?0:n?Number(n[1]):null;
+      const code=s.split(/\bpiano\s+/).at(-1).trim().toUpperCase();
+      const ordered=fls.slice().sort((a,b)=>a.elevation-b.elevation);
+      const ground=ordered.findIndex(f=>Math.abs(f.elevation)<.001);
+      const target=fls.find(f=>f.code?.toUpperCase()===code)||
+        (idx===null?null:fls.find(f=>f.code?.toUpperCase()===(idx===0?'PT':'P'+idx))||ordered[Math.max(0,ground)+idx]);
+      if(target){ProjectStore.switchFloor(target.id);return {ok:true,intent:'switch_floor'}}
+      return {ok:false,reason:'floor_not_found'};
     }
 
     if (/^(?:imposta\s+)?filo\s+(interno|int|asse|centrale|esterno|est)\b/.test(s)) {
@@ -735,7 +742,7 @@ const VoiceCmd = (() => {
           return reject("occupied","Spazio occupato. Verifica gli ingombri o riduci il vano.");
       } else {
         let ox = 0;
-        if (st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
+        if (!st.isDemo && st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
         roomPoly = [{ x: ox, y: 0 }, { x: ox + L, y: 0 }, { x: ox + L, y: P }, { x: ox, y: P }];
       }
       ProjectStore.snapshot();
@@ -862,7 +869,7 @@ const VoiceCmd = (() => {
       return { ok: true, intent: "ceiling_lights", count };
     }
 
-    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|split|fancoil|estintor|idrant|pulsant|luce\s+emerg|applique|punto\s+luce)/.test(s)) {
+    if (/(interruttor|placc|pres|termosifon|radiator|termoarred|quadr|caldai|clima|condizionator|split|fancoil|estintor|idrant|pulsant|luce\s+(?:di\s+)?emerg|applique|punto\s+luce)/.test(s)) {
       const wRes = findWallByCode(s);
       if (wRes.missingCode) {
         const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
@@ -877,7 +884,12 @@ const VoiceCmd = (() => {
       const step = len / (count + 1);
 
       let tpl = { ifcClass: "IfcSwitchingDevice", family: "elec_base", variant: "switch", kind: "switch", layer: "IMPIANTI_LUCE", label: "Interruttore", z: 1.10, L: 0.12, H: 0.08 };
-      if (/pres/.test(s)) {
+      if(/pulsant|luce\s+(?:di\s+)?emerg/.test(s)){
+        const key=/pulsant/.test(s)?'pulsante_em':'luce_em';
+        const fam=BIM_CATALOG.antincendio.find(a=>a.variants.some(v=>v.id===key));
+        const v=fam.variants.find(x=>x.id===key);
+        tpl={ifcClass:v.ifcClass||fam.ifcClass,predefinedType:v.predefinedType,kind:key,family:fam.family,variant:key,layer:fam.layer,L:v.L,H:v.H,P:.06,label:v.label,z:v.defaultZ};
+      } else if (/pres/.test(s)) {
         const bt = /505/.test(s) ? "505" : (/504/.test(s) ? "504" : (/circ/.test(s) ? "Circolare" : "503"));
         tpl = { ifcClass: "IfcOutlet", predefinedType: "POWEROUTLET", family: "outlets", variant: "outlet_" + bt.toLowerCase(), kind: "outlet", boxType: bt, layer: "IMPIANTI_FM", label: `Presa ${bt}`, z: 0.30, L: 0.12, H: 0.08 };
       } else if (/termosifon|radiator|termoarred/.test(s)) {

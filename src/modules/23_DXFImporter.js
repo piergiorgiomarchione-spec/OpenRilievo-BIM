@@ -27,10 +27,17 @@ const DXFImporter = (() => {
   function parseDXF(text) {
     const rawLines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
     const pairs = [];
-    for (let i = 0; i + 1 < rawLines.length; i += 2) {
-      const code = parseInt(rawLines[i].trim(), 10);
-      if (isNaN(code)) continue;
-      pairs.push([code, rawLines[i + 1].trim()]);
+    let cursor=0;
+    while(cursor<rawLines.length){
+      const token=rawLines[cursor++].trim();
+      if(!/^-?\d+$/.test(token)||cursor>=rawLines.length)continue;
+      const code=Number(token);
+      // A blank string can be a valid DXF value. Skip whitespace before
+      // codes and required numeric values, never drop an empty text field.
+      if(code===0||(code>=10&&code<=99)||(code>=140&&code<=299)){
+        while(cursor<rawLines.length&&!rawLines[cursor].trim())cursor++;
+      }
+      if(cursor<rawLines.length)pairs.push([code,rawLines[cursor++].trim()]);
     }
     const header = { insunits: 0, acadver: "" };
     const blocks = {};
@@ -302,7 +309,8 @@ const DXFImporter = (() => {
     const findHost = (px, py) => {
       let bestW = null, bestPr = null;
       for (const w of wallObjs) {
-        const pr = Utils.projectPointOnSegment(px, py, w.x1, w.y1, w.x2, w.y2);
+        const v=Utils.wallVec(w),off=Utils.getWallOffsets(w).dMid,dx=v.nx*off,dy=v.ny*off;
+        const pr = Utils.projectPointOnSegment(px, py, w.x1+dx, w.y1+dy, w.x2+dx, w.y2+dy);
         if (pr.dist < 0.85 && (!bestPr || pr.dist < bestPr.dist)) { bestW = w; bestPr = pr; }
       }
       if (!bestW) return { hostWallId: null, distanceFromStart: 0.5, side: 1 };
@@ -924,7 +932,12 @@ const DXFImporter = (() => {
     const roomH = parseFloat(document.getElementById("dxfImpH").value) || 2.70;
     const detectObjs = document.getElementById("dxfImpDetectObjs").checked;
     const doubleLinesOnly = document.getElementById("dxfImpDoubleOnly").checked;
-    lastAnalysis = analyzeDXF(parsedDoc, { scaleToM, wallLayers: selectedWallLayers, roomH, detectObjs, doubleLinesOnly });
+    try{ lastAnalysis = analyzeDXF(parsedDoc, { scaleToM, wallLayers: selectedWallLayers, roomH, detectObjs, doubleLinesOnly }); }catch(err){
+      lastAnalysis=null;
+      if(btn)btn.disabled=true;
+      if(sumEl)sumEl.textContent='Anteprima DXF non disponibile. '+err.message;
+      return;
+    }
 
     if (!lastAnalysis.ok) {
       sumEl.className = "tri-status err"; sumEl.textContent = "⚠️ " + lastAnalysis.err;

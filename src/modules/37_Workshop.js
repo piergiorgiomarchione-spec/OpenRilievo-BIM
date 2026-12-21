@@ -48,8 +48,7 @@ const Workshop=(()=>{
   window.addEventListener('keydown',e=>{if(e.key==='Home'&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.target.closest?.('input,textarea,select,button,[contenteditable=true]')&&!document.querySelector('dialog[open],.modal-backdrop.open')){e.preventDefault();fit()}});
   for(const canvas of [$('canvas2D'),$('canvas3D')]){
    let last=-1000;
-   canvas.addEventListener('mousedown',e=>{if(e.button===1){e.preventDefault();if(e.timeStamp-last<420)fit();last=e.timeStamp}});
-   canvas.addEventListener('pointerdown',e=>{if(e.button===1){e.preventDefault();e.stopImmediatePropagation();if(e.timeStamp-last<420)fit();last=e.timeStamp}},true);
+   canvas.addEventListener('pointerdown',e=>{if(e.button===1){if(e.timeStamp-last<420)fit();last=e.timeStamp}},true);
    canvas.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
   }
   for(const ev of ['pointerup','pointercancel','blur'])window.addEventListener(ev,()=>{if(ProjectStore.contact){ProjectStore.releaseContact();requestAnimationFrame(()=>UI.getActiveTab()==='view3d'?WebGL3D.render():Plan2D.render())}});
@@ -144,7 +143,7 @@ const Workshop=(()=>{
    const list=[...f.openings,...f.electrical],groups=new Map();
    for(const e of list){
     const names={door:'Porta',window:'Finestra',french_door:'Portafinestra',aperture:'Apertura',outlet:'Presa',switch:'Interruttore',ceiling_light:'Punto luce',radiator:'Radiatore',panel:'Quadro elettrico',ac_split:'Climatizzatore',fancoil:'Ventilconvettore',basculante:'Basculante',battente:'Porta a battente',scorrevole:'Porta scorrevole'};
-    const cat=e.doorType||e.kind,detail=e.variant&&e.variant!==cat?' · '+e.variant:'';
+    const cat=e.kind==="door"?(e.doorType||"door"):e.kind,detail=e.variant&&e.variant!==cat?' · '+e.variant:'';
     const type=(names[cat]||e.label||cat)+detail,k=[type,e.width||e.L,e.height||e.H].join('|');
     if(!groups.has(k))groups.set(k,[type,e.width||e.L||'',e.height||e.H||'',0]);
     groups.get(k)[3]++
