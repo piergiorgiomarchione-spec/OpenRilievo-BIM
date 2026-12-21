@@ -34,7 +34,10 @@ assert(await p.evaluate(()=>{
 }))
 assert.deepEqual(await selected(),[id])
 assert.equal(await p.locator('[data-room-edge]').count(),await p.evaluate(id=>ProjectStore.state.rooms.find(r=>r.id===id).poly.length,id))
-assert(await p.locator('[data-room-edge] line[stroke-dasharray][stroke="#d5182c"]').count())
+for(const color of ['#d5182c','#ffffff']){
+ const n=await p.locator('[data-room-edge] line[stroke="'+color+'"][stroke-dasharray="7 4"]').count()
+ assert.equal(n,await p.locator('[data-room-edge]').count())
+}
 assert.match(await p.locator('#roomStats3').innerText(),/m².*m³/)
 assert(await p.evaluate(id=>{
  const room=Schedules.computeData().rooms.find(r=>r.id===id)

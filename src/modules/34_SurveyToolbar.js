@@ -203,6 +203,7 @@ function execute(id){
  if(id==='save'){ProjectStore.saveNow(true);return}
  const cmd={calculate:'bbCalcCasa',join:'btnJoinWalls3D',thermal:'btnThermal3D',photo:'btnPhotoMesh3D',bases:'btnWallBases3D'};
  if(cmd[id]){pressControl(cmd[id]);return}
+ if(armed)cancelTool(false);
  if(id==='wall'&&is3D()){
   if(!$('btnDrawWall3D').classList.contains('active'))pressControl('btnDrawWall3D');
   return
@@ -211,6 +212,14 @@ function execute(id){
  cancelTool(false);
  const cat={windows:'infissi',furniture:'arredi',mep:'impianti',structures:'strutture',fire:'antincendio'};
  if(cat[id]){UI.openCatalog(cat[id]);return}
+ if(is3D()&&['door','window','french','tilt'].includes(id)){
+  if(typeof OpeningReview!=="undefined"&&OpeningReview.active){cancelTool();return Utils.toast("Chiudi la revisione infissi per inserire una nuova apertura.")}
+  WebGL3D.setSelectMode3D(true);ProjectStore.setSelected(null,false);
+  armed=id;active=id;refresh();WebGL3D.canvas.style.cursor='crosshair';
+  document.getElementById("pane-view3d").classList.add("placing7");
+  task.querySelector('span').textContent=tools[id].title+' · Tocca il muro nel punto di inserimento';
+  task.hidden=false;return
+ }
  plan();active=id;refresh();
  if(id==='pdf'){pressControl('btnBgPlanModal');return}
  if(id==='survey'){setTimeout(()=>pressControl('btnToolsMenu'),0);return}
@@ -227,12 +236,15 @@ function execute(id){
  task.querySelector('span').textContent=tools[id].hint;task.hidden=false
 }
 function cancelTool(reset=true){
+ if(armed&&document.getElementById("pane-view3d").classList.contains("placing7")){
+  document.getElementById("pane-view3d").classList.remove("placing7");WebGL3D.canvas.style.cursor="";
+ }
  armed=null;task.hidden=true;
  if(Plan2D.activeTool!=='select')Plan2D.setTool('select');
  Plan2D.canvas.style.cursor='';
  if(reset){active='select';refresh()}
 }
-function put(pt){
+function put(pt,wallHit7=null){
  const st=ProjectStore.state, id=armed;
  const [cat,family,vid]=({
   door:['infissi','door','door_80'],window:['infissi','window','win_1a'],tilt:['infissi','door','tilt'],french:['infissi','french_door','pf_1a'],
@@ -244,11 +256,13 @@ function put(pt){
  if(cat==='arredi'){
   if(!st.rooms.some(r=>Utils.pointInPoly(pt.x,pt.y,r.poly)))return Utils.toast('Indica un punto interno a un vano.')
  }else{
-  const match=st.walls.filter(w=>w.wallType!=='parapet').map(w=>({w,...Utils.projectPointOnSegment(pt.x,pt.y,w.x1,w.y1,w.x2,w.y2)})).sort((a,b)=>a.dist-b.dist)[0];
-  if(!match||match.dist*Plan2D.scale>26)return Utils.toast('Tocca più vicino alla parete.');
+  const match=wallHit7||st.walls.filter(w=>w.wallType!=='parapet').map(w=>({w,...Utils.projectPointOnSegment(pt.x,pt.y,w.x1,w.y1,w.x2,w.y2)})).sort((a,b)=>a.dist-b.dist)[0];
+  if(!match||(!wallHit7&&match.dist*Plan2D.scale>26))return Utils.toast('Tocca più vicino alla parete.');
   wall=match.w;const len=Utils.wallVec(wall).len, size=v.width||v.L;
   if(len<size+.099 || (v.height||0)+(v.zElevation||0)>wall.height+.001)return Utils.toast('Serve una parete più grande.');
-  d=clamp(match.t*len,size/2+.05,len-size/2-.05);
+  const span7=Utils.getWallClearSpan(wall,st.walls);
+  if(wallHit7&&span7.clearLen<size+.099)return Utils.toast('Tratto utile troppo corto.');
+  d=clamp(match.t*len,size/2+.05+(wallHit7?span7.startTrim:0),len-size/2-.05-(wallHit7?span7.endTrim:0));
   if(cat==='infissi'&&st.openings.some(o=>o.hostWallId===wall.id&&Math.abs(d-o.distanceFromStart-o.width/2)<(o.width+size)/2+.04))
     return Utils.toast('Qui c’è già un’apertura. Scegli un tratto libero.');
   ProjectStore.setSelected({type:'wall',id:wall.id},false)
@@ -332,6 +346,7 @@ function positionGuide(){
  coach.style.left=x+'px';coach.style.top=clamp(top?r.top-h-16:r.bottom+16,7,innerHeight-h-7)+'px'
 }
 function refreshView(){
+ if(armed&&is3D()!==document.getElementById("pane-view3d").classList.contains("placing7"))cancelTool();
  const visible=['plan2d','view3d'].includes(UI.getActiveTab());
  if(bar.hidden===visible)bar.hidden=!visible;
  if(!visible){stopGuide();closeMenu();hideHint()}
@@ -369,8 +384,8 @@ ProjectStore.subscribe((s,sel,reason)=>{
 new ResizeObserver(()=>{positionGuide();positionMenu()}).observe(bar);
 window.addEventListener('resize',()=>{positionGuide();positionMenu()});
 document.querySelectorAll('.topbar,.tabs-shell').forEach(el=>el.addEventListener('scroll',positionGuide,true));
-return {firstUse,stopGuide,startGuide,reset(){seenNow=false;try{localStorage.removeItem(flag)}catch{}}};
+return {firstUse,stopGuide,startGuide,placing:()=>!!armed&&is3D()&&$('pane-view3d').classList.contains('placing7'),place3:(w,t)=>put(null,{w,t}),reset(){seenNow=false;try{localStorage.removeItem(flag)}catch{}}};
 
  }
- return {init(){if(!api)api=mount()},firstUse:()=>api?.firstUse(),reset:()=>api?.reset(),open:()=>api?.startGuide()}
+ return {init(){if(!api)api=mount()},placing:()=>api?.placing(),place3:(w,t)=>api?.place3(w,t),firstUse:()=>api?.firstUse(),reset:()=>api?.reset(),open:()=>api?.startGuide()}
 })();

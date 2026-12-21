@@ -153,7 +153,7 @@ function model(f,s=standard(),scale=100,keys=profiles.Completo){
    if(f.openings.find(q=>q.hostWallId===w.id)===o)for(let j=1;j<points.length;j++)dim('SOTTOQUOTE',along(w,points[j-1],off.dOut),along(w,points[j],off.dOut),-off.sIn*(.1+dsize*1.25))
   }
  }
- const names={sofa:'DIVANO',kitchen:'CUCINA',table:'TAVOLO',chair:'SEDIA',tv_unit:'MOBILE_TV',wardrobe:'ARMADIO',rug:'TAPPETO',plant:'PIANTA',bed:'LETTO',desk:'SCRIVANIA',sink:'LAVABO',bidet:'BIDET',shower:'DOCCIA',pillar:'PILASTRO',stair:'SCALA',elevator:'ASCENSORE',switch:'INTERRUTTORE',outlet:'PRESA',ceiling_light:'LUCE',radiator:'RADIATORE',panel:'QUADRO',caldaia_est:'CALDAIA',ac_split:'SPLIT',ext_polv:'ESTINTORE',ril_fumo:'FUMO'};
+ const names={sofa:'DIVANO',kitchen:'CUCINA',table:'TAVOLO',chair:'SEDIA',tv_unit:'MOBILE_TV',cabinet_low:'MOBILE_BASSO',wardrobe:'ARMADIO',rug:'TAPPETO',plant:'PIANTA',bed:'LETTO',desk:'SCRIVANIA',sink:'LAVABO',bidet:'BIDET',shower:'DOCCIA',pillar:'PILASTRO',stair:'SCALA',elevator:'ASCENSORE',switch:'INTERRUTTORE',outlet:'PRESA',ceiling_light:'LUCE',radiator:'RADIATORE',panel:'QUADRO',caldaia_est:'CALDAIA',ac_split:'SPLIT',ext_polv:'ESTINTORE',ril_fumo:'FUMO'};
  for(const e of [...f.columns,...f.furniture,...f.stairs,...f.electrical]){
   const el=f.electrical.includes(e),k=e.kind,L=e.L||.16,P=e.P||.12,x=L/2,y=P/2,p=el?ProjectStore.getHostedWorld(e,f.walls):e,angle=el?p.angle:(e.rotDeg||0)*Math.PI/180;
   const G=[],box=(a,b,c,d)=>G.push(['p',rect(a,b,c,d)]),line=(a,b,c,d)=>G.push(['l',[a,b],[c,d]]),circle=(a,b,r)=>G.push(['c',[a,b],r]);

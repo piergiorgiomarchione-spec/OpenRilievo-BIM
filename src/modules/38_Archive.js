@@ -85,6 +85,7 @@ const Archive20=(()=>{
  function init(){
   const show=(id='',focus=true)=>{
    $('export20').hidden=!!id;
+   if(id==='ifc')Exporters.configure10();
    for(const f of ['ifc','gb']){
     $(f+'Set20').hidden=f!==id;$(f+'20').setAttribute('aria-expanded',String(f===id))
    }

@@ -302,6 +302,25 @@ const SHADERS = {
       return fract(p.x * p.y);
     }
 
+    // Rovere. Rumore continuo orientato secondo l'asse del singolo pezzo.
+    float oakNoise(vec2 uv) {
+      vec2 i=floor(uv), f=fract(uv);
+      f=f*f*(3.-2.*f);
+      return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),
+                 mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.)),f.x),f.y)-.5;
+    }
+    float oakVeins(vec2 uv, float footprint) {
+      float bend=oakNoise(uv*vec2(4.5,1.3));
+      float u=uv.x+.069*bend+.003*oakNoise(uv*vec2(19.,3.));
+      vec2 q=vec2(u,uv.y);
+      float broad=oakNoise(q*vec2(17.,1.75));
+      float fibres=oakNoise(q*vec2(95.,3.4))*(1.-smoothstep(.004,.019,footprint));
+      float pores=oakNoise(q*vec2(370.,21.))*(1.-smoothstep(.0012,.006,footprint));
+      float rings=sin(144.*u+4.4*broad+4.*bend+1.2*uv.y);
+      float arch=pow(max(0.,rings),5.)*(1.-smoothstep(.002,.011,footprint));
+      return .048*broad+.034*fibres+.043*pores+.029*bend-.027*arch;
+    }
+
     float calcShadow(vec4 lp, vec3 N, vec3 L) {
       if (uUseShadow == 0) return 1.0;
       vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
@@ -335,7 +354,13 @@ const SHADERS = {
       int matId = int(vMeta.x + 0.5);
       bool isMeasured=matId>=20;
       if(isMeasured)matId-=20;
-      if (uRenderMode==3 || matId==8 || matId==11) {fragColor = vCol;return;}
+      if (matId==11) {
+        vec2 uv=vNor.yz;
+        vec2 px=min(uv,1.0-uv)/max(fwidth(uv),vec2(.00001));
+        float rim=1.0-smoothstep(1.45,2.4,min(px.x,px.y));
+        fragColor=vec4(mix(vCol.rgb,vec3(.99,.10,.135),rim),1.0);return;
+      }
+      if (uRenderMode==3 || matId==8 || matId==13) {fragColor = vCol;return;}
       vec3 baseCol = vCol.rgb;
       float roughness = 0.78;
       float metallic = 0.0;
@@ -348,17 +373,20 @@ const SHADERS = {
           baseCol += gr;
           roughness = 0.88;
         } else if (matId == 1) {
-          // Procedural oak parquet planks
-          vec2 uv = vWorldPos.xz;
-          float row = floor(uv.y / 0.14);
-          float col = floor((uv.x + mod(row, 2.0) * 0.45) / 0.90);
-          float plankVar = (hash21(vec2(col, row)) - 0.5) * 0.10;
-          float grain = sin((uv.x * 18.0 + hash21(vec2(col, row)) * 10.0) + sin(uv.y * 45.0) * 0.4) * 0.025;
-          float seamX = smoothstep(0.0, 0.008, fract((uv.x + mod(row, 2.0) * 0.45) / 0.90));
-          float seamY = smoothstep(0.0, 0.015, fract(uv.y / 0.14));
-          float seam = mix(0.76, 1.0, seamX * seamY);
-          baseCol = (baseCol + plankVar + grain) * seam;
-          roughness = 0.46;
+          vec2 uv=vWorldPos.xz;
+          vec2 px=max(fwidth(uv),vec2(.0001));
+          float row=floor(uv.y/.174);
+          float stepX=1.08+.48*hash21(vec2(row,4.7));
+          float u=uv.x+stepX*hash21(vec2(9.4,row));
+          vec2 board=vec2(floor(u/stepX),row);
+          float seed=hash21(board+vec2(3.2,1.8));
+          vec2 f=fract(vec2(u/stepX,uv.y/.174));
+          vec2 edge=min(f,1.-f)*vec2(stepX,.174);
+          vec2 seam=(1.-smoothstep(vec2(0.),px+.0013,edge))*min(vec2(1.),vec2(.0016)/px);
+          float grain=oakVeins(vec2(uv.y+seed*9.,uv.x+seed*17.),px.y);
+          vec3 tone=mix(vec3(.586,.439,.315),vec3(.746,.614,.469),seed*.8+.1);
+          baseCol=(tone+grain*vec3(1.,.94,.76))*(1.-.24*max(seam.x,seam.y));
+          roughness=.54+.08*seed;
         } else if (matId == 2) {
           // Ceramic tiles 40x40cm with grout
           vec2 t = fract(vWorldPos.xz / 0.40);
@@ -379,12 +407,14 @@ const SHADERS = {
           float vein=sin(uv.x*6.2 + uv.y*2.7 + sin(uv.y*5.0+uv.x)*.55 + .12*sin(uv.x*18.0+uv.y*13.0));
           baseCol-=vec3(.17)*smoothstep(.85,1.,vein);
           roughness=.24;
-        } else if (matId == 10) {
-          float u=dot(vWorldPos.xz,vec2(-N.z,N.x));
-          float v=vWorldPos.y;
-          float grain=u*88.+sin(v*3.+u*7.)*.52+sin(u*25.+v)*.76;
-          baseCol+=vec3(.044,.038,.03)*(sin(grain)+.62*sin(grain*2.7)+.33*sin(grain*4.3));
-          roughness=.61;
+        } else if (matId == 10 || matId == 12) {
+          vec2 axis=vec2(-N.z,N.x);
+          float u=dot(vWorldPos.xz,axis);
+          vec2 q=abs(N.y)>.8?vWorldPos.xz:vec2(u,vWorldPos.y);
+          if(matId==12)q=q.yx+vec2(1.47,3.8);
+          float grain=oakVeins(q,fwidth(q.x));
+          baseCol+=vec3(1.,.93,.84)*grain*.86;
+          roughness=.58;
         } else if (matId == 4) {
           // Wood furniture / doors
           float grain = sin(vWorldPos.x * 24.0 + vWorldPos.y * 14.0 + vWorldPos.z * 24.0) * 0.02;
@@ -402,13 +432,15 @@ const SHADERS = {
         metallic = 0.0;
       } else {
         // Technical BIM mode
-        baseCol = mix(vec3(0.88, 0.91, 0.94), vCol.rgb, 0.38);
+        baseCol = mix(vec3(0.78, 0.85, 0.91), vCol.rgb, 0.40);
+        if(matId==0)baseCol=abs(N.y)>.94?vec3(.32,.43,.54):vec3(.66,.76,.84);
+        if(matId>=1 && matId<=3)baseCol=vec3(.86,.91,.94);
         roughness = 0.90;
       }
 
       // Highlight section-cut rim cleanly
-      if (abs(vWorldPos.y - uClipZ) < 0.018) {
-        fragColor=vec4(.02,.02,.02,1.);return;
+      if (abs(vWorldPos.y - uClipZ) < 0.012 && abs(vNor.y)<.2) {
+        fragColor=vec4(.93,.045,.09,1.);return;
       }
 
       // Convert baseCol to linear
@@ -447,7 +479,7 @@ const SHADERS = {
       // Selection rim highlight
       if (uSelectedId > 0.5 && abs(vMeta.y - uSelectedId) < 0.5) {
         float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2);
-        color = mix(color, vec3(0.05, 0.65, 1.0), 0.22 + rim * 0.35);
+        color = mix(color, vec3(0.05, 0.65, 1.0), (matId==10||matId==12) ? .018+rim*.18 : .22+rim*.35);
       }
 
       if(isMeasured)color=mix(color,vec3(.012,.43,.33),.68);
@@ -956,7 +988,7 @@ class ArchitecturalWebGL2Engine {
         upgradeLegacyTris10To12(src,glass?6:mat,id,out,j,j+30,dz);
       }
     }
-    return function mark(type,obj,m=0,endIdx){
+    function mark(type,obj,m=0,endIdx){
       flush(tris,a,false);flush(transTris,b,true);a=tris.length;b=transTris.length;
       id=0;mat=m;
       if(type&&active&&obj?.id!=null){
@@ -965,7 +997,9 @@ class ArchitecturalWebGL2Engine {
         if(type!=='room'&&s&&s.id===obj.id&&s.type===type&&s.endIdx===endIdx)g.selected=id;
       }
       return id;
-    };
+    }
+    mark.material=m=>{flush(tris,a,false);flush(transTris,b,true);a=tris.length;b=transTris.length;mat=m};
+    return mark;
   }
   function buildEngineScene(st){
     layout3=storeys();
@@ -1443,6 +1477,20 @@ class ArchitecturalWebGL2Engine {
     for (const [a,b] of edges) lines.push(...p[a],0,1,0,...col, ...p[b],0,1,0,...col);
   }
 
+  function insertOnFace7(pt){
+    const hit=hitPickables(pt.x,pt.y);
+    const w=hit?.type==="wall"&&ProjectStore.getWallById(hit.id);
+    if(!w||w.wallType==="parapet")return Utils.toast("Tocca una parte libera di una parete del piano attivo.");
+    const z=Math.min(w.height,engine?.state.clipZ??Infinity);
+    if(!(z>0))return Utils.toast("Alza il piano di taglio per vedere la parete.");
+    const {pN,rd}=screenRay(pt.x,pt.y),v=Utils.wallVec(w),off=Utils.getWallOffsets(w);
+    const cx=(w.x1+w.x2)/2+v.nx*off.dMid,cy=(w.y1+w.y2)/2+v.ny*off.dMid;
+    // L'asse Y in pianta corrisponde a -Z nel modello.
+    const d=Utils.rayOBB(pN,rd,cx,z/2,-cy,v.len/2,z/2,off.th/2,-v.angle);
+    if(!Number.isFinite(d))return Utils.toast("Tocca la faccia del muro lontano dallo spigolo.");
+    const along=(pN[0]+rd[0]*d-w.x1)*v.ux+(-pN[2]-rd[2]*d-w.y1)*v.uy;
+    SurveyToolbar.place3(w,Utils.clamp(along/v.len,0,1));
+  }
   function screenRay(sx, sy) {
     const r=canvas.getBoundingClientRect(), nx=(sx/r.width)*2-1, ny=1-(sy/r.height)*2, invVP=Utils.Mat4.invert(Utils.Mat4.multiply(projMat,viewMat));
     const unp=(x,y,z)=>{const w=invVP[3]*x+invVP[7]*y+invVP[11]*z+invVP[15];return[(invVP[0]*x+invVP[4]*y+invVP[8]*z+invVP[12])/w,(invVP[1]*x+invVP[5]*y+invVP[9]*z+invVP[13])/w,(invVP[2]*x+invVP[6]*y+invVP[10]*z+invVP[14])/w];};
@@ -1543,7 +1591,7 @@ class ArchitecturalWebGL2Engine {
       const isPar = w.wallType === "parapet";
       const col=isSel?hiCol:(thermalMode3D
         ? (isPar ? [0.50,0.56,0.64,0.16] : (w.wallType==="partition" ? [0.64,0.68,0.74,0.11] : [0.46,0.52,0.60,0.16]))
-        : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):((w.wallType==="boundary"||!w.thicknessKnown)?[0.88,0.52,0.48,0.88]:wallCol)));
+        : (isPar?(w.railingType==="vetro"?[0.62,0.85,0.98,0.42]:(w.railingType==="ringhiera"?[0.24,0.28,0.34,0.85]:[0.86,0.87,0.89,1])):wallCol));
       const wallTarget = thermalMode3D ? transTris : tris;
       const ops=st.openings.filter(o=>o.hostWallId===w.id).sort((a,b)=>a.distanceFromStart-b.distanceFromStart);
       const wOff = m.off || Utils.getWallOffsets(w);
@@ -1551,12 +1599,17 @@ class ArchitecturalWebGL2Engine {
         pushQuadPrism(wallTarget,i1,i2,e2,e1,z0,z1,col);
         // Cap a cut through this solid interval only, keeping openings clear.
         if(g&&!thermalMode3D&&!isPar){
-          for(const pt of [i1,i2,e2,i1,e2,e1])
-            g.opaque.push(pt.x,z1+dz,-pt.y,z0+dz,1,0,.02,.02,.02,1,11,wallID);
+          for(const [pt,u,t] of [[i1,0,0],[i2,1,0],[e2,1,1],[i1,0,0],[e2,1,1],[e1,0,1]])
+            g.opaque.push(pt.x,z1+dz,-pt.y,z0+dz,u,t,.105,.15,.19,1,11,wallID);
         }
-        if(col===wallCol&&z1>=w.height-.001){
+        if(!isPar&&!thermalMode3D&&z1>=w.height-.001){
+          // Il primo quad è la sommità, distinto dai davanzali.
           for(let j=first;j<first+60;j+=10){
-            wallTarget[j+4]=1;wallTarget[j+6]=.018;wallTarget[j+7]=.018;wallTarget[j+8]=.018;
+            wallTarget[j+6]=isSel ? .04:.195;wallTarget[j+7]=isSel ? .31:.24;wallTarget[j+8]=isSel ? .40:.285;
+          }
+          if(g){
+            const cap=wallTarget.splice(first,60);
+            upgradeLegacyTris10To12(cap,13,wallID,g.opaque,0,60,dz);
           }
         } };
       if(VillaTools.demo()&&isPar&&w.railingType==="ringhiera"){
@@ -1579,14 +1632,14 @@ class ArchitecturalWebGL2Engine {
         for (const pt of [m.in1, m.in2, m.ext1, m.ext2]) lines.push(pt.x, zB, -pt.y, 0,1,0,...wWire, pt.x, w.height, -pt.y, 0,1,0,...wWire);
       } else {
         // A selected wall already has a cyan fill. Keep the cap clear.
-        const showCorners = active && (isSel || (showWallLabels && visWalls.length <= 24));
+        const showCorners = active && (isSel || draw3DMode);
         if (showCorners) {
           for (const [eIdx, ex, ey] of [[1, w.x1, w.y1], [2, w.x2, w.y2]]) {
             const already = objects.some(p => p.type === "wall_endpoint" && Math.hypot(p.cx - ex, -p.cz - ey) < 0.08);
             const isAct = sel && sel.type === "wall_endpoint" && sel.id === w.id && sel.endIdx === eIdx;
             if (!already || isAct) {
         mark("wall_endpoint",w,7,eIdx);
-              pushBox(tris, ex, ey, w.height + 0.05, isAct ? 0.18 : 0.13, isAct ? 0.18 : 0.13, 0.10, 0, isAct ? [1,1,1,1] : (isSel ? [0.14,0.88,1,1] : [0.95,0.28,0.28,0.95]));
+              pushBox(tris, ex, ey, w.height + 0.05, isAct ? 0.18 : 0.13, isAct ? 0.18 : 0.13, 0.10, 0, isAct ? [1,1,1,1] : (isSel ? [0.14,0.88,1,1] : [0.06,0.50,0.55,1]));
               objects.push({ type: "wall_endpoint", id: w.id, endIdx: eIdx, priority: -2, cx: ex, cy: w.height + 0.05, cz: -ey, hx: 0.22, hy: 0.18, hz: 0.22, yaw: 0 });
             }
           }
@@ -1722,11 +1775,23 @@ class ArchitecturalWebGL2Engine {
         }
       } else if (op.kind !== "aperture") {
         const oak=op.kind==="door"&&op.doorType!=="basculante";
-        const leaf=isSel?hiCol:oak?[.73,.54,.345,1]:[.48,.54,.60,1];
-        const fCol=isSel?hiCol:oak?[.55,.37,.22,1]:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
+        const leaf=oak?[.671,.519,.388,1]:isSel?hiCol:[.48,.54,.60,1];
+        const fCol=oak?[.596,.449,.321,1]:isSel?hiCol:[0.94,0.94,0.95,1], ft=0.045, hw=op.width/2-ft/2;
         pushBox(tris,cx-v.ux*hw,cy-v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
         pushBox(tris,cx+v.ux*hw,cy+v.uy*hw,cz,ft,w.thickness+0.02,op.height,v.angle,fCol);
+        if(oak){
+          for(const side of [-1,1])for(const end of [-1,1]){
+            const out=side*(w.thickness/2+.011),along=end*(op.width/2+.008);
+            pushBox(tris,cx+v.ux*along+v.nx*out,cy+v.uy*along+v.ny*out,cz,.062,.016,op.height,v.angle,fCol);
+          }
+          mark.material?.(12);
+          for(const side of [-1,1]){
+            const out=side*(w.thickness/2+.011);
+            pushBox(tris,cx+v.nx*out,cy+v.ny*out,op.zElevation+op.height+.025,op.width+.078,.016,.05,v.angle,fCol);
+          }
+        }
         pushBox(tris,cx,cy,op.zElevation+op.height-ft/2,op.width,w.thickness+0.02,ft,v.angle,fCol);
+        if(oak)mark.material?.(10);
         if (op.kind==="door") {
           if(op.doorType==="basculante"){
             pushBox(tris,cx,cy,cz,effW-ft,.05,op.height-ft,v.angle,leaf);
@@ -1736,7 +1801,21 @@ class ArchitecturalWebGL2Engine {
             const hStart=op.swingDir==="SX", oSign=(op.swingSense==="spingere"?1:-1)*w.innerSide;
             const hx=hStart?w.x1+v.ux*d0:w.x1+v.ux*d1, hy=hStart?w.y1+v.uy*d0:w.y1+v.uy*d1;
             const leafYaw=v.angle+(hStart?1:-1)*oSign*(38*Math.PI/180), dir=hStart?1:-1;
-            pushBox(tris, hx+Math.cos(leafYaw)*dir*(op.width/2), hy+Math.sin(leafYaw)*dir*(op.width/2), cz, op.width-ft*1.8, 0.042, op.height-ft, leafYaw, leaf);
+            const lx=Math.cos(leafYaw)*dir,ly=Math.sin(leafYaw)*dir;
+            const bottom=op.zElevation+.008,top=op.zElevation+op.height-ft-.004;
+            pushBox(tris,hx+lx*op.width/2,hy+ly*op.width/2,(bottom+top)/2,op.width-ft*1.8,.042,top-bottom,leafYaw,leaf);
+            if(op.width>.35&&op.height>1.3){
+              mark.material?.(5);
+              const metal=[.28,.29,.30,1],silver=[.59,.60,.59,1];
+              for(const side of [-1,1]){
+                const handle=(l,out,ww,dd,hh,col)=>pushBox(tris,hx+lx*(op.width-.108-l)-ly*side*out,hy+ly*(op.width-.108-l)+lx*side*out,op.zElevation+1.04,ww,dd,hh,leafYaw,col);
+                handle(0,.026,.052,.011,.061,metal);
+                handle(0,.049,.021,.044,.022,silver);
+                handle(.048,.074,.121,.018,.019,metal);
+                handle(.048,.074,.120,.016,.020,silver);
+              }
+              mark.material?.(10);
+            }
           }
         } else {
           pushBox(tris,cx,cy,op.zElevation+0.025,op.width+0.04,w.thickness+0.05,0.05,v.angle,fCol);
@@ -2066,6 +2145,10 @@ class ArchitecturalWebGL2Engine {
             lb(nx, ny + 0.11, f.H + 0.12, 0.34, 0.014, 0.22, [0.10, 0.14, 0.22, 1]);
             lb(nx, ny + 0.102, f.H + 0.12, 0.31, 0.008, 0.19, [0.22, 0.56, 0.86, 1]);
           }
+        } else if (f.kind==="cabinet_low") {
+          lb(0,0,f.H*.50,f.L*.98,f.P*.97,f.H*.94,woodD);
+          lb(0,0,f.H*.985,f.L,f.P,f.H*.03,wood);
+          for(let i=0;i<3;i++)lb(0,-f.P*.48,f.H*(.205+i*.30),f.L*.955,f.P*.04,f.H*.282,wood);
         } else if (f.kind==="tv_unit") {
           lb(0, 0, f.H*0.22, f.L, f.P, f.H*0.36, wood);
           lb(0, -f.P*0.48, f.H*0.22, f.L*0.92, 0.02, f.H*0.28, woodD);
@@ -2222,7 +2305,7 @@ class ArchitecturalWebGL2Engine {
           lines.push(ax + dx*t0, az + dz*t0, -(ay + dy*t0), 0,1,0,...gCol, ax + dx*t1, az + dz*t1, -(ay + dy*t1), 0,1,0,...gCol);
         }
       };
-      const extBack = -1.6, extFwd = 2.8;
+      const extBack = 0, extFwd = 2;
       const pA_x = sg.x0 + sg.ux * extBack, pA_y = sg.y0 + sg.uy * extBack;
       const pB_x = sg.x1 + sg.ux * extFwd,  pB_y = sg.y1 + sg.uy * extFwd;
       // 1) Dashed guide at FLOOR (a terra)
@@ -2489,21 +2572,25 @@ class ArchitecturalWebGL2Engine {
     syncMeasures(st);
     const wallTags=[],reserved=[],cards=[],movingCut=engine?engine.state.clipZ:Infinity;
     const review=OpeningReview.active;
+    const focusOp=!review&&sel?.type==="opening"?st.openings.find(o=>o.id===sel.id):null;
     const rooms=(st.rooms||[]).filter(r=>r.poly?.length>=3);
     const picked=Array.from(measured,id=>rooms.find(r=>r.id===id)).filter(Boolean);
     const visible=w=>ProjectStore.isLayerOn(w.wallType==='partition'?'MURI_INTERNI_TRAMEZZI':'MURI_ESTERNI');
     function dimension(a,b,z,len,w,room,off){
+      if(focusOp?.hostWallId===w?.id&&focusOp)return;
       const pos=p=>projectToScreen3D(p.x,p.y,z,mvp);
       const pStart=pos(a),pEnd=pos(b),pMid=pos({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
       if(!pStart||!pEnd||!pMid)return;
       const span=Math.hypot(pEnd.x-pStart.x,pEnd.y-pStart.y);
       if(span<8)return;
       svgLines.push('<g '+(room?'data-room-edge="'+Security.escAttr(room.id)+'"':'data-inner-wall="'+Security.escAttr(w.id)+'"')+' data-elevation="'+z.toFixed(3)+'" data-offset="'+off+'" data-length="'+len.toFixed(3)+'">');
-      addArrowLine(pStart,pEnd,'#d5182c',1.8,'6 4');
+      addArrowLine(pStart,pEnd,'#ffffff',4.2,'7 4');
+      addArrowLine(pStart,pEnd,'#d5182c',2,'7 4');
       svgLines.push('</g>');
       wallTags.push({w,pStart,pEnd,pMid,len,room,span});
     }
     function card(w,lo,hi,sign,off){
+      if(focusOp?.hostWallId===w.id)return;
       if(!w.wallCode||!visible(w))return;
       const vec=Utils.wallVec(w),face=t=>projectToScreen3D(w.x1+vec.ux*t+vec.nx*off,w.y1+vec.uy*t+vec.ny*off,Math.min(w.height,movingCut),mvp);
       for(const t of [lo,hi]){
@@ -2522,7 +2609,7 @@ class ArchitecturalWebGL2Engine {
         for(const r of picked){
           for(const e of Utils.roomDimensions(r,st.walls)){
             const w=e.matches[0]?.w,top=Math.min(w?.height||r.height||st.roomHeight,movingCut);
-            dimension(e.a,e.b,Math.max(0,top-.20),e.len,w,r,0);
+            dimension(e.a,e.b,Math.max(0,top-.20),e.len,Utils.editableEdge(e,st.walls),r,0);
             for(const {w} of e.matches){
               const v=Utils.wallVec(w),off=Utils.getWallOffsets(w);
               const along=p=>(p.x-w.x1)*v.ux+(p.y-w.y1)*v.uy;
@@ -2572,6 +2659,35 @@ class ArchitecturalWebGL2Engine {
       const q=node.getBoundingClientRect();
       if(q.width&&q.height)reserved.push({x:q.x-bounds.x+q.width/2,y:q.y-bounds.y+q.height/2,w:q.width,h:q.height});
     }
+    if(focusOp&&!thermalMode3D&&movingCut>=0){
+      const o=focusOp,w=ProjectStore.getWallById(o.hostWallId);
+      const lyr=o.kind==="door"?"INFISSI_PORTE":o.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE";
+      if(w&&visible(w)&&ProjectStore.isLayerOn(lyr)){
+        const v=Utils.wallVec(w),off=Utils.getWallOffsets(w),cs=Utils.getWallClearSpan(w,st.walls);
+        const mid7=(o.zElevation||0)+o.height/2;
+        const z=Math.max(0,Math.min(mid7,movingCut-.055));
+        svgLines.push('<g data-opening-height="'+z.toFixed(3)+'">');
+        const at=t=>projectToScreen3D(w.x1+v.ux*t+v.nx*off.dIn,w.y1+v.uy*t+v.ny*off.dIn,z,mvp);
+        const p=[cs.startTrim,o.distanceFromStart,o.distanceFromStart+o.width,v.len-cs.endTrim].map(at);
+        const marks=["A","B"];
+        for(let i=0;i<3;i++){
+          const a=p[i],b=p[i+1];
+          if(!a||!b)continue;
+          addArrowLine(a,b,"#fff",5,"6 3");
+          addArrowLine(a,b,i===1?"#00847d":"#d5182c",2.25,"6 3");
+        }
+        svgLines.push('</g>');
+        // I riferimenti seguono gli estremi interni anche ruotando la camera.
+        const placed=[];
+        for(const [j,end] of [0,3].entries()){
+          const q=p[end];if(!q)continue;
+          let x=Utils.clamp(q.x,13,bounds.width-13),y=Utils.clamp(q.y,13,bounds.height-13);
+          if(placed.some(a=>Math.hypot(a.x-x,a.y-y)<25))y+=y+28<bounds.height-12?28:-28;
+          placed.push({x,y});reserved.push({x,y,w:26,h:26});
+          htmlPills+='<span class="edge6" data-edge="'+marks[j]+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px">'+marks[j]+'</span>';
+        }
+      }
+    }
     const fits=(x,y,w,h)=>x>w/2&&x<bounds.width-w/2&&y>h/2&&y<bounds.height-h/2&&
       !reserved.some(a=>Math.abs(a.x-x)<(a.w+w)/2+2&&Math.abs(a.y-y)<(a.h+h)/2+2);
     // Anchor inside the volume, close to the open top. On narrow rooms reduce text rather than moving the point.
@@ -2589,20 +2705,28 @@ class ArchitecturalWebGL2Engine {
           const number=n=>n.toFixed(2).replace('.',',');
           sub='<span class="r-sub">'+number(m.netArea)+' m²'+(Utils.isRoomExternal(rm)?' · est.':' · '+number(m.netArea*h)+' m³')+'</span>';
         }
-        let w=sub?132:Math.min(116,Math.max(58,name.length*6.4+10,code.length*7+10)),h=sub?46:32;
-        const compact=!sub&&(picked.length>0||!fits(x,y,w,h));
+        let dot7="";
+        if(!thermalMode3D){
+          const net=Utils.computeRoomNetArea(rm,st.walls,st.columns).netArea;
+          const rai=Utils.computeRoomRAI(rm,st.walls,st.openings,st.rooms,Schedules.getRaiRatio(),Schedules.getGlassFactor());
+          const label7={ok:"RAI positivo",ko:"RAI sotto soglia",pending:"RAI da verificare"}[rai.status];
+          if(label7)dot7='<i role="img" class="rai7 '+rai.status+'" title="'+label7+'" aria-label="'+label7+'"></i>';
+          sub='<span class="r-sub">'+num(net)+' m²</span>';
+        }
+        let w=thermalMode3D?132:Math.min(130,Math.max(75,name.length*6.4+15,code.length*7+15)),h=48;
+        const compact=!thermalMode3D&&(picked.length>0||!fits(x,y,w,h));
         let short=compact?code.replace(/^VANO\s+(?=\d)/i,''):code;
         if(compact){
-          w=short.length*6.3+11;h=20;
+          w=Math.max(63,short.length*6.3+16);h=34;
           if(!fits(x,y,w,h)){
             // Floor is already named in the selector. Retain the local identifier.
             short=short.replace(/^(?:PT|P[0-9]+|S[0-9]+)-(?=[AB]\d+$)/,'');
-            w=short.length*6.3+11;
+            w=Math.max(63,short.length*6.3+16);
           }
         }
         if(!fits(x,y,w,h))continue;
         reserved.push({x,y,w,h});
-        htmlPills+='<div class="dim3d-pill room-3d'+(selected?' measured':'')+'" data-room-tap="'+Security.escAttr(rm.id)+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px"><span class="r-code">'+short+'</span>'+(compact?'':'<span class="r-use">'+name+'</span>')+sub+'</div>';
+        htmlPills+='<div class="dim3d-pill room-3d'+(selected?' measured':'')+'" data-room-tap="'+Security.escAttr(rm.id)+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px"><span class="r-code">'+short+'</span>'+(compact?'':'<span class="r-use">'+name+'</span>')+sub+dot7+'</div>';
       }
     }
     if (thermalMode3D) {
@@ -2615,6 +2739,22 @@ class ArchitecturalWebGL2Engine {
       }
     }
     const _revOn = (typeof OpeningReview !== "undefined" && OpeningReview.active);
+    let doorActions=null;
+    if(!_revOn&&sel?.type==="opening"&&ProjectStore.isLayerOn("INFISSI_PORTE")){
+      const op=st.openings.find(o=>o.id===sel.id&&o.kind==="door"&&o.doorType!=="basculante"&&o.doorType!=="scorrevole");
+      const w=op&&ProjectStore.getWallById(op.hostWallId);
+      if(w){
+        const p=ProjectStore.getHostedWorld(op),d=Utils.getWallOffsets(w).dMid;
+        const center=projectToScreen3D(p.x+p.nx*d,p.y+p.ny*d,(op.zElevation||0)+op.height*.52,mvp);
+        if(center&&center.x>0&&center.x<bounds.width&&center.y>0&&center.y<bounds.height){
+          const x=Utils.clamp(center.x,43,bounds.width-43),y=Utils.clamp(center.y+(center.y>85?-36:36),22,bounds.height-22);
+          reserved.push({x,y,w:82,h:40});doorActions=op.id;
+          for(const [cmd,offset,glyph,label] of [["sense",-20,"↻","Inverti spinta e tiro"],["mirror",20,"⇄","Specchia cerniere sinistra e destra"]]){
+            htmlPills+='<button type="button" class="dim3d-pill hingeControl" data-hinge="'+cmd+'" data-host="'+Security.escAttr(op.id)+'" title="'+label+'" aria-label="'+label+'" style="left:'+(x+offset).toFixed(1)+'px;top:'+y.toFixed(1)+'px">'+glyph+'</button>';
+          }
+        }
+      }
+    }
     if (_revOn) {
       for (const op of st.openings) {
         const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
@@ -2625,50 +2765,15 @@ class ArchitecturalWebGL2Engine {
         reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" data-review="${Security.escAttr(op.id)}">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
       }
     }
-    for (const op of (!_revOn && showOpeningLabels ? st.openings : [])) {
-      const lyr = op.kind==="door"?"INFISSI_PORTE":(op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE");
-      if (!ProjectStore.isLayerOn(lyr)) continue;
-      const w = ProjectStore.getWallById(op.hostWallId);
-      const p = ProjectStore.getHostedWorld(op);
-      const isOpSel = sel && sel.type === "opening" && sel.id === op.id;
-      const sp = projectToScreen3D(p.x, p.y, op.zElevation + op.height * 0.55, mvp);
-      if (sp) {
-        const style = isOpSel ? "border-color:#38bdf8;background:rgba(3,105,161,0.92);color:#fff;" : "opacity:0.88;border-color:#94a3b8;";
-        reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;${style}" data-opening="${Security.escAttr(op.id)}"><span class="op-code">${Security.escHtml(op.code)}</span><span class="op-dim">${Utils.fmtDim(op.width,st.unit)}×${Utils.fmtDim(op.height,st.unit)}</span></button>`;
-      }
-      if (isOpSel && w) {
-        const v = Utils.wallVec(w), offIn = 0.06 * w.innerSide;
-        const effW = Math.min(op.width, Math.max(0.25, v.len - 0.04));
-        const dL = Utils.clamp(op.distanceFromStart, 0.02, Math.max(0.02, v.len - effW - 0.02));
-        const dR = Math.max(0, v.len - (dL + effW));
-        const zMid = Utils.clamp(op.zElevation + op.height * 0.45, 0.45, w.height - 0.55);
-
-        // Left distance (SX) from wall corner 1 to opening left jamb
-        if (dL > 0.03) {
-          const sxA = projectToScreen3D(w.x1 + v.nx*offIn, w.y1 + v.ny*offIn, zMid, mvp);
-          const sxB = projectToScreen3D(w.x1 + v.ux*dL + v.nx*offIn, w.y1 + v.uy*dL + v.ny*offIn, zMid, mvp);
-          const sxM = projectToScreen3D(w.x1 + v.ux*(dL/2) + v.nx*offIn, w.y1 + v.uy*(dL/2) + v.ny*offIn, zMid, mvp);
-          addArrowLine(sxA, sxB, "#facc15", 2.0);
-          if (sxM) htmlPills += `<span class="dim3d-pill op-dist" style="left:${sxM.x.toFixed(1)}px;top:${sxM.y.toFixed(1)}px;">SX ${Utils.fmtDim(dL, st.unit)}</span>`;
-        }
-        // Right distance (DX) from opening right jamb to wall corner 2
-        if (dR > 0.03) {
-          const dxStart = dL + op.width;
-          const dxA = projectToScreen3D(w.x1 + v.ux*dxStart + v.nx*offIn, w.y1 + v.uy*dxStart + v.ny*offIn, zMid, mvp);
-          const dxB = projectToScreen3D(w.x2 + v.nx*offIn, w.y2 + v.ny*offIn, zMid, mvp);
-          const dxM = projectToScreen3D(w.x1 + v.ux*(dxStart + dR/2) + v.nx*offIn, w.y1 + v.uy*(dxStart + dR/2) + v.ny*offIn, zMid, mvp);
-          addArrowLine(dxA, dxB, "#facc15", 2.0);
-          if (dxM) htmlPills += `<span class="dim3d-pill op-dist" style="left:${dxM.x.toFixed(1)}px;top:${dxM.y.toFixed(1)}px;">DX ${Utils.fmtDim(dR, st.unit)}</span>`;
-        }
-        // Height from floor (H pav. / Hp) vertical arrow!
-        const hpX = p.x + v.nx * offIn, hpY = p.y + v.ny * offIn;
-        if (op.zElevation > 0.03) {
-          const fBot = projectToScreen3D(hpX, hpY, 0.01, mvp);
-          const fTop = projectToScreen3D(hpX, hpY, op.zElevation, mvp);
-          const fMid = projectToScreen3D(hpX, hpY, op.zElevation / 2, mvp);
-          addArrowLine(fBot, fTop, "#34d399", 2.0);
-          if (fMid) htmlPills += `<span class="dim3d-pill op-hp" style="left:${fMid.x.toFixed(1)}px;top:${fMid.y.toFixed(1)}px;">H pav ${Utils.fmtDim(op.zElevation, st.unit)}</span>`;
-        }
+    if(!_revOn&&showOpeningLabels){
+      for(const op of st.openings){
+        if(op===focusOp)continue;
+        const layer=op.kind==="door"?"INFISSI_PORTE":op.kind==="aperture"?"INFISSI_APERTURE":"INFISSI_FINESTRE";
+        if(!ProjectStore.isLayerOn(layer))continue;
+        const p=ProjectStore.getHostedWorld(op),sp=projectToScreen3D(p.x,p.y,(op.zElevation||0)+op.height*.5,mvp);
+        if(!sp||!fits(sp.x,sp.y,96,44))continue;
+        reserved.push({...sp,w:96,h:44});
+        htmlPills+='<button type="button" class="dim3d-pill op-tag" style="left:'+sp.x+'px;top:'+sp.y+'px" data-opening="'+Security.escAttr(op.id)+'"><span class="op-code">'+Security.escHtml(op.code)+'</span><span class="op-dim">'+Utils.fmtDim(op.width,st.unit)+'×'+Utils.fmtDim(op.height,st.unit)+'</span></button>';
       }
     }
 
@@ -2770,7 +2875,8 @@ class ArchitecturalWebGL2Engine {
       reserved.push({x,y,w:bw,h:bh});
       const style='left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px;transform:translate(-50%,-50%) rotate('+ang.toFixed(5)+'rad)';
       if(room){
-        htmlPills+='<span class="dim3d-pill roomLength" data-length-for="'+Security.escAttr(room.id)+'" style="'+style+'">'+Security.escHtml(label)+'</span>';
+        if(w)htmlPills+='<button type="button" class="dim3d-pill wallMeasure" data-length-for="'+Security.escAttr(room.id)+'" data-wall="'+Security.escAttr(w.id)+'" title="Modifica lunghezza parete" style="'+style+'"><span class="wallMeasureValue">'+Security.escHtml(label)+'</span></button>';
+        else htmlPills+='<span class="dim3d-pill roomLength" data-length-for="'+Security.escAttr(room.id)+'" style="'+style+'">'+Security.escHtml(label)+'</span>';
       }else{
         const title='Modifica lunghezza parete '+(w.wallCode||'');
         htmlPills+='<button type="button" class="dim3d-pill wall-red '+(isCode?'wallCard':'wallMeasure')+'" data-wall="'+Security.escAttr(w.id)+'" '+(isCode?'data-along="'+tag.t.toFixed(3)+'"':'')+' style="'+style+'" title="'+Security.escAttr(title)+'"><span class="'+(isCode?'dim3d-wall-id':'wallMeasureValue')+'">'+Security.escHtml(label)+'</span></button>';
@@ -2824,7 +2930,14 @@ class ArchitecturalWebGL2Engine {
     const b=e.target.closest('button.dim3d-pill');
     if(!b)return;
     const d=b.dataset;
-    if(d.wall)UI.editWallLengthInline(d.wall);
+    if(d.hinge){
+      const o=ProjectStore.getSelectedObj();
+      if(ProjectStore.selected?.type!=="opening"||o?.id!==d.host||o.kind!=="door")return;
+      if(d.hinge==="mirror")ProjectStore.mirrorSelected();
+      if(d.hinge==="sense")ProjectStore.rotateSelectedBy(90);
+      return;
+    }
+    if(d.wall)UI.editDimByMeta({kind:'wall_total',wallId:d.wall});
     else if(d.review)OpeningReview.cycleOpening(d.review);
     else if(d.opening)UI.editOpeningDimsInline(d.opening);
     else if(d.object)UI.editObjDimsInline();
@@ -2861,6 +2974,7 @@ class ArchitecturalWebGL2Engine {
     },
     onSingleDown(pt) {
       clearTimeout(parHold3D);
+      if(SurveyToolbar.placing()){drag3D=null;return}
       const sel = ProjectStore.selected;
       const hit = hitPickables(pt.x, pt.y);
       if (hit && hit.type === "wall") {
@@ -2881,7 +2995,6 @@ class ArchitecturalWebGL2Engine {
           const isCorner = (hit.type === "wall_endpoint" || hit.type === "room_vertex");
           if (hit.type === "wall_endpoint") ProjectStore.setSelected({ type: "wall_endpoint", id: hit.id, endIdx: hit.endIdx }, false);
           else if (hit.type === "room_vertex") ProjectStore.setSelected({ type: "room_vertex", id: hit.id, vIdx: hit.vIdx }, false);
-          ProjectStore.snapshot();
           const startX = hit.cx, startY = -hit.cz;
           let axes = [{ ux: 1, uy: 0 }, { ux: 0, uy: 1 }];
           let wallH = ProjectStore.state.roomHeight;
@@ -2895,7 +3008,7 @@ class ArchitecturalWebGL2Engine {
               }
             }
           }
-          drag3D = { lastX: g[0], lastY: -g[2], startX, startY, grabOffX: g[0] - startX, grabOffY: -g[2] - startY, planeY: hit.cy, isCorner, axes, wallH };
+          drag3D = { startPx10:{...pt}, lastX: g[0], lastY: -g[2], startX, startY, grabOffX: g[0] - startX, grabOffY: -g[2] - startY, planeY: hit.cy, isCorner, axes, wallH };
           return;
         }
       }
@@ -2907,6 +3020,10 @@ class ArchitecturalWebGL2Engine {
         const { pN, rd } = screenRay(pt.x, pt.y);
         const g = Utils.rayPlaneY(pN, rd, drag3D.planeY);
         if (g) {
+          if(!drag3D.edited){
+            if(Math.hypot(pt.x-drag3D.startPx10.x,pt.y-drag3D.startPx10.y)<=5)return;
+            ProjectStore.snapshot();
+          }
           const wx = g[0], wy = -g[2];drag3D.edited=true;
           if (drag3D.isCorner) {
             const rawX = wx - drag3D.grabOffX, rawY = wy - drag3D.grabOffY;
@@ -2920,7 +3037,10 @@ class ArchitecturalWebGL2Engine {
                 if (dot > bestDot) { bestDot = dot; bestAxis = ax; }
               }
               // Strongly prefer parallel path along connected wall or cardinal X/Y (within ~38° cone: cos(38°)=0.788)!
-              if (bestAxis && bestDot >= 0.78) {
+              const locked=drag3D.lock10;
+              if(locked&&Math.abs(locked.ux*rux+locked.uy*ruy)>.715){bestAxis=locked;bestDot=1}
+              drag3D.lock10=bestDot>=.74?bestAxis:null;
+              if (bestAxis && bestDot >= .74) {
                 const proj = ddx * bestAxis.ux + ddy * bestAxis.uy;
                 const qProj = SnapEngine.enabled ? Math.round(proj * 20) / 20 : proj;
                 tx = +(drag3D.startX + bestAxis.ux * qProj).toFixed(3);
@@ -2936,6 +3056,14 @@ class ArchitecturalWebGL2Engine {
             }
             ProjectStore.moveCornerTo(tx, ty);
           } else {
+            const sel10=ProjectStore.selected;
+            if(sel10?.type==="wall"){
+              const w=ProjectStore.getWallById(sel10.id),v=Utils.wallVec(w),ax=wx-drag3D.grabOffX-drag3D.startX,ay=wy-drag3D.grabOffY-drag3D.startY;
+              const multi=ProjectStore.selectedWallIds.size>1;
+              const hor=drag3D.horizontal10??=(Math.abs(ax)>=Math.abs(ay));
+              const nx=multi?+hor:v.nx,ny=multi?+!hor:v.ny,t=ax*nx+ay*ny;
+              stretchGuide3D={x0:drag3D.startX,y0:drag3D.startY,x1:drag3D.startX+t*nx,y1:drag3D.startY+t*ny,ux:nx*Math.sign(t),uy:ny*Math.sign(t),wallH:w.height||drag3D.wallH,parallel:true}
+            }
             ProjectStore.moveSelectedDelta(wx - drag3D.lastX, wy - drag3D.lastY);
           }
           drag3D.lastX = wx; drag3D.lastY = wy;
@@ -2958,6 +3086,7 @@ class ArchitecturalWebGL2Engine {
       if(edit) ProjectStore.finishLocalJunctions(edit);
        if (stretchGuide3D) { stretchGuide3D = null; rebuildScene(); } },
     onTap(pt) {
+      if(SurveyToolbar.placing()){insertOnFace7(pt);return}
       if (draw3DMode) {
         const st = ProjectStore.state;
         const hit = hitPickables(pt.x, pt.y);
@@ -2996,20 +3125,16 @@ class ArchitecturalWebGL2Engine {
         OpeningReview.cycleOpening(hit.id);
         return;
       }
-      if (ProjectStore.multiWallMode) {
-        if (hit && (hit.type === "wall" || hit.type === "wall_endpoint")) {
-          ProjectStore.toggleWallInMulti(hit.id);
-          const n = ProjectStore.selectedWallIds.size;
-          if (n === 2) Utils.toast("🧱 2 muri selezionati! Tocca 🔗 Unisci Vertici per unirli.", 2400);
-        }
-        return;
-      }
+      if(hit?.type==="wall"){ProjectStore.toggleWallInMulti(hit.id);return}
+      if(ProjectStore.multiWallMode&&!hit){ProjectStore.setSelected(null);return}
       if(hit?.type==="electrical"){ProjectStore.setSelected({type:"electrical",id:hit.id},true);return}
       if(tapRoom(pt,hit))return;
       ProjectStore.setSelected(hit ? { type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx } : null, false);
     },
     onDoubleTap(pt) {
+      if(SurveyToolbar.placing()){insertOnFace7(pt);return}
       const hit = hitPickables(pt.x, pt.y);
+      if(hit?.type==="wall"){ProjectStore.toggleWallInMulti(hit.id);return}
       if(hit?.type==="electrical"){ProjectStore.setSelected({type:"electrical",id:hit.id},true);return}
       if(tapRoom(pt,hit))return;
       if (hit) ProjectStore.setSelected({ type: hit.type, id: hit.id, vIdx: hit.vIdx, endIdx: hit.endIdx }, true); else this.onZoom(1.6);
@@ -3034,10 +3159,10 @@ class ArchitecturalWebGL2Engine {
       canvas.style.cursor = draw3DMode ? "crosshair" : "default";
       if (draw3DMode && ProjectStore.multiWallMode) ProjectStore.toggleMultiWallMode(false);
       rebuildScene();
-      if (draw3DMode) Utils.toast("🧱 Modalità +Muro 3D: tocca 2 spigoli (o nodi rossi) per previsualizzare il muro!", 3200);
+      if (draw3DMode) Utils.toast("🧱 Modalità +Muro 3D: tocca 2 spigoli (o nodi verdi) per previsualizzare il muro!", 3200);
       return draw3DMode;
     },
-    setSelectMode3D() {
+    setSelectMode3D(silent7=false) {
       draw3DMode = false; draw3DStart = null;
       ProjectStore.setWallPreview(null);
       if (ProjectStore.multiWallMode) ProjectStore.toggleMultiWallMode(false);
@@ -3046,7 +3171,7 @@ class ArchitecturalWebGL2Engine {
       const bj = document.getElementById("btnJoinWalls3D"); if (bj) bj.classList.remove("active");
       canvas.style.cursor = "default";
       rebuildScene();
-      Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
+      if(!silent7)Utils.toast("🖱️ Seleziona 3D attivo: tocca un muro o oggetto (o 🔗 Unisci per selezionare 2 muri)");
     }, setSphereOpacity(v){sphereOpacity=v;render();}, toggleWallBases(){showWallBases=!showWallBases;render();return showWallBases;}, togglePhotoMesh(){showPhotoMesh=!showPhotoMesh;if(showPhotoMesh){buildPhotogrammetricMesh();Utils.toast("Mesh attiva!");}render();return showPhotoMesh;}, toggleOpeningLabels(){showOpeningLabels=!showOpeningLabels;render();return showOpeningLabels;}, setOpeningLabels(v){showOpeningLabels=!!v;const b=document.getElementById('btnToggle3DLabels');if(b)b.classList.toggle('active',showOpeningLabels);render();return showOpeningLabels;},
     setRoomLabels(on){showRoomLabels=!!on;document.getElementById('btn3DRoomLabels')?.setAttribute('aria-pressed',String(!!on));document.getElementById('btn3DRoomLabels')?.classList.toggle('active',!!on);render()},
     toggleRoomLabels(){showRoomLabels=!showRoomLabels;render();return showRoomLabels;},
@@ -3089,8 +3214,27 @@ class ArchitecturalWebGL2Engine {
         if(engine&&floors.length>1){
           const l=storeys();center=l.height/2-l.origin;extra=l.height*.62;
         }
-        const span=Math.max(3, Math.hypot(maxX-minX, maxY-minY))+extra;
-        orbit={yaw:canvas.clientWidth<600?.12:.35,pitch:showAllFloors3D&&engine&&prefs.gap>0?.57:(canvas.clientWidth<600?1.13:1.04),dist:Utils.clamp(span*Math.max(1.18,(canvas.clientWidth<600?1.44:1.19)*canvas.clientHeight/Math.max(1,canvas.clientWidth)),4.5,140),tx:(minX+maxX)/2,ty:center,tz:-(minY+maxY)/2};
+        // Fit all bounding corners in the perspective frustum including wall thickness.
+        const yaw=canvas.clientWidth<600?.24:.35;
+        const pitch=showAllFloors3D&&engine&&prefs.gap>0?.57:(canvas.clientWidth<600?1.12:1.04);
+        const all=floors.length>1?floors.flatMap(f=>f.walls||[]):st.walls;
+        let edge=.05,high=st.roomHeight||2.7;
+        for(const wall of all){edge=Math.max(edge,wall.thickness||.1);high=Math.max(high,wall.height||0)}
+        const hh=floors.length>1?Math.max(high/2,extra/1.24):high/2;
+        if(floors.length<=1)center=hh;
+        const width=canvas.clientWidth||390,height=canvas.clientHeight||600;
+        const ty=Math.tan(23*Math.PI/180),tx=ty*width/height;
+        const mx=tx*Math.max(.65,1-2*Math.max(18,width*.065)/width);
+        const my=ty*Math.max(.48,1-2*Math.max(72,height*.12)/height);
+        const si=Math.sin(yaw),co=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+        let dist=3;
+        for(const x of [-1,1].map(k=>k*((maxX-minX)/2+edge)))
+          for(const z of [-1,1].map(k=>k*((maxY-minY)/2+edge)))
+            for(const y of [-hh-.09,hh+.14]){
+              const lateral=co*x-si*z,forward=si*x+co*z;
+              dist=Math.max(dist,sp*y+cp*forward+Math.max(Math.abs(lateral)/mx,Math.abs(cp*y-sp*forward)/my));
+            }
+        orbit={yaw,pitch,dist:Utils.clamp(dist,3,160),tx:(minX+maxX)/2,ty:center,tz:-(minY+maxY)/2};
       } else { orbit={yaw:0.58,pitch:0.62,dist:8.0,tx:2.5,ty:1.0,tz:-2.0}; }
       render(); UI.positionMiniMenu();
     } };

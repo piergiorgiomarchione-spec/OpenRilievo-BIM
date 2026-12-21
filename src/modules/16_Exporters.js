@@ -58,7 +58,60 @@ const Exporters = (() => {
 
 
   // FULL IFC4X3_ADD2 GENERATOR WITH 3D EXTRUDED GEOMETRY, OPENINGS/VOIDS, MATERIALS & Qto_* BASE QUANTITIES!
-  function buildIFC4X3String(extended=false) {
+  // Regole temporanee. I calcoli del progetto e le istantanee firmate non vengono modificati.
+  function group10(o){
+    if(o.kind==="window")return "window";
+    if(o.kind==="door"&&!o.isEntrance&&o.doorType!=="basculante")return "door";
+    return "";
+  }
+  function apply10(op,profiles){
+    const group=group10(op),p=group&&profiles?.[group];
+    if(!p)return op;
+    const c={...op,uwDeclared:p.u,commonType10:p.label,source10:p.source};
+    if(p.ref){
+      const o=p.ref;
+      if(group==="window")Object.assign(c,{frameMat:o.frameMat||"pvc",glassType:o.glassType||"doppio",hasShutterBox:!!o.hasShutterBox,shutterBoxType:o.hasShutterBox?o.shutterBoxType||"sporgente":undefined,openMode:o.openMode||"battente",leaves:o.leaves||2,isFixed:!!o.isFixed});
+      else Object.assign(c,{doorType:o.doorType||"battente",leaves:o.leaves||1});
+    }
+    return c;
+  }
+  const sources10={};
+  function configure10(){
+    const floors=ProjectStore.getAllFloorsData();
+    for(const group of ["window","door"]){
+      const s=document.getElementById(group+"Type10"),field=document.getElementById(group+"U10");
+      const list=sources10[group]=[];
+      for(const f of floors)for(const o of f.openings||[]){
+        if(group10(o)!==group)continue;
+        const u=Utils.estimateOpeningUw(o).uw;
+        const descr=group==="window"?[o.frameMat||"pvc",o.glassType||"doppio",o.hasShutterBox?"cassonetto":"senza cassonetto",o.openMode||"battente"].join(" · "):o.doorType||"battente";
+        list.push({ref:o,label:[f.code||f.name,o.code,descr].filter(Boolean).join(" · "),u});
+      }
+      s.replaceChildren(new Option(list.length?"Individuali ("+list.length+")":"Nessun elemento",""),...list.map((p,i)=>new Option(p.label,String(i))));
+      s.disabled=!list.length;field.disabled=!list.length;field.value="";
+      s.onchange=()=>{field.value=list[s.value]?String(list[s.value].u).replace(".",","):""};
+    }
+  }
+  function read10(){
+    if(typeof document==="undefined"||!document.querySelector?.("#modalExport.open #ifcSet20:not([hidden])"))return null;
+    const out={};
+    for(const g of ["window","door"]){
+      const r=sources10[g]?.[document.getElementById(g+"Type10").value],raw=document.getElementById(g+"U10").value.trim();
+      if(!raw&&!r)continue;
+      const n=raw?Number(raw.replace(",",".")):r.u;
+      if((raw&&!/^\d*([.,]\d+)?$/.test(raw))||!Number.isFinite(n)||n<.01)throw Error("Inserisci una trasmittanza positiva in W/(m²K)");
+      out[g]={ref:r?.ref,label:r?.label||"Solo trasmittanza",u:n,source:r&&n===r.u?"Valore del campione - "+Utils.estimateOpeningUw(r.ref).source:"Valore inserito per export"};
+    }
+    return Object.keys(out).length?out:null;
+  }
+  function commonSet10(op,key,fill,add,dGuid,owner){
+    if(!op.commonType10)return;
+    const props=[["Campione",op.commonType10],["OrigineU",op.source10],["Apertura",op.kind==="door"?op.doorType:op.openMode],["Ante",op.leaves],["Telaio",op.frameMat],["Vetro",op.glassType],["Cassonetto",op.hasShutterBox?op.shutterBoxType:null]].filter(x=>x[1]!=null).map(([k,v])=>add(`IFCPROPERTYSINGLEVALUE(${ifcStr(k)},$,IFCTEXT(${ifcStr(String(v))}),$)`));
+    const ps=add(`IFCPROPERTYSET('${dGuid("pr10:"+key)}',${owner},${ifcStr("OpenRilievo_TipoComune")},$,(${props.join(",")}))`);
+    add(`IFCRELDEFINESBYPROPERTIES('${dGuid("rp10:"+key)}',${owner},$,$,(${fill}),${ps})`);
+  }
+  let pending10=null;
+  function buildIFC4X3String(extended=false,profiles10=null) {
     const st = ProjectStore.state;
     const allFloors = ProjectStore.getAllFloorsData ? ProjectStore.getAllFloorsData() : [{
       id: "fl_0", globalId: Security.deterministicIfcGuid("fl_0"), code: "PT", name: "Piano Terra", elevation: 0, height: st.roomHeight || 2.70,
@@ -335,7 +388,8 @@ const Exporters = (() => {
           add(`IFCQUANTITYVOLUME(${ifcStr("NetVolume")},$,$,${fNum(netArea * w.thickness)},$)`)
         ], wKey);
 
-        for (const op of wallOps) {
+        for (const original10 of wallOps) {
+          const op=apply10(original10,profiles10);
           const opKey = `fl${flIdx}:op:${op.id}`;
           const opCenterLocalX = op.distanceFromStart + op.width / 2;
           const opCenterLocalY = wOff.dMid;
@@ -385,6 +439,7 @@ const Exporters = (() => {
               bindClassification("2.1.2", "Chiusure verticali - Infissi esterni trasparenti", fillRef);
             }
             add(`IFCRELFILLSELEMENT('${dGuid("fillrel:" + opKey)}',${owner},$,$,${opVoid},${fillRef})`);
+            commonSet10(op,opKey,fillRef,add,dGuid,owner);
             openingFillMap.set(op.id, { ref: fillRef, op, wall: w });
             contained.push(fillRef);
           }
@@ -729,7 +784,7 @@ const Exporters = (() => {
 
   function downloadExtended(){
     try{
-      const data=buildIFC4X3String(true);
+      const data=buildIFC4X3String(true,read10());
       save(data,ifcFileName(ProjectStore.state.name,"IFC4X3_Esteso"),"application/x-step");
       UI.closeModals();
     }catch(e){Utils.toast("Export IFC esteso • "+e.message,5000)}
@@ -737,6 +792,8 @@ const Exporters = (() => {
 
   function downloadIFC4X3() {
     try {
+      const cfg10=read10();
+      if(cfg10){save(buildIFC4X3String(false,cfg10),ifcFileName(ProjectStore.state.name,"IFC4X3_Infissi"),"application/x-step");UI.closeModals();return}
       const snap = buildReleaseSnapshot();
       save(snap.files.ifc4x3.content, snap.files.ifc4x3.name, "application/x-step");
       UI.closeModals(); Utils.toast(`IFC4X3_ADD2 scaricato (SHA-256: ${snap.files.ifc4x3.sha256.slice(0, 12)}…)`);
@@ -746,7 +803,7 @@ const Exporters = (() => {
   }
 
   // IFC4 THERMAL ENVELOPE EXPORTER (100% Deterministic GUIDs & Timestamp -> 8/8 SHA-256 coherence!)
-  function buildIFC4ThermalString() {
+  function buildIFC4ThermalString(profiles10=null) {
     const st = ProjectStore.state, siteObj = st.site || {};
     let eid = 1;
     const lines = [], add = e => { const id = eid++; lines.push(`#${id}=${e};`); return `#${id}`; };
@@ -833,7 +890,8 @@ const Exporters = (() => {
         add(`IFCRELASSOCIATESMATERIAL('${dGuid("layers:"+wKey)}',${owner},$,$,(${wRef}),${usage})`);
       }
       contained.push(wRef);
-      for (const op of st.openings.filter(o => o.hostWallId === w.id)) {
+      for (const raw10 of st.openings.filter(o => o.hostWallId === w.id)) {
+        const op=raw10.kind==="window"?apply10(raw10,profiles10):raw10;
         const opKey = `op:${op.id}`;
         const opPl = mkPl(wPl, op.distanceFromStart + op.width/2, wOffT.dMid, op.zElevation, 1, 0);
         const opVoid = add(`IFCOPENINGELEMENT('${ensureGuid(op.voidGlobalId, opKey + ":void")}',${owner},${ifcStr("Foro_"+op.code)},$,$,${opPl},${mkRect(op.width, w.thickness+0.04, op.height)},${ifcStr(op.code)},.OPENING.)`);
@@ -842,6 +900,7 @@ const Exporters = (() => {
           const uwInfoT = Utils.estimateOpeningUw(op);
           const wDescT = [op.frameMat ? op.frameMat.toUpperCase() : "PVC", op.glassType || "doppio", op.hasShutterBox ? ("cassonetto_" + (op.shutterBoxType || "sporgente")) : ""].filter(Boolean).join(" / ");
           const fillRef = add(`IFCWINDOW('${ensureGuid(op.globalId, opKey)}',${owner},${ifcStr(op.code)},${ifcStr(wDescT + (op.leaves ? " - Ante: " + op.leaves : ""))},$,${mkPl(opPl,0,0,0,1,0)},${mkRect(op.width,0.06,op.height)},${ifcStr(op.code)},${fNum(op.height)},${fNum(op.width)},.WINDOW.,${op.leaves===1?".SINGLE_PANEL.":op.leaves===2?".DOUBLE_PANEL_VERTICAL.":".NOTDEFINED."},$)`);
+          commonSet10(op,level.id+":"+opKey,fillRef,add,dGuid,owner);
           const pExtWT = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("IsExternal")},$,IFCBOOLEAN(.T.),$)`);
           const pUwWT = add(`IFCPROPERTYSINGLEVALUE(${ifcStr("ThermalTransmittance")},$,IFCTHERMALTRANSMITTANCEMEASURE(${fNum(uwInfoT.uw)}),$)`);
           add(`IFCRELDEFINESBYPROPERTIES('${dGuid("relpw_t:" + opKey)}',${owner},$,$,(${fillRef}),${add(`IFCPROPERTYSET('${dGuid("psetw_t:" + opKey)}',${owner},${ifcStr("Pset_WindowCommon")},$,(${pExtWT},${pUwWT}))`)})`);
@@ -880,10 +939,12 @@ const Exporters = (() => {
       "FILE_SCHEMA(('IFC4'));","ENDSEC;","DATA;",...lines,"ENDSEC;","END-ISO-10303-21;"
     ].join("\n");
   }
-  function downloadIFC4Thermal() {
+  function downloadIFC4Thermal(resume10=false) {
     try {
       const st = ProjectStore.state;
-      if (!st.northConfirmed) { UI.closeModals(); UI.openNorthAlert("ifc_thermal"); return; }
+      const cfg10=resume10?pending10:read10();pending10=null;
+      if (!st.northConfirmed) { pending10=cfg10;UI.closeModals(); UI.openNorthAlert("ifc_thermal"); return; }
+      if(cfg10?.window){save(buildIFC4ThermalString(cfg10),ifcFileName(st.name,"IFC4_Termico_Infissi"),"application/x-step");UI.closeModals();return}
       const snap = buildReleaseSnapshot();
       save(snap.files.ifc4Thermal.content, snap.files.ifc4Thermal.name, "application/x-step");
       UI.closeModals(); Utils.toast(`🌡️ IFC4 Termico scaricato (SHA-256: ${snap.files.ifc4Thermal.sha256.slice(0, 12)}…)`);
@@ -1512,7 +1573,7 @@ const Exporters = (() => {
       "1. VERIFICA DELL'ESISTENTE: Ispeziona sempre il codice reale dei sorgenti allegati prima di scrivere patch. Non riscrivere sezioni alla cieca e NON inserire mai tag letterali di apertura/chiusura script dentro template string JS (troncano il parser HTML).",
       "2. VINCOLI ARCHITETTONICI INDEROGABILI:",
       "   - Architettura 100% single-file HTML5 + CSS3 + Vanilla JS + Canvas 2D + WebGL 1.0, zero dipendenze esterne/CDN, CSP attiva con `connect-src 'none'`, `object-src 'none'`, `base-uri 'none'`.",
-      "   - Preserva integralmente tutti i moduli (00..__OR_MODULE_LAST__ in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
+      "   - Preserva integralmente tutti i moduli (00..38 in questa versione), i 17 layer CAD/BIM, gli esportatori (IFC4X3_ADD2, IFC4 Termico, gbXML, DXF AC1015, Tavola PDF, Manuale PDF, PNG, OBJ, JSON, PKZIP puro JS con SHA-256, Cartella Progetto), la barra comandi vocali/CAD in italiano e il salvataggio multi-slot IndexedDB.",
       "   - Zero output audio / sintesi vocale (non usare mai `speechSynthesis`) e zero dialoghi nativi browser (`alert`, `confirm`, `prompt`).",
       "   - Avvio con launcher bianco. Demo visibili e richiudibili, stanza guidata e tour separati dai progetti personali.",
       "   - Regola infissi: tra due vani interni solo Porte (`IfcDoor`); Porte-Finestre (`PF`) solo tra vano interno ed esterno/balcone; Finestre (`F`) sui muri perimetrali esterni.",
@@ -2295,7 +2356,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     win.document.close();
   }
 
-  return { downloadExtended, buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadFloorsDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, APP_VERSION_NUM, APP_VERSION_TAG, crc32, buildPortableZipBlob, downloadPortableBackupWithPhotos, downloadPortableZipWithPhotos, importPortableZip, parsePortableZip, downloadSelfHTML, saveProjectFolder };
+  return { configure10, downloadExtended, buildIFC4X3String, buildIFC4ThermalString, buildGbXMLString, buildDXFString, buildReleaseSnapshot, getCleanSelfHTML, buildAIHandoffInstructions, downloadAIInstructions, copyAIInstructions, downloadIFC4X3, downloadIFC4Thermal, downloadGbXML, downloadDXF, downloadFloorsDXF, downloadProjectZIP, downloadPNG, printPDFSheet, printFascicoloPA, printManualPDF, downloadOBJ, buildEmergencyJSONPayload, downloadJSON, downloadEncryptedJSON, APP_VERSION_NUM, APP_VERSION_TAG, crc32, buildPortableZipBlob, downloadPortableBackupWithPhotos, downloadPortableZipWithPhotos, importPortableZip, parsePortableZip, downloadSelfHTML, saveProjectFolder };
 })();
 
 /* ============================================================================

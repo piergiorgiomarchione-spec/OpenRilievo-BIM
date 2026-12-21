@@ -70,6 +70,7 @@ const VoiceCmd = (() => {
   function normalizeSpokenItalian(raw) {
     let s = String(raw || "").toLowerCase().trim();
     s = s.replace(/[’'`]/g, "'");
+    s = s.replace(/\bparede\b/g,"parete");
     s = s.replace(/\bvirgola\b/g, ",").replace(/\bpunto\b/g, ".");
     s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
     s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
@@ -153,10 +154,13 @@ const VoiceCmd = (() => {
 
   function findWallByCode(txt, allowDefault = true) {
     const st = ProjectStore.state;
-    const m = txt.match(/(?:parete|muro|su)\s+(\d+)\s*[\.,]\s*(\d+[a-z]?)\b/i) || txt.match(/(?:parete|muro)\s+(\d+)\s+(\d+)\b/i);
+    const named=Array.from(txt.matchAll(/\b(?:parete|parede|muro|su|sulla|sul)\s+(?:numero\s+)?(\d+)(?:\s*[.,]\s*|\s+)(\d+)([a-z]+|\s+(?:lettera\s+)?[a-z]\b(?!\s*\d+(?![\d.,]*\s*x)))?\b/gi));
+    if(named.length>1)return {wall:null,missingCode:"multipla",ambiguous:true,explicit:true};
+    const m=named[0];
     if (m) {
-      const target = `${m[1]}.${m[2]}`;
-      const hits = (st.walls || []).filter(w => String(w.wallCode || "") === target);
+      const suffix=(m[3]||"").trim().replace(/^lettera\s+/i,"").toLowerCase();
+      const target = m[1]+"."+m[2]+suffix;
+      const hits = (st.walls || []).filter(w => String(w.wallCode || "").trim().toLowerCase() === target);
       if (hits.length === 1) return { wall: hits[0], missingCode: null, ambiguous: false, explicit: true };
       if (hits.length > 1) return { wall: null, missingCode: `Parete ${target} ambigua (${hits.length} corrispondenze)`, ambiguous: true, explicit: true };
       return { wall: null, missingCode: target, ambiguous: false, explicit: true };
@@ -447,7 +451,10 @@ const VoiceCmd = (() => {
       }
     }
 
-    if (/(cambia|modifica|allunga|accorcia|porta)\s+(?:la\s+)?(?:parete|muro)\s+\d+[\.,]\d+|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:lunga|lunghezza|a)\s+\d/.test(s)) {
+    // «Crea porta parete …» non è un ordine di ridimensionamento.
+    const addOpeningIntent=/\b(?:porta(?:[\s-]*finestra)?|finestra|apertura|varco|basculante)\b/.test(s) &&
+      !/^(?:cambia|modifica|allunga|accorcia|porta)\s+(?:la\s+)?(?:parete|muro)\b.*\s(?:a|lunghezza|lunga)\s+\d/.test(s);
+    if (!addOpeningIntent && /(cambia|modifica|allunga|accorcia|porta)\s+(?:la\s+)?(?:parete|muro)\s+\d+[\.,]\d+|(?:parete|muro)\s+\d+[\.,]\d+\s+(?:lunga|lunghezza|a)\s+\d/.test(s)) {
       const wRes = findWallByCode(s, false);
       if (wRes.missingCode) { Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata!`); return { ok: false, reason: "wall_missing" }; }
       if (wRes.wall) {
@@ -754,14 +761,18 @@ const VoiceCmd = (() => {
     }
 
     if (/(porta|finestra|portafinestra|porta-finestra|apertura|varco|basculante)/.test(s)) {
-      const wRes = findWallByCode(s);
-      if (wRes.missingCode) {
-        const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
-        Utils.toast(`⚠️ Parete ${wRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
-        return { ok: false, reason: "wall_missing" };
+      const wRes = findWallByCode(s,false);
+      const explicitHint=/\b(?:parete|parede|muro|su|sulla|sul)\b|\d+[.,]\d+[a-z]+\b/.test(s) || /\d+[.,]\d+\s*[.!?]?$/.test(s) && !/(?:alta|altezza|larga|larghezza|parapetto|da terra|da pavimento)\s*\d+[.,]\d+\s*[.!?]?$/.test(s) && !dimensionPair(s,15);
+      if (wRes.missingCode || (!wRes.explicit && explicitHint) || /\d+[.,]\d+[a-z]*\s*(?:o|oppure|e)\s*\d+[.,]\d+/.test(s)) {
+        const avail=st.walls.map(w=>w.wallCode).filter(Boolean).join(", ");
+        Utils.toast("Controlla il codice della parete. Disponibili sul piano "+(avail||"—"),4200);
+        return {ok:false, reason:wRes.ambiguous?"wall_ambiguous":"wall_missing"};
       }
-      const w = wRes.wall;
-      if (!w) { Utils.toast("⚠️ Nessuna parete trovata! Crea prima una stanza."); return { ok: false, reason: "no_wall" }; }
+      const w=wRes.wall || (st.walls.length===1 ? st.walls[0] : null);
+      if(!w){
+        Utils.toast("Seleziona un muro o indica la parete nel comando, ad esempio «crea porta su parete 1.2a».",4100);
+        return {ok:false,reason:"wall_required"};
+      }
       const isPF = /porta[\s-]*finestra/.test(s);
       const isWin = !isPF && /finestra/.test(s);
       const isAp = /apertura|varco/.test(s);
@@ -799,10 +810,17 @@ const VoiceCmd = (() => {
         }
       }
 
+      const pos = Math.max(0.05, +((Utils.wallVec(w).len - width) / 2).toFixed(2));
+      if(st.openings.some(o=>o.hostWallId===w.id &&
+        Math.min(pos+width,Number(o.distanceFromStart)+Number(o.width))-Math.max(pos,Number(o.distanceFromStart))>.0001 &&
+        Math.min(zElev+height,Number(o.zElevation||0)+Number(o.height||st.roomHeight))-Math.max(zElev,Number(o.zElevation||0))>.0001)){
+        Utils.toast("Il centro della parete "+w.wallCode+" è già occupato. Posiziona l’apertura in un tratto libero in pianta.",4500);
+        return {ok:false,reason:"opening_overlap"};
+      }
       ProjectStore.snapshot();
       const pref = kind === "door" ? "P" : (kind === "french_door" ? "PF" : (kind === "aperture" ? "A" : "F"));
       const cnt = st.openings.filter(o => o.kind === kind).length + 1;
-      const dist = Math.max(0.05, +((Utils.wallVec(w).len - width) / 2).toFixed(2));
+      const dist = pos;
       const op = {
         id: Utils.uid("op"), globalId: Utils.ifcGuid(),
         ifcClass: kind === "door" ? "IfcDoor" : "IfcWindow",

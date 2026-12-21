@@ -1,21 +1,13 @@
-// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.20 (EUPL-1.2)
+// scripts/build-singlefile.mjs — OpenRilievo BIM v1.0.21 (EUPL-1.2)
 import fs from "node:fs";
 import crypto from "node:crypto";
 
 const manifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
 const stamp = text => text.replaceAll("__OR_VERSION__",manifest.version.slice(1)).replaceAll("__OR_MODULE_LAST__",String(manifest.modules.length-1));
-for(const path of ["sw.js","guida-offline.html","offline-en.html","rilievo-ifc-offline.html","sperimenta-ente.html","evidenze.html","candidatura.html"]){
-  const before=fs.readFileSync(path,"utf8");
-  let after=before.replace(/OpenRilievo BIM v1\.0\.\d+/g, "OpenRilievo BIM "+manifest.version)
-    .replace(/(CACHE_PREFIX\})v1\.0\.\d+/g,"$1"+manifest.version);
-  if(path==="sperimenta-ente.html"){
-    const inline=after.match(/<script>([\s\S]+?)<\/script>/);
-    if(!inline)throw Error("Script di calcolo PA assente");
-    const hash=crypto.createHash("sha256").update(inline[1]).digest("base64");
-    after=after.replace(/(script-src 'self' 'sha256-)[^']+/,(_,prefix)=>prefix+hash);
-  }
-  if(before!==after)fs.writeFileSync(path,after,"utf8");
-}
+const sw = fs.readFileSync("sw.js","utf8");
+const nextSw = sw.replace(/OpenRilievo BIM v1\.0\.\d+/g, "OpenRilievo BIM "+manifest.version)
+  .replace(/(CACHE_PREFIX\})v1\.0\.\d+/g,"$1"+manifest.version);
+if(sw!==nextSw)fs.writeFileSync("sw.js",nextSw,"utf8");
 const rawLanding = stamp(fs.readFileSync("src/landing.html", "utf8"));
 const rawHead = stamp(fs.readFileSync("src/head.html", "utf8"));
 const css = fs.readFileSync("src/styles.css", "utf8");

@@ -434,7 +434,7 @@ const ProjectStore = (() => {
   function createApartmentTemplate() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
+      layers[l.id] = !["QUOTE_OGGETTI","ABACHI_2D"].includes(l.id);
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -559,7 +559,7 @@ const ProjectStore = (() => {
   function createEmptyState() {
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = (l.id !== "QUOTE_OGGETTI");
+      layers[l.id] = !["QUOTE_OGGETTI","ABACHI_2D"].includes(l.id);
       layerWeights[l.id] = l.lineWidthMm;
     }
     return {
@@ -592,7 +592,7 @@ const ProjectStore = (() => {
     historyByProject.set(key, { undo: [], redo: [] });
     switchHistoryBucket(key);
   }
-  const isLayerOn = (id) => !state.layers || state.layers[id] !== false;
+  const isLayerOn = (id) => id==="ABACHI_2D"?state.layers?.[id]===true:!state.layers || state.layers[id] !== false;
   function getLayerWeightMm(id) {
     if (state.layerWeights && typeof state.layerWeights[id] === "number") return state.layerWeights[id];
     const def = LAYERS_DEF.find(l => l.id === id);
@@ -621,7 +621,7 @@ const ProjectStore = (() => {
       btn.title = `Modifiche pendenti (rev.${dirtyRev}) non ancora salvate`;
     } else if (saveStatus.state === "saved" || saveStatus.state === "degraded") {
       const hm = saveStatus.lastSavedAt ? new Date(saveStatus.lastSavedAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
-      btn.textContent = saveStatus.state === "degraded" ? "⚠️💾" : "✓💾";
+      btn.textContent = saveStatus.state === "degraded" ? "⚠️💾" : "✓ Salvato";
       btn.style.borderColor = saveStatus.state === "degraded" ? "#f59e0b" : "#22c55e";
       btn.style.color = saveStatus.state === "degraded" ? "#fde68a" : "#bbf7d0";
       btn.title = saveStatus.state === "degraded"
@@ -720,7 +720,7 @@ const ProjectStore = (() => {
     ensureFloors();
     if (!state.stairs) state.stairs = [];
     for (const rm of state.rooms) { if (rm.photo360DataUrl) { rm.hasPhoto360 = true; delete rm.photo360DataUrl; } }
-    if (!state.layers) { state.layers = {}; for (const l of LAYERS_DEF) state.layers[l.id] = true; }
+    if (!state.layers) { state.layers = {}; for (const l of LAYERS_DEF) state.layers[l.id] = l.id!=="ABACHI_2D"; }
     if (!state.layerWeights) { state.layerWeights = {}; }
     for (const l of LAYERS_DEF) { if (typeof state.layerWeights[l.id] !== "number") state.layerWeights[l.id] = l.lineWidthMm; }
 
@@ -1951,6 +1951,9 @@ const ProjectStore = (() => {
     return multiWallMode;
   }
   function toggleWallInMulti(wallId) {
+    if(!getWallById(wallId))return;
+    inspectorOpen=false;
+    for(const id of selectedWallIds)if(!getWallById(id))selectedWallIds.delete(id);
     if (selectedWallIds.has(wallId)) {
       if (selectedWallIds.size > 1) {
         selectedWallIds.delete(wallId);
@@ -1964,6 +1967,8 @@ const ProjectStore = (() => {
       selectedWallIds.add(wallId);
       selected = { type: "wall", id: wallId };
     }
+    if(!selectedWallIds.size){joinPickMode=false;multiWallMode=false}
+    else if(!joinPickMode)multiWallMode=selectedWallIds.size>1;
     if (joinPickMode && selectedWallIds.size === 2) {
       joinPickMode = false;
       joinSelectedWalls();
@@ -1977,11 +1982,35 @@ const ProjectStore = (() => {
       Utils.toast("⚠️ Seleziona esattamente 2 muri per unire i vertici (attuali: " + ids.length + ")");
       return false;
     }
-    const wA = getWallById(ids[0]), wB = getWallById(ids[1]);
+    if(wallsLocked){Utils.toast("Sblocca prima i muri");return false}
+    const originals=ids.map(getWallById),[wA,wB]=originals.map(w=>({...w}));
+    function commit10(){
+      const updates=[];
+      for(const [idx,draft] of [wA,wB].entries()){
+        const src=originals[idx],vec=Utils.wallVec(draft),old=Utils.wallVec(src);
+        if(vec.len<.08||vec.ux*old.ux+vec.uy*old.uy<.99){Utils.toast("Il raccordo invertirebbe o inclinerebbe il muro");return false}
+        for(const e of [1,2]){
+          const x=src["x"+e],y=src["y"+e];
+          if(Math.hypot(x-draft["x"+e],y-draft["y"+e])>.003&&state.walls.some(w=>!ids.includes(w.id)&&[1,2].some(j=>Math.hypot(w["x"+j]-x,w["y"+j]-y)<.003))){
+            Utils.toast("Estremo già vincolato a un altro muro");return false
+          }
+        }
+        const offset=(src.x1-draft.x1)*vec.ux+(src.y1-draft.y1)*vec.uy;
+        for(const a of [...state.openings,...(state.electrical||[])]){
+          if(a.hostWallId!==src.id)continue;
+          const p=Number(a.distanceFromStart)+offset,span=state.openings.includes(a)?a.width:0;
+          if(!Number.isFinite(p)||p<-.001||p+span>vec.len+.001){Utils.toast("Raccordo annullato. Interferenza con un infisso o impianto.");return false}
+          updates.push([a,+Math.max(0,p).toFixed(4)]);
+        }
+      }
+      snapshot();bindRoomVerticesToWalls(false);
+      [wA,wB].forEach((w,i)=>Object.assign(originals[i],w));
+      for(const [a,d] of updates)a.distanceFromStart=d;
+      syncRoomsFromWalls ();return true
+    }
     const vA = Utils.wallVec(wA), vB = Utils.wallVec(wB);
     const cross = vA.ux * vB.uy - vA.uy * vB.ux;
-    snapshot();
-    bindRoomVerticesToWalls(false);
+
 
     if (Math.abs(cross) > 0.08) {
       // Non-parallel walls: exact mathematical intersection I
@@ -2013,7 +2042,7 @@ const ProjectStore = (() => {
         if (dA1 <= dA2) { wA.x1 = ix; wA.y1 = iy; } else { wA.x2 = ix; wA.y2 = iy; }
         if (dB1 <= dB2) { wB.x1 = ix; wB.y1 = iy; } else { wB.x2 = ix; wB.y2 = iy; }
       }
-      syncRoomsFromWalls();
+      if(!commit10())return false;
       multiWallMode = false; joinPickMode = false;
       selectedWallIds.clear(); selectedWallIds.add(wA.id);
       selected = { type: "wall", id: wA.id };
@@ -2035,6 +2064,9 @@ const ProjectStore = (() => {
         { a: 2, b: 2, d: Math.hypot(wA.x2 - wB.x2, wA.y2 - wB.y2) }
       ].sort((u, v) => u.d - v.d);
       const best = pairs[0];
+      if(best.d>8||perpD>.015||Math.abs(cross)>.005){Utils.toast("Allinea prima i due muri paralleli");return false}
+      const span10=[1,2].map(n=>(wB["x"+n]-wA.x1)*vA.ux+(wB["y"+n]-wA.y1)*vA.uy);
+      if(Math.min(...span10)<vA.len-.001&&Math.max(...span10)>.001){Utils.toast("I due muri si sovrappongono");return false}
       const ax = best.a === 1 ? wA.x1 : wA.x2, ay = best.a === 1 ? wA.y1 : wA.y2;
       const bx = best.b === 1 ? wB.x1 : wB.x2, by = best.b === 1 ? wB.y1 : wB.y2;
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
@@ -2043,7 +2075,7 @@ const ProjectStore = (() => {
       const jx = +(mx - vA.nx * sOff).toFixed(3), jy = +(my - vA.ny * sOff).toFixed(3);
       if (best.a === 1) { wA.x1 = jx; wA.y1 = jy; } else { wA.x2 = jx; wA.y2 = jy; }
       if (best.b === 1) { wB.x1 = jx; wB.y1 = jy; } else { wB.x2 = jx; wB.y2 = jy; }
-      syncRoomsFromWalls();
+      if(!commit10())return false;
       multiWallMode = false; joinPickMode = false;
       selectedWallIds.clear(); selectedWallIds.add(wA.id);
       selected = { type: "wall", id: wA.id };
@@ -2134,7 +2166,7 @@ const ProjectStore = (() => {
     if(obj.wallType==="partition")return obj.buildUp||({0.1:"brick8",0.15:"brick12"}[obj.thickness]||"");
     return obj.wallType==="external"&&obj.thickness===.3?"external":obj.wallType==="boundary"&&!obj.thicknessKnown?"boundary":"";
   }
-  function applyWallPreset(obj,k){
+  function applyWallPreset(obj,k,batch10=false){
     if(!wallPresets.some(([key])=>key===k))return;
     const type=["external","boundary"].includes(k)?k:"partition";
     if(obj.wallType!==type)delete obj.thermalBoundary;
@@ -2142,12 +2174,29 @@ const ProjectStore = (() => {
     obj.thickness=({external:.3,brick8:.10,brick12:.15,boundary:.15,dry:Math.max(.05,obj.thickness||.1)})[k];
     obj.thicknessKnown=k!=="boundary";obj.thicknessSource="assumed";
     obj.stratigraphy=({external:"Muratura esterna 30 cm",brick8:"Intonaco 1 + forato 8 + intonaco 1 cm",brick12:"Intonaco 1,5 + forato 12 + intonaco 1,5 cm",dry:"Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm",boundary:"Muro di confine (spessore ignoto)"})[k];
-    syncRoomsFromWalls();
+    if(!batch10)syncRoomsFromWalls();
   }
   function chooseWallPreset(k){
     const obj=getSelectedObj();
     if(!obj||!["wall","wall_endpoint"].includes(selected?.type)||!k||obj.wallType==="parapet")return;
-    snapshot();applyWallPreset(obj,k);emit("wall_type");
+    const group=Array.from(selectedWallIds).map(getWallById).filter(Boolean);
+    if(wallsLocked||group.some(w=>w.wallType==="parapet")||!wallPresets.some(([key])=>key===k))return;
+    snapshot();
+    const t=obj.thickness;
+    for(const w of group.length?group:[obj]){if(k==="dry")w.thickness=t;applyWallPreset(w,k,true)}
+    syncRoomsFromWalls();emit("wall_type");
+  }
+  function copyWallType10(){
+    const group=Array.from(selectedWallIds).map(getWallById),first=group[0];
+    if(wallsLocked||group.length<2||group.some(w=>!w||w.wallType==="parapet"))return false;
+    snapshot();
+    for(const w of group.slice(1)){
+      if(w.wallType!==first.wallType)delete w.thermalBoundary;
+      for(const key of ["wallType","buildUp","stratigraphy","thickness","thicknessKnown","thicknessSource","ifcClass"]){
+        if(first[key]===undefined)delete w[key];else w[key]=first[key];
+      }
+    }
+    syncRoomsFromWalls();emit("wall_type");return true;
   }
 
   let contact=null;
@@ -2406,7 +2455,7 @@ const ProjectStore = (() => {
       if (sel.type === "wall" || sel.type === "wall_endpoint") {
         if (!multiWallMode) { selectedWallIds.clear(); selectedWallIds.add(sel.id); }
       } else {
-        multiWallMode = false; selectedWallIds.clear();
+        multiWallMode = false; joinPickMode=false; selectedWallIds.clear();
       }
       if (openFull) inspectorOpen = true;
     }
@@ -3872,7 +3921,7 @@ const ProjectStore = (() => {
     isLayerOn, getLayerWeightMm, getLayerPx, subscribe, emit, snapshot, undo, redo, updateUndoButtons, getWallById, getActiveFloorMat, getSelectedObj, getHostedWorld,
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
-    startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
+    copyWallType10, startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
     bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     getSources20:()=>({...sources20}), setSource20(kind,file){

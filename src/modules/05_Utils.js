@@ -400,6 +400,16 @@ const Utils = (() => {
       return {...s,a,b,len:dist2D(a,b)};
     }).filter(e=>e.len>.025);
   }
+  function editableEdge(e,walls){
+    const hits=e.matches.filter(({w})=>{
+      const cs=getWallClearSpan(w,walls);
+      if(Math.abs(cs.clearLen-e.len)>.0049)return false;
+      const t=(x,y)=>(x-e.a.x)*e.ux+(y-e.a.y)*e.uy;
+      const a=t(cs.x1,cs.y1),b=t(cs.x2,cs.y2);
+      return Math.abs(Math.min(a,b))<.018&&Math.abs(Math.max(a,b)-e.len)<.018;
+    });
+    return hits.length===1?hits[0].w:null;
+  }
   // Nearest usable stretch of masonry to the centre, in metres along the wall.
   function wallCardPosition(w,ops,lo,hi){
     let start=lo,best=null,score=Infinity;
@@ -1531,7 +1541,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { roomAnchor, roomDimensions, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { roomAnchor, roomDimensions, editableEdge, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

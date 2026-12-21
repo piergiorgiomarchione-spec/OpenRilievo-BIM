@@ -6,8 +6,8 @@ const Desktop12=(()=>{
  function roomMark(c,r,s,w,h){
   const rai=Utils.computeRoomRAI(r,s.walls,s.openings,s.rooms,Schedules.getRaiRatio(),Schedules.getGlassFactor());
   c.save();
-  if(["ok","ko"].includes(rai.status)){
-   c.beginPath();c.arc(w/2-2,-h/2+2,4.2,0,Math.PI*2);c.fillStyle=rai.status==="ok"?"#008454":"#d72434";c.fill();c.strokeStyle="white";c.lineWidth=1;c.stroke();
+  if(["ok","ko","pending"].includes(rai.status)){
+   c.beginPath();c.arc(w/2-2,-h/2+2,4.2,0,Math.PI*2);c.fillStyle=rai.status==="ok"?"#008454":rai.status==="pending"?"#efaa12":"#d72434";c.fill();c.strokeStyle="white";c.lineWidth=1;c.stroke();
   }
   if(r.ceilingType&&Number.isFinite(r.hcs)){
    c.translate(0,h/2+8);c.fillStyle="rgba(255,255,255,.92)";c.fillRect(-32,-7,64,14);
@@ -143,10 +143,10 @@ const Desktop12=(()=>{
   for(const [a,b] of [
    ["Vano","Crea vano → imposta le misure. A voce puoi dire «Crea un vano 4 per 3»."],
    ["Muri concatenati","Clicca il primo vertice, punta la direzione e digita 3,50. Invio fissa il tratto e continua. ✓ Fine termina la catena. Esc abbandona il tratto provvisorio."],
-   ["Dati e posizione","Dati progetto riapre indirizzo e proprietà. In pianta puoi dire «Comune di Sulmona» e «Proprietà Rossi Mario». Comune apre la mappa e il GPS."],
+   ["Dati e posizione","Dati progetto riapre indirizzo e proprietà. In pianta puoi dire «Comune di Sulmona» e «Proprietà Rossi Mario». In Dati progetto scegli Elenco Comuni oppure Usa GPS e conferma la proposta. Mappa apre le opzioni geografiche e climatiche."],
    ["Proprietà","Doppio clic sul vano per impostare il controsoffitto. Prova «Controsoffitto a lastre quota 2,40 vano 1»."],
    ["Impianto FM","In Expert scegli Impianti → Prese o Quadro elettrico. Apri le proprietà per comporre la placca o allegare una foto."],
-   ["Verifica","Controllo qualità segnala finestre fuori altezza e in Expert i vani senza terminali rilevati. Il punto RAI è verde per verifica positiva, rosso per esito negativo."]]){
+   ["Verifica","Controllo qualità segnala finestre fuori altezza e in Expert i vani senza terminali rilevati. Il punto RAI è verde per esito geometrico positivo, rosso sotto soglia e ambra se mancano dati verificati."]]){
    const f=document.createElement("details"),t=document.createElement("summary");t.textContent=a;f.append(t,document.createTextNode(b));d.append(f);
   }
   const done=document.createElement("button");done.className="btn primary";done.textContent="Torna al disegno";done.onclick=()=>d.close();d.append(done);document.body.append(d);d.showModal();d.onclose=()=>d.remove();

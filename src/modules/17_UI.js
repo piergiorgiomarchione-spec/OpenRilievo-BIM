@@ -120,7 +120,7 @@ const UI = (() => {
     const bs3 = document.getElementById("btnSelect3D");
     const on = ProjectStore.multiWallMode && (activeTab === "plan2d" || activeTab === "view3d");
     const cnt = ProjectStore.selectedWallIds.size;
-    if (hud) hud.classList.toggle("open", on);
+    if (hud) hud.classList.toggle("open", on && (cnt<1 || ProjectStore.joinPickMode));
     if (bj3) bj3.classList.toggle("active", ProjectStore.multiWallMode);
     if (bs3) bs3.classList.toggle("active", !ProjectStore.multiWallMode && !(document.getElementById("btnDrawWall3D") && document.getElementById("btnDrawWall3D").classList.contains("active")));
     if (on && lbl && btn) {
@@ -136,9 +136,22 @@ const UI = (() => {
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
     document.getElementById("fitKitchen").hidden=obj?.kind!=="kitchen";
     if (!sel || sel.type === "north" || !obj || (activeTab !== "plan2d" && activeTab !== "view3d")) { mm.classList.remove("open"); return; }
-    const pos = activeTab === "plan2d" ? Plan2D.getSelectedScreenPos() : WebGL3D.getSelectedScreenPos();
-    if (!pos) { mm.classList.remove("open"); return; }
+    const pos=(activeTab==="plan2d"?Plan2D.getSelectedScreenPos():WebGL3D.getSelectedScreenPos())||(sel.type==="wall"&&ProjectStore.selectedWallIds.size>1?{x:0,y:0}:null);
+    if(!pos && !(sel.type==="wall"&&ProjectStore.selectedWallIds.size>1)){mm.classList.remove("open");return}
     const ws = document.getElementById("workspace").getBoundingClientRect();
+    document.getElementById("mmMeasures5").hidden=!(sel.type==="opening"&&activeTab==="plan2d");
+    mm.classList.toggle("forOpening",sel.type==="opening");
+    const panel6=document.getElementById("opPanel6");
+    const wall6=activeTab==="view3d"&&sel.type==="opening"&&ProjectStore.getWallById(obj.hostWallId);
+    panel6.hidden=!wall6;mm.classList.toggle("opFocus6",!!wall6);
+    if(wall6){
+      const span=Utils.getWallClearSpan(wall6,ProjectStore.state.walls),u=ProjectStore.state.unit;
+      const fmt=n=>String(Utils.fmtDim(n,u)).replace(".",",")+" "+u;
+      const a=obj.distanceFromStart-span.startTrim,b=span.clearLen-a-obj.width;
+      const put=(id,t)=>{const el=document.getElementById(id);if(el.textContent!==t)el.textContent=t;};
+      put("opSummary6",[obj.code,wall6.wallCode?"Parete "+wall6.wallCode:"","H "+fmt(obj.height),obj.zElevation>.001?"Soglia "+fmt(obj.zElevation):""].filter(Boolean).join(" · "));
+      put("distStart6",fmt(a));put("distWide6",fmt(obj.width));put("distEnd6",fmt(b));
+    }
     const isTopTight = pos.y < 105;
     mm.style.transform = isTopTight ? "translate(-50%, 26px)" : "translate(-50%, calc(-100% - 26px))";
     mm.style.left = Utils.clamp(pos.x, 112, Math.max(112, ws.width - 112)) + "px";
@@ -196,15 +209,25 @@ const UI = (() => {
         wtBtn.value="";
       }
     }
+    const ids10=Array.from(ProjectStore.selectedWallIds),group10=isWallSel&&ids10.length>1;
+    mm.classList.toggle("wallGroup10",group10);
+    const like10=document.getElementById("mmLike10");
+    if(like10){
+      const src=group10&&ProjectStore.getWallById(ids10[0]);
+      const enabled=group10&&ids10.every(id=>ProjectStore.getWallById(id)?.wallType!=="parapet");
+      like10.style.display=enabled?"inline-flex":"none";
+      like10.textContent="Come "+(src?.wallCode||"primo");
+      if(group10&&wtBtn&&!enabled)wtBtn.style.display="none";
+    }
     const mwBtn = document.getElementById("mmMultiWall");
     if (mwBtn) {
-      mwBtn.style.display = (isWallSel && ProjectStore.multiWallMode) ? "inline-flex" : "none";
+      mwBtn.title="Riduci la selezione a un muro";mwBtn.setAttribute?.("aria-label","Riduci la selezione a un muro");mwBtn.style.display = (group10) ? "inline-flex" : "none";
       mwBtn.classList.toggle("active", ProjectStore.multiWallMode && !ProjectStore.joinPickMode);
       mwBtn.textContent = `🧱×${ProjectStore.selectedWallIds.size}`;
     }
     const jBtn = document.getElementById("mmJoinWalls");
     if (jBtn) {
-      jBtn.style.display = (isWallSel && ProjectStore.multiWallMode && (ProjectStore.selectedWallIds.size === 1 || ProjectStore.selectedWallIds.size === 2)) ? "inline-flex" : "none";
+      jBtn.title="Raccorda a spigolo vivo o unisci a T";jBtn.style.display = (group10&&ids10.length===2) ? "inline-flex" : "none";
       jBtn.classList.toggle("active", !!ProjectStore.joinPickMode);
     }
     const sqBtn = document.getElementById("mmStraight90");
@@ -216,6 +239,23 @@ const UI = (() => {
     document.getElementById("mmProps").style.display = isNorthSel ? "none" : "inline-flex";
     document.getElementById("mmDel").style.display = isNorthSel ? "none" : "inline-flex";
     mm.classList.add("open");
+    if(sel.type==="opening"){
+      // Distanzia il menu dal serramento e dalla sua catena di quote.
+      const pane=activeTab==="plan2d"?Plan2D.canvas:WebGL3D.canvas;
+      const r=pane.getBoundingClientRect(),bw=mm.offsetWidth,bh=mm.offsetHeight;
+      const host=ProjectStore.getWallById(obj.hostWallId),p=ProjectStore.getHostedWorld(obj);
+      const mid=activeTab==="plan2d"?Plan2D.worldToScreen(p.x,p.y):pos;
+      const vertical=activeTab==="plan2d"&&host&&Math.abs(host.y2-host.y1)>Math.abs(host.x2-host.x1);
+      const x=vertical?(mid.x<r.width/2?r.width-bw-10:10):(r.width-bw)/2;
+      const actions=document.getElementById("floatingUndoRedo")?.getBoundingClientRect();
+      const bottom=Math.min(r.height-10,actions?.height?actions.top-r.top-8:r.height-60);
+      const bar6=wall6&&document.getElementById("bar3DControls")?.getBoundingClientRect();
+      const top6=bar6&&bar6.height?Math.max(4,bar6.bottom-r.top+6):55;
+      const y=mid.y<(wall6?(top6+bottom)/2:r.height/2)?bottom-bh:top6;
+      mm.style.transform="none";
+      mm.style.left=Math.round(r.left-ws.left+Utils.clamp(x,4,Math.max(4,r.width-bw-4)))+"px";
+      mm.style.top=Math.round(r.top-ws.top+Utils.clamp(y,4,Math.max(4,r.height-bh-4)))+"px";
+    }
   }
 
   const catSlideMode = { door: "battente", french_door: "battente", wardrobe: "battente" };
@@ -368,7 +408,7 @@ const UI = (() => {
     if (cat === "strutture" || cat === "altro") {
       if (fam.family === "boundary_wall") {
         closeModals(); switchTab("plan2d"); Plan2D.setTool("wall-boundary");
-        Utils.toast("🔴 Traccia Muro di Confine (mezzo muro + linea rossa trattopunto)!", 3000);
+        Utils.toast("Muro di confine · limite esterno a tratto e punto", 3000);
         return;
       } else if (fam.family === "parapet") {
         closeModals(); closeFlyout();
@@ -586,7 +626,7 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",ProjectStore.clearWallLength(obj),0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
-      addN("Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else {obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
+      addN(obj.thicknessKnown===false?"Spessore stimato (m) · da verificare":"Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else {obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
       }
@@ -789,7 +829,9 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       }
     } else if (sel.type === "furniture") {
       title.textContent = `🛋️ ${obj.label} (${obj.rotDeg||0}°)`;
-      const fam = BIM_CATALOG.arredi.find(f => f.family === obj.family);
+      let fam = BIM_CATALOG.arredi.find(f => f.family === obj.family);
+      if(fam?.family==="other_fu" && obj.kind==="cabinet_low")
+        fam={...fam,variants:[{id:"cabinet_low",label:"Mobile basso",L:obj.L,P:obj.P,H:obj.H},...fam.variants]};
       if (fam && fam.variants.length > 1) {
         addS("Modello / Swap", obj.variant, fam.variants.map(v => [v.id, v.label]), vid => {
           const nv = fam.variants.find(x => x.id === vid);
@@ -1084,8 +1126,12 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnRenderStyle").addEventListener("click", e => {
       ProjectStore.renderStyle = ProjectStore.renderStyle === "render" ? "cad" : "render";
       const isMat = ProjectStore.renderStyle === "render";
-      e.target.textContent = isMat ? "🎨 Materiali" : "📐 Tecnica";
-      e.currentTarget.setAttribute("aria-pressed",String(isMat));Plan2D.render();e.target.classList.toggle("active", isMat);
+      const btn=e.currentTarget;
+      document.getElementById("styleName9").textContent=isMat?"Materiali":"Tecnica";
+      const text=isMat?"Materiali attivi. Passa alla vista tecnica":"Vista tecnica. Mostra materiali";
+      btn.title=text;btn.setAttribute("aria-label",text);
+      btn.setAttribute("aria-pressed",String(isMat));btn.classList.toggle("active",isMat);
+      Plan2D.render();
     });
     document.getElementById("btnPassa3D").addEventListener("click", () => switchTab("view3d"));
     document.getElementById("btnPassa2D").addEventListener("click", () => switchTab("plan2d"));
@@ -1114,7 +1160,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       ProjectStore.setApartmentHeight(parseFloat(document.getElementById("inputQuickH").value) || 2.70, (sel && sel.type === "room") ? sel.id : null);
       closeModals();
     });
-    document.getElementById("mmMultiWall").addEventListener("click", () => ProjectStore.toggleMultiWallMode());
+    document.getElementById("mmMultiWall").addEventListener("click", () => ProjectStore.toggleMultiWallMode(false));
+    document.getElementById("mmLike10").addEventListener("click",()=>ProjectStore.copyWallType10());
     document.getElementById("mmJoinWalls").addEventListener("click", () => ProjectStore.startJoinPickMode());
     document.getElementById("btnWjJoin").addEventListener("click", () => ProjectStore.joinSelectedWalls());
     document.getElementById("btnWjCancel").addEventListener("click", () => ProjectStore.cancelJoinPickMode());
@@ -1388,6 +1435,16 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       }
       ProjectStore.mirrorSelected();
     });
+    for(const [id,kind] of [["edgeStart6","op_sx"],["opWide6","op_width"],["edgeEnd6","op_dx"]]){
+      document.getElementById(id).addEventListener("click",()=>{
+        const sel=ProjectStore.selected;
+        if(activeTab==="view3d"&&sel?.type==="opening")editDimByMeta({kind,opId:sel.id,edgeRef:true});
+      });
+    }
+    document.getElementById("mmMeasures5").addEventListener("click",()=>{
+      const sel=ProjectStore.selected;
+      if(sel?.type==="opening")editDimByMeta({kind:"op_sx",opId:sel.id});
+    });
     document.getElementById("mmProps").addEventListener("click", () => {
       const sel = ProjectStore.selected;
       if (sel && sel.type === "bgplan") { Plan2D.syncBgUi(); openModal("modalBgPlan"); return; }
@@ -1520,7 +1577,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       ProjectStore.snapshot(); ProjectStore.state.northConfirmed = true; ProjectStore.emit("north_confirm");
       const act = pendingNorthAction; pendingNorthAction = null; closeModals();
       if (act === "thermal3d") { WebGL3D.setThermalMode(true); updateDynamicBadges(); Utils.toast("🧊 Volumi IFC / Termico attivati!"); }
-      else if (act === "ifc_thermal") Exporters.downloadIFC4Thermal();
+      else if (act === "ifc_thermal") Exporters.downloadIFC4Thermal(true);
       else if (act === "gbxml") Exporters.downloadGbXML();
     });
 
@@ -2020,7 +2077,13 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   function updateDynamicBadges() {
     const d = Schedules.computeData(), st = ProjectStore.state;
     const b2 = document.getElementById("badge2DMetrics");
-    if (b2) b2.innerHTML = `Int: <b>${d.totF.toFixed(2)} m²</b> • Vol. netto <b>${d.totV.toFixed(2)} m³</b><br>H=${st.roomHeight.toFixed(2)}m • Esterni: ${d.totExt.toFixed(2)} m²`;
+    if (b2) {
+      const fmt9=n=>Number(n).toFixed(2).replace(".",",");
+      const area=fmt9(d.totF),volume=fmt9(d.totV),ext=fmt9(d.totExt),height=fmt9(st.roomHeight);
+      b2.innerHTML='<span>S=<b>'+area+'</b></span><span>Vol=<b>'+volume+'</b></span><span>S.est=<b>'+ext+'</b></span><span class="height9">H='+height+'</span>';
+      const label="Planimetria · superficie "+area+" m² · volume "+volume+" m³ · superficie esterna "+ext+" m² · altezza "+height+" m · Modifica altezza";
+      b2.parentElement.setAttribute("aria-label",label);b2.parentElement.title=label;
+    }
     const b3 = document.getElementById("badge3DMetrics");
     const floorName=st.floors?.find(f=>f.id===st.activeFloorId)?.code||'PT'
     const head3d=document.querySelector('#badge3D .tb-head')
@@ -2071,6 +2134,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     const u = ProjectStore.state.unit;
     const sc = u === "cm" ? 0.01 : 1;
     if (meta.kind === "wall_total") {
+      if(ProjectStore.wallsLocked)return Utils.toast("Pareti bloccate. Sbloccale per cambiare la lunghezza.");
       editWallLengthInline(meta.wallId);
       return;
     }
@@ -2082,42 +2146,71 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     ProjectStore.setSelected({ type: "opening", id: op.id }, false);
     const title = _opDisplayTitle(op);
 
-    if (meta.kind === "op_sx") {
-      const curSX = op.distanceFromStart;
-      const ans = await askInput(title, `Distanza spigolo SX (${u})`, Utils.fmtDim(curSX, u));
-      if (ans === null) return;
-      const num = parseFloat(ans.replace(",", "."));
-      if (!isNaN(num) && num >= 0) {
-        ProjectStore.snapshot();
-        op.distanceFromStart = +Utils.clamp(num * sc, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
-        ProjectStore.emit("op_dim_sx");
-        Utils.toast(`${op.code} spostato a SX = ${Utils.fmtDim(op.distanceFromStart, u)} ${u}`);
-      }
-    } else if (meta.kind === "op_dx") {
-      const curDX = Math.max(0, wLen - (op.distanceFromStart + op.width));
-      const ans = await askInput(title, `Distanza spigolo DX (${u})`, Utils.fmtDim(curDX, u));
-      if (ans === null) return;
-      const num = parseFloat(ans.replace(",", "."));
-      if (!isNaN(num) && num >= 0) {
-        ProjectStore.snapshot();
-        const newDX = num * sc;
-        op.distanceFromStart = +Utils.clamp(wLen - op.width - newDX, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
-        ProjectStore.emit("op_dim_dx");
-        Utils.toast(`${op.code} spostato a DX = ${Utils.fmtDim(Math.max(0, wLen - op.distanceFromStart - op.width), u)} ${u}`);
-      }
-    } else if (meta.kind === "op_width") {
-      const ans = await askInput(title, `Larghezza L (${u})`, Utils.fmtDim(op.width, u));
-      if (ans === null) return;
-      const num = parseFloat(ans.replace(",", "."));
-      if (!isNaN(num) && num > 0) {
-        ProjectStore.snapshot();
-        const newW = Utils.clamp(num * sc, 0.40, Math.max(0.45, wLen - 0.10));
-        op.width = +newW.toFixed(3);
-        op.distanceFromStart = +Utils.clamp(op.distanceFromStart, 0.05, Math.max(0.05, wLen - op.width - 0.05)).toFixed(3);
-        ProjectStore.emit("op_dim_w");
-        Utils.toast(`${op.code} larghezza = ${Utils.fmtDim(op.width, u)} ${u}`);
-      }
+    if(!["op_sx","op_dx","op_width"].includes(meta.kind))return;
+    const cs=Utils.getWallClearSpan(w,ProjectStore.state.walls),lo=cs.startTrim,hi=wLen-cs.endTrim;
+    const original=op.distanceFromStart,oldWidth=op.width;
+    const kinds=["op_sx","op_width","op_dx"],initial=[original-lo,oldWidth,hi-original-oldWidth];
+    const axis=Utils.wallVec(w);
+    const horizontal=Math.abs(axis.ux)>=Math.abs(axis.uy);
+    const names=horizontal?(axis.ux>0?["Sinistra","Destra"]:["Destra","Sinistra"]):(axis.uy>0?["Basso","Alto"]:["Alto","Basso"]);
+    const labels=meta.edgeRef?["Bordo A","Larghezza","Bordo B"]:[names[0],"Larghezza",names[1]];
+    const $=id=>document.getElementById(id);
+    const dlg=$("opEdit5"),f=$("opForm5"),input=$("opVal5"),msg=$("opMsg5");
+    if(dlg.open)return;
+    const buttons=kinds.map(k=>$(k+"5"));
+    let idx=kinds.indexOf(meta.kind);
+    const fmt=n=>String(+(n/sc).toFixed(u==="cm"?1:3)).replace(".",",");
+    const show=n=>u==="cm"?fmt(n):Math.abs(n*100-Math.round(n*100))<1e-6?n.toFixed(2).replace(".",","):fmt(n);
+    function parse(){
+      const t=input.value.trim().replace(",",".");
+      if(!/^(?:\d+|\d*\.\d+)$/.test(t))return {error:"Inserisci una misura numerica."};
+      const value=Number(t)*sc,width=idx===1?value:oldWidth;
+      const start=idx===1?original:idx===0?lo+value:hi-width-value;
+      if(!Number.isFinite(value)||idx===1&&width<.4-1e-6)return {error:"Larghezza minima 40 cm."};
+      if(start<lo+.05-1e-6||start+width>hi-.05+1e-6)return {error:"Lascia almeno 5 cm dagli spigoli."};
+      const z=op.zElevation||0;
+      if(ProjectStore.state.openings.some(o=>o!==op&&o.hostWallId===w.id&&
+        start+width>o.distanceFromStart+.0001&&start<o.distanceFromStart+o.width-.0001&&
+        z+op.height>(o.zElevation||0)+.0001&&z<(o.zElevation||0)+o.height-.0001))
+        return {error:"Questa quota sovrappone due aperture."};
+      if(Utils.hasOpeningTWallClash({...op,width,distanceFromStart:start},w,ProjectStore.state.walls))
+        return {error:"La posizione interferisce con una parete trasversale."};
+      return {start,width,values:[start-lo,width,hi-start-width]};
     }
+    function preview(){
+      const p=parse();
+      buttons.forEach((b,i)=>{b.querySelector("strong").textContent=show((p.values||initial)[i]);});
+      msg.className=p.error?"bad":"";
+      msg.textContent=p.error||(idx===1?"Resta fissa la distanza dal lato "+(meta.edgeRef?"A":labels[0].toLowerCase())+".":"Misura dallo spigolo allo stipite più vicino. La larghezza resta invariata.");
+      return p;
+    }
+    function choose(i){
+      idx=i;
+      buttons.forEach((b,j)=>{b.firstChild.nodeValue=labels[j];b.setAttribute("aria-pressed",String(i===j));});
+      $("opLabel5").textContent=(idx===1?"Larghezza":"Distanza · "+labels[idx])+" ("+u+")";
+      input.value=show(initial[idx]);
+      preview();input.focus();input.select();
+    }
+    $("opTitle5").textContent=title+" · "+u;
+    input.oninput=preview;
+    buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+    $("opCancel5").onclick=()=>dlg.close();
+    f.onsubmit=e=>{
+      e.preventDefault();
+      if(!ProjectStore.state.openings.includes(op)||op.distanceFromStart!==original||op.width!==oldWidth||
+        ProjectStore.getWallById(op.hostWallId)!==w||Utils.wallVec(w).len!==wLen||ProjectStore.state.unit!==u){
+        dlg.close();Utils.toast("Parete modificata. Seleziona di nuovo la quota.");return;
+      }
+      const p=preview();
+      if(p.error){input.focus();input.select();return;}
+      dlg.close();
+      if(Math.abs(p.values[idx]-initial[idx])<.0001)return;
+      ProjectStore.snapshot();
+      op.distanceFromStart=+p.start.toFixed(3);op.width=+p.width.toFixed(3);
+      ProjectStore.emit(["op_dim_sx","op_dim_w","op_dim_dx"][idx]);
+      Utils.toast(op.code+" · "+labels[idx]+" "+show(p.values[idx])+" "+u);
+    };
+    dlg.showModal();choose(idx);
   }
 
   async function editWallLengthInline(wallId) {
@@ -2283,8 +2376,6 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     if (ProjectStore.state && ProjectStore.state.layers) {
       if (appMode === "basic") {
         ProjectStore.state.layers.ABACHI_2D = false;
-      } else if (opts.notify) {
-        ProjectStore.state.layers.ABACHI_2D = true;
       }
       const bAb = (typeof document !== "undefined") ? document.getElementById("btnAbaco2D") : null;
       if (bAb) bAb.classList.toggle("active", ProjectStore.isLayerOn("ABACHI_2D"));

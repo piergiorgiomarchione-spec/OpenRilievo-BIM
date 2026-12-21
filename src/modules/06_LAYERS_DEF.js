@@ -1,7 +1,7 @@
 const LAYERS_DEF = [
   { id: "MURI_ESTERNI", label: "Muri Esterni", color: "#334155", cadColor: 7, lineWidthMm: 0.35 },
   { id: "MURI_INTERNI_TRAMEZZI", label: "Muri Interni - Tramezzi", color: "#64748b", cadColor: 8, lineWidthMm: 0.25 },
-  { id: "MURI_SPESSORE_IGNOTO", label: "Muri Spessore Ignoto", color: "#f59e0b", cadColor: 2, lineWidthMm: 0.25 },
+  { id: "MURI_SPESSORE_IGNOTO", label: "Limite del muro di confine in pianta", color: "#f59e0b", cadColor: 2, lineWidthMm: 0.25 },
   { id: "COLONNE_PILASTRI", label: "Colonne e Pilastri", color: "#94a3b8", cadColor: 9, lineWidthMm: 0.35 },
   { id: "INFISSI_PORTE", label: "Infissi - Porte", color: "#b45309", cadColor: 30, lineWidthMm: 0.09 },
   { id: "INFISSI_FINESTRE", label: "Infissi - Finestre", color: "#0284c7", cadColor: 4, lineWidthMm: 0.09 },

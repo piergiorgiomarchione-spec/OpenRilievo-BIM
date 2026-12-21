@@ -404,7 +404,7 @@ const Security = (() => {
     const usedGuids = new Set(), migrationLog = [], warnings = [], geometryWarnings = [];
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = parsed.layers && typeof parsed.layers[l.id] === "boolean" ? parsed.layers[l.id] : true;
+      layers[l.id] = parsed.layers && typeof parsed.layers[l.id] === "boolean" ? parsed.layers[l.id] : l.id!=="ABACHI_2D";
       layerWeights[l.id] = parsed.layerWeights ? safeNum(parsed.layerWeights[l.id], 0.05, 1.0, l.lineWidthMm) : l.lineWidthMm;
     }
     const projectGuid = safeIfcGuid(parsed.projectGuid, usedGuids, migrationLog, "projectGuid");

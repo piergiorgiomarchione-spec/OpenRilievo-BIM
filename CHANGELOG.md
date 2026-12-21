@@ -1,3 +1,19 @@
+## v1.0.21 · 21 dicembre 2026
+
+- In Seleziona tocca i muri da raggruppare. Un secondo tocco toglie il muro dal gruppo. Con due muri puoi usare Cim/Raccorda per uno spigolo vivo o una giunzione a T. Come copia la tipologia del primo muro sugli altri. Una guida tratteggiata di 2 m accompagna il trascinamento.
+- In Esporta IFC scegli separatamente un campione o un valore U per finestre e porte interne. Le scelte valgono per la sola esportazione.
+- Icone delle viste più grandi, simboli diversi per Materiali e Tecnica, destinazione in corsivo. Le proprietà si aprono sopra la barra inferiore su telefono.
+- In pianta trovi la scala accanto ad Altri e un riepilogo compatto in alto. Le sigle S, Vol e S.est indicano superficie interna, volume netto e superficie esterna. Tocca il riepilogo per modificare l’altezza.
+- Le etichette dei vani e dei muri sono più chiare. Carica file mostra PDF e DXF anche in Basic.
+- In 3D scegli Porta, Finestra o Portafinestra e tocca un tratto di parete libero. Con due dita puoi ancora avvicinare il modello prima di scegliere il punto.
+- Le distanze A e B sono a metà altezza dell’infisso. Quando il taglio scende sotto la mezzeria, le guide restano appena sotto il taglio. Sul telefono il pannello occupa circa metà della superficie precedente.
+- Le quote della parete sono rosse tratteggiate con fondo bianco. I contorni di sezione sono rossi continui e le sommità intere restano antracite.
+- In pianta torna il Nord. Nel modello 3D si leggono i metri quadrati e lo stato del rapporto aeroilluminante. Verde indica esito geometrico positivo, rosso sotto soglia e ambra dati da verificare. Nessun pallino per vani esclusi dal calcolo.
+- In 3D seleziona un infisso per vedere larghezza, altezza e distanze dai due bordi anche con le etichette spente. Tocca Bordo A o Bordo B per inserire la misura.
+- In pianta tocca una quota rossa o usa Quote. Trascina la porta o la finestra lungo il muro.
+- Migliorati i materiali, la gestione del Comune, i comandi vocali con il codice parete e l’orientamento della foto.
+- Foto Parete usa direttamente Foto Lab JS con il pulsante Rileva Censiti, anche sui prospetti estratti da 360°. Non occorre scegliere un metodo. Il riconoscimento è sperimentale. Controlla tipi e quote prima di confermare. Se l’analisi è parziale compare un avviso.
+
 ## v1.0.20 · 20 dicembre 2026
 
 - Due salvataggi ZIP riapribili, con protezione facoltativa. Il completo aggiunge IFC, DXF e abachi.

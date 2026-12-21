@@ -70,7 +70,6 @@
       <button class="btn sm" id="btnFireRadius" title="Mostra raggio copertura antincendio (15m/20m)">🎯 15m</button>
       <button class="btn sm" id="btnScannerModal" style="border-color:#22c55e;color:#bbf7d0;" title="Simulazione Guidata Rilievo Walk-Through AR/LiDAR (Demo)">📱 Demo AR</button>
       <button class="btn sm" id="btnMisuraCasaTop" style="border-color:#22c55e;color:#bbf7d0;" onclick="UI.closeMorePopover();UI.openMisuraCasa();" title="Controllo e gestione lavori: pittura, pavimento, battiscopa e schede per imprese">🏠 Controllo Casa</button>
-      <button class="btn sm" id="btnSiteCheckTop" style="border-color:#f59e0b;color:#fde68a;" onclick="UI.closeMorePopover();ControlManage.openSiteChecklist();" title="Prima di lasciare l'immobile: controlla dati mancanti e misure da verificare">✅ Sopralluogo</button>
       <button class="btn sm" id="btnRecentFiles" title="Apri ultimi 3 file recenti">🕒 Recenti</button>
       <button class="btn sm" id="btnFeedbackModal" style="border-color:#a855f7;color:#e9d5ff;" title="Invia Segnalazione, Schermata o Proposta su GitHub">💬 Feedback</button>
       <button class="btn sm" id="btnFirstTimeTour" style="border-color:#38bdf8;color:#bae6fd;" title="Guida rapida interattiva in 8 passi">👋 Guida 8 passi</button>
@@ -129,6 +128,12 @@
     <!-- TAB 2: PLAN 2D -->
     <section class="view-pane active" id="pane-plan2d">
       <canvas id="canvas2D" class="interactive"></canvas>
+      <div id="northPlan7" role="img" aria-label="Nord del progetto"><svg id="needlePlan7" width="30" height="30" viewBox="0 0 42 42" aria-hidden="true">
+          <circle cx="21" cy="21" r="20" stroke="#718a99" fill="none"/>
+          <path d="M21 1v4M21 37v4M1 21h4M37 21h4" stroke="#718a99"/>
+          <path d="M21 5l6 17-6-2-6 2z" fill="#ee4941"/><path d="M21 37l6-15-6-2-6 2z" fill="#7892a6"/>
+        </svg><span id="degPlan7">N 0°</span></div>
+      <div id="opMeasures5" role="group" aria-label="Quote dell’apertura selezionata"></div>
       <div class="left-dock">
         <button class="dock-btn active" id="btnToolSelect" title="Seleziona e sposta elementi"><span class="ic"><svg class="ico-lg"><use href="#ico-select"/></svg></span>Selez.</button>
       <button class="dock-btn" id="btnQuickRoom" aria-label="Crea vano: 4 pareti automatiche"><span class="ic"><svg class="ico-lg"><use href="#ico-wall-room"/></svg></span><span>Crea vano</span></button>
@@ -191,7 +196,7 @@
         <button class="tool-cmd-btn" id="btnCheckMicroGaps2D" style="border-color:#f59e0b;"><strong>🔍 Controllo Giunzioni Muri</strong><span>Trova e salda piccole fessure (&lt; 25 cm) tra pareti</span></button>
         <button class="tool-cmd-btn" id="btnCheckRoomsCov2D" style="border-color:#a855f7;"><strong>🧩 Rileva Vani Mancanti</strong><span>Cerca stanze chiuse senza etichetta/superficie</span></button>
         <button class="tool-cmd-btn active" id="btnToggleGhostLower" style="border-color:#38bdf8;"><strong>🏢 Traccia Piano Inferiore</strong><span>Mostra in trasparenza il perimetro del piano sotto</span></button>
-        <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>✅ Controlla Sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
+        <button class="tool-cmd-btn" id="btnSiteChecklistTool" style="border-color:#22c55e;" onclick="UI.closeToolsPopover();ControlManage.openSiteChecklist();"><strong>Controlla sopralluogo</strong><span>Altezze, infissi e foto mancanti prima di lasciare l'immobile</span></button>
       </div>
       <div class="demo-bar">
         <button class="demo-pill" id="lblPreviewMode">Carica<br>DEMO</button>
@@ -208,8 +213,8 @@
 
           <button class="shadow-btn basic-hide" id="btnDelFloor2D" aria-label="Elimina piano corrente" title="Elimina Piano Corrente" style="display:none;border-color:#ef4444;color:#fecaca;padding:3px 5px;">🗑</button>
         </span>
-    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali">🎨 Materiali</button>
-      <button class="btn sm active" id="btnAbaco2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
+    <button type="button" class="tab-switch-btn active" id="btnRenderStyle" aria-pressed="true" title="Alterna vista 2D Tecnica / Vista Materiali" aria-label="Materiali attivi. Passa alla vista tecnica"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><g class="mat10"><path d="M12 2a10 10 0 0 0 0 20c4 0-1-6 4-6h2c7 0 4-14-6-14Z"/><circle cx="7" cy="12" r="1.1" fill="#74dcae"/><circle cx="10" cy="7" r="1.1" fill="#ffd34c"/><circle cx="16" cy="8" r="1.1" fill="#ee7d50"/></g><path class="cad10" d="M3 3v18h18ZM8 12v4h4ZM3 10h2m-2 4h2m-2 4h2"/></svg><span id="styleName9">Materiali</span></button>
+      <button class="btn sm" id="btnAbaco2D" aria-label="Abachi 2D" title="Mostra/Nascondi Abachi Tabellari a destra del Disegno 2D"><svg class="ico"><use href="#ico-table"/></svg><span>Abachi 2D</span></button>
         <button class="shadow-btn" id="btnQuickHeight" title="Modifica rapidamente l'altezza dell'appartamento o del vano" style="border-color:#38bdf8;color:#e0f2fe;">↕ H 2.70m</button>
         <button class="shadow-btn" id="btnSiteClimate" title="Imposta Comune, GPS, Zona Climatica e Gradi Giorno" style="border-color:#22c55e;color:#bbf7d0;">📍 Comune / Clima</button>
       </div>
@@ -217,7 +222,7 @@
         <button type="button" class="btn sm" id="btnBasicActOpening" style="border-color:#38bdf8;color:#e0f2fe;">🚪 Aggiungi apertura</button>
       </div>
       <button class="passa-3d-btn" id="btnPassa3D" title="Passa subito alla vista 3D">🧊 Passa al 3D</button>
-      <button id="review12" class="btn sm">Controllo qualità</button><div class="title-badge" id="badge2D"><div class="tb-head">PLANIMETRIA</div><div class="tb-metrics" id="badge2DMetrics">Int: <b>73.43 m²</b> • Vol. netto <b>198.26 m³</b><br>H=2.70m • Esterni: 4.76 m²</div></div>
+      <button id="review12" class="btn sm">Controllo qualità</button><button type="button" class="title-badge" id="badge2D" title="Planimetria · Modifica altezza"><span class="tb-head">Planimetria</span><span class="tb-metrics" id="badge2DMetrics"></span></button>
       <div id="quickRoomHud" style="position:absolute;bottom:54px;left:50%;transform:translateX(-50%);z-index:37;display:none;align-items:center;gap:6px;background:rgba(15,23,36,0.95);border:1px solid #22c55e;border-radius:12px;padding:6px 10px;box-shadow:0 10px 28px rgba(0,0,0,0.55);max-width:calc(100vw - 88px);">
         <span id="qrHudLbl" style="font-size:10.5px;font-weight:700;color:#bbf7d0;white-space:nowrap;">⚡ Anteprima Vano</span>
         <button class="btn sm" id="btnQrFlip" title="Inverti lato rispetto al muro">⇄ Lato</button>
@@ -351,7 +356,12 @@
     </section>
 
     <!-- SEMANTIC ULTRA-COMPACT SEMI-TRANSPARENT CONTEXT PILL (no cramped move icon; drag object directly!) -->
-    <div id="miniMenu"><button id="fitKitchen" class="btn sm" hidden>Adatta parete</button>
+    <div id="miniMenu"><div id="opPanel6" hidden role="group" aria-label="Quote infisso selezionato">
+      <div id="opSummary6"></div>
+      <button type="button" id="edgeStart6">Bordo A<b id="distStart6"></b></button>
+      <button type="button" id="opWide6">Larghezza<b id="distWide6"></b></button>
+      <button type="button" id="edgeEnd6">Bordo B<b id="distEnd6"></b></button>
+    </div><button id="fitKitchen" class="btn sm" hidden>Adatta parete</button>
       <button class="mm-btn parstyle" id="mmMoveNorth" title="Sposta posizione della bussola Nord" style="display:none;">✥ Sposta</button>
       <button class="mm-btn parstyle" id="mmBgRectify" title="Raddrizza foto inclinata/prospettica con 4 spigoli" style="display:none;background:rgba(126,34,206,0.92);border-color:#d8b4fe;">📐 4Pt</button>
       <button class="mm-btn sq90" id="mmBgCalib" title="Calibra scala planimetria con 2 punti" style="display:none;">📏 Calibra 2Pt</button>
@@ -360,7 +370,7 @@
       <button class="mm-btn parstyle" id="mmBgSymbols" title="Rileva simboli antincendio/impianti colorati (estintori, idranti, uscite, pulsanti)" style="display:none;background:rgba(185,28,28,0.92);border-color:#fca5a5;">🧯 Simboli</button>
       <button class="mm-btn wtype" id="mmBgRooms" title="Rileva i vani chiusi dai muri presenti" style="display:none;">🏷️ Rileva Vani</button>
       <button class="mm-btn multi" id="mmMultiWall" title="Seleziona più muri per spostarli insieme" style="display:none;" aria-label="Seleziona più muri per spostarli insieme">+🧱</button>
-      <button class="mm-btn join" id="mmJoinWalls" title="Collega 2 muri all'intersezione (tocca il 2° muro)" style="display:none;">🔗 Collega</button>
+      <button class="mm-btn join" id="mmJoinWalls" title="Collega 2 muri all'intersezione (tocca il 2° muro)" style="display:none;">Cim/Raccorda</button><button type="button" class="mm-btn multi" id="mmLike10" style="display:none" title="Copia la tipologia del primo muro sugli altri"></button>
       <button class="mm-btn sq90" id="mmStraight90" title="Raddrizza parete a 90°" style="display:none;">📐90°</button>
       <button class="mm-btn parstyle" id="mmParapetStyle" title="Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" style="display:none;">⊞ Stile</button>
       <button class="mm-btn parstyle" id="mmWallRefLine" title="Cambia Filo Fisso (Filo Int / Asse / Filo Est) senza spostare il muro" style="display:none;">Filo</button>
@@ -368,6 +378,7 @@
       <button class="mm-btn" id="mmWallPhoto" title="Foto Parete raddrizzata (Prospetto 2D)" style="display:none;" aria-label="Foto Parete raddrizzata (Prospetto 2D)">📷</button>
       <button class="mm-btn" id="mmRot" title="Ruota +90° / Senso apertura" aria-label="Ruota +90° / Senso apertura">↻</button>
       <button class="mm-btn" id="mmMirror" title="Specchia" aria-label="Specchia">⇄</button>
+      <button type="button" class="mm-btn" id="mmMeasures5" hidden>Quote</button>
       <button class="mm-btn prop" id="mmProps" title="Proprietà &amp; Swap Modello" aria-label="Proprietà &amp; Swap Modello">⚙</button>
       <button class="mm-btn del" id="mmDel" title="Elimina" aria-label="Elimina">🗑</button>
     </div>
@@ -569,7 +580,7 @@
 </div>
 <div class="modal-backdrop" id="modalSiteCheck" role="dialog" aria-modal="true" aria-labelledby="scCheckTitle">
   <div class="modal" style="max-width:500px;">
-    <h3 id="scCheckTitle">✅ Controlla Sopralluogo (Prima di lasciare l'immobile) <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
+    <h3 id="scCheckTitle">Controlla sopralluogo <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
     <div id="scCheckSummary" style="font-size:11px;color:#bae6fd;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:6px 9px;margin-bottom:8px;"></div>
     <div id="scCheckList" style="max-height:260px;overflow-y:auto;margin-bottom:10px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -651,7 +662,12 @@
 <div class="modal-backdrop" id="modalExport" role="dialog" aria-modal="true" aria-label="Esportazione BIM, CAD e Render">
 <div class="modal"><h3>Esporta <button class="btn sm" onclick="UI.closeModals()" aria-label="Chiudi">✕</button></h3>
 <div id="export20" class="ex20grid"><button type="button" id="cad19" class="card-opt tile20" onclick="Workshop.open('cad')" ><i aria-hidden="true">DXF</i><strong>Configura il DXF</strong><span>Layer e quote · 1:100</span></button><button type="button" id="ifc20" class="card-opt tile20" aria-controls="ifcSet20"><i aria-hidden="true">IFC</i><strong>Modello IFC</strong><span>Scegli tra 3 formati ›</span></button><button type="button" id="gb20" class="card-opt tile20" aria-controls="gbSet20"><i aria-hidden="true">XML</i><strong>gbXML</strong><span>6.01 o 7.03 ›</span></button><button type="button" id="doc20" class="card-opt tile20" onclick="Workshop.open('doc')" ><i aria-hidden="true">TEST</i><strong>DOCFA</strong><span>DXF con poligoni</span></button><button type="button" id="pdf20" class="card-opt tile20" onclick="Exporters.printPDFSheet()"><i aria-hidden="true">PDF</i><strong>Tavola PDF</strong><span>Pianta e abachi</span></button><button type="button" id="png20" class="card-opt tile20" onclick="Exporters.downloadPNG()"><i aria-hidden="true">PNG</i><strong>Immagine HD</strong><span>Vista corrente</span></button><button type="button" id="obj20" class="card-opt tile20" onclick="Exporters.downloadOBJ()"><i aria-hidden="true">OBJ</i><strong>Modello 3D</strong><span>Geometria</span></button><button type="button" id="pack20" class="card-opt tile20" onclick="UI.closeModals();document.getElementById('btnProjectModal').click()"><i aria-hidden="true">ZIP</i><strong>Salva progetto</strong><span>Semplice o completo</span></button></div>
-<section id="ifcSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta IFC</h4>      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>IFC4X3 · Reference View</strong><span>Coordinamento 3D a facce</span></button>      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi e strati · profilo sperimentale</span></button>      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>IFC4 · Termico</strong><span>Solo involucro, tutti i piani</span></button></section>
+<section id="ifcSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta IFC</h4>
+<details><summary>Caratteristiche comuni agli infissi</summary>
+<p>Scegli un campione per tutti i piani oppure inserisci solo U in W/(m²K). Le dimensioni di ciascun foro restano invariate.</p>
+<div class="common10"><label>Finestre<select id="windowType10" aria-label="Campione finestre"></select></label><label>Uw<input type="text" inputmode="decimal" id="windowU10" aria-label="Uw comune finestre" placeholder="Singola"></label></div>
+<div class="common10"><label>Porte interne<select id="doorType10" aria-label="Campione porte interne"></select></label><label>Ud<input type="text" inputmode="decimal" id="doorU10" aria-label="Ud comune porte interne" placeholder="Singola"></label></div>
+<p>Solo per questo IFC. Il campione copia anche il valore U, che può essere stimato. Escluse portefinestre, ingressi e basculanti. Per le porte interne usa IFC4X3.</p></details>      <button class="card-opt" onclick="Exporters.downloadIFC4X3()"><strong>IFC4X3 · Reference View</strong><span>Coordinamento 3D a facce</span></button>      <button class="card-opt" onclick="Exporters.downloadExtended()"><strong>IFC4X3 · Esteso</strong><span>Solidi e strati · profilo sperimentale</span></button>      <button class="card-opt" style="border-color:#f59e0b;" onclick="Exporters.downloadIFC4Thermal()"><strong>IFC4 · Termico</strong><span>Solo involucro, tutti i piani</span></button></section>
 <section id="gbSet20" class="format20" hidden><button class="btn back20">← Tutti i formati</button><h4>Esporta gbXML</h4>      <button class="card-opt" style="border-color:#22c55e;" onclick="Exporters.downloadGbXML()"><strong>gbXML 6.01</strong><span>Tutti i livelli con vani · valori termici indicativi</span></button>      <button class="card-opt" onclick="Exporters.downloadGbXML('7.03')"><strong>gbXML 7.03</strong><span>OpenStudio · modello analitico multipiano</span></button></section><div class="ex20links"><a target="_blank" rel="noopener" href="https://openrilievo.it/#report-ifc">Report buildingSMART</a> · <a target="_blank" rel="noopener" href="https://openrilievo.it/#archivio-ifc">Archivio</a><br>Strumenti CAD · <a target="_blank" rel="noopener" href="https://librecad.org/">LibreCAD</a> · <a target="_blank" rel="noopener" href="https://www.cadforum.cz/en/download.asp">CAD Studio / CAD Forum</a> · <a target="_blank" rel="noopener" href="https://qcad.org/">QCAD</a></div></div></div>
 
 
@@ -1194,6 +1210,20 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
   </div>
 </div>
 
+<dialog id="opEdit5" aria-labelledby="opTitle5">
+  <form id="opForm5" novalidate>
+    <h3 id="opTitle5">Quote apertura</h3>
+    <div class="q5pick">
+      <button type="button" id="op_sx5">1° spigolo<strong></strong></button>
+      <button type="button" id="op_width5">Larghezza<strong></strong></button>
+      <button type="button" id="op_dx5">2° spigolo<strong></strong></button>
+    </div>
+    <label id="opLabel5" for="opVal5">Misura</label>
+    <input id="opVal5" type="text" inputmode="decimal" autocomplete="off" autofocus required>
+    <div id="opMsg5" role="status"></div>
+    <div class="q5actions"><button type="button" id="opCancel5">Annulla</button><button type="submit" id="opSave5">Conferma</button></div>
+  </form>
+</dialog>
 <!-- COMPACT CUSTOM DATA-ENTRY / CONFIRM MODAL (Zero browser "Questa pagina dice") -->
 <div class="modal-backdrop" id="modalCompactDialog" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
   <div class="modal">
