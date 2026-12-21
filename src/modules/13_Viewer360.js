@@ -26,8 +26,8 @@ const Viewer360 = (() => {
     const phi = Utils.clamp(pitch + (0.5 - sy / H) * vfov, -1.45, 1.45);
     return { theta, phi };
   }
-  function sphericalToScreen(theta, phi) {
-    const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+  function sphericalToScreen(theta, phi, r=canvas.getBoundingClientRect()) {
+    const W = r.width, H = r.height;
     const hfov = fov * Math.PI / 180, vfov = hfov * (H / W);
     let dt = theta - yaw;
     while (dt > Math.PI) dt -= Math.PI * 2;
@@ -60,11 +60,12 @@ const Viewer360 = (() => {
     const dx = Math.cos(theta), dy = Math.sin(theta);
     let best = null;
     for (const w of (walls || [])) {
+      const a=Utils.getWallFaces(w).in1;
       const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
       const denom = dx * wy - dy * wx;
       if (Math.abs(denom) < 1e-6) continue;
-      const t = ((w.x1 - ox) * wy - (w.y1 - oy) * wx) / denom;
-      const u = ((w.x1 - ox) * dy - (w.y1 - oy) * dx) / denom;
+      const t = ((a.x - ox) * wy - (a.y - oy) * wx) / denom;
+      const u = ((a.x - ox) * dy - (a.y - oy) * dx) / denom;
       if (t > 0.15 && u >= -0.02 && u <= 1.02) {
         if (!best || t < best.t) {
           const len = Math.hypot(wx, wy) || 1;
@@ -104,14 +105,15 @@ const Viewer360 = (() => {
     const sData = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
     const outC = document.createElement("canvas"); outC.width = outW; outC.height = outH;
     const oCtx = outC.getContext("2d"), dst = oCtx.createImageData(outW, outH), dd = dst.data;
-    const toCam = (station.x - w.x1) * v.nx + (station.y - w.y1) * v.ny;
+    const face=Utils.getWallFaces(w).in1;
+    const toCam = (station.x - face.x) * v.nx + (station.y - face.y) * v.ny;
     const flipU = toCam < 0;
     for (let y = 0; y < outH; y++) {
       const z = wH * (1 - y / (outH - 1));
       const dz = z - hCam;
       for (let x = 0; x < outW; x++) {
         const uFrac = flipU ? (1 - x / (outW - 1)) : (x / (outW - 1));
-        const wx = w.x1 + v.ux * (uFrac * wL), wy = w.y1 + v.uy * (uFrac * wL);
+        const wx = face.x + v.ux * (uFrac * wL), wy = face.y + v.uy * (uFrac * wL);
         const rx = wx - station.x, ry = wy - station.y;
         const rHoriz = Math.hypot(rx, ry) || 1e-4;
         const th = Math.atan2(ry, rx);
@@ -139,7 +141,7 @@ const Viewer360 = (() => {
     } else if (subTool === "opening") {
       stEl.textContent = `🚪 Infisso 360° (Ray-Cast reale): tocca 2 spigoli opposti (${openingPts.length}/2)`;
     } else if (subTool === "furnish") {
-      stEl.textContent = `🛋️ Premi 🤖 Auto-Arredi 360° oppure 🖼️ Parete→Foto per rilevare oggetti dalla parete`;
+      stEl.textContent = `🛋️ Premi Auto-Arredi 360° oppure 🖼️ Parete→Foto per rilevare oggetti dalla parete`;
     }
   }
   function resize() { const dpr=window.devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height) return; canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); render(); }
@@ -152,7 +154,7 @@ const Viewer360 = (() => {
       const sy=Utils.clamp((0.5-pitch/Math.PI-sv/2)*src.height,0,src.height-10), sh=Utils.clamp(sv*src.height,10,src.height-sy);
       const sx=nu*src.width-(su*src.width)/2, sw=su*src.width;
       for (const off of [-src.width,0,src.width]) ctx.drawImage(src,sx+off,sy,sw,sh,0,0,W,H);
-      const hz = sphericalToScreen(yaw, getPitchOffRad());
+      const hz = sphericalToScreen(yaw, getPitchOffRad(), r);
       if (hz && (subTool !== "view" || Math.abs(pitchOffsetDeg) > 0.05)) {
         ctx.save(); ctx.strokeStyle = "rgba(34,197,94,0.78)"; ctx.lineWidth = 1.3; ctx.setLineDash([6,4]);
         ctx.beginPath(); ctx.moveTo(0, hz.y); ctx.lineTo(W, hz.y); ctx.stroke();
@@ -179,7 +181,7 @@ const Viewer360 = (() => {
         ctx.save();
         let prevS = null;
         floorPts.forEach((p, i) => {
-          const sp = sphericalToScreen(p.theta, p.phi);
+          const sp = sphericalToScreen(p.theta, p.phi, r);
           if (sp) {
             if (prevS) {
               ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(prevS.x, prevS.y); ctx.lineTo(sp.x, sp.y); ctx.stroke();
@@ -195,7 +197,7 @@ const Viewer360 = (() => {
           prevS = sp;
         });
         if (ceilingPt) {
-          const sc = sphericalToScreen(ceilingPt.theta, ceilingPt.phi);
+          const sc = sphericalToScreen(ceilingPt.theta, ceilingPt.phi, r);
           if (sc) {
             ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.arc(sc.x, sc.y, 6.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
@@ -204,7 +206,7 @@ const Viewer360 = (() => {
           }
         }
         openingPts.forEach(p => {
-          const sp = sphericalToScreen(p.theta, p.phi);
+          const sp = sphericalToScreen(p.theta, p.phi, r);
           if (sp) {
             ctx.fillStyle = "#facc15"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
@@ -217,22 +219,44 @@ const Viewer360 = (() => {
       const dw=W*0.9, dh=dw/(src.width/src.height); ctx.drawImage(src,-dw/2,-dh/2,dw,dh); ctx.restore();
     }
   }
-  function buildRoomFrom360() {
+  let building360=false;
+  const round5cm=value=>Math.round(value*20)/20;
+  function normalizeCorners(points,manhattan){
+    let pts=points.map(({x,y})=>({x,y}));
+    const dist=i=>Math.hypot(pts[(i+1)%pts.length].x-pts[i].x,pts[(i+1)%pts.length].y-pts[i].y);
+    if(pts.length<3||pts.some((_,i)=>!(dist(i)>.1)))return null;
+    const twiceArea=pts.reduce((a,p,i)=>a+p.x*pts[(i+1)%pts.length].y-p.y*pts[(i+1)%pts.length].x,0);
+    if(!Number.isFinite(twiceArea)||Math.abs(twiceArea)<.1)return null;
+    if(twiceArea<0)pts=[pts[0],...pts.slice(1).reverse()];
+    if(manhattan&&pts.length===4){
+      const L=round5cm((dist(0)+dist(2))/2),P=round5cm((dist(1)+dist(3))/2);
+      const ux=(pts[1].x-pts[0].x)/dist(0),uy=(pts[1].y-pts[0].y)/dist(0);
+      pts=[[0,0],[L,0],[L,P],[0,P]].map(([u,v])=>({x:ux*u-uy*v,y:uy*u+ux*v}));
+    }
+    const x0=Math.min(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y));
+    return pts.map(p=>({x:p.x-x0,y:p.y-y0}));
+  }
+  async function buildRoomFrom360() {
+    if(building360)return;
+    building360=true;
+    try{await commitRoom360()}finally{building360=false}
+  }
+  async function commitRoom360() {
     if (floorPts.length < 3) return Utils.toast("⚠️ Tocca almeno 3 spigoli a pavimento nella foto 360°!");
     const round5 = v => +(Math.round(v * 20) / 20).toFixed(2);
     const manhattan = document.getElementById("chkManhattan360") && document.getElementById("chkManhattan360").checked;
-    let pts = floorPts.map(p => ({ x: p.x, y: p.y }));
-    if (manhattan && pts.length === 4) {
-      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-      const L = Math.max(1.0, round5(Math.max(...xs) - Math.min(...xs)));
-      const P = Math.max(1.0, round5(Math.max(...ys) - Math.min(...ys)));
-      pts = [{ x: 0, y: 0 }, { x: L, y: 0 }, { x: L, y: P }, { x: 0, y: P }];
-    } else {
-      const minX = Math.min(...pts.map(p => p.x)), minY = Math.min(...pts.map(p => p.y));
-      pts = pts.map(p => ({ x: round5(p.x - minX), y: round5(p.y - minY) }));
-    }
+    const pts=normalizeCorners(floorPts,manhattan);
+    if(!pts)return Utils.toast("Controlla ordine e distanza degli spigoli.");
     const H = ceilingPt ? Utils.clamp(round5(ceilingPt.H), 2.0, 5.0) : ProjectStore.state.roomHeight;
     const st = ProjectStore.state;
+    const image=CV360.getSavedDataUrl(),roomId=Utils.uid("rm");
+    if(image){
+      const projectId=ProjectStore.getActiveProjId(),floorId=st.activeFloorId;
+      let saved;
+      try{saved=await MediaStore.savePhoto(roomId,image,{projectId,floorId})}catch{}
+      if(!saved?.ok)return Utils.toast("Foto non salvata. Controlla lo spazio e riprova.");
+      if(st!==ProjectStore.state||floorId!==st.activeFloorId||projectId!==ProjectStore.getActiveProjId())return;
+    }
     ProjectStore.snapshot();
     if (st.isDemo) {
       st.isDemo = false; st.name = "Rilievo da Foto 360°";
@@ -255,13 +279,13 @@ const Viewer360 = (() => {
     }
     const polyBound = shiftPts.map((p, i) => ({ x: p.x, y: p.y, bind: { wallId: newWalls[i].id, endIdx: 1, face: "inner" } }));
     const rm = {
-      id: Utils.uid("rm"), globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
+      id: roomId, globalId: Utils.ifcGuid(), ifcClass: "IfcSpace",
       code: `VANO ${String(rNum).padStart(2, "0")}`, use: "Rilievo 360°",
-      floorMat: "parquet", height: H, hasPhoto360: !!CV360.getSavedDataUrl(),
+      floorMat: "parquet", height: H, hasPhoto360: !!image,
       calib360: { camH: getCamH(), ptsCount: floorPts.length }, poly: polyBound
     };
     st.rooms.push(rm);
-    if (CV360.getSavedDataUrl()) MediaStore.savePhoto(rm.id, CV360.getSavedDataUrl());
+
     st.roomHeight = H;
     const m = Utils.polygonMetrics(polyBound);
     st.station360 = { x: m.cx, y: m.cy, z: getCamH() };
@@ -378,7 +402,7 @@ const Viewer360 = (() => {
         for(const [k,v] of values)s.add(new Option(v,k));
         s.value=def;return s;
       }
-      const chairs=select('chairs','Sedie al tavolo',[0,1,2,3,4].map(n=>[n,String(n)]),hints.chairs?'4':'0');
+      const chairs=select('chairs','Sedie al tavolo',[0,1,2,3,4].map(n=>[n,String(n)]),(opts.table.checked&&hints.chairs)?'4':'0');
       chairs.onchange=()=>{if(+chairs.value)opts.table.checked=true};
       opts.table.onchange=()=>{if(!opts.table.checked)chairs.value='0'};
       select('mat','Pavimento',[['','Lascia invariato'],['parquet','Parquet'],['cotto','Cotto'],['ceramica','Ceramica'],['marmo','Marmo'],['altro','Altro']],'');
@@ -432,7 +456,7 @@ const Viewer360 = (() => {
     const rL = maxX - minX, rP = maxY - minY, cx = (minX+maxX)/2, cy = (minY+maxY)/2;
     if (rL < 1.2 || rP < 1.2) return Utils.toast("Vano troppo piccolo per auto-arredo");
     const existing = st.furniture.filter(f => Utils.pointInPoly(f.x, f.y, rm.poly));
-    if (existing.length > 0 && !targetRoomId && !(await UI.askConfirm(`🤖 Auto-Arredi — ${rm.code}`, `Il vano ha già ${existing.length} arredi. Inserire comunque gli arredi rilevati da Foto 360°?`, "Inserisci"))) return;
+    if (existing.length > 0 && !targetRoomId && !(await UI.askConfirm(`Auto-Arredi — ${rm.code}`, `Il vano ha già ${existing.length} arredi. Inserire comunque gli arredi rilevati da Foto 360°?`, "Inserisci"))) return;
     ProjectStore.snapshot();
     const scan360 = analyze360Panorama();
     const useTxt = ((rm.use || "") + " " + (rm.code || "")).toLowerCase();
@@ -497,7 +521,7 @@ const Viewer360 = (() => {
     }
     if (count > 0 || opAdded > 0) {
       ProjectStore.emit("auto_furnish_360");
-      Utils.toast(`🤖 Foto 360° analizzata: ${count} arredi${opAdded ? ` + ${opAdded} infissi` : ""} inseriti in ${rm.code}!`, 3200);
+      Utils.toast(`Foto 360° analizzata: ${count} arredi${opAdded ? ` + ${opAdded} infissi` : ""} inseriti in ${rm.code}!`, 3200);
     }
   }
   function setSubTool(t) {
@@ -554,21 +578,20 @@ const Viewer360 = (() => {
             const v = Utils.wallVec(w);
             let wEst, hEst, zBot, distStart;
             if (h1 && h2 && h1.w.id === w.id && h2.w.id === w.id) {
-              wEst = WalkScanner.round5cm(Utils.clamp(Math.abs(h2.distAlong - h1.distAlong), 0.55, Math.max(0.60, v.len - 0.15)));
+              wEst = round5cm(Utils.clamp(Math.abs(h2.distAlong - h1.distAlong), 0.55, Math.max(0.60, v.len - 0.15)));
               distStart = +Utils.clamp(Math.min(h1.distAlong, h2.distAlong), 0.05, Math.max(0.05, v.len - wEst - 0.05)).toFixed(2);
-              const dAvg = (h1.t + h2.t) / 2;
-              const z1 = hCam + dAvg * Math.tan(p1.phi - pOff);
-              const z2 = hCam + dAvg * Math.tan(p2.phi - pOff);
-              zBot = WalkScanner.round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
-              hEst = WalkScanner.round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
+              const z1 = hCam + h1.t * Math.tan(p1.phi - pOff);
+              const z2 = hCam + h2.t * Math.tan(p2.phi - pOff);
+              zBot = round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
+              hEst = round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
             } else {
               const dRef = target ? target.t : 2.4;
               let dTh = Math.abs(p2.theta - p1.theta); if (dTh > Math.PI) dTh = Math.PI * 2 - dTh;
-              wEst = WalkScanner.round5cm(Utils.clamp(2 * dRef * Math.tan(Math.min(dTh / 2, 0.95)), 0.60, Math.max(0.65, v.len - 0.15)));
+              wEst = round5cm(Utils.clamp(2 * dRef * Math.tan(Math.min(dTh / 2, 0.95)), 0.60, Math.max(0.65, v.len - 0.15)));
               const z1 = hCam + dRef * Math.tan(p1.phi - pOff);
               const z2 = hCam + dRef * Math.tan(p2.phi - pOff);
-              zBot = WalkScanner.round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
-              hEst = WalkScanner.round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
+              zBot = round5cm(Utils.clamp(Math.min(z1, z2), 0, w.height - 0.50));
+              hEst = round5cm(Utils.clamp(Math.abs(z2 - z1), 0.55, w.height - zBot));
               const centerAlong = target ? target.distAlong : v.len / 2;
               distStart = +Utils.clamp(centerAlong - wEst / 2, 0.05, Math.max(0.05, v.len - wEst - 0.05)).toFixed(2);
             }
@@ -600,7 +623,7 @@ const Viewer360 = (() => {
     toggleCeilingPick() { pickingCeiling = !pickingCeiling; updateHudStatus(); render(); },
     undoPt() { if (ceilingPt) ceilingPt = null; else floorPts.pop(); updateHudStatus(); render(); },
     resetPts() { floorPts = []; ceilingPt = null; openingPts = []; pickingCeiling = false; updateHudStatus(); render(); },
-    buildRoomFrom360,
+    normalizeCorners, buildRoomFrom360,
     autoFurnishActiveRoom, templateLayout
   };
 })();

@@ -37,6 +37,11 @@ const Utils = (() => {
     }
     return { th, sIn, ref, dIn, dOut, dMid };
   }
+  function getWallFaces(w) {
+    const v=wallVec(w),off=getWallOffsets(w);
+    const at=(n,d)=>({x:w['x'+n]+v.nx*d,y:w['y'+n]+v.ny*d});
+    return {in1:at(1,off.dIn),in2:at(2,off.dIn),ext1:at(1,off.dOut),ext2:at(2,off.dOut),off,v};
+  }
   function computeWallMiter(w, allWalls) {
     const v = wallVec(w), off = getWallOffsets(w);
     const ox = -v.nx * off.sIn * off.th, oy = -v.ny * off.sIn * off.th;
@@ -292,11 +297,53 @@ const Utils = (() => {
       right: isAgainstWall(f.L / 2, 0)
     };
   }
-  // AUTOMATIC ROOM RECOGNITION FROM INTERIOR CLICK (v2.3):
-  // Casts rays from (px, py) to find nearest enclosing walls (Left, Right, Bottom, Top)
-  // and intersects them to build the exact room polygon!
+  // Prefer a complete unbranched contour. A corner behind a return wall
+  // is invisible from the click point. Keep the ray fallback for networks.
+  function closedRing(walls){
+    if(walls.length>512)return null;
+    const nodes=new Map();
+    function node(x,y){
+      const k=Math.round(x*1000)+','+Math.round(y*1000);
+      if(!nodes.has(k))nodes.set(k,{x,y,near:[]});
+      return nodes.get(k);
+    }
+    for(const w of walls){
+      const a=node(w.x1,w.y1),b=node(w.x2,w.y2);
+      if(a===b)return null;
+      a.near.push(b);b.near.push(a);
+    }
+    if(nodes.size!==walls.length||[...nodes.values()].some(n=>n.near.length!==2))return null;
+    const start=nodes.values().next().value,poly=[];
+    let prev=null,cur=start;
+    do{
+      poly.push({x:cur.x,y:cur.y});
+      const next=cur.near[0]===prev?cur.near[1]:cur.near[0];
+      prev=cur;cur=next;
+    }while(cur!==start&&poly.length<nodes.size);
+    if(cur!==start||poly.length!==nodes.size||!simpleContour(poly))return null;
+    const signed=poly.reduce((z,a,i)=>{const b=poly[(i+1)%poly.length];return z+a.x*b.y-b.x*a.y},0);
+    return signed<0?poly.reverse():poly;
+  }
+  function simpleContour(poly){
+    const side=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const n=poly.length;
+    for(let i=0;i<n;i++){
+      const a=poly[i],b=poly[(i+1)%n];
+      if(dist2D(a,b)<.0001)return false;
+      for(let j=i+2;j<n;j++){
+        if(i===0&&j===n-1)continue;
+        const c=poly[j],d=poly[(j+1)%n];
+        if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x)||
+           Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.max(c.y,d.y)<Math.min(a.y,b.y))continue;
+        if(side(a,b,c)*side(a,b,d)<=0&&side(c,d,a)*side(c,d,b)<=0)return false;
+      }
+    }
+    return true;
+  }
   function detectRoomPolygonAt(px, py, walls) {
     if (!walls || walls.length < 3) return null;
+    const ring=closedRing(walls);
+    if(ring)return pointInPoly(px,py,ring)&&polygonMetrics(ring).area>.20?ring:null;
     const rayHit = (dx, dy) => {
       let best = null;
       for (const w of walls) {
@@ -451,15 +498,12 @@ const Utils = (() => {
         }
       }
       if (sharedEdgeLen > 0.05) {
-        // Test if the partition's thickness vector extrudes INSIDE this room polygon
-        const wv = wallVec(w);
-        const mx = (w.x1 + w.x2) / 2 - wv.nx * w.innerSide * (w.thickness * 0.5);
-        const my = (w.y1 + w.y2) / 2 - wv.ny * w.innerSide * (w.thickness * 0.5);
-        let extrudesInside = false;
-        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-          if (((pts[i].y > my) !== (pts[j].y > my)) && (mx < (pts[j].x - pts[i].x) * (my - pts[i].y) / ((pts[j].y - pts[i].y) || 1e-9) + pts[i].x)) extrudesInside = !extrudesInside;
+        // Conta soltanto la parte dello spessore che cade nel vano.
+        const {v,off}=getWallFaces(w);
+        const mx=(w.x1+w.x2)/2,my=(w.y1+w.y2)/2;
+        if(!rm.isTrueInner)for(const d of [off.dIn,off.dOut]){
+          if(d&&pointInPoly(mx+v.nx*d/2,my+v.ny*d/2,pts)) deduct+=sharedEdgeLen*Math.abs(d);
         }
-        if (extrudesInside && !rm.isTrueInner) deduct += sharedEdgeLen * w.thickness;
       } else {
         // Check if partition midpoint lies strictly inside the room polygon
         const mx = (w.x1 + w.x2) / 2, my = (w.y1 + w.y2) / 2;
@@ -509,24 +553,25 @@ const Utils = (() => {
       const ov = wallVec(o);
       // Only consider roughly perpendicular walls
       if (Math.abs(v.ux * ov.ux + v.uy * ov.uy) > 0.35) continue;
-      const oox = -ov.nx * o.innerSide * o.thickness;
-      const ooy = -ov.ny * o.innerSide * o.thickness;
+      const off=getWallOffsets(o),dir=ov.nx*v.ux+ov.ny*v.uy;
+      const enc1=off.dIn/dir,enc2=off.dOut/dir;
       const pr1 = projectPointOnSegment(w.x1, w.y1, o.x1, o.y1, o.x2, o.y2);
       if (pr1.dist < eps) {
-        const enc = oox * v.ux + ooy * v.uy;
+        const enc = Math.max(enc1,enc2);
         if (enc > 0.01 && enc < v.len - 0.15) startTrim = Math.max(startTrim, enc);
       }
       const pr2 = projectPointOnSegment(w.x2, w.y2, o.x1, o.y1, o.x2, o.y2);
       if (pr2.dist < eps) {
-        const enc = -(oox * v.ux + ooy * v.uy);
+        const enc = -Math.min(enc1,enc2);
         if (enc > 0.01 && enc < v.len - 0.15) endTrim = Math.max(endTrim, enc);
       }
     }
+    const origin=getWallFaces(w).in1;
     const clearLen = Math.max(0.05, v.len - startTrim - endTrim);
     return {
       startTrim, endTrim, clearLen,
-      x1: w.x1 + v.ux * startTrim, y1: w.y1 + v.uy * startTrim,
-      x2: w.x1 + v.ux * (v.len - endTrim), y2: w.y1 + v.uy * (v.len - endTrim)
+      x1: origin.x + v.ux * startTrim, y1: origin.y + v.uy * startTrim,
+      x2: origin.x + v.ux * (v.len - endTrim), y2: origin.y + v.uy * (v.len - endTrim)
     };
   }
   function getWallMountedOffset(wall, side = 1, margin = 0.08) {
@@ -601,7 +646,7 @@ const Utils = (() => {
       const w = (walls || []).find(x => x.id === op.hostWallId);
       if (!w) continue;
       const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
-      const ox = w.x1 + v.ux * midA, oy = w.y1 + v.uy * midA;
+      const ox = getWallFaces(w).in1.x + v.ux * midA, oy = getWallFaces(w).in1.y + v.uy * midA;
       let touchesRm = false;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -679,11 +724,6 @@ const Utils = (() => {
   function estimateWallUValue(w) {
     if (!w) return { u: 1.15, note: "Stimata", source: "estimated" };
     if (w.wallType === "parapet") return { u: 0.0, note: "Parapetto esterno", source: "na" };
-    if (w.wallType === "boundary") {
-      const tb = w.thermalBoundary || "unknown";
-      const tbLbl = tb === "exterior" ? "verso esterno" : (tb === "ground" ? "contro terra" : (tb === "heated_adjacent" ? "verso vano riscaldato" : (tb === "unheated_adjacent" ? "verso vano non riscaldato" : "condizione termica ignota")));
-      return { u: 1.10, note: `Muro di confine (${tbLbl} • stima convenzionale)`, source: "assumed" };
-    }
     if (Number.isFinite(Number(w.uDeclared)) && Number(w.uDeclared) > 0) {
       return { u: +Number(w.uDeclared).toFixed(2), note: "Trasmittanza dichiarata", source: "declared" };
     }
@@ -705,6 +745,11 @@ const Utils = (() => {
           source: "layers", layersThickness: +thSum.toFixed(3), thicknessMismatch: mismatch
         };
       }
+    }
+    if (w.wallType === "boundary") {
+      const tb = w.thermalBoundary || "unknown";
+      const tbLbl = tb === "exterior" ? "verso esterno" : (tb === "ground" ? "contro terra" : (tb === "heated_adjacent" ? "verso vano riscaldato" : (tb === "unheated_adjacent" ? "verso vano non riscaldato" : "condizione termica ignota")));
+      return { u: 1.10, note: `Muro di confine (${tbLbl} • stima convenzionale)`, source: "assumed" };
     }
     const stratRaw = String(w.stratigraphy || "").trim();
     const pairMatches = stratRaw.match(/\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?/g);
@@ -899,6 +944,76 @@ const Utils = (() => {
     };
   }
 
+  // Reuse the two faces for all four directions and successive objects.
+  // Walls can be edited in place, so array identity alone is insufficient.
+  const measurementFaces=new WeakMap();
+  function measurementSegments(walls){
+    const key=JSON.stringify(walls.map(w=>[w.id,w.x1,w.y1,w.x2,w.y2,w.innerSide,w.thickness,
+      w.referenceLine,w.parentWallCode,w.wallType,w.facadeReturn]));
+    const hit=measurementFaces.get(walls);
+    if(hit?.key===key)return hit.segments;
+    const segments=walls.flatMap(w=>{
+      const m=computeWallMiter(w,walls);
+      return [[m.in1,m.in2],[m.ext1,m.ext2]];
+    });
+    measurementFaces.set(walls,{key,segments});
+    return segments;
+  }
+
+  // Local inward normals keep reflex corners on the room side. Use the
+  // original outline for very narrow rooms where a 12 mm inset folds back.
+  function thermalFootprint(poly){
+    const n=poly.length;
+    const turn=poly.reduce((z,a,i)=>{const b=poly[(i+1)%n];return z+a.x*b.y-b.x*a.y},0)<0?-1:1;
+    const normals=poly.map((a,i)=>{
+      const b=poly[(i+1)%n],l=dist2D(a,b)||1;
+      return {x:turn*(a.y-b.y)/l,y:turn*(b.x-a.x)/l};
+    });
+    let edge=poly;
+    if(n<=512){
+      const inset=poly.map((p,i)=>{
+        const a=normals[(i+n-1)%n],b=normals[i],f=.012/Math.max(.25,1+a.x*b.x+a.y*b.y);
+        return {x:p.x+(a.x+b.x)*f,y:p.y+(a.y+b.y)*f};
+      });
+      if(inset.every((a,i)=>{
+        const j=(i+1)%n,b=inset[j],c=poly[i],d=poly[j];
+        return (b.x-a.x)*(d.x-c.x)+(b.y-a.y)*(d.y-c.y)>0&&pointInPoly(a.x,a.y,poly)&&pointInPoly((a.x+b.x)/2,(a.y+b.y)/2,poly);
+      })&&simpleContour(inset))edge=inset;
+    }
+    // A fan about the centroid would cover the void of a U-shaped room.
+    // Split horizontal bands at consecutive vertices instead.
+    const triangles=[],ys=[...new Set(edge.map(a=>a.y))].sort((a,b)=>a-b);
+    if(n>1024)return {edge,triangles};
+    for(let k=1;k<ys.length;k++){
+      const y=ys[k-1],z=ys[k],mid=(y+z)*.5,hits=[];
+      for(let i=0;i<n;i++){
+        const a=edge[i],b=edge[(i+1)%n];
+        if((a.y>mid)===(b.y>mid))continue;
+        const at=v=>a.x+(b.x-a.x)*(v-a.y)/(b.y-a.y);
+        hits.push({x:at(mid),lo:{x:at(y),y},hi:{x:at(z),y:z}});
+      }
+      if(triangles.length+hits.length>8192)return {edge,triangles:[]};
+      hits.sort((a,b)=>a.x-b.x);
+      for(let i=1;i<hits.length;i+=2){
+        const a=hits[i-1],b=hits[i];
+        if(b.lo.x-a.lo.x>1e-8)triangles.push([a.lo,b.lo,b.hi]);
+        if(b.hi.x-a.hi.x>1e-8)triangles.push([a.lo,b.hi,a.hi]);
+      }
+    }
+    return {edge,triangles};
+  }
+  function liftStops(sr,levels,host,count,step,gap){
+    count=Math.max(1,Math.trunc(count)||1);
+    if(sr.liftGroup)return [0]; // One physical element per floor already.
+    const at=levels.find(l=>l.f.id===host);
+    if(gap>0&&at&&levels.length>1){
+      const ids=sr.servedFloorIds;
+      const used=Array.isArray(ids)&&ids.length?levels.filter(l=>ids.includes(l.f.id)):
+        sr.autoFloors!==false?levels:levels.slice(levels.indexOf(at),levels.indexOf(at)+count);
+      if(used.length)return used.map(l=>l.z-at.z);
+    }
+    return Array.from({length:count},(_,i)=>i*step);
+  }
   function computeObjectWallDistances(obj, walls) {
     if (!obj || !Array.isArray(walls) || !walls.length) return [];
     const yaw = (obj.rotDeg || 0) * Math.PI / 180;
@@ -912,21 +1027,18 @@ const Utils = (() => {
       { key: "S", dx:  0, dy: -1, sx: cx, sy: cy - hy },
       { key: "N", dx:  0, dy:  1, sx: cx, sy: cy + hy }
     ];
-    const out = [];
+    const out = [], segments=measurementSegments(walls);
     for (const d of dirs) {
       let best = null;
-      for (const w of walls) {
-        const m = computeWallMiter(w, walls);
-        for (const [a, b] of [[m.in1, m.in2], [m.ext1, m.ext2]]) {
-          const wx = b.x - a.x, wy = b.y - a.y;
-          const denom = d.dx * wy - d.dy * wx;
-          if (Math.abs(denom) < 1e-6) continue;
-          const t = ((a.x - d.sx) * wy - (a.y - d.sy) * wx) / denom;
-          const u = ((a.x - d.sx) * d.dy - (a.y - d.sy) * d.dx) / denom;
-          if (t >= 0.02 && t <= 12.0 && u >= -0.02 && u <= 1.02) {
-            if (!best || t < best.dist) {
-              best = { key: d.key, dist: +t.toFixed(3), x1: d.sx, y1: d.sy, x2: +(d.sx + d.dx * t).toFixed(3), y2: +(d.sy + d.dy * t).toFixed(3) };
-            }
+      for (const [a,b] of segments) {
+        const wx = b.x - a.x, wy = b.y - a.y;
+        const denom = d.dx * wy - d.dy * wx;
+        if (Math.abs(denom) < 1e-6) continue;
+        const t = ((a.x - d.sx) * wy - (a.y - d.sy) * wx) / denom;
+        const u = ((a.x - d.sx) * d.dy - (a.y - d.sy) * d.dx) / denom;
+        if (t >= 0.02 && t <= 12.0 && u >= -0.02 && u <= 1.02) {
+          if (!best || t < best.dist) {
+            best = { key: d.key, dist: +t.toFixed(3), x1: d.sx, y1: d.sy, x2: +(d.sx + d.dx * t).toFixed(3), y2: +(d.sy + d.dy * t).toFixed(3) };
           }
         }
       }
@@ -941,7 +1053,7 @@ const Utils = (() => {
     if (!w) return { ok: true, severity: "ok", msg: "" };
     if (op.kind === "aperture") return { ok: true, severity: "ok", msg: "Varco libero" };
     const v = wallVec(w), midA = op.distanceFromStart + op.width / 2;
-    const mx = w.x1 + v.ux * midA, my = w.y1 + v.uy * midA;
+    const mx = getWallFaces(w).in1.x + v.ux * midA, my = getWallFaces(w).in1.y + v.uy * midA;
     const offA = Math.max(0.32, w.thickness + 0.25);
     const p1 = { x: mx + v.nx * offA, y: my + v.ny * offA };
     const p2 = { x: mx - v.nx * offA, y: my - v.ny * offA };
@@ -1042,7 +1154,7 @@ const Utils = (() => {
     const getCenter = (w) => {
       const v = wallVec(w);
       if (isCenterline) return { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, v };
-      const sh = -w.innerSide * (w.thickness || 0.20) * 0.5;
+      const sh = getWallOffsets(w).dMid;
       return { x1: w.x1 + v.nx * sh, y1: w.y1 + v.ny * sh, x2: w.x2 + v.nx * sh, y2: w.y2 + v.ny * sh, v };
     };
     let changed = true, guard = 0;
@@ -1143,10 +1255,7 @@ const Utils = (() => {
           if (o.id === w.id) continue;
           const ov = wallVec(o);
           if (Math.abs(wv.ux * ov.ux + wv.uy * ov.uy) > 0.25) continue;
-          const oox = -ov.nx * o.innerSide * (o.thickness || 0.20);
-          const ooy = -ov.ny * o.innerSide * (o.thickness || 0.20);
-          const inA = { x: o.x1, y: o.y1 }, inB = { x: o.x2, y: o.y2 };
-          const extA = { x: o.x1 + oox, y: o.y1 + ooy }, extB = { x: o.x2 + oox, y: o.y2 + ooy };
+          const {in1:inA,in2:inB,ext1:extA,ext2:extB}=getWallFaces(o);
           const prIn = projectPointOnSegment(ex, ey, inA.x, inA.y, inB.x, inB.y);
           const prExt = projectPointOnSegment(ex, ey, extA.x, extA.y, extB.x, extB.y);
           const minFaceD = Math.min(prIn.dist, prExt.dist);
@@ -1161,7 +1270,7 @@ const Utils = (() => {
           const sameTier = Math.abs((w.thickness || 0.2) - (o.thickness || 0.2)) <= 0.12 && w.wallType === o.wallType;
           let targetLine;
           if (nearOEnd && sameTier) {
-            targetLine = [inA, inB];
+            targetLine = [{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}];
           } else {
             const dMidIn = Math.abs((wMidX - inA.x) * ov.nx + (wMidY - inA.y) * ov.ny);
             const dMidExt = Math.abs((wMidX - extA.x) * ov.nx + (wMidY - extA.y) * ov.ny);
@@ -1285,7 +1394,9 @@ const Utils = (() => {
       if (!/[a-z]$/i.test(w.wallCode || "")) w.wallCode = baseCode + "a";
       w.parentWallCode = baseCode;
       let suffixIdx = 1, nextCode = baseCode + "b";
-      while (usedLetters.has(nextCode) || nextCode === w.wallCode) { suffixIdx++; nextCode = baseCode + String.fromCharCode(97 + (suffixIdx % 26)); }
+      while (usedLetters.has(nextCode) || nextCode === w.wallCode) { let suffix="",n=++suffixIdx+1;
+        while(n){n--;suffix=String.fromCharCode(97+(n%26))+suffix;n=Math.floor(n/26)}
+        nextCode=baseCode+suffix; }
       const w2 = {
         ...JSON.parse(JSON.stringify(w)),
         id: uid("w"), globalId: ifcGuid(),
@@ -1541,7 +1652,7 @@ const Utils = (() => {
     return result;
   }
 
-  return { roomAnchor, roomDimensions, editableEdge, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { thermalFootprint, liftStops, roomAnchor, roomDimensions, editableEdge, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, getWallFaces, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

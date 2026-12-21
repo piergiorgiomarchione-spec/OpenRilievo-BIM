@@ -78,7 +78,7 @@ const WalkScanner = (() => {
     const st = ProjectStore.state;
     if (!st.isDemo && st.walls.length > 0 && !(await UI.askConfirm("📱 Demo AR / LiDAR", "Sostituire il rilievo attuale con la scansione demo? (Puoi usare Annulla ↶)", "Importa"))) return;
     ProjectStore.snapshot();
-    const layers = {}; for (const l of LAYERS_DEF) layers[l.id] = l.id!=="ABACHI_2D";
+    const layers = {}; for (const l of LAYERS_DEF) layers[l.id] = l.defaultOn!==false;
     const wIds = [Utils.uid("w"), Utils.uid("w"), Utils.uid("w"), Utils.uid("w")];
     ProjectStore.state = {
       isDemo: false, name: "Rilievo LiDAR/AR", unit: "m", roomHeight: H,

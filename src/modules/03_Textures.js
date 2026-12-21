@@ -3,7 +3,7 @@ const Textures = (() => {
     const c = document.createElement("canvas"); c.width = 512; c.height = 512;
     drawFn(c.getContext("2d"), 512); return c;
   }
-  const ceramicaCanvas = makeCanvas((ctx, S) => {
+  const ceramicaCanvas = ()=>makeCanvas((ctx, S) => {
     ctx.fillStyle = "#cfd6de"; ctx.fillRect(0,0,S,S);
     const n = 3, s = S/n, tones = ["#eee9df","#e0ded6","#f2f1e9","#e4e3da"];
     for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
@@ -23,7 +23,7 @@ const Textures = (() => {
   const materials = {
     parquet: {
       label: "Parquet",
-      canvas: makeCanvas((ctx, S) => {
+      make: ()=>makeCanvas((ctx, S) => {
         ctx.fillStyle = "#a98762"; ctx.fillRect(0,0,S,S);
         const rows = 12, rh = S/rows, tones = ["#d4bc9c","#caa983","#c4a079","#d8c3a5","#be9a73","#cfb594"];
         for (let r=0;r<rows;r++) {
@@ -48,10 +48,10 @@ const Textures = (() => {
         }
       })
     },
-    ceramica: { label: "Ceramica", canvas: ceramicaCanvas },
+    ceramica: { label: "Ceramica", make: ceramicaCanvas },
     marmo: {
       label: "Marmo",
-      canvas: makeCanvas((ctx, S) => {
+      make: ()=>makeCanvas((ctx, S) => {
         ctx.fillStyle = "#f2f0ec"; ctx.fillRect(0,0,S,S);
         const slabs = 2, sz = S/slabs;
         for (let r=0;r<slabs;r++) for (let c=0;c<slabs;c++) {
@@ -76,7 +76,7 @@ const Textures = (() => {
     },
     cotto: {
       label: "Cotto / Esterno",
-      canvas: makeCanvas((ctx, S) => {
+      make: ()=>makeCanvas((ctx, S) => {
         ctx.fillStyle = "#8f6a54"; ctx.fillRect(0,0,S,S);
         const n = 6, s = S/n, tones = ["#c27d57","#af6546","#d58f6e","#bb7452","#cd8258"];
         for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
@@ -95,7 +95,7 @@ const Textures = (() => {
     },
     altro: {
       label: "Altro",
-      canvas: makeCanvas((ctx, S) => {
+      make: ()=>makeCanvas((ctx, S) => {
         ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0,0,S,S);
         for (let i=0;i<24;i++) {
           ctx.fillStyle = i%2 ? "rgba(255,255,255,0.22)" : "rgba(148,163,184,0.10)";
@@ -106,6 +106,10 @@ const Textures = (() => {
       })
     }
   };
+  for(const mat of Object.values(materials)){
+    let buffer;
+    Object.defineProperty(mat,"canvas",{get(){return buffer||(buffer=mat.make())}});
+  }
   function resolveKey(k) { return k === "gres" ? "ceramica" : (materials[k] ? k : "parquet"); }
   function getMaterial(k) { return materials[resolveKey(k)]; }
   return { materials, resolveKey, getMaterial };

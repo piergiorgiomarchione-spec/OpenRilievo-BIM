@@ -11,9 +11,19 @@ const CV360 = (() => {
     return `${pid}__${fid}__${rid}`;
   }
 
+  let videoUrl=null;
+  function releaseVideo(){
+    if(videoEl){
+      videoEl.onloadeddata=videoEl.onerror=null;
+      try{videoEl.pause();videoEl.removeAttribute("src");videoEl.load()}catch{}
+      videoEl=null;
+    }
+    if(videoUrl)URL.revokeObjectURL(videoUrl);
+    videoUrl=null;isVideo=false;
+  }
   function generateSynthetic360() {
     isVideo = false; savedDataUrl = null;
-    if (videoEl) { try { videoEl.pause(); videoEl.src = ""; } catch (_) {} videoEl = null; }
+    releaseVideo();
     const g1 = ctx.createLinearGradient(0,0,0,180); g1.addColorStop(0,"#ece9e2"); g1.addColorStop(1,"#d6d0c4"); ctx.fillStyle=g1; ctx.fillRect(0,0,1024,180);
     const g2 = ctx.createLinearGradient(0,180,0,350); g2.addColorStop(0,"#e2dcd2"); g2.addColorStop(1,"#cbc3b6"); ctx.fillStyle=g2; ctx.fillRect(0,180,1024,170);
     const g3 = ctx.createLinearGradient(0,350,0,512); g3.addColorStop(0,"#7a5e44"); g3.addColorStop(1,"#513c2a"); ctx.fillStyle=g3; ctx.fillRect(0,350,1024,162);
@@ -38,11 +48,19 @@ const CV360 = (() => {
     if (myTok !== loadToken) return;
     if (!chk.ok) { Utils.toast("⚠️ " + chk.reason, 3200); return; }
     if (chk.kind === "video") {
-      videoEl=document.createElement("video"); videoEl.src=URL.createObjectURL(file); videoEl.loop=true; videoEl.muted=true; videoEl.playsInline=true;
-      videoEl.onloadeddata=()=>{ if (myTok !== loadToken) return; videoEl.play(); isVideo=true; Utils.toast("Video locale verificato e caricato"); };
+      releaseVideo();savedDataUrl=null;
+      const v=videoEl=document.createElement("video");
+      v.loop=true;v.muted=true;v.playsInline=true;
+      v.onerror=()=>{if(videoEl===v){releaseVideo();Utils.toast("Video non leggibile.")}};
+      v.onloadeddata=async()=>{if(myTok!==loadToken||videoEl!==v)return;
+        try{await v.play();if(v!==videoEl)return;isVideo=true;Utils.toast("Video locale caricato")}
+        catch{if(v===videoEl){releaseVideo();Utils.toast("Riproduzione video non disponibile.")}}
+      };
+      v.src=videoUrl=URL.createObjectURL(file);
       return;
     }
     const r = new FileReader();
+    r.onerror=()=>{if(myTok===loadToken)Utils.toast("Impossibile leggere la foto.")};
     r.onload = e => { if (myTok === loadToken) loadImageFromDataUrl(e.target.result, true, myTok); };
     r.readAsDataURL(file);
   }
@@ -55,13 +73,14 @@ const CV360 = (() => {
     const snapRoomId = (s360AtStart && s360AtStart.value) ? s360AtStart.value : "";
 
     const img = new Image();
+    img.onerror=()=>{if(myTok===loadToken)Utils.toast("Immagine non leggibile. Seleziona JPG o PNG.")};
     img.onload = async () => {
       if (myTok !== loadToken) return;
       if (typeof ProjectStore !== "undefined" && ProjectStore.getActiveProjId && ProjectStore.getActiveProjId() !== snapProjId) return;
       let cleanUrl = null;
-      try { cleanUrl = Security.stripExifToDataUrl(img, 2048); } catch (err) { Utils.toast("⚠️ " + err.message, 3200); return; }
+      try { cleanUrl = notify ? Security.stripExifToDataUrl(img, 2048) : url; } catch (err) { Utils.toast("⚠️ " + err.message, 3200); return; }
       if (myTok !== loadToken) return;
-      isVideo = false;
+      releaseVideo();
       savedDataUrl = cleanUrl;
       activeContextKey = `${snapProjId}__${snapFloorId}__${snapRoomId}`;
       ctx.drawImage(img, 0, 0, 1024, 512);
@@ -81,7 +100,7 @@ const CV360 = (() => {
       }
       if (notify) {
         ProjectStore.emit("media");
-        Utils.toast("📷 Foto 360° ricodificata (senza EXIF) e verificata! Usa 📐 Rileva o 🤖 Auto-Arredi.");
+        Utils.toast("📷 Foto 360° ricodificata (senza EXIF) e verificata! Usa Rileva o verifica gli arredi.");
       }
       if (typeof Viewer360 !== "undefined" && Viewer360.render) Viewer360.render();
     };

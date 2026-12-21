@@ -1,3 +1,11 @@
+## v1.0.23 · 21 dicembre 2026
+
+- Corretto il test dei download consecutivi. I backup riaperti conservano anche le etichette dei prospetti.
+- Migliorate la scheda iniziale sui telefoni piccoli, la selezione delle pareti 3D e la leggibilità delle etichette dei vani.
+- Aggiornato il riconoscimento locale delle porte. [Foto LAB](lab.html) mostra 6.300 immagini sintetiche con risultati su 1.120 viste.
+- Allineati i fili delle pareti tra pianta, 3D e abachi. Corrette le misure 360° per stanze rettangolari ruotate. Riattivati gli sfondi JPG e PNG.
+- Limitate le revisioni e aggiornati la gestione della cache offline e gli abachi CSV e ODS. [Dettagli e limiti](docs/v1.0.23.md).
+
 ## v1.0.22 · 21 dicembre 2026
 
 - Seleziona la cucina in 3D. Tocca M1, M2 o un altro modulo per modificarlo. Il più verde aggiunge il pensile, il meno rosso lo rimuove. La cappa segue i fuochi. Ogni cucina può avere un lavello e un piano cottura, ciascuno su una base da 90 cm.

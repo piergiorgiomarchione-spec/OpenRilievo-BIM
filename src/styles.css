@@ -2398,3 +2398,20 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
 #app #workspace:has(#miniMenu.open.dock12) #review12{bottom:56px!important}
 #app #workspace:has(#miniMenu.open.dock12) :is(#pane-plan2d,#pane-view3d){height:calc(100% - 50px)!important;bottom:50px!important}
 #app #workspace:has(#miniMenu.open.dock12) #floatingUndoRedo{bottom:55px!important}
+
+/* Scheda iniziale compatta. L'elenco esteso e i messaggi GPS restano scorrevoli. */
+@media(max-height:680px){
+ #surveyFlow.projB{padding:9px 12px}
+ #surveyFlow.projB label{margin-top:3px}
+ #surveyFlow.projB>h2{font-size:19px;margin:2px 0 4px}
+ #surveyFlow.projB :is(input:not([type=checkbox]),output){height:36px;margin-top:1px}
+ #surveyFlow.projB #sfData{margin-top:2px;padding:4px 6px}
+}
+@media(max-height:590px){
+ #surveyFlow.projB{padding:6px 10px}
+ #surveyFlow.projB #kindIcons button{height:44px;gap:1px}
+ #surveyFlow.projB .projSkip{min-height:24px;margin:2px 0}
+ #surveyFlow.projB .geoActions,#surveyFlow.projB .projExtra{margin-top:3px}
+ #surveyFlow.projB #sfDone{height:39px}
+ #surveyFlow.projB #sfBack{top:7px;right:9px}
+}

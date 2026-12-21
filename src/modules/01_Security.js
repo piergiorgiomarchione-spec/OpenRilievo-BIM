@@ -62,7 +62,7 @@ const Security = (() => {
   const csvSafeCell = (val) => {
     let s = String(val === undefined || val === null ? "" : val);
     const isPureNumber = /^[+-]?\d+(?:[.,]\d+)?$/.test(s.trim());
-    if (!isPureNumber && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (!isPureNumber && /^(?:\s*[=+\-@]|[ \u00a0]*[\t\r\n])/.test(s)) s = "'" + s;
     if (/[;"\r\n,]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   };
@@ -410,7 +410,7 @@ const Security = (() => {
     const usedGuids = new Set(), migrationLog = [], warnings = [], geometryWarnings = [];
     const layers = {}, layerWeights = {};
     for (const l of LAYERS_DEF) {
-      layers[l.id] = parsed.layers && typeof parsed.layers[l.id] === "boolean" ? parsed.layers[l.id] : l.id!=="ABACHI_2D";
+      layers[l.id] = parsed.layers && typeof parsed.layers[l.id] === "boolean" ? parsed.layers[l.id] : l.defaultOn!==false;
       layerWeights[l.id] = parsed.layerWeights ? safeNum(parsed.layerWeights[l.id], 0.05, 1.0, l.lineWidthMm) : l.lineWidthMm;
     }
     const projectGuid = safeIfcGuid(parsed.projectGuid, usedGuids, migrationLog, "projectGuid");
@@ -421,7 +421,7 @@ const Security = (() => {
     const activeFloorId = safeId(parsed.activeFloorId, "fl_0");
     let floors = undefined;
     if (Array.isArray(parsed.floors) && parsed.floors.length) {
-      const floorGuids = new Set();
+      const floorGuids = usedGuids;
       floors = parsed.floors.slice(0, 12).map((fl, fi) => {
         const flId = safeId(fl && fl.id, "fl_" + fi);
         const isAct = flId === activeFloorId;
@@ -497,7 +497,7 @@ const Security = (() => {
     const maxBytes = isVid ? (80 * 1024 * 1024) : (35 * 1024 * 1024);
     if (file.size > maxBytes) return { ok: false, reason: `File troppo grande (max ${isVid ? 80 : 35} MB)` };
     try {
-      const slice = file.slice(0, 16);
+      const slice = file.slice(0, 1024*1024);
       const ab = slice.arrayBuffer ? await slice.arrayBuffer() : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsArrayBuffer(slice); });
       const buf = new Uint8Array(ab);
       const isJpeg = buf[0]===0xFF && buf[1]===0xD8 && buf[2]===0xFF;
@@ -509,13 +509,36 @@ const Security = (() => {
       const brand  = isFtyp ? String.fromCharCode(buf[8]||0, buf[9]||0, buf[10]||0, buf[11]||0).toLowerCase() : "";
       const isHeif = isFtyp && /^(heic|heix|hevc|mif1|msf1|avif|avis)$/.test(brand);
       const isWebm = buf[0]===0x1A && buf[1]===0x45 && buf[2]===0xDF && buf[3]===0xA3;
+      if(isPng||isJpeg||isWebp||isBmp||isGif){
+        const view=new DataView(ab);
+        let width=0,height=0;
+        if(isPng&&view.getUint32(4)===0x0d0a1a0a&&view.getUint32(12)===0x49484452){
+          width=view.getUint32(16);height=view.getUint32(20);
+        }else if(isJpeg){
+          for(let k=2;k+4<=buf.length;){
+            if(buf[k++]!==255)break;
+            while(buf[k]===255)k++;
+            const marker=buf[k++];
+            if(marker===218||marker===217)break;
+            const size=view.getUint16(k);if(size<2)break;
+            if(marker>=192&&marker<=207&&![196,200,204].includes(marker)&&size>=8){
+              width=view.getUint16(k+5);height=view.getUint16(k+3);break;
+            }
+            k+=size;
+          }
+        }else if(isWebp){
+          const tag=view.getUint32(12),u24=i=>view.getUint16(i,true)+65536*buf[i+2];
+          if(tag===0x56503858){width=u24(24)+1;height=u24(27)+1}
+          if(tag===0x56503820){width=view.getUint16(26,true)&16383;height=view.getUint16(28,true)&16383}
+          if(tag===0x5650384c){const n=view.getUint32(21,true);width=(n&16383)+1;height=((n>>>14)&16383)+1}
+        }else if(isGif){width=view.getUint16(6,true);height=view.getUint16(8,true)}
+        else if(isBmp){width=view.getInt32(18,true);height=Math.abs(view.getInt32(22,true))}
+        if(!(width>0&&height>0&&width*height<=40000000))return {ok:false,reason:"Dimensioni non leggibili o superiori a 40 megapixel"};
+      }
       if (isJpeg || isPng || isWebp || isGif || isBmp || isHeif) return { ok: true, kind: "image" };
       if (allowVideo && (isFtyp || isWebm)) return { ok: true, kind: "video" };
       return { ok: false, reason: "Firma binaria non valida: seleziona un'immagine reale (JPG, PNG, WebP, HEIC)" };
     } catch (_) {
-      // Fallback on restricted Android content:// URIs: let native Image decoder validate it
-      if (!file.type || file.type.startsWith("image/")) return { ok: true, kind: "image" };
-      if (allowVideo && file.type.startsWith("video/")) return { ok: true, kind: "video" };
       return { ok: false, reason: "Impossibile leggere il file selezionato" };
     }
   }
@@ -572,7 +595,7 @@ const Security = (() => {
   }
   const b64Encode = (u8) => {
     let s = "";
-    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    for (let i=0;i<u8.length;i+=16384) s+=String.fromCharCode(...u8.subarray(i,i+16384));
     return btoa(s);
   };
   const b64Decode = (b64) => {
@@ -602,7 +625,6 @@ const Security = (() => {
       salt: b64Encode(salt),
       iv: b64Encode(iv),
       ciphertext: b64Encode(new Uint8Array(cipherBuf)),
-      plainSha256: sha256Hex(plainJsonText),
       createdAt: new Date().toISOString()
     }, null, 2);
   }

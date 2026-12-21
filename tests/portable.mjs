@@ -7,6 +7,7 @@ const browser = await chromium.launch({executablePath:process.env.CHROME||undefi
 const errors=[];
 async function tab() {
   const page=await browser.newPage();
+  await page.context().setOffline(true);
   page.setDefaultTimeout(18000);
   page.on('pageerror', e=>errors.push(e.message));
   await page.addInitScript(()=>{ window.showSaveFilePicker=undefined; });
@@ -16,16 +17,28 @@ async function tab() {
 }
 const signature = page=>page.evaluate(async()=>{
   const bundle=await MediaStore.exportProjectMediaBundle(ProjectStore.getActiveProjId());
-  return {rooms:ProjectStore.state.rooms.length,walls:ProjectStore.state.walls.length,
+  return {rooms:ProjectStore.state.rooms.map(x=>x.id),walls:ProjectStore.state.walls.map(x=>x.id),
+    expectedCount:bundle.expectedCount, partial:bundle.isPartial,
+    ids:bundle.items.map(x=>[x.floorId,x.photoId,x.wallId||x.roomId,x.label||"",Security.sha256Hex(x.dataUrl),x.originalDataUrl?Security.sha256Hex(x.originalDataUrl):'']).sort(),
     media:bundle.items.map(x=>[x.kind,x.sha256,x.originalSha256||'',x.wallId||x.roomId]).sort()};
 });
 async function roundtrip(p, kind, expected) {
-  const dl=p.waitForEvent('download');
   await p.click('#btnProjectModal');
-  if(kind.includes('Zip'))await p.click('#zip20');
-  else {if(!await p.isVisible('.other20 button:first-of-type'))await p.click('.other20 summary');await p.locator('#modalProject button[onclick*="'+kind+'"]').click()}
-  const file=await dl;
+  // refreshProjectList reads IndexedDB before the modal becomes visible.
+  // A hidden modal does not imply the disclosure has been closed.
+  const modal=p.locator('#modalProject.open');
+  await modal.waitFor({state:'visible'});
+  const zip=kind.includes('Zip');
+  if(!zip){
+    const details=modal.locator('details.other20');
+    if(!await details.evaluate(el=>el.open)) await details.locator('summary').click();
+  }
+  const action=modal.locator(zip?'#zip20':'button[onclick*="'+kind+'"]');
+  await action.waitFor({state:'visible'});
+  const [file]=await Promise.all([p.waitForEvent('download'),action.click()]);
   const bytes=await fs.readFile(await file.path());
+  assert.equal(expected.partial,false);
+  assert.equal(expected.expectedCount,expected.media.length);
   const q=await tab();
   await q.click('#btnLaunchExpert'); await q.evaluate(()=>document.querySelector("#surveyFlow[open]")?.close());
   await q.setInputFiles('#inputImportJSON',{name:file.suggestedFilename(),mimeType:kind.includes("Zip")?'application/zip':'application/json',buffer:bytes});

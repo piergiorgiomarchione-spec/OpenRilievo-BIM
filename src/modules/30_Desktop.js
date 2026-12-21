@@ -69,7 +69,7 @@ const Desktop12=(()=>{
     o.ceilingType=k;o.hcs=Math.min(o.hcs||2.4,+(o.height-.1).toFixed(2));
    });
    if(o.ceilingType)addN("Quota hcs (m)",o.hcs,.01,v=>{if(v>0&&v<o.height)o.hcs=v;else Utils.toast("Quota fuori dal vano");});
-   if(expert())addS("Riscaldamento",o.heatSurvey||"",[["","Da verificare"],["no","Non riscaldato"],["yes","Riscaldato"]],v=>{if(VillaTools.confirmHeat(o,ProjectStore.state,v))o.heatSurvey=v;else ProjectStore.emit("p")});
+   if(expert())addS("Riscaldamento",o.heatSurvey||"",[["","Da verificare"],["no","Non riscaldato"],["yes","Riscaldato"]],async v=>{if(await VillaTools.confirmHeat(o,ProjectStore.state,v)&&ProjectStore.state.rooms.includes(o))o.heatSurvey=v;ProjectStore.emit("p")});
   }
   if(type==="furniture"&&["sink","wc","bidet","shower","bath"].includes(o.kind)){
    for(const [key,name] of [["cold","Acqua fredda"],["hot","Acqua calda"],["drain","Scarico"]])addS(name,o[key]||"ND",[["ND","Da verificare"],["SI","Presente"],["NO","Assente"]],v=>o[key]=v);
@@ -134,7 +134,7 @@ const Desktop12=(()=>{
    }
   }
   dlg.querySelector("button").onclick=()=>dlg.close();
-  dlg.querySelector(".primary").onclick=()=>{if(checks.some(([a,r])=>a.value!==r.heatSurvey&&!VillaTools.confirmHeat(r,ProjectStore.state,a.value)))return;if(checks.length){ProjectStore.snapshot();checks.forEach(([a,r])=>r.heatSurvey=a.value);ProjectStore.emit("p");}dlg.close();};
+  dlg.querySelector(".primary").onclick=async()=>{for(const [a,r] of checks)if(a.value!==r.heatSurvey&&!await VillaTools.confirmHeat(r,ProjectStore.state,a.value))return;if(checks.some(([,r])=>!ProjectStore.state.rooms.includes(r)))return;if(checks.length){ProjectStore.snapshot();checks.forEach(([a,r])=>r.heatSurvey=a.value);ProjectStore.emit("p");}dlg.close();};
   dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();
  }
  function guide(){

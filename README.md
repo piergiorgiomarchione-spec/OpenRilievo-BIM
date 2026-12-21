@@ -1,9 +1,13 @@
-# OpenRilievo BIM — v1.0.22 (21 dicembre 2026)
+# OpenRilievo BIM — v1.0.23 (21 dicembre 2026)
 
-[Novità, controlli e limiti della versione 1.0.22](docs/v1.0.22.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
+[Novità, controlli e limiti della versione 1.0.23](docs/v1.0.23.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
 
-> **Versione:** `v1.0.22` · **Data:** `21 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Versione:** `v1.0.23` · **Data:** `21 dicembre 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
 > **Architettura:** Geometria e riconoscimento fotografico elaborati nel browser (`CSP connect-src 'none'`, senza invio delle foto a un servizio AI). *Nota trasparente: la digitazione dei comandi è 100% offline; la dettatura vocale usa il servizio del browser/dispositivo.*
+
+### Foto LAB
+
+La [galleria](lab.html) raccoglie 6.300 anteprime sintetiche. Consulta il [registro](docs/test-lab/foto23/immagini.csv) e i [risultati per classe e luce](docs/test-lab/foto23/esiti.csv). Le 1.120 viste di verifica appartengono a 140 ambienti separati dallo sviluppo. Il riconoscimento propone riquadri da correggere o confermare. Le foto di un rilievo restano sul dispositivo.
 
 ### Uffici tecnici
 
@@ -13,7 +17,7 @@ In Esporta, Patrimonio CSV e ODS producono un record per vano su tutti i piani. 
 
 Le mappe online, se attivate, comunicano indirizzo IP e area visualizzata ai fornitori selezionati. Anche la dettatura può usare servizi esterni. Per il lavoro locale usare la copia offline e la modalità PA.
 
-Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non richiedono servizi di IA generativa. Lo ZIP GitHub aggiorna solo i file cambiati di una copia completa del repository. Eseguire i test sulla copia completa.
+Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non richiedono servizi di IA generativa. Per le verifiche usa una copia separata della cartella GitHub, che comprende anche i file multimediali.
 
 ### Collegamenti rapidi per chi valuta oggi
 | Risorsa | Link stabile |
@@ -21,7 +25,7 @@ Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non ric
 | **Sito OpenRilievo** | https://openrilievo.it/ |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.22.html`](./OpenRilievo_BIM_v1.0.22.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.23.html`](./OpenRilievo_BIM_v1.0.23.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
@@ -79,8 +83,8 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.22`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.22.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.23`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.23.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).
@@ -91,7 +95,7 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 
 Usare **Apri progetto** sullo ZIP integro. La password facoltativa protegge il contenuto con AES-GCM e richiede OpenRilievo per riaprirlo. Non è una password del gestore ZIP. Non protegge i dati locali del browser. Conservare la password separatamente. Limiti di importazione di 120 voci e 64 MiB per archivio, fino a 36 MiB prima della protezione. Restano i limiti specifici per modello e foto. Le vecchie copie JSON e ZIP sono ancora leggibili.
 
-## Distribuzione v1.0.22
+## Distribuzione v1.0.23
 
 - [Protocollo, esiti e limiti](docs/VERIFICA.md) e [libreria degli oggetti](catalogo.html).
 - La distribuzione completa comprende sorgenti, pagine, immagini e video. Per il solo rilievo si può aprire il file HTML autonomo. La pagina iniziale del sito è index.html.

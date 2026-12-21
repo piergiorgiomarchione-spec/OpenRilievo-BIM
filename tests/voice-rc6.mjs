@@ -20,8 +20,10 @@ try{
   }
   reset();run('crea vano 3x4');
   const fail=run('aggiungi una finestra un metro per tre');
+  if(fail.reason!=='wall_required'||ProjectStore.state.openings.length) throw Error('Apertura ambigua senza parete');
+  run('aggiungi una finestra un metro per tre sulla parete 1.2');
   const high=ProjectStore.state.openings[0]; const blocked=[high.kind,high.width,high.height,ProjectStore.state.openings.length]; reset();run("crea vano 3x4");
-  run('aggiungi finestra un metro per un metro e trenta');
+  run('aggiungi finestra un metro per un metro e trenta sulla parete 1.2');
   const op=ProjectStore.state.openings[0];
   const normal=[op?.width,op?.height];
   reset();run('crea vano 7x8 altezza 4 metri');

@@ -63,7 +63,7 @@ const BIM_CATALOG = {
       ]
     },
     {
-      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"Vasca da bagno",svg:"shw_tray",L:1.70,P:.70,H:.55}]
+      family:"bath", group:"bagno", name:"Vasca",icon:"🛁", ifcClass:"IfcSanitaryTerminal",predefinedType:"BATH",variants:[{id:"bath170",label:"Vasca da bagno",svg:"bath",L:1.70,P:.70,H:.55}]
     },{
       family: "shower", group: "bagno", icon: "🚿", name: "Doccia", ifcClass: "IfcSanitaryTerminal", predefinedType: "SHOWER",
       variants: [
@@ -185,7 +185,7 @@ const BIM_CATALOG = {
         { id: "door_90", label: "Ingr. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: true },
         { id: "door_int90", label: "Int. 90×210", svg: "dr_90", width: 0.90, height: 2.10, zElevation: 0, isEntrance: false },
         { id: "door_70", label: "70×210", svg: "dr_70", width: 0.70, height: 2.10, zElevation: 0, isEntrance: false },
-        { id:"tilt",label:"Basculante 240×220",svg:"tilt",width:2.4,height:2.2,zElevation:0,openMode:"basculante" }
+        { id:"tilt",label:"Basculante 240×220",svg:"tilt",width:2.4,height:2.2,zElevation:0,openMode:"basculante",doorType:"basculante" }
       ]
     },
     {
@@ -222,7 +222,7 @@ const BIM_CATALOG = {
   ],
   altro: [
     {
-      family: "parapet", icon: `<svg viewBox="0 0 20 14" width="15" height="11" style="vertical-align:-1px;"><line x1="1" y1="2.5" x2="19" y2="2.5" stroke="#38bdf8" stroke-width="1.8"/><line x1="1" y1="12" x2="19" y2="12" stroke="#94a3b8" stroke-width="1.4"/><line x1="3" y1="2.5" x2="3" y2="12" stroke="#cbd5e1" stroke-width="1.4"/><line x1="7.5" y1="2.5" x2="7.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="12.5" y1="2.5" x2="12.5" y2="12" stroke="#cbd5e1" stroke-width="1.2"/><line x1="17" y1="2.5" x2="17" y2="12" stroke="#cbd5e1" stroke-width="1.4"/></svg>`, name: "Parapetto (H 1,00m)",
+      family: "parapet", icon: "▥", name: "Parapetto (H 1,00m)",
       variants: [
         { id: "par_mur", label: "Murat. 12cm", svg: "par_m", railingType: "muratura", thickness: 0.12 },
         { id: "par_ring", label: "Ringh. 5cm", svg: "par_r", railingType: "ringhiera", thickness: 0.05 },
@@ -261,6 +261,7 @@ const BIM_CATALOG = {
 // Nominal catalogue in cm. Used ONLY for new proposals or explicit preset clicks.
 const OpeningSizes = (() => {
   function options(o){
+    if(o.doorType==="basculante"||o.openMode==="basculante")return {width:[200,220,240,250,260,280,300,350,400,450,500],height:[200,210,220,230,240,250]};
     const two=(o.leaves || (o.width>=1.15?2:1))===2;
     let w,h;
     switch(o.kind){
@@ -293,6 +294,9 @@ const OpeningSizes = (() => {
     it.ties={width:w,height:h};
     it.width=w.length?w[0]/100:raw.width;
     it.height=h.length?h[0]/100:raw.height;
+    if(it.labJS&&it.kind==='door'&&(it.partial||Math.abs(it.width-raw.width)>.101||Math.abs(it.height-raw.height)>.101)){
+      it.standard=false;it.width=raw.width;it.height=raw.height;
+    }
     if(!it.standard||Math.abs(it.width-raw.width)>.101||Math.abs(it.height-raw.height)>.101)it.weak=true;
     it.dist=+(Math.max(.05,Math.min(length-.05-it.width,raw.dist+(raw.width-it.width)/2))).toFixed(2);
     return it;

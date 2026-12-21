@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://openrilievo.it/examples/DemoSoggiornoFronte.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Crea la pianta, aggiungi arredi e passa al 3D con comandi in italiano. Disegno e calcoli in locale. Gratuito e open source.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-HVAO2OM4YI29HhbQpANkGGrzc37niYEvY1DwoGFaq6U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'sha256-Z5EOgFtGdHKdTVmbbi2jBKL2ZAF/WQHVghTaG1QTTI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <title>OpenRilievo BIM v__OR_VERSION__ — Semplice da usare, professionale, elaborazione locale</title>
@@ -581,6 +581,7 @@
         <a href="#workflow">Come si fa</a>
         <a href="#esempi">Esempi</a>
         <a href="#confronto-cad">Costi</a>
+        <a href="./lab.html">Foto LAB</a>
         <a href="./evidenze.html">Risultati</a>
         <a href="./sperimenta-ente.html">Enti PA</a>
         <a href="#chi-sono">Chi sono</a>
@@ -599,6 +600,7 @@
       <a href="#workflow">🧭 Come si fa</a>
       <a href="#esempi">📁 File Esempio</a>
       <a href="#confronto-cad">💶 Costi e tempi</a>
+      <a href="./lab.html">Foto LAB · 6.300 immagini</a>
       <a href="./evidenze.html">📊 Risultati e sperimentazioni</a>
       <a href="./mappa.html">Dentro OpenRilievo</a>
       <a href="./sperimenta-ente.html">🏛️ Sperimenta nel tuo ente</a>
@@ -897,6 +899,16 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
         </div>
       </div>
     </section>
+<section class="testlab-callout" id="foto-lab" aria-label="Foto LAB">
+  <div style="flex:1 1 340px;min-width:0">
+    <span class="tag">FOTO LAB · 21 DICEMBRE 2026</span>
+    <h2 style="margin:8px 0">6.300 immagini di 700 ambienti sintetici</h2>
+    <p>Su 1.120 viste di verifica, la 1.0.23 ha riconosciuto 314 porte su 401. Nella 1.0.22 erano 178. Restano 153 falsi positivi e 87 porte mancate.</p>
+    <p>Apri una vista e confronta i riquadri dell’app con quelli di riferimento. Le prove sul campo restano separate.</p>
+    <a class="cta btn-sm" href="./lab.html">Esplora Foto LAB →</a>
+  </div>
+  <a href="./lab.html#galleria" style="flex:0 1 260px;max-width:100%"><img loading="lazy" src="./docs/test-lab/foto23/porta.jpg" width="260" height="200" style="max-width:100%;object-fit:cover;border-radius:12px" alt="Apri la galleria delle scene sintetiche"></a>
+</section>
 <section class="testlab-callout" id="test-lab" aria-label="OpenRilievo Test Lab">
   <div style="flex:1 1 360px;min-width:0;">
     <span class="tag">OPENRILIEVO TEST LAB · VERIFICHE RIPRODUCIBILI</span>
@@ -905,7 +917,7 @@ Muovi il cursore per confrontare la scena dimostrativa e lo schema 3D illustrati
     <p style="margin:0;font-size:12.8px;color:var(--ink-muted);"><strong>Test Lab · 12 dicembre 2026</strong> Su Chromium in ambiente Linux la versione 1.0.9 ha restituito gli esiti attesi in 320 casi sintetici (216 DXF e 104 PDF), inclusi i rifiuti previsti. Verificate anche le dimensioni di quattro sfondi PDF e la riapertura di copie ZIP con 0, 2 e 8 foto. Il campione non misura l’affidabilità generale su immobili o telefoni reali. <a href="https://github.com/italia/catalogo-software/issues/58" target="_blank" rel="noopener"><u>Candidatura Developers Italia #58 ↗</u></a></p>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-    <a class="cta btn-sm" href="./evidenze.html#test-lab">Guarda le 9 GIF →</a><a class="btn-out btn-sm" href="./evidenze.html#benchmark">1.400 immagini · Confronta le versioni</a>
+    <a class="cta btn-sm" href="./evidenze.html#test-lab">Guarda le 9 GIF →</a><a class="btn-out btn-sm" href="./evidenze.html#benchmark">Archivio · 1.400 immagini</a>
     <a class="btn-out btn-sm" href="./app.html?guided=1">Prova la stanza 4 × 3</a>
   </div>
 </section>
@@ -1504,9 +1516,6 @@ el('sequence').onclick=()=>{if(t)return stop();if(i===seq.length-1)step(0);el('s
       const syncMobBar = () => mobBar.classList.toggle("show", window.scrollY > 320);
       window.addEventListener("scroll", syncMobBar, { passive: true });
       syncMobBar();
-    }
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   })();
   

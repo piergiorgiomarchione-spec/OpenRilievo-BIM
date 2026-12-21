@@ -6,8 +6,13 @@ class PointerController {
     canvas.addEventListener("pointerdown", e => this.onDown(e));
     canvas.addEventListener("pointermove", e => this.onMove(e));
     canvas.addEventListener("pointerup", e => this.onUp(e));
-    canvas.addEventListener("pointercancel", e => this.onUp(e));
     let gestureScale=0,panUntil=0;
+    const abort=()=>{gestureScale=0;panUntil=0;this.cancel()};
+    for(const ev of ["pointercancel","lostpointercapture"])canvas.addEventListener(ev,e=>{if(this.pointers.has(e.pointerId))abort()});
+    window.addEventListener?.("blur",abort);
+    document.addEventListener?.("visibilitychange",()=>{if(document.hidden)abort()});
+    window.addEventListener?.("resize",()=>{this.bounds=null});
+    window.addEventListener?.("scroll",()=>{this.bounds=null},true);
     for(const ev of ["gesturestart","gesturechange","gestureend"])canvas.addEventListener(ev,e=>{
       e.preventDefault();
       if(ev==="gesturechange"&&gestureScale>0&&e.scale>0){
@@ -27,25 +32,34 @@ class PointerController {
         if (this.h.onZoom) this.h.onZoom(f, mx, my);
         return;
       }
-      if(e.deltaMode===0&&(Math.abs(e.deltaX)>0||(!Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)<40)))panUntil=Date.now()+140;
+      if(e.deltaMode===0&&(Math.abs(e.deltaX)>0||(!Number.isInteger(e.deltaY)&&Math.abs(e.deltaY)<12)))panUntil=Date.now()+140;
       if ((Date.now()<panUntil || e.altKey) && this.h.onWheelPan) {
         this.h.onWheelPan(-e.deltaX, -e.deltaY);
         return;
       }
       if (this.h.onZoom) {
-        const step = Math.abs(e.deltaY) < 40 ? Math.exp(-e.deltaY * 0.0045) : (e.deltaY < 0 ? 1.12 : 1 / 1.12);
+        const step = e.deltaMode===0&&Math.abs(e.deltaY) < 40 ? Math.exp(-e.deltaY * 0.0045) : (e.deltaY < 0 ? 1.12 : 1 / 1.12);
         this.h.onZoom(step, mx, my);
       }
     }, { passive: false });
     canvas.addEventListener("contextmenu", e => e.preventDefault());
   }
-  getPt(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, button: e.button }; }
+  cancel() {
+    const active=this.pointers.size;
+    this.pointers.clear();this.pinch=false;this.rotObj=false;this.downPos=null;this.lastTapP=null;this.bounds=null;
+    if(active)(this.h.onCancel||this.h.onTwoFingerStart)?.call(this.h);
+  }
+  rebase(){
+    const [a,b]=this.pointers.values();
+    this.twist=0;this.rotObj=false;this.lastDist=Math.hypot(b.x-a.x,b.y-a.y);
+    this.lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};this.lastAng=Math.atan2(b.y-a.y,b.x-a.x);
+  }
+  getPt(e) { const r = this.bounds||(this.bounds=this.canvas.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top, button: e.button }; }
   onDown(e) {
-    this.canvas.setPointerCapture(e.pointerId); const pt = this.getPt(e); this.pointers.set(e.pointerId, pt);
+    this.bounds=null;try{this.canvas.setPointerCapture(e.pointerId)}catch{} const pt = this.getPt(e); this.pointers.set(e.pointerId, pt);
     if (this.pointers.size === 1) { this.downPos=pt; this.moved=false; this.pinch=false; this.rotObj=false; if(this.h.onSingleDown) this.h.onSingleDown(pt,e); }
     else if (this.pointers.size === 2) {
-      this.pinch=true; this.twist=0; this.rotObj=false; const [p1,p2]=[...this.pointers.values()];
-      this.lastDist=Math.hypot(p2.x-p1.x,p2.y-p1.y); this.lastMid={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2}; this.lastAng=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+      this.pinch=true;this.lastTapP=null;this.rebase();
       if (this.h.onTwoFingerStart) this.h.onTwoFingerStart();
     }
   }
@@ -57,7 +71,7 @@ class PointerController {
       let dA = ang - this.lastAng; while(dA>Math.PI)dA-=Math.PI*2; while(dA<-Math.PI)dA+=Math.PI*2;
       if (this.h.canRotateSelected && this.h.canRotateSelected()) {
         this.twist += -dA*180/Math.PI;
-        if (!this.rotObj && Math.abs(this.twist) > 4.5) { this.rotObj=true; if(this.h.onTwoFingerRotateStart) this.h.onTwoFingerRotateStart(); }
+        if (!this.rotObj && Math.abs(this.twist) > 9 && Math.abs(dist-this.lastDist)<Math.max(3,dist*.035)) { this.rotObj=true; if(this.h.onTwoFingerRotateStart) this.h.onTwoFingerRotateStart(); }
         if (this.rotObj && this.h.onTwoFingerRotate) { this.h.onTwoFingerRotate(this.twist); this.lastDist=dist; this.lastMid=mid; this.lastAng=ang; this.moved=true; return; }
       }
       if (this.h.onPinch) this.h.onPinch(this.lastDist>5?dist/this.lastDist:1, mid.x-this.lastMid.x, mid.y-this.lastMid.y, mid.x, mid.y);
@@ -68,15 +82,17 @@ class PointerController {
     }
   }
   onUp(e) {
+    if(!this.pointers.has(e.pointerId))return;
     const pt = this.getPt(e), was1 = this.pointers.size === 1 && !this.pinch; this.pointers.delete(e.pointerId);
+    if(this.pointers.size===2){this.rebase();return}
     if (this.pointers.size < 2) this.rotObj = false;
     if (this.pointers.size === 0) {
-      if (was1 && !this.moved) {
+      if (was1 && !this.moved && !(this.downPos?.button>0) && !(pt.button>0)) {
         const now = Date.now(), dbl = this.lastTapP && (now-this.lastTapT<320) && Math.hypot(pt.x-this.lastTapP.x, pt.y-this.lastTapP.y)<28;
         this.lastTapT = now; this.lastTapP = pt;
         if (dbl && this.h.onDoubleTap) this.h.onDoubleTap(pt, e); else if (this.h.onTap) this.h.onTap(pt, e);
       }
-      if (this.h.onSingleUp) this.h.onSingleUp(pt, this.moved, e); this.pinch = false;
+      if (was1 && this.h.onSingleUp) this.h.onSingleUp(pt, this.moved, e); this.pinch = false;
     } else if (this.pointers.size === 1) { this.moved = true; if (this.h.resumeSingleAfterPinch) this.pinch = false; }
   }
 }

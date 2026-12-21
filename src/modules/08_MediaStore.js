@@ -1,5 +1,6 @@
 const MediaStore = (() => {
-  const mem = new Map();
+  const mem = new Map(),owners=new Map();
+  const validImage=url=>typeof url==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(url);
   const MAX_PORTABLE_BYTES = 40 * 1024 * 1024;
   const keyFor = (roomId, projId = null, floorId = null) => {
     const pid = projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
@@ -9,14 +10,14 @@ const MediaStore = (() => {
   const legacyKeyFor = (roomId, projId = null) => `${projId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj"}__${roomId || "default"}`;
 
   function savePhoto(roomId, dataUrl, opts = {}) {
-    if (!roomId || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+    if (!roomId || !validImage(dataUrl)) {
       return Promise.resolve({ ok: false, error: "Payload immagine non valido" });
     }
     const pid = opts.projectId || (ProjectStore.getActiveProjId && ProjectStore.getActiveProjId()) || "proj";
     const fid = opts.floorId || (ProjectStore.state && ProjectStore.state.activeFloorId) || "fl_0";
     const k = keyFor(roomId, pid, fid);
     const sha256 = Security.sha256Hex(dataUrl);
-    mem.set(k, dataUrl);
+    mem.set(k, dataUrl);owners.set(k,pid);
     const db = ProjectStore.getDB && ProjectStore.getDB();
     if (!db || !db.objectStoreNames.contains("media360")) return Promise.resolve({ ok: true, mode: "memory", key: k, sha256 });
     return new Promise((res) => {
@@ -60,9 +61,9 @@ const MediaStore = (() => {
         const store = db.transaction("media360", "readonly").objectStore("media360");
         const req = store.get(k);
         req.onsuccess = () => {
-          if (req.result && req.result.dataUrl) { mem.set(k, req.result.dataUrl); return res(req.result.dataUrl); }
+          if (req.result && req.result.dataUrl) { mem.set(k, req.result.dataUrl);owners.set(k,pid); return res(req.result.dataUrl); }
           const req2 = store.get(lk);
-          req2.onsuccess = () => { const v = req2.result ? req2.result.dataUrl : null; if (v) mem.set(lk, v); res(v); };
+          req2.onsuccess = () => { const v = req2.result ? req2.result.dataUrl : null; if (v){mem.set(lk,v);owners.set(lk,pid)} res(v); };
           req2.onerror = () => res(null);
         };
         req.onerror = () => res(null);
@@ -77,9 +78,9 @@ const MediaStore = (() => {
     if (!db || !db.objectStoreNames.contains("media360")) {
       const out = [];
       for (const [k, v] of mem.entries()) {
-        if (k.startsWith(prefix)) {
-          const parts = k.split("__");
-          out.push({ key: k, projectId: projId, floorId: parts.length >= 3 ? parts[1] : "fl_0", roomId: parts[parts.length - 1], dataUrl: v, sha256: Security.sha256Hex(v) });
+        if (owners.get(k)===projId) {
+          const parts=k.slice(prefix.length).split("__");
+          out.push({ key: k, projectId: projId, floorId: parts.length >= 2 ? parts[0] : "fl_0", roomId: parts[parts.length - 1], dataUrl: v, sha256: Security.sha256Hex(v) });
         }
       }
       for (const r of wallMem.values()) if (r.projectId === projId) out.push(r);
@@ -89,7 +90,7 @@ const MediaStore = (() => {
       try {
         const req = db.transaction("media360", "readonly").objectStore("media360").getAll();
         req.onsuccess = () => {
-          const rows = (req.result || []).filter(r => r && (r.projectId === projId || (typeof r.key === "string" && r.key.startsWith(prefix))));
+          const rows = (req.result || []).filter(r => r && (r.projectId === projId || (!r.projectId && typeof r.key === "string" && r.key.startsWith(prefix))));
           res(rows);
         };
         req.onerror = () => res([]);
@@ -104,10 +105,10 @@ const MediaStore = (() => {
     let removed = 0;
     for (const [k,v] of wallMem) if (v.projectId === projId) wallMem.delete(k);
     for (const k of [...mem.keys()]) {
-      if (k.startsWith(prefix)) {
+      if (owners.get(k)===projId) {
         const isLegacy = k.split("__").length === 2;
         if (keepLegacy && isLegacy) continue;
-        mem.delete(k); removed++;
+        mem.delete(k);owners.delete(k); removed++;
       }
     }
     const db = ProjectStore.getDB && ProjectStore.getDB();
@@ -116,15 +117,13 @@ const MediaStore = (() => {
       try {
         const tx = db.transaction("media360", "readwrite");
         const st = tx.objectStore("media360");
-        const req = st.getAllKeys();
-        req.onsuccess = () => {
-          for (const key of (req.result || [])) {
-            if (typeof key === "string" && key.startsWith(prefix)) {
-              const isLegacy = key.split("__").length === 2;
-              if (keepLegacy && isLegacy) continue;
-              st.delete(key); removed++;
-            }
-          }
+        const req=st.openCursor();
+        req.onsuccess=()=>{
+          const c=req.result;if(!c)return;
+          const row=c.value;
+          const own=row.projectId?row.projectId===projId:String(c.key).startsWith(prefix);
+          if(own&&!(keepLegacy&&!row.floorId)){c.delete();removed++}
+          c.continue();
         };
         tx.oncomplete = async () => {
           const left = await listProjectMediaRecords(projId);
@@ -144,7 +143,7 @@ const MediaStore = (() => {
     for (const r of rows) {
       if (!r || !r.dataUrl) continue;
       const parts = String(r.key || "").split("__");
-      const fid = r.floorId || (parts.length >= 3 ? parts[1] : "fl_0");
+      const fid = r.floorId || (parts.length >= 2 ? parts[0] : "fl_0");
       const rid = r.roomId || parts[parts.length - 1];
       const sr = r.kind === "wall_photo" ? await saveWallPhoto({
         ...r, projectId:dstProjId, cleanDataUrl:r.dataUrl, includeOriginal:!!r.originalDataUrl
@@ -164,11 +163,12 @@ const MediaStore = (() => {
     const wid = Security.safeId(opts.wallId, "w");
     const photoId = Security.safeId(opts.photoId || Utils.uid("wp"), "wp");
     const cleanDataUrl = opts.cleanDataUrl;
-    if (typeof cleanDataUrl !== "string" || !cleanDataUrl.startsWith("data:image/")) {
+    if (!validImage(cleanDataUrl)) {
       return { ok: false, error: "Immagine raddrizzata non valida" };
     }
     const sha256 = Security.sha256Hex(cleanDataUrl);
-    const origUrl = (opts.includeOriginal && typeof opts.originalDataUrl === "string" && opts.originalDataUrl.startsWith("data:image/")) ? opts.originalDataUrl : null;
+    if(opts.includeOriginal&&!validImage(opts.originalDataUrl))return {ok:false,error:"Originale non valido"};
+    const origUrl=opts.includeOriginal?opts.originalDataUrl:null;
     const rec = {
       key: wallKeyFor(pid, fid, wid, photoId),
       kind: "wall_photo",
@@ -261,7 +261,7 @@ const MediaStore = (() => {
       seen.add(key);
       const dataUrl = it.dataUrl, originalDataUrl = it.originalDataUrl || null;
       for (const url of [dataUrl, ...(originalDataUrl ? [originalDataUrl] : [])]) {
-        if (typeof url !== "string" || !/^data:image\/(jpeg|png|webp);base64,/i.test(url))
+        if (typeof url !== "string" || !validImage(url))
           throw new Error("Formato foto non supportato");
         size += url.length;
         if (size > MAX_PORTABLE_BYTES) throw new Error("Foto oltre il limite di 40 MiB");
@@ -272,7 +272,7 @@ const MediaStore = (() => {
         throw new Error("Verifica integrità foto fallita");
       const common = { key, projectId, floorId, dataUrl, sha256, bytes:dataUrl.length, updatedAt:Date.now() };
       return wall ? { ...common, kind:"wall_photo", wallId, photoId, originalDataUrl, originalSha256,
-        label:Security.safeStr(it.label,"Prospetto parete",64), annotations:Array.isArray(it.annotations) ? it.annotations : [],
+        label:Security.safeStr(it.label,64,"Prospetto parete"), annotations:Array.isArray(it.annotations) ? it.annotations : [],
         linked360RoomId:it.linked360RoomId ? Security.safeId(it.linked360RoomId) : null
       } : { ...common, roomId };
     });
@@ -282,13 +282,10 @@ const MediaStore = (() => {
   }
   async function importProjectMediaBundle(bundle, targetProjId) {
     if (!bundle || !Array.isArray(bundle.items) || !targetProjId) return { ok: true, restored: 0, failed: 0 };
-    let restored = 0, failed = 0, totalBytes = 0;
-    for (const it of bundle.items) {
-      if (!it || typeof it.dataUrl !== "string" || !it.dataUrl.startsWith("data:image/")) { failed++; continue; }
-      totalBytes += it.dataUrl.length;
-      if (totalBytes > MAX_PORTABLE_BYTES) { failed++; continue; }
-      const calc = Security.sha256Hex(it.dataUrl);
-      if (it.sha256 && it.sha256 !== calc) { failed++; continue; }
+    let restored=0,failed=0,rows;
+    try{rows=prepareAttachments(bundle,targetProjId)}
+    catch(e){return {ok:false,restored:0,failed:bundle.items.length,error:e.message}}
+    for(const it of rows){
       const sr = (it.kind === "wall_photo")
         ? await saveWallPhoto({
             projectId: targetProjId, floorId: Security.safeId(it.floorId, "fl_0"),
@@ -306,7 +303,7 @@ const MediaStore = (() => {
     return { ok: failed === 0, restored, failed };
   }
 
-  function clearMemoryCache() { mem.clear(); wallMem.clear(); }
+  function clearMemoryCache() { mem.clear();owners.clear();wallMem.clear(); }
 
   return { prepareAttachments, invalidateAttachments, savePhoto, loadPhoto, saveWallPhoto, listWallPhotos, deleteProjectMedia, listProjectMediaRecords, duplicateProjectMedia, exportProjectMediaBundle, importProjectMediaBundle, clearMemoryCache, keyFor, MAX_PORTABLE_BYTES };
 })();

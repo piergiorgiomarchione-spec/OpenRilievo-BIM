@@ -11,7 +11,7 @@ def run(*a,stdin=None):
 def check(p,b):
  ext=p.suffix
  if not b: raise ValueError('vuoto')
- if ext in ['.jpg','.png','.gif']:
+ if ext in ['.jpg','.png','.gif','.webp']:
   with Image.open(p) as im:
    for fr in ImageSequence.Iterator(im):fr.load()
    return f'{im.width}×{im.height} · {getattr(im,"n_frames",1)} fotogrammi'

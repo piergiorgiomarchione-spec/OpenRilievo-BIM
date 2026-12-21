@@ -1,9 +1,9 @@
-// sw.js — OpenRilievo BIM v1.0.22 (EUPL-1.2)
-// Service Worker network-first con precache guida minima e stato offline esplicito per documentazione non in cache
+// sw.js — OpenRilievo BIM v1.0.23 (EUPL-1.2)
+// L’app in cache si apre subito. Gli altri percorsi consultano prima la rete.
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.22-zip`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.23-zip`;
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,6 +45,20 @@ self.addEventListener("fetch", (event) => {
   const isNav = event.request.mode === "navigate";
   const isStaticAsset = ALLOWED_PATHS.has(url.pathname);
   if (!isNav && !isStaticAsset) return;
+  if(url.pathname===new URL("./app.html",self.location.href).pathname){
+    const store=caches.open(CACHE_NAME);
+    const cached=store.then(cache=>cache.match("./app.html"));
+    const refresh=fetch("./app.html",{cache:"no-cache"}).then(async resp=>{
+      if(resp.ok&&resp.type==="basic"&&!resp.redirected){
+        const copy=resp.clone();
+        await store.then(cache=>cache.put("./app.html",copy)).catch(()=>{});
+      }
+      return resp;
+    }).catch(()=>null);
+    event.waitUntil(refresh.then(()=>{}));
+    event.respondWith(cached.then(async hit=>hit||await refresh||Response.error()));
+    return;
+  }
   event.respondWith(
     fetch(event.request, { cache: "no-cache" }).then((resp) => {
       if (resp && resp.status === 200 && resp.type === "basic" && (isStaticAsset || isNav)) {

@@ -14,7 +14,7 @@ const SnapEngine = (() => {
     }
 
     let best = null;
-    const chk = (x,y,t,s,p) => { const d=Math.hypot(x-pt.x,y-pt.y); if(d<=tol&&(!best||p<best.p||(p===best.p&&d<best.d))) best={x:+x.toFixed(3),y:+y.toFixed(3),type:t,symbol:s,d,p,guides:[]}; };
+    const chk = (x,y,t,s,p) => { if(anchor&&Math.hypot(x-anchor.x,y-anchor.y)<=.02)return; const d=Math.hypot(x-pt.x,y-pt.y); if(d<=tol&&(!best||p<best.p||(p===best.p&&d<best.d))) best={x:+x.toFixed(3),y:+y.toFixed(3),type:t,symbol:s,d,p,guides:[]}; };
     chk(0, 0, "Origine 0,0,0", "⊕", 0);
     for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
@@ -31,6 +31,10 @@ const SnapEngine = (() => {
       chk(e2x, e2y, "Filo Esterno", "◇", 1.2);
       const pr = Utils.projectPointOnSegment(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2);
       if (pr.t > 0.01 && pr.t < 0.99) chk(pr.x, pr.y, "Perpendicolare", "⊥", 2);
+      if(off.dIn){
+        const pi=Utils.projectPointOnSegment(pt.x,pt.y,i1x,i1y,i2x,i2y);
+        if(pi.t>.01&&pi.t<.99)chk(pi.x,pi.y,"Filo Interno","⊥",2.1);
+      }
       const prE = Utils.projectPointOnSegment(pt.x, pt.y, e1x, e1y, e2x, e2y);
       if (prE.t > 0.01 && prE.t < 0.99) chk(prE.x, prE.y, "Filo Esterno", "⊥", 2.2);
       chk((w.x1+w.x2)/2, (w.y1+w.y2)/2, "Mediana", "△", 3);
@@ -39,7 +43,7 @@ const SnapEngine = (() => {
     for (const c of cols) {
       const rad = (c.rotDeg || 0) * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
       const hx = (c.L || 0.30) / 2, hy = (c.P || 0.30) / 2;
-      for (const [lx, ly] of [[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy],[0,-hy],[0,hy],[-hx,0],[hx,0]]) {
+      for (const [lx, ly] of c.kind==="column_round"?[[hx,0],[-hx,0],[0,hx],[0,-hx]]:[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy],[0,-hy],[0,hy],[-hx,0],[hx,0]]) {
         chk(c.x + lx * cs - ly * sn, c.y + lx * sn + ly * cs, "Filo Pilastro", "▪", 1.15);
       }
     }
@@ -89,11 +93,14 @@ const SnapEngine = (() => {
       snapType = "Griglia 5cm";
     }
 
-    const alignTol = Math.max(tol * 1.15, 0.14);
+    if(anchor&&Math.hypot(rx-anchor.x,ry-anchor.y)<=.02)return {x:pt.x,y:pt.y,type:null,symbol:"",guides:[]};
+    if(snapSym==="∠")return {x:rx,y:ry,type:snapType,symbol:snapSym,guides};
+    const alignTol = Math.max(tol * 1.15, 0.015);
     let bestAlignX = null, bestAlignY = null;
     for (const w of (walls || [])) {
       if (excludeWallId && (excludeWallId instanceof Set ? excludeWallId.has(w.id) : w.id === excludeWallId)) continue;
-      for (const ep of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
+      const f=Utils.getWallFaces(w);
+      for (const ep of [f.in1,f.in2]) {
         if (anchor && Math.hypot(ep.x - anchor.x, ep.y - anchor.y) < 0.04) continue;
         if (!lockedV) {
           const dxA = Math.abs(rx - ep.x);
@@ -115,6 +122,7 @@ const SnapEngine = (() => {
       guides.push({ x1: bestAlignY.ref.x, y1: bestAlignY.ref.y, x2: rx, y2: ry, label: "⎯ Allin. Y" });
       snapType = bestAlignX ? "Allin. Polare X+Y" : "Allin. Polare Y"; snapSym = bestAlignX ? "╋" : "⎯";
     }
+    if(anchor&&Math.hypot(rx-anchor.x,ry-anchor.y)<=.02)return {x:pt.x,y:pt.y,type:null,symbol:"",guides:[]};
     return { x: rx, y: ry, type: snapType, symbol: snapSym, guides };
   }
   return { get enabled(){return enabled;}, set enabled(v){enabled=v;}, get ortho(){return ortho;}, set ortho(v){ortho=v;}, findSnap };

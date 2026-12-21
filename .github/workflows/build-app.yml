@@ -1,4 +1,4 @@
-name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.22)
+name: Build, Strict QA, OpenBIM Validation & Playwright E2E (OpenRilievo BIM v1.0.23)
 
 on:
   push:
@@ -39,10 +39,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.22.html (with SHA-256 CSP)
+      - name: Assemble modular src/ into index.html, app.html & OpenRilievo_BIM_v1.0.23.html (with SHA-256 CSP)
         run: node scripts/build-singlefile.mjs
       - name: Verify committed HTMLs match fresh build (blocking gate)
-        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.22.html
+        run: git diff --exit-code index.html app.html OpenRilievo_BIM_v1.0.23.html
       - name: Verify repository and media
         run: |
           python3 -m pip install --quiet pymupdf pillow pyyaml lxml
@@ -70,12 +70,12 @@ jobs:
           ms = json.load(open('MANIFEST_SHA256.json', encoding='utf-8'))
           rm = open('README.md', encoding='utf-8').read()
           cl = open('CHANGELOG.md', encoding='utf-8').read()
-          assert pc['softwareVersion'] == '1.0.22'
-          assert sm['version'] == 'v1.0.22'
-          assert 'v1.0.22' in pm['name']
-          assert ms['package'] == 'OpenRilievo_BIM_v1.0.22'
-          assert 'v1.0.22' in rm and 'OpenRilievo_BIM_v1.0.22.html' in rm
-          assert '## v1.0.22' in cl
+          assert pc['softwareVersion'] == '1.0.23'
+          assert sm['version'] == 'v1.0.23'
+          assert 'v1.0.23' in pm['name']
+          assert ms['package'] == 'OpenRilievo_BIM_v1.0.23'
+          assert 'v1.0.23' in rm and 'OpenRilievo_BIM_v1.0.23.html' in rm
+          assert '## v1.0.23' in cl
           assert pc['legal']['license'] == 'EUPL-1.2'
           assert pc['developmentStatus'] == 'beta'
           assert pc['categories'] == ['cad', 'facility-management']
@@ -86,7 +86,7 @@ jobs:
           assert 'Titolarità privata' in open('docs/PUBLICCODE_AUDIT.md',encoding='utf-8').read()
           assert isinstance(pc['description']['it']['features'][2], str)
           assert pc['landingURL'] == 'https://openrilievo.it/'
-          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.22')
+          print('ALL VERSION & METADATA COHERENCE CHECKS OK: v1.0.23')
           PY
       - name: Blocking gbXML 6.01 + 7.03 XSD validation (runtime + examples, requires xsd_checked=true)
         run: |
@@ -148,3 +148,7 @@ jobs:
           node tests/room-measures.mjs
           node tests/cad19.mjs
           node tests/release20.mjs
+      - name: Controlli su geometria, archivio, abachi e Foto LAB
+        run: |
+          node tests/audit23.mjs
+          node tests/foto-lab23.mjs

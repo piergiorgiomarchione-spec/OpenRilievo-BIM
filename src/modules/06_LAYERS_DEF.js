@@ -14,7 +14,7 @@ const LAYERS_DEF = [
   { id: "ARREDI", label: "Arredi", color: "#16a34a", cadColor: 3, lineWidthMm: 0.13 },
   { id: "VANI_LOCALI", label: "Vani & Locali (Polilinea)", color: "#ef4444", cadColor: 1, lineWidthMm: 0.18 },
   { id: "QUOTE_UNI", label: "Quote UNI", color: "#64748b", cadColor: 9, lineWidthMm: 0.13 },
-  { id: "QUOTE_OGGETTI", label: "Quote - Oggetti", color: "#94a3b8", cadColor: 8, lineWidthMm: 0.09 },
-  { id: "ABACHI_2D", label: "Abachi Tabellari 2D (Nel Disegno)", color: "#0ea5e9", cadColor: 4, lineWidthMm: 0.13 }
+  { id: "QUOTE_OGGETTI", defaultOn:false, label: "Quote - Oggetti", color: "#94a3b8", cadColor: 8, lineWidthMm: 0.09 },
+  { id: "ABACHI_2D", defaultOn:false, label: "Abachi Tabellari 2D (Nel Disegno)", color: "#0ea5e9", cadColor: 4, lineWidthMm: 0.13 }
 ];
 

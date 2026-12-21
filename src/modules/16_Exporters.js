@@ -1699,7 +1699,7 @@ const Exporters = (() => {
       ifc4Thermal: mk(ifcFileName(st.name, "IFC4_Termico"), ifcThermStr, "Involucro multipiano · beta"),
       gbxml:gbFail?mk("gbXML_non_esportato.txt",gbFail,"Geometria da controllare"):mk(`${safeName}_gbXML.xml`, gbXmlStr, "Involucro multipiano · beta"),
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
-      csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Piano attivo (abachi metrici)"),
+      csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Tutti i piani (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
       appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v__OR_VERSION__.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };

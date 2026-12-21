@@ -1,3 +1,4 @@
+"use strict";
 
 /* ============================================================================
    MODULE 0: SECURITY, ANTI-XSS, SCHEMA VALIDATION, MEDIA MAGIC BYTES & SHA-256

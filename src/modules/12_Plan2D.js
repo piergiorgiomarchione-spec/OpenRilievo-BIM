@@ -36,10 +36,10 @@ const Plan2D = (() => {
     if (!r.width || !r.height) return;
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const [k, m] of Object.entries(Textures.materials)) patterns[k] = ctx.createPattern(m.canvas, "repeat");
     render();
   }
-  function worldToScreen(wx, wy) { const r = canvas.getBoundingClientRect(); return { x: r.width/2 + (wx-cam.x)*cam.scale, y: r.height/2 - (wy-cam.y)*cam.scale }; }
+  let frameRect=null;
+  function worldToScreen(wx, wy) { const r = frameRect||canvas.getBoundingClientRect(); return { x: r.width/2 + (wx-cam.x)*cam.scale, y: r.height/2 - (wy-cam.y)*cam.scale }; }
   function screenToWorld(sx, sy) { const r = canvas.getBoundingClientRect(); return { x: cam.x + (sx-r.width/2)/cam.scale, y: cam.y - (sy-r.height/2)/cam.scale }; }
   function fitView() {
     const st = ProjectStore.state;
@@ -157,7 +157,7 @@ const Plan2D = (() => {
     ProjectStore.emit("move");
   }
 
-  function hitTest2D(wx, wy) {
+  function hitTest2D(wx, wy, activate=true) {
     const st = ProjectStore.state, sel = ProjectStore.selected, tol = 14 / cam.scale;
     if (ProjectStore.multiWallMode) {
       for (const w of st.walls) {
@@ -185,7 +185,7 @@ const Plan2D = (() => {
     const nearest=candidates.sort((a,b)=>a.dist-b.dist)[0];
     if(badge&&(!nearest||!['switch','outlet'].includes(nearest.el.kind)||nearest.dist>tol*.7))return {type:'room',id:badge.id};
     if(nearest)return {type:'electrical',id:nearest.el.id};
-    for (const op of st.openings) { const p = ProjectStore.getHostedWorld(op); if (Math.hypot(wx-p.x, wy-p.y) < Math.max(tol, op.width*0.45)) return { type: "opening", id: op.id }; }
+    for (const op of st.openings) { const p = ProjectStore.getHostedWorld(op),off=p.wall?Utils.getWallOffsets(p.wall).dMid:0; if (Math.hypot(wx-p.x-p.nx*off, wy-p.y-p.ny*off) < Math.max(tol, op.width*0.45)) return { type: "opening", id: op.id }; }
     for (const c of (st.columns || [])) { if (Math.hypot(wx-c.x, wy-c.y) < Math.max(tol, Math.max(c.L,c.P)*0.6)) return { type: "column", id: c.id }; }
     for (const sr of (st.stairs || [])) {
       const rad = -(sr.rotDeg || 0) * Math.PI / 180, dx = wx - sr.x, dy = wy - sr.y;
@@ -202,14 +202,14 @@ const Plan2D = (() => {
           for (let i = 0; i < mods.length; i++) {
             if (lx >= mods[i].xStart - 0.02 && lx <= mods[i].xStart + mods[i].width + 0.02) { hitIdx = i; break; }
           }
-          f.activeModIdx = hitIdx;
+          if(activate)f.activeModIdx = hitIdx;
         } else if (f.kind === "wardrobe") {
           const wDoors = ProjectStore.getWardrobeDoors(f);
           let hitD = 0;
           for (let i = 0; i < wDoors.length; i++) {
             if (lx >= wDoors[i].xStart - 0.02 && lx <= wDoors[i].xStart + wDoors[i].width + 0.02) { hitD = i; break; }
           }
-          f.activeDoorIdx = hitD;
+          if(activate)f.activeDoorIdx = hitD;
         }
         return { type: "furniture", id: f.id };
       }
@@ -262,7 +262,7 @@ const Plan2D = (() => {
     if(meta?.kind==="wall_total" && Math.abs(sa.y-sb.y)<.01){
       const dir=Math.sign(sa.y-s1.y);
       const edge=placedLabelRects.find(p=>p.control9===(dir<0?"badge2D":"floatingUndoRedo"));
-      if(edge && !ProjectStore.state.openings.some(o=>o.wallId===meta.wallId)){
+      if(edge && !ProjectStore.state.openings.some(o=>o.hostWallId===meta.wallId)){
         const limit=dir<0?edge.y1+10:edge.y0-10;
         const clearance=(ProjectStore.getWallById(meta.wallId)?.thickness||.3)*cam.scale+10;
         if((sa.y-limit)*dir>0 && (limit-s1.y)*dir>=clearance)sa.y=sb.y=limit;
@@ -387,6 +387,10 @@ const Plan2D = (() => {
   function rr(x, y, w, h, rad) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,w,h,rad); else ctx.rect(x,y,w,h); }
 
   function render() {
+    const prev=frameRect;
+    try{frameRect=canvas.getBoundingClientRect();return renderPlanFrame()}finally{frameRect=prev}
+  }
+  function renderPlanFrame() {
     const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
     const needle7=document.getElementById("needlePlan7"),deg7=document.getElementById("degPlan7");
     if(needle7&&deg7){
@@ -413,7 +417,7 @@ const Plan2D = (() => {
     // Subtle CAD technical grid in Pure 2D mode
     if (!isR) {
       ctx.save();
-      ctx.strokeStyle = "rgba(0,0,0,0)";
+      ctx.strokeStyle = "rgba(91,124,150,.13)";
       ctx.lineWidth = 0.6;
       const step = cam.scale * 0.5;
       if (step >= 12) {
@@ -471,8 +475,8 @@ const Plan2D = (() => {
       ctx.save(); ctx.beginPath();
       rm.poly.forEach((pt, i) => { const p = worldToScreen(pt.x, pt.y); if (i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
       ctx.closePath();
-      if (!patterns.parquet) { for (const [k, m] of Object.entries(Textures.materials)) patterns[k] = ctx.createPattern(m.canvas, "repeat"); }
-      const matPat = patterns[Textures.resolveKey(rm.floorMat || "parquet")] || patterns.parquet;
+      const keyMat=Textures.resolveKey(rm.floorMat||"parquet");
+      const matPat=isR&&(patterns[keyMat]??=ctx.createPattern(Textures.getMaterial(keyMat).canvas,"repeat"));
       if (isR && matPat) {
         ctx.save(); ctx.clip();
         const o = worldToScreen(0,0); ctx.translate(o.x, o.y); ctx.scale(cam.scale/180, cam.scale/180);
@@ -1072,19 +1076,20 @@ const Plan2D = (() => {
       if ((ProjectStore.isLayerOn("QUOTE_UNI") && !isPar && cam.scale>=36 && (w.wallType!=="partition"||!st.rooms?.length||cam.scale>=105)) || isSel || hasSelOp) {
         const outSign = -off.sIn;
         const isPart = w.wallType === "partition";
+        const dimOrigin=Utils.getWallFaces(w).in1;
         const cs = Utils.getWallClearSpan(w, st.walls);
         const s0 = cs.startTrim, sEnd = v.len - cs.endTrim;
         const hasExtWin = ops.some(o => o.kind === "window" || o.kind === "french_door");
         const extClear = hasExtWin ? Math.max(0.58, 52 / cam.scale) : 0.52;
-        const baseOff = off.dOut + outSign * (hasSelOp?Math.max(.57,57/cam.scale):(isPart ? 0.28 : extClear));
-        const totOff  = hasSelOp?baseOff+outSign*Math.max(.30,26/cam.scale):off.dOut + outSign * (isPart ? 0.52 : (extClear + 0.30));
+        const baseOff = (off.dOut-off.dIn) + outSign * (hasSelOp?Math.max(.57,57/cam.scale):(isPart ? 0.28 : extClear));
+        const totOff  = hasSelOp?baseOff+outSign*Math.max(.30,26/cam.scale):(off.dOut-off.dIn) + outSign * (isPart ? 0.52 : (extClear + 0.30));
         if(hasSelOp){
           const op=ops.find(o=>o.id===sel.id);
           const a=op.distanceFromStart,b=a+op.width;
           const chain=[[s0,a,"op_sx"],[a,b,"op_width"],[b,sEnd,"op_dx"]];
           for(const [lo,hi,kind] of chain){
             if(hi<=lo)continue;
-            drawUNIDim(w.x1+v.ux*lo,w.y1+v.uy*lo,w.x1+v.ux*hi,w.y1+v.uy*hi,baseOff,Utils.fmtDim(hi-lo,st.unit),isR,{kind,active:true,isPartial:true,opId:op.id});
+            drawUNIDim(dimOrigin.x+v.ux*lo,dimOrigin.y+v.uy*lo,dimOrigin.x+v.ux*hi,dimOrigin.y+v.uy*hi,baseOff,Utils.fmtDim(hi-lo,st.unit),isR,{kind,active:true,isPartial:true,opId:op.id});
           }
           drawUNIDim(cs.x1,cs.y1,cs.x2,cs.y2,totOff,Utils.fmtDim(cs.clearLen,st.unit),isR,{kind:"wall_total",wallId:w.id});
         }else if (ops.length) {
@@ -1096,15 +1101,15 @@ const Plan2D = (() => {
             const isPrevSel = prevOp && sel && sel.type === "opening" && sel.id === prevOp.id;
             if (op.distanceFromStart - prev > 0.03) {
               const metaSeg = isOpSel ? { kind: "op_sx", opId: op.id, active: true, isPartial: true } : (isPrevSel ? { kind: "op_dx", opId: prevOp.id, active: true, isPartial: true } : { isPartial: true });
-              drawUNIDim(w.x1+v.ux*prev, w.y1+v.uy*prev, w.x1+v.ux*op.distanceFromStart, w.y1+v.uy*op.distanceFromStart, baseOff, Utils.fmtDim(op.distanceFromStart-prev, st.unit), isR, metaSeg);
+              drawUNIDim(dimOrigin.x+v.ux*prev, dimOrigin.y+v.uy*prev, dimOrigin.x+v.ux*op.distanceFromStart, dimOrigin.y+v.uy*op.distanceFromStart, baseOff, Utils.fmtDim(op.distanceFromStart-prev, st.unit), isR, metaSeg);
             }
-            drawUNIDim(w.x1+v.ux*op.distanceFromStart, w.y1+v.uy*op.distanceFromStart, w.x1+v.ux*(op.distanceFromStart+op.width), w.y1+v.uy*(op.distanceFromStart+op.width), baseOff, Utils.fmtDim(op.width, st.unit), isR, { kind: "op_width", opId: op.id, active: isOpSel, isPartial: true });
+            drawUNIDim(dimOrigin.x+v.ux*op.distanceFromStart, dimOrigin.y+v.uy*op.distanceFromStart, dimOrigin.x+v.ux*(op.distanceFromStart+op.width), dimOrigin.y+v.uy*(op.distanceFromStart+op.width), baseOff, Utils.fmtDim(op.width, st.unit), isR, { kind: "op_width", opId: op.id, active: isOpSel, isPartial: true });
             prev = op.distanceFromStart + op.width;
           }
           if (sEnd - prev > 0.03) {
             const lastOp = ops[ops.length - 1];
             const isLastSel = lastOp && sel && sel.type === "opening" && sel.id === lastOp.id;
-            drawUNIDim(w.x1+v.ux*prev, w.y1+v.uy*prev, cs.x2, cs.y2, baseOff, Utils.fmtDim(sEnd-prev, st.unit), isR, isLastSel ? { kind: "op_dx", opId: lastOp.id, active: true, isPartial: true } : { isPartial: true });
+            drawUNIDim(dimOrigin.x+v.ux*prev, dimOrigin.y+v.uy*prev, cs.x2, cs.y2, baseOff, Utils.fmtDim(sEnd-prev, st.unit), isR, isLastSel ? { kind: "op_dx", opId: lastOp.id, active: true, isPartial: true } : { isPartial: true });
           }
           drawUNIDim(cs.x1, cs.y1, cs.x2, cs.y2, totOff, Utils.fmtDim(cs.clearLen, st.unit), isR, { kind: "wall_total", wallId: w.id, active: isSel });
         } else {
@@ -1299,11 +1304,12 @@ const Plan2D = (() => {
       if (!ProjectStore.isLayerOn(lyr)) continue;
       const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
       const isSel = sel && sel.type === "opening" && sel.id === op.id, v = Utils.wallVec(w), wOff = Utils.getWallOffsets(w);
-      const inOffX = v.nx * wOff.dIn, inOffY = v.ny * wOff.dIn;
+      
       const d0 = op.distanceFromStart, d1 = d0 + op.width;
-      const p0 = worldToScreen(w.x1+v.ux*d0+inOffX,w.y1+v.uy*d0+inOffY), p1 = worldToScreen(w.x1+v.ux*d1+inOffX,w.y1+v.uy*d1+inOffY);
+      const fIn=Utils.getWallFaces(w).in1;
+      const p0 = worldToScreen(fIn.x+v.ux*d0,fIn.y+v.uy*d0), p1 = worldToScreen(fIn.x+v.ux*d1,fIn.y+v.uy*d1);
       const ox = -v.nx*wOff.sIn*wOff.th, oy = -v.ny*wOff.sIn*wOff.th;
-      const e0 = worldToScreen(w.x1+v.ux*d0+inOffX+ox,w.y1+v.uy*d0+inOffY+oy), e1 = worldToScreen(w.x1+v.ux*d1+inOffX+ox,w.y1+v.uy*d1+inOffY+oy);
+      const e0 = worldToScreen(fIn.x+v.ux*d0+ox,fIn.y+v.uy*d0+oy), e1 = worldToScreen(fIn.x+v.ux*d1+ox,fIn.y+v.uy*d1+oy);
       ctx.save(); ctx.strokeStyle = isSel ? "#0ea5e9" : (op.kind==="door"?(isR?"#7c4a21":"#475569"):(isR?"#0284c7":"#475569")); ctx.lineWidth = isSel ? 2.2 : 1.5;
       if (op.kind === "aperture") {
         ctx.setLineDash(op.archStyle === "arch" ? [3,3] : [6,4]);
@@ -1319,8 +1325,8 @@ const Plan2D = (() => {
           ctx.save(); ctx.fillStyle = isSel ? "#0ea5e9" : "#7c4a21";
           const jt = 0.045;
           const drawJamb = (dStart, dEnd) => {
-            const a=worldToScreen(w.x1+v.ux*dStart,w.y1+v.uy*dStart), b=worldToScreen(w.x1+v.ux*dEnd,w.y1+v.uy*dEnd);
-            const c=worldToScreen(w.x1+v.ux*dEnd+ox,w.y1+v.uy*dEnd+oy), d=worldToScreen(w.x1+v.ux*dStart+ox,w.y1+v.uy*dStart+oy);
+            const a=worldToScreen(fIn.x+v.ux*dStart,fIn.y+v.uy*dStart), b=worldToScreen(fIn.x+v.ux*dEnd,fIn.y+v.uy*dEnd);
+            const c=worldToScreen(fIn.x+v.ux*dEnd+ox,fIn.y+v.uy*dEnd+oy), d=worldToScreen(fIn.x+v.ux*dStart+ox,fIn.y+v.uy*dStart+oy);
             ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.closePath(); ctx.fill();
           };
           drawJamb(d0, d0 + jt); drawJamb(d1 - jt, d1);
@@ -1340,7 +1346,7 @@ const Plan2D = (() => {
           ctx.lineWidth = 1.0; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(mx1, my1); ctx.stroke(); ctx.setLineDash([]);
         } else {
           const hStart = op.swingDir === "SX", oSign = (op.swingSense === "spingere" ? 1 : -1) * w.innerSide;
-          const hx = hStart ? w.x1+v.ux*d0 : w.x1+v.ux*d1, hy = hStart ? w.y1+v.uy*d0 : w.y1+v.uy*d1;
+          const hx = hStart ? fIn.x+v.ux*d0 : fIn.x+v.ux*d1, hy = hStart ? fIn.y+v.uy*d0 : fIn.y+v.uy*d1;
           const sh = worldToScreen(hx,hy), sl = worldToScreen(hx+v.nx*oSign*op.width, hy+v.ny*oSign*op.width);
           ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(sh.x,sh.y); ctx.lineTo(sl.x,sl.y); ctx.stroke();
           const cPt = hStart ? p1 : p0, aC = Math.atan2(cPt.y-sh.y,cPt.x-sh.x), aO = Math.atan2(sl.y-sh.y,sl.x-sh.x);
@@ -1351,8 +1357,8 @@ const Plan2D = (() => {
         if (op.isEntrance) {
           const midA = d0 + op.width / 2;
           const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
-          const baseW = { x: w.x1 + v.ux * midA - inX * (w.thickness + 0.44), y: w.y1 + v.uy * midA - inY * (w.thickness + 0.44) };
-          const tipW  = { x: w.x1 + v.ux * midA - inX * (w.thickness + 0.04), y: w.y1 + v.uy * midA - inY * (w.thickness + 0.04) };
+          const baseW = { x: fIn.x + v.ux * midA - inX * (w.thickness + 0.44), y: fIn.y + v.uy * midA - inY * (w.thickness + 0.44) };
+          const tipW  = { x: fIn.x + v.ux * midA - inX * (w.thickness + 0.04), y: fIn.y + v.uy * midA - inY * (w.thickness + 0.04) };
           const sBase = worldToScreen(baseW.x, baseW.y), sTip = worldToScreen(tipW.x, tipW.y);
           const ang = Math.atan2(sTip.y - sBase.y, sTip.x - sBase.x);
           const lenPx = Math.max(16, Math.hypot(sTip.x - sBase.x, sTip.y - sBase.y));
@@ -1388,10 +1394,10 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.moveTo(e0.x,e0.y); ctx.lineTo(e1.x,e1.y); ctx.stroke();
         const drawFrameRect = (dStart, dEnd, depthD) => {
           const hd = depthD / 2;
-          const a = worldToScreen(w.x1+v.ux*dStart+midOffX-unitOutX*hd, w.y1+v.uy*dStart+midOffY-unitOutY*hd);
-          const b = worldToScreen(w.x1+v.ux*dEnd  +midOffX-unitOutX*hd, w.y1+v.uy*dEnd  +midOffY-unitOutY*hd);
-          const c = worldToScreen(w.x1+v.ux*dEnd  +midOffX+unitOutX*hd, w.y1+v.uy*dEnd  +midOffY+unitOutY*hd);
-          const d = worldToScreen(w.x1+v.ux*dStart+midOffX+unitOutX*hd, w.y1+v.uy*dStart+midOffY+unitOutY*hd);
+          const a = worldToScreen(fIn.x+v.ux*dStart+midOffX-unitOutX*hd, fIn.y+v.uy*dStart+midOffY-unitOutY*hd);
+          const b = worldToScreen(fIn.x+v.ux*dEnd  +midOffX-unitOutX*hd, fIn.y+v.uy*dEnd  +midOffY-unitOutY*hd);
+          const c = worldToScreen(fIn.x+v.ux*dEnd  +midOffX+unitOutX*hd, fIn.y+v.uy*dEnd  +midOffY+unitOutY*hd);
+          const d = worldToScreen(fIn.x+v.ux*dStart+midOffX+unitOutX*hd, fIn.y+v.uy*dStart+midOffY+unitOutY*hd);
           ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.closePath();
           ctx.fill(); ctx.stroke();
         };
@@ -1399,13 +1405,13 @@ const Plan2D = (() => {
           const sashOff = 0.03;
           ctx.strokeStyle = isSel ? "#0ea5e9" : "#555555"; ctx.lineWidth = 0.8;
           for (const sg of [-1, 1]) {
-            const la = worldToScreen(w.x1+v.ux*ds+midOffX+unitOutX*sashOff*sg, w.y1+v.uy*ds+midOffY+unitOutY*sashOff*sg);
-            const lb = worldToScreen(w.x1+v.ux*de+midOffX+unitOutX*sashOff*sg, w.y1+v.uy*de+midOffY+unitOutY*sashOff*sg);
+            const la = worldToScreen(fIn.x+v.ux*ds+midOffX+unitOutX*sashOff*sg, fIn.y+v.uy*ds+midOffY+unitOutY*sashOff*sg);
+            const lb = worldToScreen(fIn.x+v.ux*de+midOffX+unitOutX*sashOff*sg, fIn.y+v.uy*de+midOffY+unitOutY*sashOff*sg);
             ctx.beginPath(); ctx.moveTo(la.x,la.y); ctx.lineTo(lb.x,lb.y); ctx.stroke();
           }
           ctx.strokeStyle = isSel ? "#38bdf8" : (isR ? "#0284c7" : "#555555"); ctx.lineWidth = 1.8;
-          const ga = worldToScreen(w.x1+v.ux*ds+midOffX, w.y1+v.uy*ds+midOffY);
-          const gb = worldToScreen(w.x1+v.ux*de+midOffX, w.y1+v.uy*de+midOffY);
+          const ga = worldToScreen(fIn.x+v.ux*ds+midOffX, fIn.y+v.uy*ds+midOffY);
+          const gb = worldToScreen(fIn.x+v.ux*de+midOffX, fIn.y+v.uy*de+midOffY);
           ctx.beginPath(); ctx.moveTo(ga.x,ga.y); ctx.lineTo(gb.x,gb.y); ctx.stroke();
         };
         const latW = 0.05, latD = 0.06; // Montanti laterali 5x6 cm
@@ -1413,10 +1419,10 @@ const Plan2D = (() => {
         if (op.kind === "french_door" && op.doorType === "scorrevole") {
           const midD = (d0 + d1) / 2;
           ctx.save(); ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.8;
-          const s1a = worldToScreen(w.x1+v.ux*(d0+latW)+midOffX-unitOutX*0.02, w.y1+v.uy*(d0+latW)+midOffY-unitOutY*0.02);
-          const s1b = worldToScreen(w.x1+v.ux*(midD+0.03)+midOffX-unitOutX*0.02, w.y1+v.uy*(midD+0.03)+midOffY-unitOutY*0.02);
-          const s2a = worldToScreen(w.x1+v.ux*(midD-0.03)+midOffX+unitOutX*0.02, w.y1+v.uy*(midD-0.03)+midOffY+unitOutY*0.02);
-          const s2b = worldToScreen(w.x1+v.ux*(d1-latW)+midOffX+unitOutX*0.02, w.y1+v.uy*(d1-latW)+midOffY+unitOutY*0.02);
+          const s1a = worldToScreen(fIn.x+v.ux*(d0+latW)+midOffX-unitOutX*0.02, fIn.y+v.uy*(d0+latW)+midOffY-unitOutY*0.02);
+          const s1b = worldToScreen(fIn.x+v.ux*(midD+0.03)+midOffX-unitOutX*0.02, fIn.y+v.uy*(midD+0.03)+midOffY-unitOutY*0.02);
+          const s2a = worldToScreen(fIn.x+v.ux*(midD-0.03)+midOffX+unitOutX*0.02, fIn.y+v.uy*(midD-0.03)+midOffY+unitOutY*0.02);
+          const s2b = worldToScreen(fIn.x+v.ux*(d1-latW)+midOffX+unitOutX*0.02, fIn.y+v.uy*(d1-latW)+midOffY+unitOutY*0.02);
           ctx.beginPath(); ctx.moveTo(s1a.x,s1a.y); ctx.lineTo(s1b.x,s1b.y); ctx.moveTo(s2a.x,s2a.y); ctx.lineTo(s2b.x,s2b.y); ctx.stroke();
           ctx.restore();
         } else if ((op.leaves || 2) === 2) {
@@ -1445,7 +1451,7 @@ const Plan2D = (() => {
           const inSign = w.innerSide, nLeaves = (op.leaves || 2) === 2 ? 2 : 1;
           const swX = v.nx * inSign, swY = v.ny * inSign;
           const drawPfLeaf = (hingeD, openDir, leafW) => {
-            const hW = { x: w.x1 + v.ux * hingeD, y: w.y1 + v.uy * hingeD };
+            const hW = { x: fIn.x + v.ux * hingeD, y: fIn.y + v.uy * hingeD };
             const sH = worldToScreen(hW.x, hW.y);
             const sTip = worldToScreen(hW.x + swX * leafW, hW.y + swY * leafW);
             const sEnd = worldToScreen(hW.x + v.ux * openDir * leafW, hW.y + v.uy * openDir * leafW);
@@ -1471,9 +1477,9 @@ const Plan2D = (() => {
         }
         if (op.openMode === "vasistas") {
           const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
-          const va = worldToScreen(w.x1+v.ux*(d0+latW), w.y1+v.uy*(d0+latW));
-          const vb = worldToScreen(w.x1+v.ux*(d1-latW), w.y1+v.uy*(d1-latW));
-          const vm = worldToScreen(w.x1+v.ux*((d0+d1)/2)+inX*0.22, w.y1+v.uy*((d0+d1)/2)+inY*0.22);
+          const va = worldToScreen(fIn.x+v.ux*(d0+latW), fIn.y+v.uy*(d0+latW));
+          const vb = worldToScreen(fIn.x+v.ux*(d1-latW), fIn.y+v.uy*(d1-latW));
+          const vm = worldToScreen(fIn.x+v.ux*((d0+d1)/2)+inX*0.22, fIn.y+v.uy*((d0+d1)/2)+inY*0.22);
           ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#696969"); ctx.lineWidth = 1.0; ctx.setLineDash([4,3]);
           ctx.beginPath(); ctx.moveTo(va.x,va.y); ctx.lineTo(vm.x,vm.y); ctx.lineTo(vb.x,vb.y); ctx.stroke();
           ctx.setLineDash([]);
@@ -1482,8 +1488,8 @@ const Plan2D = (() => {
           const inX = v.nx * wOff.sIn, inY = v.ny * wOff.sIn;
           const nL = op.leaves === 1 ? 1 : 2;
           const leafW = op.width / nL;
-          const b0x = w.x1 + v.ux * d0 + inOffX, b0y = w.y1 + v.uy * d0 + inOffY;
-          const b1x = w.x1 + v.ux * d1 + inOffX, b1y = w.y1 + v.uy * d1 + inOffY;
+          const b0x = fIn.x + v.ux * d0, b0y = fIn.y + v.uy * d0;
+          const b1x = fIn.x + v.ux * d1, b1y = fIn.y + v.uy * d1;
           ctx.save();
           ctx.strokeStyle = isSel ? "#0ea5e9" : (isR ? "#0284c7" : "#696969");
           ctx.lineWidth = 0.78; ctx.setLineDash([3.5, 3]);
@@ -1512,10 +1518,10 @@ const Plan2D = (() => {
           const inX = v.nx * wOff.sIn, inY = v.ny * wOff.sIn;
           const isFlush = op.shutterBoxType === "filo_muro";
           const sbD = isFlush ? -Math.min(0.14, wOff.th * 0.55) : 0.14;
-          const sa = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inOffX, w.y1+v.uy*Math.max(0, d0-0.06)+inOffY);
-          const sb = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY);
-          const sc = worldToScreen(w.x1+v.ux*Math.min(v.len, d1+0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.min(v.len, d1+0.06)+inOffY+inY*sbD);
-          const sd = worldToScreen(w.x1+v.ux*Math.max(0, d0-0.06)+inOffX+inX*sbD, w.y1+v.uy*Math.max(0, d0-0.06)+inOffY+inY*sbD);
+          const sa = worldToScreen(fIn.x+v.ux*Math.max(0, d0-0.06), fIn.y+v.uy*Math.max(0, d0-0.06));
+          const sb = worldToScreen(fIn.x+v.ux*Math.min(v.len, d1+0.06), fIn.y+v.uy*Math.min(v.len, d1+0.06));
+          const sc = worldToScreen(fIn.x+v.ux*Math.min(v.len, d1+0.06)+inX*sbD, fIn.y+v.uy*Math.min(v.len, d1+0.06)+inY*sbD);
+          const sd = worldToScreen(fIn.x+v.ux*Math.max(0, d0-0.06)+inX*sbD, fIn.y+v.uy*Math.max(0, d0-0.06)+inY*sbD);
           ctx.strokeStyle = isSel ? "#0ea5e9" : "#696969"; ctx.lineWidth = 0.9; ctx.setLineDash([3,3]);
           ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(sd.x,sd.y); ctx.lineTo(sc.x,sc.y); ctx.lineTo(sb.x,sb.y); ctx.stroke();
           ctx.setLineDash([]);
@@ -1535,15 +1541,15 @@ const Plan2D = (() => {
         const extDimDist = Math.max(0.24, 27 / cam.scale);
         const extTipDist = extDimDist + Math.max(0.14, 14 / cam.scale);
         const badgeInDist = hasRad ? Math.max(0.46, 36 / cam.scale) : Math.max(0.30, 24 / cam.scale);
-        axStart = worldToScreen(w.x1 + v.ux*midAlong + inOffX + ox + outX*extTipDist, w.y1 + v.uy*midAlong + inOffY + oy + outY*extTipDist);
-        axMid   = worldToScreen(w.x1 + v.ux*midAlong + inOffX + ox + outX*extDimDist, w.y1 + v.uy*midAlong + inOffY + oy + outY*extDimDist);
-        axEnd   = worldToScreen(w.x1 + v.ux*midAlong + v.nx*inN*badgeInDist, w.y1 + v.uy*midAlong + v.ny*inN*badgeInDist);
+        axStart = worldToScreen(fIn.x + v.ux*midAlong + ox + outX*extTipDist, fIn.y + v.uy*midAlong + oy + outY*extTipDist);
+        axMid   = worldToScreen(fIn.x + v.ux*midAlong + ox + outX*extDimDist, fIn.y + v.uy*midAlong + oy + outY*extDimDist);
+        axEnd   = worldToScreen(fIn.x + v.ux*midAlong + v.nx*inN*badgeInDist, fIn.y + v.uy*midAlong + v.ny*inN*badgeInDist);
       } else {
         const dimDist = hasRad ? Math.max(0.32, 30 / cam.scale) : Math.max(0.18, 17 / cam.scale);
         const badgeDist = dimDist + Math.max(0.28, 28 / cam.scale);
-        axStart = worldToScreen(w.x1 + v.ux*midAlong + ox*1.06, w.y1 + v.uy*midAlong + oy*1.06);
-        axMid   = worldToScreen(w.x1 + v.ux*midAlong + v.nx*inN*dimDist, w.y1 + v.uy*midAlong + v.ny*inN*dimDist);
-        axEnd   = worldToScreen(w.x1 + v.ux*midAlong + v.nx*inN*badgeDist, w.y1 + v.uy*midAlong + v.ny*inN*badgeDist);
+        axStart = worldToScreen(fIn.x + v.ux*midAlong + ox*1.06, fIn.y + v.uy*midAlong + oy*1.06);
+        axMid   = worldToScreen(fIn.x + v.ux*midAlong + v.nx*inN*dimDist, fIn.y + v.uy*midAlong + v.ny*inN*dimDist);
+        axEnd   = worldToScreen(fIn.x + v.ux*midAlong + v.nx*inN*badgeDist, fIn.y + v.uy*midAlong + v.ny*inN*badgeDist);
       }
 
       if(cam.scale<36&&!isSel&&!op._ruleWarn){ctx.restore();continue}
@@ -1598,7 +1604,7 @@ const Plan2D = (() => {
         ctx.save();
         const sogAlong=midAlong;
         const sogOut = 6.5 / cam.scale;
-        const sogPt = worldToScreen(w.x1+v.ux*sogAlong+inOffX+ox-v.nx*inN*sogOut,w.y1+v.uy*sogAlong+inOffY+oy-v.ny*inN*sogOut);
+        const sogPt = worldToScreen(fIn.x+v.ux*sogAlong+ox-v.nx*inN*sogOut,fIn.y+v.uy*sogAlong+oy-v.ny*inN*sogOut);
         let wallAng = -v.angle;
         if (wallAng > Math.PI / 2) wallAng -= Math.PI;
         if (wallAng <= -Math.PI / 2) wallAng += Math.PI;
@@ -1614,7 +1620,7 @@ const Plan2D = (() => {
         ctx.restore();
       }
       if (op._ruleWarn) {
-        const wPt = worldToScreen(w.x1 + v.ux * midAlong, w.y1 + v.uy * midAlong);
+        const wPt = worldToScreen(fIn.x + v.ux * midAlong, fIn.y + v.uy * midAlong);
         ctx.save();
         const badgeTxt = "⚠️ REGOLA";
         ctx.font = "800 7.5px ui-monospace, monospace";
@@ -1634,10 +1640,11 @@ const Plan2D = (() => {
         const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
         const v = Utils.wallVec(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
         const ox = -v.nx * w.innerSide * w.thickness, oy = -v.ny * w.innerSide * w.thickness;
-        const p0 = worldToScreen(w.x1 + v.ux * d0, w.y1 + v.uy * d0);
-        const p1 = worldToScreen(w.x1 + v.ux * d1, w.y1 + v.uy * d1);
-        const e0 = worldToScreen(w.x1 + v.ux * d0 + ox, w.y1 + v.uy * d0 + oy);
-        const e1 = worldToScreen(w.x1 + v.ux * d1 + ox, w.y1 + v.uy * d1 + oy);
+        const fIn=Utils.getWallFaces(w).in1;
+      const p0 = worldToScreen(fIn.x + v.ux * d0, fIn.y + v.uy * d0);
+        const p1 = worldToScreen(fIn.x + v.ux * d1, fIn.y + v.uy * d1);
+        const e0 = worldToScreen(fIn.x + v.ux * d0 + ox, fIn.y + v.uy * d0 + oy);
+        const e1 = worldToScreen(fIn.x + v.ux * d1 + ox, fIn.y + v.uy * d1 + oy);
         const stInfo = OpeningReview.styleOf(op);
         ctx.save();
         ctx.fillStyle = stInfo.fill2D;
@@ -2325,9 +2332,8 @@ const Plan2D = (() => {
     // SHARED WALL PREVIEW GHOST (from Chiudi Vano or 3D +Muro!)
     if (ProjectStore.wallPreview) {
       const wp = ProjectStore.wallPreview, wv = Utils.wallVec(wp);
-      const ox = -wv.nx * wp.innerSide * wp.thickness, oy = -wv.ny * wp.innerSide * wp.thickness;
-      const a = worldToScreen(wp.x1, wp.y1), b = worldToScreen(wp.x2, wp.y2);
-      const c = worldToScreen(wp.x2 + ox, wp.y2 + oy), d = worldToScreen(wp.x1 + ox, wp.y1 + oy);
+      const {in1,in2,ext1,ext2}=Utils.getWallFaces(wp);
+      const [a,b,c,d]=[in1,in2,ext2,ext1].map(p=>worldToScreen(p.x,p.y));
       ctx.save();
       ctx.fillStyle = "rgba(34, 197, 94, 0.36)";
       ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 2.4; ctx.setLineDash([7, 4]);
@@ -2468,6 +2474,12 @@ const Plan2D = (() => {
   }
 
   new PointerController(canvas, {
+    onTwoFingerStart(){
+      clearTimeout(parapetHoldTimer);
+      dragState=null;bgRectDragIdx=-1;bgRoiDrag=null;northMoveActive=false;
+      ProjectStore.endCornerDrag();ProjectStore.endWallDrag();
+      canvas.style.cursor="";render();
+    },
     canRotateSelected: () => !!ProjectStore.getRotatableSelected(),
     onTwoFingerRotateStart() { const r = ProjectStore.getRotatableSelected(); if (r) { ProjectStore.snapshot(); rotStartDeg = r.getDeg(); } },
     onTwoFingerRotate(d) { const r = ProjectStore.getRotatableSelected(); if (!r) return; const res = Utils.applyMagneticAngle(rotStartDeg + d, ProjectStore.angleSnapStep); r.setDeg(res.deg); Utils.showRotBadge(res.deg, res.snapped); ProjectStore.emit("rot"); },
@@ -2564,7 +2576,7 @@ const Plan2D = (() => {
       }
       if((tool==="select"||tool==="rect-room"||tool==="place-room")&&!drawStart&&!ProjectStore.multiWallMode && !OpeningReview.active){
         const h=hitTest2D(wpt.x,wpt.y);
-        if(h?.type==="opening"&&e.pointerType!=="mouse"){
+        if(h?.type==="opening"){
           clearTimeout(parapetHoldTimer);
           dragState={mode:"openingSelect",startPx:{x:pt.x,y:pt.y},scale:cam.scale};
           const op=ProjectStore.state.openings.find(o=>o.id===h.id);
@@ -2575,7 +2587,7 @@ const Plan2D = (() => {
             const d=off.dOut-off.sIn*Math.max(.57,57/cam.scale);
             const m=worldToScreen(p.x+p.nx*d,p.y+p.ny*d);
             const w=canvas.clientWidth,H=canvas.clientHeight;
-            if(w>160&&H>240){
+            if(e.pointerType!=="mouse"&&w>160&&H>240){
               if(Math.abs(p.nx)>.5)cam.x-=(Utils.clamp(m.x,18,w-18)-m.x)/cam.scale;
               if(Math.abs(p.ny)>.5)cam.y+=(Utils.clamp(m.y,77,H-85)-m.y)/cam.scale;
             }
@@ -2847,7 +2859,7 @@ const Plan2D = (() => {
       if (dragState && dragState.mode === "bg_roi" && bgRoiDrag) {
         if (Math.abs(bgRoiDrag.x2 - bgRoiDrag.x1) > 0.5 && Math.abs(bgRoiDrag.y2 - bgRoiDrag.y1) > 0.5) {
           bgPlan.roi = { ...bgRoiDrag };
-          Utils.toast("✂️ Area pianta selezionata! Ora premi 🤖 Crea Muri + Aperture.", 2600);
+          Utils.toast("✂️ Area pianta selezionata! Ora premi Crea Muri + Aperture.", 2600);
           const skipC = document.getElementById("chkBgSkipCartiglio"); if (skipC) skipC.checked = false;
           stopBgTool();
           setTimeout(() => document.getElementById("modalBgPlan").classList.add("open"), 120);
@@ -3109,6 +3121,7 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
     const sel = ProjectStore.selected;
     let hostW = (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) ? ProjectStore.getWallById(sel.id) : null;
     if (!hostW) hostW = st.walls.find(w => w.wallType === "external") || st.walls[0];
+    if(!hostW)return Utils.toast("Disegna prima una parete.");
     qrPreview = { ...cfg, hostWallId: hostW.id, sideSign: 1, poly: [] };
     document.getElementById("quickRoomHud").style.display = "flex";
     updateQuickRoomPreviewWall(hostW.id, 1);
@@ -3274,7 +3287,7 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
     async function loadBgPlanFile(file) {
     if (!file) return;
     const isPdf = /\.pdf$/i.test(file.name || "") || file.type === "application/pdf";
-    if (!isPdf) {Utils.toast("Seleziona un PDF catastale.");return;}
+    if(!isPdf&&!/\.(?:jpg|jpeg|png)$/i.test(file.name||"")&&!/^image\/(jpeg|png)$/i.test(file.type||""))return Utils.toast("Seleziona PDF, JPG o PNG.");
     if (isPdf) {
       try {
         Utils.toast("📄 Decodifica PDF catastale & testi catastali offline...", 2000);
@@ -3297,8 +3310,10 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
     const chk = await Security.validateMagicBytes(file, false);
     if (!chk.ok) return Utils.toast("⚠️ " + chk.reason, 3000);
     const fr = new FileReader();
+    fr.onerror=()=>Utils.toast("Impossibile leggere lo sfondo.");
     fr.onload = e => {
       const img = new Image();
+      img.onerror=()=>Utils.toast("Immagine non leggibile.");
       img.onload = () => {
         let cleanUrl = e.target.result;
         try { cleanUrl = Security.stripExifToDataUrl(img, 2400); } catch (err) { return Utils.toast("⚠️ " + err.message, 3000); }
@@ -3483,7 +3498,7 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
     if (pt && tool === "select") {
       if (hitDimText(pt.x, pt.y)) { canvas.style.cursor = "pointer"; return; }
       const wpt = screenToWorld(pt.x, pt.y);
-      const h = hitTest2D(wpt.x, wpt.y);
+      const h = hitTest2D(wpt.x, wpt.y, false);
       canvas.style.cursor = (h && h.type !== "bgplan") ? "pointer" : "default";
       return;
     }

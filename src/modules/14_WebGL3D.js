@@ -2,6 +2,13 @@ const WebGL3D = (() => {
   const canvas=document.getElementById("canvas3D");
   const opts={antialias:true,alpha:false,depth:true,preserveDrawingBuffer: true};
   const gl2=canvas.getContext("webgl2",opts),isGL2=!!gl2,gl=gl2||canvas.getContext("webgl",opts);
+  const slotsByProgram=new WeakMap();
+  function uniformSlot(context,program,key){
+    let slots=slotsByProgram.get(program);
+    if(!slots)slotsByProgram.set(program,slots=new Map());
+    if(!slots.has(key))slots.set(key,context.getUniformLocation(program,key));
+    return slots.get(key);
+  }
 const WebGL3D_IntegrationContract = {
   // Mapping 10-float (vecchio motore / Desktop12.ceiling) -> 12-float (nuovo WebGL2 Engine)
   upgradeLegacyTris10To12(tris10, matId = 0, pickId = 0, targetArray = [], start = 0, end = tris10.length, dz = 0) {
@@ -115,12 +122,16 @@ const SHADERS = {
   shadowVS: `#version 300 es
     precision highp float;
     layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNor;
+    layout(location=3) in vec2 aMeta;
     uniform mat4 uLightVP;
     uniform float uClipZ;
     out float vWorldY;
     void main() {
-      vWorldY = aPos.y;
-      gl_Position = uLightVP * vec4(aPos, 1.0);
+      vec3 pos=aPos;
+      if(aMeta.x==11.)pos.y=(uClipZ>aNor.x&&uClipZ<aPos.y)?uClipZ-.0002:1.e7;
+      vWorldY=pos.y;
+      gl_Position = uLightVP * vec4(pos, 1.0);
     }`,
   shadowFS: `#version 300 es
     precision highp float;
@@ -134,16 +145,20 @@ const SHADERS = {
     precision highp float;
     layout(location=0) in vec3 aPos;
     layout(location=1) in vec3 aNor;
+    layout(location=3) in vec2 aMeta;
+    uniform float uClipZ;
     uniform mat4 uView;
     uniform mat4 uProj;
     out vec3 vViewPos;
     out vec3 vViewNor;
     out float vWorldY;
     void main() {
-      vec4 vp = uView * vec4(aPos, 1.0);
+      vec3 pos=aPos;
+      if(aMeta.x==11.)pos.y=(uClipZ>aNor.x&&uClipZ<aPos.y)?uClipZ-.0002:1.e7;
+      vWorldY=pos.y;
+      vec4 vp = uView * vec4(pos, 1.0);
       vViewPos = vp.xyz;
-      vViewNor = mat3(uView) * aNor;
-      vWorldY = aPos.y;
+      vViewNor = mat3(uView) * (aMeta.x==11.?vec3(0.,1.,0.):aNor);
       gl_Position = uProj * vp;
     }`,
   gbufFS: `#version 300 es
@@ -808,8 +823,8 @@ class ArchitecturalWebGL2Engine {
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(2.0, 4.0);
       gl.useProgram(this.progShadow);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progShadow, "uLightVP"), false, this.lightVP);
-      gl.uniform1f(gl.getUniformLocation(this.progShadow, "uClipZ"), st.clipZ);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progShadow, "uLightVP"), false, this.lightVP);
+      gl.uniform1f(uniformSlot(gl,this.progShadow, "uClipZ"), st.clipZ);
       gl.bindVertexArray(this.meshOpaque.vao);
       gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -822,9 +837,9 @@ class ArchitecturalWebGL2Engine {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(this.progGBuf);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGBuf, "uView"), false, this.view);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGBuf, "uProj"), false, this.proj);
-      gl.uniform1f(gl.getUniformLocation(this.progGBuf, "uClipZ"), st.clipZ);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progGBuf, "uView"), false, this.view);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progGBuf, "uProj"), false, this.proj);
+      gl.uniform1f(uniformSlot(gl,this.progGBuf, "uClipZ"), st.clipZ);
       gl.bindVertexArray(this.meshOpaque.vao);
       gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
 
@@ -833,11 +848,11 @@ class ArchitecturalWebGL2Engine {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.ssaoFBO);
       gl.useProgram(this.progSSAO);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.gbufTex);
-      gl.uniform1i(gl.getUniformLocation(this.progSSAO, "uGBuf"), 0);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progSSAO, "uProj"), false, this.proj);
-      gl.uniform2f(gl.getUniformLocation(this.progSSAO, "uInvProjScale"), 1.0 / this.proj[0], 1.0 / this.proj[5]);
-      gl.uniform2f(gl.getUniformLocation(this.progSSAO, "uResolution"), this.ssaoW, this.ssaoH);
-      gl.uniform3fv(gl.getUniformLocation(this.progSSAO, "uSamples"), this.ssaoSamples);
+      gl.uniform1i(uniformSlot(gl,this.progSSAO, "uGBuf"), 0);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progSSAO, "uProj"), false, this.proj);
+      gl.uniform2f(uniformSlot(gl,this.progSSAO, "uInvProjScale"), 1.0 / this.proj[0], 1.0 / this.proj[5]);
+      gl.uniform2f(uniformSlot(gl,this.progSSAO, "uResolution"), this.ssaoW, this.ssaoH);
+      gl.uniform3fv(uniformSlot(gl,this.progSSAO, "uSamples"), this.ssaoSamples);
       gl.bindVertexArray(this.emptyVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -846,15 +861,15 @@ class ArchitecturalWebGL2Engine {
       gl.useProgram(this.progBlur);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ssaoTex);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.gbufTex);
-      gl.uniform1i(gl.getUniformLocation(this.progBlur, "uTex"), 0);
-      gl.uniform1i(gl.getUniformLocation(this.progBlur, "uGBuf"), 1);
-      gl.uniform2f(gl.getUniformLocation(this.progBlur, "uDir"), 1.0 / this.ssaoW, 0.0);
+      gl.uniform1i(uniformSlot(gl,this.progBlur, "uTex"), 0);
+      gl.uniform1i(uniformSlot(gl,this.progBlur, "uGBuf"), 1);
+      gl.uniform2f(uniformSlot(gl,this.progBlur, "uDir"), 1.0 / this.ssaoW, 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       // Blur V
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurVFBO);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.blurHTex);
-      gl.uniform2f(gl.getUniformLocation(this.progBlur, "uDir"), 0.0, 1.0 / this.ssaoH);
+      gl.uniform2f(uniformSlot(gl,this.progBlur, "uDir"), 0.0, 1.0 / this.ssaoH);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
     }
@@ -862,7 +877,8 @@ class ArchitecturalWebGL2Engine {
     // PASS 5: Main Architectural Render
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, W, H);
-    if (st.darkBg) gl.clearColor(0.08, 0.11, 0.16, 1.0);
+    if(st.renderMode===3)gl.clearColor(.93,.945,.965,1);
+    else if (st.darkBg) gl.clearColor(0.08, 0.11, 0.16, 1.0);
     else           gl.clearColor(1, 1, 1, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -872,23 +888,23 @@ class ArchitecturalWebGL2Engine {
     const grdCol = st.darkBg ? [0.22, 0.24, 0.28] : [0.62, 0.58, 0.54];
 
     gl.useProgram(this.progMain);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.progMain, "uVP"), false, this.vp);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.progMain, "uLightVP"), false, this.lightVP);
-    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uCamPos"), eye);
-    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSunDir"), sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSunColor"), sunCol);
-    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uSkyColor"), skyCol);
-    gl.uniform3fv(gl.getUniformLocation(this.progMain, "uGroundColor"), grdCol);
-    gl.uniform1f(gl.getUniformLocation(this.progMain, "uClipZ"), st.clipZ);
-    gl.uniform1i(gl.getUniformLocation(this.progMain, "uRenderMode"), st.renderMode);
-    gl.uniform1i(gl.getUniformLocation(this.progMain, "uUseSSAO"), (st.useSSAO && this.extFloat) ? 1 : 0);
-    gl.uniform1i(gl.getUniformLocation(this.progMain, "uUseShadow"), st.useShadow ? 1 : 0);
-    gl.uniform1f(gl.getUniformLocation(this.progMain, "uSelectedId"), st.selectedId);
-    gl.uniform2f(gl.getUniformLocation(this.progMain, "uViewport"), W, H);
+    gl.uniformMatrix4fv(uniformSlot(gl,this.progMain, "uVP"), false, this.vp);
+    gl.uniformMatrix4fv(uniformSlot(gl,this.progMain, "uLightVP"), false, this.lightVP);
+    gl.uniform3fv(uniformSlot(gl,this.progMain, "uCamPos"), eye);
+    gl.uniform3fv(uniformSlot(gl,this.progMain, "uSunDir"), sunDir);
+    gl.uniform3fv(uniformSlot(gl,this.progMain, "uSunColor"), sunCol);
+    gl.uniform3fv(uniformSlot(gl,this.progMain, "uSkyColor"), skyCol);
+    gl.uniform3fv(uniformSlot(gl,this.progMain, "uGroundColor"), grdCol);
+    gl.uniform1f(uniformSlot(gl,this.progMain, "uClipZ"), st.clipZ);
+    gl.uniform1i(uniformSlot(gl,this.progMain, "uRenderMode"), st.renderMode);
+    gl.uniform1i(uniformSlot(gl,this.progMain, "uUseSSAO"), (st.useSSAO && this.extFloat) ? 1 : 0);
+    gl.uniform1i(uniformSlot(gl,this.progMain, "uUseShadow"), st.useShadow ? 1 : 0);
+    gl.uniform1f(uniformSlot(gl,this.progMain, "uSelectedId"), st.selectedId);
+    gl.uniform2f(uniformSlot(gl,this.progMain, "uViewport"), W, H);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
-    gl.uniform1i(gl.getUniformLocation(this.progMain, "uShadowMap"), 0);
+    gl.uniform1i(uniformSlot(gl,this.progMain, "uShadowMap"), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.blurVTex);
-    gl.uniform1i(gl.getUniformLocation(this.progMain, "uSSAOTex"), 1);
+    gl.uniform1i(uniformSlot(gl,this.progMain, "uSSAOTex"), 1);
 
     gl.bindVertexArray(this.meshOpaque.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
@@ -898,8 +914,8 @@ class ArchitecturalWebGL2Engine {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(this.progLines);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progLines, "uVP"), false, this.vp);
-      gl.uniform1f(gl.getUniformLocation(this.progLines, "uClipZ"), st.clipZ);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progLines, "uVP"), false, this.vp);
+      gl.uniform1f(uniformSlot(gl,this.progLines, "uClipZ"), st.clipZ);
       gl.bindVertexArray(this.meshLines.vao);
       gl.drawArrays(gl.LINES, 0, st.showEdges ? this.meshLines.count : this.fixedLines);
       gl.disable(gl.BLEND);
@@ -911,12 +927,12 @@ class ArchitecturalWebGL2Engine {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.useProgram(this.progGlass);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.progGlass, "uVP"), false, this.vp);
-      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uCamPos"), eye);
-      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uSunDir"), sunDir);
-      gl.uniform3fv(gl.getUniformLocation(this.progGlass, "uSkyColor"), skyCol);
-      gl.uniform1f(gl.getUniformLocation(this.progGlass, "uClipZ"), st.clipZ);
-      gl.uniform1f(gl.getUniformLocation(this.progGlass, "uSelectedId"), st.selectedId);
+      gl.uniformMatrix4fv(uniformSlot(gl,this.progGlass, "uVP"), false, this.vp);
+      gl.uniform3fv(uniformSlot(gl,this.progGlass, "uCamPos"), eye);
+      gl.uniform3fv(uniformSlot(gl,this.progGlass, "uSunDir"), sunDir);
+      gl.uniform3fv(uniformSlot(gl,this.progGlass, "uSkyColor"), skyCol);
+      gl.uniform1f(uniformSlot(gl,this.progGlass, "uClipZ"), st.clipZ);
+      gl.uniform1f(uniformSlot(gl,this.progGlass, "uSelectedId"), st.selectedId);
       gl.bindVertexArray(this.meshGlass.vao);
       gl.drawArrays(gl.TRIANGLES, 0, this.meshGlass.count);
       gl.depthMask(true);
@@ -943,8 +959,8 @@ class ArchitecturalWebGL2Engine {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.progPick);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.progPick, "uVP"), false, this.vp);
-    gl.uniform1f(gl.getUniformLocation(this.progPick, "uClipZ"), this.state.clipZ);
+    gl.uniformMatrix4fv(uniformSlot(gl,this.progPick, "uVP"), false, this.vp);
+    gl.uniform1f(uniformSlot(gl,this.progPick, "uClipZ"), this.state.clipZ);
 
     gl.bindVertexArray(this.meshOpaque.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.meshOpaque.count);
@@ -1276,13 +1292,6 @@ class ArchitecturalWebGL2Engine {
     initialized=true;startEngine();
     tex360 = gl.createTexture(); update360Texture();
     texFloor2D = gl.createTexture();
-    for (const [k, m] of Object.entries(Textures.materials)) {
-      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.canvas);
-      floorTexMap[k] = t;
-    }
     // Build permanent non-editable 3D Origin XYZ Axes (X=Red, Y=Green, Z=Blue) at (0,0,0)
     const axL = 1.15, axVerts = [
       // X axis (Red -> +x)
@@ -1304,8 +1313,21 @@ class ArchitecturalWebGL2Engine {
     sphereBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,sphereBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW); sphereCount=verts.length/5;
   }
   // NON-SELECTABLE, NON-EDITABLE 2D FLOORPLAN PAPER SHEET ON THE GROUND IN 3D (Foglio di carta 2D a terra)
+  let sheetKey=null;
+  function getFloorTexture(k){
+      if(floorTexMap[k])return floorTexMap[k];
+      const m=Textures.getMaterial(k);
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.canvas);
+      return floorTexMap[k]=t;
+    }
   function rebuildFloor2DSheet() {
     if (!gl || !texFloor2D) return;
+    const state=ProjectStore.state;
+    const key=JSON.stringify([state.activeFloorId,state.unit,state.walls,state.openings,state.rooms,state.columns,state.furniture,state.stairs,ProjectStore.dxfUnderlay?.segs]);
+    if(floor2DBuf&&floor2DCount&&key===sheetKey&&showFloor2DSheet)return;
     if (floor2DBuf) { gl.deleteBuffer(floor2DBuf); floor2DBuf = null; }
     floor2DCount = 0;
     if (!showFloor2DSheet) return;
@@ -1395,12 +1417,12 @@ class ArchitecturalWebGL2Engine {
       for (const op of st.openings) {
         const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
         const v = Utils.wallVec(w), d0 = op.distanceFromStart, d1 = d0 + op.width;
-        const p0 = toPx(w.x1 + v.ux * d0, w.y1 + v.uy * d0), p1 = toPx(w.x1 + v.ux * d1, w.y1 + v.uy * d1);
+        const p0 = toPx(Utils.getWallFaces(w).in1.x + v.ux * d0, Utils.getWallFaces(w).in1.y + v.uy * d0), p1 = toPx(Utils.getWallFaces(w).in1.x + v.ux * d1, Utils.getWallFaces(w).in1.y + v.uy * d1);
         ctx.strokeStyle = op.kind === "door" ? "#b45309" : "#0284c7"; ctx.lineWidth = Math.max(1.8, sc * 0.04);
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
         if (op.kind === "door" && !["scorrevole","basculante"].includes(op.doorType)) {
           const hStart = op.swingDir === "SX", oSign = (op.swingSense === "spingere" ? 1 : -1) * w.innerSide;
-          const hx = hStart ? w.x1 + v.ux * d0 : w.x1 + v.ux * d1, hy = hStart ? w.y1 + v.uy * d0 : w.y1 + v.uy * d1;
+          const hx = hStart ? Utils.getWallFaces(w).in1.x + v.ux * d0 : Utils.getWallFaces(w).in1.x + v.ux * d1, hy = hStart ? Utils.getWallFaces(w).in1.y + v.uy * d0 : Utils.getWallFaces(w).in1.y + v.uy * d1;
           const sh = toPx(hx, hy), sl = toPx(hx + v.nx * oSign * op.width, hy + v.ny * oSign * op.width);
           ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sl.x, sl.y); ctx.stroke();
           const cPt = hStart ? p1 : p0, aC = Math.atan2(cPt.y - sh.y, cPt.x - sh.x), aO = Math.atan2(sl.y - sh.y, sl.x - sh.x);
@@ -1446,14 +1468,14 @@ class ArchitecturalWebGL2Engine {
     ];
     floor2DBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, floor2DBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-    floor2DCount = 6;
+    floor2DCount = 6;sheetKey=key;
   }
 
   function buildPhotogrammetricMesh() {
     if (!gl) return; const st=ProjectStore.state, cam=st.station360, verts=[];
     const uv=(wx,wy,wz)=>{const dx=wx-cam.x,dy=wy-cam.y,dz=wz-cam.z,d=Math.hypot(dx,dy,dz)||1;return[((Math.atan2(dy,dx)/(Math.PI*2))+1.5)%1,0.5-Math.asin(Utils.clamp(dz/d,-1,1))/Math.PI];};
     const tri=(a,b,c)=>verts.push(a[0],a[2],-a[1],...uv(...a),b[0],b[2],-b[1],...uv(...b),c[0],c[2],-c[1],...uv(...c));
-    for(const w of st.walls){const v=Utils.wallVec(w),off=0.012*w.innerSide; for(let i=0;i<8;i++) for(let k=0;k<5;k++){const t0=i/8,t1=(i+1)/8,z0=k/5*w.height,z1=(k+1)/5*w.height; const p00=[w.x1+v.dx*t0+v.nx*off,w.y1+v.dy*t0+v.ny*off,z0],p10=[w.x1+v.dx*t1+v.nx*off,w.y1+v.dy*t1+v.ny*off,z0],p11=[w.x1+v.dx*t1+v.nx*off,w.y1+v.dy*t1+v.ny*off,z1],p01=[w.x1+v.dx*t0+v.nx*off,w.y1+v.dy*t0+v.ny*off,z1]; tri(p00,p10,p11);tri(p00,p11,p01);}}
+    for(const w of st.walls){const v=Utils.wallVec(w),off=Utils.getWallMountedOffset(w,1,.012); for(let i=0;i<8;i++) for(let k=0;k<5;k++){const t0=i/8,t1=(i+1)/8,z0=k/5*w.height,z1=(k+1)/5*w.height; const p00=[w.x1+v.dx*t0+v.nx*off,w.y1+v.dy*t0+v.ny*off,z0],p10=[w.x1+v.dx*t1+v.nx*off,w.y1+v.dy*t1+v.ny*off,z0],p11=[w.x1+v.dx*t1+v.nx*off,w.y1+v.dy*t1+v.ny*off,z1],p01=[w.x1+v.dx*t0+v.nx*off,w.y1+v.dy*t0+v.ny*off,z1]; tri(p00,p10,p11);tri(p00,p11,p01);}}
     if (photoMeshBuf) gl.deleteBuffer(photoMeshBuf);
         photoMeshBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,photoMeshBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW); photoMeshCount=verts.length/5;
   }
@@ -1673,17 +1695,17 @@ class ArchitecturalWebGL2Engine {
         if (sr.kind === "elevator") {
           const flCount = (sr.autoFloors !== false) ? ProjectStore.getAllFloorsData().length : (sr.floorsCount || 1);
           const flH = (sr.H || st.roomHeight) + 0.30;
-          const totH = Math.max(sr.H || st.roomHeight, flCount * flH);
+          const stops=Utils.liftStops(sr,g&&layout3?layout3.levels:[],st.activeFloorId,flCount,flH,g?prefs.gap:0);
+          const bottom=stops[0],totH=stops[stops.length-1]+flH-bottom,midShaft=bottom+totH/2;
           const frameCol = [0.22, 0.28, 0.36, 1], cabCol = [0.76, 0.80, 0.86, 1], doorCol = [0.58, 0.64, 0.72, 1], glassCol = [0.46, 0.76, 0.92, 0.28];
           const pSz = 0.08;
           for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
-            sb(sx * (sr.L/2 - pSz/2), sy * (sr.P/2 - pSz/2), totH/2, pSz, pSz, totH, frameCol);
+            sb(sx * (sr.L/2 - pSz/2), sy * (sr.P/2 - pSz/2), midShaft, pSz, pSz, totH, frameCol);
           }
           sb(0, 0, 0.05, sr.L - 0.14, sr.P - 0.14, 0.10, cabCol);
           sb(0, 0, Math.min(2.20, sr.H || 2.70), sr.L - 0.14, sr.P - 0.14, 0.08, cabCol);
           sb(0, sr.P/2 - 0.06, Math.min(1.10, (sr.H || 2.70) * 0.45), sr.L - 0.18, 0.05, Math.min(2.10, (sr.H || 2.70) - 0.15), cabCol);
-          for (let fli = 0; fli < flCount; fli++) {
-            const zBase = fli * flH;
+          for (const zBase of stops) {
             const dw=Math.min(1.05,sr.L*.69),y=-sr.P/2-.025,dh=Math.min(2.1,flH-.2);
             const face=(x,d,z,w,t,h,col)=>sb(x,y-d,zBase+z,w,t,h,col);
             face(0,0,dh/2,dw+.14,.06,dh+.08,[.12,.16,.22,1]);
@@ -1700,8 +1722,8 @@ class ArchitecturalWebGL2Engine {
             sb(0, 0, zBase + flH - 0.04, sr.L, sr.P, 0.08, frameCol);
           }
           // Translucent shaft enclosure
-          pushBox(tris, sr.x, sr.y, totH / 2, sr.L - 0.04, sr.P - 0.04, totH, yaw, glassCol);
-          if(!sr.lower)objects.push({type:"stair",id:sr.id,priority:1,cx:sr.x,cy:totH/2,cz:-sr.y,hx:sr.L/2,hy:totH/2,hz:sr.P/2,yaw});
+          pushBox(tris, sr.x, sr.y, midShaft, sr.L - 0.04, sr.P - 0.04, totH, yaw, glassCol);
+          if(!sr.lower)objects.push({type:"stair",id:sr.id,priority:1,cx:sr.x,cy:midShaft,cz:-sr.y,hx:sr.L/2,hy:totH/2,hz:sr.P/2,yaw});
           continue;
         }
         const H = sr.H || st.roomHeight, rw = Utils.clamp(sr.rampW || 1.05, 0.70, sr.P);
@@ -1766,7 +1788,7 @@ class ArchitecturalWebGL2Engine {
         const boxZ = OpeningReview.view(op)._revState === "none" ? (w.height / 2) : (OpeningReview.view(op).zElevation + OpeningReview.view(op).height / 2);
         const boxD = Math.max(w.thickness + 0.14, 0.34);
         pushBox(transTris, cx, cy, boxZ, effW, boxD, boxH, v.angle, stInfo.glCol);
-        const p0x = w.x1 + v.ux * d0, p0y = w.y1 + v.uy * d0, p1x = w.x1 + v.ux * d1, p1y = w.y1 + v.uy * d1;
+        const p0x = Utils.getWallFaces(w).in1.x + v.ux * d0, p0y = Utils.getWallFaces(w).in1.y + v.uy * d0, p1x = Utils.getWallFaces(w).in1.x + v.ux * d1, p1y = Utils.getWallFaces(w).in1.y + v.uy * d1;
         const z0 = boxZ - boxH / 2, z1 = boxZ + boxH / 2, ec = stInfo.glEdge;
         lines.push(p0x,z0,-p0y,0,1,0,...ec, p1x,z0,-p1y,0,1,0,...ec);
         lines.push(p1x,z0,-p1y,0,1,0,...ec, p1x,z1,-p1y,0,1,0,...ec);
@@ -1774,7 +1796,7 @@ class ArchitecturalWebGL2Engine {
         lines.push(p0x,z1,-p0y,0,1,0,...ec, p0x,z0,-p0y,0,1,0,...ec);
       } else if (thermalMode3D) {
         // IFC Space-Boundary Planar Elements: Doors = solid warm Orange, Windows/PF = solid Sky-Blue/Cyan, Apertures = Yellow frame!
-        const p0x = w.x1 + v.ux * d0, p0y = w.y1 + v.uy * d0, p1x = w.x1 + v.ux * d1, p1y = w.y1 + v.uy * d1;
+        const p0x = Utils.getWallFaces(w).in1.x + v.ux * d0, p0y = Utils.getWallFaces(w).in1.y + v.uy * d0, p1x = Utils.getWallFaces(w).in1.x + v.ux * d1, p1y = Utils.getWallFaces(w).in1.y + v.uy * d1;
         const z0 = op.zElevation, z1 = op.zElevation + op.height;
         const oEdge = op.kind === "door" ? [0.76,0.36,0.06,1] : (op.kind === "aperture" ? [0.85,0.72,0.08,1] : [0.04,0.42,0.78,1]);
         lines.push(p0x,z0,-p0y,0,1,0,...oEdge, p1x,z0,-p1y,0,1,0,...oEdge);
@@ -1836,7 +1858,7 @@ class ArchitecturalWebGL2Engine {
             pushBox(tris, cx + v.ux*(op.width*0.22), cy + v.uy*(op.width*0.22), cz, op.width-ft*1.6, 0.045, op.height-ft, v.angle, leaf);
           } else {
             const hStart=op.swingDir==="SX", oSign=(op.swingSense==="spingere"?1:-1)*w.innerSide;
-            const hx=hStart?w.x1+v.ux*d0:w.x1+v.ux*d1, hy=hStart?w.y1+v.uy*d0:w.y1+v.uy*d1;
+            const hx=hStart?Utils.getWallFaces(w).in1.x+v.ux*d0:Utils.getWallFaces(w).in1.x+v.ux*d1, hy=hStart?Utils.getWallFaces(w).in1.y+v.uy*d0:Utils.getWallFaces(w).in1.y+v.uy*d1;
             const leafYaw=v.angle+(hStart?1:-1)*oSign*(38*Math.PI/180), dir=hStart?1:-1;
             const lx=Math.cos(leafYaw)*dir,ly=Math.sin(leafYaw)*dir;
             const bottom=op.zElevation+.008,top=op.zElevation+op.height-ft-.004;
@@ -1881,8 +1903,8 @@ class ArchitecturalWebGL2Engine {
       if (op.kind === "door" && op.isEntrance) {
         const inX = v.nx * w.innerSide, inY = v.ny * w.innerSide;
         const wOff = Utils.getWallOffsets(w);
-        const outFace = Math.abs(wOff.dOut);
-        const midX = w.x1 + v.ux * (d0 + effW / 2), midY = w.y1 + v.uy * (d0 + effW / 2);
+        const outFace = wOff.th;
+        const midX = Utils.getWallFaces(w).in1.x + v.ux * (d0 + effW / 2), midY = Utils.getWallFaces(w).in1.y + v.uy * (d0 + effW / 2);
         // True 3D arrow (rectangular shaft + crisp triangular arrowhead pointing into the entrance door!)
         const tipX = midX - inX * (outFace + 0.06), tipY = midY - inY * (outFace + 0.06);
         const headL = 0.28, headHW = 0.20, shaftL = 0.28, shaftHW = 0.075, z0 = 0.008, z1 = 0.036;
@@ -2457,22 +2479,20 @@ class ArchitecturalWebGL2Engine {
         const sdCol = [rgb[0], rgb[1], rgb[2], 0.24];
         const tpCol = [rgb[0], rgb[1], rgb[2], 0.22];
         const eCol  = [rgb[0]*0.72, rgb[1]*0.72, rgb[2]*0.72, 0.95];
-        // Slight inward inset (1.2 cm) from inner wall face to avoid z-fighting while matching exact net internal area
-        const insetPts = rm.poly.map(pt => {
-          const dx = fm.cx - pt.x, dy = fm.cy - pt.y, l = Math.hypot(dx, dy) || 1;
-          return { x: pt.x + (dx / l) * 0.012, y: pt.y + (dy / l) * 0.012 };
-        });
+        const {edge:insetPts,triangles}=Utils.thermalFootprint(rm.poly);
         const z0 = 0.016, z1 = Math.max(0.5, hSp - 0.016);
+        for(const tri of triangles)for(const p of tri){
+          spTris.push(p.x,z0,-p.y,0,1,0,...flCol);
+        }
+        for(const tri of triangles)for(const p of tri){
+          spTris.push(p.x,z1,-p.y,0,1,0,...tpCol);
+        }
         for (let i = 0; i < insetPts.length; i++) {
           const a = insetPts[i], b = insetPts[(i + 1) % insetPts.length];
-          // 1) Net internal floor plane
-          spTris.push(fm.cx, z0, -fm.cy, 0,1,0,...flCol, a.x, z0, -a.y, 0,1,0,...flCol, b.x, z0, -b.y, 0,1,0,...flCol);
           // 2) Vertical inner space-boundary surface (Confine di Spazio)
           const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy/l, ny = dx/l;
           const p1 = [a.x, z0, -a.y], p2 = [b.x, z0, -b.y], p3 = [b.x, z1, -b.y], p4 = [a.x, z1, -a.y];
           for (const pt of [p1,p2,p3,p1,p3,p4]) spTris.push(pt[0], pt[1], pt[2], nx, 0, -ny, ...sdCol);
-          // 3) Net internal ceiling cap
-          spTris.push(fm.cx, z1, -fm.cy, 0,1,0,...tpCol, a.x, z1, -a.y, 0,1,0,...tpCol, b.x, z1, -b.y, 0,1,0,...tpCol);
           // 4) Crisp wireframe edges of the heated net volume prism
           lines.push(a.x, z0, -a.y, 0,1,0,...eCol, b.x, z0, -b.y, 0,1,0,...eCol);
           lines.push(a.x, z1, -a.y, 0,1,0,...eCol, b.x, z1, -b.y, 0,1,0,...eCol);
@@ -2480,7 +2500,7 @@ class ArchitecturalWebGL2Engine {
         }
       }
       // Put IfcSpace volumes BEFORE transparent walls in transTris
-      if(g)append(transTris,spTris);else transTris.unshift(...spTris);
+      if(g)append(transTris,spTris);else for(let i=spTris.length;i>0;i-=30000)transTris.unshift(...spTris.slice(Math.max(0,i-30000),i));
     }
 
 
@@ -2571,17 +2591,17 @@ class ArchitecturalWebGL2Engine {
         drawTex(floor2DBuf, floor2DCount, mvp, 0.94, texFloor2D);
       } else {
         for (const fm of floorMeshes) {
-          const fTex = floorTexMap[fm.mat] || floorTexMap.parquet;
+          const fTex = getFloorTexture(Textures.resolveKey(fm.mat));
           if (fTex) drawTex(fm.buf, fm.count, mvp, 1.0, fTex, true);
         }
       }
     }
 
     gl.useProgram(progLit);
-    gl.uniformMatrix4fv(gl.getUniformLocation(progLit,"uMVP"),false,mvp);
-    gl.uniform3fv(gl.getUniformLocation(progLit,"uEye"),new Float32Array(eye));
-    gl.uniform1f(gl.getUniformLocation(progLit,"uStudio"),studio?1:0);
-    gl.uniform1f(gl.getUniformLocation(progLit,"uFlat"), thermalMode3D ? 1.0 : 0.0);
+    gl.uniformMatrix4fv(uniformSlot(gl,progLit,"uMVP"),false,mvp);
+    gl.uniform3fv(uniformSlot(gl,progLit,"uEye"),new Float32Array(eye));
+    gl.uniform1f(uniformSlot(gl,progLit,"uStudio"),studio?1:0);
+    gl.uniform1f(uniformSlot(gl,progLit,"uFlat"), thermalMode3D ? 1.0 : 0.0);
     const aPos=gl.getAttribLocation(progLit,"aPos"), aNorm=gl.getAttribLocation(progLit,"aNorm"), aCol=gl.getAttribLocation(progLit,"aCol");
     const drawLitBuf = (buf, cnt, mode) => {
       if (!buf || cnt <= 0) return;
@@ -2618,7 +2638,7 @@ class ArchitecturalWebGL2Engine {
     const x = wx, y = wz, z = -wy;
     const w = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
     if (w <= 0.1) return null;
-    const r = canvas.getBoundingClientRect();
+    const r = overlayBounds||canvas.getBoundingClientRect();
     return { x: ((mvp[0]*x+mvp[4]*y+mvp[8]*z+mvp[12])/w*0.5+0.5)*r.width, y: (0.5-(mvp[1]*x+mvp[5]*y+mvp[9]*z+mvp[13])/w*0.5)*r.height };
   }
 
@@ -2658,7 +2678,11 @@ class ArchitecturalWebGL2Engine {
     }
     return false;
   }
-  function render3DOverlayPills(mvp) {
+  let overlayBounds=null;
+  function render3DOverlayPills(mvp){
+    try{overlayBounds=canvas.getBoundingClientRect();return composeOverlay(mvp)}finally{overlayBounds=null}
+  }
+  function composeOverlay(mvp) {
     const box = document.getElementById("overlay3DLabels");
     if (!box) return;
     const st = ProjectStore.state, sel = ProjectStore.selected;
@@ -2801,14 +2825,26 @@ class ArchitecturalWebGL2Engine {
     }
     const fits=(x,y,w,h)=>x>w/2&&x<bounds.width-w/2&&y>h/2&&y<bounds.height-h/2&&
       !reserved.some(a=>Math.abs(a.x-x)<(a.w+w)/2+2&&Math.abs(a.y-y)<(a.h+h)/2+2);
-    // Anchor inside the volume, close to the open top. On narrow rooms reduce text rather than moving the point.
+    // Lascia spazio alle quote più esterne prima di collocare le etichette dei vani.
+    const fixedLabels=[];
+    if(bounds.width<=540&&!picked.length&&showWallLabels&&!review&&!thermalMode3D){
+      const ordered=wallTags.slice().sort((a,b)=>a.pMid.y-b.pMid.y);
+      for(const list of [ordered,ordered.slice().reverse()]){
+        for(const tag of list){
+          const {x,y}=tag.pMid;
+          if(!fits(x,y,74,74))continue;
+          const slot={x,y,w:74,h:74};
+          fixedLabels.push(slot);reserved.push(slot);break;
+        }
+      }
+    }
     if(!review&&movingCut>=0&&(picked.length||showRoomLabels||thermalMode3D)){
       const list=thermalMode3D?rooms:[...picked,...rooms.filter(r=>showRoomLabels&&!measured.has(r.id))];
       for(const rm of list){
         const selected=measured.has(rm.id),spot=Utils.roomAnchor(rm);
         const p=projectToScreen3D(spot.x,spot.y,Math.min(movingCut,rm.height||st.roomHeight)*.76,mvp);
         if(!p)continue;
-        const {x,y}=p,code=Security.escHtml(rm.code||'Vano'),name=Security.escHtml(rm.use||'');
+        let {x,y}=p;const code=Security.escHtml(rm.code||'Vano'),name=Security.escHtml(rm.use||'');
         let sub='';
         if(thermalMode3D){
           const m=Utils.computeRoomNetArea(rm,st.walls,st.columns);
@@ -2835,7 +2871,18 @@ class ArchitecturalWebGL2Engine {
             w=Math.max(63,short.length*6.3+16);
           }
         }
-        if(!fits(x,y,w,h))continue;
+        // Se due etichette si sovrappongono, sposta la più piccola al posto libero più vicino.
+        if(!fits(x,y,w,h)){
+          if(x<0||y<0||x>bounds.width||y>bounds.height)continue;
+          let best=null,dist=Infinity;
+          for(let dy=-100;dy<=100;dy+=5)for(let dx=-100;dx<=100;dx+=5){
+            const d=dx*dx+dy*dy;
+            if(d<dist&&fits(x+dx,y+dy,w,h)){dist=d;best=[x+dx,y+dy]}
+          }
+          if(!best)continue;
+          if(dist>324)svgLines.push('<line x1="'+x+'" y1="'+y+'" x2="'+best[0]+'" y2="'+best[1]+'" stroke="#21465a" stroke-width="1.25" stroke-dasharray="3 2"/>');
+          [x,y]=best;
+        }
         reserved.push({x,y,w,h});
         htmlPills+='<div class="dim3d-pill room-3d'+(selected?' measured':'')+'" data-room-tap="'+Security.escAttr(rm.id)+'" style="left:'+x.toFixed(2)+'px;top:'+y.toFixed(2)+'px"><span class="r-code">'+short+'</span>'+(compact?'':'<span class="r-use">'+name+'</span>')+sub+dot7+'</div>';
       }
@@ -2845,7 +2892,7 @@ class ArchitecturalWebGL2Engine {
         if (w.wallType !== "external") continue;
         const v = Utils.wallVec(w), outNx = -v.nx * w.innerSide, outNy = -v.ny * w.innerSide;
         const exp = Utils.cardinalFromNormal(outNx, outNy, st.northDeg || 0);
-        const spE = projectToScreen3D((w.x1+w.x2)/2 + outNx*0.35, (w.y1+w.y2)/2 + outNy*0.35, w.height * 0.60, mvp);
+        const spE = projectToScreen3D((w.x1+w.x2)/2 + outNx*0.35 + v.nx*Utils.getWallOffsets(w).dOut, (w.y1+w.y2)/2 + outNy*0.35 + v.ny*Utils.getWallOffsets(w).dOut, w.height * 0.60, mvp);
         if (spE) htmlPills += `<span class="dim3d-pill exp-tag" style="left:${spE.x.toFixed(1)}px;top:${spE.y.toFixed(1)}px;">🧭 ${exp.code} (${exp.azimutDeg}°)</span>`;
       }
     }
@@ -2870,7 +2917,7 @@ class ArchitecturalWebGL2Engine {
       for (const op of st.openings) {
         const w = ProjectStore.getWallById(op.hostWallId); if (!w) continue;
         const v = Utils.wallVec(w), midA = op.distanceFromStart + op.width / 2;
-        const sp = projectToScreen3D(w.x1 + v.ux * midA, w.y1 + v.uy * midA, (OpeningReview.view(op)._revState === "none" ? w.height * 0.5 : OpeningReview.view(op).zElevation + OpeningReview.view(op).height * 0.55), mvp);
+        const sp = projectToScreen3D(Utils.getWallFaces(w).in1.x + v.ux * midA, Utils.getWallFaces(w).in1.y + v.uy * midA, (OpeningReview.view(op)._revState === "none" ? w.height * 0.5 : OpeningReview.view(op).zElevation + OpeningReview.view(op).height * 0.55), mvp);
         if (!sp) continue;
         const stInfo = OpeningReview.styleOf(op);
         reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill rev-pill" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;background:${stInfo.badgeBg};border-color:${stInfo.stroke2D};color:#fff;" data-review="${Security.escAttr(op.id)}">${Security.escHtml(stInfo.short)} ${op.width.toFixed(2)}m</button>`;
@@ -2948,7 +2995,7 @@ class ArchitecturalWebGL2Engine {
           reserved.push({...sp,w:94,h:42});htmlPills += `<button class="dim3d-pill op-tag obj-dim" style="left:${sp.x.toFixed(1)}px;top:${sp.y.toFixed(1)}px;border-color:#facc15;color:#fef08a;" data-inspect="1"><span class="op-code">${Security.escHtml(mainTitle)}</span>${sub ? `<span class="op-dim">${Security.escHtml(sub)}</span>` : ""}</button>`;
         }
         if (p.wall) {
-          const wv = Utils.wallVec(p.wall), offIn = 0.08 * (p.wall.innerSide || 1);
+          const wv = Utils.wallVec(p.wall), offIn = Utils.getWallMountedOffset(p.wall,obj.side,.08);
           const dL = Math.max(0, obj.distanceFromStart || 0), dR = Math.max(0, wv.len - dL);
           const zEl = Utils.clamp(obj.zElevation || 1.0, 0.25, p.wall.height - 0.20);
           if (dL > 0.06) {
@@ -2992,6 +3039,7 @@ class ArchitecturalWebGL2Engine {
     if (pY) htmlPills += `<span class="axis3d-lbl" style="left:${pY.x.toFixed(1)}px;top:${pY.y.toFixed(1)}px;color:#22c55e;">Y</span>`;
     if (pZ) htmlPills += `<span class="axis3d-lbl" style="left:${pZ.x.toFixed(1)}px;top:${pZ.y.toFixed(1)}px;color:#3b82f6;">Z</span>`;
     }
+    for(const slot of fixedLabels)reserved.splice(reserved.indexOf(slot),1);
     // Fixed world anchors. A card never hops between candidate screen positions.
     for(const tag of [...wallTags,...cards]){
       const {w,pStart:a,pEnd:b,pMid:{x,y},len,room}=tag;
@@ -3017,12 +3065,12 @@ class ArchitecturalWebGL2Engine {
   }
   function drawTex(buf,cnt,mvp,alpha,tex,floor=false) {
     if (!progTex || !buf || cnt <= 0 || !tex) return;
-    gl.useProgram(progTex); gl.uniformMatrix4fv(gl.getUniformLocation(progTex,"uMVP"),false,mvp); gl.uniform1f(gl.getUniformLocation(progTex,"uAlpha"),alpha);
+    gl.useProgram(progTex); gl.uniformMatrix4fv(uniformSlot(gl,progTex,"uMVP"),false,mvp); gl.uniform1f(uniformSlot(gl,progTex,"uAlpha"),alpha);
     const mask=floor&&studio&&studioMask&&!thermalMode3D;
     if(mask){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,studioMask)}
-    gl.uniform3fv(gl.getUniformLocation(progTex,"uMap"),mask?maskUV:[0,0,0]);
-    gl.uniform1i(gl.getUniformLocation(progTex,"uMask"),mask?1:0);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(gl.getUniformLocation(progTex,"uTex"),0); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.uniform3fv(uniformSlot(gl,progTex,"uMap"),mask?maskUV:[0,0,0]);
+    gl.uniform1i(uniformSlot(gl,progTex,"uMask"),mask?1:0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(uniformSlot(gl,progTex,"uTex"),0); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
     const aP=gl.getAttribLocation(progTex,"aPos"), aU=gl.getAttribLocation(progTex,"aUV");
     if (aP >= 0) { gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,20,0); }
     if (aU >= 0) { gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU,2,gl.FLOAT,false,20,12); }
@@ -3085,13 +3133,18 @@ class ArchitecturalWebGL2Engine {
   });
 
   // DIRECT 3D OBJECT DRAGGING: Touch & drag on a selected 3D object moves it directly in 3D space (floor plane for furniture, wall plane for MEP)!
+  let firstHit23=null;
+  function tapHit23(pt){
+    const first=firstHit23;firstHit23=null;
+    return first&&first.x===pt.x&&first.y===pt.y?first.hit:hitPickables(pt.x,pt.y);
+  }
   new PointerController(canvas, {
     canRotateSelected: () => !!ProjectStore.getRotatableSelected(),
     onTwoFingerRotateStart() { const r=ProjectStore.getRotatableSelected(); if(r){ProjectStore.snapshot();rotStartDeg=r.getDeg();} },
     onTwoFingerRotate(d) { const r=ProjectStore.getRotatableSelected(); if(!r)return; const res=Utils.applyMagneticAngle(rotStartDeg+d,ProjectStore.angleSnapStep); r.setDeg(res.deg); Utils.showRotBadge(res.deg,res.snapped); ProjectStore.emit("rot3d"); },
     onWheelRotate: d => ProjectStore.rotateSelectedBy(d),
     resumeSingleAfterPinch: true,
-    onTwoFingerStart() { ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); drag3D = null; stretchGuide3D = null; },
+    onTwoFingerStart() { clearTimeout(parHold3D); firstHit23=null; ProjectStore.endCornerDrag(); ProjectStore.endWallDrag(); drag3D = null; stretchGuide3D = null; },
     onZoom(f){ orbit.dist=Utils.clamp(orbit.dist/f,1.2,160); render(); UI.positionMiniMenu(); },
     onWheelPan(dx, dy) {
       const rect = canvas.getBoundingClientRect();
@@ -3113,10 +3166,12 @@ class ArchitecturalWebGL2Engine {
       render(); UI.positionMiniMenu();
     },
     onSingleDown(pt) {
-      clearTimeout(parHold3D);
+      clearTimeout(parHold3D);firstHit23=null;
+      if(pt.button>0){drag3D=null;return}
       if(SurveyToolbar.placing()){drag3D=null;return}
       const sel = ProjectStore.selected;
       const hit = hitPickables(pt.x, pt.y);
+      firstHit23={x:pt.x,y:pt.y,hit};
       if (hit && hit.type === "wall") {
         const hw3 = ProjectStore.getWallById(hit.id);
         if (hw3 && hw3.wallType === "parapet") {
@@ -3163,6 +3218,10 @@ class ArchitecturalWebGL2Engine {
           if(!drag3D.edited){
             if(Math.hypot(pt.x-drag3D.startPx10.x,pt.y-drag3D.startPx10.y)<=5)return;
             ProjectStore.snapshot();
+            if(ProjectStore.selected?.type==='wall'){
+              if(ProjectStore.selectedWallIds.size>1)ProjectStore.beginMultiWallDrag(ProjectStore.selectedWallIds);
+              else ProjectStore.beginWallDrag(ProjectStore.selected.id);
+            }
           }
           const wx = g[0], wy = -g[2];drag3D.edited=true;
           if (drag3D.isCorner) {
@@ -3203,8 +3262,9 @@ class ArchitecturalWebGL2Engine {
               const hor=drag3D.horizontal10??=(Math.abs(ax)>=Math.abs(ay));
               const nx=multi?+hor:v.nx,ny=multi?+!hor:v.ny,t=ax*nx+ay*ny;
               stretchGuide3D={x0:drag3D.startX,y0:drag3D.startY,x1:drag3D.startX+t*nx,y1:drag3D.startY+t*ny,ux:nx*Math.sign(t),uy:ny*Math.sign(t),wallH:w.height||drag3D.wallH,parallel:true}
-            }
-            ProjectStore.moveSelectedDelta(wx - drag3D.lastX, wy - drag3D.lastY);
+              const step=(wx-drag3D.lastX)*nx+(wy-drag3D.lastY)*ny;
+              ProjectStore.moveSelectedDelta(nx*step,ny*step);
+            }else ProjectStore.moveSelectedDelta(wx - drag3D.lastX, wy - drag3D.lastY);
           }
           drag3D.lastX = wx; drag3D.lastY = wy;
         }
@@ -3229,7 +3289,7 @@ class ArchitecturalWebGL2Engine {
       if(SurveyToolbar.placing()){insertOnFace7(pt);return}
       if (draw3DMode) {
         const st = ProjectStore.state;
-        const hit = hitPickables(pt.x, pt.y);
+        const hit = tapHit23(pt);
         let picked = null;
         if (hit && (hit.type === "wall_endpoint" || hit.type === "room_vertex")) {
           picked = { x: +hit.cx.toFixed(3), y: +(-hit.cz).toFixed(3) };
@@ -3260,7 +3320,7 @@ class ArchitecturalWebGL2Engine {
         }
         return;
       }
-      const hit = hitPickables(pt.x, pt.y);
+      const hit = tapHit23(pt);
       if (typeof OpeningReview !== "undefined" && OpeningReview.active && hit && hit.type === "opening") {
         OpeningReview.cycleOpening(hit.id);
         return;
@@ -3273,7 +3333,7 @@ class ArchitecturalWebGL2Engine {
     },
     onDoubleTap(pt) {
       if(SurveyToolbar.placing()){insertOnFace7(pt);return}
-      const hit = hitPickables(pt.x, pt.y);
+      const hit = tapHit23(pt);
       if(hit?.type==="wall"){ProjectStore.toggleWallInMulti(hit.id);return}
       if(hit?.type==="electrical"){ProjectStore.setSelected({type:"electrical",id:hit.id},true);return}
       if(tapRoom(pt,hit))return;

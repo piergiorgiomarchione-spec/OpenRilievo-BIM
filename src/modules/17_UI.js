@@ -305,6 +305,7 @@ const UI = (() => {
       el_asc: `<rect x="5" y="3" width="22" height="18" ${sf}/><line x1="5" y1="3" x2="27" y2="21" ${sc}/><line x1="27" y1="3" x2="5" y2="21" ${sc}/><line x1="10" y1="3" x2="22" y2="3" stroke="#38bdf8" stroke-width="2.6"/>`,
       w_bnd: `<rect x="3" y="8" width="26" height="8" fill="rgba(148,163,184,0.4)"/><line x1="3" y1="16" x2="29" y2="16" stroke="#e2e8f0" stroke-width="1.6"/><line x1="3" y1="8" x2="29" y2="8" stroke="#ef4444" stroke-width="2.0" stroke-dasharray="6,2,1.5,2"/>`,
       shw_box: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/><polyline points="6,21 26,21 26,3" stroke="#38bdf8" stroke-width="2.6" fill="none"/>`,
+      bath: `<rect x="2" y="5" width="28" height="14" rx="4" ${sf}/><rect x="4" y="7" width="24" height="10" rx="4" ${sc}/><circle cx="8" cy="12" r="1.5" ${sc}/>`,
       shw_tray: `<rect x="6" y="3" width="20" height="18" ${sf}/><line x1="6" y1="3" x2="26" y2="21" ${sc}/><line x1="26" y1="3" x2="6" y2="21" ${sc}/>`,
       dr_70: mode==="scorrevole" ? `<line x1="4" y1="12" x2="28" y2="12" stroke="#94a3b8" stroke-dasharray="3,2"/><line x1="10" y1="12" x2="26" y2="12" stroke="#fbbf24" stroke-width="3"/>` : `<line x1="7" y1="20" x2="7" y2="5" stroke="#fbbf24" stroke-width="2"/><path d="M7 5 A15 15 0 0 1 22 20" ${sc} stroke-dasharray="3,2"/>`,
       tilt: '<rect x="3" y="3" width="26" height="18" stroke="#38bdf8" fill="none"/><path d="M3 7H29 M3 11H29 M3 15H29 M13 18H19" stroke="#7dd3fc"/>',
@@ -1703,6 +1704,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       const lat = s.lat ?? 42, lon = s.lon ?? 12;
       document.getElementById("scLat").value = s.lat ?? "";
       document.getElementById("scLon").value = s.lon ?? "";
+      if(s.comune&&s.tEst==null)document.getElementById("scTest").placeholder="Verifica e inserisci °C";
       document.getElementById("scHeatingInfo").textContent = s.zona ? "Periodo riscaldamento · " + SiteClimate.getHeatingText(s.zona) : "Seleziona un comune e verifica i dati prima del salvataggio.";
       scMapState.lat = lat; scMapState.lon = lon;
       if (zoomOpt) scMapState.zoom = zoomOpt;
