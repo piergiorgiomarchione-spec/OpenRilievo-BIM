@@ -60,7 +60,7 @@ const FeedbackHub = (() => {
       if(!await UI.askConfirm('Dettatura','Il servizio vocale del dispositivo può inviare audio a terzi. Avviare la dettatura?','Avvia'))return;
       if(UI.isPaMode()||!document.getElementById('modalFeedback').classList.contains('open'))return;
       fbRec = new SR();
-      fbRec.lang = "it-IT";
+      fbRec.lang = AppLocale.speechLang();
       fbRec.continuous = false;
       fbRec.interimResults = false;
       fbRec.onstart = () => {

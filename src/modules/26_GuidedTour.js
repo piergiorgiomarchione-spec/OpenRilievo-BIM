@@ -219,14 +219,16 @@ return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00
   step=k;
   const panel=by('orLesson');
   if(k>=6){
-   const [title,cmd,hint]=voiceSteps[k-6];
-   const desc=k===6?hint.replace('Tocca il microfono','In pianta, tocca il microfono'):hint;
-   panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 8 · Esempio vocale</span><progress max="8" value="'+(k+1)+'"></progress>'+
+   const english=typeof AppLocale!=="undefined"&&AppLocale.isEnglish();
+   const stepsEN=[['Use the microphone','Create room 4 by 3 metres','In plan view, tap the microphone and dictate four by three metres to draw a 12 m² room.'],['Add a window','Add window 140 by 160 centimetres on wall 1.1','Say the dimensions in centimetres and the wall code one point one. Check the preview before applying.']];
+   const [title,cmd,hint]=(english?stepsEN:voiceSteps)[k-6];
+   const desc=k===6&&!english?hint.replace('Tocca il microfono','In pianta, tocca il microfono'):hint;
+   panel.innerHTML='<span id="tourStepBadge">'+(english?'Step ':'Passo ')+(k+1)+(english?' / 8 · Voice example':' / 8 · Esempio vocale')+'</span><progress max="8" value="'+(k+1)+'"></progress>'+
     '<svg class="scene" viewBox="0 0 310 184" aria-label="Stanza di quattro metri per tre'+(k===7?' con finestra sulla parete 1.1':'')+'" role="img">'+
     '<path d="M37 24H205V150H37Z" stroke="#1b374b" stroke-width="7" fill="#fff"/><g text-anchor="middle" fill="#153b53" font-size="13"><text x="121" y="14">4,00 m</text><text x="17" y="86" transform="rotate(-90 17 86)">3,00 m</text><text x="121" y="80" font-size="20" font-weight="bold">12 m²</text><text x="121" y="173">1.1</text>'+
     (k===7?'<g stroke="#008778"><rect x="91.6" y="145" width="58.8" height="10" fill="#d4fff9" stroke-width="2"/><path d="M92 150H150M121 145V155"/></g><text x="121" y="130" fill="#00685b">140 × 160 cm</text>':'')+
     '</g><circle cx="264" cy="94" r="32" fill="#d2faf3" stroke="#068373" stroke-width="2"/><text x="264" y="105" text-anchor="middle" font-size="30">🎤</text></svg>'+
-    '<h3>'+title+'</h3><div class="prSay">«'+cmd+'»</div><p>'+desc+'</p><button id="btnTourNext" class="orGo">'+lessons[k][2]+'</button><button id="btnTourPrev">Indietro</button>';
+    '<h3>'+title+'</h3><div class="prSay">«'+cmd+'»</div><p>'+desc+'</p><button id="btnTourNext" class="orGo">'+(english?(k===7?'Finish':'Next →'):lessons[k][2])+'</button><button id="btnTourPrev">'+(english?'Back':'Indietro')+'</button>';
    by('btnTourNext').onclick=()=>k===7?close():render(7);
    by('btnTourPrev').onclick=()=>render(k-1);
    dialog.scrollTop=0;by('btnTourNext').focus({preventScroll:true});return

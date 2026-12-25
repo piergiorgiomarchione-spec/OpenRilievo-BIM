@@ -224,6 +224,7 @@ function parts(e){
  ['t',center,label,size,a>Math.PI/2?a-Math.PI:a<=-Math.PI/2?a+Math.PI:a]]}
 }
 function docfa(f,scale,paper,polys){
+ if(typeof AppLocale!=="undefined"&&AppLocale.isEnglish())throw Error("DOCFA export is disabled in the English edition.");
  const [w,h]=(paper==='A3'?[26,40.5]:[19.5,23.5]).map(x=>x*scale/100);
  const E=[],walls=masonry(f),[x,y,X,Y]=bbox([...walls.flat(2),...polys.flatMap(o=>o.p)]);
  const dx=(w-X-x)/2,dy=(h-Y-y)/2,at=([x,y])=>[x+dx,y+dy],u=scale/100;

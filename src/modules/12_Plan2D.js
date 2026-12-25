@@ -387,6 +387,10 @@ const Plan2D = (() => {
   function rr(x, y, w, h, rad) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,w,h,rad); else ctx.rect(x,y,w,h); }
 
   function render() {
+    if(qrPreview&&(qrPreview.state!==ProjectStore.state||qrPreview.floorId!==ProjectStore.state.activeFloorId)){
+      qrPreview=null;document.getElementById("app")?.classList.remove("room-placement-active");
+      document.getElementById("quickRoomHud").style.display="none";
+    }
     const prev=frameRect;
     try{frameRect=canvas.getBoundingClientRect();return renderPlanFrame()}finally{frameRect=prev}
   }
@@ -2501,15 +2505,12 @@ const Plan2D = (() => {
         }
       }
       if (qrPreview) {
-        // Clicking any wall switches the Quick Room Preview to attach to that wall!
-        for (const w of st.walls) {
-          if (Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2).dist < Math.max(20 / cam.scale, w.thickness * 1.4)) {
-            updateQuickRoomPreviewWall(w.id, qrPreview.sideSign);
-            return;
-          }
-        }
-        dragState = { mode: "pan" };
-        return;
+        // Prefer the nearest wall by geometric distance, not array order.
+        const chosen=st.walls.map(w=>({w,d:Utils.projectPointOnSegment(wpt.x,wpt.y,w.x1,w.y1,w.x2,w.y2).dist}))
+          .filter(({w,d})=>d<Math.max(20/cam.scale,w.thickness*1.4))
+          .sort((a,b)=>a.d-b.d)[0];
+        if(chosen){updateQuickRoomPreviewWall(chosen.w.id,1);return;}
+        dragState={mode:"pan"};return;
       }
       if (tool === "bg-rectify" && bgRectPts && bgRectPts.length === 4) {
         let bestI = -1, bestD = 32;
@@ -3101,54 +3102,62 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
   }
 
   function updateQuickRoomPreviewWall(wallId, sideSign = 1) {
-    const w = ProjectStore.getWallById(wallId);
-    if (!w || !qrPreview) return;
-    const v = Utils.wallVec(w);
-    const outNx = -v.nx * w.innerSide * sideSign, outNy = -v.ny * w.innerSide * sideSign;
-    const p0 = { x: w.x1, y: w.y1 };
-    const p1 = { x: +(w.x1 + v.ux * qrPreview.L).toFixed(3), y: +(w.y1 + v.uy * qrPreview.L).toFixed(3) };
-    const p2 = { x: +(p1.x + outNx * qrPreview.P).toFixed(3), y: +(p1.y + outNy * qrPreview.P).toFixed(3) };
-    const p3 = { x: +(p0.x + outNx * qrPreview.P).toFixed(3), y: +(p0.y + outNy * qrPreview.P).toFixed(3) };
-    qrPreview.hostWallId = w.id;
-    qrPreview.sideSign = sideSign;
-    qrPreview.poly = [p0, p1, p2, p3];
-    const lbl = document.getElementById("qrHudLbl");
-    if (lbl) lbl.textContent = `⚡ ${qrPreview.code} su Parete ${w.wallCode || ""}`;
+    const w=ProjectStore.getWallById(wallId);
+    if(!w||!qrPreview)return;
+    const plan=ProjectStore.planAdjacentRoom(w.id,{depth:qrPreview.P,sideSign,use:qrPreview.use,code:qrPreview.code});
+    qrPreview.hostWallId=w.id;
+    qrPreview.sideSign=sideSign;
+    qrPreview.L=+Utils.wallVec(w).len.toFixed(3);
+    qrPreview.poly=plan.ok?plan.netPoly:[];
+    qrPreview.plan=plan;
+    const label=document.getElementById("qrHudLbl"),confirm=document.getElementById("btnQrConfirm");
+    if(label){
+      label.style.whiteSpace="normal";label.style.overflowWrap="anywhere";
+      label.textContent=plan.ok?`${qrPreview.code} · ${AppLocale.isEnglish()?"Wall":"Parete"} ${w.wallCode||""} · ${plan.span.toFixed(2)}×${plan.depth.toFixed(2)} m`:plan.message;
+    }
+    if(confirm)confirm.disabled=!plan.ok;
     render();
   }
   function startQuickRoomPreview(cfg) {
-    const st = ProjectStore.state;
-    const sel = ProjectStore.selected;
-    let hostW = (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) ? ProjectStore.getWallById(sel.id) : null;
-    if (!hostW) hostW = st.walls.find(w => w.wallType === "external") || st.walls[0];
-    if(!hostW)return Utils.toast("Disegna prima una parete.");
-    qrPreview = { ...cfg, hostWallId: hostW.id, sideSign: 1, poly: [] };
-    document.getElementById("quickRoomHud").style.display = "flex";
-    updateQuickRoomPreviewWall(hostW.id, 1);
-    Utils.toast("⚡ Anteprima attiva: tocca un altro muro per spostarla, poi premi ✓ Conferma!", 3200);
+    const st=ProjectStore.state, sel=ProjectStore.selected;
+    let hostW=(sel&&(sel.type==="wall"||sel.type==="wall_endpoint"))?ProjectStore.getWallById(sel.id):null;
+    if(!hostW)hostW=st.walls.find(w=>w.wallType==="external"&&!w.arcGroupId)||st.walls.find(w=>w.wallType!=="parapet"&&!w.arcGroupId);
+    if(!hostW){Utils.toast("Disegna prima una parete rettilinea.");return false;}
+    qrPreview={...cfg,hostWallId:hostW.id,sideSign:1,poly:[],state:st,floorId:st.activeFloorId};
+    document.getElementById("app")?.classList.add("room-placement-active");
+    document.getElementById("quickRoomHud").style.display="flex";
+    updateQuickRoomPreviewWall(hostW.id,1);
+    Utils.toast("⚡ Tocca una parete: la larghezza del vano segue il muro selezionato. Premi ✓ Conferma.",3200);
+    return true;
   }
   function flipQuickRoomPreview() {
-    if (!qrPreview) return;
-    updateQuickRoomPreviewWall(qrPreview.hostWallId, -qrPreview.sideSign);
+    if(!qrPreview)return;
+    updateQuickRoomPreviewWall(qrPreview.hostWallId,-qrPreview.sideSign);
   }
   function cancelQuickRoomPreview() {
-    qrPreview = null;
-    document.getElementById("quickRoomHud").style.display = "none";
+    qrPreview=null;
+    document.getElementById("app")?.classList.remove("room-placement-active");
+    document.getElementById("quickRoomHud").style.display="none";
+    const confirm=document.getElementById("btnQrConfirm");
+    if(confirm)confirm.disabled=false;
     render();
   }
   function confirmQuickRoomPreview() {
-    if (!qrPreview || !qrPreview.poly || qrPreview.poly.length !== 4) return;
-    const st = ProjectStore.state;
-    ProjectStore.snapshot(); st.isDemo = false;
-    const rNum = (st.rooms || []).length + 1;
-    const codeDone = qrPreview.code;
-    const res = ProjectStore.addRoomWithSharedWalls(qrPreview.poly, {
-      rNum, code: qrPreview.code, use: qrPreview.use, mat: qrPreview.mat, H: qrPreview.H
+    if(!qrPreview)return;
+    if(qrPreview.state!==ProjectStore.state||qrPreview.floorId!==ProjectStore.state.activeFloorId){cancelQuickRoomPreview();return;}
+    if(!qrPreview.plan?.ok)return;
+    const st=ProjectStore.state,codeDone=qrPreview.code;
+    const res=ProjectStore.addAdjacentRoom(qrPreview.hostWallId,{
+      depth:qrPreview.P,sideSign:qrPreview.sideSign,
+      rNum:ProjectStore.nextRoomNumber(),code:qrPreview.code,use:qrPreview.use,mat:qrPreview.mat,H:qrPreview.H
     });
+    if(!res.ok){Utils.toast(res.message);updateQuickRoomPreviewWall(qrPreview.hostWallId,qrPreview.sideSign);return;}
+    st.isDemo=false;
+    res.room.origin="typed_room";res.room.verifiedState="measured";res.room.heightVerified="measured";
     cancelQuickRoomPreview();
     ProjectStore.emit("quick_room");
     Plan2D.fitView();
-    Utils.toast(`✅ ${codeDone} aggiunto con muro condiviso (${res && res.sharedCount ? "tramezzo 10cm automatico" : "perimetro pulito"})!`);
+    Utils.toast(`✅ ${codeDone} · ${res.span.toFixed(2)}×${res.depth.toFixed(2)} m · muro condiviso`);
   }
 
   function commitWallByDir(ux, uy) {

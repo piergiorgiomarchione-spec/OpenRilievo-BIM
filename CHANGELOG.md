@@ -1,3 +1,22 @@
+## v1.0.27 · DICEMBRE 2026
+
+- Foto Parete: rilevamento a risoluzione adattiva dei corpi scaldanti, verifica delle cornici, placche e quadri elettrici; proposte incerte da controllare.
+- Mantiene la parete condivisa dei vani adiacenti, i comandi IT/EN e il modulo Whisper offline della versione precedente.
+- [Note, controlli e limiti](docs/v1.0.27.md).
+
+## v1.0.26 · DICEMBRE 2026
+
+- Vani adiacenti: parete condivisa unica, larghezza adattata alla parete selezionata, anteprima e annullamento.
+- Interpretazione dei comandi tecnici IT/EN più robusta; dettatura opzionale Whisper locale separata, con conferma testuale.
+- Foto Parete: correzione contorno delle portefinestre, radiatori e placche, riconoscimento automatico al tocco e quote da verificare.
+- [Note, controlli e limiti](docs/v1.0.26.md).
+
+## v1.0.25 · 25 dicembre 2026
+
+- Ripristinata la coerenza del manifesto SHA-256, inclusi i documenti di audit.
+- Modalità internazionale **beta**: selezione EN, comandi metrici in inglese, dettatura Web Speech `en-GB` quando consentita e supportata; DOCFA disponibile solo nella modalità italiana. L’interfaccia specialistica resta in parte italiana.
+- [Note, comandi e limiti](docs/v1.0.25.md).
+
 ## v1.0.24 · 21 dicembre 2026
 
 - Controlli sui file salvati, esportazioni IFC e DXF, interazioni, foto e comandi vocali.

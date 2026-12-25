@@ -24,15 +24,30 @@ const SurveyFlow=(()=>{
      consent.remove();
      if(!d.open||consent.returnValue!=="yes"||UI.isPaMode?.())return;
      d.rec?.abort();let r;try{r=d.rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)()}catch{by("sfMessage").textContent="Dettatura non disponibile";return}
-     r.lang="it-IT";r.interimResults=true;
+     r.lang=AppLocale.speechLang();r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+     // A provisional number must never unlock the geometric confirmation.
+     input.value="";input.dispatchEvent(new Event("input"));let final=false,edited=false,last="";
+     const results=[];
      r.onresult=e=>{
-       if(!d.open||r!==d.rec)return;
-       const t=e.results[0][0].transcript;
-       input.value=cb?cb(t):t;input.scrollLeft=input.scrollWidth;
+       if(!d.open||r!==d.rec||final)return;
+       if(input.value!==last)edited=true;
+       const from=Number.isInteger(e.resultIndex)?e.resultIndex:0;
+       for(let i=from;i<e.results.length;i++)results[i]=e.results[i];
+       results.length=e.results.length;
+       const rows=results.filter(Boolean),t=rows.map(res=>String(res[0]?.transcript||"").trim()).filter(Boolean).join(" ");
+       by("sfMessage").textContent="🎙 "+t;
+       if(!t||rows.length!==results.length||rows.some(res=>!res.isFinal))return;
+       final=true;
+       if(edited){by("sfMessage").textContent="Controlla il valore che hai digitato.";return;}
+       const top=cb?cb(t):t;
+       const uncertain=rows.some(res=>{const c=Number(res[0]?.confidence);return Number.isFinite(c)&&c>0&&c<.7;});
+       const conflict=rows.some(res=>Array.from(res).slice(1).some(a=>{const x=cb?cb(a.transcript):a.transcript,c=Number(a.confidence),topC=Number(res[0]?.confidence);return x!==(cb?cb(res[0].transcript):res[0].transcript)&&!(c>0&&topC-c>.2);}));
+       input.value=uncertain||conflict?"":top;last=input.value;input.scrollLeft=input.scrollWidth;
+       by("sfMessage").textContent=uncertain||conflict?"Misura incerta: riscrivi il valore in metri prima di confermare.":"Verifica il valore ottenuto: "+t;
        input.dispatchEvent(new Event("input"));
      };
-     r.onerror=()=>{if(d.open&&r===d.rec)by("sfMessage").textContent="Voce non disponibile. Digita il dato."};
-     r.onend=()=>b.textContent="🎙 Parla";
+     r.onerror=()=>{final=true;if(d.open&&r===d.rec)by("sfMessage").textContent="Voce non disponibile. Digita il dato."};
+     r.onend=()=>{b.textContent="🎙 Parla";if(d.open&&r===d.rec&&!final)by("sfMessage").textContent="Trascrizione incompleta. Digita il dato.";};
      b.textContent="In ascolto…";try{r.start()}catch{b.textContent="🎙 Parla";by("sfMessage").textContent="Dettatura non disponibile. Scrivi il dato."}
    };
  }
@@ -190,33 +205,52 @@ const SurveyFlow=(()=>{
    }
    by("sfDone").onclick=()=>save();by("sfMap").onclick=()=>save("btnSiteClimate");by("sfPdf").onclick=()=>save("btnBgPlanModal");
  }
- function adjacent(w,L,P,txt){
-   const len=Utils.wallVec(w).len, d=panel("Parete "+w.wallCode+" · "+len.toFixed(2)+" m",`
-    <label>Profondità netta in metri<input id="sfDepth" inputmode="decimal" placeholder="Quanto è profondo il vano?"></label>
-    <details><summary>Usa solo una parte della parete</summary>
-    <label>Lunghezza in metri<input id="sfSpan" inputmode="decimal"></label>
-    <label>Distanza dal primo spigolo in metri<input id="sfOffset" value="0" inputmode="decimal"></label></details>
-    <canvas id="sfPreview" width="600" height="230" aria-label="Schema del muro e del vano adiacente"></canvas>
-    <strong id="sfArea"></strong><button class="go" id="sfConfirm">Conferma vano</button>`);
-   const depth=by("sfDepth"),span=by("sfSpan"),offset=by("sfOffset"),confirmBtn=by("sfConfirm");
-   depth.value=P??"";span.value=L;mic(d,"sfDepth",t=>VoiceCmd.normalizeSpokenItalian(t).replace(/\s*(?:metr[io]|m)$/i,""));
-   const num=e=>Number(e.value.replace(",","."));
+ function adjacent(w,L,P,txt,config={}){
+   if(by("surveyFlow"))return;
+   const en=AppLocale.isEnglish();
+   const label=(it,eng)=>en?eng:it;
+   const originalState=ProjectStore.state, originalFloor=originalState.activeFloorId;
+   const candidates=originalState.walls.filter(w=>w.wallType!=="parapet"&&!w.arcGroupId);
+   if(!candidates.length){Utils.toast(label("Nessuna parete rettilinea disponibile","No straight wall available"));return;}
+   const d=panel(label("Vano adiacente · muro condiviso","Adjacent room · shared wall"),`
+    <label>${label("Parete di appoggio","Host wall")}<select id="sfWall"></select></label>
+    <label>${label("Profondità netta in metri","Net depth in metres")}<input id="sfDepth" inputmode="decimal" placeholder="${label("Quanto è profondo il vano?","How deep is the room?")}"></label>
+    <label>${label("Lato di appoggio","Wall side")}<select id="sfSide"><option value="1">${label("Verso l’esterno della parete","Outside wall")}</option><option value="-1">${label("Lato opposto","Opposite side")}</option></select></label>
+    <details id="sfPartial"><summary>${label("Usa solo una parte della parete","Use only part of the wall")}</summary>
+    <label>${label("Lunghezza in metri","Length in metres")}<input id="sfSpan" inputmode="decimal"></label>
+    <label>${label("Distanza dal primo spigolo in metri","Distance from first corner in metres")}<input id="sfOffset" value="0" inputmode="decimal"></label></details>
+    <canvas id="sfPreview" width="600" height="230" aria-label="${label("Schema del muro e del vano adiacente","Shared wall and adjacent room diagram")}"></canvas>
+    <strong id="sfArea"></strong><button class="go" id="sfConfirm">${label("Conferma vano","Confirm room")}</button>`);
+   const choice=by("sfWall"),side=by("sfSide"),depth=by("sfDepth"),span=by("sfSpan"),offset=by("sfOffset"),partial=by("sfPartial"),confirmBtn=by("sfConfirm");
+   const empty=document.createElement("option");empty.value="";empty.textContent=label("Scegli una parete","Choose a wall");choice.add(empty);
+   for(const c of candidates){const option=document.createElement("option");option.value=c.id;option.textContent=label("Parete","Wall")+" "+c.wallCode+" · "+Utils.wallVec(c).len.toFixed(3)+" m";choice.add(option);}
+   choice.value=w?.id||"";
+   depth.value=P??"";mic(d,"sfDepth",t=>{const n=AppLocale.isEnglish()?VoiceCmd.normalizeEnglishNumbers(t):VoiceCmd.normalizeSpokenItalian(t);const v=VoiceCmd.parseStrictMeasure(n||"",25);return v.ok&&v.found?String(v.value):t});
+   const num=e=>e.value.trim()===""?NaN:Number(e.value.replace(",","."));
+   const getHost=()=>ProjectStore.state===originalState&&ProjectStore.state.activeFloorId===originalFloor?ProjectStore.getWallById(choice.value):null;
+   function resetSpan(){const host=getHost();span.value=host?+Utils.wallVec(host).len.toFixed(3):"";offset.value="0";}
+   function proposal(){const host=getHost();if(!host)return {ok:false,message:label("Scegli una parete sul piano attivo.","Choose a wall on the current floor.")};
+      const len=Utils.wallVec(host).len;
+      return ProjectStore.planAdjacentRoom(host.id,{span:partial.open?num(span):null,offset:partial.open?num(offset):0,depth:num(depth),sideSign:Number(side.value),...config});}
    function preview(){
-     const a=num(span),b=num(depth),o=num(offset),can=by("sfPreview"),ctx=can.getContext("2d");ctx.clearRect(0,0,600,230);
-     const valid=a>=.3&&o>=0&&a+o<=len+.001&&b>=.3&&b<=100;confirmBtn.disabled=!valid;
-     const k=Math.min(530/len,175/(valid?b:1));ctx.fillStyle="#0e7490";ctx.fillRect(25,202,len*k,9);
-     ctx.font="20px sans-serif";ctx.fillText("A",10,225);ctx.fillText("B",35+len*k,225);
-     if(valid){ctx.fillStyle="#60a5fa55";ctx.fillRect(25+o*k,202-b*k,a*k,b*k);ctx.strokeStyle="#2563eb";ctx.strokeRect(25+o*k,202-b*k,a*k,b*k);}
-     by("sfArea").textContent=valid?`${a.toFixed(2)} × ${b.toFixed(2)} m · ${(a*b).toFixed(2)} m² netti`:"Controlla le misure. Il segmento A–B indica la parete.";
+     const host=getHost(),len=host?Utils.wallVec(host).len:0,can=by("sfPreview"),ctx=can.getContext("2d");ctx.clearRect(0,0,600,230);
+     const plan=proposal(),valid=plan.ok;confirmBtn.disabled=!valid;
+     if(len>0){
+       const k=Math.min(530/len,175/(valid?plan.depth:1));const y=Number(side.value)===-1?28:202,direction=Number(side.value)===-1?1:-1;
+       ctx.fillStyle="#0e7490";ctx.fillRect(25,y-4,len*k,9);
+       ctx.font="20px sans-serif";ctx.fillText("A",10,225);ctx.fillText("B",Math.min(570,35+len*k),225);
+       if(valid){const y2=y+direction*plan.depth*k;ctx.fillStyle="#60a5fa55";ctx.fillRect(25+plan.offset*k,Math.min(y,y2),plan.span*k,Math.abs(y-y2));ctx.strokeStyle="#2563eb";ctx.strokeRect(25+plan.offset*k,Math.min(y,y2),plan.span*k,Math.abs(y-y2));}
+     }
+     by("sfArea").textContent=valid?`${plan.span.toFixed(3)} × ${plan.depth.toFixed(3)} m · ${(plan.span*plan.depth).toFixed(2)} m² ${label("netti","net")}`:plan.message;
    }
-   d.oninput=preview;preview();
-   confirmBtn.onclick=()=>{const r=VoiceCmd.run(txt,{confirmed:true,id:w.id,span:num(span),depth:num(depth),offset:num(offset)});if(r.ok)d.close();else by("sfMessage").textContent=r.message||"Controlla la parete selezionata."};
+   resetSpan();choice.onchange=()=>{resetSpan();side.value="1";preview()};partial.ontoggle=()=>{if(!partial.open)resetSpan();preview()};d.oninput=preview;preview();
+   confirmBtn.onclick=()=>{const plan=proposal();if(!plan.ok){preview();return;}const r=VoiceCmd.run(txt,{confirmed:true,id:plan.hostId,span:plan.span,depth:plan.depth,offset:plan.offset,sideSign:plan.sideSign});if(r.ok)d.close();else by("sfMessage").textContent=r.message||label("Controlla la parete selezionata.","Check the selected wall.");};
  }
  function chips(){
    if(typeof GuidedTour!=="undefined")GuidedTour.showFeatureHint("voice11","Tocca un suggerimento azzurro per preparare il testo, poi premi ▶. Puoi prima correggere misure e parete.");
    const bar=by("cmdChips");bar.querySelectorAll(".contextCmd").forEach(e=>e.remove());
    const w=VoiceCmd.findWallByCode("",false).wall;
-   const examples=w?["Aggiungi vano su parete "+w.wallCode,"Finestra 100x140 su parete "+w.wallCode]:ProjectStore.state.rooms.length?["Pavimento in parquet","Pavimento in ceramica","Passa al 3D"]:["Disegna stanza 4x3","Crea garage 4x6"];
+   const examples=AppLocale.isEnglish()?(w?["Add room on wall "+w.wallCode,"Add window 100x140 on wall "+w.wallCode]:ProjectStore.state.rooms.length?["Set flooring to parquet","Set flooring to ceramic","Switch to 3D"]:["Create room 4x3 metres","Create garage 4x6 metres"]):w?["Aggiungi vano su parete "+w.wallCode,"Finestra 100x140 su parete "+w.wallCode]:ProjectStore.state.rooms.length?["Pavimento in parquet","Pavimento in ceramica","Passa al 3D"]:["Disegna stanza 4x3","Crea garage 4x6"];
    for(const t of examples.reverse()){
      const b=document.createElement("button");b.className="cmd-chip contextCmd";b.style.color="#63ddff";b.textContent=t;
      b.onclick=()=>{by("cmdInput").value=t;by("cmdInput").focus()};bar.prepend(b);

@@ -2415,3 +2415,12 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
  #surveyFlow.projB #sfDone{height:39px}
  #surveyFlow.projB #sfBack{top:7px;right:9px}
 }
+
+/* International mode: remove the Italy-only format from layout and keyboard access. */
+html[data-or-lang="en"] #doc20 { display:none !important; }
+.or-language { font-size:12px; display:flex; align-items:center; gap:5px; justify-content:center; padding:4px; }
+.or-language select { font:inherit; max-width:120px; color:var(--text); background:var(--bg-input); border:1px solid var(--border); border-radius:5px; padding:3px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Keep the adjacent-room action controls reachable above the opening tutorial. */
+#app.room-placement-active #prCoach,#app.room-placement-active #prRing{display:none!important}

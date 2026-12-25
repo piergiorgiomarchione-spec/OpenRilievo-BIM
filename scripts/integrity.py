@@ -27,5 +27,5 @@ if '--check' in sys.argv:
 else:
  m.pop('packageSource',None)
  m.update(fields,generatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
- out.write_text(json.dumps(m,indent=2,ensure_ascii=False),encoding='utf8')
+ out.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
 print(len(files),'hashes OK')

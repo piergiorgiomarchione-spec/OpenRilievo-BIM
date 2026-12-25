@@ -1246,6 +1246,113 @@ const ProjectStore = (() => {
     while (used.has(n)) n++;
     return n;
   }
+  // One measured room-placement kernel for voice, command bar and the keyboard form.
+  // The host is the same geometric wall (never a parallel copy). The preview
+  // represents the net floor polygon; the builder receives the reference-line
+  // polygon so that it can reuse/split the existing wall without offset drift.
+  function planAdjacentRoom(hostId, options = {}) {
+    const reject = (reason,message) => ({ok:false,reason,message});
+    const w = getWallById(hostId);
+    if(wallsLocked)return reject("walls_locked","Sblocca prima i muri.");
+    if(!w || w.wallType==="parapet" || w.arcGroupId)
+      return reject("shared","Scegli una parete rettilinea, non un parapetto.");
+    const v=Utils.wallVec(w);
+    const depth=Number(options.depth), offset=Number(options.offset??0);
+    const span=options.span==null?+v.len.toFixed(3):Number(options.span);
+    const sideSign=options.sideSign===-1?-1:1;
+    if(![depth,span,offset].every(Number.isFinite)||depth<.30||depth>200||span<.30||offset<0||span+offset>v.len+.001)
+      return reject("span","Verifica il tratto disponibile e la profondità netta.");
+    const a=offset,b=Math.min(v.len,offset+span);
+    const cuts=[a,b].filter(x=>x>.001&&x<v.len-.001);
+    if(cuts.some(x=>x<.09||v.len-x<.09))
+      return reject("gap","Lascia almeno 9 cm di parete residua.");
+    for(const o of (state.openings||[]).filter(o=>o.hostWallId===w.id)){
+      // Preserve the actual position and dimensions of any hosted opening.
+      // Split clamping needs 5 cm at the new wall end, not just no intersection.
+      if(cuts.some(x=>x>o.distanceFromStart-.051&&x<o.distanceFromStart+o.width+.051))
+        return reject("opening","Il limite del nuovo vano interseca o è troppo vicino a un'apertura.");
+    }
+    for(const el of (state.electrical||[]).filter(o=>o.hostWallId===w.id)){
+      const radius=(el.L||.14)/2+.041;
+      if(cuts.some(x=>Math.abs(x-el.distanceFromStart)<radius))
+        return reject("device","Sposta il limite del vano: è troppo vicino a un elemento impiantistico.");
+    }
+    const ext = typeof options.isExternal==="boolean" ? options.isExternal :
+      /balcon|terraz|loggi|patio|estern|portic|giardin|cortil/i.test((options.use||"")+" "+(options.code||""));
+    const ref=Utils.getWallOffsets(w).ref;
+    // Do not move an already surveyed face just because it becomes an internal
+    // wall. Only an unmeasured inner-reference convention can reduce to 10 cm.
+    const preserveHostThickness=ref!=="inner"||sideSign===-1||w.wallType==="partition";
+    const th=(!ext&&!w.thicknessKnown&&!preserveHostThickness)?.10:Utils.getWallOffsets(w).th;
+    const offsets=Utils.getWallOffsets({...w,thickness:th});
+    const sign=-offsets.sIn*sideSign,nx=v.nx*sign,ny=v.ny*sign;
+    const face=Math.abs(sideSign===1?offsets.dOut:offsets.dIn);
+    const far=depth+face;
+    const pt=(along,d)=>({x:w.x1+v.ux*along+nx*d,y:w.y1+v.uy*along+ny*d});
+    const poly=[pt(a,0),pt(b,0),pt(b,far),pt(a,far)];
+    const netPoly=[pt(a,face),pt(b,face),pt(b,far),pt(a,far)];
+    const axes=[[v.ux,v.uy,a,b],[nx,ny,face,far]];
+    const inside=(p)=>axes.every(([dx,dy,min,max])=>{
+      const t=(p.x-w.x1)*dx+(p.y-w.y1)*dy;
+      return t>min+.002&&t<max-.002;
+    });
+    function crosses(p,q, bounds=axes){
+      let lo=0,hi=1;
+      for(const [dx,dy,min,max] of bounds){
+        const u=(p.x-w.x1)*dx+(p.y-w.y1)*dy,d=(q.x-p.x)*dx+(q.y-p.y)*dy;
+        if(Math.abs(d)<1e-8){if(u<=min+.002||u>=max-.002)return false;continue}
+        const r=(min+.002-u)/d,t=(max-.002-u)/d;
+        lo=Math.max(lo,Math.min(r,t));hi=Math.min(hi,Math.max(r,t));
+      }
+      return hi>lo+1e-9;
+    }
+    const mid=pt((a+b)/2,face+depth/2);
+    // Also detect a room fully contained in the candidate or partially
+    // intersecting it; a center-only point-in-polygon test misses such cases.
+    for(const r of state.rooms||[]){
+      const p=r.poly||[];
+      if(p.length<3)continue;
+      if(Utils.pointInPoly(mid.x,mid.y,p)||p.some(inside)||p.some((q,i)=>crosses(q,p[(i+1)%p.length])))
+        return reject("occupied","Spazio occupato. Tocca una parete libera o riduci il vano.");
+    }
+    const fullBounds=[[v.ux,v.uy,a,b],[nx,ny,0,far]];
+    for(const other of state.walls){
+      if(other.id===w.id)continue;
+      if(crosses({x:other.x1,y:other.y1},{x:other.x2,y:other.y2},fullBounds))
+        return reject("occupied","La nuova stanza attraversa una parete esistente.");
+      const ov=Utils.wallVec(other);
+      for(let i=0;i<4;i++){
+        const p=poly[i],q=poly[(i+1)%4],len=Math.hypot(q.x-p.x,q.y-p.y);
+        const ux=(q.x-p.x)/len,uy=(q.y-p.y)/len;
+        if(Math.abs(ux*ov.ux+uy*ov.uy)<.99995)continue;
+        const t1=(other.x1-p.x)*ux+(other.y1-p.y)*uy,t2=(other.x2-p.x)*ux+(other.y2-p.y)*uy;
+        const overlap=Math.min(len,Math.max(t1,t2))-Math.max(0,Math.min(t1,t2));
+        if(overlap<.15)continue;
+        const d1=(other.x1-p.x)*(-uy)+(other.y1-p.y)*ux;
+        const d2=(other.x2-p.x)*(-uy)+(other.y2-p.y)*ux;
+        if(i===0&&Math.max(Math.abs(d1),Math.abs(d2))<=.002)
+          return reject("shared","La parete selezionata ha un segmento sovrapposto: controlla il rilievo.");
+        if(Math.max(Math.abs(d1),Math.abs(d2))<=.002)continue; // actual shared line
+        // A room must not lay a duplicate wall over the material face of
+        // another wall. Existing exact axes can be shared by the room builder.
+        const othOff=Utils.getWallOffsets(other);
+        const nDot=ov.nx*(-uy)+ov.ny*ux;
+        const lo=Math.min(d1,d2)+Math.min(othOff.dIn*nDot,othOff.dOut*nDot);
+        const hi=Math.max(d1,d2)+Math.max(othOff.dIn*nDot,othOff.dOut*nDot);
+        if(lo<=.005&&hi>=-.005)
+          return reject("near_wall","Un'altra parete è parallela e a contatto: scegli un allineamento senza doppioni.");
+      }
+    }
+    return {ok:true,hostId,span:+(b-a).toFixed(3),depth,offset:a,sideSign,poly,netPoly,preserveHostThickness,isExternal:ext};
+  }
+  function addAdjacentRoom(hostId, options = {}) {
+    const plan=planAdjacentRoom(hostId,options);
+    if(!plan.ok)return plan;
+    snapshot();
+    const res=addRoomWithSharedWalls(plan.poly,{...options,hostId,preserveHostThickness:plan.preserveHostThickness,isExternal:plan.isExternal});
+    return {...plan,...res};
+  }
+
   function addRoomWithSharedWalls(rawPoly, opts = {}) {
     if (!Array.isArray(rawPoly) || rawPoly.length < 3) return null;
     let poly = rawPoly.map(p => ({ x: +Number(p.x).toFixed(3), y: +Number(p.y).toFixed(3) }));
@@ -1301,6 +1408,7 @@ const ProjectStore = (() => {
       ? opts.isExternal
       : /balcon|terraz|loggi|patio|estern|portic|giardin|cortil/i.test((opts.use || "") + " " + (opts.code || ""));
     let sharedCount = 0;
+    const explicitEdgeBinds=[];
 
     // 3. Process each edge of the new CCW room: detect collinear overlaps with existing walls,
     //    split & convert ONLY the overlapping segment into a single shared 10 cm partition wall,
@@ -1313,12 +1421,13 @@ const ProjectStore = (() => {
       const inNx = -uy, inNy = ux; // CCW inward normal into new room
 
       const covered = [];
+      const edgeChoices=[];
       const candidates = [...state.walls];
       for (const w of candidates) {
         const wv = Utils.wallVec(w);
-        if (Math.abs(ux * wv.ux + uy * wv.uy) < 0.985) continue;
+        if (Math.abs(ux * wv.ux + uy * wv.uy) < (opts.hostId ? .99995 : .985)) continue;
         const dPerp = Math.abs((w.x1 - a.x) * (-uy) + (w.y1 - a.y) * ux);
-        if (dPerp > (opts.hostId ? .002 : 0.14)) continue;
+        if (dPerp > (opts.hostId ? .002 : 0.14) || (opts.hostId && Math.abs((w.x2-a.x)*(-uy)+(w.y2-a.y)*ux)>.002)) continue;
         const t1 = (w.x1 - a.x) * ux + (w.y1 - a.y) * uy;
         const t2 = (w.x2 - a.x) * ux + (w.y2 - a.y) * uy;
         const tMin = Math.min(t1, t2), tMax = Math.max(t1, t2);
@@ -1344,10 +1453,11 @@ const ProjectStore = (() => {
         }
         if (!isExtRoom && sharedW.wallType !== "parapet") {
           sharedW.wallType = "partition";
-          if(!sharedW.thicknessKnown) sharedW.thickness = 0.10;
+          const preserveThickness=opts.hostId===w.id && opts.preserveHostThickness;
+          if(!sharedW.thicknessKnown&&!preserveThickness) sharedW.thickness = 0.10;
           sharedW.ifcClass = "IfcWall";
-          if(!sharedW.thicknessKnown) sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
-          if (edgeHasOverhang && !wHadOverhang) {
+          if(!sharedW.thicknessKnown&&!preserveThickness) sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
+          if (edgeHasOverhang && !wHadOverhang && opts.hostId!==w.id) {
             const sv = Utils.wallVec(sharedW);
             const dotN = sv.nx * inNx + sv.ny * inNy;
             sharedW.innerSide = dotN >= 0 ? 1 : -1;
@@ -1355,6 +1465,8 @@ const ProjectStore = (() => {
         }
         sharedCount++;
         covered.push([ovA, ovB]);
+        const sv=Utils.wallVec(sharedW);
+        edgeChoices.push({wallId:sharedW.id,face:(sv.nx*inNx+sv.ny*inNy)*(sharedW.innerSide||1)>=0?"inner":"outer",len:ovB-ovA,host:opts.hostId===w.id});
       }
 
       covered.sort((u, v) => u[0] - v[0]);
@@ -1373,8 +1485,10 @@ const ProjectStore = (() => {
 
       gaps.forEach(([g0, g1], gi) => {
         const wc = gaps.length > 1 ? `${rNum}.${i + 1}${String.fromCharCode(97 + gi)}` : `${rNum}.${i + 1}`;
+        const id=Utils.uid("w");
+        edgeChoices.push({wallId:id,face:"inner",len:g1-g0,host:false});
         state.walls.push({
-          id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(),
+          id, wallCode: wc, globalId: Utils.ifcGuid(),
           ifcClass: isExtRoom ? "IfcRailing" : "IfcWall",
           x1: +(a.x + ux * g0).toFixed(3), y1: +(a.y + uy * g0).toFixed(3),
           x2: +(a.x + ux * g1).toFixed(3), y2: +(a.y + uy * g1).toFixed(3),
@@ -1389,6 +1503,8 @@ const ProjectStore = (() => {
           innerSide: 1
         });
       });
+      const binding=edgeChoices.sort((a,b)=>Number(b.host)-Number(a.host)||b.len-a.len)[0];
+      explicitEdgeBinds[i]=binding?{wallId:binding.wallId,face:binding.face}:null;
     }
 
     const newRm = {
@@ -1405,8 +1521,11 @@ const ProjectStore = (() => {
       height: H,
       poly
     };
+    if(opts.hostId)newRm.edgeBinds=explicitEdgeBinds;
     state.rooms.push(newRm);
-    bindRoomVerticesToWalls(true);
+    // Existing room bindings on unchanged reference lines remain valid after
+    // a collinear split; do not rebind unrelated rooms to nearby new walls.
+    bindRoomVerticesToWalls(!opts.hostId);
     syncRoomsFromWalls();
     return { room: newRm, sharedCount };
   }
@@ -3830,7 +3949,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     copyWallType10, startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, kitchenLayout11, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, planAdjacentRoom, addAdjacentRoom, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, kitchenLayout11, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     getSources20:()=>({...sources20}), setSource20(kind,file){
       if(!['pdf','dxf','image'].includes(kind))return;

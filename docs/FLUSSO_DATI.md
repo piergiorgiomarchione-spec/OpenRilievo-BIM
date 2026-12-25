@@ -11,6 +11,7 @@
   - *Mappe territoriali on-demand (OSM / Esri Satellite / Catasto AdE WMS):* se l'utente preme «Attiva Mappa» dopo l'informativa preventiva, il browser richiede tessere immagine ai server terzi, trasmettendo loro indirizzo IP e riquadro geografico visualizzato (mai il file di rilievo).
   - *Dettatura vocale (Web Speech API):* disattivata di default; se attivata su consenso esplicito, il browser può inviare l'audio al servizio vocale del sistema/browser.
   - *Segnalazioni esterne:* l'invio via `mailto:` o l'apertura di una Issue su GitHub avvengono solo se l'utente clicca esplicitamente il relativo pulsante.
+- **Whisper offline opzionale:** pagina separata; importa un pacchetto locale, elabora audio sul dispositivo senza connessione esterna, trasferisce soltanto la trascrizione da confermare nell’app. Non modifica da sola il progetto.
 - **🏛️ Modalità PA (Zero Esterni):** attivabile dal Launcher o dal menu «Altro». Disabilita via codice mappe online, dettatura vocale cloud e link di segnalazione esterni, consentendo esclusivamente il lavoro 100% locale e l'esportazione di file locali.
 - **GDPR (`publiccode.yml`):** il campo `it.conforme.gdpr` è lasciato a `false` fino a verifica documentata con il titolare del trattamento dell'ente adottante.
 

@@ -307,7 +307,7 @@ function startGuide(pos=0){
  plan();fold(false);guidePos=Number.isInteger(pos)&&pos>=0&&pos<steps.length?pos:0;showStep()
 }
 function firstUse(){
- if(seenNow||guiding()||hold||!menu.hidden||armed||Plan2D.activeTool!=='select'||UI.getActiveTab()!=='plan2d'||!bar.offsetWidth||document.querySelector('.modal-backdrop.open,dialog[open],.orHint,#inspector.open,.orTour,#orPick'))return;
+ if(!UI.isBootReady()||seenNow||guiding()||hold||!menu.hidden||armed||Plan2D.activeTool!=='select'||UI.getActiveTab()!=='plan2d'||!bar.offsetWidth||document.querySelector('.modal-backdrop.open,dialog[open],.orHint,#inspector.open,.orTour,#orPick'))return;
  try{if(localStorage.getItem(flag)==='yes')return}catch{}
  let pos=0;try{pos=Number(localStorage.getItem(flag))||0}catch{}startGuide(pos)
 }

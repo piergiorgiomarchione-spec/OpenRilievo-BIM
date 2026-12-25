@@ -197,6 +197,7 @@ const WallPhoto = (() => {
   let photoSavedToStore = false, origDataUrl = null, loadSeq = 0;
   function resetPhoto() {
     loadSeq++; photoSavedToStore = false; origDataUrl = null;
+    const selector=document.getElementById("wpObjKind");if(selector&&selector.querySelector('option[value="auto"]'))selector.value="auto";
     aspectWarnMsg="";dragCornerIdx=-1;boxStart=boxCur=dragItem=null;
     srcImg = null; rectCanvas = null; detector=null; seeking=false; stage = "empty"; items = [];
     document.getElementById("chkWpKeepOrig").checked = false;
@@ -432,7 +433,341 @@ const WallPhoto = (() => {
   //  CH4: Low Wall HVAC/Heating via Top-Ledge (Fancoil vs Termosifone)
   //  CH5: High-Res Small Wall Devices on clean plaster (Punto Presa 503, Interruttore, Quadro, Punto Luce, Clima Split)
   //  Non-censused objects (frames, coat racks, crosses, misc clutter) are explicitly ignored & discarded!
-  function autoDetectOpenings() {
+  // Cornici reali: un bordo superiore continuo e due montanti laterali devono
+  // delimitare l'intera apertura. Un montante centrale non è un secondo infisso.
+  // Usiamo solo pixel locali e quote provvisorie del prospetto, mai misure certe.
+  function frameProposals(rgba,W,H,earlier){
+    const gw=240,gh=160,lum=new Float32Array(gw*gh),dark=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      lum[y*gw+x]=.299*rgba[p]+.587*rgba[p+1]+.114*rgba[p+2];
+    }
+    const sorted=Array.from(lum).sort((a,b)=>a-b),mid=sorted[sorted.length>>1];
+    const limit=Math.min(105,mid*.72);
+    for(let i=0;i<lum.length;i++)dark[i]=lum[i]<limit;
+    const at=(x,y)=>lum[Math.max(0,Math.min(gh-1,y))*gw+Math.max(0,Math.min(gw-1,x))];
+    function rowRatio(a,b,y,test){
+      let n=0,v=0;
+      for(let x=Math.max(0,a);x<Math.min(gw,b);x+=2){v+=test(x,y)?1:0;n++}
+      return v/Math.max(1,n);
+    }
+    const candidates=[];
+    // Cerca l'architrave, non la sagoma del singolo vetro.
+    for(let y=8;y<gh*.65;y++){
+      let a=-1,last=-1;
+      const runs=[];
+      for(let x=0;x<=gw;x++){
+        if(x<gw&&dark[y*gw+x]){if(a<0)a=x;last=x}
+        else if(a>=0&&(x-last>Math.max(3,gw*.019)||x===gw)){runs.push([a,last+1]);a=-1}
+      }
+      for(const [a,b] of runs){
+        const span=b-a,partial=a<3||b>gw-3;
+        if(span/gw*wallL<.38||span/gw*wallL>3.1||span>gw*.94||span<12)continue;
+        if(rowRatio(a,b,y,(x,y)=>at(x,y-4)>at(x,y)+20)<.50)continue;
+        if(rowRatio(a,b,y,(x,y)=>at(x,y)<limit)<.72)continue;
+        const tol=Math.max(4,Math.min(18,Math.round(span*.12)));
+        function side(row,x,dir){
+          if(x<3||x>gw-3)return true;
+          for(let i=Math.max(3,x-tol);i<Math.min(gw-3,x+tol);i++){
+            const l=at(i,row);
+            if(l<limit+12&&Math.max(at(i-4,row),at(i+4,row))>l+22)return true;
+            if(Math.abs(at(i-3,row)-at(i+3,row))>42&&Math.min(at(i-3,row),at(i+3,row))<limit)return true;
+          }
+          return false;
+        }
+        let left=0,right=0,n=0,lastGood=y;
+        for(let z=y+4;z<gh;z+=2){
+          const l=side(z,a,1),r=side(z,b,-1);
+          left+=l;right+=r;n++;
+          if(l&&r)lastGood=z;
+          if(z-lastGood>gh*.10&&z-lastGood>8)break;
+        }
+        if(lastGood-y<gh*.20||left/Math.max(n,1)<.47||right/Math.max(n,1)<.47)continue;
+        let bestBottom=-1;
+        const start=Math.max(y+Math.round(.20*gh),lastGood-15),end=Math.min(gh-1,lastGood+14);
+        for(let z=start;z<=end;z++){
+          // Un traverso interno non vale come davanzale se i montanti proseguono.
+          if(rowRatio(a+3,b-3,z,(x,z)=>at(x,z)<limit+12)>.62 &&
+             rowRatio(a+3,b-3,z,(x,z)=>at(x,z-5)>at(x,z)+22)>.45)
+            bestBottom=z;
+        }
+        let bottom=bestBottom>=0?bestBottom+2:lastGood+1;
+        // A sill terminates the bright glazing; radiator fins, tiles or recess
+        // edges below can otherwise look like continuing vertical jambs.
+        let sill=-1,sillScore=0;
+        const bandLight=(start,finish)=>{
+          let bright=0,n=0;
+          for(let yy=Math.max(0,start);yy<Math.min(gh,finish);yy+=2)
+            for(let xx=a+Math.round(.15*span);xx<b-.15*span;xx+=3){
+              bright+=at(xx,yy)>Math.max(limit+38,mid+14)?1:0;n++;
+            }
+          return bright/Math.max(1,n);
+        };
+        for(let z=y+Math.round(.24*gh);z<Math.min(gh*.86,lastGood+12);z++){
+          const pre=bandLight(z-12,z-3),post=bandLight(z+5,z+24);
+          if(pre<.6||post>.28||pre-post<.44)continue;
+          const rail=rowRatio(a+4,b-4,z,(x,z)=>at(x,z-3)-at(x,z+3)>30);
+          if(rail<.45)continue;
+          const score=pre-post+rail;
+          if(score>sillScore){sillScore=score;sill=z}
+        }
+        if(sill>=0){bottom=sill+2;bestBottom=sill}
+        const reachesFloor=sill<0&&bottom>gh*.88&&lastGood>gh*.85;
+        if(reachesFloor)bottom=gh;
+        else if(bestBottom<0)continue;
+        let bright=0,interior=0,interiorSq=0,glazingChroma=0,nn=0;
+        for(let z=y+5;z<bottom-5;z+=3)for(let x=a+4;x<b-4;x+=3){
+          const v=at(x,z);bright+=v>limit+40&&v>mid+12?1:0;interior+=v;interiorSq+=v*v;nn++;
+          const p=4*(Math.floor((z+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+          glazingChroma+=rgba[p+1]>rgba[p]+8||rgba[p+2]>rgba[p]+9?1:0;
+        }
+        if(!nn)continue;
+        const variation=Math.sqrt(Math.max(0,interiorSq/nn-(interior/nn)**2));
+        // A pale solid interior door can also have a dark frame. Require
+        // daylight/colour or structured glass evidence before calling it PF.
+        const glass=bright/nn>.24&&interior/nn>limit+31&&(!reachesFloor||glazingChroma/nn>.12||variation>28);
+        // Non inferire una porta da una nicchia o da un mobile scuro.
+        // Il ramo non vetrato può soltanto correggere il contorno di una
+        // proposta di porta già esistente (e soltanto fino al pavimento).
+        const h=(bottom-y)*wallH/gh,w=span*wallL/gw,z=(gh-bottom)*wallH/gh,dist=a/gw*wallL;
+        const oldDoor=earlier.some(q=>q.kind==='door'&&Math.max(0,Math.min(q.dist+q.width,dist+w)-Math.max(q.dist,dist))>.55*Math.min(w,q.width));
+        if(!glass&&!(oldDoor&&reachesFloor&&h>1.55&&h<2.6))continue;
+        if(reachesFloor&&h<1.50||!reachesFloor&&(h<.40||z<.22))continue;
+        const kind=glass?(reachesFloor?'french_door':'window'):'door';
+        // Controllo del montante centrale su tutta la superficie vetrata.
+        let center=0;
+        for(let x=Math.round(a+span*.40);x<b-span*.40;x++){
+          let votes=0,total=0;
+          for(let v=y+8;v<bottom-7;v+=3){
+            total++;if(at(x,v)<limit+12&&Math.min(at(x-5,v),at(x+5,v))>at(x,v)+17)votes++;
+          }
+          center=Math.max(center,votes/Math.max(total,1));
+        }
+        candidates.push({kind,label:KIND_META[kind].lbl,dist:cm(a/gw*wallL),width:cm(w),height:cm(h),z:cm(z),
+          weak:true,partial,frameEvidence:true,isAuto:true,leaves:kind==='door'?1:center>.50?2:1,score:(left+right)/Math.max(1,2*n)+bright/nn+span/gw+(bottom-y)/gh});
+      }
+    }
+    const overlap=(a,b)=>Math.max(0,Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist))*Math.max(0,Math.min(a.z+a.height,b.z+b.height)-Math.max(a.z,b.z));
+    const unique=[];
+    // Preferisci la cornice che contiene i vetri, non le singole ante.
+    for(const a of candidates.sort((a,b)=>b.score-a.score)){
+      if(!unique.some(b=>overlap(a,b)>.38*Math.min(a.width*a.height,b.width*b.height)))unique.push(a);
+    }
+    return unique;
+  }
+
+  // Thermosiphon: look for repeating vertical ribs, with consistent pitch in
+  // several horizontal bands. Glass, floor tiles and isolated edges are not ribs.
+  function ribbedRadiators(rgba,W,H,blocked){
+    const gw=wallL>5.5?640:320,gh=240,Y=new Float32Array(gw*gh),C=new Float32Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      const r=rgba[p],g=rgba[p+1],b=rgba[p+2];
+      Y[y*gw+x]=.299*r+.587*g+.114*b;C[y*gw+x]=Math.max(r,g,b)-Math.min(r,g,b);
+    }
+    const bands=[],delta=Math.max(2,Math.min(4,Math.round(.023*gw/wallL)));
+    const half=4,minGap=Math.max(3,Math.round(.033*gw/wallL)),maxGap=Math.max(minGap+2,Math.round(.155*gw/wallL));
+    const excluded=(x,y)=>blocked.some(a=>{
+      const dx=x/gw*wallL,z=(1-y/gh)*wallH;
+      return dx>a.dist&&dx<a.dist+a.width&&z>a.z&&z<a.z+a.height;
+    });
+    for(let y=Math.max(half+1,Math.floor(gh*(1-1.28/wallH)));y<gh-half-2;y+=5){
+      const v=new Float32Array(gw),chroma=new Float32Array(gw);
+      for(let x=0;x<gw;x++)for(let yy=y-half;yy<=y+half;yy++){
+        v[x]+=Y[yy*gw+x]/(2*half+1);chroma[x]+=C[yy*gw+x]/(2*half+1);
+      }
+      const peaks=[];
+      for(let x=delta;x<gw-delta;x++){
+        if(excluded(x,y)||chroma[x]>65||v[x]<28||v[x]>225)continue;
+        if(Math.min(v[x-delta],v[x+delta])-v[x]<(v[x]<47?5:4)||v[x]>v[x-1]||v[x]>v[x+1])continue;
+        peaks.push(x);
+      }
+      const runs=[];
+      for(let i=0;i<peaks.length;i++)for(let j=i+1;j<peaks.length;j++){
+        const d=peaks[j]-peaks[i];
+        if(d>maxGap)break;
+        if(d<minGap)continue;
+        const group=[peaks[i],peaks[j]],e=Math.max(1.2,d*.22);
+        let x=peaks[j],last=j;
+        while(x+d<gw){
+          let k=-1,err=e;
+          for(let l=last+1;l<peaks.length&&peaks[l]<=x+d+e;l++){
+            const t=Math.abs(peaks[l]-x-d);if(t<=err){err=t;k=l}
+          }
+          if(k<0)break;
+          x=peaks[k];last=k;group.push(x);
+        }
+        if(group.length>=5){
+          const a=Math.max(0,group[0]-d*.7),b=Math.min(gw,group.at(-1)+d*.7);
+          if((b-a)*wallL/gw>=.25&&(b-a)*wallL/gw<=1.9)
+            runs.push({y,a,b,d,count:group.length});
+        }
+      }
+      bands.push(runs.sort((a,b)=>b.count-a.count).slice(0,8));
+    }
+    const out=[];
+    for(let k=0;k<bands.length;k++)for(const r of bands[k]){
+      let groups=[r],miss=0,last=r;
+      for(let l=k+1;l<bands.length;l++){
+        const next=bands[l].find(t=>Math.abs(t.d-r.d)<=Math.max(1.4,.24*r.d)&&
+          Math.min(t.b,last.b)-Math.max(t.a,last.a)>.63*Math.min(t.b-t.a,last.b-last.a)&&
+          Math.abs(t.a-last.a)<gw*.055&&Math.abs(t.b-last.b)<gw*.055);
+        if(next){groups.push(next);miss=0;last=next}
+        else if(++miss>1)break;
+      }
+      if(groups.length<5)continue;
+      const t=Math.max(0,r.y-half),d=Math.min(gh,last.y+half);
+      const h=(d-t)/gh*wallH;
+      if(h<.24||h>1.10)continue;
+      const a=groups.reduce((s,x)=>s+x.a,0)/groups.length,b=groups.reduce((s,x)=>s+x.b,0)/groups.length;
+      const w=(b-a)/gw*wallL,z=(1-d/gh)*wallH;
+      if(z>.70||w<.27||w>1.8)continue;
+      out.push({kind:'radiator',label:'Termosifone (stima)',dist:cm(a/gw*wallL),width:cm(w),height:cm(h),z:cm(z),weak:true,isAuto:true,
+        partial:a<gw*.025||b>gw*.975||h<.40,ribEvidence:true,score:groups.reduce((s,x)=>s+x.count,0)});
+    }
+    const keep=[];
+    for(const a of out.sort((a,b)=>b.score-a.score)){
+      if(!keep.some(b=>Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist)>.4*Math.min(a.width,b.width)))keep.push(a);
+    }
+    return keep.slice(0,3);
+  }
+
+  // Detect compact electrical faceplates with four-sided contrast and a smooth
+  // plaster halo. A plate at outlet/switch height is a proposal, not proof of
+  // its internal module count, wiring or type.
+  function electricalPlates(rgba,W,H,blocked,detail=false,panelMode=false){
+    const gw=detail?960:480,gh=Math.max(detail?320:160,Math.min(detail?840:420,Math.round(gw*H/W)));
+    const lum=new Float32Array(gw*gh),mask=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      lum[y*gw+x]=.299*rgba[p]+.587*rgba[p+1]+.114*rgba[p+2];
+    }
+    const sx=gw/wallL,sy=gh/wallH,dx=Math.max(4,Math.round((panelMode?.21:.13)*sx)),dy=Math.max(3,Math.round((panelMode?.15:.095)*sy));
+    const type=z=>panelMode?(z>=.80&&z<=1.95?'panel':null):z>=.10&&z<=.55?'outlet_503':z>=.76&&z<=1.40?'switch':null;
+    const occupied=(x,y)=>blocked.some(a=>{
+      const z=wallH-y/sy,m=KIND_META[a.kind];
+      if(m?.mode==='pt')return Math.hypot(x/sx-a.dist,z-a.z)<.11;
+      return x/sx>=a.dist-.04&&x/sx<=a.dist+a.width+.04&&z>=a.z-.04&&z<=a.z+a.height+.04;
+    });
+    for(let y=dy;y<gh-dy;y++){
+      if(!type(wallH-y/sy))continue;
+      for(let x=dx;x<gw-dx;x++){
+        const k=y*gw+x,L=lum[k];
+        if(Math.min(lum[k-dx],lum[k+dx],lum[k-dy*gw],lum[k+dy*gw])-L>14&&!occupied(x,y))
+          mask[k]=1;
+      }
+    }
+    const visited=new Uint8Array(mask.length),out=[];
+    for(let y=dy;y<gh-dy;y++)for(let x=dx;x<gw-dx;x++){
+      const k=y*gw+x;if(!mask[k]||visited[k])continue;
+      let a=x,b=x,t=y,d=y,n=0;const stack=[k];visited[k]=1;
+      while(stack.length){
+        const q=stack.pop(),i=q%gw,j=Math.floor(q/gw);n++;
+        a=Math.min(a,i);b=Math.max(b,i);t=Math.min(t,j);d=Math.max(d,j);
+        for(const v of [q-1,q+1,q-gw,q+gw])if(mask[v]&&!visited[v]){visited[v]=1;stack.push(v)}
+      }
+      const w=(b-a+1)/sx,h=(d-t+1)/sy,fill=n/((b-a+1)*(d-t+1));
+      if(panelMode){if(w<.15||w>.55||h<.075||h>.38||w/h<1.1||w/h>3.8||fill<.58)continue;}
+      else if(w<.052||w>.25||h<.042||h>.17||w/h<1.0||w/h>3.9||fill<.76)continue;
+      const x0=a-Math.max(2,Math.round(.038*sx)),x1=b+Math.max(2,Math.round(.038*sx));
+      const y0=t-Math.max(2,Math.round(.032*sy)),y1=d+Math.max(2,Math.round(.032*sy));
+      if(x0<0||y0<0||x1>=gw||y1>=gh)continue;
+      let sum=0,sq=0,cnt=0,mid=0,mc=0,rs=0,gs=0,bs=0;
+      const color=(x,y)=>4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      const sides=[[],[],[],[]];
+      for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
+        const v=lum[yy*gw+xx];
+        if(xx>=a&&xx<=b&&yy>=t&&yy<=d){mid+=v;mc++}
+        if(xx===x0||xx===x1||yy===y0||yy===y1){
+          sum+=v;sq+=v*v;cnt++;
+          const p=color(xx,yy);rs+=rgba[p];gs+=rgba[p+1];bs+=rgba[p+2];
+          if(xx===x0)sides[0].push(v);if(xx===x1)sides[1].push(v);
+          if(yy===y0)sides[2].push(v);if(yy===y1)sides[3].push(v);
+        }
+      }
+      const av=sum/cnt,dev=Math.sqrt(Math.max(0,sq/cnt-av*av)),mv=mid/Math.max(1,mc);
+      if(dev>(panelMode?52:detail?21:11)||av-mv<(panelMode?45:17)||panelMode&&mv>88||sides.some(s=>s.reduce((x,v)=>x+v,0)/s.length-mv<(panelMode?24:12)))continue;
+      const yc=Math.round((t+d)/2),wallRef=[[],[],[]];
+      for(let xx=detail?Math.max(5,a-Math.round(.55*sx)):5;xx<(detail?Math.min(gw-5,b+Math.round(.55*sx)):gw-5);xx+=detail?3:5){
+        if((detail&&xx>=x0&&xx<=x1)||occupied(xx,yc))continue;
+        const p=color(xx,yc);for(let c=0;c<3;c++)wallRef[c].push(rgba[p+c]);
+      }
+      if(wallRef[0].length>=(detail?8:16)){
+        const ref=wallRef.map(vals=>vals.sort((a,b)=>a-b)[vals.length>>1]);
+        const l=.299*ref[0]+.587*ref[1]+.114*ref[2];
+        if(Math.abs(l-av)>(panelMode?50:23)||Math.abs((rs-gs)/cnt-(ref[0]-ref[1]))>12||
+          Math.abs((bs-gs)/cnt-(ref[2]-ref[1]))>12)continue;
+      }
+      const pos=cm((a+b)/2/sx),z=cm(wallH-(t+d)/2/sy),kind=type(z);
+      if(!kind||out.some(q=>Math.hypot(q.dist-pos,q.z-z)<.15))continue;
+      out.push({kind,label:KIND_META[kind].lbl,dist:panelMode?cm(a/sx):pos,z:panelMode?cm(wallH-(d+1)/sy):z,width:cm(w),height:cm(h),weak:true,isAuto:true});
+    }
+    return out;
+  }
+
+
+  // Recesses in a pale faceplate: require a compact dark slot AND a surrounding
+  // four-sided rectangle. No assumption about wiring, exact modules or dimensions.
+  function recessedDevices(rgba,W,H,blocked,onlyPt){
+    const gw=960,gh=Math.max(300,Math.min(840,Math.round(gw*H/W))),sx=gw/wallL,sy=gh/wallH;
+    const Y=new Float32Array(gw*gh),mask=new Uint8Array(gw*gh),seen=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const k=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));Y[y*gw+x]=.299*rgba[k]+.587*rgba[k+1]+.114*rgba[k+2]}
+    const zAt=y=>wallH-y/sy,typ=z=>z>=(onlyPt?.06:.12)&&z<=(onlyPt?.58:.48)?'outlet_503':onlyPt&&z>=.70&&z<=1.45?'switch':null;
+    const dx=Math.max(2,Math.round(.032*sx)),dy=Math.max(2,Math.round(.038*sy));
+    const black=(x,y)=>blocked.some(a=>KIND_META[a.kind]?.mode==='pt'?Math.hypot(x/sx-a.dist,zAt(y)-a.z)<.20:x/sx>=a.dist-.09&&x/sx<=a.dist+a.width+.09&&zAt(y)>=a.z-.09&&zAt(y)<=a.z+a.height+.09);
+    for(let y=dy;y<gh-dy;y++){if(!typ(zAt(y))||onlyPt&&Math.abs(y/gh-onlyPt.v)*wallH>.16)continue;for(let x=dx;x<gw-dx;x++){
+      if(onlyPt&&Math.abs(x/gw-onlyPt.u)*wallL>.16||x/sx<.09||x/sx>wallL-.09)continue;
+      const k=y*gw+x,v=Y[k];if(Math.min(Y[k-dx],Y[k+dx],Y[k-dy*gw],Y[k+dy*gw])-v>19&&!black(x,y))mask[k]=1;
+    }}
+    const out=[];const tx=Math.max(1,Math.round(.008*sx)),ty=Math.max(1,Math.round(.008*sy));
+    const val=(x,y)=>Y[y*gw+x];
+    function side(a,b,c,axis){let total=0,strong=0,n=0;for(let i=1;i<12;i++){
+      const j=Math.round(a+(b-a)*i/12);let e=axis?Math.abs(val(j,c-ty)-val(j,c+ty)):Math.abs(val(c-tx,j)-val(c+tx,j));total+=Math.min(80,e);strong+=e>=7;n++;
+    }return [total/n,strong/n]}
+    for(let y=dy;y<gh-dy;y++)for(let x=dx;x<gw-dx;x++){
+      const k=y*gw+x;if(!mask[k]||seen[k])continue;let a=x,b=x,t=y,d=y,n=0,totalSlot=0;const stack=[k];seen[k]=1;
+      while(stack.length){const q=stack.pop(),i=q%gw,j=Math.floor(q/gw);n++;totalSlot+=Y[q];a=Math.min(a,i);b=Math.max(b,i);t=Math.min(t,j);d=Math.max(d,j);for(const v of [q-1,q+1,q-gw,q+gw])if(mask[v]&&!seen[v]){seen[v]=1;stack.push(v)}}
+      const sw=(b-a+1)/sx,sh=(d-t+1)/sy;if(sw<.008||sw>.065||sh<.012||sh>.080||n/((b-a+1)*(d-t+1))<.55)continue;
+      const cx=(a+b)/2,cy=(t+d)/2;if(black(cx,cy)||out.some(q=>Math.hypot(q.dist-cx/sx,q.z-zAt(cy))<.17))continue;
+      const slotMean=totalSlot/n;
+      // Search the casing on both axes at standard-size ranges, with tolerance
+      // for an off-centre socket recess and perspective correction.
+      let best=null;
+      for(const ww of [.075,.105,.135,.17,.205])for(const hh of [.055,.08,.105,.135])for(const off of [-.045,-.022,0,.022,.045]){
+        const X=cx+off*sx,l=Math.round(X-ww*sx/2),r=Math.round(X+ww*sx/2),u=Math.round(cy-hh*sy/2),v=Math.round(cy+hh*sy/2);
+        if(l>=a||r<=b||u>=t||v<=d||l<tx||r>=gw-tx||u<ty||v>=gh-ty)continue;
+        let stats=[side(u,v,l,0),side(u,v,r,0),side(l,r,u,1),side(l,r,v,1)];
+        if(stats.filter(e=>e[0]>=6&&e[1]>=.46).length<3||stats.some(e=>e[0]<3))continue;
+        const inner=[];
+        for(let yy=u+ty;yy<v-ty;yy+=Math.max(1,Math.floor((v-u)/12)))for(let xx=l+tx;xx<r-tx;xx+=Math.max(1,Math.floor((r-l)/18)))inner.push(val(xx,yy));
+        if(inner.length<12)continue;inner.sort((a,b)=>a-b);const q50=inner[Math.floor(inner.length*.5)],q85=inner[Math.floor(inner.length*.85)],q35=inner[Math.floor(inner.length*.35)];
+        if(q50-slotMean<(onlyPt?20:29)||slotMean>q50*(onlyPt?.78:.67)||q85-q35>32)continue;
+        if(!onlyPt){
+          const ox=Math.round(.055*sx),oy=Math.round(.045*sy),outer=[];
+          if(l-ox<0||r+ox>=gw||u-oy<0||v+oy>=gh)continue;
+          for(let n=0;n<=16;n++){const xx=Math.round(l+(r-l)*n/16),yy=Math.round(u+(v-u)*n/16);outer.push(val(xx,u-oy),val(xx,v+oy),val(l-ox,yy),val(r+ox,yy))}
+          const mean=outer.reduce((a,b)=>a+b,0)/outer.length,dev=Math.sqrt(outer.reduce((a,b)=>a+(b-mean)**2,0)/outer.length);
+          if(dev>9||Math.abs(mean-q50)>55)continue;
+          // Reject textured tiling or surfaces with frequent discontinuities.
+          // Examine a broader local wall neighbourhood outside the proposed casing.
+          let edge=0,count=0;const hx=Math.round(.24*sx),hy=Math.round(.16*sy);
+          for(let yy=Math.max(2,u-hy);yy<Math.min(gh-2,v+hy);yy+=3)for(let xx=Math.max(2,l-hx);xx<Math.min(gw-2,r+hx);xx+=3){
+            if(xx>=l-ox&&xx<=r+ox&&yy>=u-oy&&yy<=v+oy)continue;
+            if(black(xx,yy))continue;edge+=Math.abs(val(xx-2,yy)-val(xx+2,yy))>9||Math.abs(val(xx,yy-2)-val(xx,yy+2))>9?1:0;count++;
+          }
+          if(count<30||edge/count>.055)continue;
+        }
+        const score=stats.reduce((s,e)=>s+Math.min(e[0],26)*e[1],0);
+        if(score>32&&(!best||score>best.score))best={score,x:X,y:cy,w:ww,h:hh};
+      }
+      if(!best)continue;const pos=cm(best.x/sx),z=cm(zAt(best.y)),kind=typ(z);if(!kind||black(best.x,best.y)||out.some(q=>Math.hypot(q.dist-pos,q.z-z)<.17))continue;
+      out.push({kind,label:KIND_META[kind].lbl,dist:pos,z,width:cm(best.w),height:cm(best.h),weak:true,isAuto:true});
+    }
+    return out.slice(0,32);
+  }
+
+  function autoDetectOpenings(onlyPt=null) {
+    if(onlyPt && !(Number.isFinite(onlyPt.u)&&Number.isFinite(onlyPt.v)))onlyPt=null;
     seeking=false;
     if (stage !== "rectified") return;
     const input=detector||rectCanvas,W=input.width,H=input.height;
@@ -539,7 +874,7 @@ const WallPhoto = (() => {
         for (let i = Math.max(0, i0); i <= Math.min(gx - 1, i1); i++) occupied[j * gx + i] = 1;
     };
 
-    items = items.filter(it => !it.isAuto);
+    if(!onlyPt)items = items.filter(it => !it.isAuto);
     const foundList = [];
     const foundDoors = [];
     let hasKitchenWall = false;
@@ -1131,8 +1466,57 @@ const WallPhoto = (() => {
       }
     }
 
-    for(const it of foundList)OpeningSizes.propose(it,wallL,wallH);
-    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind))){
+    const frames=frameProposals(imgData,W,H,foundList);
+    const inter=(a,b)=>Math.max(0,Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist))*Math.max(0,Math.min(a.z+a.height,b.z+b.height)-Math.max(a.z,b.z));
+    // Replace competing visual proposals only when there is actual frame evidence.
+    for(const a of frames){
+      for(let i=foundList.length-1;i>=0;i--){
+        const q=foundList[i],isOpening=KIND_META[q.kind]?.cat==='opening';
+        if(isOpening&&inter(a,q)>.28*Math.min(a.width*a.height,q.width*q.height))
+          foundList.splice(i,1);
+        // A low cabinet under a window is not a proven kitchen, particularly if
+        // it was clipped or occupied by a different installation.
+        if(q.kind==='kitchen'&&q.partial&&a.kind==='window'&&q.dist<a.dist+a.width&&q.dist+q.width>a.dist)
+          foundList.splice(i,1);
+      }
+      foundList.push(a);
+    }
+    // A wall-height dark region without a supported frame is not a door.
+    // Brown, predominantly opaque fills are proposed as solid doors, never glazing.
+    for(let i=foundList.length-1;i>=0;i--){
+      const it=foundList[i];
+      if(!it.frameEvidence)OpeningSizes.propose(it,wallL,wallH);
+      if(it.kind==='door'&&it.height>=wallH*.96&&!it.frameEvidence){foundList.splice(i,1);continue;}
+      if(it.kind!=='french_door')continue;
+      let brown=0,light=0,n=0;
+      for(let y=.30;y<.82;y+=.035)for(let x=.20;x<.80;x+=.035){
+        const px=Math.max(0,Math.min(W-1,Math.round((it.dist+x*it.width)*W/wallL)));
+        const py=Math.max(0,Math.min(H-1,Math.round((1-(it.z+(1-y)*it.height)/wallH)*H)));
+        const k=py*W+px;n++;if(R[k]>G[k]+10&&G[k]>B[k]+6)brown++;if(L[k]>Lw*.88)light++;
+      }
+      if(n&&brown/n>.70&&light/n<.15){it.kind='door';it.label='Porta piena da verificare';it.weak=true;delete it.leaves;}
+    }
+    const radiators=ribbedRadiators(imgData,W,H,foundList.filter(q=>KIND_META[q.kind]?.cat==='opening'));
+    for(const rad of radiators){
+      for(let i=foundList.length-1;i>=0;i--){
+        const q=foundList[i];
+        if(['radiator','fancoil','kitchen'].includes(q.kind)&&inter(rad,q)>.48*Math.min(rad.width*rad.height,q.width*q.height))
+          foundList.splice(i,1);
+      }
+      foundList.push(rad);
+    }
+    // Resolve compact devices on the full rectification, bounded to 960×840.
+    // Keep the conservative coarse pass as fallback, suppress duplicates.
+    const fullRect=rectCanvas,fullData=fullRect.getContext('2d',{willReadFrequently:true}).getImageData(0,0,fullRect.width,fullRect.height).data;
+    foundList.push(...electricalPlates(fullData,fullRect.width,fullRect.height,foundList,true,true));
+    foundList.push(...electricalPlates(fullData,fullRect.width,fullRect.height,foundList,true));
+    foundList.push(...electricalPlates(imgData,W,H,foundList));
+    foundList.push(...recessedDevices(fullData,fullRect.width,fullRect.height,foundList,onlyPt));
+    for(const it of foundList){
+      if(it.frameEvidence){it.standard=false;continue}
+      OpeningSizes.propose(it,wallL,wallH);
+    }
+    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind)&&!o.frameEvidence)){
       let best=0;
       const dx=Math.max(2,Math.round(.085*W/wallL));
       for(let x=Math.floor((it.dist+it.width*.36)*W/wallL);x<(it.dist+it.width*.64)*W/wallL;x++){
@@ -1148,7 +1532,16 @@ const WallPhoto = (() => {
       it.leaves=best>=11?2:1;
     }
     foundList.sort((a,b)=>a.dist-b.dist);
-    const nuove=foundList.filter(o=>!items.some(m=>{
+    let selected=foundList;
+    if(onlyPt){
+      const x=onlyPt.u*wallL,z=(1-onlyPt.v)*wallH;
+      selected=foundList.filter(o=>KIND_META[o.kind]?.mode==='box'?
+        x>=o.dist-.045&&x<=o.dist+o.width+.045&&z>=o.z-.045&&z<=o.z+o.height+.045:
+        Math.hypot(x-o.dist,z-o.z)<.08);
+      selected.sort((a,b)=>Number(!!b.frameEvidence)-Number(!!a.frameEvidence)||a.width*a.height-b.width*b.height);
+      selected=selected.slice(0,1).map(o=>({...o,isAuto:false,weak:true}));
+    }
+    const nuove=selected.filter(o=>!items.some(m=>{
       if(m.kind===o.kind&&Math.abs(m.dist-o.dist)<Math.max(.16,o.width*.55)&&Math.abs(m.z-o.z)<.38)return true;
       const w=Math.min(o.dist+o.width,m.dist+m.width)-Math.max(o.dist,m.dist);
       const h=Math.min(o.z+o.height,m.z+m.height)-Math.max(o.z,m.z);
@@ -1222,7 +1615,9 @@ const WallPhoto = (() => {
   function assistAt(pt){
     const kind=document.getElementById('wpObjKind').value,m=KIND_META[kind];
     const u=(pt.x-viewRect.x)/viewRect.w,v=(pt.y-viewRect.y)/viewRect.h;
-    if(!m||u<0||v<0||u>1||v>1)return;
+    if(u<0||v<0||u>1||v>1)return;
+    if(kind==='auto')return autoDetectOpenings({u,v});
+    if(!m)return;
     const W=rectCanvas.width,H=rectCanvas.height,sx=W/wallL,sy=H/wallH;
     const pixels=rectCanvas.getContext('2d').getImageData(0,0,W,H).data;
     function edge(axis,dir){
@@ -1322,7 +1717,7 @@ const WallPhoto = (() => {
     const hint = document.getElementById("wpHint");
     if (stage === "corners") hint.innerHTML = "📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da angolo ad angolo, usa anche il <b>grandangolo 0,5×</b>). Trascina i <b>4 angoli</b> sugli spigoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
     else if (stage === "rectified") hint.innerHTML = (aspectWarnMsg ? `<div style="color:#fde68a;margin-bottom:4px;"><b>${aspectWarnMsg}</b></div>` : "") + `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b>: premi <b>🔍 Rileva Censiti</b> e verifica le proposte. Trascina gli angoli per correggere i riquadri.`;
-    if(stage==='rectified')hint.textContent=seeking?'Scegli il tipo e tocca il centro dell’oggetto.':(aspectWarnMsg+' Parete '+wallL.toFixed(2)+' × '+wallH.toFixed(2)+' m · Infissi standard. Rileva, tocca o trascina. Modifica con Quote prima di inserire.');
+    if(stage==='rectified')hint.textContent=seeking?'Tocca il centro dell’oggetto: Automatico propone il tipo; un tipo scelto serve al rilievo manuale.':(aspectWarnMsg+' Parete '+wallL.toFixed(2)+' × '+wallH.toFixed(2)+' m · Rileva o tocca per il tipo automatico; scegli un tipo per disegnare a mano. Quote da verificare.');
     const list = document.getElementById("wpDetectedList");
     list.textContent = "";
     items.forEach((it, idx) => {
@@ -1355,7 +1750,7 @@ const WallPhoto = (() => {
         const tie=it.ties.width.length>1||it.ties.height.length>1;
         badge.textContent=tie?'Standard · scegli in Quote':it.partial?'Standard · parziale':it.weak?'Standard · verifica':'Standard';
       }
-      if(it.labJS&&it.isAuto&&!it.edited)badge.textContent=it.partial?'Parziale':'Da verificare';
+      if((it.labJS||it.frameEvidence||it.weak)&&!it.edited)badge.textContent=it.partial?'Parziale · verifica':'Stima · verifica';
       badge.style.color=it.edited?'#86efac':'#fde68a';
       edit.textContent='Quote';edit.type='button';edit.onclick=()=>editDims(it);
       if(!it.edited&&it.standard){
@@ -1470,7 +1865,7 @@ const WallPhoto = (() => {
   async function commitItems() {
     const w = ProjectStore.getWallById(wallId), st = ProjectStore.state;
     if (!w || !items.length || stage!=="rectified") return;
-    if(aspectWarnMsg && items.some(it=>it.isAuto&&!it.edited) &&
+    if(aspectWarnMsg && items.some(it=>!it.edited&&(it.isAuto||it.weak||it.frameEvidence)) &&
        !await UI.askConfirm("Foto parete","Le proporzioni della foto sono dubbie. Controlla le stime con Quote prima di inserirle. Procedere comunque?"))return;
     ProjectStore.snapshot();
     const v = Utils.wallVec(w);
@@ -1642,7 +2037,11 @@ const WallPhoto = (() => {
     window.addEventListener?.("orientationchange",relayout);
     window.visualViewport?.addEventListener("resize",relayout);
     const selMain = document.getElementById("wpObjKind");
-    if (selMain) buildKindSelect(selMain, "door");
+    if (selMain) {
+      buildKindSelect(selMain, "door");
+      const auto=document.createElement("option");auto.value="auto";auto.textContent="Automatico · tocca per riconoscere";
+      selMain.prepend(auto);selMain.value="auto";
+    }
 
     async function handleSelectedPhoto(inputEl) {
       const f = inputEl && inputEl.files && inputEl.files[0];
@@ -1779,6 +2178,12 @@ const WallPhoto = (() => {
         const y0 = Utils.clamp((Math.min(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
         const y1 = Utils.clamp((Math.max(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
         const dragPx = Math.hypot(boxCur.x - boxStart.x, boxCur.y - boxStart.y);
+        if(kind==="auto"){
+          const center={x:(boxStart.x+boxCur.x)/2,y:(boxStart.y+boxCur.y)/2};
+          boxStart=boxCur=null;
+          if(dragPx>14){render();return Utils.toast("Scegli il tipo nel menu per disegnare manualmente un riquadro.");}
+          return assistAt(center);
+        }
         if (meta.mode === "box") {
           const minW = Math.min(0.25, meta.defW * 0.6), minH = Math.min(0.20, meta.defH * 0.6);
           const wM = dragPx > 14 ? cm(Utils.clamp((x1 - x0) * wallL, minW, wallL - 0.05)) : meta.defW;

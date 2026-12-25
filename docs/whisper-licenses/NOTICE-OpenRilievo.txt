@@ -1,0 +1,4 @@
+Optional local companion only. OpenRilievo BIM source remains under its existing EUPL-1.2 license.
+Whisper Base weights are derived from OpenAI Whisper (MIT) via onnx-community/whisper-base at revision 27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c. ONNX conversion model card supplied.
+Transformers.js 3.7.6 bundled browser module is Apache-2.0; ONNX Runtime Web 1.22.0-dev.20250409-89f8206ba4 (MIT) WASM artifacts supplied within the integrity-checked optional pack; third-party notices supplied.
+Source URLs: https://github.com/openai/whisper ; https://github.com/huggingface/transformers.js ; https://github.com/microsoft/onnxruntime ; https://huggingface.co/onnx-community/whisper-base .

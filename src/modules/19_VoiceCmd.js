@@ -1,5 +1,5 @@
 const VoiceCmd = (() => {
-  let recog = null, listening = false, cloudVoiceAllowed = false;
+  let recog = null, listening = false, cloudVoiceAllowed = false, pendingOffline = null;
   const SpeechRec = (typeof window !== "undefined") ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 
   const IT_SMALL = {
@@ -67,25 +67,156 @@ const VoiceCmd = (() => {
     return parseFloat(t.replace(",", "."));
   }
 
+  // Conservative normalization of the short technical vocabulary. Do not edit
+  // unknown words or infer missing measurements from acoustically similar words.
   function normalizeSpokenItalian(raw) {
-    let s = String(raw || "").toLowerCase().trim();
-    s = s.replace(/[’'`]/g, "'");
-    s = s.replace(/\bparede\b/g,"parete");
-    s = s.replace(/\bvirgola\b/g, ",");
+    let s = String(raw || "").toLowerCase().trim().replace(/[’'`]/g,"'");
+    s = s.replace(/\bparede\b/g,"parete").replace(/\bporta[ -]+finestra\b/g,"portafinestra");
+    // Recognizers sometimes separate Italian compound cardinals: due cento
+    // dieci, cento quaranta, trenta due. Only combine legal number forms.
+    const cardinalWords = [...Object.keys(IT_SMALL), ...Object.keys(IT_TENS)].filter(w=>!['un','una'].includes(w)).join('|');
+    const token = '(?:'+cardinalWords+')';
+    s = s.replace(new RegExp('\\b(?:'+token+'\\s+)?cento(?:\\s+'+token+')?(?:\\s+'+token+')?\\b','g'), phrase=>{
+      const a=phrase.split(/\s+/), at=a.indexOf('cento');
+      if(at>1 || at===1 && !(IT_SMALL[a[0]]>=1&&IT_SMALL[a[0]]<=9))return phrase;
+      let out=(at===1?IT_SMALL[a[0]]:1)*100;
+      const tail=a.slice(at+1);
+      if(tail.length===1 && Object.hasOwn(IT_UNITS,tail[0]))out+=IT_UNITS[tail[0]];
+      else if(tail.length===2 && Object.hasOwn(IT_TENS,tail[0])&&IT_SMALL[tail[1]]>=1&&IT_SMALL[tail[1]]<=9)out+=IT_TENS[tail[0]]+IT_SMALL[tail[1]];
+      else if(tail.length)return phrase;
+      return String(out);
+    });
+    s = s.replace(new RegExp('\\b('+Object.keys(IT_TENS).join('|')+')\\s+('+Object.keys(IT_SMALL).filter(w=>IT_SMALL[w]>=1&&IT_SMALL[w]<=9&&!['un','una'].includes(w)).join('|')+')\\b','g'),(_,a,b)=>String(IT_TENS[a]+IT_SMALL[b]));
     s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
     s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
     s = s.replace(/[a-zàèéìòù]+/g, (tok) => {
       const v = parseItalianNumberWord(tok);
       return Number.isFinite(v) ? String(v) : tok;
     });
+    // Digit-by-digit decimals ("quattro virgola tre due") are not two dimensions.
+    s=s.replace(/(\d+)\s*(virgola|punto|[.,])\s*((?:\d\s+)+\d)(?!\d|\s*[.,])/g,(_,a,sep,b)=>a+(sep==='virgola'||sep===','?',':'.')+b.replace(/\s+/g,''));
+    s = s.replace(/\bvirgola\b/g, ",");
     s = s.replace(/(\d)\s+punto\s+(?=\d)/g,"$1.");
     s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
     s = s.replace(/(\d)\s*\.\s*(\d)/g, "$1.$2");
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s*(?:e\s*)?(\d{1,2})\s*(?:cm|centimetr[io])\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b(?!\s*(?:cm|centimetr[io]|metr[io]|m)\b)/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
-    s = s.replace(/\bper\b/g, "x").replace(/[×*∗]/g, "x");
-    return s;
+    // Retain meaningful labels; only strip conversational wrappers.
+    s=s.replace(/^(?:per favore|perfavore|vorrei(?: che tu)?|puoi)\s+/, '').replace(/\s+(?:per favore|perfavore)$/,'');
+    return s.replace(/\bper\b/g, "x").replace(/[×*∗]/g, "x").replace(/\s+/g,' ');
+  }
+
+  // English commands: deterministic, offline, anchored grammar. Unrecognized phrases
+  // never fall through to commands that would create default dimensions.
+  const EN_SMALL = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+  const EN_TENS = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  const EN_NUM = [...Object.keys(EN_SMALL), ...Object.keys(EN_TENS), "hundred", "thousand", "point"];
+  function englishCardinal(tokens) {
+    let total=0, part=0, stage="start";
+    for (const word of tokens) {
+      if(word==="and") { if(stage!=="hundred"&&stage!=="thousand")return null; continue; }
+      if(Object.hasOwn(EN_SMALL,word)) {
+        const n=EN_SMALL[word];
+        if(stage==="unit"||stage==="tens"&&n>9)return null;
+        part+=n; stage="unit";
+      } else if(Object.hasOwn(EN_TENS,word)) {
+        if(stage==="unit"||stage==="tens")return null;
+        part+=EN_TENS[word];stage="tens";
+      } else if(word==="hundred") {
+        if(stage!=="unit"||part<1||part>9)return null;
+        part*=100;stage="hundred";
+      } else if(word==="thousand") {
+        if(part<1||total||stage==="thousand")return null;
+        total=part*1000;part=0;stage="thousand";
+      } else return null;
+    }
+    return total+part;
+  }
+  function normalizeEnglishNumbers(text) {
+    let s=String(text||"").toLowerCase().trim().replace(/[’‘]/g,"'");
+    if(/\b(?:feet|foot|ft|inch(?:es)?|yards?|mm|millimet(?:er|re)s?)\b|\d\s*['"]|\d\s*,\s*\d/.test(s)) return null;
+    // Homophones only in unambiguous numeric slots; never convert prose.
+    s=s.replace(/\bfor(?=\s+(?:by|times|x)\b)/g,'four')
+       .replace(/\b(by|times|x)\s+(?:to|too)(?=\s+(?:met(?:er|re)s?|centimet(?:er|re)s?|m|cm|on|height|high)\b|\s*$)/g,'$1 two')
+       .replace(/\bpoint\s+(?:to|too)(?=\s|$)/g,'point two');
+    s=s.replace(/([a-z])-(?=[a-z])/g,"$1 ")
+       .replace(/\b(?:a|an)\s+(?=(?:met(?:er|re)s?|centimet(?:er|re)s?)\b)/g,"one ")
+       .replace(/\bhalf\s+(?:a\s+)?met(?:er|re)\b/g,"0.5 m")
+       .replace(/\bmet(?:er|re)s?\b/g,"m").replace(/\bcentimet(?:er|re)s?\b/g,"cm");
+    const words=EN_NUM.join("|");
+    // Handle a spoken mixed fraction before cardinal tokenization.
+    s=s.replace(new RegExp(`\\b(${Object.keys(EN_SMALL).join("|")}|\\d+)\\s+and\\s+(?:a|one)\\s+half\\b`,"g"),(_,n)=>`${Object.hasOwn(EN_SMALL,n)?EN_SMALL[n]:n}.5`);
+    let bad=false;
+    const group=new RegExp(`\\b(?:${words})(?:\\s+(?:(?:${words})|and(?=\\s+(?:${words})\\b)))*\\b`,"g");
+    s=s.replace(group, phrase => {
+      const a=phrase.split(/\s+/),point=a.indexOf("point");
+      const whole=englishCardinal(point>=0?a.slice(0,point):a);
+      if(whole===null||point===0||point>=0&&(point===a.length-1||a.slice(point+1).some(w=>!Object.hasOwn(EN_SMALL,w)||EN_SMALL[w]>9))){bad=true;return phrase;}
+      return String(whole)+(point>=0?"."+a.slice(point+1).map(w=>EN_SMALL[w]).join(""):"");
+    });
+    if(bad)return null;
+    s=s.replace(/(\d)\s+point\s+(?=\d)/g,"$1.").replace(/(\d)\s*\.\s*(\d)/g,"$1.$2");
+    s=s.replace(/\b(\d+)\s*m\s*(?:and\s*)?(\d{1,2})\s*cm\b/g,(_,a,b)=>a+"."+b.padStart(2,"0")+" m");
+    return s.replace(/\b(?:by|times)\b|[×*∗]/g,"x").replace(/\s+/g," ").trim().replace(/[.!?]$/g,"");
+  }
+  function normalizeSpokenEnglish(raw) {
+    const text=String(raw||"").toLowerCase().trim();
+    if(/^(?:do\s+not|don['’]?t|never|avoid|without)\b|\b(?:do\s+not|don['’]?t|never)\s+(?:add|create|draw|delete|change|set|insert)\b/.test(text)) return "non modificare";
+    const n=normalizeEnglishNumbers(text); if(!n)return null;
+    const s=n.replace(/^(?:please\s+)/,"").replace(/\s+please$/,"");
+    const mval="(\\d+(?:\\.\\d+)?\\s*(?:cm|m)?)", code="(\\d+\\.\\d+[a-z]?)";
+    const match = pattern => s.match(new RegExp("^"+pattern+"$"));
+    const create="(?:create|draw|make|add|insert|attach)\\s+(?:(?:a|an|the)\\s+)?";
+    const wallRef="(?:on|in|to|along)\\s+(?:the\\s+)?wall\\s+"+code;
+    const uses={room:"",bedroom:"camera",bathroom:"bagno","living room":"soggiorno",kitchen:"cucina",garage:"garage",corridor:"corridoio",study:"studio"};
+    let m;
+    // Common room constructions; optional number and height. Both dimensions required.
+    m=match(create+"(living room|room|bedroom|bathroom|kitchen|garage|corridor|study)(?:\\s+(?:number\\s+)?(\\d+))?\\s+"+mval+"\\s*x\\s*"+mval+"(?:\\s+(?:height|high|ceiling height)\\s*(?:of|to)?\\s*"+mval+")?(?:\\s+(?:adjacent\\s+to|next\\s+to|on)\\s+(?:the\\s+)?wall\\s+"+code+")?");
+    if(m)return `${/^(?:add|attach|insert)\b/.test(s)?"aggiungi":"crea"} stanza ${m[2]||""} ${m[3]} x ${m[4]} ${m[5]?"altezza "+m[5]:""} ${uses[m[1]]} ${m[6]?"su parete "+m[6]:""}`;
+    m=match(create+"room\\s+(?:adjacent\\s+to|next\\s+to|on)\\s+(?:the\\s+)?wall\\s+"+code);
+    if(m)return `aggiungi vano su parete ${m[1]}`;
+    if(/^(?:add|attach|insert)\s+(?:(?:a|an|the)\s+)?(?:new\s+)?(?:adjacent\s+)?room$/.test(s)) return "aggiungi vano";
+    m=match("(?:add|attach|insert)\\s+(?:(?:a|an|the)\\s+)?(?:adjacent\\s+)?room\\s+(?:on|to|along|next to)\\s+(?:the\\s+)?selected wall");
+    if(m)return "aggiungi vano su parete selezionata";
+    const directions={north:"nord",south:"sud",east:"est",west:"ovest",left:"sinistra",right:"destra"};
+    m=match(create+"(?:(interior|internal|partition|exterior|external)\\s+)?wall\\s+(?:of\\s+)?"+mval+"(?:\\s+(north|south|east|west|left|right))?");
+    if(m)return `disegna ${/interior|internal|partition/.test(m[1]||"")?"tramezzo":"parete"} ${m[2]} ${directions[m[3]]||""}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?wall\\s+"+code+"\\s+(?:length\\s+)?(?:to\\s+)?"+mval);
+    if(m)return `parete ${m[1]} lunghezza ${m[2]}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?(?:thickness\\s+(?:of\\s+)?wall|wall)\\s+"+code+"\\s+(?:thickness\\s+)?(?:to\\s+)?"+mval);
+    if(m&&/thickness/.test(s))return `spessore parete ${m[1]} ${m[2]}`;
+    m=match("(?:set|change)\\s+(?:(?:the\\s+)?(?:room|ceiling|floor|apartment)\\s+)?height\\s+(?:to\\s+)?"+mval);
+    if(m)return `altezza appartamento ${m[1]}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?room\\s+(\\d+)\\s+height\\s+(?:to\\s+)?"+mval);
+    if(m)return `altezza stanza ${m[1]} ${m[2]}`;
+    // English commands require explicit opening dimensions and wall code.
+    const openings={"front door":"porta ingresso","entrance door":"porta ingresso","sliding door":"porta scorrevole","french door":"portafinestra",door:"porta",window:"finestra","fixed window":"finestra fissa",opening:"varco"};
+    m=match("(?:(?:add|create|insert|draw)\\s+(?:(?:a|an|the)\\s+)?)?(front door|entrance door|sliding door|french door|fixed window|door|window|opening)\\s+"+mval+"\\s*x\\s*"+mval+"\\s+"+wallRef+"(?:\\s+(?:sill height|sill|from floor|above floor)\\s+"+mval+")?");
+    if(m)return `aggiungi ${openings[m[1]]} ${m[2]} x ${m[3]} su parete ${m[4]} ${m[5]?"parapetto "+m[5]:""}`;
+    const furniture={sofa:"divano",couch:"divano",armchair:"poltrona",bed:"letto",desk:"scrivania",table:"tavolo",wardrobe:"armadio",rug:"tappeto",plant:"pianta",shower:"doccia",toilet:"wc",bidet:"bidet",sink:"lavabo",washbasin:"lavabo","tv unit":"mobile tv"};
+    m=match(create+"(sofa|couch|armchair|bed|desk|table|wardrobe|rug|plant|shower|toilet|bidet|sink|washbasin|tv unit)");
+    if(m)return `inserisci ${furniture[m[1]]}`;
+    m=match(create+"(single|double|bunk) bed");if(m)return `inserisci letto ${{single:"singolo",double:"doppio",bunk:"castello"}[m[1]]}`;
+    m=match(create+"(\\d+)\\s*(?:seater|seat)\\s+(?:sofa|couch)");if(m&&Number(m[1])>=1&&Number(m[1])<=3)return `inserisci divano ${m[1]} posti`;
+    m=match(create+"(?:a\\s+)?(\\d+)\\s+(?:ceiling lights?|lights? on (?:the )?ceiling)(?:\\s+(?:spaced|spacing)\\s+"+mval+")?");
+    if(m&&+m[1]>=1&&+m[1]<=12)return `aggiungi ${m[1]} luci soffitto ${m[2]?"distanti "+m[2]:""}`;
+    const mep={switch:"interruttore",switches:"interruttori",socket:"presa",sockets:"prese",outlet:"presa",outlets:"prese","power outlet":"presa","power outlets":"prese",radiator:"termosifone",radiators:"termosifoni","wall light":"punto luce","wall lights":"punto luce","fire extinguisher":"estintore","electrical panel":"quadro","air conditioner":"clima","emergency light":"luce emergenza"};
+    m=match(create+"(?:(\\d+)\\s+)?(power outlets?|wall lights?|fire extinguisher|electrical panel|air conditioner|emergency light|switch(?:es)?|sockets?|outlets?|radiators?)\\s+"+wallRef);
+    if(m&&(!m[1]||+m[1]>=1&&+m[1]<=8))return `aggiungi ${m[1]||1} ${mep[m[2]]} su parete ${m[3]}`;
+    // Existing parser handles singular wall-light command consistently.
+    m=match("(?:set|change)\\s+(?:the\\s+)?(?:flooring|floor material)\\s+(?:to\\s+)?(parquet|wood|ceramic|tile|marble|terracotta)(?:\\s+in\\s+room\\s+(\\d+))?");
+    if(m)return `pavimento in ${{parquet:"parquet",wood:"legno",ceramic:"ceramica",tile:"ceramica",marble:"marmo",terracotta:"cotto"}[m[1]]} ${m[2]?"vano "+m[2]:""}`;
+    m=match("(?:rename|name)\\s+room\\s+(\\d+)\\s+(?:to|as)\\s+(living room|bedroom|bathroom|kitchen|garage|corridor|study)");
+    if(m)return `rinomina vano ${m[1]} ${uses[m[2]]}`;
+    m=match("(?:open|show|switch to|go to)\\s+(?:the\\s+)?(2d|3d|schedules)(?:\\s+view)?");if(m)return `passa al ${{"2d":"2d","3d":"3d",schedules:"abachi"}[m[1]]}`;
+    m=match("(?:export|download)\\s+(ifc|dxf|gbxml|thermal ifc|pdf)");if(m)return `esporta ${m[1]==="thermal ifc"?"ifc termico":m[1]}`;
+    m=match("(?:set|orient|rotate)\\s+north\\s+(?:to\\s+)?(\\d+(?:\\.\\d+)?)(?:\\s+degrees?)?");if(m)return `imposta nord ${m[1]}`;
+    m=match("(?:add|create)\\s+(?:a\\s+)?(?:new\\s+)?floor");if(m)return "aggiungi piano";
+    m=match("(?:go to|switch to)\\s+(?:the\\s+)?(?:floor\\s+(\\d+)|ground floor)");if(m)return `vai al piano ${m[1]||"terra"}`;
+    m=match("(?:catalog|catalogue)\\s+(\\d{1,3})");if(m)return `catalogo ${m[1]}`;
+    const actions={undo:"annulla",redo:"ripeti",save:"salva","save project":"salva progetto","fit view":"centra","center view":"centra","centre view":"centra","close room":"chiudi vano"};
+    return actions[s]||null;
   }
 
   function toMeters(valStr, forceCmThreshold = 25, explicitUnit = "") {
@@ -98,7 +229,7 @@ const VoiceCmd = (() => {
 
   // Extract the pair before interpreting an optional room number.
   function dimensionPair(s, threshold) {
-    const m = s.match(/(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\s*x\s*(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\b/);
+    const m = s.match(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\s*x\s*(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\b(?![\d.,])/);
     if (!m) return null;
     const unit = u => u ? (u.startsWith("c") ? "cm" : "m") : "";
     const a = unit(m[2]), b = unit(m[4]);
@@ -114,6 +245,7 @@ const VoiceCmd = (() => {
 
   function parseStrictMeasure(segment, forceCmThreshold = 25) {
     const seg = String(segment || "").trim();
+    if(/\d\s*(?:mm|millimetr[io]|piedi|pollic[ie]|ft|inches?)\b/i.test(seg))return {ok:false,reason:"unsupported_unit",raw:seg};
     if (/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(seg)) {
       return { ok: false, reason: "malformed_separator", raw: seg };
     }
@@ -241,7 +373,23 @@ const VoiceCmd = (() => {
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
     if (!txt) return { ok: false, reason: "empty" };
     showCommand(input, txt);
-    const s = normalizeSpokenItalian(txt);
+    const english = typeof AppLocale !== "undefined" && AppLocale.isEnglish();
+    // Italian shortcuts in the existing UI stay usable. Other English commands
+    // must pass the anchored grammar, rather than a loose Italian keyword match.
+    const itShortcut=/^(?:(?:disegna|crea|aggiungi|inserisci|imposta|passa|vai|apri|chiudi|pavimento|salva|cancella|annulla|ripeti|comune|proprietà|altezza|muro|stanza|vano|finestra|porta|termosifone|divano|catalogo)\b)/i.test(txt);
+    const canonical=english?normalizeSpokenEnglish(txt):null;
+    if(english && /\bdocfa\b/i.test(txt)){Utils.toast("DOCFA export is available only in the Italian edition.");return {ok:false,reason:"docfa_disabled"};}
+    if(english && !canonical && !itShortcut){Utils.toast("Command not recognized. Use e.g. Create room 4 by 3 metres, Add window 140x160 on wall 1.1. No changes were made.",4000);return {ok:false,reason:"unrecognized"};}
+    const s = normalizeSpokenItalian(canonical||txt);
+    // Unsupported units must never be treated as bare metres. In particular,
+    // Whisper may mis-hear "metri" as "mm"; retain the raw preview for correction.
+    if(/\d\s*(?:mm|millimetr[io]|piedi|pollic[ie]|ft|inches?)\b/.test(s)&&/\b(?:stanza|vano|camera|parete|muro|tramezzo|porta|portafinestra|finestra|varco|apertura|altezza|lunghezza|spessore)\b/.test(s))return rejectUnresolvedPreview(txt,"unsupported_unit");
+    const isDimCommand = /^(?:(?:disegna|crea|aggiungi|inserisci|traccia|metti|nuov[ao])\s+)?(?:un[ao]?\s+|il\s+|la\s+)?(?:stanza|vano|camera|bagno|soggiorno|cucina|locale|garage|autorimessa|corridoio|porta(?:finestra)?|finestra|apertura|varco|basculante)\b/.test(s);
+    if(isDimCommand){
+      const pair=dimensionPair(s,50);
+      if(/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(s) || /\b(?:o|oppure)\s+\d/.test(s) || (/\d\s*(?:cm|m|centimetri|metri)?\s*x\s*|\bx\s*\d/.test(s) && !pair)) return rejectUnresolvedPreview(txt,"dimension_pair");
+      if(/\b(?:e\s+poi|e\s+dopo|poi)\s+(?:aggiungi|crea|disegna|cancella|elimina|inserisci)\b/.test(s))return rejectUnresolvedPreview(txt,"multiple_commands");
+    }
     const owner=txt.match(/^(?:(?:imposta|inserisci|registra)\s+)?propriet(?:à|a[’']?)\s*:?\s+(.+)$/i);
     if(owner){
       const name=owner[1].trim().replace(/[.,]$/,"").trim();
@@ -692,68 +840,66 @@ const VoiceCmd = (() => {
       const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso|garage|autorimessa|corridoio)\b/);
       const use = useMatch ? (useMatch[1][0].toUpperCase() + useMatch[1].slice(1)) : `Stanza ${rNum}`;
 
-      const isAdj = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
-      const adjRes = isAdj ? findWallByCode(s,false) : { wall: null, missingCode: null };
-      if (adjRes.missingCode) {
-        const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
-        Utils.toast(`⚠️ Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
-        return { ok: false, reason: "wall_missing" };
+      const explicitlyAdjacent = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
+      // "Aggiungi vano" extends a current survey. It must not silently draw
+      // an isolated rectangle with a second parallel wall.
+      const isAdj = explicitlyAdjacent || (!st.isDemo && st.walls.length>0 && /^aggiungi\s/.test(s)) || !!opts.confirmed&&!!opts.id;
+      // A standalone room needs two dimensions. Never silently substitute defaults
+      // for an incomplete transcript; adjacent rooms can still ask for depth.
+      if(!isAdj&&!mDim)return rejectUnresolvedPreview(txt,"dimension_pair");
+      const adjRes = isAdj ? findWallByCode(s,false) : {wall:null,missingCode:null};
+      if (isAdj && opts.confirmed && opts.id) {
+        adjRes.wall=ProjectStore.getWallById(opts.id);
+        adjRes.missingCode=null;
       }
-      let roomPoly;
       const reject=(reason,message)=>{Utils.toast(message,4500);return {ok:false,reason,message}};
-      if(isAdj && (!adjRes.wall || st.isDemo))return reject("wall_required","Indica la parete di una pratica attiva.");
-      if (adjRes.wall) {
-        const w=adjRes.wall,v=Utils.wallVec(w),outN=-(w.innerSide||1);
+      if (adjRes.missingCode) {
+        const avail=st.walls.map(w=>w.wallCode).filter(Boolean).join(", ")||"nessuna";
+        return reject("wall_missing",`Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`);
+      }
+      if (isAdj) {
+        if(st.isDemo||!st.walls.length)return reject("wall_required","Indica la parete di una pratica attiva.");
+        const w=adjRes.wall;
         const depth=s.match(/profond(?:o|a|ità|ita)\s*(?:di\s*)?(\d+(?:[.,]\d+)?)\s*(cm|centimetr[io]|m)?/);
-        if(!mDim)L=+v.len.toFixed(3);
         if(depth)P=toMeters(depth[1],Infinity,depth[2]?.startsWith("c")?"cm":"m");
-        const offset=Number(opts.offset||0);
-        if(!Number.isFinite(offset)||offset<0||(!opts.confirmed&&L+offset>v.len+.001)||P<.30||P>100)
-          return reject("span","Verifica il tratto disponibile e la profondità netta.");
-        if(w.wallType==="parapet"||w.wallType==="partition"||w.referenceLine && w.referenceLine!=="inner")
-          return reject("shared","Parete interna, parapetto o riferimento non interno. Controlla in pianta.");
-        if(!opts.confirmed && typeof SurveyFlow!=="undefined" && (rawText===undefined||opts.fromVoice)){
-          SurveyFlow.adjacent(w,L,mDim||depth?P:null,txt);
+        // By default the selected wall determines width, whatever the first
+        // typed/spoken dimension was. The partial-span controls are explicit.
+        L=w?+Utils.wallVec(w).len.toFixed(3):null;
+        if(!opts.confirmed&&typeof SurveyFlow!=="undefined"&&(rawText===undefined||opts.fromVoice)){
+          SurveyFlow.adjacent(w,L,mDim||depth?P:null,txt,{use,code:`VANO ${String(rNum).padStart(2,"0")}`});
           return {ok:false,reason:"preview"};
         }
+        if(!w)return reject("wall_required","Seleziona o indica la parete a cui aggiungere il vano.");
         if(!mDim&&!depth&&!opts.confirmed)return reject("depth_required","Quanto è profondo il nuovo vano?");
-        if(opts.confirmed){L=opts.span;P=opts.depth;if(!(P>=.30&&P<=100&&L>=.30&&L+offset<=v.len+.001&&opts.id===w.id))return reject("span","Controlla le dimensioni o la parete.");}
-        if((offset>0&&offset<.09)||(v.len-L-offset>.001&&v.len-L-offset<.09))return reject("gap","Lascia almeno 9 cm di parete residua.");
-        for(const o of st.openings.filter(o=>o.hostWallId===w.id)){
-          if([offset,offset+L].some(x=>x>o.distanceFromStart-.001&&x<o.distanceFromStart+o.width+.001))
-            return reject("opening","Il limite del nuovo vano interseca un’apertura.");
-        }
-        const t=w.thicknessKnown?w.thickness:.10;
-        const pt=(a,d)=>({x:w.x1+v.ux*a+v.nx*outN*d,y:w.y1+v.uy*a+v.ny*outN*d});
-        roomPoly=[pt(offset,0),pt(offset+L,0),pt(offset+L,P+t),pt(offset,P+t)];
-        // Clip each existing edge to the open interior of the proposed rectangle.
-        function crosses(a,b){
-          let low=0,high=1;
-          for(const [dx,dy,min,max] of [[v.ux,v.uy,offset,offset+L],[v.nx*outN,v.ny*outN,0,P+t]]){
-            const u=(a.x-w.x1)*dx+(a.y-w.y1)*dy,d=(b.x-a.x)*dx+(b.y-a.y)*dy;
-            if(Math.abs(d)<1e-8){if(u<=min+.002||u>=max-.002)return false;continue}
-            const r=(min+.002-u)/d,q=(max-.002-u)/d;
-            low=Math.max(low,Math.min(r,q));high=Math.min(high,Math.max(r,q));
-          }
-          return high>low;
-        }
-        const mid=pt(offset+L/2,t+P/2);
-        if(st.rooms.some(r=>r.poly&&Utils.pointInPoly(mid.x,mid.y,r.poly))||st.walls.some(b=>b.id!==w.id&&crosses({x:b.x1,y:b.y1},{x:b.x2,y:b.y2})))
-          return reject("occupied","Spazio occupato. Verifica gli ingombri o riduci il vano.");
-      } else {
-        let ox = 0;
-        if (!st.isDemo && st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
-        roomPoly = [{ x: ox, y: 0 }, { x: ox + L, y: 0 }, { x: ox + L, y: P }, { x: ox, y: P }];
+        if(opts.confirmed){L=opts.span;P=opts.depth;}
+        const res=ProjectStore.addAdjacentRoom(w.id,{
+          span:L,depth:P,offset:opts.confirmed?opts.offset:0,sideSign:opts.confirmed?opts.sideSign:1,
+          rNum,code:`VANO ${String(rNum).padStart(2,"0")}`,use,
+          mat:/bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase())?"ceramica":"parquet",H
+        });
+        if(!res.ok)return reject(res.reason,res.message);
+        L=res.span;P=res.depth;
+        res.room.origin="voice_text";
+        // An explicitly measured depth (also the reviewed modal value) and
+        // the existing host width determine this room; do not mark defaults as measurements.
+        res.room.verifiedState=mDim||depth||opts.confirmed?"measured":"default";
+        res.room.heightVerified=mH?"measured":"default";
+        ProjectStore.emit("voice_room");
+        if(typeof Plan2D!=="undefined"&&Plan2D.fitView)Plan2D.fitView();
+        Utils.toast(`✅ Vano ${rNum} (${use} ${L.toFixed(2)}×${P.toFixed(2)} m, ${(L*P).toFixed(2)} m²) · muro condiviso`,2800);
+        return {ok:true,intent:"draw_room",L,P,H,sharedCount:res.sharedCount,hostWallId:w.id};
       }
+      let ox=0;
+      if(!st.isDemo&&st.walls.length)ox=Math.max(...st.walls.map(w=>Math.max(w.x1,w.x2)))+.60;
+      const roomPoly=[{x:ox,y:0},{x:ox+L,y:0},{x:ox+L,y:P},{x:ox,y:P}];
       ProjectStore.snapshot();
-      if (st.isDemo) {
-        st.isDemo = false; st.name = "Rilievo Vocale";
-        st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+      if(st.isDemo){
+        st.isDemo=false;st.name="Rilievo Vocale";
+        st.walls=[];st.columns=[];st.rooms=[];st.openings=[];st.electrical=[];st.furniture=[];
       }
-      const resR = ProjectStore.addRoomWithSharedWalls(roomPoly, {
-        hostId:adjRes.wall?.id,
-        rNum, code: `VANO ${String(rNum).padStart(2, "0")}`, use,
-        mat: /bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
+      const resR=ProjectStore.addRoomWithSharedWalls(roomPoly,{
+        rNum,code:`VANO ${String(rNum).padStart(2,"0")}`,use,
+        mat:/bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase())?"ceramica":"parquet",H
       });
       if (resR && resR.room) {
         resR.room.origin = "voice_text";
@@ -795,6 +941,8 @@ const VoiceCmd = (() => {
       const mDim = dimensionPair(s, 15);
       const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const dimensionText=s.replace(/\b(?:su|sulla|sul|al|alla|a)\s+(?:parete\s+|muro\s+)?(?:numero\s+)?\d+(?:[.,]\d+|\s+\d+)[a-z]?\b/g,' ').replace(/\b(?:parete|muro)\s+(?:numero\s+)?\d+(?:[.,]\d+|\s+\d+)?[a-z]?\b/g,' ').replace(/\b\d+\s*(?:ante|anta|battenti|battente)\b/g,' ').replace(/\b(?:parapetto|hp|da terra|da pavimento)\s*=?\s*\d+(?:[.,]\d+)?\s*(?:cm|m)?/g,' ');
+      if(!mDim&&!mW&&!mH&&/\d/.test(dimensionText))return rejectUnresolvedPreview(txt,"opening_dimensions_required");
       const explicitDim = !!(mDim || mW || mH);
       if (mDim) { width = mDim.width; height = mDim.height; }
       if (mW) width = toMeters(mW[1], 15, mW[2] || "");
@@ -953,98 +1101,114 @@ const VoiceCmd = (() => {
     });
   }
 
-  function createSpeechSession(sr, opts = {}) {
-    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
-    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "";
-    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
-    const cancelSession = (reason, toastMsg) => {
-      abortedOrErrored = true;
-      committed = true;
-      clearWatch();
-      listening = false;
-      _setMicVisual(false);
-      if (toastMsg) Utils.toast(toastMsg, 3800);
-      if (ci && typeof ci.focus === "function") ci.focus();
-      return reason;
-    };
-    sr.onstart = () => {
-      listening = true; committed = false; abortedOrErrored = false; lastInterim = ""; gotAnyEvent = false; lastFinalText = "";
-      _setMicVisual(true);
-      Utils.toast("🎤 In ascolto: il testo provvisorio è modificabile e viene eseguito solo a conferma finale.", 3200);
-      clearWatch();
-      _micSilenceTimer = setTimeout(() => {
-        if (listening && !gotAnyEvent && !committed) {
-          abortedOrErrored = true;
-          committed = true;
-          try { if (typeof sr.abort === "function") sr.abort(); else if (typeof sr.stop === "function") sr.stop(); } catch (_) {}
-          listening = false;
-          _setMicVisual(false);
-          Utils.toast("ℹ️ Timeout microfono browser: nessuna modifica applicata. Usa la tastiera o correggi il comando.", 4200);
-          if (ci && typeof ci.focus === "function") ci.focus();
-        }
-      }, opts.timeoutMs || 4500);
-    };
-    sr.onspeechstart = () => { gotAnyEvent = true; clearWatch(); };
-    sr.onresult = (e) => {
-      if (abortedOrErrored) return;
-      gotAnyEvent = true; clearWatch();
-      let finalStr = "", interimStr = "";
-      const startIdx = (e && Number.isInteger(e.resultIndex)) ? e.resultIndex : 0;
-      const results = (e && e.results) ? e.results : [];
-      for (let i = startIdx; i < results.length; i++) {
-        const res = results[i];
-        const txt = res && res[0] ? String(res[0].transcript || "").trim() : "";
-        if (!txt) continue;
-        if (res.isFinal) finalStr += (finalStr ? " " : "") + txt;
-        else interimStr += (interimStr ? " " : "") + txt;
-      }
-      const live = (finalStr || interimStr).trim();
-      if (live) {
-        lastInterim = live;
-        showCommand(ci, live);
-      }
-      if (finalStr && !committed && !abortedOrErrored) {
-        const cleanFinal = finalStr.trim();
-        if (cleanFinal && cleanFinal !== lastFinalText) {
-          committed = true;
-          lastFinalText = cleanFinal;
-          run(cleanFinal, { fromVoice: true, confirmGlobal: opts.confirmGlobal !== false });
-        }
-      }
-    };
-    sr.onnomatch = () => {
-      cancelSession("nomatch", "🎤 Comando non riconosciuto: testo lasciato modificabile, nessuna modifica applicata.");
-    };
-    sr.onerror = (e) => {
-      const err = e && e.error ? String(e.error) : "errore";
-      const msg = (err === "not-allowed" || err === "service-not-allowed")
-        ? "🎤 Permesso microfono negato: nessuna modifica applicata. Scrivi il comando o usa il 🎤 della tastiera."
-        : (err === "aborted"
-          ? "🎤 Dettatura interrotta: testo provvisorio NON eseguito (puoi correggerlo qui sotto)."
-          : `🎤 Voce interrotta (${err}): nessuna modifica applicata. Correggi o scrivi nel campo testo.`);
-      cancelSession(err, msg);
-    };
-    sr.onend = () => {
-      clearWatch();
-      listening = false;
-      _setMicVisual(false);
-      // NEVER execute lastInterim on onend! Keep provisional text editable in #cmdInput.
-      if (!committed && !abortedOrErrored && lastInterim) {
-        Utils.toast("ℹ️ Trascrizione provvisoria pronta nel campo testo: controlla e premi ▶ per eseguire.", 3200);
-      }
-    };
-    return {
-      getState: () => ({ listening, committed, abortedOrErrored, lastInterim, lastFinalText })
-    };
+  function recognitionSignature(text) {
+    const en=typeof AppLocale!=="undefined"&&AppLocale.isEnglish();
+    const canonical=en?normalizeSpokenEnglish(text):null;
+    return normalizeSpokenItalian(canonical||text).replace(/[.!?]$/,'').replace(/\s+/g,' ').trim();
   }
 
+  function createSpeechSession(sr, opts = {}) {
+    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
+    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "", lastShown="", edited=false;
+    let lastResults = [], startTime=0;
+    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
+    const focusPreview = () => { if (ci && typeof ci.focus === "function") ci.focus(); };
+    const previewOnly = (text, why) => {
+      committed=true;lastFinalText=text;clearWatch();
+      if(!edited)showCommand(ci,text);
+      Utils.toast(why,4500);focusPreview();
+    };
+    const cancelSession = (reason, toastMsg) => {
+      abortedOrErrored = true; committed = true; clearWatch(); listening = false;
+      _setMicVisual(false); if (toastMsg) Utils.toast(toastMsg, 3800); focusPreview(); return reason;
+    };
+    const armWatch = (delay) => {
+      clearWatch(); _micSilenceTimer = setTimeout(()=>{
+        if(!listening||committed)return;
+        abortedOrErrored=true;committed=true;listening=false;
+        try{if(typeof sr.abort==="function")sr.abort();else if(typeof sr.stop==="function")sr.stop();}catch(_){}
+        _setMicVisual(false);Utils.toast("🎤 Tempo di dettatura terminato: controlla il testo e premi ▶. Nessuna modifica applicata.",4200);focusPreview();
+      },delay);
+    };
+    sr.onstart = () => {
+      listening=true;committed=false;abortedOrErrored=false;lastInterim="";gotAnyEvent=false;lastFinalText="";lastShown=ci?.value||"";edited=false;lastResults=[];startTime=Date.now();
+      _setMicVisual(true);Utils.toast("🎤 In ascolto. I risultati incerti restano da confermare con ▶.",3000);
+      armWatch(opts.timeoutMs || 10000);
+    };
+    sr.onspeechstart=()=>{gotAnyEvent=true;armWatch(opts.maxSpeechMs||25000);};
+    sr.onresult = e => {
+      if(abortedOrErrored||committed)return;
+      if(ci && ci.value!==lastShown && lastShown!=="")edited=true;
+      gotAnyEvent=true;armWatch(Math.max(1000,(opts.maxSpeechMs||25000)-(Date.now()-startTime)));
+      const results=e?.results||[], from=Number.isInteger(e?.resultIndex)?e.resultIndex:0;
+      // Web Speech results are cumulative. Preserve preceding final chunks even
+      // when resultIndex points at a later result; never execute half a command.
+      for(let i=from;i<results.length;i++)lastResults[i]=results[i];
+      if(results.length<lastResults.length)lastResults.length=results.length;
+      const best=lastResults.filter(Boolean), pieces=best.map(r=>String(r?.[0]?.transcript||"").trim()).filter(Boolean);
+      const text=pieces.join(" ").trim();
+      if(text){lastInterim=text;if(!edited){showCommand(ci,text);lastShown=text;}}
+      if(!text||!best.length||best.length!==lastResults.length||best.some(r=>!r.isFinal))return;
+      const signature=recognitionSignature(text);
+      const alternatives=best.flatMap(r=>Array.from(r).slice(1).map(a=>({a,r}))).filter(({a})=>a?.transcript);
+      const uncertain=best.some(r=>{const c=Number(r?.[0]?.confidence);return Number.isFinite(c)&&c>0&&c<0.7;});
+      const conflict=alternatives.some(({a,r})=>{
+        const candidate=recognitionSignature(String(a.transcript));
+        const chosen=recognitionSignature(String(r[0].transcript));
+        const confidence=Number(a.confidence),top=Number(r[0].confidence);
+        if(!candidate||candidate===chosen)return false;
+        // Conflicting numbers, actions or wall references need manual review;
+        // very weak alternatives are not a reason to interrupt good dictation.
+        if(Number.isFinite(confidence)&&confidence>0&&Number.isFinite(top)&&top-confidence>0.20)return false;
+        return true;
+      });
+      const destructive=/\b(?:cancella|elimina|azzera|nuovo rilievo|delete|reset|clear all)\b/.test(signature);
+      if(edited||uncertain||conflict||destructive){previewOnly(text,edited?"🎤 Hai modificato il testo: premi ▶ per eseguire il tuo comando.":"🎤 Verifica il comando riconosciuto (quote o azione dubbie), poi premi ▶. Nessuna modifica applicata.");return;}
+      committed=true;lastFinalText=text;clearWatch();
+      run(text,{fromVoice:true,confirmGlobal:opts.confirmGlobal!==false});
+    };
+    sr.onnomatch=()=>cancelSession("nomatch","🎤 Comando non riconosciuto: controlla il testo. Nessuna modifica applicata.");
+    sr.onerror = e => {
+      if(committed&&!abortedOrErrored)return;
+      const err=e?.error?String(e.error):"errore";
+      const msg=err==="not-allowed"||err==="service-not-allowed"?"🎤 Permesso negato. Usa testo o Whisper offline.":err==="aborted"?"🎤 Dettatura interrotta. Il testo provvisorio non è stato eseguito.":`🎤 Voce interrotta (${err}): controlla o scrivi il comando.`;
+      cancelSession(err,msg);
+    };
+    sr.onend = () => {
+      clearWatch();listening=false;_setMicVisual(false);
+      if(!committed&&!abortedOrErrored&&lastInterim)Utils.toast("ℹ️ Trascrizione provvisoria: controlla e premi ▶.",3200);
+    };
+    return {getState:()=>({listening,committed,abortedOrErrored,lastInterim,lastFinalText})};
+  }
+
+  // The optional offline companion is deliberately a separate page: the core
+  // HTML keeps its strict no-network CSP and no model/runtime dependency.
+  function openOfflineVoice() {
+    toggleBar(true,false);
+    if(listening&&recog){try{recog.abort();}catch(_){}}
+    const token=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-');
+    const lang=typeof AppLocale!=="undefined"&&AppLocale.isEnglish()?"en":"it";
+    let url,pop;try{url=new URL('voice-offline.html',location.href);url.hash='token='+encodeURIComponent(token)+'&lang='+lang;pop=window.open(url.href,'_blank');}catch(_){pop=null;}
+    if(!pop){Utils.toast("Apri voice-offline.html accanto all'app, poi incolla la trascrizione nella barra.",4500);return;}
+    pendingOffline={win:pop,token,origin:url.origin,localFile:url.protocol==='file:'};
+    if(typeof UI!=="undefined")UI.closeModals();
+  }
+  if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener('message',e=>{
+    const p=pendingOffline,d=e.data;
+    if(!p||e.source!==p.win||!(p.localFile?(e.origin==='null'||e.origin==='file://'):e.origin===p.origin)||!d||d.type!=='or-whisper-transcript'||d.token!==p.token||typeof d.text!=="string")return;
+    const text=d.text.trim();if(!text||text.length>500)return;
+    pendingOffline=null;toggleBar(true);showCommand(document.getElementById('cmdInput'),text);
+    Utils.toast("🎤 Whisper offline: controlla testo e quote, poi premi ▶. Nessuna modifica automatica.",4500);
+  });
+
   function toggleMic() {
-    toggleBar(true);
-    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
-      Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud disattivata. Usa la barra comandi testuale 100% offline.", 4200);
-      const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus();
-      return;
+    toggleBar(true,false);
+    const pa=typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode();
+    if(pa){
+      const m=document.getElementById("modalVoiceConsent");if(m){m.classList.add("open");const cloud=document.getElementById("btnEnableCloudVoice");if(cloud){cloud.hidden=true;cloud.style.display="none";}}
+      Utils.toast("🏛️ Modalità PA: solo testo o Whisper offline. Nessun servizio cloud.",3500);return;
     }
+    const cloud=document.getElementById("btnEnableCloudVoice");if(cloud){cloud.hidden=false;cloud.style.display="";}
     if (!cloudVoiceAllowed) {
       const m = document.getElementById("modalVoiceConsent");
       if (m) m.classList.add("open");
@@ -1062,20 +1226,20 @@ const VoiceCmd = (() => {
     }
     try {
       recog = new SpeechRec();
-      recog.lang = "it-IT";
+      recog.lang = typeof AppLocale!=="undefined"?AppLocale.speechLang():"it-IT";
       recog.continuous = false;
       recog.interimResults = true;
-      recog.maxAlternatives = 1;
+      recog.maxAlternatives = 3;
       createSpeechSession(recog, { inputEl: ci, confirmGlobal: true });
-      recog.start();
       showCommand(ci, "");
+      recog.start();
     } catch (_) {
       Utils.toast("ℹ️ Avvio microfono non disponibile: digita il comando qui sotto.", 3400);
       if (ci && typeof ci.focus === "function") ci.focus();
     }
   }
 
-  function toggleBar(forceOpen) {
+  function toggleBar(forceOpen, focus=true) {
     const bar = document.getElementById("cmdBar"), chips = document.getElementById("cmdChips"), topBtn = document.getElementById("btnVoiceBar");
     const open = forceOpen !== undefined ? forceOpen : !(bar && bar.classList.contains("open"));
     if (bar) bar.classList.toggle("open", open);
@@ -1083,13 +1247,13 @@ const VoiceCmd = (() => {
     if (topBtn) topBtn.classList.toggle("active", open);
     if (typeof Plan2D !== "undefined" && Plan2D.render) Plan2D.render();
     if(open&&typeof SurveyFlow!=="undefined")SurveyFlow.chips();
-    if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
+    if (open && focus) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 
   return {
-    run, normalizeSpokenItalian, parseStrictMeasure, isNegatedCommand,
+    run, normalizeSpokenItalian, normalizeSpokenEnglish, normalizeEnglishNumbers, parseStrictMeasure, isNegatedCommand,
     findRoomByQuery, findWallByCode, findOpeningByCode, createSpeechSession,
-    toggleMic, toggleBar,
+    toggleMic, toggleBar, openOfflineVoice, recognitionSignature,
     disableCloudVoice() { cloudVoiceAllowed = false; if (listening && recog) { try { recog.abort(); } catch (_) {} } },
     enableCloudVoice() {
       if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {

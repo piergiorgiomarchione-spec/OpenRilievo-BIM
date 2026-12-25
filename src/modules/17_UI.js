@@ -1,5 +1,6 @@
 const UI = (() => {
   let activeTab = "plan2d", activeCat = "arredi";
+  let bootReady = false;
   const SNAP_MODES = [90, 45, 15, 0];
 
   function switchTab(tab) {
@@ -1432,6 +1433,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnFloatRedo").addEventListener("click", ProjectStore.redo);
     document.getElementById("btnFloatMic").addEventListener("click", VoiceCmd.toggleMic);
     document.getElementById("btnEnableCloudVoice").addEventListener("click", () => VoiceCmd.enableCloudVoice());
+    document.getElementById("btnWhisperOffline").addEventListener("click",()=>VoiceCmd.openOfflineVoice());
+    document.getElementById("btnWhisperChip").addEventListener("click",()=>VoiceCmd.openOfflineVoice());
     document.getElementById("btnPickRectRoom").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("rect-room"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Trascina 2 angoli opposti per creare un Vano Rettangolare (4 pareti esterne)"); });
         document.getElementById("mmRot").addEventListener("click", () => {
       if (ProjectStore.selected && ProjectStore.selected.type === "north") { ProjectStore.rotateSelectedBy(15); return; }
@@ -2004,20 +2007,23 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnNewSurvey").addEventListener("click", async () => { await ProjectStore.clearAllForNewSurvey(); if (!ProjectStore.state.walls.length && appMode === "basic") openModal("modalBasicStart"); });
     document.getElementById("lblPreviewMode").addEventListener("click", StartScreen.chooseDemo);
     document.getElementById("btnQuickRoom").addEventListener("click", () => {
-      document.getElementById("qrCode").value = `VANO ${String(ProjectStore.nextRoomNumber ? ProjectStore.nextRoomNumber() : ((ProjectStore.state.rooms||[]).length + 1)).padStart(2, "0")}`;
+      const current=ProjectStore.state;
+      const attached=current.walls.length>0;
+      const width=document.getElementById("qrL");
+      width.disabled=attached;
+      const sel=ProjectStore.selected,host=sel&&ProjectStore.getWallById(sel.id);
+      if(attached)width.value=+(Utils.wallVec(host||current.walls.find(w=>w.wallType==="external")||current.walls[0]).len).toFixed(3);
+      document.getElementById("qrLHelp").hidden=!attached;
+      document.getElementById("btnConfirmQuickRoom").textContent=attached?"✓ Posiziona vano su parete":"✅ Genera Vano + 4 Muri";
+      document.getElementById("qrCode").value=`VANO ${String(ProjectStore.nextRoomNumber?ProjectStore.nextRoomNumber():((current.rooms||[]).length+1)).padStart(2,"0")}`;
       openModal("modalQuickRoom");
     });
     document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
-      const parseMm = (raw) => {
-        const n = parseFloat(String(raw || "").replace(",", "."));
-        return Number.isFinite(n) ? +n.toFixed(3) : NaN;
-      };
-      const L = parseMm(document.getElementById("qrL").value);
-      const P = parseMm(document.getElementById("qrP").value);
-      const H = parseMm(document.getElementById("qrH").value);
-      if (!Number.isFinite(L) || !Number.isFinite(P) || !Number.isFinite(H) || L < 0.30 || P < 0.30 || L > 200 || P > 200 || H < 1.50 || H > 8.0) {
-        Utils.toast("⚠️ Misure non valide o impossibili (L/P: 0,30–200 m; H: 1,50–8,00 m)", 3400);
-        return;
+      const parseMm=raw=>{const n=Number(String(raw||"").replace(",","."));return Number.isFinite(n)?+n.toFixed(3):NaN;};
+      const attached=ProjectStore.state.walls.length>0;
+      const L=parseMm(document.getElementById("qrL").value),P=parseMm(document.getElementById("qrP").value),H=parseMm(document.getElementById("qrH").value);
+      if((!attached&&(!Number.isFinite(L)||L<.30||L>200))||!Number.isFinite(P)||!Number.isFinite(H)||P<.30||P>200||H<1.50||H>8){
+        Utils.toast("⚠️ Misure non valide o impossibili (L/P: 0,30–200 m; H: 1,50–8,00 m)",3400);return;
       }
       const code = document.getElementById("qrCode").value.trim() || "VANO 01";
       const use = document.getElementById("qrUse").value.trim();
@@ -2767,6 +2773,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       setAppMode("expert", { closeLauncher: false, notify: false });
       openModeLauncher();
     }
+    // A slow IndexedDB startup can exceed the first-use timer. The tutorial
+    // must not open behind the startup launcher and be dismissed invisibly.
+    bootReady=true;
+    requestAnimationFrame(()=>SurveyToolbar.firstUse());
     let videoFrame=0;
     function tick(){
       videoFrame=0;
@@ -3171,7 +3181,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { isPaMode, switchTab, boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { isPaMode, switchTab, boot, isBootReady:()=>bootReady, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 

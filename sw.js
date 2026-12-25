@@ -1,15 +1,16 @@
-// sw.js — OpenRilievo BIM v1.0.24 (EUPL-1.2)
+// sw.js — OpenRilievo BIM v1.0.27 (EUPL-1.2)
 // L’app in cache si apre subito. Gli altri percorsi consultano prima la rete.
 const SCOPE_PATH = (self.registration && self.registration.scope) ? new URL(self.registration.scope).pathname : "/";
 const SCOPE_TAG = SCOPE_PATH.replace(/[^a-zA-Z0-9_-]/g, "_") || "root";
 const CACHE_PREFIX = `openrilievo-bim:${SCOPE_TAG}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v1.0.24-zip`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.0.27-zip`;
 const ASSETS = [
   "./",
   "./index.html",
   "./catalogo.html",
   "./candidatura.html",
   "./app.html",
+  "./voice-offline.html",
   "./guida-strumenti.html",
   "./guida-offline.html",
   "./manifest.webmanifest",

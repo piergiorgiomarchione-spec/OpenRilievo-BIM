@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1017">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-2UTsYLNwV3B1Pv4sxrCF4Xt3hXbzf8//QtsCLthhNyc='; script-src-elem 'self' 'sha256-2UTsYLNwV3B1Pv4sxrCF4Xt3hXbzf8//QtsCLthhNyc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-KQs6eXv3dISQVx9IvZ6pW7qBV6RiytKWv4IUI7IqX8k='; script-src-elem 'self' 'sha256-KQs6eXv3dISQVx9IvZ6pW7qBV6RiytKWv4IUI7IqX8k='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://wms.cartografia.agenziaentrate.gov.it; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none';">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>OpenRilievo BIM v1.0.24 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
+<title>OpenRilievo BIM v1.0.27 — Rilievo Edilizio 2D/3D e OpenBIM IFC4X3</title>
 <style>
 :root {
   --bg: #0b1017;
@@ -2425,6 +2425,15 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
  #surveyFlow.projB #sfDone{height:39px}
  #surveyFlow.projB #sfBack{top:7px;right:9px}
 }
+
+/* International mode: remove the Italy-only format from layout and keyboard access. */
+html[data-or-lang="en"] #doc20 { display:none !important; }
+.or-language { font-size:12px; display:flex; align-items:center; gap:5px; justify-content:center; padding:4px; }
+.or-language select { font:inherit; max-width:120px; color:var(--text); background:var(--bg-input); border:1px solid var(--border); border-radius:5px; padding:3px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Keep the adjacent-room action controls reachable above the opening tutorial. */
+#app.room-placement-active #prCoach,#app.room-placement-active #prRing{display:none!important}
 </style>
 </head>
 <body>
@@ -2464,7 +2473,7 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
   <!-- TOP BAR (Clean Primary Controls + Secondary "Altro" Menu) -->
   <header class="topbar">
     <div class="brand">
-      <span class="orBrandMark"><button type="button" id="btnThemeToggle" title="Cambia tema" aria-label="Cambia tema chiaro o scuro"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><svg class="sky20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16A9 9 0 0 1 8 5a8.6 8.6 0 1 0 12 11Z"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button><span class="brand-badge">v1.0.24</span></span>
+      <span class="orBrandMark"><button type="button" id="btnThemeToggle" title="Cambia tema" aria-label="Cambia tema chiaro o scuro"><svg id="workspaceMark" viewBox="-34 -34 68 68" aria-hidden="true"></svg><svg class="sky20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16A9 9 0 0 1 8 5a8.6 8.6 0 1 0 12 11Z"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button><span class="brand-badge">v1.0.27</span></span>
       <div class="brand-stack">
         <span>OpenRilievo BIM</span>
         <span class="brand-sub">Ing. P. Marchione</span>
@@ -2490,6 +2499,7 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
   <div id="morePopover" role="menu" aria-label="Altri comandi">
     <div class="mp-head"><span>Strumenti &amp; Opzioni</span><button class="btn sm" data-or-click="closeMorePopover" aria-label="Chiudi">✕</button></div>
     <div class="mp-grid">
+      <label class="or-language">Lingua / Language <select data-or-language aria-label="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option></select></label>
       <button class="btn sm" id="btnPaModeToggle" aria-pressed="false" style="border-color:#22c55e;color:#bbf7d0;" title="Disattiva mappe online, voce cloud e link segnalazione esterni">🏛️ Modalità PA: OFF</button>
       <button class="btn sm" id="btnLockWalls" title="Blocca/Sblocca Muri (Modalità Arredo e Impianti)">🔓 Muri</button>
       <button class="btn sm active" id="btnWallMagnet" title="Snap magnetico arredi/infissi">🧲 Snap</button>
@@ -2907,14 +2917,17 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
     <button class="cmd-chip" data-or-click="run13">🛋️ Divano 3P</button>
     <button class="cmd-chip" data-or-click="run14">❄️ Split 12k BTU</button>
     <button class="cmd-chip" data-or-click="run15">♨️ Termo 10el su 1.2</button>
+    <button class="cmd-chip" id="btnWhisperChip">🎙 Whisper offline</button>
   </div>
-  <div id="cmdBar">
+  <div id="cmdBar" aria-describedby="orVoiceNotice">
     <button class="btn sm" id="btnMicToggle" title="Avvia/Ferma microfono (Web Speech IT)" aria-label="Avvia/Ferma microfono (Web Speech IT)">🎤</button>
     <input type="text" id="cmdInput" aria-label="Inserisci o detta comando di disegno CAD" placeholder="Es: Disegna stanza 1 3x5,50 | Aggiungi porta 80x210 su parete 1.1 (o detta da tastiera)" autocomplete="off">
     <button class="btn sm primary" id="btnCmdExec" title="Esegui comando" aria-label="Esegui comando">▶</button>
     <button class="btn sm" id="btnCmdUndo" title="Annulla ultimo comando" style="opacity: 0.45;" aria-label="Annulla ultimo comando">↶</button>
     <button class="btn sm" id="btnCmdClose" title="Chiudi barra comandi" aria-label="Chiudi barra comandi">✕</button>
   </div>
+
+  <p id="orVoiceNotice" class="sr-only">La dettatura può usare servizi esterni; digita per lavorare offline.</p>
 
   <!-- COMPACT PARAMETRIC INSPECTOR -->
   <aside id="inspector">
@@ -3148,7 +3161,7 @@ body.theme-light #inspector .rai-na{background:#e8f3fe;color:#183852;border-colo
 <!-- MODAL: PROJECT -->
 <div class="modal-backdrop" id="modalProject" role="dialog" aria-modal="true" aria-label="Progetti Locali">
   <div class="modal">
-    <h3>💾 Salvataggio · v1.0.24 <button class="btn sm" data-or-click="closeModals" aria-label="Chiudi">✕</button></h3>
+    <h3>💾 Salvataggio · v1.0.27 <button class="btn sm" data-or-click="closeModals" aria-label="Chiudi">✕</button></h3>
     <div class="field" style="margin-bottom:8px;"><label for="inputProjName">Nome Rilievo Corrente</label><input type="text" id="inputProjName"></div>
     <div class="insp-grid" style="margin-bottom:8px;">
       <div class="field"><label for="inputModelAuthor">Autore Modello (Tecnico)</label><input type="text" id="inputModelAuthor" placeholder="Es. Ing. Nome Cognome"></div>
@@ -3190,7 +3203,7 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
     <p><b>Zoom</b> · Doppio clic sullo sfondo per avvicinarti, doppio clic su un oggetto per le proprietà. Con due dita allarga o stringi sul touchpad.</p>
     <p><b>Expert</b> · Apri una parete esterna e scegli Stratigrafia per cambiare materiali, clima e profili. Controlla sempre gli spessori e il clima di progetto.</p>
     <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">
-      OpenRilievo BIM v1.0.24 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
+      OpenRilievo BIM v1.0.27 <i>by P. Marchione</i> — Tutto quello che ti serve in 30 secondi:
     </div>
     <div class="guide-step"><b>1. Parti subito:</b> Tocca <b>🆕 Nuovo</b> per azzerare, <b>⚡ Crea Vano</b> (aggancia il nuovo vano su un muro di confine con anteprima live), oppure <b>🎤 Voce</b> per dettare stanze e oggetti in italiano.</div>
     <div class="guide-step"><b>2. Disegna &amp; Modifica:</b> Usa la barra a sinistra per <b>Muri</b>, <b>Infissi</b>, <b>Arredi</b>, <b>Impianti</b> (incl. Caldaia, Scaldabagno El., PdC) e <b>Sicur. Antincendio</b>. Trascina gli oggetti liberamente anche tra un vano e l'altro; tocca <b>↻</b> per ruotare di 90°.</div>
@@ -3243,7 +3256,7 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
     <div class="insp-grid" style="margin-bottom:10px;">
       <div class="field"><label for="qrCode">Codice Vano</label><input type="text" id="qrCode" value="VANO 01"></div>
       <div class="field"><label for="qrPreset">Destinazione</label><select id="qrPreset" aria-label="Destinazione standard"></select><input type="text" id="qrUse" hidden placeholder="Nome del vano" aria-label="Nome del vano" value="Soggiorno"></div>
-      <div class="field"><label for="qrL">Larghezza L (m)</label><input type="number" id="qrL" step="0.001" value="4.50"></div>
+      <div class="field"><label for="qrL">Larghezza L (m)</label><input type="number" id="qrL" step="0.001" value="4.50"><small id="qrLHelp" hidden>Automatica: segue la parete che tocchi in pianta.</small></div>
       <div class="field"><label for="qrP">Profondità P (m)</label><input type="number" id="qrP" step="0.001" value="3.80"></div>
       <div class="field"><label for="qrH">Altezza H (m)</label><input type="number" id="qrH" step="0.001" value="2.70"></div>
       <div class="field"><label for="qrMat">Pavimento</label>
@@ -3401,12 +3414,13 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
 <div class="modal-backdrop" id="modalVoiceConsent" aria-label="Consenso alla dettatura vocale" role="dialog" aria-modal="true">
   <div class="modal" style="max-width:400px;">
     <h3>🔒 Profilo PA / Offline — Riconoscimento Vocale <button class="btn sm" data-or-click="closeModals" aria-label="Chiudi">✕</button></h3>
-    <div style="font-size:11.5px;color:#fde68a;line-height:1.45;margin-bottom:10px;">
+    <div id="orVoiceConsentText" style="font-size:11.5px;color:#fde68a;line-height:1.45;margin-bottom:10px;">
       Per tutela privacy, il microfono <b>Web Speech API</b> è <b>disattivato di default</b> perché i browser standard possono trasmettere l'audio a servizi cloud remoti.<br><br>
-      Puoi sempre usare la <b>barra comandi testuale 100% offline</b> qui sotto, oppure abilitare Web Speech solo per questa sessione.
+      Puoi usare la <b>barra comandi testuale 100% offline</b>, il pacchetto opzionale Whisper (elaborazione sul dispositivo), oppure abilitare Web Speech per questa sessione. Le trascrizioni dubbie rimangono modificabili e non cambiano la geometria.
     </div>
     <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
       <button class="btn sm" data-or-click="closeModals6">⌨️ Usa solo Testo Offline</button>
+      <button class="btn sm" id="btnWhisperOffline">🎙 Whisper offline (opzionale)</button>
       <button class="btn sm primary" id="btnEnableCloudVoice">🎤 Abilita Web Speech (Sessione)</button>
     </div>
   </div>
@@ -3503,7 +3517,7 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
 <div class="modal-backdrop" id="modalBgPlan" role="dialog" aria-modal="true" aria-labelledby="bgPlanTitle">
   <div class="modal" style="max-width:480px;">
     <h3 id="bgPlanTitle">🗺️ Carica PDF catastale <button class="btn sm" data-or-click="closeModals" aria-label="Chiudi">✕</button></h3>
-    <div style="font-size:10.4px;color:#cbd5e1;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.38;">
+    <div id="orFeedbackPrivacy" style="font-size:10.4px;color:#cbd5e1;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.4);border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.38;">
       <b>Solo planimetrie catastali PDF.</b> Controlla la scala al bordo del foglio (1:100 o 1:200). Se incerta, imposta la scala nominale o calibra su due punti. Dopo il riconoscimento seleziona un muro e verifica una distanza reale.
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
@@ -3711,7 +3725,7 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
 <div id="modeLauncher" class="modal-backdrop mode-launcher-backdrop" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
   <div class="ml-shell">
     <header class="ml-v3-head">
-      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v1.0.24</small></div>
+      <div class="orBrandMark"><button type="button" id="logoReplay" aria-label="Ripeti animazione dalla pianta al cubo e ritorno"><svg viewBox="-34 -34 68 68" aria-hidden="true"></svg></button><small id="mlVersionText">v1.0.27</small></div>
       <div>
         <em>Benvenuto</em>
         <h1 id="mlTitle">OpenRilievo BIM</h1>
@@ -3720,6 +3734,7 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
       <button type="button" id="btnInstallApp" aria-label="Installa OpenRilievo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Installa</button>
     </header>
 
+    <label class="or-language">Lingua / Language <select data-or-language aria-label="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option></select></label>
     <div class="ml-v3-pair">
       <button type="button" class="ml-v3-card" id="btnLaunchBasic">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14 16 3 30 14M6 12v16h20V12M13 28V17h6v11"/></svg>
@@ -3767,6 +3782,114 @@ Il salvataggio locale resta nel browser. Lo ZIP può includere dati personali, f
 /* ============================================================================
    MODULE 0: SECURITY, ANTI-XSS, SCHEMA VALIDATION, MEDIA MAGIC BYTES & SHA-256
    ============================================================================ */
+
+// Explicit international mode. Do not infer cadastral jurisdiction from device locale.
+const AppLocale = (() => {
+  const key = "or.appLanguage";
+  let lang = "it";
+  try {
+    const mode = new URLSearchParams(location.search).get("lang");
+    const remembered = localStorage.getItem(key);
+    lang = mode === "en" || mode === "it" ? mode : remembered === "en" ? "en" : "it";
+    if (mode === "en" || mode === "it") localStorage.setItem(key, lang);
+  } catch (_) {}
+  const originals = new WeakMap();
+  const isEnglish = () => lang === "en";
+  const choose = (it, en) => isEnglish() ? en : it;
+  const speechLang = () => choose("it-IT", "en-GB");
+  // Translate only declared UI chrome; project values and BIM identifiers remain untouched.
+  const labels = {
+    "#btnVoiceBar":"🎤 Commands", "#btnExportModal span":"Export", "#btnMoreMenu span":"More", "#btnFeedbackQuick":"💬 Feedback",
+    "#morePopover .mp-head span":"Tools & options", "#btnGuideModal":"❓ Guide", "#btnFirstTimeTour":"👋 8-step guide",
+    "#btnRecentFiles":"🕒 Recent", "#btnResetHints":"💡 Reset hints", "#btnMisuraCasaTop":"🏠 Home measurements",
+    "[data-tab=schedules] span":"Schedules", "[data-tab=photo360] span":"360 photos", "#data20 span":"Project data",
+    "#dockbbMic > span:last-child":"Voice", "#bbMic > span:last-child":"Voice",
+    "#modeLauncher .ml-v3-head em":"Welcome", "#btnLaunchBasic b":"BASIC survey", "#btnLaunchBasic h2":"Measure your home",
+    "#btnLaunchBasic p":"Rooms, areas and quantities", "#btnLaunchExpert b":"EXPERT survey", "#btnLaunchExpert p":"Layers, DXF and IFC models",
+    "#modeLauncher .mlStart":"Start →", "#btnLauncherResume":"Resume last", "#btnLauncherImport":"Import", "#btnLauncherGuided4x3":"Guided room",
+    "#modalExport h3":"Export", "#cad19 strong":"Configure DXF", "#cad19 span":"Layers and dimensions · 1:100",
+    "#ifc20 strong":"IFC model", "#ifc20 span":"Choose from 3 formats ›", "#gb20 span":"6.01 or 7.03 ›",
+    "#pdf20 strong":"PDF sheet", "#pdf20 span":"Floor plan and schedules", "#png20 strong":"HD image", "#png20 span":"Current view",
+    "#obj20 strong":"3D model", "#obj20 span":"Geometry", "#pack20 strong":"Save project", "#pack20 span":"Simple or complete",
+    "#ifcSet20 h4":"Export IFC", "#gbSet20 h4":"Export gbXML", "#modalExport .back20":"← All formats",
+    "#modalVoiceConsent h3":"🔒 Offline / public-sector mode — Voice recognition",
+    "#modalVoiceConsent [data-or-click=closeModals6]":"⌨️ Use offline text only", "#btnEnableCloudVoice":"🎤 Enable Web Speech (session)", "#btnWhisperOffline":"🎙 Whisper offline (optional)",
+    "#fbModalTitle":"💬 Report a problem or suggest a feature", "#btnFbCapture":"📸 Screenshot", "#btnFbDictate":"🎤 Dictate note",
+    "#btnFbClearShot":"🗑 Remove image", "label[for=fbText]":"Write or dictate a problem or request (max. 1,200 characters)",
+    "#btnFbVerify":"🔍 Check", "#btnFbEmail":"✉️ Send email", "#btnFbDownload":"💾 .JSON/.PNG",
+    "#fbCategory option[value=bug]":"🐛 Problem / Bug", "#fbCategory option[value=feature]":"✨ Feature / Idea", "#fbCategory option[value=ui]":"🎨 Interface improvement", "#fbCategory option[value=catalog]":"🛋️ New catalogue object"
+  };
+  const aria = {
+    "#btnVoiceBar":"Open CAD commands (type offline; browser dictation may use an external service)",
+    "#btnMicToggle":"Start or stop microphone (English Web Speech)", "#cmdInput":"Type or dictate a CAD command", "#btnCmdExec":"Run command",
+    "#btnCmdUndo":"Undo command", "#btnCmdClose":"Close command bar", "#btnFbDictate":"Dictate an English feedback note",
+    "#modalExport":"BIM, CAD and render export", "#modalVoiceConsent":"Consent to voice dictation"
+  };
+  function apply() {
+    if (typeof document === "undefined" || !document.documentElement?.dataset) return;
+    document.documentElement.dataset.orLang = lang;
+    const doc = document.getElementById("doc20");
+    if (doc) { doc.hidden = isEnglish(); doc.disabled = isEnglish(); if (isEnglish()) doc.setAttribute("aria-hidden", "true"); else doc.removeAttribute("aria-hidden"); }
+    for (const [selector,en] of Object.entries(labels)) {
+      for (const el of document.querySelectorAll(selector)) {
+        // Replace text nodes only; preserve icons, close buttons and handlers.
+        if (!originals.has(el)) originals.set(el, [...el.childNodes].filter(n => n.nodeType === 3).map(n => [n,n.textContent]));
+        const ns = originals.get(el);
+        if (!ns.length) continue;
+        ns.forEach(([n,it],i) => { n.textContent = isEnglish() ? i === 0 ? en : "" : it; });
+        el.lang = lang;
+      }
+    }
+    for (const [selector,en] of Object.entries(aria)) for (const el of document.querySelectorAll(selector)) {
+      for (const attr of ["aria-label","title"]) {
+        const saved="orOriginal"+(attr==="title"?"Title":"Aria");
+        if (!Object.hasOwn(el.dataset,saved)) el.dataset[saved]=el.getAttribute(attr)??"";
+        const value=isEnglish()?en:el.dataset[saved]; if(value)el.setAttribute(attr,value);else el.removeAttribute(attr);
+      }
+    }
+    const chipText={start:"Project data",prefill:"Italian municipality …",prefill2:"Owner …",prefill3:"Front door on 1.1",run2:"🧱 Wall 4.50 m",run3:"📐 Room 1 3×5.50",run4:"🚪 Door 80×210 on 1.1",run5:"🪟 Window 100×150 on 1.2",run6:"⏻ 2 switches on 1.3",run7:"💡 2 ceiling lights 50cm",run8:"↕ Height 3m",run9:"Parquet flooring",run10:"Ceramic flooring",run11:"Marble flooring",run12:"📍 Municipality Rome (IT)",run13:"🛋️ Sofa 3 seats",run14:"❄️ Split 12k BTU",run15:"♨️ Radiator 10 sections on 1.2"};
+    for(const chip of document.querySelectorAll("#cmdChips .cmd-chip[data-or-click]")){
+      if(!Object.hasOwn(chip.dataset,"orItalian"))chip.dataset.orItalian=chip.textContent;
+      const en=chipText[chip.dataset.orClick]||"Terracotta flooring";
+      chip.textContent=choose(chip.dataset.orItalian,en);
+      // The Italian municipalities database is not an international address lookup.
+      if(["prefill","run12"].includes(chip.dataset.orClick))chip.hidden=isEnglish();
+    }
+    const input=document.getElementById("cmdInput");
+    if(input)input.placeholder=choose("Es: Disegna stanza 1 4x3 | Aggiungi finestra 140x160 su parete 1.1", "E.g. Create room 4 by 3 metres | Add window 140x160 on wall 1.1");
+    const note=document.getElementById("orVoiceNotice");
+    if(note)note.textContent=choose("La dettatura del browser può usare servizi esterni. Testo e Whisper opzionale sono locali.","English CAD commands. Metric units. Typing and optional Whisper are local; browser dictation may use external services.");
+    const consent=document.getElementById("orVoiceConsentText");
+    if(consent) {
+      if(!originals.has(consent))originals.set(consent,consent.innerHTML);
+      consent.innerHTML=choose(originals.get(consent),"For your privacy, the Web Speech microphone is <b>off by default</b>. Browsers may send audio to external cloud services. <br><br>Use the <b>100% offline text command bar</b>, the optional local Whisper add-on, or enable Web Speech for this session only. Uncertain speech stays editable; no geometry is changed.");
+    }
+    const feedback=document.getElementById("orFeedbackPrivacy");
+    if(feedback) {
+      if(!originals.has(feedback)) originals.set(feedback,feedback.innerHTML);
+      feedback.innerHTML=choose(originals.get(feedback),"<b>Local processing, no automatic sending:</b> the app does not send anything by itself. Take a screenshot, type or dictate a note (dictation may use browser/device services), then choose whether to send it by email, GitHub or save it locally.");
+    }
+    const textarea=document.getElementById("fbText");
+    if(textarea)textarea.placeholder=choose("Es: Nel 3D vorrei poter... oppure: Su questa parete la quota...","E.g. In the 3D view I would like to… or This wall dimension…");
+    for (const sel of document.querySelectorAll("[data-or-language]")) sel.value=lang;
+  }
+  function set(value) {
+    if(value!=="en"&&value!=="it")return;
+    if(value===lang)return;
+    // Stop any dictation started under the previous locale; require fresh consent.
+    if(typeof VoiceCmd!=="undefined")VoiceCmd.disableCloudVoice();
+    for(const d of document.querySelectorAll("dialog[data-docfa][open]"))d.close();
+    lang=value; try{localStorage.setItem(key,lang);}catch(_){}
+    try {const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u.href);}catch(_){}
+    apply();
+    if(typeof SurveyFlow!=="undefined"&&document.getElementById("cmdBar")?.classList.contains("open"))SurveyFlow.chips();
+  }
+  function init() {
+    apply();
+    for(const sel of document.querySelectorAll("[data-or-language]"))sel.addEventListener("change",()=>set(sel.value));
+  }
+  return {isEnglish,choose,speechLang,apply,set,init};
+})();
 
 ;
 const Security = (() => {
@@ -7943,6 +8066,113 @@ const ProjectStore = (() => {
     while (used.has(n)) n++;
     return n;
   }
+  // One measured room-placement kernel for voice, command bar and the keyboard form.
+  // The host is the same geometric wall (never a parallel copy). The preview
+  // represents the net floor polygon; the builder receives the reference-line
+  // polygon so that it can reuse/split the existing wall without offset drift.
+  function planAdjacentRoom(hostId, options = {}) {
+    const reject = (reason,message) => ({ok:false,reason,message});
+    const w = getWallById(hostId);
+    if(wallsLocked)return reject("walls_locked","Sblocca prima i muri.");
+    if(!w || w.wallType==="parapet" || w.arcGroupId)
+      return reject("shared","Scegli una parete rettilinea, non un parapetto.");
+    const v=Utils.wallVec(w);
+    const depth=Number(options.depth), offset=Number(options.offset??0);
+    const span=options.span==null?+v.len.toFixed(3):Number(options.span);
+    const sideSign=options.sideSign===-1?-1:1;
+    if(![depth,span,offset].every(Number.isFinite)||depth<.30||depth>200||span<.30||offset<0||span+offset>v.len+.001)
+      return reject("span","Verifica il tratto disponibile e la profondità netta.");
+    const a=offset,b=Math.min(v.len,offset+span);
+    const cuts=[a,b].filter(x=>x>.001&&x<v.len-.001);
+    if(cuts.some(x=>x<.09||v.len-x<.09))
+      return reject("gap","Lascia almeno 9 cm di parete residua.");
+    for(const o of (state.openings||[]).filter(o=>o.hostWallId===w.id)){
+      // Preserve the actual position and dimensions of any hosted opening.
+      // Split clamping needs 5 cm at the new wall end, not just no intersection.
+      if(cuts.some(x=>x>o.distanceFromStart-.051&&x<o.distanceFromStart+o.width+.051))
+        return reject("opening","Il limite del nuovo vano interseca o è troppo vicino a un'apertura.");
+    }
+    for(const el of (state.electrical||[]).filter(o=>o.hostWallId===w.id)){
+      const radius=(el.L||.14)/2+.041;
+      if(cuts.some(x=>Math.abs(x-el.distanceFromStart)<radius))
+        return reject("device","Sposta il limite del vano: è troppo vicino a un elemento impiantistico.");
+    }
+    const ext = typeof options.isExternal==="boolean" ? options.isExternal :
+      /balcon|terraz|loggi|patio|estern|portic|giardin|cortil/i.test((options.use||"")+" "+(options.code||""));
+    const ref=Utils.getWallOffsets(w).ref;
+    // Do not move an already surveyed face just because it becomes an internal
+    // wall. Only an unmeasured inner-reference convention can reduce to 10 cm.
+    const preserveHostThickness=ref!=="inner"||sideSign===-1||w.wallType==="partition";
+    const th=(!ext&&!w.thicknessKnown&&!preserveHostThickness)?.10:Utils.getWallOffsets(w).th;
+    const offsets=Utils.getWallOffsets({...w,thickness:th});
+    const sign=-offsets.sIn*sideSign,nx=v.nx*sign,ny=v.ny*sign;
+    const face=Math.abs(sideSign===1?offsets.dOut:offsets.dIn);
+    const far=depth+face;
+    const pt=(along,d)=>({x:w.x1+v.ux*along+nx*d,y:w.y1+v.uy*along+ny*d});
+    const poly=[pt(a,0),pt(b,0),pt(b,far),pt(a,far)];
+    const netPoly=[pt(a,face),pt(b,face),pt(b,far),pt(a,far)];
+    const axes=[[v.ux,v.uy,a,b],[nx,ny,face,far]];
+    const inside=(p)=>axes.every(([dx,dy,min,max])=>{
+      const t=(p.x-w.x1)*dx+(p.y-w.y1)*dy;
+      return t>min+.002&&t<max-.002;
+    });
+    function crosses(p,q, bounds=axes){
+      let lo=0,hi=1;
+      for(const [dx,dy,min,max] of bounds){
+        const u=(p.x-w.x1)*dx+(p.y-w.y1)*dy,d=(q.x-p.x)*dx+(q.y-p.y)*dy;
+        if(Math.abs(d)<1e-8){if(u<=min+.002||u>=max-.002)return false;continue}
+        const r=(min+.002-u)/d,t=(max-.002-u)/d;
+        lo=Math.max(lo,Math.min(r,t));hi=Math.min(hi,Math.max(r,t));
+      }
+      return hi>lo+1e-9;
+    }
+    const mid=pt((a+b)/2,face+depth/2);
+    // Also detect a room fully contained in the candidate or partially
+    // intersecting it; a center-only point-in-polygon test misses such cases.
+    for(const r of state.rooms||[]){
+      const p=r.poly||[];
+      if(p.length<3)continue;
+      if(Utils.pointInPoly(mid.x,mid.y,p)||p.some(inside)||p.some((q,i)=>crosses(q,p[(i+1)%p.length])))
+        return reject("occupied","Spazio occupato. Tocca una parete libera o riduci il vano.");
+    }
+    const fullBounds=[[v.ux,v.uy,a,b],[nx,ny,0,far]];
+    for(const other of state.walls){
+      if(other.id===w.id)continue;
+      if(crosses({x:other.x1,y:other.y1},{x:other.x2,y:other.y2},fullBounds))
+        return reject("occupied","La nuova stanza attraversa una parete esistente.");
+      const ov=Utils.wallVec(other);
+      for(let i=0;i<4;i++){
+        const p=poly[i],q=poly[(i+1)%4],len=Math.hypot(q.x-p.x,q.y-p.y);
+        const ux=(q.x-p.x)/len,uy=(q.y-p.y)/len;
+        if(Math.abs(ux*ov.ux+uy*ov.uy)<.99995)continue;
+        const t1=(other.x1-p.x)*ux+(other.y1-p.y)*uy,t2=(other.x2-p.x)*ux+(other.y2-p.y)*uy;
+        const overlap=Math.min(len,Math.max(t1,t2))-Math.max(0,Math.min(t1,t2));
+        if(overlap<.15)continue;
+        const d1=(other.x1-p.x)*(-uy)+(other.y1-p.y)*ux;
+        const d2=(other.x2-p.x)*(-uy)+(other.y2-p.y)*ux;
+        if(i===0&&Math.max(Math.abs(d1),Math.abs(d2))<=.002)
+          return reject("shared","La parete selezionata ha un segmento sovrapposto: controlla il rilievo.");
+        if(Math.max(Math.abs(d1),Math.abs(d2))<=.002)continue; // actual shared line
+        // A room must not lay a duplicate wall over the material face of
+        // another wall. Existing exact axes can be shared by the room builder.
+        const othOff=Utils.getWallOffsets(other);
+        const nDot=ov.nx*(-uy)+ov.ny*ux;
+        const lo=Math.min(d1,d2)+Math.min(othOff.dIn*nDot,othOff.dOut*nDot);
+        const hi=Math.max(d1,d2)+Math.max(othOff.dIn*nDot,othOff.dOut*nDot);
+        if(lo<=.005&&hi>=-.005)
+          return reject("near_wall","Un'altra parete è parallela e a contatto: scegli un allineamento senza doppioni.");
+      }
+    }
+    return {ok:true,hostId,span:+(b-a).toFixed(3),depth,offset:a,sideSign,poly,netPoly,preserveHostThickness,isExternal:ext};
+  }
+  function addAdjacentRoom(hostId, options = {}) {
+    const plan=planAdjacentRoom(hostId,options);
+    if(!plan.ok)return plan;
+    snapshot();
+    const res=addRoomWithSharedWalls(plan.poly,{...options,hostId,preserveHostThickness:plan.preserveHostThickness,isExternal:plan.isExternal});
+    return {...plan,...res};
+  }
+
   function addRoomWithSharedWalls(rawPoly, opts = {}) {
     if (!Array.isArray(rawPoly) || rawPoly.length < 3) return null;
     let poly = rawPoly.map(p => ({ x: +Number(p.x).toFixed(3), y: +Number(p.y).toFixed(3) }));
@@ -7998,6 +8228,7 @@ const ProjectStore = (() => {
       ? opts.isExternal
       : /balcon|terraz|loggi|patio|estern|portic|giardin|cortil/i.test((opts.use || "") + " " + (opts.code || ""));
     let sharedCount = 0;
+    const explicitEdgeBinds=[];
 
     // 3. Process each edge of the new CCW room: detect collinear overlaps with existing walls,
     //    split & convert ONLY the overlapping segment into a single shared 10 cm partition wall,
@@ -8010,12 +8241,13 @@ const ProjectStore = (() => {
       const inNx = -uy, inNy = ux; // CCW inward normal into new room
 
       const covered = [];
+      const edgeChoices=[];
       const candidates = [...state.walls];
       for (const w of candidates) {
         const wv = Utils.wallVec(w);
-        if (Math.abs(ux * wv.ux + uy * wv.uy) < 0.985) continue;
+        if (Math.abs(ux * wv.ux + uy * wv.uy) < (opts.hostId ? .99995 : .985)) continue;
         const dPerp = Math.abs((w.x1 - a.x) * (-uy) + (w.y1 - a.y) * ux);
-        if (dPerp > (opts.hostId ? .002 : 0.14)) continue;
+        if (dPerp > (opts.hostId ? .002 : 0.14) || (opts.hostId && Math.abs((w.x2-a.x)*(-uy)+(w.y2-a.y)*ux)>.002)) continue;
         const t1 = (w.x1 - a.x) * ux + (w.y1 - a.y) * uy;
         const t2 = (w.x2 - a.x) * ux + (w.y2 - a.y) * uy;
         const tMin = Math.min(t1, t2), tMax = Math.max(t1, t2);
@@ -8041,10 +8273,11 @@ const ProjectStore = (() => {
         }
         if (!isExtRoom && sharedW.wallType !== "parapet") {
           sharedW.wallType = "partition";
-          if(!sharedW.thicknessKnown) sharedW.thickness = 0.10;
+          const preserveThickness=opts.hostId===w.id && opts.preserveHostThickness;
+          if(!sharedW.thicknessKnown&&!preserveThickness) sharedW.thickness = 0.10;
           sharedW.ifcClass = "IfcWall";
-          if(!sharedW.thicknessKnown) sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
-          if (edgeHasOverhang && !wHadOverhang) {
+          if(!sharedW.thicknessKnown&&!preserveThickness) sharedW.stratigraphy = "Tramezzo condiviso 10 cm";
+          if (edgeHasOverhang && !wHadOverhang && opts.hostId!==w.id) {
             const sv = Utils.wallVec(sharedW);
             const dotN = sv.nx * inNx + sv.ny * inNy;
             sharedW.innerSide = dotN >= 0 ? 1 : -1;
@@ -8052,6 +8285,8 @@ const ProjectStore = (() => {
         }
         sharedCount++;
         covered.push([ovA, ovB]);
+        const sv=Utils.wallVec(sharedW);
+        edgeChoices.push({wallId:sharedW.id,face:(sv.nx*inNx+sv.ny*inNy)*(sharedW.innerSide||1)>=0?"inner":"outer",len:ovB-ovA,host:opts.hostId===w.id});
       }
 
       covered.sort((u, v) => u[0] - v[0]);
@@ -8070,8 +8305,10 @@ const ProjectStore = (() => {
 
       gaps.forEach(([g0, g1], gi) => {
         const wc = gaps.length > 1 ? `${rNum}.${i + 1}${String.fromCharCode(97 + gi)}` : `${rNum}.${i + 1}`;
+        const id=Utils.uid("w");
+        edgeChoices.push({wallId:id,face:"inner",len:g1-g0,host:false});
         state.walls.push({
-          id: Utils.uid("w"), wallCode: wc, globalId: Utils.ifcGuid(),
+          id, wallCode: wc, globalId: Utils.ifcGuid(),
           ifcClass: isExtRoom ? "IfcRailing" : "IfcWall",
           x1: +(a.x + ux * g0).toFixed(3), y1: +(a.y + uy * g0).toFixed(3),
           x2: +(a.x + ux * g1).toFixed(3), y2: +(a.y + uy * g1).toFixed(3),
@@ -8086,6 +8323,8 @@ const ProjectStore = (() => {
           innerSide: 1
         });
       });
+      const binding=edgeChoices.sort((a,b)=>Number(b.host)-Number(a.host)||b.len-a.len)[0];
+      explicitEdgeBinds[i]=binding?{wallId:binding.wallId,face:binding.face}:null;
     }
 
     const newRm = {
@@ -8102,8 +8341,11 @@ const ProjectStore = (() => {
       height: H,
       poly
     };
+    if(opts.hostId)newRm.edgeBinds=explicitEdgeBinds;
     state.rooms.push(newRm);
-    bindRoomVerticesToWalls(true);
+    // Existing room bindings on unchanged reference lines remain valid after
+    // a collinear split; do not rebind unrelated rooms to nearby new walls.
+    bindRoomVerticesToWalls(!opts.hostId);
     syncRoomsFromWalls();
     return { room: newRm, sharedCount };
   }
@@ -10527,7 +10769,7 @@ const ProjectStore = (() => {
     get wallsLocked() { return wallsLocked; }, set wallsLocked(v) { wallsLocked = !!v; listeners.forEach(fn => fn(state, selected, "lock")); },
     get multiWallMode() { return multiWallMode; }, get joinPickMode() { return joinPickMode; }, get selectedWallIds() { return selectedWallIds; },
     copyWallType10, startJoinPickMode, cancelJoinPickMode, autoConnectWall, toggleMultiWallMode, toggleWallInMulti, joinSelectedWalls, beginMultiWallDrag, stretchMultiWalls, straightenWall90, setApartmentHeight,
-    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, kitchenLayout11, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
+    bindRoomVerticesToWalls, syncRoomsFromWalls, splitWallAtPoint, finishLocalJunctions, nextRoomNumber, addRoomWithSharedWalls, planAdjacentRoom, addAdjacentRoom, getDB: () => db, clearWallLength, setWallReferenceLine, cycleSelectedWallReferenceLine, addArcWall, mergeCollinearWallsAfterDelete, getLowerFloorWalls, get showGhostLowerFloor() { return showGhostLowerFloor; }, set showGhostLowerFloor(v) { showGhostLowerFloor = !!v; listeners.forEach(fn => fn(state, selected, "ghost")); }, setWallLengthTopology, stretchWallOrtho, beginWallDrag, endWallDrag, beginCornerDrag, moveCornerTo, endCornerDrag, getRotatableSelected, rotateSelectedBy, mirrorSelected, wallPresets,wallPreset,applyWallPreset,chooseWallPreset, moveSelectedDelta, kitchenLayout11, getKitchenModules, refreshKitchenLabel, setKitchenModuleType, setKitchenModuleWidth, toggleKitchenWallCabinet, swapKitchenModules, snapDishwasherNextToSink, fitKitchenToNearestWall, getWardrobeDoors, addWardrobeDoor, setWardrobeDoorWidth, removeWardrobeDoor, get microGapDiag() { return microGapDiag; }, get uncoveredRegions() { return uncoveredRegions; }, detectWallMicroGaps, closeMicroGaps, clearDiagnostics, closeBalconyParapets, scanUncoveredRoomRegions, createRoomFromUncovered, ensureFloors, syncActiveFloor, getAllFloorsData, switchFloor, addFloor, deleteCurrentFloor,
     get wallPreview() { return wallPreview; }, setWallPreview,
     getSources20:()=>({...sources20}), setSource20(kind,file){
       if(!['pdf','dxf','image'].includes(kind))return;
@@ -11601,6 +11843,10 @@ const Plan2D = (() => {
   function rr(x, y, w, h, rad) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,w,h,rad); else ctx.rect(x,y,w,h); }
 
   function render() {
+    if(qrPreview&&(qrPreview.state!==ProjectStore.state||qrPreview.floorId!==ProjectStore.state.activeFloorId)){
+      qrPreview=null;document.getElementById("app")?.classList.remove("room-placement-active");
+      document.getElementById("quickRoomHud").style.display="none";
+    }
     const prev=frameRect;
     try{frameRect=canvas.getBoundingClientRect();return renderPlanFrame()}finally{frameRect=prev}
   }
@@ -13715,15 +13961,12 @@ const Plan2D = (() => {
         }
       }
       if (qrPreview) {
-        // Clicking any wall switches the Quick Room Preview to attach to that wall!
-        for (const w of st.walls) {
-          if (Utils.projectPointOnSegment(wpt.x, wpt.y, w.x1, w.y1, w.x2, w.y2).dist < Math.max(20 / cam.scale, w.thickness * 1.4)) {
-            updateQuickRoomPreviewWall(w.id, qrPreview.sideSign);
-            return;
-          }
-        }
-        dragState = { mode: "pan" };
-        return;
+        // Prefer the nearest wall by geometric distance, not array order.
+        const chosen=st.walls.map(w=>({w,d:Utils.projectPointOnSegment(wpt.x,wpt.y,w.x1,w.y1,w.x2,w.y2).dist}))
+          .filter(({w,d})=>d<Math.max(20/cam.scale,w.thickness*1.4))
+          .sort((a,b)=>a.d-b.d)[0];
+        if(chosen){updateQuickRoomPreviewWall(chosen.w.id,1);return;}
+        dragState={mode:"pan"};return;
       }
       if (tool === "bg-rectify" && bgRectPts && bgRectPts.length === 4) {
         let bestI = -1, bestD = 32;
@@ -14315,54 +14558,62 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
   }
 
   function updateQuickRoomPreviewWall(wallId, sideSign = 1) {
-    const w = ProjectStore.getWallById(wallId);
-    if (!w || !qrPreview) return;
-    const v = Utils.wallVec(w);
-    const outNx = -v.nx * w.innerSide * sideSign, outNy = -v.ny * w.innerSide * sideSign;
-    const p0 = { x: w.x1, y: w.y1 };
-    const p1 = { x: +(w.x1 + v.ux * qrPreview.L).toFixed(3), y: +(w.y1 + v.uy * qrPreview.L).toFixed(3) };
-    const p2 = { x: +(p1.x + outNx * qrPreview.P).toFixed(3), y: +(p1.y + outNy * qrPreview.P).toFixed(3) };
-    const p3 = { x: +(p0.x + outNx * qrPreview.P).toFixed(3), y: +(p0.y + outNy * qrPreview.P).toFixed(3) };
-    qrPreview.hostWallId = w.id;
-    qrPreview.sideSign = sideSign;
-    qrPreview.poly = [p0, p1, p2, p3];
-    const lbl = document.getElementById("qrHudLbl");
-    if (lbl) lbl.textContent = `⚡ ${qrPreview.code} su Parete ${w.wallCode || ""}`;
+    const w=ProjectStore.getWallById(wallId);
+    if(!w||!qrPreview)return;
+    const plan=ProjectStore.planAdjacentRoom(w.id,{depth:qrPreview.P,sideSign,use:qrPreview.use,code:qrPreview.code});
+    qrPreview.hostWallId=w.id;
+    qrPreview.sideSign=sideSign;
+    qrPreview.L=+Utils.wallVec(w).len.toFixed(3);
+    qrPreview.poly=plan.ok?plan.netPoly:[];
+    qrPreview.plan=plan;
+    const label=document.getElementById("qrHudLbl"),confirm=document.getElementById("btnQrConfirm");
+    if(label){
+      label.style.whiteSpace="normal";label.style.overflowWrap="anywhere";
+      label.textContent=plan.ok?`${qrPreview.code} · ${AppLocale.isEnglish()?"Wall":"Parete"} ${w.wallCode||""} · ${plan.span.toFixed(2)}×${plan.depth.toFixed(2)} m`:plan.message;
+    }
+    if(confirm)confirm.disabled=!plan.ok;
     render();
   }
   function startQuickRoomPreview(cfg) {
-    const st = ProjectStore.state;
-    const sel = ProjectStore.selected;
-    let hostW = (sel && (sel.type === "wall" || sel.type === "wall_endpoint")) ? ProjectStore.getWallById(sel.id) : null;
-    if (!hostW) hostW = st.walls.find(w => w.wallType === "external") || st.walls[0];
-    if(!hostW)return Utils.toast("Disegna prima una parete.");
-    qrPreview = { ...cfg, hostWallId: hostW.id, sideSign: 1, poly: [] };
-    document.getElementById("quickRoomHud").style.display = "flex";
-    updateQuickRoomPreviewWall(hostW.id, 1);
-    Utils.toast("⚡ Anteprima attiva: tocca un altro muro per spostarla, poi premi ✓ Conferma!", 3200);
+    const st=ProjectStore.state, sel=ProjectStore.selected;
+    let hostW=(sel&&(sel.type==="wall"||sel.type==="wall_endpoint"))?ProjectStore.getWallById(sel.id):null;
+    if(!hostW)hostW=st.walls.find(w=>w.wallType==="external"&&!w.arcGroupId)||st.walls.find(w=>w.wallType!=="parapet"&&!w.arcGroupId);
+    if(!hostW){Utils.toast("Disegna prima una parete rettilinea.");return false;}
+    qrPreview={...cfg,hostWallId:hostW.id,sideSign:1,poly:[],state:st,floorId:st.activeFloorId};
+    document.getElementById("app")?.classList.add("room-placement-active");
+    document.getElementById("quickRoomHud").style.display="flex";
+    updateQuickRoomPreviewWall(hostW.id,1);
+    Utils.toast("⚡ Tocca una parete: la larghezza del vano segue il muro selezionato. Premi ✓ Conferma.",3200);
+    return true;
   }
   function flipQuickRoomPreview() {
-    if (!qrPreview) return;
-    updateQuickRoomPreviewWall(qrPreview.hostWallId, -qrPreview.sideSign);
+    if(!qrPreview)return;
+    updateQuickRoomPreviewWall(qrPreview.hostWallId,-qrPreview.sideSign);
   }
   function cancelQuickRoomPreview() {
-    qrPreview = null;
-    document.getElementById("quickRoomHud").style.display = "none";
+    qrPreview=null;
+    document.getElementById("app")?.classList.remove("room-placement-active");
+    document.getElementById("quickRoomHud").style.display="none";
+    const confirm=document.getElementById("btnQrConfirm");
+    if(confirm)confirm.disabled=false;
     render();
   }
   function confirmQuickRoomPreview() {
-    if (!qrPreview || !qrPreview.poly || qrPreview.poly.length !== 4) return;
-    const st = ProjectStore.state;
-    ProjectStore.snapshot(); st.isDemo = false;
-    const rNum = (st.rooms || []).length + 1;
-    const codeDone = qrPreview.code;
-    const res = ProjectStore.addRoomWithSharedWalls(qrPreview.poly, {
-      rNum, code: qrPreview.code, use: qrPreview.use, mat: qrPreview.mat, H: qrPreview.H
+    if(!qrPreview)return;
+    if(qrPreview.state!==ProjectStore.state||qrPreview.floorId!==ProjectStore.state.activeFloorId){cancelQuickRoomPreview();return;}
+    if(!qrPreview.plan?.ok)return;
+    const st=ProjectStore.state,codeDone=qrPreview.code;
+    const res=ProjectStore.addAdjacentRoom(qrPreview.hostWallId,{
+      depth:qrPreview.P,sideSign:qrPreview.sideSign,
+      rNum:ProjectStore.nextRoomNumber(),code:qrPreview.code,use:qrPreview.use,mat:qrPreview.mat,H:qrPreview.H
     });
+    if(!res.ok){Utils.toast(res.message);updateQuickRoomPreviewWall(qrPreview.hostWallId,qrPreview.sideSign);return;}
+    st.isDemo=false;
+    res.room.origin="typed_room";res.room.verifiedState="measured";res.room.heightVerified="measured";
     cancelQuickRoomPreview();
     ProjectStore.emit("quick_room");
     Plan2D.fitView();
-    Utils.toast(`✅ ${codeDone} aggiunto con muro condiviso (${res && res.sharedCount ? "tramezzo 10cm automatico" : "perimetro pulito"})!`);
+    Utils.toast(`✅ ${codeDone} · ${res.span.toFixed(2)}×${res.depth.toFixed(2)} m · muro condiviso`);
   }
 
   function commitWallByDir(ux, uy) {
@@ -19171,7 +19422,7 @@ const Schedules = (() => {
 
 ;
 const Exporters = (() => {
-  const APP_VERSION_NUM = "1.0.24";
+  const APP_VERSION_NUM = "1.0.27";
   const APP_VERSION_TAG = "v" + APP_VERSION_NUM;
   const ifcFileName = (name, variant) => Security.sanitizeFileName(name || "Rilievo", "Rilievo") + "_" + APP_VERSION_TAG + "_" + variant + ".ifc";
   const CRC_TABLE = (() => {
@@ -20351,7 +20602,7 @@ const Exporters = (() => {
   </WindowType>`).join("");
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenRilievo BIM v1.0.24 — Scope: All measured storeys, thermal model with analytical junctions (beta/indicative conventional U/Uw values require professional verification) -->
+<!-- OpenRilievo BIM v1.0.27 — Scope: All measured storeys, thermal model with analytical junctions (beta/indicative conventional U/Uw values require professional verification) -->
 <gbXML xmlns="http://www.gbxml.org/schema" temperatureUnit="C" lengthUnit="Meters" areaUnit="SquareMeters" volumeUnit="CubicMeters" useSIUnitsForResults="true" version="${version==="7.03"?"7.03":"6.01"}">
   <Campus id="campus_1">
     ${[site.lat,site.lon,site.alt].every(Number.isFinite) ? `<Location>
@@ -20463,7 +20714,7 @@ const Exporters = (() => {
       "   - *Fase 1 — Motore 2D/3D sincronizzato:* passaggio istantaneo tra pianta 2D (CAD tecnico UNI/CEI e vista materiali) e modello 3D dollhouse, con snap magnetico, polar tracking F10, quote cliccabili e arrotondamento modulare a 5 cm.",
       "   - *Fase 2 — Interoperabilità OpenBIM, Termica ed Energetica:* esportazione `IFC4X3_ADD2` (per Bonsai/BlenderBIM, Revit, Archicad), `IFC4 Termico` (solo involucro ed esposizioni), `gbXML` (Edilclima/EnergyPlus), `DXF AC1015` con blocchi nominati, abachi live (superfici, volumi, verifica RAI 1/8, computo CME) e database climatico offline dei località rapide italiani.",
       "   - *Fase 3 — Rilievo assistito da Foto 360°, Foto Parete e Planimetrie Catastali:* raddrizzamento prospettico foto parete, visualizzatore equirettangolare 360° con ricostruzione vani/arredi, importazione DXF e vettorializzazione offline di PDF catastali (CCITT G4/Flate/JPEG).",
-      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.24`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Centra su parete`.",
+      "   - *Fase 4 — Usabilità mobile e arredi parametrici avanzati (`v1.34_26` → `v1.0.27`):* accesso esplicito alla planimetria `DEMO` (Soggiorno, Cucina, Corridoio centrale, Disimpegno, Bagno, Balcone, Camera, Studio), tour guidato interattivo *Prima volta qui?*, manuale PDF auto-aggiornabile e **cucina modulare a oggetto unico** con moduli centrali `60/45 cm`, testate auto-adattate, riordino singoli moduli e tasto `↔ Centra su parete`.",
       "",
       "---",
       "",
@@ -20501,14 +20752,14 @@ const Exporters = (() => {
       "---",
       "",
       "## 5. PROCEDURA PER INIZIARE LA NUOVA CHAT",
-      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.24_Specifiche_AI.md`).",
+      "1. Scarica il repository completo della versione in uso e questo documento (`OpenRilievo_BIM_v1.0.27_Specifiche_AI.md`).",
       "2. Apri una nuova chat con l'A.I., allega i sorgenti e questo dossier, senza dati personali e incolla il **Superprompt** della Sezione 1.",
       "3. Indica su quale singolo oggetto/elemento BIM vuoi intervenire per primo."
     ].join("\r\n");
   }
 
   function downloadAIInstructions() {
-    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.24_Specifiche_AI.md", "text/markdown;charset=utf-8");
+    save(buildAIHandoffInstructions(), "OpenRilievo_BIM_v1.0.27_Specifiche_AI.md", "text/markdown;charset=utf-8");
     UI.closeModals();
     Utils.toast("📝 Specifiche Markdown (.MD) scaricate!");
   }
@@ -20568,7 +20819,7 @@ const Exporters = (() => {
       dxf: mk(`${safeName}_COMPLETO.dxf`, dxfStr, "Piano attivo (CAD 2D)"),
       csv: mk(`${safeName}_abachi_RAI_CME.csv`, csvStr, "Tutti i piani (abachi metrici)"),
       aiMd: mk("ISTRUZIONI_NUOVA_CHAT_AI.md", aiMdStr, "Documentazione tecnica"),
-      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.24.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
+      appHtml: cleanHtmlStr ? mk("OpenRilievo_BIM_v1.0.27.html", cleanHtmlStr, "Applicazione pulita (priva di dati locali)") : null
     };
     const list = [files.aiMd, files.ifc4x3, files.ifc4Thermal, files.gbxml, files.dxf, files.csv, files.json];
     if (files.appHtml) list.splice(1, 0, files.appHtml);
@@ -20611,7 +20862,7 @@ const Exporters = (() => {
     const win = window.open("", "_blank"); if (!win) return Utils.toast("Consenti i popup per generare il PDF");
     win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Tavola — ${E(st.name)}</title><style>body{font-family:sans-serif;margin:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}img{max-width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.ok{color:#15803d;font-weight:700}.ko{color:#b91c1c;font-weight:700}</style></head><body>` +
       `<h1>${E(st.name)} — Tavola Rilievo BIM, RAI &amp; CME</h1>` +
-      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.24 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
+      `<div style="color:#475569;font-size:11.5px">OpenRilievo BIM v1.0.27 • Località: <b>${E(site.comune||"")} (${E(site.prov||"")})</b> • Zona Climatica <b>${E(site.zona||"ND")}</b> (${E(site.gg??"ND")} GG, T<sub>est</sub>=${E(site.tEst??"ND")}°C) • Nord: ${Math.round(st.northDeg||0)}° • S/V=${d.svRatio.toFixed(2)} m⁻¹</div>` +
       `<img src="${img2d}">` +
       `<h3>Tab. 1 — Abaco Vani &amp; Verifica Aeroilluminante (D.M. 5/7/1975 • Soglia 1/${d.raiRatioGlobal}, ${d.glassFactor===1?'Foro 100%':'Vetro 85%'})</h3>` +
       `<table><tr><th>Vano</th><th>Destinazione</th><th>Pavimento</th><th>Netta (m²)</th><th>H (m)</th><th>Vol. (m³)</th><th>S_fin (m²)</th><th>Esito RAI</th></tr>` +
@@ -20623,7 +20874,7 @@ const Exporters = (() => {
     win.document.close(); setTimeout(() => win.print(), 350);
   }
   function downloadOBJ() {
-    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.24 OBJ"]; let vOff=1;
+    const st = ProjectStore.state, out = ["# OpenRilievo BIM v1.0.27 OBJ"]; let vOff=1;
     const box=(n,cx,cy,cz,sx,sy,sz,y)=>{ out.push(`o ${n}`); const hx=sx/2,hy=sy/2,hz=sz/2,c=Math.cos(y),s=Math.sin(y); for(const[lx,ly,lz] of [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]) out.push(`v ${(cx+lx*c-ly*s).toFixed(4)} ${(cz+lz).toFixed(4)} ${(-(cy+lx*s+ly*c)).toFixed(4)}`); for(const q of [[1,2,3,4],[5,8,7,6],[1,5,6,2],[2,6,7,3],[3,7,8,4],[4,8,5,1]]) out.push(`f ${q.map(i=>i+vOff-1).join(" ")}`); vOff+=8; };
     for (const w of st.walls) { const v=Utils.wallVec(w), o=Utils.getWallOffsets(w).dMid; box(w.id,(w.x1+w.x2)/2+v.nx*o,(w.y1+w.y2)/2+v.ny*o,w.height/2,v.len,w.thickness,w.height,v.angle); }
     for (const f of st.furniture) box(f.id,f.x,f.y,f.H/2,f.L,f.P,f.H,f.rotDeg*Math.PI/180);
@@ -20950,8 +21201,8 @@ const Exporters = (() => {
     UI.closeModals();
     const html = getCleanSelfHTML();
     if (!html) return Utils.toast("⚠️ Copia distribuibile pulita non disponibile");
-    save(html, "OpenRilievo_BIM_v1.0.24.html", "text/html;charset=utf-8");
-    Utils.toast("App pulita OpenRilievo_BIM_v1.0.24.html salvata in Download (priva di dati locali)!");
+    save(html, "OpenRilievo_BIM_v1.0.27.html", "text/html;charset=utf-8");
+    Utils.toast("App pulita OpenRilievo_BIM_v1.0.27.html salvata in Download (priva di dati locali)!");
   };
 
   function buildSimpleZipBlob(entries) {
@@ -20987,7 +21238,7 @@ const Exporters = (() => {
     const dxfContent = buildDXFString();
     const csvStr = Schedules.buildCSVString();
     const pad2 = (n) => String(n).padStart(2, "0");
-    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.24 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
+    const readmeStr = `ARCHIVIO OPENRILIEVO BIM (v1.0.27 — EUPL-1.2)\nProgetto: ${st.name}\nStruttura: OpenRilievo/01_..., 02_..., 03_...\nContiene: progetto.json, IFC4X3, DXF, abachi CSV, App HTML e Istruzioni AI.\n`;
 
     if (window.showDirectoryPicker) {
       try {
@@ -21012,7 +21263,7 @@ const Exporters = (() => {
             }
             idx++;
           }
-          await writeIn(orDir, "OpenRilievo_BIM_v1.0.24.html", getCleanSelfHTML());
+          await writeIn(orDir, "OpenRilievo_BIM_v1.0.27.html", getCleanSelfHTML());
           await writeIn(orDir, "LEGGIMI.txt", readmeStr);
           UI.closeModals();
           Utils.toast(`📁 Cartella "OpenRilievo" creata con ${sorted.length} progetti (01_..${pad2(sorted.length)}_)!`, 3200);
@@ -21029,7 +21280,7 @@ const Exporters = (() => {
           const folderName = `${nextNum}_${safeName}`;
           const subDir = await orDir.getDirectoryHandle(folderName, { create: true });
           await writeIn(subDir, "ISTRUZIONI_NUOVA_CHAT_AI.md", buildAIHandoffInstructions());
-          await writeIn(subDir, "OpenRilievo_BIM_v1.0.24.html", getCleanSelfHTML());
+          await writeIn(subDir, "OpenRilievo_BIM_v1.0.27.html", getCleanSelfHTML());
           await writeIn(subDir, `${folderName}_progetto.json`, jsonStr);
           await writeIn(subDir, `${folderName}_${APP_VERSION_TAG}_IFC4X3.ifc`, ifcContent);
           await writeIn(subDir, `${folderName}.dxf`, dxfContent);
@@ -21161,12 +21412,12 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
     </style></head><body>
       <div class="hdr">
         <div>
-          <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO · v1.0.24</h1>
+          <h1>🏛️ FASCICOLO TECNICO SUE / PATRIMONIO PUBBLICO · v1.0.27</h1>
           <div><b>Intervento / Immobile:</b> ${E(st.name)} (rev.${snap.rev}) • <b>Autore modello:</b> ${E(st.modelAuthor||"Non specificato")} (${E(st.modelOrg||"Organizzazione n.d.")}) • <b>Comune:</b> ${E(site.comune||"")} (${E(site.prov||"")})</div>
           <div><b>Clima (D.P.R. 412/93):</b> Zona ${E(site.zona||"ND")} • ${E(site.gg??"ND")} GG • T<sub>est</sub>=${E(site.tEst??"ND")}°C • Nord: ${Math.round(st.northDeg||0)}°</div>
         </div>
         <div style="text-align:right;font-size:10px;color:#334155;">
-          <b>OpenRilievo BIM v1.0.24</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
+          <b>OpenRilievo BIM v1.0.27</b><br>Licenza EUPL-1.2 (Art. 69 CAD)<br>Data revisione: ${E(nowIso)}<br>Modalità: 100% Offline (CSP strict)
         </div>
       </div>
       <div class="kpi">
@@ -21213,6 +21464,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th,td{bo
 ;
 const UI = (() => {
   let activeTab = "plan2d", activeCat = "arredi";
+  let bootReady = false;
   const SNAP_MODES = [90, 45, 15, 0];
 
   function switchTab(tab) {
@@ -22645,6 +22897,8 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnFloatRedo").addEventListener("click", ProjectStore.redo);
     document.getElementById("btnFloatMic").addEventListener("click", VoiceCmd.toggleMic);
     document.getElementById("btnEnableCloudVoice").addEventListener("click", () => VoiceCmd.enableCloudVoice());
+    document.getElementById("btnWhisperOffline").addEventListener("click",()=>VoiceCmd.openOfflineVoice());
+    document.getElementById("btnWhisperChip").addEventListener("click",()=>VoiceCmd.openOfflineVoice());
     document.getElementById("btnPickRectRoom").addEventListener("click", () => { closeWallPopover(); Plan2D.setTool("rect-room"); document.getElementById("btnToolWall").classList.add("active"); document.getElementById("btnToolSelect").classList.remove("active"); Utils.toast("Trascina 2 angoli opposti per creare un Vano Rettangolare (4 pareti esterne)"); });
         document.getElementById("mmRot").addEventListener("click", () => {
       if (ProjectStore.selected && ProjectStore.selected.type === "north") { ProjectStore.rotateSelectedBy(15); return; }
@@ -23217,20 +23471,23 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnNewSurvey").addEventListener("click", async () => { await ProjectStore.clearAllForNewSurvey(); if (!ProjectStore.state.walls.length && appMode === "basic") openModal("modalBasicStart"); });
     document.getElementById("lblPreviewMode").addEventListener("click", StartScreen.chooseDemo);
     document.getElementById("btnQuickRoom").addEventListener("click", () => {
-      document.getElementById("qrCode").value = `VANO ${String(ProjectStore.nextRoomNumber ? ProjectStore.nextRoomNumber() : ((ProjectStore.state.rooms||[]).length + 1)).padStart(2, "0")}`;
+      const current=ProjectStore.state;
+      const attached=current.walls.length>0;
+      const width=document.getElementById("qrL");
+      width.disabled=attached;
+      const sel=ProjectStore.selected,host=sel&&ProjectStore.getWallById(sel.id);
+      if(attached)width.value=+(Utils.wallVec(host||current.walls.find(w=>w.wallType==="external")||current.walls[0]).len).toFixed(3);
+      document.getElementById("qrLHelp").hidden=!attached;
+      document.getElementById("btnConfirmQuickRoom").textContent=attached?"✓ Posiziona vano su parete":"✅ Genera Vano + 4 Muri";
+      document.getElementById("qrCode").value=`VANO ${String(ProjectStore.nextRoomNumber?ProjectStore.nextRoomNumber():((current.rooms||[]).length+1)).padStart(2,"0")}`;
       openModal("modalQuickRoom");
     });
     document.getElementById("btnConfirmQuickRoom").addEventListener("click", () => {
-      const parseMm = (raw) => {
-        const n = parseFloat(String(raw || "").replace(",", "."));
-        return Number.isFinite(n) ? +n.toFixed(3) : NaN;
-      };
-      const L = parseMm(document.getElementById("qrL").value);
-      const P = parseMm(document.getElementById("qrP").value);
-      const H = parseMm(document.getElementById("qrH").value);
-      if (!Number.isFinite(L) || !Number.isFinite(P) || !Number.isFinite(H) || L < 0.30 || P < 0.30 || L > 200 || P > 200 || H < 1.50 || H > 8.0) {
-        Utils.toast("⚠️ Misure non valide o impossibili (L/P: 0,30–200 m; H: 1,50–8,00 m)", 3400);
-        return;
+      const parseMm=raw=>{const n=Number(String(raw||"").replace(",","."));return Number.isFinite(n)?+n.toFixed(3):NaN;};
+      const attached=ProjectStore.state.walls.length>0;
+      const L=parseMm(document.getElementById("qrL").value),P=parseMm(document.getElementById("qrP").value),H=parseMm(document.getElementById("qrH").value);
+      if((!attached&&(!Number.isFinite(L)||L<.30||L>200))||!Number.isFinite(P)||!Number.isFinite(H)||P<.30||P>200||H<1.50||H>8){
+        Utils.toast("⚠️ Misure non valide o impossibili (L/P: 0,30–200 m; H: 1,50–8,00 m)",3400);return;
       }
       const code = document.getElementById("qrCode").value.trim() || "VANO 01";
       const use = document.getElementById("qrUse").value.trim();
@@ -23980,6 +24237,10 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       setAppMode("expert", { closeLauncher: false, notify: false });
       openModeLauncher();
     }
+    // A slow IndexedDB startup can exceed the first-use timer. The tutorial
+    // must not open behind the startup launcher and be dismissed invisibly.
+    bootReady=true;
+    requestAnimationFrame(()=>SurveyToolbar.firstUse());
     let videoFrame=0;
     function tick(){
       videoFrame=0;
@@ -24384,7 +24645,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       row.append(info, acts); box.appendChild(row);
     }
   }
-  return { isPaMode, switchTab, boot, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
+  return { isPaMode, switchTab, boot, isBootReady:()=>bootReady, closeModals, openProjectModal, setAppMode, openModeLauncher, getAppMode: () => appMode, closeWallPopover, closeToolsPopover, closeMorePopover, openMisuraCasa, closeFlyout, openParapetMenu, closeParapetMenu, applyParapetStyle, openObjectStyleMenu, closeObjectStyleMenu, applyObjectStyle, closeRecentPopover, renderRecentFiles, openCatalog, setCatSlideMode, toggleLayer, setLayerWeight, renderProjectsList, positionMiniMenu, selectCatalogFamily, insertCatalogVariant, editDimByMeta, editWallLengthInline, editOpeningDimsInline, editObjDimsInline, askInput, askDualInput, askConfirm, getActiveTab: () => activeTab };
 })();
 
 
@@ -24536,7 +24797,7 @@ const WalkScanner = (() => {
 
 ;
 const VoiceCmd = (() => {
-  let recog = null, listening = false, cloudVoiceAllowed = false;
+  let recog = null, listening = false, cloudVoiceAllowed = false, pendingOffline = null;
   const SpeechRec = (typeof window !== "undefined") ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
 
   const IT_SMALL = {
@@ -24604,25 +24865,156 @@ const VoiceCmd = (() => {
     return parseFloat(t.replace(",", "."));
   }
 
+  // Conservative normalization of the short technical vocabulary. Do not edit
+  // unknown words or infer missing measurements from acoustically similar words.
   function normalizeSpokenItalian(raw) {
-    let s = String(raw || "").toLowerCase().trim();
-    s = s.replace(/[’'`]/g, "'");
-    s = s.replace(/\bparede\b/g,"parete");
-    s = s.replace(/\bvirgola\b/g, ",");
+    let s = String(raw || "").toLowerCase().trim().replace(/[’'`]/g,"'");
+    s = s.replace(/\bparede\b/g,"parete").replace(/\bporta[ -]+finestra\b/g,"portafinestra");
+    // Recognizers sometimes separate Italian compound cardinals: due cento
+    // dieci, cento quaranta, trenta due. Only combine legal number forms.
+    const cardinalWords = [...Object.keys(IT_SMALL), ...Object.keys(IT_TENS)].filter(w=>!['un','una'].includes(w)).join('|');
+    const token = '(?:'+cardinalWords+')';
+    s = s.replace(new RegExp('\\b(?:'+token+'\\s+)?cento(?:\\s+'+token+')?(?:\\s+'+token+')?\\b','g'), phrase=>{
+      const a=phrase.split(/\s+/), at=a.indexOf('cento');
+      if(at>1 || at===1 && !(IT_SMALL[a[0]]>=1&&IT_SMALL[a[0]]<=9))return phrase;
+      let out=(at===1?IT_SMALL[a[0]]:1)*100;
+      const tail=a.slice(at+1);
+      if(tail.length===1 && Object.hasOwn(IT_UNITS,tail[0]))out+=IT_UNITS[tail[0]];
+      else if(tail.length===2 && Object.hasOwn(IT_TENS,tail[0])&&IT_SMALL[tail[1]]>=1&&IT_SMALL[tail[1]]<=9)out+=IT_TENS[tail[0]]+IT_SMALL[tail[1]];
+      else if(tail.length)return phrase;
+      return String(out);
+    });
+    s = s.replace(new RegExp('\\b('+Object.keys(IT_TENS).join('|')+')\\s+('+Object.keys(IT_SMALL).filter(w=>IT_SMALL[w]>=1&&IT_SMALL[w]<=9&&!['un','una'].includes(w)).join('|')+')\\b','g'),(_,a,b)=>String(IT_TENS[a]+IT_SMALL[b]));
     s = s.replace(/\bun\s+(metr[io]|cm|centimetr[io]|battent[ei]|ant[ae])\b/g, "1 $1");
     s = s.replace(/\buna\s+(ant[ae])\b/g, "1 $1");
     s = s.replace(/[a-zàèéìòù]+/g, (tok) => {
       const v = parseItalianNumberWord(tok);
       return Number.isFinite(v) ? String(v) : tok;
     });
+    // Digit-by-digit decimals ("quattro virgola tre due") are not two dimensions.
+    s=s.replace(/(\d+)\s*(virgola|punto|[.,])\s*((?:\d\s+)+\d)(?!\d|\s*[.,])/g,(_,a,sep,b)=>a+(sep==='virgola'||sep===','?',':'.')+b.replace(/\s+/g,''));
+    s = s.replace(/\bvirgola\b/g, ",");
     s = s.replace(/(\d)\s+punto\s+(?=\d)/g,"$1.");
     s = s.replace(/(\d)\s*,\s*(\d)/g, "$1,$2");
     s = s.replace(/(\d)\s*\.\s*(\d)/g, "$1.$2");
     s = s.replace(/(\d+)\s*(?:metr[io]|m)?\s+e\s+mezz[oa]\b/g, (_, a) => `${a}.50 m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s*(?:e\s*)?(\d{1,2})\s*(?:cm|centimetr[io])\b/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
     s = s.replace(/\b(\d+)\s*(?:metr[io]|m)\s+e\s+(\d{1,2})\b(?!\s*(?:cm|centimetr[io]|metr[io]|m)\b)/g, (_, a, b) => `${a}.${b.padStart(2, "0")} m`);
-    s = s.replace(/\bper\b/g, "x").replace(/[×*∗]/g, "x");
-    return s;
+    // Retain meaningful labels; only strip conversational wrappers.
+    s=s.replace(/^(?:per favore|perfavore|vorrei(?: che tu)?|puoi)\s+/, '').replace(/\s+(?:per favore|perfavore)$/,'');
+    return s.replace(/\bper\b/g, "x").replace(/[×*∗]/g, "x").replace(/\s+/g,' ');
+  }
+
+  // English commands: deterministic, offline, anchored grammar. Unrecognized phrases
+  // never fall through to commands that would create default dimensions.
+  const EN_SMALL = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+  const EN_TENS = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  const EN_NUM = [...Object.keys(EN_SMALL), ...Object.keys(EN_TENS), "hundred", "thousand", "point"];
+  function englishCardinal(tokens) {
+    let total=0, part=0, stage="start";
+    for (const word of tokens) {
+      if(word==="and") { if(stage!=="hundred"&&stage!=="thousand")return null; continue; }
+      if(Object.hasOwn(EN_SMALL,word)) {
+        const n=EN_SMALL[word];
+        if(stage==="unit"||stage==="tens"&&n>9)return null;
+        part+=n; stage="unit";
+      } else if(Object.hasOwn(EN_TENS,word)) {
+        if(stage==="unit"||stage==="tens")return null;
+        part+=EN_TENS[word];stage="tens";
+      } else if(word==="hundred") {
+        if(stage!=="unit"||part<1||part>9)return null;
+        part*=100;stage="hundred";
+      } else if(word==="thousand") {
+        if(part<1||total||stage==="thousand")return null;
+        total=part*1000;part=0;stage="thousand";
+      } else return null;
+    }
+    return total+part;
+  }
+  function normalizeEnglishNumbers(text) {
+    let s=String(text||"").toLowerCase().trim().replace(/[’‘]/g,"'");
+    if(/\b(?:feet|foot|ft|inch(?:es)?|yards?|mm|millimet(?:er|re)s?)\b|\d\s*['"]|\d\s*,\s*\d/.test(s)) return null;
+    // Homophones only in unambiguous numeric slots; never convert prose.
+    s=s.replace(/\bfor(?=\s+(?:by|times|x)\b)/g,'four')
+       .replace(/\b(by|times|x)\s+(?:to|too)(?=\s+(?:met(?:er|re)s?|centimet(?:er|re)s?|m|cm|on|height|high)\b|\s*$)/g,'$1 two')
+       .replace(/\bpoint\s+(?:to|too)(?=\s|$)/g,'point two');
+    s=s.replace(/([a-z])-(?=[a-z])/g,"$1 ")
+       .replace(/\b(?:a|an)\s+(?=(?:met(?:er|re)s?|centimet(?:er|re)s?)\b)/g,"one ")
+       .replace(/\bhalf\s+(?:a\s+)?met(?:er|re)\b/g,"0.5 m")
+       .replace(/\bmet(?:er|re)s?\b/g,"m").replace(/\bcentimet(?:er|re)s?\b/g,"cm");
+    const words=EN_NUM.join("|");
+    // Handle a spoken mixed fraction before cardinal tokenization.
+    s=s.replace(new RegExp(`\\b(${Object.keys(EN_SMALL).join("|")}|\\d+)\\s+and\\s+(?:a|one)\\s+half\\b`,"g"),(_,n)=>`${Object.hasOwn(EN_SMALL,n)?EN_SMALL[n]:n}.5`);
+    let bad=false;
+    const group=new RegExp(`\\b(?:${words})(?:\\s+(?:(?:${words})|and(?=\\s+(?:${words})\\b)))*\\b`,"g");
+    s=s.replace(group, phrase => {
+      const a=phrase.split(/\s+/),point=a.indexOf("point");
+      const whole=englishCardinal(point>=0?a.slice(0,point):a);
+      if(whole===null||point===0||point>=0&&(point===a.length-1||a.slice(point+1).some(w=>!Object.hasOwn(EN_SMALL,w)||EN_SMALL[w]>9))){bad=true;return phrase;}
+      return String(whole)+(point>=0?"."+a.slice(point+1).map(w=>EN_SMALL[w]).join(""):"");
+    });
+    if(bad)return null;
+    s=s.replace(/(\d)\s+point\s+(?=\d)/g,"$1.").replace(/(\d)\s*\.\s*(\d)/g,"$1.$2");
+    s=s.replace(/\b(\d+)\s*m\s*(?:and\s*)?(\d{1,2})\s*cm\b/g,(_,a,b)=>a+"."+b.padStart(2,"0")+" m");
+    return s.replace(/\b(?:by|times)\b|[×*∗]/g,"x").replace(/\s+/g," ").trim().replace(/[.!?]$/g,"");
+  }
+  function normalizeSpokenEnglish(raw) {
+    const text=String(raw||"").toLowerCase().trim();
+    if(/^(?:do\s+not|don['’]?t|never|avoid|without)\b|\b(?:do\s+not|don['’]?t|never)\s+(?:add|create|draw|delete|change|set|insert)\b/.test(text)) return "non modificare";
+    const n=normalizeEnglishNumbers(text); if(!n)return null;
+    const s=n.replace(/^(?:please\s+)/,"").replace(/\s+please$/,"");
+    const mval="(\\d+(?:\\.\\d+)?\\s*(?:cm|m)?)", code="(\\d+\\.\\d+[a-z]?)";
+    const match = pattern => s.match(new RegExp("^"+pattern+"$"));
+    const create="(?:create|draw|make|add|insert|attach)\\s+(?:(?:a|an|the)\\s+)?";
+    const wallRef="(?:on|in|to|along)\\s+(?:the\\s+)?wall\\s+"+code;
+    const uses={room:"",bedroom:"camera",bathroom:"bagno","living room":"soggiorno",kitchen:"cucina",garage:"garage",corridor:"corridoio",study:"studio"};
+    let m;
+    // Common room constructions; optional number and height. Both dimensions required.
+    m=match(create+"(living room|room|bedroom|bathroom|kitchen|garage|corridor|study)(?:\\s+(?:number\\s+)?(\\d+))?\\s+"+mval+"\\s*x\\s*"+mval+"(?:\\s+(?:height|high|ceiling height)\\s*(?:of|to)?\\s*"+mval+")?(?:\\s+(?:adjacent\\s+to|next\\s+to|on)\\s+(?:the\\s+)?wall\\s+"+code+")?");
+    if(m)return `${/^(?:add|attach|insert)\b/.test(s)?"aggiungi":"crea"} stanza ${m[2]||""} ${m[3]} x ${m[4]} ${m[5]?"altezza "+m[5]:""} ${uses[m[1]]} ${m[6]?"su parete "+m[6]:""}`;
+    m=match(create+"room\\s+(?:adjacent\\s+to|next\\s+to|on)\\s+(?:the\\s+)?wall\\s+"+code);
+    if(m)return `aggiungi vano su parete ${m[1]}`;
+    if(/^(?:add|attach|insert)\s+(?:(?:a|an|the)\s+)?(?:new\s+)?(?:adjacent\s+)?room$/.test(s)) return "aggiungi vano";
+    m=match("(?:add|attach|insert)\\s+(?:(?:a|an|the)\\s+)?(?:adjacent\\s+)?room\\s+(?:on|to|along|next to)\\s+(?:the\\s+)?selected wall");
+    if(m)return "aggiungi vano su parete selezionata";
+    const directions={north:"nord",south:"sud",east:"est",west:"ovest",left:"sinistra",right:"destra"};
+    m=match(create+"(?:(interior|internal|partition|exterior|external)\\s+)?wall\\s+(?:of\\s+)?"+mval+"(?:\\s+(north|south|east|west|left|right))?");
+    if(m)return `disegna ${/interior|internal|partition/.test(m[1]||"")?"tramezzo":"parete"} ${m[2]} ${directions[m[3]]||""}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?wall\\s+"+code+"\\s+(?:length\\s+)?(?:to\\s+)?"+mval);
+    if(m)return `parete ${m[1]} lunghezza ${m[2]}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?(?:thickness\\s+(?:of\\s+)?wall|wall)\\s+"+code+"\\s+(?:thickness\\s+)?(?:to\\s+)?"+mval);
+    if(m&&/thickness/.test(s))return `spessore parete ${m[1]} ${m[2]}`;
+    m=match("(?:set|change)\\s+(?:(?:the\\s+)?(?:room|ceiling|floor|apartment)\\s+)?height\\s+(?:to\\s+)?"+mval);
+    if(m)return `altezza appartamento ${m[1]}`;
+    m=match("(?:set|change)\\s+(?:the\\s+)?room\\s+(\\d+)\\s+height\\s+(?:to\\s+)?"+mval);
+    if(m)return `altezza stanza ${m[1]} ${m[2]}`;
+    // English commands require explicit opening dimensions and wall code.
+    const openings={"front door":"porta ingresso","entrance door":"porta ingresso","sliding door":"porta scorrevole","french door":"portafinestra",door:"porta",window:"finestra","fixed window":"finestra fissa",opening:"varco"};
+    m=match("(?:(?:add|create|insert|draw)\\s+(?:(?:a|an|the)\\s+)?)?(front door|entrance door|sliding door|french door|fixed window|door|window|opening)\\s+"+mval+"\\s*x\\s*"+mval+"\\s+"+wallRef+"(?:\\s+(?:sill height|sill|from floor|above floor)\\s+"+mval+")?");
+    if(m)return `aggiungi ${openings[m[1]]} ${m[2]} x ${m[3]} su parete ${m[4]} ${m[5]?"parapetto "+m[5]:""}`;
+    const furniture={sofa:"divano",couch:"divano",armchair:"poltrona",bed:"letto",desk:"scrivania",table:"tavolo",wardrobe:"armadio",rug:"tappeto",plant:"pianta",shower:"doccia",toilet:"wc",bidet:"bidet",sink:"lavabo",washbasin:"lavabo","tv unit":"mobile tv"};
+    m=match(create+"(sofa|couch|armchair|bed|desk|table|wardrobe|rug|plant|shower|toilet|bidet|sink|washbasin|tv unit)");
+    if(m)return `inserisci ${furniture[m[1]]}`;
+    m=match(create+"(single|double|bunk) bed");if(m)return `inserisci letto ${{single:"singolo",double:"doppio",bunk:"castello"}[m[1]]}`;
+    m=match(create+"(\\d+)\\s*(?:seater|seat)\\s+(?:sofa|couch)");if(m&&Number(m[1])>=1&&Number(m[1])<=3)return `inserisci divano ${m[1]} posti`;
+    m=match(create+"(?:a\\s+)?(\\d+)\\s+(?:ceiling lights?|lights? on (?:the )?ceiling)(?:\\s+(?:spaced|spacing)\\s+"+mval+")?");
+    if(m&&+m[1]>=1&&+m[1]<=12)return `aggiungi ${m[1]} luci soffitto ${m[2]?"distanti "+m[2]:""}`;
+    const mep={switch:"interruttore",switches:"interruttori",socket:"presa",sockets:"prese",outlet:"presa",outlets:"prese","power outlet":"presa","power outlets":"prese",radiator:"termosifone",radiators:"termosifoni","wall light":"punto luce","wall lights":"punto luce","fire extinguisher":"estintore","electrical panel":"quadro","air conditioner":"clima","emergency light":"luce emergenza"};
+    m=match(create+"(?:(\\d+)\\s+)?(power outlets?|wall lights?|fire extinguisher|electrical panel|air conditioner|emergency light|switch(?:es)?|sockets?|outlets?|radiators?)\\s+"+wallRef);
+    if(m&&(!m[1]||+m[1]>=1&&+m[1]<=8))return `aggiungi ${m[1]||1} ${mep[m[2]]} su parete ${m[3]}`;
+    // Existing parser handles singular wall-light command consistently.
+    m=match("(?:set|change)\\s+(?:the\\s+)?(?:flooring|floor material)\\s+(?:to\\s+)?(parquet|wood|ceramic|tile|marble|terracotta)(?:\\s+in\\s+room\\s+(\\d+))?");
+    if(m)return `pavimento in ${{parquet:"parquet",wood:"legno",ceramic:"ceramica",tile:"ceramica",marble:"marmo",terracotta:"cotto"}[m[1]]} ${m[2]?"vano "+m[2]:""}`;
+    m=match("(?:rename|name)\\s+room\\s+(\\d+)\\s+(?:to|as)\\s+(living room|bedroom|bathroom|kitchen|garage|corridor|study)");
+    if(m)return `rinomina vano ${m[1]} ${uses[m[2]]}`;
+    m=match("(?:open|show|switch to|go to)\\s+(?:the\\s+)?(2d|3d|schedules)(?:\\s+view)?");if(m)return `passa al ${{"2d":"2d","3d":"3d",schedules:"abachi"}[m[1]]}`;
+    m=match("(?:export|download)\\s+(ifc|dxf|gbxml|thermal ifc|pdf)");if(m)return `esporta ${m[1]==="thermal ifc"?"ifc termico":m[1]}`;
+    m=match("(?:set|orient|rotate)\\s+north\\s+(?:to\\s+)?(\\d+(?:\\.\\d+)?)(?:\\s+degrees?)?");if(m)return `imposta nord ${m[1]}`;
+    m=match("(?:add|create)\\s+(?:a\\s+)?(?:new\\s+)?floor");if(m)return "aggiungi piano";
+    m=match("(?:go to|switch to)\\s+(?:the\\s+)?(?:floor\\s+(\\d+)|ground floor)");if(m)return `vai al piano ${m[1]||"terra"}`;
+    m=match("(?:catalog|catalogue)\\s+(\\d{1,3})");if(m)return `catalogo ${m[1]}`;
+    const actions={undo:"annulla",redo:"ripeti",save:"salva","save project":"salva progetto","fit view":"centra","center view":"centra","centre view":"centra","close room":"chiudi vano"};
+    return actions[s]||null;
   }
 
   function toMeters(valStr, forceCmThreshold = 25, explicitUnit = "") {
@@ -24635,7 +25027,7 @@ const VoiceCmd = (() => {
 
   // Extract the pair before interpreting an optional room number.
   function dimensionPair(s, threshold) {
-    const m = s.match(/(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\s*x\s*(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\b/);
+    const m = s.match(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\s*x\s*(\d+(?:[.,]\d+)?)\s*(centimetr[io]|cm|metr[io]|m)?\b(?![\d.,])/);
     if (!m) return null;
     const unit = u => u ? (u.startsWith("c") ? "cm" : "m") : "";
     const a = unit(m[2]), b = unit(m[4]);
@@ -24651,6 +25043,7 @@ const VoiceCmd = (() => {
 
   function parseStrictMeasure(segment, forceCmThreshold = 25) {
     const seg = String(segment || "").trim();
+    if(/\d\s*(?:mm|millimetr[io]|piedi|pollic[ie]|ft|inches?)\b/i.test(seg))return {ok:false,reason:"unsupported_unit",raw:seg};
     if (/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(seg)) {
       return { ok: false, reason: "malformed_separator", raw: seg };
     }
@@ -24778,7 +25171,23 @@ const VoiceCmd = (() => {
     const txt = (rawText !== undefined ? rawText : (input ? input.value : "")).trim();
     if (!txt) return { ok: false, reason: "empty" };
     showCommand(input, txt);
-    const s = normalizeSpokenItalian(txt);
+    const english = typeof AppLocale !== "undefined" && AppLocale.isEnglish();
+    // Italian shortcuts in the existing UI stay usable. Other English commands
+    // must pass the anchored grammar, rather than a loose Italian keyword match.
+    const itShortcut=/^(?:(?:disegna|crea|aggiungi|inserisci|imposta|passa|vai|apri|chiudi|pavimento|salva|cancella|annulla|ripeti|comune|proprietà|altezza|muro|stanza|vano|finestra|porta|termosifone|divano|catalogo)\b)/i.test(txt);
+    const canonical=english?normalizeSpokenEnglish(txt):null;
+    if(english && /\bdocfa\b/i.test(txt)){Utils.toast("DOCFA export is available only in the Italian edition.");return {ok:false,reason:"docfa_disabled"};}
+    if(english && !canonical && !itShortcut){Utils.toast("Command not recognized. Use e.g. Create room 4 by 3 metres, Add window 140x160 on wall 1.1. No changes were made.",4000);return {ok:false,reason:"unrecognized"};}
+    const s = normalizeSpokenItalian(canonical||txt);
+    // Unsupported units must never be treated as bare metres. In particular,
+    // Whisper may mis-hear "metri" as "mm"; retain the raw preview for correction.
+    if(/\d\s*(?:mm|millimetr[io]|piedi|pollic[ie]|ft|inches?)\b/.test(s)&&/\b(?:stanza|vano|camera|parete|muro|tramezzo|porta|portafinestra|finestra|varco|apertura|altezza|lunghezza|spessore)\b/.test(s))return rejectUnresolvedPreview(txt,"unsupported_unit");
+    const isDimCommand = /^(?:(?:disegna|crea|aggiungi|inserisci|traccia|metti|nuov[ao])\s+)?(?:un[ao]?\s+|il\s+|la\s+)?(?:stanza|vano|camera|bagno|soggiorno|cucina|locale|garage|autorimessa|corridoio|porta(?:finestra)?|finestra|apertura|varco|basculante)\b/.test(s);
+    if(isDimCommand){
+      const pair=dimensionPair(s,50);
+      if(/\d\s*[,\.]{2,}\s*\d|\d+[,\.]\d+[,\.]\d+/.test(s) || /\b(?:o|oppure)\s+\d/.test(s) || (/\d\s*(?:cm|m|centimetri|metri)?\s*x\s*|\bx\s*\d/.test(s) && !pair)) return rejectUnresolvedPreview(txt,"dimension_pair");
+      if(/\b(?:e\s+poi|e\s+dopo|poi)\s+(?:aggiungi|crea|disegna|cancella|elimina|inserisci)\b/.test(s))return rejectUnresolvedPreview(txt,"multiple_commands");
+    }
     const owner=txt.match(/^(?:(?:imposta|inserisci|registra)\s+)?propriet(?:à|a[’']?)\s*:?\s+(.+)$/i);
     if(owner){
       const name=owner[1].trim().replace(/[.,]$/,"").trim();
@@ -25229,68 +25638,66 @@ const VoiceCmd = (() => {
       const useMatch = s.match(/\b(soggiorno|camera|bagno|cucina|disimpegno|studio|balcone|ingresso|garage|autorimessa|corridoio)\b/);
       const use = useMatch ? (useMatch[1][0].toUpperCase() + useMatch[1].slice(1)) : `Stanza ${rNum}`;
 
-      const isAdj = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
-      const adjRes = isAdj ? findWallByCode(s,false) : { wall: null, missingCode: null };
-      if (adjRes.missingCode) {
-        const avail = st.walls.map(w => w.wallCode).filter(Boolean).join(", ") || "nessuna";
-        Utils.toast(`⚠️ Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`, 3600);
-        return { ok: false, reason: "wall_missing" };
+      const explicitlyAdjacent = /(adiacente|accanto|attaccato|(?:su|sulla|sul|alla|al|a)\s+(?:parete|muro))/.test(s);
+      // "Aggiungi vano" extends a current survey. It must not silently draw
+      // an isolated rectangle with a second parallel wall.
+      const isAdj = explicitlyAdjacent || (!st.isDemo && st.walls.length>0 && /^aggiungi\s/.test(s)) || !!opts.confirmed&&!!opts.id;
+      // A standalone room needs two dimensions. Never silently substitute defaults
+      // for an incomplete transcript; adjacent rooms can still ask for depth.
+      if(!isAdj&&!mDim)return rejectUnresolvedPreview(txt,"dimension_pair");
+      const adjRes = isAdj ? findWallByCode(s,false) : {wall:null,missingCode:null};
+      if (isAdj && opts.confirmed && opts.id) {
+        adjRes.wall=ProjectStore.getWallById(opts.id);
+        adjRes.missingCode=null;
       }
-      let roomPoly;
       const reject=(reason,message)=>{Utils.toast(message,4500);return {ok:false,reason,message}};
-      if(isAdj && (!adjRes.wall || st.isDemo))return reject("wall_required","Indica la parete di una pratica attiva.");
-      if (adjRes.wall) {
-        const w=adjRes.wall,v=Utils.wallVec(w),outN=-(w.innerSide||1);
+      if (adjRes.missingCode) {
+        const avail=st.walls.map(w=>w.wallCode).filter(Boolean).join(", ")||"nessuna";
+        return reject("wall_missing",`Parete ${adjRes.missingCode} non trovata! Pareti disponibili: ${avail}`);
+      }
+      if (isAdj) {
+        if(st.isDemo||!st.walls.length)return reject("wall_required","Indica la parete di una pratica attiva.");
+        const w=adjRes.wall;
         const depth=s.match(/profond(?:o|a|ità|ita)\s*(?:di\s*)?(\d+(?:[.,]\d+)?)\s*(cm|centimetr[io]|m)?/);
-        if(!mDim)L=+v.len.toFixed(3);
         if(depth)P=toMeters(depth[1],Infinity,depth[2]?.startsWith("c")?"cm":"m");
-        const offset=Number(opts.offset||0);
-        if(!Number.isFinite(offset)||offset<0||(!opts.confirmed&&L+offset>v.len+.001)||P<.30||P>100)
-          return reject("span","Verifica il tratto disponibile e la profondità netta.");
-        if(w.wallType==="parapet"||w.wallType==="partition"||w.referenceLine && w.referenceLine!=="inner")
-          return reject("shared","Parete interna, parapetto o riferimento non interno. Controlla in pianta.");
-        if(!opts.confirmed && typeof SurveyFlow!=="undefined" && (rawText===undefined||opts.fromVoice)){
-          SurveyFlow.adjacent(w,L,mDim||depth?P:null,txt);
+        // By default the selected wall determines width, whatever the first
+        // typed/spoken dimension was. The partial-span controls are explicit.
+        L=w?+Utils.wallVec(w).len.toFixed(3):null;
+        if(!opts.confirmed&&typeof SurveyFlow!=="undefined"&&(rawText===undefined||opts.fromVoice)){
+          SurveyFlow.adjacent(w,L,mDim||depth?P:null,txt,{use,code:`VANO ${String(rNum).padStart(2,"0")}`});
           return {ok:false,reason:"preview"};
         }
+        if(!w)return reject("wall_required","Seleziona o indica la parete a cui aggiungere il vano.");
         if(!mDim&&!depth&&!opts.confirmed)return reject("depth_required","Quanto è profondo il nuovo vano?");
-        if(opts.confirmed){L=opts.span;P=opts.depth;if(!(P>=.30&&P<=100&&L>=.30&&L+offset<=v.len+.001&&opts.id===w.id))return reject("span","Controlla le dimensioni o la parete.");}
-        if((offset>0&&offset<.09)||(v.len-L-offset>.001&&v.len-L-offset<.09))return reject("gap","Lascia almeno 9 cm di parete residua.");
-        for(const o of st.openings.filter(o=>o.hostWallId===w.id)){
-          if([offset,offset+L].some(x=>x>o.distanceFromStart-.001&&x<o.distanceFromStart+o.width+.001))
-            return reject("opening","Il limite del nuovo vano interseca un’apertura.");
-        }
-        const t=w.thicknessKnown?w.thickness:.10;
-        const pt=(a,d)=>({x:w.x1+v.ux*a+v.nx*outN*d,y:w.y1+v.uy*a+v.ny*outN*d});
-        roomPoly=[pt(offset,0),pt(offset+L,0),pt(offset+L,P+t),pt(offset,P+t)];
-        // Clip each existing edge to the open interior of the proposed rectangle.
-        function crosses(a,b){
-          let low=0,high=1;
-          for(const [dx,dy,min,max] of [[v.ux,v.uy,offset,offset+L],[v.nx*outN,v.ny*outN,0,P+t]]){
-            const u=(a.x-w.x1)*dx+(a.y-w.y1)*dy,d=(b.x-a.x)*dx+(b.y-a.y)*dy;
-            if(Math.abs(d)<1e-8){if(u<=min+.002||u>=max-.002)return false;continue}
-            const r=(min+.002-u)/d,q=(max-.002-u)/d;
-            low=Math.max(low,Math.min(r,q));high=Math.min(high,Math.max(r,q));
-          }
-          return high>low;
-        }
-        const mid=pt(offset+L/2,t+P/2);
-        if(st.rooms.some(r=>r.poly&&Utils.pointInPoly(mid.x,mid.y,r.poly))||st.walls.some(b=>b.id!==w.id&&crosses({x:b.x1,y:b.y1},{x:b.x2,y:b.y2})))
-          return reject("occupied","Spazio occupato. Verifica gli ingombri o riduci il vano.");
-      } else {
-        let ox = 0;
-        if (!st.isDemo && st.walls.length) ox = Math.max(...st.walls.map(w => Math.max(w.x1, w.x2))) + 0.60;
-        roomPoly = [{ x: ox, y: 0 }, { x: ox + L, y: 0 }, { x: ox + L, y: P }, { x: ox, y: P }];
+        if(opts.confirmed){L=opts.span;P=opts.depth;}
+        const res=ProjectStore.addAdjacentRoom(w.id,{
+          span:L,depth:P,offset:opts.confirmed?opts.offset:0,sideSign:opts.confirmed?opts.sideSign:1,
+          rNum,code:`VANO ${String(rNum).padStart(2,"0")}`,use,
+          mat:/bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase())?"ceramica":"parquet",H
+        });
+        if(!res.ok)return reject(res.reason,res.message);
+        L=res.span;P=res.depth;
+        res.room.origin="voice_text";
+        // An explicitly measured depth (also the reviewed modal value) and
+        // the existing host width determine this room; do not mark defaults as measurements.
+        res.room.verifiedState=mDim||depth||opts.confirmed?"measured":"default";
+        res.room.heightVerified=mH?"measured":"default";
+        ProjectStore.emit("voice_room");
+        if(typeof Plan2D!=="undefined"&&Plan2D.fitView)Plan2D.fitView();
+        Utils.toast(`✅ Vano ${rNum} (${use} ${L.toFixed(2)}×${P.toFixed(2)} m, ${(L*P).toFixed(2)} m²) · muro condiviso`,2800);
+        return {ok:true,intent:"draw_room",L,P,H,sharedCount:res.sharedCount,hostWallId:w.id};
       }
+      let ox=0;
+      if(!st.isDemo&&st.walls.length)ox=Math.max(...st.walls.map(w=>Math.max(w.x1,w.x2)))+.60;
+      const roomPoly=[{x:ox,y:0},{x:ox+L,y:0},{x:ox+L,y:P},{x:ox,y:P}];
       ProjectStore.snapshot();
-      if (st.isDemo) {
-        st.isDemo = false; st.name = "Rilievo Vocale";
-        st.walls = []; st.columns = []; st.rooms = []; st.openings = []; st.electrical = []; st.furniture = [];
+      if(st.isDemo){
+        st.isDemo=false;st.name="Rilievo Vocale";
+        st.walls=[];st.columns=[];st.rooms=[];st.openings=[];st.electrical=[];st.furniture=[];
       }
-      const resR = ProjectStore.addRoomWithSharedWalls(roomPoly, {
-        hostId:adjRes.wall?.id,
-        rNum, code: `VANO ${String(rNum).padStart(2, "0")}`, use,
-        mat: /bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase()) ? "ceramica" : "parquet", H
+      const resR=ProjectStore.addRoomWithSharedWalls(roomPoly,{
+        rNum,code:`VANO ${String(rNum).padStart(2,"0")}`,use,
+        mat:/bagno|cucina|garage|autorimessa|corridoio/.test(use.toLowerCase())?"ceramica":"parquet",H
       });
       if (resR && resR.room) {
         resR.room.origin = "voice_text";
@@ -25332,6 +25739,8 @@ const VoiceCmd = (() => {
       const mDim = dimensionPair(s, 15);
       const mW = s.match(/(?:larga|larghezza|l)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
       const mH = s.match(/(?:alta|altezza|h)\s*=?\s*(\d+(?:[\.,]\d+)?)\s*(cm|m)?/);
+      const dimensionText=s.replace(/\b(?:su|sulla|sul|al|alla|a)\s+(?:parete\s+|muro\s+)?(?:numero\s+)?\d+(?:[.,]\d+|\s+\d+)[a-z]?\b/g,' ').replace(/\b(?:parete|muro)\s+(?:numero\s+)?\d+(?:[.,]\d+|\s+\d+)?[a-z]?\b/g,' ').replace(/\b\d+\s*(?:ante|anta|battenti|battente)\b/g,' ').replace(/\b(?:parapetto|hp|da terra|da pavimento)\s*=?\s*\d+(?:[.,]\d+)?\s*(?:cm|m)?/g,' ');
+      if(!mDim&&!mW&&!mH&&/\d/.test(dimensionText))return rejectUnresolvedPreview(txt,"opening_dimensions_required");
       const explicitDim = !!(mDim || mW || mH);
       if (mDim) { width = mDim.width; height = mDim.height; }
       if (mW) width = toMeters(mW[1], 15, mW[2] || "");
@@ -25490,98 +25899,114 @@ const VoiceCmd = (() => {
     });
   }
 
-  function createSpeechSession(sr, opts = {}) {
-    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
-    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "";
-    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
-    const cancelSession = (reason, toastMsg) => {
-      abortedOrErrored = true;
-      committed = true;
-      clearWatch();
-      listening = false;
-      _setMicVisual(false);
-      if (toastMsg) Utils.toast(toastMsg, 3800);
-      if (ci && typeof ci.focus === "function") ci.focus();
-      return reason;
-    };
-    sr.onstart = () => {
-      listening = true; committed = false; abortedOrErrored = false; lastInterim = ""; gotAnyEvent = false; lastFinalText = "";
-      _setMicVisual(true);
-      Utils.toast("🎤 In ascolto: il testo provvisorio è modificabile e viene eseguito solo a conferma finale.", 3200);
-      clearWatch();
-      _micSilenceTimer = setTimeout(() => {
-        if (listening && !gotAnyEvent && !committed) {
-          abortedOrErrored = true;
-          committed = true;
-          try { if (typeof sr.abort === "function") sr.abort(); else if (typeof sr.stop === "function") sr.stop(); } catch (_) {}
-          listening = false;
-          _setMicVisual(false);
-          Utils.toast("ℹ️ Timeout microfono browser: nessuna modifica applicata. Usa la tastiera o correggi il comando.", 4200);
-          if (ci && typeof ci.focus === "function") ci.focus();
-        }
-      }, opts.timeoutMs || 4500);
-    };
-    sr.onspeechstart = () => { gotAnyEvent = true; clearWatch(); };
-    sr.onresult = (e) => {
-      if (abortedOrErrored) return;
-      gotAnyEvent = true; clearWatch();
-      let finalStr = "", interimStr = "";
-      const startIdx = (e && Number.isInteger(e.resultIndex)) ? e.resultIndex : 0;
-      const results = (e && e.results) ? e.results : [];
-      for (let i = startIdx; i < results.length; i++) {
-        const res = results[i];
-        const txt = res && res[0] ? String(res[0].transcript || "").trim() : "";
-        if (!txt) continue;
-        if (res.isFinal) finalStr += (finalStr ? " " : "") + txt;
-        else interimStr += (interimStr ? " " : "") + txt;
-      }
-      const live = (finalStr || interimStr).trim();
-      if (live) {
-        lastInterim = live;
-        showCommand(ci, live);
-      }
-      if (finalStr && !committed && !abortedOrErrored) {
-        const cleanFinal = finalStr.trim();
-        if (cleanFinal && cleanFinal !== lastFinalText) {
-          committed = true;
-          lastFinalText = cleanFinal;
-          run(cleanFinal, { fromVoice: true, confirmGlobal: opts.confirmGlobal !== false });
-        }
-      }
-    };
-    sr.onnomatch = () => {
-      cancelSession("nomatch", "🎤 Comando non riconosciuto: testo lasciato modificabile, nessuna modifica applicata.");
-    };
-    sr.onerror = (e) => {
-      const err = e && e.error ? String(e.error) : "errore";
-      const msg = (err === "not-allowed" || err === "service-not-allowed")
-        ? "🎤 Permesso microfono negato: nessuna modifica applicata. Scrivi il comando o usa il 🎤 della tastiera."
-        : (err === "aborted"
-          ? "🎤 Dettatura interrotta: testo provvisorio NON eseguito (puoi correggerlo qui sotto)."
-          : `🎤 Voce interrotta (${err}): nessuna modifica applicata. Correggi o scrivi nel campo testo.`);
-      cancelSession(err, msg);
-    };
-    sr.onend = () => {
-      clearWatch();
-      listening = false;
-      _setMicVisual(false);
-      // NEVER execute lastInterim on onend! Keep provisional text editable in #cmdInput.
-      if (!committed && !abortedOrErrored && lastInterim) {
-        Utils.toast("ℹ️ Trascrizione provvisoria pronta nel campo testo: controlla e premi ▶ per eseguire.", 3200);
-      }
-    };
-    return {
-      getState: () => ({ listening, committed, abortedOrErrored, lastInterim, lastFinalText })
-    };
+  function recognitionSignature(text) {
+    const en=typeof AppLocale!=="undefined"&&AppLocale.isEnglish();
+    const canonical=en?normalizeSpokenEnglish(text):null;
+    return normalizeSpokenItalian(canonical||text).replace(/[.!?]$/,'').replace(/\s+/g,' ').trim();
   }
 
+  function createSpeechSession(sr, opts = {}) {
+    const ci = opts.inputEl || ((typeof document !== "undefined") ? document.getElementById("cmdInput") : null);
+    let lastInterim = "", committed = false, abortedOrErrored = false, gotAnyEvent = false, lastFinalText = "", lastShown="", edited=false;
+    let lastResults = [], startTime=0;
+    const clearWatch = () => { if (_micSilenceTimer) { clearTimeout(_micSilenceTimer); _micSilenceTimer = null; } };
+    const focusPreview = () => { if (ci && typeof ci.focus === "function") ci.focus(); };
+    const previewOnly = (text, why) => {
+      committed=true;lastFinalText=text;clearWatch();
+      if(!edited)showCommand(ci,text);
+      Utils.toast(why,4500);focusPreview();
+    };
+    const cancelSession = (reason, toastMsg) => {
+      abortedOrErrored = true; committed = true; clearWatch(); listening = false;
+      _setMicVisual(false); if (toastMsg) Utils.toast(toastMsg, 3800); focusPreview(); return reason;
+    };
+    const armWatch = (delay) => {
+      clearWatch(); _micSilenceTimer = setTimeout(()=>{
+        if(!listening||committed)return;
+        abortedOrErrored=true;committed=true;listening=false;
+        try{if(typeof sr.abort==="function")sr.abort();else if(typeof sr.stop==="function")sr.stop();}catch(_){}
+        _setMicVisual(false);Utils.toast("🎤 Tempo di dettatura terminato: controlla il testo e premi ▶. Nessuna modifica applicata.",4200);focusPreview();
+      },delay);
+    };
+    sr.onstart = () => {
+      listening=true;committed=false;abortedOrErrored=false;lastInterim="";gotAnyEvent=false;lastFinalText="";lastShown=ci?.value||"";edited=false;lastResults=[];startTime=Date.now();
+      _setMicVisual(true);Utils.toast("🎤 In ascolto. I risultati incerti restano da confermare con ▶.",3000);
+      armWatch(opts.timeoutMs || 10000);
+    };
+    sr.onspeechstart=()=>{gotAnyEvent=true;armWatch(opts.maxSpeechMs||25000);};
+    sr.onresult = e => {
+      if(abortedOrErrored||committed)return;
+      if(ci && ci.value!==lastShown && lastShown!=="")edited=true;
+      gotAnyEvent=true;armWatch(Math.max(1000,(opts.maxSpeechMs||25000)-(Date.now()-startTime)));
+      const results=e?.results||[], from=Number.isInteger(e?.resultIndex)?e.resultIndex:0;
+      // Web Speech results are cumulative. Preserve preceding final chunks even
+      // when resultIndex points at a later result; never execute half a command.
+      for(let i=from;i<results.length;i++)lastResults[i]=results[i];
+      if(results.length<lastResults.length)lastResults.length=results.length;
+      const best=lastResults.filter(Boolean), pieces=best.map(r=>String(r?.[0]?.transcript||"").trim()).filter(Boolean);
+      const text=pieces.join(" ").trim();
+      if(text){lastInterim=text;if(!edited){showCommand(ci,text);lastShown=text;}}
+      if(!text||!best.length||best.length!==lastResults.length||best.some(r=>!r.isFinal))return;
+      const signature=recognitionSignature(text);
+      const alternatives=best.flatMap(r=>Array.from(r).slice(1).map(a=>({a,r}))).filter(({a})=>a?.transcript);
+      const uncertain=best.some(r=>{const c=Number(r?.[0]?.confidence);return Number.isFinite(c)&&c>0&&c<0.7;});
+      const conflict=alternatives.some(({a,r})=>{
+        const candidate=recognitionSignature(String(a.transcript));
+        const chosen=recognitionSignature(String(r[0].transcript));
+        const confidence=Number(a.confidence),top=Number(r[0].confidence);
+        if(!candidate||candidate===chosen)return false;
+        // Conflicting numbers, actions or wall references need manual review;
+        // very weak alternatives are not a reason to interrupt good dictation.
+        if(Number.isFinite(confidence)&&confidence>0&&Number.isFinite(top)&&top-confidence>0.20)return false;
+        return true;
+      });
+      const destructive=/\b(?:cancella|elimina|azzera|nuovo rilievo|delete|reset|clear all)\b/.test(signature);
+      if(edited||uncertain||conflict||destructive){previewOnly(text,edited?"🎤 Hai modificato il testo: premi ▶ per eseguire il tuo comando.":"🎤 Verifica il comando riconosciuto (quote o azione dubbie), poi premi ▶. Nessuna modifica applicata.");return;}
+      committed=true;lastFinalText=text;clearWatch();
+      run(text,{fromVoice:true,confirmGlobal:opts.confirmGlobal!==false});
+    };
+    sr.onnomatch=()=>cancelSession("nomatch","🎤 Comando non riconosciuto: controlla il testo. Nessuna modifica applicata.");
+    sr.onerror = e => {
+      if(committed&&!abortedOrErrored)return;
+      const err=e?.error?String(e.error):"errore";
+      const msg=err==="not-allowed"||err==="service-not-allowed"?"🎤 Permesso negato. Usa testo o Whisper offline.":err==="aborted"?"🎤 Dettatura interrotta. Il testo provvisorio non è stato eseguito.":`🎤 Voce interrotta (${err}): controlla o scrivi il comando.`;
+      cancelSession(err,msg);
+    };
+    sr.onend = () => {
+      clearWatch();listening=false;_setMicVisual(false);
+      if(!committed&&!abortedOrErrored&&lastInterim)Utils.toast("ℹ️ Trascrizione provvisoria: controlla e premi ▶.",3200);
+    };
+    return {getState:()=>({listening,committed,abortedOrErrored,lastInterim,lastFinalText})};
+  }
+
+  // The optional offline companion is deliberately a separate page: the core
+  // HTML keeps its strict no-network CSP and no model/runtime dependency.
+  function openOfflineVoice() {
+    toggleBar(true,false);
+    if(listening&&recog){try{recog.abort();}catch(_){}}
+    const token=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-');
+    const lang=typeof AppLocale!=="undefined"&&AppLocale.isEnglish()?"en":"it";
+    let url,pop;try{url=new URL('voice-offline.html',location.href);url.hash='token='+encodeURIComponent(token)+'&lang='+lang;pop=window.open(url.href,'_blank');}catch(_){pop=null;}
+    if(!pop){Utils.toast("Apri voice-offline.html accanto all'app, poi incolla la trascrizione nella barra.",4500);return;}
+    pendingOffline={win:pop,token,origin:url.origin,localFile:url.protocol==='file:'};
+    if(typeof UI!=="undefined")UI.closeModals();
+  }
+  if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener('message',e=>{
+    const p=pendingOffline,d=e.data;
+    if(!p||e.source!==p.win||!(p.localFile?(e.origin==='null'||e.origin==='file://'):e.origin===p.origin)||!d||d.type!=='or-whisper-transcript'||d.token!==p.token||typeof d.text!=="string")return;
+    const text=d.text.trim();if(!text||text.length>500)return;
+    pendingOffline=null;toggleBar(true);showCommand(document.getElementById('cmdInput'),text);
+    Utils.toast("🎤 Whisper offline: controlla testo e quote, poi premi ▶. Nessuna modifica automatica.",4500);
+  });
+
   function toggleMic() {
-    toggleBar(true);
-    if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
-      Utils.toast("🏛️ Modalità PA attiva: dettatura vocale cloud disattivata. Usa la barra comandi testuale 100% offline.", 4200);
-      const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus();
-      return;
+    toggleBar(true,false);
+    const pa=typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode();
+    if(pa){
+      const m=document.getElementById("modalVoiceConsent");if(m){m.classList.add("open");const cloud=document.getElementById("btnEnableCloudVoice");if(cloud){cloud.hidden=true;cloud.style.display="none";}}
+      Utils.toast("🏛️ Modalità PA: solo testo o Whisper offline. Nessun servizio cloud.",3500);return;
     }
+    const cloud=document.getElementById("btnEnableCloudVoice");if(cloud){cloud.hidden=false;cloud.style.display="";}
     if (!cloudVoiceAllowed) {
       const m = document.getElementById("modalVoiceConsent");
       if (m) m.classList.add("open");
@@ -25599,20 +26024,20 @@ const VoiceCmd = (() => {
     }
     try {
       recog = new SpeechRec();
-      recog.lang = "it-IT";
+      recog.lang = typeof AppLocale!=="undefined"?AppLocale.speechLang():"it-IT";
       recog.continuous = false;
       recog.interimResults = true;
-      recog.maxAlternatives = 1;
+      recog.maxAlternatives = 3;
       createSpeechSession(recog, { inputEl: ci, confirmGlobal: true });
-      recog.start();
       showCommand(ci, "");
+      recog.start();
     } catch (_) {
       Utils.toast("ℹ️ Avvio microfono non disponibile: digita il comando qui sotto.", 3400);
       if (ci && typeof ci.focus === "function") ci.focus();
     }
   }
 
-  function toggleBar(forceOpen) {
+  function toggleBar(forceOpen, focus=true) {
     const bar = document.getElementById("cmdBar"), chips = document.getElementById("cmdChips"), topBtn = document.getElementById("btnVoiceBar");
     const open = forceOpen !== undefined ? forceOpen : !(bar && bar.classList.contains("open"));
     if (bar) bar.classList.toggle("open", open);
@@ -25620,13 +26045,13 @@ const VoiceCmd = (() => {
     if (topBtn) topBtn.classList.toggle("active", open);
     if (typeof Plan2D !== "undefined" && Plan2D.render) Plan2D.render();
     if(open&&typeof SurveyFlow!=="undefined")SurveyFlow.chips();
-    if (open) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
+    if (open && focus) { const ci = document.getElementById("cmdInput"); if (ci && typeof ci.focus === "function") ci.focus(); }
   }
 
   return {
-    run, normalizeSpokenItalian, parseStrictMeasure, isNegatedCommand,
+    run, normalizeSpokenItalian, normalizeSpokenEnglish, normalizeEnglishNumbers, parseStrictMeasure, isNegatedCommand,
     findRoomByQuery, findWallByCode, findOpeningByCode, createSpeechSession,
-    toggleMic, toggleBar,
+    toggleMic, toggleBar, openOfflineVoice, recognitionSignature,
     disableCloudVoice() { cloudVoiceAllowed = false; if (listening && recog) { try { recog.abort(); } catch (_) {} } },
     enableCloudVoice() {
       if (typeof UI !== "undefined" && UI.isPaMode && UI.isPaMode()) {
@@ -25841,6 +26266,7 @@ const WallPhoto = (() => {
   let photoSavedToStore = false, origDataUrl = null, loadSeq = 0;
   function resetPhoto() {
     loadSeq++; photoSavedToStore = false; origDataUrl = null;
+    const selector=document.getElementById("wpObjKind");if(selector&&selector.querySelector('option[value="auto"]'))selector.value="auto";
     aspectWarnMsg="";dragCornerIdx=-1;boxStart=boxCur=dragItem=null;
     srcImg = null; rectCanvas = null; detector=null; seeking=false; stage = "empty"; items = [];
     document.getElementById("chkWpKeepOrig").checked = false;
@@ -26076,7 +26502,341 @@ const WallPhoto = (() => {
   //  CH4: Low Wall HVAC/Heating via Top-Ledge (Fancoil vs Termosifone)
   //  CH5: High-Res Small Wall Devices on clean plaster (Punto Presa 503, Interruttore, Quadro, Punto Luce, Clima Split)
   //  Non-censused objects (frames, coat racks, crosses, misc clutter) are explicitly ignored & discarded!
-  function autoDetectOpenings() {
+  // Cornici reali: un bordo superiore continuo e due montanti laterali devono
+  // delimitare l'intera apertura. Un montante centrale non è un secondo infisso.
+  // Usiamo solo pixel locali e quote provvisorie del prospetto, mai misure certe.
+  function frameProposals(rgba,W,H,earlier){
+    const gw=240,gh=160,lum=new Float32Array(gw*gh),dark=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      lum[y*gw+x]=.299*rgba[p]+.587*rgba[p+1]+.114*rgba[p+2];
+    }
+    const sorted=Array.from(lum).sort((a,b)=>a-b),mid=sorted[sorted.length>>1];
+    const limit=Math.min(105,mid*.72);
+    for(let i=0;i<lum.length;i++)dark[i]=lum[i]<limit;
+    const at=(x,y)=>lum[Math.max(0,Math.min(gh-1,y))*gw+Math.max(0,Math.min(gw-1,x))];
+    function rowRatio(a,b,y,test){
+      let n=0,v=0;
+      for(let x=Math.max(0,a);x<Math.min(gw,b);x+=2){v+=test(x,y)?1:0;n++}
+      return v/Math.max(1,n);
+    }
+    const candidates=[];
+    // Cerca l'architrave, non la sagoma del singolo vetro.
+    for(let y=8;y<gh*.65;y++){
+      let a=-1,last=-1;
+      const runs=[];
+      for(let x=0;x<=gw;x++){
+        if(x<gw&&dark[y*gw+x]){if(a<0)a=x;last=x}
+        else if(a>=0&&(x-last>Math.max(3,gw*.019)||x===gw)){runs.push([a,last+1]);a=-1}
+      }
+      for(const [a,b] of runs){
+        const span=b-a,partial=a<3||b>gw-3;
+        if(span/gw*wallL<.38||span/gw*wallL>3.1||span>gw*.94||span<12)continue;
+        if(rowRatio(a,b,y,(x,y)=>at(x,y-4)>at(x,y)+20)<.50)continue;
+        if(rowRatio(a,b,y,(x,y)=>at(x,y)<limit)<.72)continue;
+        const tol=Math.max(4,Math.min(18,Math.round(span*.12)));
+        function side(row,x,dir){
+          if(x<3||x>gw-3)return true;
+          for(let i=Math.max(3,x-tol);i<Math.min(gw-3,x+tol);i++){
+            const l=at(i,row);
+            if(l<limit+12&&Math.max(at(i-4,row),at(i+4,row))>l+22)return true;
+            if(Math.abs(at(i-3,row)-at(i+3,row))>42&&Math.min(at(i-3,row),at(i+3,row))<limit)return true;
+          }
+          return false;
+        }
+        let left=0,right=0,n=0,lastGood=y;
+        for(let z=y+4;z<gh;z+=2){
+          const l=side(z,a,1),r=side(z,b,-1);
+          left+=l;right+=r;n++;
+          if(l&&r)lastGood=z;
+          if(z-lastGood>gh*.10&&z-lastGood>8)break;
+        }
+        if(lastGood-y<gh*.20||left/Math.max(n,1)<.47||right/Math.max(n,1)<.47)continue;
+        let bestBottom=-1;
+        const start=Math.max(y+Math.round(.20*gh),lastGood-15),end=Math.min(gh-1,lastGood+14);
+        for(let z=start;z<=end;z++){
+          // Un traverso interno non vale come davanzale se i montanti proseguono.
+          if(rowRatio(a+3,b-3,z,(x,z)=>at(x,z)<limit+12)>.62 &&
+             rowRatio(a+3,b-3,z,(x,z)=>at(x,z-5)>at(x,z)+22)>.45)
+            bestBottom=z;
+        }
+        let bottom=bestBottom>=0?bestBottom+2:lastGood+1;
+        // A sill terminates the bright glazing; radiator fins, tiles or recess
+        // edges below can otherwise look like continuing vertical jambs.
+        let sill=-1,sillScore=0;
+        const bandLight=(start,finish)=>{
+          let bright=0,n=0;
+          for(let yy=Math.max(0,start);yy<Math.min(gh,finish);yy+=2)
+            for(let xx=a+Math.round(.15*span);xx<b-.15*span;xx+=3){
+              bright+=at(xx,yy)>Math.max(limit+38,mid+14)?1:0;n++;
+            }
+          return bright/Math.max(1,n);
+        };
+        for(let z=y+Math.round(.24*gh);z<Math.min(gh*.86,lastGood+12);z++){
+          const pre=bandLight(z-12,z-3),post=bandLight(z+5,z+24);
+          if(pre<.6||post>.28||pre-post<.44)continue;
+          const rail=rowRatio(a+4,b-4,z,(x,z)=>at(x,z-3)-at(x,z+3)>30);
+          if(rail<.45)continue;
+          const score=pre-post+rail;
+          if(score>sillScore){sillScore=score;sill=z}
+        }
+        if(sill>=0){bottom=sill+2;bestBottom=sill}
+        const reachesFloor=sill<0&&bottom>gh*.88&&lastGood>gh*.85;
+        if(reachesFloor)bottom=gh;
+        else if(bestBottom<0)continue;
+        let bright=0,interior=0,interiorSq=0,glazingChroma=0,nn=0;
+        for(let z=y+5;z<bottom-5;z+=3)for(let x=a+4;x<b-4;x+=3){
+          const v=at(x,z);bright+=v>limit+40&&v>mid+12?1:0;interior+=v;interiorSq+=v*v;nn++;
+          const p=4*(Math.floor((z+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+          glazingChroma+=rgba[p+1]>rgba[p]+8||rgba[p+2]>rgba[p]+9?1:0;
+        }
+        if(!nn)continue;
+        const variation=Math.sqrt(Math.max(0,interiorSq/nn-(interior/nn)**2));
+        // A pale solid interior door can also have a dark frame. Require
+        // daylight/colour or structured glass evidence before calling it PF.
+        const glass=bright/nn>.24&&interior/nn>limit+31&&(!reachesFloor||glazingChroma/nn>.12||variation>28);
+        // Non inferire una porta da una nicchia o da un mobile scuro.
+        // Il ramo non vetrato può soltanto correggere il contorno di una
+        // proposta di porta già esistente (e soltanto fino al pavimento).
+        const h=(bottom-y)*wallH/gh,w=span*wallL/gw,z=(gh-bottom)*wallH/gh,dist=a/gw*wallL;
+        const oldDoor=earlier.some(q=>q.kind==='door'&&Math.max(0,Math.min(q.dist+q.width,dist+w)-Math.max(q.dist,dist))>.55*Math.min(w,q.width));
+        if(!glass&&!(oldDoor&&reachesFloor&&h>1.55&&h<2.6))continue;
+        if(reachesFloor&&h<1.50||!reachesFloor&&(h<.40||z<.22))continue;
+        const kind=glass?(reachesFloor?'french_door':'window'):'door';
+        // Controllo del montante centrale su tutta la superficie vetrata.
+        let center=0;
+        for(let x=Math.round(a+span*.40);x<b-span*.40;x++){
+          let votes=0,total=0;
+          for(let v=y+8;v<bottom-7;v+=3){
+            total++;if(at(x,v)<limit+12&&Math.min(at(x-5,v),at(x+5,v))>at(x,v)+17)votes++;
+          }
+          center=Math.max(center,votes/Math.max(total,1));
+        }
+        candidates.push({kind,label:KIND_META[kind].lbl,dist:cm(a/gw*wallL),width:cm(w),height:cm(h),z:cm(z),
+          weak:true,partial,frameEvidence:true,isAuto:true,leaves:kind==='door'?1:center>.50?2:1,score:(left+right)/Math.max(1,2*n)+bright/nn+span/gw+(bottom-y)/gh});
+      }
+    }
+    const overlap=(a,b)=>Math.max(0,Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist))*Math.max(0,Math.min(a.z+a.height,b.z+b.height)-Math.max(a.z,b.z));
+    const unique=[];
+    // Preferisci la cornice che contiene i vetri, non le singole ante.
+    for(const a of candidates.sort((a,b)=>b.score-a.score)){
+      if(!unique.some(b=>overlap(a,b)>.38*Math.min(a.width*a.height,b.width*b.height)))unique.push(a);
+    }
+    return unique;
+  }
+
+  // Thermosiphon: look for repeating vertical ribs, with consistent pitch in
+  // several horizontal bands. Glass, floor tiles and isolated edges are not ribs.
+  function ribbedRadiators(rgba,W,H,blocked){
+    const gw=wallL>5.5?640:320,gh=240,Y=new Float32Array(gw*gh),C=new Float32Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      const r=rgba[p],g=rgba[p+1],b=rgba[p+2];
+      Y[y*gw+x]=.299*r+.587*g+.114*b;C[y*gw+x]=Math.max(r,g,b)-Math.min(r,g,b);
+    }
+    const bands=[],delta=Math.max(2,Math.min(4,Math.round(.023*gw/wallL)));
+    const half=4,minGap=Math.max(3,Math.round(.033*gw/wallL)),maxGap=Math.max(minGap+2,Math.round(.155*gw/wallL));
+    const excluded=(x,y)=>blocked.some(a=>{
+      const dx=x/gw*wallL,z=(1-y/gh)*wallH;
+      return dx>a.dist&&dx<a.dist+a.width&&z>a.z&&z<a.z+a.height;
+    });
+    for(let y=Math.max(half+1,Math.floor(gh*(1-1.28/wallH)));y<gh-half-2;y+=5){
+      const v=new Float32Array(gw),chroma=new Float32Array(gw);
+      for(let x=0;x<gw;x++)for(let yy=y-half;yy<=y+half;yy++){
+        v[x]+=Y[yy*gw+x]/(2*half+1);chroma[x]+=C[yy*gw+x]/(2*half+1);
+      }
+      const peaks=[];
+      for(let x=delta;x<gw-delta;x++){
+        if(excluded(x,y)||chroma[x]>65||v[x]<28||v[x]>225)continue;
+        if(Math.min(v[x-delta],v[x+delta])-v[x]<(v[x]<47?5:4)||v[x]>v[x-1]||v[x]>v[x+1])continue;
+        peaks.push(x);
+      }
+      const runs=[];
+      for(let i=0;i<peaks.length;i++)for(let j=i+1;j<peaks.length;j++){
+        const d=peaks[j]-peaks[i];
+        if(d>maxGap)break;
+        if(d<minGap)continue;
+        const group=[peaks[i],peaks[j]],e=Math.max(1.2,d*.22);
+        let x=peaks[j],last=j;
+        while(x+d<gw){
+          let k=-1,err=e;
+          for(let l=last+1;l<peaks.length&&peaks[l]<=x+d+e;l++){
+            const t=Math.abs(peaks[l]-x-d);if(t<=err){err=t;k=l}
+          }
+          if(k<0)break;
+          x=peaks[k];last=k;group.push(x);
+        }
+        if(group.length>=5){
+          const a=Math.max(0,group[0]-d*.7),b=Math.min(gw,group.at(-1)+d*.7);
+          if((b-a)*wallL/gw>=.25&&(b-a)*wallL/gw<=1.9)
+            runs.push({y,a,b,d,count:group.length});
+        }
+      }
+      bands.push(runs.sort((a,b)=>b.count-a.count).slice(0,8));
+    }
+    const out=[];
+    for(let k=0;k<bands.length;k++)for(const r of bands[k]){
+      let groups=[r],miss=0,last=r;
+      for(let l=k+1;l<bands.length;l++){
+        const next=bands[l].find(t=>Math.abs(t.d-r.d)<=Math.max(1.4,.24*r.d)&&
+          Math.min(t.b,last.b)-Math.max(t.a,last.a)>.63*Math.min(t.b-t.a,last.b-last.a)&&
+          Math.abs(t.a-last.a)<gw*.055&&Math.abs(t.b-last.b)<gw*.055);
+        if(next){groups.push(next);miss=0;last=next}
+        else if(++miss>1)break;
+      }
+      if(groups.length<5)continue;
+      const t=Math.max(0,r.y-half),d=Math.min(gh,last.y+half);
+      const h=(d-t)/gh*wallH;
+      if(h<.24||h>1.10)continue;
+      const a=groups.reduce((s,x)=>s+x.a,0)/groups.length,b=groups.reduce((s,x)=>s+x.b,0)/groups.length;
+      const w=(b-a)/gw*wallL,z=(1-d/gh)*wallH;
+      if(z>.70||w<.27||w>1.8)continue;
+      out.push({kind:'radiator',label:'Termosifone (stima)',dist:cm(a/gw*wallL),width:cm(w),height:cm(h),z:cm(z),weak:true,isAuto:true,
+        partial:a<gw*.025||b>gw*.975||h<.40,ribEvidence:true,score:groups.reduce((s,x)=>s+x.count,0)});
+    }
+    const keep=[];
+    for(const a of out.sort((a,b)=>b.score-a.score)){
+      if(!keep.some(b=>Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist)>.4*Math.min(a.width,b.width)))keep.push(a);
+    }
+    return keep.slice(0,3);
+  }
+
+  // Detect compact electrical faceplates with four-sided contrast and a smooth
+  // plaster halo. A plate at outlet/switch height is a proposal, not proof of
+  // its internal module count, wiring or type.
+  function electricalPlates(rgba,W,H,blocked,detail=false,panelMode=false){
+    const gw=detail?960:480,gh=Math.max(detail?320:160,Math.min(detail?840:420,Math.round(gw*H/W)));
+    const lum=new Float32Array(gw*gh),mask=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const p=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      lum[y*gw+x]=.299*rgba[p]+.587*rgba[p+1]+.114*rgba[p+2];
+    }
+    const sx=gw/wallL,sy=gh/wallH,dx=Math.max(4,Math.round((panelMode?.21:.13)*sx)),dy=Math.max(3,Math.round((panelMode?.15:.095)*sy));
+    const type=z=>panelMode?(z>=.80&&z<=1.95?'panel':null):z>=.10&&z<=.55?'outlet_503':z>=.76&&z<=1.40?'switch':null;
+    const occupied=(x,y)=>blocked.some(a=>{
+      const z=wallH-y/sy,m=KIND_META[a.kind];
+      if(m?.mode==='pt')return Math.hypot(x/sx-a.dist,z-a.z)<.11;
+      return x/sx>=a.dist-.04&&x/sx<=a.dist+a.width+.04&&z>=a.z-.04&&z<=a.z+a.height+.04;
+    });
+    for(let y=dy;y<gh-dy;y++){
+      if(!type(wallH-y/sy))continue;
+      for(let x=dx;x<gw-dx;x++){
+        const k=y*gw+x,L=lum[k];
+        if(Math.min(lum[k-dx],lum[k+dx],lum[k-dy*gw],lum[k+dy*gw])-L>14&&!occupied(x,y))
+          mask[k]=1;
+      }
+    }
+    const visited=new Uint8Array(mask.length),out=[];
+    for(let y=dy;y<gh-dy;y++)for(let x=dx;x<gw-dx;x++){
+      const k=y*gw+x;if(!mask[k]||visited[k])continue;
+      let a=x,b=x,t=y,d=y,n=0;const stack=[k];visited[k]=1;
+      while(stack.length){
+        const q=stack.pop(),i=q%gw,j=Math.floor(q/gw);n++;
+        a=Math.min(a,i);b=Math.max(b,i);t=Math.min(t,j);d=Math.max(d,j);
+        for(const v of [q-1,q+1,q-gw,q+gw])if(mask[v]&&!visited[v]){visited[v]=1;stack.push(v)}
+      }
+      const w=(b-a+1)/sx,h=(d-t+1)/sy,fill=n/((b-a+1)*(d-t+1));
+      if(panelMode){if(w<.15||w>.55||h<.075||h>.38||w/h<1.1||w/h>3.8||fill<.58)continue;}
+      else if(w<.052||w>.25||h<.042||h>.17||w/h<1.0||w/h>3.9||fill<.76)continue;
+      const x0=a-Math.max(2,Math.round(.038*sx)),x1=b+Math.max(2,Math.round(.038*sx));
+      const y0=t-Math.max(2,Math.round(.032*sy)),y1=d+Math.max(2,Math.round(.032*sy));
+      if(x0<0||y0<0||x1>=gw||y1>=gh)continue;
+      let sum=0,sq=0,cnt=0,mid=0,mc=0,rs=0,gs=0,bs=0;
+      const color=(x,y)=>4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));
+      const sides=[[],[],[],[]];
+      for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
+        const v=lum[yy*gw+xx];
+        if(xx>=a&&xx<=b&&yy>=t&&yy<=d){mid+=v;mc++}
+        if(xx===x0||xx===x1||yy===y0||yy===y1){
+          sum+=v;sq+=v*v;cnt++;
+          const p=color(xx,yy);rs+=rgba[p];gs+=rgba[p+1];bs+=rgba[p+2];
+          if(xx===x0)sides[0].push(v);if(xx===x1)sides[1].push(v);
+          if(yy===y0)sides[2].push(v);if(yy===y1)sides[3].push(v);
+        }
+      }
+      const av=sum/cnt,dev=Math.sqrt(Math.max(0,sq/cnt-av*av)),mv=mid/Math.max(1,mc);
+      if(dev>(panelMode?52:detail?21:11)||av-mv<(panelMode?45:17)||panelMode&&mv>88||sides.some(s=>s.reduce((x,v)=>x+v,0)/s.length-mv<(panelMode?24:12)))continue;
+      const yc=Math.round((t+d)/2),wallRef=[[],[],[]];
+      for(let xx=detail?Math.max(5,a-Math.round(.55*sx)):5;xx<(detail?Math.min(gw-5,b+Math.round(.55*sx)):gw-5);xx+=detail?3:5){
+        if((detail&&xx>=x0&&xx<=x1)||occupied(xx,yc))continue;
+        const p=color(xx,yc);for(let c=0;c<3;c++)wallRef[c].push(rgba[p+c]);
+      }
+      if(wallRef[0].length>=(detail?8:16)){
+        const ref=wallRef.map(vals=>vals.sort((a,b)=>a-b)[vals.length>>1]);
+        const l=.299*ref[0]+.587*ref[1]+.114*ref[2];
+        if(Math.abs(l-av)>(panelMode?50:23)||Math.abs((rs-gs)/cnt-(ref[0]-ref[1]))>12||
+          Math.abs((bs-gs)/cnt-(ref[2]-ref[1]))>12)continue;
+      }
+      const pos=cm((a+b)/2/sx),z=cm(wallH-(t+d)/2/sy),kind=type(z);
+      if(!kind||out.some(q=>Math.hypot(q.dist-pos,q.z-z)<.15))continue;
+      out.push({kind,label:KIND_META[kind].lbl,dist:panelMode?cm(a/sx):pos,z:panelMode?cm(wallH-(d+1)/sy):z,width:cm(w),height:cm(h),weak:true,isAuto:true});
+    }
+    return out;
+  }
+
+
+  // Recesses in a pale faceplate: require a compact dark slot AND a surrounding
+  // four-sided rectangle. No assumption about wiring, exact modules or dimensions.
+  function recessedDevices(rgba,W,H,blocked,onlyPt){
+    const gw=960,gh=Math.max(300,Math.min(840,Math.round(gw*H/W))),sx=gw/wallL,sy=gh/wallH;
+    const Y=new Float32Array(gw*gh),mask=new Uint8Array(gw*gh),seen=new Uint8Array(gw*gh);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const k=4*(Math.floor((y+.5)*H/gh)*W+Math.floor((x+.5)*W/gw));Y[y*gw+x]=.299*rgba[k]+.587*rgba[k+1]+.114*rgba[k+2]}
+    const zAt=y=>wallH-y/sy,typ=z=>z>=(onlyPt?.06:.12)&&z<=(onlyPt?.58:.48)?'outlet_503':onlyPt&&z>=.70&&z<=1.45?'switch':null;
+    const dx=Math.max(2,Math.round(.032*sx)),dy=Math.max(2,Math.round(.038*sy));
+    const black=(x,y)=>blocked.some(a=>KIND_META[a.kind]?.mode==='pt'?Math.hypot(x/sx-a.dist,zAt(y)-a.z)<.20:x/sx>=a.dist-.09&&x/sx<=a.dist+a.width+.09&&zAt(y)>=a.z-.09&&zAt(y)<=a.z+a.height+.09);
+    for(let y=dy;y<gh-dy;y++){if(!typ(zAt(y))||onlyPt&&Math.abs(y/gh-onlyPt.v)*wallH>.16)continue;for(let x=dx;x<gw-dx;x++){
+      if(onlyPt&&Math.abs(x/gw-onlyPt.u)*wallL>.16||x/sx<.09||x/sx>wallL-.09)continue;
+      const k=y*gw+x,v=Y[k];if(Math.min(Y[k-dx],Y[k+dx],Y[k-dy*gw],Y[k+dy*gw])-v>19&&!black(x,y))mask[k]=1;
+    }}
+    const out=[];const tx=Math.max(1,Math.round(.008*sx)),ty=Math.max(1,Math.round(.008*sy));
+    const val=(x,y)=>Y[y*gw+x];
+    function side(a,b,c,axis){let total=0,strong=0,n=0;for(let i=1;i<12;i++){
+      const j=Math.round(a+(b-a)*i/12);let e=axis?Math.abs(val(j,c-ty)-val(j,c+ty)):Math.abs(val(c-tx,j)-val(c+tx,j));total+=Math.min(80,e);strong+=e>=7;n++;
+    }return [total/n,strong/n]}
+    for(let y=dy;y<gh-dy;y++)for(let x=dx;x<gw-dx;x++){
+      const k=y*gw+x;if(!mask[k]||seen[k])continue;let a=x,b=x,t=y,d=y,n=0,totalSlot=0;const stack=[k];seen[k]=1;
+      while(stack.length){const q=stack.pop(),i=q%gw,j=Math.floor(q/gw);n++;totalSlot+=Y[q];a=Math.min(a,i);b=Math.max(b,i);t=Math.min(t,j);d=Math.max(d,j);for(const v of [q-1,q+1,q-gw,q+gw])if(mask[v]&&!seen[v]){seen[v]=1;stack.push(v)}}
+      const sw=(b-a+1)/sx,sh=(d-t+1)/sy;if(sw<.008||sw>.065||sh<.012||sh>.080||n/((b-a+1)*(d-t+1))<.55)continue;
+      const cx=(a+b)/2,cy=(t+d)/2;if(black(cx,cy)||out.some(q=>Math.hypot(q.dist-cx/sx,q.z-zAt(cy))<.17))continue;
+      const slotMean=totalSlot/n;
+      // Search the casing on both axes at standard-size ranges, with tolerance
+      // for an off-centre socket recess and perspective correction.
+      let best=null;
+      for(const ww of [.075,.105,.135,.17,.205])for(const hh of [.055,.08,.105,.135])for(const off of [-.045,-.022,0,.022,.045]){
+        const X=cx+off*sx,l=Math.round(X-ww*sx/2),r=Math.round(X+ww*sx/2),u=Math.round(cy-hh*sy/2),v=Math.round(cy+hh*sy/2);
+        if(l>=a||r<=b||u>=t||v<=d||l<tx||r>=gw-tx||u<ty||v>=gh-ty)continue;
+        let stats=[side(u,v,l,0),side(u,v,r,0),side(l,r,u,1),side(l,r,v,1)];
+        if(stats.filter(e=>e[0]>=6&&e[1]>=.46).length<3||stats.some(e=>e[0]<3))continue;
+        const inner=[];
+        for(let yy=u+ty;yy<v-ty;yy+=Math.max(1,Math.floor((v-u)/12)))for(let xx=l+tx;xx<r-tx;xx+=Math.max(1,Math.floor((r-l)/18)))inner.push(val(xx,yy));
+        if(inner.length<12)continue;inner.sort((a,b)=>a-b);const q50=inner[Math.floor(inner.length*.5)],q85=inner[Math.floor(inner.length*.85)],q35=inner[Math.floor(inner.length*.35)];
+        if(q50-slotMean<(onlyPt?20:29)||slotMean>q50*(onlyPt?.78:.67)||q85-q35>32)continue;
+        if(!onlyPt){
+          const ox=Math.round(.055*sx),oy=Math.round(.045*sy),outer=[];
+          if(l-ox<0||r+ox>=gw||u-oy<0||v+oy>=gh)continue;
+          for(let n=0;n<=16;n++){const xx=Math.round(l+(r-l)*n/16),yy=Math.round(u+(v-u)*n/16);outer.push(val(xx,u-oy),val(xx,v+oy),val(l-ox,yy),val(r+ox,yy))}
+          const mean=outer.reduce((a,b)=>a+b,0)/outer.length,dev=Math.sqrt(outer.reduce((a,b)=>a+(b-mean)**2,0)/outer.length);
+          if(dev>9||Math.abs(mean-q50)>55)continue;
+          // Reject textured tiling or surfaces with frequent discontinuities.
+          // Examine a broader local wall neighbourhood outside the proposed casing.
+          let edge=0,count=0;const hx=Math.round(.24*sx),hy=Math.round(.16*sy);
+          for(let yy=Math.max(2,u-hy);yy<Math.min(gh-2,v+hy);yy+=3)for(let xx=Math.max(2,l-hx);xx<Math.min(gw-2,r+hx);xx+=3){
+            if(xx>=l-ox&&xx<=r+ox&&yy>=u-oy&&yy<=v+oy)continue;
+            if(black(xx,yy))continue;edge+=Math.abs(val(xx-2,yy)-val(xx+2,yy))>9||Math.abs(val(xx,yy-2)-val(xx,yy+2))>9?1:0;count++;
+          }
+          if(count<30||edge/count>.055)continue;
+        }
+        const score=stats.reduce((s,e)=>s+Math.min(e[0],26)*e[1],0);
+        if(score>32&&(!best||score>best.score))best={score,x:X,y:cy,w:ww,h:hh};
+      }
+      if(!best)continue;const pos=cm(best.x/sx),z=cm(zAt(best.y)),kind=typ(z);if(!kind||black(best.x,best.y)||out.some(q=>Math.hypot(q.dist-pos,q.z-z)<.17))continue;
+      out.push({kind,label:KIND_META[kind].lbl,dist:pos,z,width:cm(best.w),height:cm(best.h),weak:true,isAuto:true});
+    }
+    return out.slice(0,32);
+  }
+
+  function autoDetectOpenings(onlyPt=null) {
+    if(onlyPt && !(Number.isFinite(onlyPt.u)&&Number.isFinite(onlyPt.v)))onlyPt=null;
     seeking=false;
     if (stage !== "rectified") return;
     const input=detector||rectCanvas,W=input.width,H=input.height;
@@ -26183,7 +26943,7 @@ const WallPhoto = (() => {
         for (let i = Math.max(0, i0); i <= Math.min(gx - 1, i1); i++) occupied[j * gx + i] = 1;
     };
 
-    items = items.filter(it => !it.isAuto);
+    if(!onlyPt)items = items.filter(it => !it.isAuto);
     const foundList = [];
     const foundDoors = [];
     let hasKitchenWall = false;
@@ -26775,8 +27535,57 @@ const WallPhoto = (() => {
       }
     }
 
-    for(const it of foundList)OpeningSizes.propose(it,wallL,wallH);
-    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind))){
+    const frames=frameProposals(imgData,W,H,foundList);
+    const inter=(a,b)=>Math.max(0,Math.min(a.dist+a.width,b.dist+b.width)-Math.max(a.dist,b.dist))*Math.max(0,Math.min(a.z+a.height,b.z+b.height)-Math.max(a.z,b.z));
+    // Replace competing visual proposals only when there is actual frame evidence.
+    for(const a of frames){
+      for(let i=foundList.length-1;i>=0;i--){
+        const q=foundList[i],isOpening=KIND_META[q.kind]?.cat==='opening';
+        if(isOpening&&inter(a,q)>.28*Math.min(a.width*a.height,q.width*q.height))
+          foundList.splice(i,1);
+        // A low cabinet under a window is not a proven kitchen, particularly if
+        // it was clipped or occupied by a different installation.
+        if(q.kind==='kitchen'&&q.partial&&a.kind==='window'&&q.dist<a.dist+a.width&&q.dist+q.width>a.dist)
+          foundList.splice(i,1);
+      }
+      foundList.push(a);
+    }
+    // A wall-height dark region without a supported frame is not a door.
+    // Brown, predominantly opaque fills are proposed as solid doors, never glazing.
+    for(let i=foundList.length-1;i>=0;i--){
+      const it=foundList[i];
+      if(!it.frameEvidence)OpeningSizes.propose(it,wallL,wallH);
+      if(it.kind==='door'&&it.height>=wallH*.96&&!it.frameEvidence){foundList.splice(i,1);continue;}
+      if(it.kind!=='french_door')continue;
+      let brown=0,light=0,n=0;
+      for(let y=.30;y<.82;y+=.035)for(let x=.20;x<.80;x+=.035){
+        const px=Math.max(0,Math.min(W-1,Math.round((it.dist+x*it.width)*W/wallL)));
+        const py=Math.max(0,Math.min(H-1,Math.round((1-(it.z+(1-y)*it.height)/wallH)*H)));
+        const k=py*W+px;n++;if(R[k]>G[k]+10&&G[k]>B[k]+6)brown++;if(L[k]>Lw*.88)light++;
+      }
+      if(n&&brown/n>.70&&light/n<.15){it.kind='door';it.label='Porta piena da verificare';it.weak=true;delete it.leaves;}
+    }
+    const radiators=ribbedRadiators(imgData,W,H,foundList.filter(q=>KIND_META[q.kind]?.cat==='opening'));
+    for(const rad of radiators){
+      for(let i=foundList.length-1;i>=0;i--){
+        const q=foundList[i];
+        if(['radiator','fancoil','kitchen'].includes(q.kind)&&inter(rad,q)>.48*Math.min(rad.width*rad.height,q.width*q.height))
+          foundList.splice(i,1);
+      }
+      foundList.push(rad);
+    }
+    // Resolve compact devices on the full rectification, bounded to 960×840.
+    // Keep the conservative coarse pass as fallback, suppress duplicates.
+    const fullRect=rectCanvas,fullData=fullRect.getContext('2d',{willReadFrequently:true}).getImageData(0,0,fullRect.width,fullRect.height).data;
+    foundList.push(...electricalPlates(fullData,fullRect.width,fullRect.height,foundList,true,true));
+    foundList.push(...electricalPlates(fullData,fullRect.width,fullRect.height,foundList,true));
+    foundList.push(...electricalPlates(imgData,W,H,foundList));
+    foundList.push(...recessedDevices(fullData,fullRect.width,fullRect.height,foundList,onlyPt));
+    for(const it of foundList){
+      if(it.frameEvidence){it.standard=false;continue}
+      OpeningSizes.propose(it,wallL,wallH);
+    }
+    for(const it of foundList.filter(o=>['window','french_door'].includes(o.kind)&&!o.frameEvidence)){
       let best=0;
       const dx=Math.max(2,Math.round(.085*W/wallL));
       for(let x=Math.floor((it.dist+it.width*.36)*W/wallL);x<(it.dist+it.width*.64)*W/wallL;x++){
@@ -26792,7 +27601,16 @@ const WallPhoto = (() => {
       it.leaves=best>=11?2:1;
     }
     foundList.sort((a,b)=>a.dist-b.dist);
-    const nuove=foundList.filter(o=>!items.some(m=>{
+    let selected=foundList;
+    if(onlyPt){
+      const x=onlyPt.u*wallL,z=(1-onlyPt.v)*wallH;
+      selected=foundList.filter(o=>KIND_META[o.kind]?.mode==='box'?
+        x>=o.dist-.045&&x<=o.dist+o.width+.045&&z>=o.z-.045&&z<=o.z+o.height+.045:
+        Math.hypot(x-o.dist,z-o.z)<.08);
+      selected.sort((a,b)=>Number(!!b.frameEvidence)-Number(!!a.frameEvidence)||a.width*a.height-b.width*b.height);
+      selected=selected.slice(0,1).map(o=>({...o,isAuto:false,weak:true}));
+    }
+    const nuove=selected.filter(o=>!items.some(m=>{
       if(m.kind===o.kind&&Math.abs(m.dist-o.dist)<Math.max(.16,o.width*.55)&&Math.abs(m.z-o.z)<.38)return true;
       const w=Math.min(o.dist+o.width,m.dist+m.width)-Math.max(o.dist,m.dist);
       const h=Math.min(o.z+o.height,m.z+m.height)-Math.max(o.z,m.z);
@@ -26866,7 +27684,9 @@ const WallPhoto = (() => {
   function assistAt(pt){
     const kind=document.getElementById('wpObjKind').value,m=KIND_META[kind];
     const u=(pt.x-viewRect.x)/viewRect.w,v=(pt.y-viewRect.y)/viewRect.h;
-    if(!m||u<0||v<0||u>1||v>1)return;
+    if(u<0||v<0||u>1||v>1)return;
+    if(kind==='auto')return autoDetectOpenings({u,v});
+    if(!m)return;
     const W=rectCanvas.width,H=rectCanvas.height,sx=W/wallL,sy=H/wallH;
     const pixels=rectCanvas.getContext('2d').getImageData(0,0,W,H).data;
     function edge(axis,dir){
@@ -26966,7 +27786,7 @@ const WallPhoto = (() => {
     const hint = document.getElementById("wpHint");
     if (stage === "corners") hint.innerHTML = "📸 <b>Posizionati frontalmente</b> e <b>cerca di inquadrare tutta la parete</b> (da angolo ad angolo, usa anche il <b>grandangolo 0,5×</b>). Trascina i <b>4 angoli</b> sugli spigoli reali della parete, poi premi <b>✨ 1. Raddrizza Parete</b>.";
     else if (stage === "rectified") hint.innerHTML = (aspectWarnMsg ? `<div style="color:#fde68a;margin-bottom:4px;"><b>${aspectWarnMsg}</b></div>` : "") + `Prospetto interno in scala <b>${wallL.toFixed(2)}×${wallH.toFixed(2)} m</b>: premi <b>🔍 Rileva Censiti</b> e verifica le proposte. Trascina gli angoli per correggere i riquadri.`;
-    if(stage==='rectified')hint.textContent=seeking?'Scegli il tipo e tocca il centro dell’oggetto.':(aspectWarnMsg+' Parete '+wallL.toFixed(2)+' × '+wallH.toFixed(2)+' m · Infissi standard. Rileva, tocca o trascina. Modifica con Quote prima di inserire.');
+    if(stage==='rectified')hint.textContent=seeking?'Tocca il centro dell’oggetto: Automatico propone il tipo; un tipo scelto serve al rilievo manuale.':(aspectWarnMsg+' Parete '+wallL.toFixed(2)+' × '+wallH.toFixed(2)+' m · Rileva o tocca per il tipo automatico; scegli un tipo per disegnare a mano. Quote da verificare.');
     const list = document.getElementById("wpDetectedList");
     list.textContent = "";
     items.forEach((it, idx) => {
@@ -26999,7 +27819,7 @@ const WallPhoto = (() => {
         const tie=it.ties.width.length>1||it.ties.height.length>1;
         badge.textContent=tie?'Standard · scegli in Quote':it.partial?'Standard · parziale':it.weak?'Standard · verifica':'Standard';
       }
-      if(it.labJS&&it.isAuto&&!it.edited)badge.textContent=it.partial?'Parziale':'Da verificare';
+      if((it.labJS||it.frameEvidence||it.weak)&&!it.edited)badge.textContent=it.partial?'Parziale · verifica':'Stima · verifica';
       badge.style.color=it.edited?'#86efac':'#fde68a';
       edit.textContent='Quote';edit.type='button';edit.onclick=()=>editDims(it);
       if(!it.edited&&it.standard){
@@ -27114,7 +27934,7 @@ const WallPhoto = (() => {
   async function commitItems() {
     const w = ProjectStore.getWallById(wallId), st = ProjectStore.state;
     if (!w || !items.length || stage!=="rectified") return;
-    if(aspectWarnMsg && items.some(it=>it.isAuto&&!it.edited) &&
+    if(aspectWarnMsg && items.some(it=>!it.edited&&(it.isAuto||it.weak||it.frameEvidence)) &&
        !await UI.askConfirm("Foto parete","Le proporzioni della foto sono dubbie. Controlla le stime con Quote prima di inserirle. Procedere comunque?"))return;
     ProjectStore.snapshot();
     const v = Utils.wallVec(w);
@@ -27286,7 +28106,11 @@ const WallPhoto = (() => {
     window.addEventListener?.("orientationchange",relayout);
     window.visualViewport?.addEventListener("resize",relayout);
     const selMain = document.getElementById("wpObjKind");
-    if (selMain) buildKindSelect(selMain, "door");
+    if (selMain) {
+      buildKindSelect(selMain, "door");
+      const auto=document.createElement("option");auto.value="auto";auto.textContent="Automatico · tocca per riconoscere";
+      selMain.prepend(auto);selMain.value="auto";
+    }
 
     async function handleSelectedPhoto(inputEl) {
       const f = inputEl && inputEl.files && inputEl.files[0];
@@ -27423,6 +28247,12 @@ const WallPhoto = (() => {
         const y0 = Utils.clamp((Math.min(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
         const y1 = Utils.clamp((Math.max(boxStart.y, boxCur.y) - viewRect.y) / viewRect.h, 0, 1);
         const dragPx = Math.hypot(boxCur.x - boxStart.x, boxCur.y - boxStart.y);
+        if(kind==="auto"){
+          const center={x:(boxStart.x+boxCur.x)/2,y:(boxStart.y+boxCur.y)/2};
+          boxStart=boxCur=null;
+          if(dragPx>14){render();return Utils.toast("Scegli il tipo nel menu per disegnare manualmente un riquadro.");}
+          return assistAt(center);
+        }
         if (meta.mode === "box") {
           const minW = Math.min(0.25, meta.defW * 0.6), minH = Math.min(0.20, meta.defH * 0.6);
           const wM = dragPx > 14 ? cm(Utils.clamp((x1 - x0) * wallL, minW, wallL - 0.05)) : meta.defW;
@@ -32766,7 +33596,7 @@ const FeedbackHub = (() => {
       if(!await UI.askConfirm('Dettatura','Il servizio vocale del dispositivo può inviare audio a terzi. Avviare la dettatura?','Avvia'))return;
       if(UI.isPaMode()||!document.getElementById('modalFeedback').classList.contains('open'))return;
       fbRec = new SR();
-      fbRec.lang = "it-IT";
+      fbRec.lang = AppLocale.speechLang();
       fbRec.continuous = false;
       fbRec.interimResults = false;
       fbRec.onstart = () => {
@@ -32827,7 +33657,7 @@ const FeedbackHub = (() => {
     const st = ProjectStore.state;
     const payload = {
       format: "OpenRilievo_BIM_Feedback",
-      appVersion: "v1.0.24",
+      appVersion: "v1.0.27",
       createdAt: new Date().toISOString(),
       category: cat,
       activeTab: UI.getActiveTab(),
@@ -32887,9 +33717,9 @@ const FeedbackHub = (() => {
     if (audit.status === "block" || payload.message.length < 10) return;
     saveLocalHistory(payload);
     if (shotDataUrl) downloadScreenshotOnly();
-    const subject = `[OpenRilievo v1.0.24 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
+    const subject = `[OpenRilievo v1.0.27 · ${payload.category.toUpperCase()}] ${payload.message.slice(0, 64)}`;
     const body = [
-      "Segnalazione utente — OpenRilievo BIM v1.0.24",
+      "Segnalazione utente — OpenRilievo BIM v1.0.27",
       `Categoria: ${payload.category}`,
       `Vista attiva: ${payload.activeTab}`,
       `Contesto modello: ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -32914,7 +33744,7 @@ const FeedbackHub = (() => {
     if (shotDataUrl) downloadScreenshotOnly();
     const title = `[${payload.category.toUpperCase()}] ${payload.message.slice(0, 68)}`;
     const body = [
-      "### Segnalazione Utente (OpenRilievo BIM v1.0.24)",
+      "### Segnalazione Utente (OpenRilievo BIM v1.0.27)",
       `- **Categoria:** ${payload.category}`,
       `- **Vista attiva:** ${payload.activeTab}`,
       `- **Contesto modello:** ${payload.contextStats.rooms} vani, ${payload.contextStats.walls} muri, ${payload.contextStats.openings} aperture`,
@@ -33185,14 +34015,16 @@ return '<div class="scene phase'+k+'"><div class="floor"><b>VANO 01</b><br>12,00
   step=k;
   const panel=by('orLesson');
   if(k>=6){
-   const [title,cmd,hint]=voiceSteps[k-6];
-   const desc=k===6?hint.replace('Tocca il microfono','In pianta, tocca il microfono'):hint;
-   panel.innerHTML='<span id="tourStepBadge">Passo '+(k+1)+' / 8 · Esempio vocale</span><progress max="8" value="'+(k+1)+'"></progress>'+
+   const english=typeof AppLocale!=="undefined"&&AppLocale.isEnglish();
+   const stepsEN=[['Use the microphone','Create room 4 by 3 metres','In plan view, tap the microphone and dictate four by three metres to draw a 12 m² room.'],['Add a window','Add window 140 by 160 centimetres on wall 1.1','Say the dimensions in centimetres and the wall code one point one. Check the preview before applying.']];
+   const [title,cmd,hint]=(english?stepsEN:voiceSteps)[k-6];
+   const desc=k===6&&!english?hint.replace('Tocca il microfono','In pianta, tocca il microfono'):hint;
+   panel.innerHTML='<span id="tourStepBadge">'+(english?'Step ':'Passo ')+(k+1)+(english?' / 8 · Voice example':' / 8 · Esempio vocale')+'</span><progress max="8" value="'+(k+1)+'"></progress>'+
     '<svg class="scene" viewBox="0 0 310 184" aria-label="Stanza di quattro metri per tre'+(k===7?' con finestra sulla parete 1.1':'')+'" role="img">'+
     '<path d="M37 24H205V150H37Z" stroke="#1b374b" stroke-width="7" fill="#fff"/><g text-anchor="middle" fill="#153b53" font-size="13"><text x="121" y="14">4,00 m</text><text x="17" y="86" transform="rotate(-90 17 86)">3,00 m</text><text x="121" y="80" font-size="20" font-weight="bold">12 m²</text><text x="121" y="173">1.1</text>'+
     (k===7?'<g stroke="#008778"><rect x="91.6" y="145" width="58.8" height="10" fill="#d4fff9" stroke-width="2"/><path d="M92 150H150M121 145V155"/></g><text x="121" y="130" fill="#00685b">140 × 160 cm</text>':'')+
     '</g><circle cx="264" cy="94" r="32" fill="#d2faf3" stroke="#068373" stroke-width="2"/><text x="264" y="105" text-anchor="middle" font-size="30">🎤</text></svg>'+
-    '<h3>'+title+'</h3><div class="prSay">«'+cmd+'»</div><p>'+desc+'</p><button id="btnTourNext" class="orGo">'+lessons[k][2]+'</button><button id="btnTourPrev">Indietro</button>';
+    '<h3>'+title+'</h3><div class="prSay">«'+cmd+'»</div><p>'+desc+'</p><button id="btnTourNext" class="orGo">'+(english?(k===7?'Finish':'Next →'):lessons[k][2])+'</button><button id="btnTourPrev">'+(english?'Back':'Indietro')+'</button>';
    by('btnTourNext').onclick=()=>k===7?close():render(7);
    by('btnTourPrev').onclick=()=>render(k-1);
    dialog.scrollTop=0;by('btnTourNext').focus({preventScroll:true});return
@@ -33358,7 +34190,7 @@ const ControlManage = (() => {
 
     return {
       projectName: st.name || "Rilievo",
-      version: "v1.0.24",
+      version: "v1.0.27",
       dateIso: new Date().toISOString().slice(0, 10),
       deductionThreshold: dedThr,
       vatPct,
@@ -33384,7 +34216,7 @@ const ControlManage = (() => {
   function buildThreeOffersCSV(sheet) {
     const sc = Security.csvSafeCell;
     const rows = [
-      ["OpenRilievo BIM v1.0.24 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
+      ["OpenRilievo BIM v1.0.27 — Controllo e Gestione Lavori (Scheda identica per 3 imprese / offerte)"],
       ["Progetto", sheet.projectName, "Data", sheet.dateIso, "Soglia detrazione aperture (m²)", sheet.deductionThreshold.toFixed(2), "IVA scelta (%)", sheet.vatPct],
       ["Avvertenza", sheet.disclaimer],
       [],
@@ -33485,7 +34317,7 @@ const ControlManage = (() => {
       }
     }
     return {
-      version: "v1.0.24",
+      version: "v1.0.27",
       projectName: st.name || "Rilievo",
       checkedAt: new Date().toISOString(),
       totalOpen: items.length,
@@ -33530,7 +34362,7 @@ const ControlManage = (() => {
     const blob = new Blob([JSON.stringify(rep, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.24_Controllo_Sopralluogo.json";
+    a.download = Security.sanitizeFileName(rep.projectName, "Rilievo") + "_v1.0.27_Controllo_Sopralluogo.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     Utils.toast("✅ Riepilogo locale Controllo Sopralluogo esportato!");
@@ -33797,15 +34629,30 @@ const SurveyFlow=(()=>{
      consent.remove();
      if(!d.open||consent.returnValue!=="yes"||UI.isPaMode?.())return;
      d.rec?.abort();let r;try{r=d.rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)()}catch{by("sfMessage").textContent="Dettatura non disponibile";return}
-     r.lang="it-IT";r.interimResults=true;
+     r.lang=AppLocale.speechLang();r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+     // A provisional number must never unlock the geometric confirmation.
+     input.value="";input.dispatchEvent(new Event("input"));let final=false,edited=false,last="";
+     const results=[];
      r.onresult=e=>{
-       if(!d.open||r!==d.rec)return;
-       const t=e.results[0][0].transcript;
-       input.value=cb?cb(t):t;input.scrollLeft=input.scrollWidth;
+       if(!d.open||r!==d.rec||final)return;
+       if(input.value!==last)edited=true;
+       const from=Number.isInteger(e.resultIndex)?e.resultIndex:0;
+       for(let i=from;i<e.results.length;i++)results[i]=e.results[i];
+       results.length=e.results.length;
+       const rows=results.filter(Boolean),t=rows.map(res=>String(res[0]?.transcript||"").trim()).filter(Boolean).join(" ");
+       by("sfMessage").textContent="🎙 "+t;
+       if(!t||rows.length!==results.length||rows.some(res=>!res.isFinal))return;
+       final=true;
+       if(edited){by("sfMessage").textContent="Controlla il valore che hai digitato.";return;}
+       const top=cb?cb(t):t;
+       const uncertain=rows.some(res=>{const c=Number(res[0]?.confidence);return Number.isFinite(c)&&c>0&&c<.7;});
+       const conflict=rows.some(res=>Array.from(res).slice(1).some(a=>{const x=cb?cb(a.transcript):a.transcript,c=Number(a.confidence),topC=Number(res[0]?.confidence);return x!==(cb?cb(res[0].transcript):res[0].transcript)&&!(c>0&&topC-c>.2);}));
+       input.value=uncertain||conflict?"":top;last=input.value;input.scrollLeft=input.scrollWidth;
+       by("sfMessage").textContent=uncertain||conflict?"Misura incerta: riscrivi il valore in metri prima di confermare.":"Verifica il valore ottenuto: "+t;
        input.dispatchEvent(new Event("input"));
      };
-     r.onerror=()=>{if(d.open&&r===d.rec)by("sfMessage").textContent="Voce non disponibile. Digita il dato."};
-     r.onend=()=>b.textContent="🎙 Parla";
+     r.onerror=()=>{final=true;if(d.open&&r===d.rec)by("sfMessage").textContent="Voce non disponibile. Digita il dato."};
+     r.onend=()=>{b.textContent="🎙 Parla";if(d.open&&r===d.rec&&!final)by("sfMessage").textContent="Trascrizione incompleta. Digita il dato.";};
      b.textContent="In ascolto…";try{r.start()}catch{b.textContent="🎙 Parla";by("sfMessage").textContent="Dettatura non disponibile. Scrivi il dato."}
    };
  }
@@ -33963,33 +34810,52 @@ const SurveyFlow=(()=>{
    }
    by("sfDone").onclick=()=>save();by("sfMap").onclick=()=>save("btnSiteClimate");by("sfPdf").onclick=()=>save("btnBgPlanModal");
  }
- function adjacent(w,L,P,txt){
-   const len=Utils.wallVec(w).len, d=panel("Parete "+w.wallCode+" · "+len.toFixed(2)+" m",`
-    <label>Profondità netta in metri<input id="sfDepth" inputmode="decimal" placeholder="Quanto è profondo il vano?"></label>
-    <details><summary>Usa solo una parte della parete</summary>
-    <label>Lunghezza in metri<input id="sfSpan" inputmode="decimal"></label>
-    <label>Distanza dal primo spigolo in metri<input id="sfOffset" value="0" inputmode="decimal"></label></details>
-    <canvas id="sfPreview" width="600" height="230" aria-label="Schema del muro e del vano adiacente"></canvas>
-    <strong id="sfArea"></strong><button class="go" id="sfConfirm">Conferma vano</button>`);
-   const depth=by("sfDepth"),span=by("sfSpan"),offset=by("sfOffset"),confirmBtn=by("sfConfirm");
-   depth.value=P??"";span.value=L;mic(d,"sfDepth",t=>VoiceCmd.normalizeSpokenItalian(t).replace(/\s*(?:metr[io]|m)$/i,""));
-   const num=e=>Number(e.value.replace(",","."));
+ function adjacent(w,L,P,txt,config={}){
+   if(by("surveyFlow"))return;
+   const en=AppLocale.isEnglish();
+   const label=(it,eng)=>en?eng:it;
+   const originalState=ProjectStore.state, originalFloor=originalState.activeFloorId;
+   const candidates=originalState.walls.filter(w=>w.wallType!=="parapet"&&!w.arcGroupId);
+   if(!candidates.length){Utils.toast(label("Nessuna parete rettilinea disponibile","No straight wall available"));return;}
+   const d=panel(label("Vano adiacente · muro condiviso","Adjacent room · shared wall"),`
+    <label>${label("Parete di appoggio","Host wall")}<select id="sfWall"></select></label>
+    <label>${label("Profondità netta in metri","Net depth in metres")}<input id="sfDepth" inputmode="decimal" placeholder="${label("Quanto è profondo il vano?","How deep is the room?")}"></label>
+    <label>${label("Lato di appoggio","Wall side")}<select id="sfSide"><option value="1">${label("Verso l’esterno della parete","Outside wall")}</option><option value="-1">${label("Lato opposto","Opposite side")}</option></select></label>
+    <details id="sfPartial"><summary>${label("Usa solo una parte della parete","Use only part of the wall")}</summary>
+    <label>${label("Lunghezza in metri","Length in metres")}<input id="sfSpan" inputmode="decimal"></label>
+    <label>${label("Distanza dal primo spigolo in metri","Distance from first corner in metres")}<input id="sfOffset" value="0" inputmode="decimal"></label></details>
+    <canvas id="sfPreview" width="600" height="230" aria-label="${label("Schema del muro e del vano adiacente","Shared wall and adjacent room diagram")}"></canvas>
+    <strong id="sfArea"></strong><button class="go" id="sfConfirm">${label("Conferma vano","Confirm room")}</button>`);
+   const choice=by("sfWall"),side=by("sfSide"),depth=by("sfDepth"),span=by("sfSpan"),offset=by("sfOffset"),partial=by("sfPartial"),confirmBtn=by("sfConfirm");
+   const empty=document.createElement("option");empty.value="";empty.textContent=label("Scegli una parete","Choose a wall");choice.add(empty);
+   for(const c of candidates){const option=document.createElement("option");option.value=c.id;option.textContent=label("Parete","Wall")+" "+c.wallCode+" · "+Utils.wallVec(c).len.toFixed(3)+" m";choice.add(option);}
+   choice.value=w?.id||"";
+   depth.value=P??"";mic(d,"sfDepth",t=>{const n=AppLocale.isEnglish()?VoiceCmd.normalizeEnglishNumbers(t):VoiceCmd.normalizeSpokenItalian(t);const v=VoiceCmd.parseStrictMeasure(n||"",25);return v.ok&&v.found?String(v.value):t});
+   const num=e=>e.value.trim()===""?NaN:Number(e.value.replace(",","."));
+   const getHost=()=>ProjectStore.state===originalState&&ProjectStore.state.activeFloorId===originalFloor?ProjectStore.getWallById(choice.value):null;
+   function resetSpan(){const host=getHost();span.value=host?+Utils.wallVec(host).len.toFixed(3):"";offset.value="0";}
+   function proposal(){const host=getHost();if(!host)return {ok:false,message:label("Scegli una parete sul piano attivo.","Choose a wall on the current floor.")};
+      const len=Utils.wallVec(host).len;
+      return ProjectStore.planAdjacentRoom(host.id,{span:partial.open?num(span):null,offset:partial.open?num(offset):0,depth:num(depth),sideSign:Number(side.value),...config});}
    function preview(){
-     const a=num(span),b=num(depth),o=num(offset),can=by("sfPreview"),ctx=can.getContext("2d");ctx.clearRect(0,0,600,230);
-     const valid=a>=.3&&o>=0&&a+o<=len+.001&&b>=.3&&b<=100;confirmBtn.disabled=!valid;
-     const k=Math.min(530/len,175/(valid?b:1));ctx.fillStyle="#0e7490";ctx.fillRect(25,202,len*k,9);
-     ctx.font="20px sans-serif";ctx.fillText("A",10,225);ctx.fillText("B",35+len*k,225);
-     if(valid){ctx.fillStyle="#60a5fa55";ctx.fillRect(25+o*k,202-b*k,a*k,b*k);ctx.strokeStyle="#2563eb";ctx.strokeRect(25+o*k,202-b*k,a*k,b*k);}
-     by("sfArea").textContent=valid?`${a.toFixed(2)} × ${b.toFixed(2)} m · ${(a*b).toFixed(2)} m² netti`:"Controlla le misure. Il segmento A–B indica la parete.";
+     const host=getHost(),len=host?Utils.wallVec(host).len:0,can=by("sfPreview"),ctx=can.getContext("2d");ctx.clearRect(0,0,600,230);
+     const plan=proposal(),valid=plan.ok;confirmBtn.disabled=!valid;
+     if(len>0){
+       const k=Math.min(530/len,175/(valid?plan.depth:1));const y=Number(side.value)===-1?28:202,direction=Number(side.value)===-1?1:-1;
+       ctx.fillStyle="#0e7490";ctx.fillRect(25,y-4,len*k,9);
+       ctx.font="20px sans-serif";ctx.fillText("A",10,225);ctx.fillText("B",Math.min(570,35+len*k),225);
+       if(valid){const y2=y+direction*plan.depth*k;ctx.fillStyle="#60a5fa55";ctx.fillRect(25+plan.offset*k,Math.min(y,y2),plan.span*k,Math.abs(y-y2));ctx.strokeStyle="#2563eb";ctx.strokeRect(25+plan.offset*k,Math.min(y,y2),plan.span*k,Math.abs(y-y2));}
+     }
+     by("sfArea").textContent=valid?`${plan.span.toFixed(3)} × ${plan.depth.toFixed(3)} m · ${(plan.span*plan.depth).toFixed(2)} m² ${label("netti","net")}`:plan.message;
    }
-   d.oninput=preview;preview();
-   confirmBtn.onclick=()=>{const r=VoiceCmd.run(txt,{confirmed:true,id:w.id,span:num(span),depth:num(depth),offset:num(offset)});if(r.ok)d.close();else by("sfMessage").textContent=r.message||"Controlla la parete selezionata."};
+   resetSpan();choice.onchange=()=>{resetSpan();side.value="1";preview()};partial.ontoggle=()=>{if(!partial.open)resetSpan();preview()};d.oninput=preview;preview();
+   confirmBtn.onclick=()=>{const plan=proposal();if(!plan.ok){preview();return;}const r=VoiceCmd.run(txt,{confirmed:true,id:plan.hostId,span:plan.span,depth:plan.depth,offset:plan.offset,sideSign:plan.sideSign});if(r.ok)d.close();else by("sfMessage").textContent=r.message||label("Controlla la parete selezionata.","Check the selected wall.");};
  }
  function chips(){
    if(typeof GuidedTour!=="undefined")GuidedTour.showFeatureHint("voice11","Tocca un suggerimento azzurro per preparare il testo, poi premi ▶. Puoi prima correggere misure e parete.");
    const bar=by("cmdChips");bar.querySelectorAll(".contextCmd").forEach(e=>e.remove());
    const w=VoiceCmd.findWallByCode("",false).wall;
-   const examples=w?["Aggiungi vano su parete "+w.wallCode,"Finestra 100x140 su parete "+w.wallCode]:ProjectStore.state.rooms.length?["Pavimento in parquet","Pavimento in ceramica","Passa al 3D"]:["Disegna stanza 4x3","Crea garage 4x6"];
+   const examples=AppLocale.isEnglish()?(w?["Add room on wall "+w.wallCode,"Add window 100x140 on wall "+w.wallCode]:ProjectStore.state.rooms.length?["Set flooring to parquet","Set flooring to ceramic","Switch to 3D"]:["Create room 4x3 metres","Create garage 4x6 metres"]):w?["Aggiungi vano su parete "+w.wallCode,"Finestra 100x140 su parete "+w.wallCode]:ProjectStore.state.rooms.length?["Pavimento in parquet","Pavimento in ceramica","Passa al 3D"]:["Disegna stanza 4x3","Crea garage 4x6"];
    for(const t of examples.reverse()){
      const b=document.createElement("button");b.className="cmd-chip contextCmd";b.style.color="#63ddff";b.textContent=t;
      b.onclick=()=>{by("cmdInput").value=t;by("cmdInput").focus()};bar.prepend(b);
@@ -35067,7 +35933,7 @@ function startGuide(pos=0){
  plan();fold(false);guidePos=Number.isInteger(pos)&&pos>=0&&pos<steps.length?pos:0;showStep()
 }
 function firstUse(){
- if(seenNow||guiding()||hold||!menu.hidden||armed||Plan2D.activeTool!=='select'||UI.getActiveTab()!=='plan2d'||!bar.offsetWidth||document.querySelector('.modal-backdrop.open,dialog[open],.orHint,#inspector.open,.orTour,#orPick'))return;
+ if(!UI.isBootReady()||seenNow||guiding()||hold||!menu.hidden||armed||Plan2D.activeTool!=='select'||UI.getActiveTab()!=='plan2d'||!bar.offsetWidth||document.querySelector('.modal-backdrop.open,dialog[open],.orHint,#inspector.open,.orTour,#orPick'))return;
  try{if(localStorage.getItem(flag)==='yes')return}catch{}
  let pos=0;try{pos=Number(localStorage.getItem(flag))||0}catch{}startGuide(pos)
 }
@@ -35436,6 +36302,7 @@ function parts(e){
  ['t',center,label,size,a>Math.PI/2?a-Math.PI:a<=-Math.PI/2?a+Math.PI:a]]}
 }
 function docfa(f,scale,paper,polys){
+ if(typeof AppLocale!=="undefined"&&AppLocale.isEnglish())throw Error("DOCFA export is disabled in the English edition.");
  const [w,h]=(paper==='A3'?[26,40.5]:[19.5,23.5]).map(x=>x*scale/100);
  const E=[],walls=masonry(f),[x,y,X,Y]=bbox([...walls.flat(2),...polys.flatMap(o=>o.p)]);
  const dx=(w-X-x)/2,dy=(h-Y-y)/2,at=([x,y])=>[x+dx,y+dy],u=scale/100;
@@ -35609,7 +36476,7 @@ const Workshop=(()=>{
  }
  function sheet(title){
   const d=document.createElement('dialog');d.className='or19';d.setAttribute('aria-label',title);
-  d.innerHTML='<header><div><small>OpenRilievo BIM &nbsp; / &nbsp; v1.0.24</small><h2>'+esc(title)+'</h2></div><button aria-label="Chiudi" class="out19">✕</button></header><main></main><footer></footer>';
+  d.innerHTML='<header><div><small>OpenRilievo BIM &nbsp; / &nbsp; v1.0.27</small><h2>'+esc(title)+'</h2></div><button aria-label="Chiudi" class="out19">✕</button></header><main></main><footer></footer>';
   document.body.appendChild(d);d.querySelector('.out19').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();return d
  }
  function floor(id){
@@ -35679,9 +36546,11 @@ const Workshop=(()=>{
  }
  function load(){try{return valid(JSON.parse(localStorage.getItem(key)))}catch{return C.standard()}}
  function open(mode){
+  if(mode==='doc' && AppLocale.isEnglish()){Utils.toast("DOCFA export is available only in the Italian edition.");return false;}
   UI.closeModals();
   const st=ProjectStore.state,levels=ProjectStore.getAllFloorsData(),f=levels.find(q=>q.id===st.activeFloorId)||levels[0];
   const cat=mode==='doc',qty=mode==='qty',d=sheet(cat?'DOCFA · sperimentale':qty?'Quantità per artigiani':'Configura il DXF');
+  if(cat)d.dataset.docfa='1';
   d.classList.add('wide19');
   const root=d.querySelector('main'),footer=d.querySelector('footer');
   let s=load(),profile='Completo',active=new Set(C.profiles.Completo),scale=100,paper='A4',step=0,rindex=0,polys=[],view,zoom=1,selected=0,rows=[],ok=false,msg='';
@@ -35772,6 +36641,7 @@ const Workshop=(()=>{
    panel.innerHTML=h;panel.scrollTop=0
   }
   function generate(all){
+   if(cat && AppLocale.isEnglish())return;
    if(qty){csv([...measures(),[],['Sfrido %',costs.waste,'Mani',costs.coats,'Resa m²/L',costs.coverage,'Detrazioni',costs.deduct?'Sì':'No','Soglia m²',costs.min],[],...stock()],base+'_Quantita');return}
    recalc();if(!view||cat&&!ok)return;
    if(all){
@@ -35780,7 +36650,7 @@ const Workshop=(()=>{
    }else save(C.write(view),base+(cat?'_DOCFA_TEST_'+paper:'_CAD')+'_'+scale+'.dxf','application/dxf')
   }
   d.addEventListener('click',ev=>{
-   const a=ev.target.closest('button')?.dataset.cmd;if(!a)return;
+   const a=ev.target.closest('button')?.dataset.cmd;if(!a||cat&&AppLocale.isEnglish())return;
    try{
     if(a==='export'||a==='all')return generate(a==='all');
     if(a==='csv')return csv(cat?[['N','Classe','Area mq'],...polys.map((p,i)=>[String(i+1),p.kind,C.area(p.p)])]:measuresForFloor(),base+(cat?'_Poligoni':'_Vani'));
@@ -35976,6 +36846,7 @@ const Archive20=(()=>{
   } catch (_) {}
 })();
 window.addEventListener("DOMContentLoaded", () => {
+  AppLocale.init();
   UI.boot(); WallPhoto.init(); Triangulate.init(); DXFImporter.init(); OpeningReview.init(); FeedbackHub.init(); GuidedTour.init(); SurveyToolbar.init(); Workshop.init(); Archive20.init();
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

@@ -88,9 +88,11 @@ const Workshop=(()=>{
  }
  function load(){try{return valid(JSON.parse(localStorage.getItem(key)))}catch{return C.standard()}}
  function open(mode){
+  if(mode==='doc' && AppLocale.isEnglish()){Utils.toast("DOCFA export is available only in the Italian edition.");return false;}
   UI.closeModals();
   const st=ProjectStore.state,levels=ProjectStore.getAllFloorsData(),f=levels.find(q=>q.id===st.activeFloorId)||levels[0];
   const cat=mode==='doc',qty=mode==='qty',d=sheet(cat?'DOCFA · sperimentale':qty?'Quantità per artigiani':'Configura il DXF');
+  if(cat)d.dataset.docfa='1';
   d.classList.add('wide19');
   const root=d.querySelector('main'),footer=d.querySelector('footer');
   let s=load(),profile='Completo',active=new Set(C.profiles.Completo),scale=100,paper='A4',step=0,rindex=0,polys=[],view,zoom=1,selected=0,rows=[],ok=false,msg='';
@@ -181,6 +183,7 @@ const Workshop=(()=>{
    panel.innerHTML=h;panel.scrollTop=0
   }
   function generate(all){
+   if(cat && AppLocale.isEnglish())return;
    if(qty){csv([...measures(),[],['Sfrido %',costs.waste,'Mani',costs.coats,'Resa m²/L',costs.coverage,'Detrazioni',costs.deduct?'Sì':'No','Soglia m²',costs.min],[],...stock()],base+'_Quantita');return}
    recalc();if(!view||cat&&!ok)return;
    if(all){
@@ -189,7 +192,7 @@ const Workshop=(()=>{
    }else save(C.write(view),base+(cat?'_DOCFA_TEST_'+paper:'_CAD')+'_'+scale+'.dxf','application/dxf')
   }
   d.addEventListener('click',ev=>{
-   const a=ev.target.closest('button')?.dataset.cmd;if(!a)return;
+   const a=ev.target.closest('button')?.dataset.cmd;if(!a||cat&&AppLocale.isEnglish())return;
    try{
     if(a==='export'||a==='all')return generate(a==='all');
     if(a==='csv')return csv(cat?[['N','Classe','Area mq'],...polys.map((p,i)=>[String(i+1),p.kind,C.area(p.p)])]:measuresForFloor(),base+(cat?'_Poligoni':'_Vani'));
