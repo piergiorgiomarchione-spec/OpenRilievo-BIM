@@ -35,7 +35,7 @@ try{
  const [backup]=await Promise.all([old.waitForEvent('download'),old.locator('#modalProject.open #zip20').click()]);
  const bytes=await readFile(await backup.path());await old.close();
  const next=await open('app.html','en');
- assert.equal(await next.locator('#mlVersionText').textContent(),'v1.0.27');
+ assert.equal(await next.locator('#mlVersionText').textContent(),'v1.0.29');
  assert.match(await next.locator('#modeLauncher .or-author-signature').innerText(),/Ing\. P\.\s*Marchione/);
  assert.equal(await next.locator('#modeLauncher .or-author-signature').evaluate(el=>getComputedStyle(el).fontStyle),'italic');
  await next.click('#btnLaunchExpert');await next.evaluate(()=>document.querySelector('#surveyFlow[open]')?.close());
@@ -45,5 +45,5 @@ try{
  await next.reload();await next.locator('#mlRecentRows .ml-v3-row').first().click();await next.waitForFunction(()=>ProjectStore.state.rooms.length===8);
  assert.deepEqual(await signature(next),expected);
  await next.close();assert.deepEqual(errors,[]);
- console.log('v1.0.24 -> v1.0.27: rooms, walls, openings, coordinates, IDs, photo checksum, saved reload, italic author credit; mobile offline OK');
+ console.log('v1.0.24 -> v1.0.29: rooms, walls, openings, coordinates, IDs, photo checksum, saved reload, italic author credit; mobile offline OK');
 }finally{await browser.close()}

@@ -9,6 +9,19 @@ const Utils = (() => {
     const dx = w.x2 - w.x1, dy = w.y2 - w.y1, len = Math.hypot(dx, dy) || 1e-6;
     return { dx, dy, len, ux: dx / len, uy: dy / len, nx: -dy / len, ny: dx / len, angle: Math.atan2(dy, dx) };
   }
+  // Conventional display/editing profile; never stretch a nominal hollow block
+  // to make it fit a different measured thickness. Explicit thermal layers take precedence.
+  function wallConstruction(w) {
+    const total = Math.max(.05, Number(w?.thickness) || (w?.wallType === "partition" ? .10 : .30));
+    const dry = w?.wallType === "partition" && w?.buildUp === "dry";
+    const explicit = Number(w?.plasterThickness);
+    const plaster = dry ? .0125 : [.01,.015].includes(explicit) ? explicit : w?.wallType !== "partition" || w?.buildUp === "brick12" || total >= .14 ? .015 : .01;
+    const core = +(total - 2*plaster).toFixed(4);
+    const cm = w?.wallType === "partition" && !dry && !w?.layers?.length ? [5,8,10,12].find(n => Math.abs(core-n/100)<.00051) : undefined;
+    const key = cm ? "brick"+cm : "";
+    const brick = key && (!w?.buildUp || w.buildUp===key) ? cm : null;
+    return {total, plaster, core, brick, dry, key: dry?"dry":brick?key:"", explicitLayers:!!w?.layers?.length};
+  }
   function projectPointOnSegment(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
     if (l2 < 1e-9) return { t: 0, x: x1, y: y1, dist: Math.hypot(px - x1, py - y1) };
@@ -127,7 +140,27 @@ const Utils = (() => {
       const oEx2 = { x: o.x2 + ov.nx * oOff.dOut, y: o.y2 + ov.ny * oOff.dOut };
       const dot = Math.abs(v.ux * ov.ux + v.uy * ov.uy);
       // A partition meets the face of the envelope even at a split host endpoint.
-      if (w.wallType==="external" && o.wallType==="partition") continue;
+      if (w.wallType==="external" && o.wallType==="partition") {
+        // Only a genuine interior T may terminate an exterior return on a
+        // partition. At a shared endpoint the envelope retains priority.
+        if (dot<.72) for (const first of [true,false]) {
+          if (first ? joinedStart : joinedEnd) continue;
+          const x=first?w.x1:w.x2,y=first?w.y1:w.y2;
+          const pr=projectPointOnSegment(x,y,o.x1,o.y1,o.x2,o.y2);
+          const pi=projectPointOnSegment(x,y,oIn1.x,oIn1.y,oIn2.x,oIn2.y);
+          const pe=projectPointOnSegment(x,y,oEx1.x,oEx1.y,oEx2.x,oEx2.y);
+          if(pr.t<=.001||pr.t>=.999||Math.min(pr.dist,pi.dist,pe.dist)>.003) continue;
+          const hit=resolveTJunction(first,o,oIn1,oIn2,oEx1,oEx2);
+          if(!hit) continue;
+          // Both ends must bear on the finite host, not its extension.
+          const span=ov.len;
+          const onHost=q=>{const along=(q.x-o.x1)*ov.ux+(q.y-o.y1)*ov.uy;return along>=-.001&&along<=span+.001};
+          if(!onHost(hit.inPt)||!onHost(hit.outPt))continue;
+          if(first){in1=hit.inPt;ext1=hit.outPt;joinedStart=true;}
+          else{in2=hit.inPt;ext2=hit.outPt;joinedEnd=true;}
+        }
+        continue;
+      }
       if (w.wallType==="partition" && o.wallType==="external" && dot<.78) {
         const a=!joinedStart&&resolveTJunction(true,o,oIn1,oIn2,oEx1,oEx2);
         const b=!joinedEnd&&resolveTJunction(false,o,oIn1,oIn2,oEx1,oEx2);
@@ -1389,14 +1422,19 @@ const Utils = (() => {
       if (splitDist <= 0.14 || splitDist >= v.len - 0.14) return null;
       const sx = +(w.x1 + v.ux * splitDist).toFixed(3);
       const sy = +(w.y1 + v.uy * splitDist).toFixed(3);
-      const baseCode = (w.parentWallCode || (w.wallCode || "1.1")).replace(/[a-z]+$/i, "");
-      const usedLetters = new Set(walls.filter(x => x && (x.parentWallCode === baseCode || String(x.wallCode || "").startsWith(baseCode))).map(x => String(x.wallCode || "")));
-      if (!/[a-z]$/i.test(w.wallCode || "")) w.wallCode = baseCode + "a";
+      const baseCode = (w.parentWallCode || (w.wallCode || "1.1")).replace(/(?:[a-z]+|-\d+)$/i, "");
+      const usedCodes = new Set(walls.map(x=>String(x?.wallCode||"").toLowerCase()));
+      let suffixIdx=0;
+      const nextName=()=>{
+        let code;
+        do{const k=suffixIdx++;code=baseCode+(k<26?String.fromCharCode(97+k):"-"+(k+1))}
+        while(usedCodes.has(code.toLowerCase()));
+        usedCodes.add(code.toLowerCase());
+        return code;
+      };
+      if (!w.parentWallCode && !/(?:[a-z]+|-\d+)$/i.test(w.wallCode || "")) w.wallCode=nextName();
       w.parentWallCode = baseCode;
-      let suffixIdx = 1, nextCode = baseCode + "b";
-      while (usedLetters.has(nextCode) || nextCode === w.wallCode) { let suffix="",n=++suffixIdx+1;
-        while(n){n--;suffix=String.fromCharCode(97+(n%26))+suffix;n=Math.floor(n/26)}
-        nextCode=baseCode+suffix; }
+      const nextCode=nextName();
       const w2 = {
         ...JSON.parse(JSON.stringify(w)),
         id: uid("w"), globalId: ifcGuid(),
@@ -1653,7 +1691,7 @@ const Utils = (() => {
   }
 
   const round5cm=value=>+(Math.round(value*20)/20).toFixed(2);
-  return { round5cm,thermalFootprint, liftStops, roomAnchor, roomDimensions, editableEdge, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, getWallFaces, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
+  return { wallConstruction,round5cm,thermalFootprint, liftStops, roomAnchor, roomDimensions, editableEdge, wallCardPosition, ifcGuid, uid, clamp, getParapetSpec, getWallThermalSemantic, polygonBoolean2D, deduplicateParallelWalls, trimWallIntersectionsFlush, splitIntersectingWalls, dist2D, wallVec, getWallOffsets, getWallFaces, projectPointOnSegment, lineIntersect, computeWallMiter, getWallClearSpan, getWallMountedOffset, pointInPoly, polygonMetrics, computeRoomNetArea, isRoomExternal, isRoomAccessory, openingMode, autoNumberDuplicateRooms, cardinalFromNormal, computeRoomRAI, estimateWallUValue, estimateOpeningUw, computeRoomHVAC, computeObjectWallDistances, validateOpeningRule, hasOpeningTWallClash, getRoomEffectiveHeight, getShowerWallSides, detectRoomPolygonAt, fmtDim, toast, showRotBadge, applyMagneticAngle, Mat4, rayOBB, rayPlaneY };
 })();
 
 /* ============================================================================

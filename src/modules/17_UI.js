@@ -141,6 +141,8 @@ const UI = (() => {
     }
   }
   function positionMiniMenu() {
+    const lock=document.getElementById("furnLock28");
+    if(lock)lock.hidden=!(ProjectStore.furnitureMode&&["plan2d","view3d"].includes(activeTab));
     syncWallJoinHud();
     const mm = document.getElementById("miniMenu"), sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
     const dock12=["furniture","stair","electrical","column"].includes(sel?.type);
@@ -211,13 +213,16 @@ const UI = (() => {
       wtBtn.style.display = (isWallSel && !isParSel) ? "inline-flex" : "none";
       if(isWallSel&&!isParSel){
         const cm=+(obj.thickness*100).toFixed(1),key=ProjectStore.wallPreset(obj);
-        const label=key==="boundary"?"Confine":cm+" cm";
-        if(wtBtn.dataset.wall!==obj.id+":"+label+key){
-          wtBtn.dataset.wall=obj.id+":"+label+key;
-          wtBtn.replaceChildren(new Option(label,""),...ProjectStore.wallPresets.map(([k,t])=>new Option(t,k)));
-          wtBtn.options[0].disabled=true;
+        const group=Array.from(ProjectStore.selectedWallIds).map(ProjectStore.getWallById).filter(Boolean);
+        const mixed=group.length>1&&group.some(w=>w.wallType!==obj.wallType);
+        const title=(ProjectStore.wallPresets.find(([k])=>k===key)?.[1]||"Parete")+" · "+cm+" cm"+(obj.thicknessKnown===false?" (stimato)":"")+" · modifica spessore nelle proprietà";
+        wtBtn.title=title;
+        if(wtBtn.dataset.wall!==obj.id+":"+key+":"+mixed){
+          wtBtn.dataset.wall=obj.id+":"+key+":"+mixed;
+          wtBtn.replaceChildren(...(mixed?[new Option("Tipi diversi","")]:[]),...ProjectStore.wallPresets.map(([k,t])=>new Option(t,k)));
+          if(mixed)wtBtn.options[0].disabled=true;
         }
-        wtBtn.value="";
+        wtBtn.value=mixed?"":key;
       }
     }
     const ids10=Array.from(ProjectStore.selectedWallIds),group10=isWallSel&&ids10.length>1;
@@ -417,6 +422,7 @@ const UI = (() => {
   function insertCatalogVariant(cat, idx, vi) { insertFromCatalog(cat, BIM_CATALOG[cat][idx], BIM_CATALOG[cat][idx].variants[vi]); }
 
   function insertFromCatalog(cat, fam, v) {
+    if(cat==="arredi")ProjectStore.setFurnitureMode(true);else if(ProjectStore.furnitureMode)ProjectStore.setFurnitureMode(false);
     const st = ProjectStore.state; ProjectStore.snapshot();
     if (cat === "strutture" || cat === "altro") {
       if (fam.family === "boundary_wall") {
@@ -588,7 +594,7 @@ const UI = (() => {
     if (!sel || !obj || !ProjectStore.inspectorOpen) { panel.classList.remove("open"); return; }
     panel.classList.add("open"); body.innerHTML = "";
     let inspFid = 0;
-    const addN=(l,v,s,fn,atomic=false)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="number";inp.step=String(s);inp.value=Number(v).toFixed(s<1?2:0);let snapped=false;inp.addEventListener("input",e=>{if(atomic)return;const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped){ProjectStore.snapshot();snapped=true;}fn(x);ProjectStore.emit("live_input");}});inp.addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped&&!atomic)ProjectStore.snapshot();snapped=false;if(fn(x)===false&&atomic){inp.value=v;return;}ProjectStore.emit("p");}});d.append(lb,inp);body.appendChild(d);};
+    const addN=(l,v,s,fn,atomic=false)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="number";inp.step=String(s);inp.value=Number(v).toFixed(s<.01?3:s<1?2:0);let snapped=false;inp.addEventListener("input",e=>{if(atomic)return;const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped){ProjectStore.snapshot();snapped=true;}fn(x);ProjectStore.emit("live_input");}});inp.addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){if(!snapped&&!atomic)ProjectStore.snapshot();snapped=false;if(fn(x,e)===false&&atomic){inp.value=v;return;}ProjectStore.emit("p");}});d.append(lb,inp);body.appendChild(d);};
     const addT=(l,v,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const inp=document.createElement("input");inp.id=fid;inp.type="text";inp.value=String(v||"");inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,inp);body.appendChild(d);};
     const addS=(l,v,opts,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field";const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;const selEl=document.createElement("select");selEl.id=fid;for(const [k,t] of opts){const o=document.createElement("option");o.value=String(k);o.textContent=String(t);if(String(k)==String(v))o.selected=true;selEl.appendChild(o);}selEl.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.value);ProjectStore.emit("p");});d.append(lb,selEl);body.appendChild(d);};
     const addC=(l,v,fn)=>{const fid="insp_f_"+(++inspFid);const d=document.createElement("div");d.className="field field-check";const inp=document.createElement("input");inp.id=fid;inp.type="checkbox";inp.checked=!!v;const lb=document.createElement("label");lb.htmlFor=fid;lb.textContent=l;inp.addEventListener("change",e=>{ProjectStore.snapshot();fn(e.target.checked);ProjectStore.emit("p");});d.append(inp,lb);body.appendChild(d);};
@@ -637,7 +643,7 @@ const UI = (() => {
     } else if (sel.type === "wall") {
       const v=Utils.wallVec(obj); title.textContent = `${obj.wallType==="parapet"?"⊞ Parapetto":(obj.wallType==="boundary"?"🔴 Muro di Confine":"▮ Parete")} ${obj.wallCode || ""} • L=${v.len.toFixed(2)}m`;
       addN("Lunghezza (m)",ProjectStore.clearWallLength(obj),0.05,nl=>ProjectStore.setWallLengthTopology(obj.id, nl),true);
-      addN(obj.thicknessKnown===false?"Spessore stimato (m) · da verificare":"Spessore (m)",obj.thickness,0.001,val=>{obj.thickness=Utils.clamp(+Number(val).toFixed(3),0.05,1.5);obj.thicknessKnown=true;obj.thicknessSource="observed";if(obj.buildUp==="dry")obj.stratigraphy="Cartongesso 12,5 mm + montante "+Math.round(obj.thickness*1000-25)+" mm + lastra 12,5 mm";else {obj.buildUp="";obj.stratigraphy="Personalizzata";}ProjectStore.syncRoomsFromWalls();});
+      addN(obj.thicknessKnown===false?"Spessore stimato (m) · da verificare":"Spessore totale (m)",obj.thickness,0.001,val=>ProjectStore.editWallThickness(obj,val),true);
       if (obj.wallType !== "parapet") {
         addS("Filo Fisso", obj.referenceLine || "inner", [["inner","Filo Interno (luce netta fissa)"],["center","Asse Centrale"],["outer","Filo Esterno (facciata fissa)"]], val => { ProjectStore.setWallReferenceLine(obj.id, val, true); });
       }
@@ -656,7 +662,7 @@ const UI = (() => {
         ["assumed","Ipotizzata / Convenz."]
       ], val => { obj.thicknessSource = val; obj.thicknessKnown = (val === "observed"); });
       addN("Altezza (m)",obj.height,0.05,val=>obj.height=Utils.clamp(val,0.5,6));
-      addS("Tipologia",obj.wallType,[["external","Muro esterno"],["partition","Tramezzo interno"],["boundary","Muro di Confine"],["parapet","Parapetto (H 1,00 m)"]],val=>{if(val!=="parapet"){ProjectStore.applyWallPreset(obj,val==="partition"?"brick8":val);return}obj.buildUp="";obj.stratigraphy="";obj.wallType=val;if(val==="parapet"){const rt=obj.railingType||"ringhiera";obj.railingType=rt;obj.thickness=(rt==="muratura"?0.12:0.05);obj.height=1.00;obj.ifcClass="IfcRailing";obj.thicknessKnown=true;}ProjectStore.syncRoomsFromWalls();});
+      if(obj.wallType!=="parapet")addS("Tipologia",obj.wallType,ProjectStore.wallPresets,val=>ProjectStore.applyWallPreset(obj,val));
       if (obj.wallType === "parapet") {
         const pWrap = document.createElement("div"); pWrap.className = "field"; pWrap.style.gridColumn = "1 / -1";
         const lb = document.createElement("label"); lb.textContent = "Stile Parapetto (figure)";
@@ -674,8 +680,14 @@ const UI = (() => {
       }
       addS("Lato Spessore", String(obj.innerSide||1), [["1","Esterno (Standard)"],["-1","Invertito (Interno)"]], val => { obj.innerSide = parseInt(val, 10); ProjectStore.syncRoomsFromWalls(); });
       if(obj.wallType!=="parapet"){
-        const current=ProjectStore.wallPreset(obj);
-        addS("Stratigrafia",current,current?ProjectStore.wallPresets:[["",obj.stratigraphy||"Personalizzata"],...ProjectStore.wallPresets],k=>ProjectStore.applyWallPreset(obj,k));
+        const profile=Utils.wallConstruction(obj);
+        // Profile is an advanced material property, not an additional wall type.
+        if(document.body.classList.contains("mode-expert")&&["external","partition"].includes(obj.wallType)&&!profile.dry&&!profile.explicitLayers){
+          addS("Intonaco per lato",profile.plaster,[[.01,"1 cm"],[.015,"1,5 cm"]],v=>ProjectStore.setWallPlaster(obj,v));
+          const detail=document.createElement("small");detail.style.gridColumn="1/-1";
+          detail.textContent=profile.brick?`Nucleo: forato ${profile.brick} cm · schema convenzionale`:`Nucleo: ${(profile.core*100).toFixed(1).replace('.',',')} cm · materiale non specificato`;
+          body.append(detail);
+        }
       }
       addC("Spessore Noto",obj.thicknessKnown,val=>obj.thicknessKnown=val);
       const degW = +(((v.angle * 180 / Math.PI) % 360 + 360) % 360).toFixed(1);
@@ -702,15 +714,23 @@ const UI = (() => {
       addN("Dist. DX (m)",distDX,0.05,v=>{ obj.distanceFromStart=Utils.clamp(wLen-obj.width-v,0.05,Math.max(0.05,wLen-obj.width-0.05)); });
       const source={photo:"Foto parete",catalog_default:"Catalogo",voice_text:"Comando",dxf:"DXF",cadastral:"Planimetria",demo:"Demo",manual:"Manuale"};
       const srcNote=document.createElement("small");
-      srcNote.textContent="Origine · "+(source[obj.origin]||"Non registrata")+". Conferma dopo aver controllato misure e apertura.";
-      srcNote.style.cssText="grid-column:1/-1;overflow-wrap:anywhere;min-width:0";body.append(srcNote);
-      addS("Stato misure",obj.verifiedState||"to_verify",[["to_verify","Da verificare"],["default","Predefinito · da verificare"],["demo","Demo"],["measured","Misurato / Verificato"]],v=>{obj.verifiedState=v;delete obj.checkedOpening});
+      const pending=obj.verifiedState!=="measured";
+      srcNote.textContent="Origine · "+(source[obj.origin]||"Non registrata")+(pending?" · Quote proposte da controllare":" · Quote inserite / controllate");
+      srcNote.style.cssText="grid-column:1/-1;overflow-wrap:anywhere;min-width:0";
+      body.append(srcNote);
+      if(pending){
+        const b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent="✓ Quote controllate";b.style.gridColumn="1/-1";
+        b.title="Usa solo dopo aver verificato le quote proposte";
+        b.addEventListener("click",()=>{ProjectStore.snapshot();ProjectStore.markOpeningDimensions(obj);ProjectStore.emit("p");});body.append(b);
+      }
       const nominal=OpeningSizes.options(obj);
       const setDimension=(key,caption,limit)=>{
-        addN(caption,obj[key],nominal ? .01 : .05,v=>{
-          obj[key]=Utils.clamp(v,.4,Math.max(.4,limit));
+        addN(caption,obj[key],nominal ? .01 : .05,(v,e)=>{
+          if(v<.4||v>limit+.00001){Utils.toast("Quota fuori dai limiti della parete");return false;}
+          ProjectStore.snapshot();obj[key]=v;
           if(key==='width')obj.distanceFromStart=Math.min(obj.distanceFromStart,Math.max(.05,wLen-obj.width-.05));
-        });
+          ProjectStore.markOpeningDimensions(obj,[key],e?.target?.dataset.nominalSelection==="1");
+        },true);
         if(nominal){
           const field=body.lastElementChild;
           field.after(OpeningSizes.choices(obj,key,field.querySelector('input'),limit));
@@ -776,6 +796,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       body.appendChild(opDiagDiv);
     } else if (sel.type === "electrical") {
       title.textContent = `⚡ ${obj.label} (${obj.ifcClass})`;
+      if(obj.inVoid){const warn=document.createElement("small");warn.style.cssText="grid-column:1/-1;color:#f59e0b";warn.setAttribute("role","status");warn.textContent=`⚠️ Elementi coincidenti · ${obj.voidOpeningCode||"apertura"}`;body.append(warn);}
       addT("Etichetta",obj.label,v=>obj.label=v);
       if (obj.kind !== "ceiling_light" && obj.kind !== "ril_fumo" && obj.kind !== "sprinkler") addN("Quota H (m)",obj.zElevation,0.05,v=>obj.zElevation=Utils.clamp(v,0.15,5));
       if (obj.kind === "panel") addN("N° Moduli", obj.modules||6, 1, m => { obj.modules=Utils.clamp(Math.round(m),1,48); obj.L=+(0.08+obj.modules*0.022).toFixed(2); obj.label=`Q.E. ${obj.modules}mod`; });
@@ -890,7 +911,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           <button class="btn sm" data-or-click="swapKitchenModules" data-p0="${Security.escAttr(String(obj.id))}" data-p1="${Security.escAttr(String(kIdx))}" data-p2="${Security.escAttr(String((kIdx - 1 + kMods.length) % Math.max(1, kMods.length)))}">← SX</button>
           <button class="btn sm" data-or-click="swapKitchenModules" data-p0="${Security.escAttr(String(obj.id))}" data-p1="${Security.escAttr(String(kIdx))}" data-p2="${Security.escAttr(String((kIdx + 1) % Math.max(1, kMods.length)))}">→ DX</button>
           <button class="btn sm" style="border-color:#38bdf8;color:#bae6fd;" data-or-click="snapDishwasherNextToSink" data-p0="${Security.escAttr(String(obj.id))}">🍽️ Lavast. accanto Lavello</button>
-          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="fitKitchenToNearestWall" data-p0="${Security.escAttr(String(obj.id))}">↔ Centra su parete</button>
+          <button class="btn sm" style="border-color:#22c55e;color:#bbf7d0;" data-or-click="fitKitchenToNearestWall" data-p0="${Security.escAttr(String(obj.id))}">↔ Adatta alla parete</button>
         </div>`;
         body.appendChild(kActDiv);
       }
@@ -1048,7 +1069,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
         Plan2D.flipDrawSide();
       }
     });
-    document.querySelectorAll(".cat-tab").forEach(b => b.addEventListener("click", () => renderCatalog(b.dataset.cat)));
+    document.querySelectorAll(".cat-tab").forEach(b => b.addEventListener("click", () => {ProjectStore.setFurnitureMode(b.dataset.cat==="arredi");renderCatalog(b.dataset.cat)}));
 
     document.getElementById("btnToolSelect").addEventListener("click", () => { closeWallPopover(); closeToolsPopover(); Plan2D.setTool("select"); document.getElementById("btnToolSelect").classList.add("active"); document.getElementById("btnToolWall").classList.remove("active"); });
     document.getElementById("btnToolWall").addEventListener("click", () => { closeToolsPopover(); document.getElementById("wallPopover").classList.toggle("open"); });
@@ -1146,11 +1167,13 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     document.getElementById("btnPassa3D").addEventListener("click", () => switchTab("view3d"));
     document.getElementById("btnPassa2D").addEventListener("click", () => switchTab("plan2d"));
     document.getElementById("btnLockWalls").addEventListener("click", e => {
+      if(ProjectStore.furnitureMode){ProjectStore.setFurnitureMode(false);return}
       ProjectStore.wallsLocked = !ProjectStore.wallsLocked;
       e.currentTarget.classList.toggle("locked-on", ProjectStore.wallsLocked);
       e.currentTarget.textContent = ProjectStore.wallsLocked ? "🔒 Muri" : "🔓 Muri";
       Utils.toast(ProjectStore.wallsLocked ? "🔒 Muri BLOCCATI: puoi inserire/spostare arredi, infissi e impianti senza spostare le pareti!" : "🔓 Muri sbloccati");
     });
+    document.getElementById("furnLock28").addEventListener("click",()=>ProjectStore.setFurnitureMode(false));
     const openHeightModal = () => {
       const sel = ProjectStore.selected, obj = ProjectStore.getSelectedObj();
       document.getElementById("inputQuickH").value = ((sel && sel.type === "room" && obj && obj.height) ? obj.height : ProjectStore.state.roomHeight).toFixed(2);
@@ -2160,6 +2183,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   }
 
   async function editDimByMeta(meta) {
+    if(ProjectStore.furnitureMode)return Utils.toast("Muri e infissi bloccati nella modalità Arredi.");
     if (!meta) return;
     const u = ProjectStore.state.unit;
     const sc = u === "cm" ? 0.01 : 1;
@@ -2237,6 +2261,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       if(Math.abs(p.values[idx]-initial[idx])<.0001)return;
       ProjectStore.snapshot();
       op.distanceFromStart=+p.start.toFixed(3);op.width=+p.width.toFixed(3);
+      if(idx===1)ProjectStore.markOpeningDimensions(op,["width"]);
       ProjectStore.emit(["op_dim_sx","op_dim_w","op_dim_dx"][idx]);
       Utils.toast(op.code+" · "+labels[idx]+" "+show(p.values[idx])+" "+u);
     };
@@ -2258,6 +2283,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
   }
 
   async function editOpeningDimsInline(opId) {
+    if(ProjectStore.furnitureMode)return Utils.toast("Infissi bloccati nella modalità Arredi.");
     const op = ProjectStore.state.openings.find(o => o.id === opId); if (!op) return;
     ProjectStore.setSelected({ type: "opening", id: op.id }, false);
     const u = ProjectStore.state.unit;
@@ -2269,6 +2295,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
       ProjectStore.snapshot();
       op.width = Utils.clamp(nW * sc, 0.4, 4);
       op.height = Utils.clamp(nH * sc, 0.4, 3);
+      if(Math.abs(op.width-nW*sc)<.00001&&Math.abs(op.height-nH*sc)<.00001)ProjectStore.markOpeningDimensions(op);
       ProjectStore.emit("op_inline");
     }
   }
@@ -2788,7 +2815,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
     window.addEventListener('or-video-start',()=>{if(!videoFrame)videoFrame=requestAnimationFrame(tick)});
     if(CV360.isVideo)videoFrame=requestAnimationFrame(tick);
   }
-  function openCatalog(cat) { renderCatalog(cat); openModal("modalAddObj"); }
+  function openCatalog(cat) { if(cat==="arredi")ProjectStore.setFurnitureMode(true);else if(ProjectStore.furnitureMode)ProjectStore.setFurnitureMode(false);renderCatalog(cat); openModal("modalAddObj"); }
   let _parapetMenuWallId = null;
   function openParapetMenu(wallId, sx, sy) {
     const w = ProjectStore.getWallById(wallId);
@@ -2900,7 +2927,7 @@ const note=document.createElement("p");note.textContent="🔴 Finestra oltre la 
           { id: "m_snap_dw", label: "🧲 DW↔Lavello", svg: tileSVG("sink_rc"), active: false, apply: (o) => { ProjectStore.snapDishwasherNextToSink(o.id); } },
           { id: "m_swap_sx", label: "← Sposta SX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const prv = (aIdx - 1 + mods.length) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, prv); } },
           { id: "m_swap_dx", label: "→ Sposta DX", svg: tileSVG("kitchen"), active: false, apply: (o) => { const nxt = (aIdx + 1) % mods.length; ProjectStore.swapKitchenModules(o.id, aIdx, nxt); } },
-          { id: "m_fit_wall", label: "↔ Centra su parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
+          { id: "m_fit_wall", label: "↔ Adatta alla parete", svg: tileSVG("kitchen"), active: false, apply: (o) => { ProjectStore.fitKitchenToNearestWall(o.id); } }
         );
         return { title: `🍳 Cucina — Mod. ${aIdx + 1}/${mods.length} · fuochi e lavello a 90 cm`, items:items.filter(i=>!["m_hob","m_sink"].includes(i.id)||(curMod.width===.9&&!mods.some(m=>"m_"+m.type===i.id))) };
       }

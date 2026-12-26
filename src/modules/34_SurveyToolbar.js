@@ -194,6 +194,8 @@ function additional(){
  return {name:'Altri strumenti',items:direct.map(k=>[k])}
 }
 function execute(id){
+ if(["furniture","table","sofa"].includes(id))ProjectStore.setFurnitureMode(true);
+ else if(["wall","partition","chain","arc","boundary","rect","room","triangle","close","door","window","french","tilt","windows","structures","mep","rad","fire","join"].includes(id)&&ProjectStore.furnitureMode)ProjectStore.setFurnitureMode(false);
  if(id==='guide'){startGuide();return}
  if(id==='fit'){if(is3D())WebGL3D.resetCamera();else Plan2D.fitView();return}
  if(['zoomIn','zoomOut'].includes(id)){
@@ -370,7 +372,7 @@ const pendingTouches=new Set();
 let pendingTap=null;
 document.addEventListener('pointerdown',e=>{
  if(guiding()&&!coach.contains(e.target))stopGuide();
- if(!task.hidden&&!e.target.closest('#prBar,#prTask,#prMenu,#prExtra,#workspace'))cancelTool();
+ if(!task.hidden&&!e.target.closest('#prBar,#prTask,#prMenu,#prExtra,#workspace,#furnLock28'))cancelTool();
  if(!armed||e.target!==Plan2D.canvas||e.button!==0)return;
  pendingTouches.add(e.pointerId);
  pendingTap=pendingTouches.size===1&&e.isPrimary?{x:e.clientX,y:e.clientY,id:e.pointerId,tool:armed}:null;

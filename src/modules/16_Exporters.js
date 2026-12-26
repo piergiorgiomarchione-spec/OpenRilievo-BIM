@@ -356,12 +356,11 @@ const Exporters = (() => {
         }
         contained.push(wRef);
 
-        const thTotal = Math.max(0.06, Number(w.thickness) || (isPart ? 0.10 : 0.30));
-        const thPlast = isPart ? 0.01 : 0.015;
-        const thCore = Math.max(0.04, +(thTotal - thPlast * 2).toFixed(3));
-        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 100)}_${w.innerSide}_${wOff.ref}`;
-        const lsName = isPart ? `Stratigrafia Convenzionale Tramezzo ${Math.round(thTotal*100)}cm` : `Stratigrafia Convenzionale Muratura ${Math.round(thTotal*100)}cm`;
-        const coreMat = isPart ? "Laterizio forato tramezzo (conv.)" : "Muratura tamponamento (conv.)";
+        const profile = Utils.wallConstruction(w);
+        const thTotal=profile.total,thPlast=profile.plaster,thCore=profile.core;
+        const lsKey = `${isPart ? "PART" : "EXT"}_${Math.round(thTotal * 1000)}_${Math.round(thPlast*10000)}_${profile.key}_${w.innerSide}_${wOff.ref}`;
+        const lsName = isPart ? `Stratigrafia Convenzionale Tramezzo ${+(thTotal*100).toFixed(1)}cm` : `Stratigrafia Convenzionale Muratura ${+(thTotal*100).toFixed(1)}cm`;
+        const coreMat = profile.dry ? "Montante cartongesso (conv.)" : profile.brick ? `Laterizio forato ${profile.brick} cm (conv.)` : "Nucleo muratura non specificato (conv.)";
         if(w.layers?.length){
           const total=w.layers.reduce((n,x)=>n+Number(x.thickness),0);
           const spec=w.layers.map(x=>[x.name,Number(x.thickness),"Strato"]);
@@ -371,9 +370,9 @@ const Exporters = (() => {
           w.layers.forEach((l,i)=>{values["Strato_"+(i+1)]=l.name+" | lambda "+l.lambda+" W/(m K) | mu "+(l.mu??"ND")+" | rho "+(l.density??"ND")+" kg/m3";});
           attachSurvey(wRef,wKey+":layers","OpenRilievo_Stratigrafia",values);
         } else bindLayerSetUsage(lsKey, lsName, [
-          ["Intonaco interno (conv.)", thPlast, "Finish"],
+          [profile.dry?"Lastra cartongesso (conv.)":"Intonaco interno (conv.)", thPlast, "Finish"],
           [coreMat, thCore, "Core"],
-          [isPart ? "Intonaco interno (conv.)" : "Intonaco esterno (conv.)", thPlast, "Finish"]
+          [profile.dry?"Lastra cartongesso (conv.)":isPart ? "Intonaco interno (conv.)" : "Intonaco esterno (conv.)", thPlast, "Finish"]
         ], ".AXIS2.", wOff.dMid, wRef);
         bindClassification(isPart ? "3.1.1" : "2.1.1", isPart ? "Partizioni interne verticali" : "Chiusure verticali opache", wRef);
 
@@ -1301,7 +1300,7 @@ const Exporters = (() => {
       "2. **`Textures`**: Generatore procedurale di texture 512x512 (`parquet`, `ceramica`, `marmo`, `cotto`, `altro`) per Canvas 2D e WebGL 3D.",
       "3. **`BIM_CATALOG`**: Catalogo gerarchico a 6 categorie (`arredi`, `impianti`, `antincendio`, `infissi`, `strutture`, `altro`) con anteprime SVG (`tileSVG`), toggle battente/scorrevole e mappatura classi `IFC4X3`.",
       "4. **`Utils`**: `ifcGuid()`, `computeWallMiter()`, `getWallClearSpan()`, `polygonMetrics()`, `computeRoomNetArea()`, `isRoomExternal()`, `computeRoomRAI()`, `cardinalFromNormal()`, `getShowerWallSides()`, `detectRoomPolygonAt()`, `Mat4`, `rayOBB()`, `rayPlaneY()`.",
-      "5. **`LAYERS_DEF` & `ProjectStore`**: 17 layer CAD/BIM con spessori in mm e colori AutoCAD ACI; persistenza multi-slot IndexedDB + localStorage; Undo/Redo a 30 livelli; `enforceConstraints()` (ancoraggio z=0, clash detection dispositivi nel vuoto varchi, calcolo auto Int/Est caldaie); `addRoomWithSharedWalls()`; `setWallLengthTopology()`; `beginCornerDrag()`/`moveCornerTo()`; **Motore Cucina Modulare** (`getKitchenModules()`, `setKitchenModuleType()`, `swapKitchenModules()`, `fitKitchenToNearestWall()`).",
+      "5. **`LAYERS_DEF` & `ProjectStore`**: 17 layer CAD/BIM con spessori in mm e colori AutoCAD ACI; persistenza multi-slot IndexedDB + localStorage; Undo/Redo a 30 livelli; `enforceConstraints()` (ancoraggio z=0, avvisi per elementi impiantistici coincidenti con aperture, calcolo auto Int/Est caldaie); `addRoomWithSharedWalls()`; `setWallLengthTopology()`; `beginCornerDrag()`/`moveCornerTo()`; **Motore Cucina Modulare** (`getKitchenModules()`, `setKitchenModuleType()`, `swapKitchenModules()`, `fitKitchenToNearestWall()`).",
       "6. **`MediaStore` & `CV360`**: Gestione foto/video equirettangolari 360° per singola stanza su IndexedDB.",
       "7. **`SnapEngine` & `PointerController`**: Snap su origine, angoli, perpendicolari, mediane, tracking polare F10, passo 5 cm, allineamenti polari X/Y e controller multi-touch/mouse/pen unificato.",
       "8. **`Plan2D`**: Rendering 2D doppia modalità (`2D Geom.` / `Materiali`), sfondo catastale calibrabile 2Pt + ROI, underlay DXF non editabile, quote UNI 7895 cliccabili (`drawUNIDim`/`hitDimText`), etichette vani adattive, rendering moduli cucina singoli e abachi tabellari in disegno (`ABACHI_2D`).",
@@ -1321,7 +1320,7 @@ const Exporters = (() => {
       "- **Infissi & Varchi:** verifica quote `SX`/`L`/`DX` cliccabili, porta ingresso `P0` con freccia esterna, vasistas, cassonetto e revisione rapida varchi.",
       "- **Vani & Polilinee:** verifica polilinee rosse vincolate ai muri, detrazione pilastri/tramezzi, calcolo RAI 1/8 e volumi netti riscaldati.",
       "- **Cucina Modulare & Arredi:** verifica moduli centrali `60/45 cm`, adattamento automatico delle testate (`*`), scambio diretto moduli (`Lavello`/`Cottura`/`Base`), `↔ Centra su parete`, tavolo con stoviglie e scrivania.",
-      "- **Sanitari & Impianti MEP:** verifica box doccia dinamico (vetro solo sui lati liberi), WC filo muro/sospeso con cassetta incassata, termosifoni (elementi × 10 cm), auto-rilevamento caldaia Int/Est e clash detection nel vuoto varchi.",
+      "- **Sanitari & Impianti MEP:** verifica box doccia dinamico (vetro solo sui lati liberi), WC filo muro/sospeso con cassetta incassata, termosifoni (elementi × 10 cm), auto-rilevamento caldaia Int/Est e controllo elementi coincidenti con aperture.",
       "- **Sicurezza Antincendio:** verifica raggio copertura 15m/20m su estintori, idranti UNI 45, naspi, rilevatori fumo/gas, sprinkler e uscite di emergenza.",
       "- **Scale & Pilastri:** verifica scale 1 rampa / 2 rampe U e L con calcolo alzate e pilastri rettangolari/circolari.",
       "- **Import PDF Catastale / DXF:** verifica calibrazione 2Pt, esclusione cartiglio/layout, riconoscimento muri doppia linea e rilevamento vani chiusi.",

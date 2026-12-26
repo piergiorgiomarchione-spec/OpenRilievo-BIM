@@ -1773,7 +1773,7 @@ body.mode-pa .brand-badge::after { content: " PA"; font-weight: 800; color: #bbf
 /* Barre coerenti alle due larghezze e disegno quotato della guida */
 #lblPreviewMode{font:600 12px system-ui;min-height:32px;cursor:pointer;padding:4px 9px}
 #floatingUndoRedo #center12{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 10px;color:white;background:#11537c;border:1px solid #65d8ff;font:600 12px system-ui;border-radius:22px}
-#mmWallType{width:80px;color:#fff;cursor:pointer;font-size:12px;padding:0 4px}
+#mmWallType{width:142px;max-width:39vw;color:#fff;cursor:pointer;font-size:12px;padding:0 4px}
 #mmWallType option{color:#132a40;background:white}
 #basicBottomBarWrap .bb-arrow{opacity:1;color:white;font-size:28px;background:#475569}
 #basicBottomBarWrap .left.can-scroll{background:#a64706}
@@ -2424,3 +2424,7 @@ html[data-or-lang="en"] #doc20 { display:none !important; }
 
 /* Keep the adjacent-room action controls reachable above the opening tutorial. */
 #app.room-placement-active #prCoach,#app.room-placement-active #prRing{display:none!important}
+
+/* Modalità Arredi: strip visibile fra disegno e barra, solo quando attiva. */
+#app #furnLock28{align-self:center;flex:none;margin:3px auto 0;font-size:12px;min-height:30px;padding:4px 10px;border-color:#76d6a4;color:#d4ffde;background:#155a43;z-index:39}
+#app #furnLock28[hidden]{display:none!important}

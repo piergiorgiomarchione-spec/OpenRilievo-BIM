@@ -3,7 +3,7 @@ const Plan2D = (() => {
   let cam = { x: 2.6, y: 2.05, scale: 92 }, tool = "select";
   let drawStart = null, arcEndPt = null, hoverSnap = null, dragState = null, rotStartDeg = 0, drawInnerSide = 1, drawWallType = "external", drawRefLine = "inner", chainPts = [];
   let qrPreview = null, northMoveActive = false, northPinMove = false, parapetHoldTimer = null;
-  let openingBadges=[];
+  let openingBadges=[], wallBadges=[];
   let roomTargets=[], dimHitBoxes = [], placedLabelRects = [], objActionButtons = [];
   const isWallDrawingTool = (t) => (t === "wall-single" || t === "wall-chain" || t === "wall-arc" || t === "wall-int" || t === "wall-ext" || t === "wall-chain-ext" || t === "wall-chain-int" || t === "wall-parapet" || t === "wall-boundary" || t === "rect-room");
   const getDrawSpec = () => {
@@ -173,7 +173,9 @@ const Plan2D = (() => {
       }
     }
     const pin=worldToScreen(wx,wy),tag=openingBadges.find(b=>Math.hypot(pin.x-b.x,pin.y-b.y)<14);
-    if(tag)return {type:"opening",id:tag.id};
+    if(tag&&!ProjectStore.furnitureMode)return {type:"opening",id:tag.id};
+    const wallTag=wallBadges.find(b=>Math.abs(pin.x-b.x)<=b.w/2&&Math.abs(pin.y-b.y)<=9);
+    if(wallTag&&!ProjectStore.furnitureMode&&!ProjectStore.wallsLocked)return {type:"wall",id:wallTag.id};
     const sc=worldToScreen(wx,wy),badge=roomTargets.find(b=>Math.abs(sc.x-b.x)<=b.w/2&&Math.abs(sc.y-b.y)<=b.h/2);
     const candidates=[];
     for(const el of st.electrical){
@@ -183,9 +185,9 @@ const Plan2D = (() => {
       if(dist<tol*1.12||el.L&&Math.abs(dx*p.nx+dy*p.ny)<tol&&Math.abs(dx*p.ux+dy*p.uy)<el.L/2)candidates.push({el,dist});
     }
     const nearest=candidates.sort((a,b)=>a.dist-b.dist)[0];
-    if(badge&&(!nearest||!['switch','outlet'].includes(nearest.el.kind)||nearest.dist>tol*.7))return {type:'room',id:badge.id};
+    if(!ProjectStore.furnitureMode&&badge&&(!nearest||!['switch','outlet'].includes(nearest.el.kind)||nearest.dist>tol*.7))return {type:'room',id:badge.id};
     if(nearest)return {type:'electrical',id:nearest.el.id};
-    for (const op of st.openings) { const p = ProjectStore.getHostedWorld(op),off=p.wall?Utils.getWallOffsets(p.wall).dMid:0; if (Math.hypot(wx-p.x-p.nx*off, wy-p.y-p.ny*off) < Math.max(tol, op.width*0.45)) return { type: "opening", id: op.id }; }
+    if(!ProjectStore.furnitureMode)for (const op of st.openings) { const p = ProjectStore.getHostedWorld(op),off=p.wall?Utils.getWallOffsets(p.wall).dMid:0; if (Math.hypot(wx-p.x-p.nx*off, wy-p.y-p.ny*off) < Math.max(tol, op.width*0.45)) return { type: "opening", id: op.id }; }
     for (const c of (st.columns || [])) { if (Math.hypot(wx-c.x, wy-c.y) < Math.max(tol, Math.max(c.L,c.P)*0.6)) return { type: "column", id: c.id }; }
     for (const sr of (st.stairs || [])) {
       const rad = -(sr.rotDeg || 0) * Math.PI / 180, dx = wx - sr.x, dy = wy - sr.y;
@@ -214,7 +216,7 @@ const Plan2D = (() => {
         return { type: "furniture", id: f.id };
       }
     }
-    for (const w of st.walls) { if (Utils.projectPointOnSegment(wx, wy, w.x1, w.y1, w.x2, w.y2).dist < Math.max(tol, w.thickness)) return { type: "wall", id: w.id }; }
+    if(!ProjectStore.furnitureMode)for (const w of st.walls) { if (Utils.projectPointOnSegment(wx, wy, w.x1, w.y1, w.x2, w.y2).dist < Math.max(tol, w.thickness)) return { type: "wall", id: w.id }; }
     if (ProjectStore.isLayerOn("VANI_LOCALI")) {
       for (const rm of (st.rooms || [])) {
         if (rm.poly && Utils.pointInPoly(wx, wy, rm.poly)) return { type: "floor", id: rm.id };
@@ -403,7 +405,7 @@ const Plan2D = (() => {
       const txt="N "+Number(n.toFixed(1))+"°";if(deg7.textContent!==txt)deg7.textContent=txt;
       document.getElementById("northPlan7")?.setAttribute?.("aria-label","Nord "+Number(n.toFixed(1))+" gradi");
     }
-    openingBadges=[]; roomTargets=[]; dimHitBoxes = []; placedLabelRects = []; objActionButtons = [];
+    openingBadges=[]; wallBadges=[]; roomTargets=[]; dimHitBoxes = []; placedLabelRects = []; objActionButtons = [];
     // Le quote generali possono scorrere sulla loro linea se coperte dai comandi.
     for(const id of ["badge2D","floatingUndoRedo","review12"]){
       const el=document.getElementById(id),b=el?.getBoundingClientRect?.();
@@ -775,6 +777,10 @@ const Plan2D = (() => {
           ctx.fillStyle = isR ? "#f1f5f9" : "#ffffff"; ctx.strokeStyle=isSel?"#0ea5e9":"#393e44"; ctx.lineWidth = isSel ? 1.8 : 1.1;
           rr(-pw/2, -pd/2, pw, pd, 2); ctx.fill(); ctx.stroke(); ctx.shadowColor="transparent";
           const mods = ProjectStore.getKitchenModules(f);
+          const fillerPx=(Number(f.kitchenFiller)||0)*cam.scale/2;
+          if(fillerPx>.01){ctx.save();ctx.fillStyle="#cbd5e1";ctx.strokeStyle="#64748b";ctx.lineWidth=.8;
+            for(const x of [-pw/2,pw/2-fillerPx]){ctx.fillRect(x,-pd/2,fillerPx,pd);ctx.strokeRect(x,-pd/2,fillerPx,pd)}
+            ctx.restore();}
           const actIdx = typeof f.activeModIdx === "number" ? f.activeModIdx : 0;
           mods.forEach((mod, mi) => {
             const mw = mod.width * cam.scale;
@@ -1002,7 +1008,7 @@ const Plan2D = (() => {
         const e1 = isF ? m.ext1 : { x: i1.x + m.ox, y: i1.y + m.oy };
         const e2 = isL ? m.ext2 : { x: i2.x + m.ox, y: i2.y + m.oy };
         const si1=worldToScreen(i1.x,i1.y), si2=worldToScreen(i2.x,i2.y), se1=worldToScreen(e1.x,e1.y), se2=worldToScreen(e2.x,e2.y);
-        ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();if(isR && !isSel && w.wallType==="partition")Desktop12.hatch(ctx,w,si1,si2,se1,cam.scale);
+        ctx.beginPath(); ctx.moveTo(si1.x,si1.y); ctx.lineTo(si2.x,si2.y); ctx.lineTo(se2.x,se2.y); ctx.lineTo(se1.x,se1.y); ctx.closePath(); ctx.fill();if(!isSel && w.wallType==="partition")Desktop12.hatch(ctx,w,si1,si2,se1,cam.scale,isR);
       }
     }
     for (const { w, m, v, off, ops, segs } of miters) {
@@ -1120,26 +1126,7 @@ const Plan2D = (() => {
           drawUNIDim(cs.x1, cs.y1, cs.x2, cs.y2, totOff, Utils.fmtDim(cs.clearLen, st.unit), isR, { kind: "wall_total", wallId: w.id, active: isSel });
         }
       }
-      if (w.wallCode && (isSel || (!isPar && cam.scale >= (w.wallType==="partition"?75:36)))) {
-        const midS=Utils.wallCardPosition(w,ops,0,v.len);
-        if(midS==null)continue;
-        const mx = w.x1 + v.ux * midS + v.nx * off.dMid;
-        const my = w.y1 + v.uy * midS + v.ny * off.dMid;
-        const sm = worldToScreen(mx, my);
-        const tagW=Math.max(32,Math.ceil(w.wallCode.length*7.2)+10);
-        const spot=(!collidesLabel(sm.x,sm.y,tagW,18)||isSel)?sm:null;
-        if(spot || w.facadeReturn){
-          if(spot){sm.x=spot.x;sm.y=spot.y}
-          ctx.save();
-          ctx.fillStyle = isSel ? "#036b66" : (isPar ? "#fff5db" : "#ffffff");
-          ctx.strokeStyle = isSel ? "#ffffff" : "#126b83"; ctx.lineWidth = isSel?1.6:1.2;
-          rr(sm.x - tagW/2, sm.y - 9, tagW, 18, 4); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = isSel?"#ffffff":"#103856"; ctx.font = "800 11.5px ui-monospace, monospace";
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(w.wallCode, sm.x, sm.y + 0.5);
-          ctx.restore();
-        }
-      }
+
     }
 
     // Draw Editable Endpoint Grips on Selected Wall (hidden when wallsLocked!)
@@ -1846,13 +1833,12 @@ const Plan2D = (() => {
         ctx.beginPath(); ctx.arc(0, 0, el.radius * cam.scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       }
       if(['outlet','switch'].includes(el.kind)){ctx.fillStyle='#fff';ctx.strokeStyle=isSel?'#008aad':'#25394a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.stroke()}
-      if (Desktop12.plate(ctx,el,isR)) {ctx.restore();continue;}
       if (el.inVoid) {
-        ctx.save(); ctx.fillStyle = "rgba(239,68,68,0.22)"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444"; ctx.font = "700 9px sans-serif"; ctx.textAlign = "center"; ctx.fillText("⚠️ VUOTO", 0, -14);
-        ctx.restore();
+        ctx.save();ctx.translate(14,-14);ctx.fillStyle="#fde68a";ctx.strokeStyle="#b45309";ctx.lineWidth=1.4;
+        ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(8,7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle="#78350f";ctx.font="700 11px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",0,2);ctx.restore();
       }
+      if (Desktop12.plate(ctx,el,isR)) {ctx.restore();continue;}
       ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = isSel ? 2.1 : 1.35;
       const wPx = (el.L || 0.20) * cam.scale;
       if (el.kind === "radiator" || el.kind === "fancoil" || el.kind === "ac_split") {
@@ -2016,6 +2002,48 @@ const Plan2D = (() => {
         ctx.restore();
       }
       ctx.restore();
+    }
+    // Place stable, readable wall codes in a dedicated late pass, after dimensions,
+    // furniture, openings and room cards. Internal walls have the same scale gate.
+    const wallSelected=w=>((sel?.type==="wall"||sel?.type==="wall_endpoint")&&sel.id===w.id)||ProjectStore.selectedWallIds.has(w.id);
+    for(const {w,v,off,ops,segs} of [...miters].sort((a,b)=>+wallSelected(b.w)- +wallSelected(a.w)||+(b.w.wallType==="partition")- +(a.w.wallType==="partition"))){
+      const isSel=wallSelected(w),isPar=w.wallType==="parapet";
+      if(!w.wallCode||(!isSel&&(isPar||cam.scale<36)))continue;
+      const tagW=Math.max(32,Math.ceil(w.wallCode.length*7.2)+10),tagH=18;
+      const pos=t=>worldToScreen(w.x1+v.ux*t+v.nx*off.dMid,w.y1+v.uy*t+v.ny*off.dMid);
+      const mid=Utils.wallCardPosition(w,ops,0,v.len)??v.len/2;
+      const anchors=[mid,...segs.flatMap(([a,b])=>[.5,.25,.75,.1,.9].map(f=>a+(b-a)*f)),...Array.from({length:11},(_,i)=>v.len*i/10)];
+      const points=Array.from(new Set(anchors)).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)).map(pos)
+        .filter(p=>p.x>=-tagW/2&&p.x<=r.width+tagW/2&&p.y>=-tagH&&p.y<=r.height+tagH);
+      const clamp=p=>({x:Utils.clamp(p.x,tagW/2+2,r.width-tagW/2-2),y:Utils.clamp(p.y,tagH/2+2,r.height-tagH/2-2)});
+      const overlaps=(x,y)=>
+        roomTargets.some(b=>Math.abs(x-b.x)<(tagW+b.w)/2+3&&Math.abs(y-b.y)<(tagH+b.h)/2+3)
+        ||openingBadges.some(b=>Math.abs(x-b.x)<tagW/2+14&&Math.abs(y-b.y)<tagH/2+14);
+      let spot=null,leader=null;
+      for(const delta of [0,20,-20,34,-34,50,-50,68,-68]){
+        for(const a of points){
+          const p=clamp({x:a.x+delta*v.nx,y:a.y-delta*v.ny});
+          if(overlaps(p.x,p.y)||collidesLabel(p.x,p.y,tagW,tagH))continue;
+          spot=p;leader=a;break;
+        }
+        if(spot)break;
+      }
+      // In an unusually dense viewport, leave crowded codes hidden rather than
+      // obscuring another tag; selected walls always remain identifiable.
+      if(!spot&&isSel&&points.length){leader=points[0];spot=clamp(leader);}
+      if(!spot)continue;
+      ctx.save();
+      if(Math.hypot(spot.x-leader.x,spot.y-leader.y)>8){
+        ctx.strokeStyle="#126b83";ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(leader.x,leader.y);ctx.lineTo(spot.x,spot.y);ctx.stroke();
+      }
+      ctx.fillStyle=isSel?"#036b66":isPar?"#fff5db":"#ffffff";
+      ctx.strokeStyle=isSel?"#ffffff":"#126b83";ctx.lineWidth=isSel?1.6:1.2;
+      rr(spot.x-tagW/2,spot.y-tagH/2,tagW,tagH,4);ctx.fill();ctx.stroke();
+      ctx.fillStyle=isSel?"#ffffff":"#103856";ctx.font="800 11.5px ui-monospace, monospace";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(w.wallCode,spot.x,spot.y+.5);
+      ctx.restore();
+      wallBadges.push({id:w.id,x:spot.x,y:spot.y,w:tagW});
     }
     syncOpMeasures5();
     if (drawStart && hoverSnap) {
@@ -2568,7 +2596,7 @@ const Plan2D = (() => {
       }
       if((tool==="select"||tool==="rect-room"||tool==="place-room")&&!drawStart&&!ProjectStore.multiWallMode){
         const b=hitDimText(pt.x,pt.y);
-        if(b?.meta?.kind){
+        if(b?.meta?.kind&&!ProjectStore.furnitureMode){
           const hit=hitTest2D(wpt.x,wpt.y);
           if(b.meta.active||!["room","electrical","wall_endpoint"].includes(hit?.type)){
             dragState={mode:"measureTap",meta:b.meta};return;
@@ -2649,6 +2677,7 @@ const Plan2D = (() => {
         render(); return;
       }
       if (isWallDrawingTool(tool)) {
+        if(ProjectStore.furnitureMode)return Utils.toast("Esci dalla modalità Arredi per disegnare muri.");
         const snap = SnapEngine.findSnap(wpt, drawStart, st.walls, 16/cam.scale, null, true);
         if (tool === "wall-arc") {
           if (!drawStart) {
@@ -3534,7 +3563,7 @@ if(dragState?.mode==="wallPending10"){ProjectStore.toggleWallInMulti(dragState.w
       resize();fitView();return canvas.toDataURL("image/png")
     }finally{cam=prev;pane.style.cssText=org;resize()}
   }
-  return { captureFloor,screenToWorld,worldToScreen,finishDrawing, canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, zoomBy(f){cam.scale=Utils.clamp(cam.scale*f,4,450);render();UI.positionMiniMenu()},get activeTool(){return tool},get scale() { return cam.scale; }, setTool(t) { tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
+  return { captureFloor,screenToWorld,worldToScreen,finishDrawing, canvas, resize, render, fitView, getSelectedScreenPos, toggleNorthPinMove, get northPinMove() { return northPinMove; }, commitGhostWall, commitWallByLength, commitWallByDir, flipDrawSide, setDrawWallType, get drawWallType() { return drawWallType; }, setDrawRefLine, get drawRefLine() { return drawRefLine; }, cycleDrawRefLine, stopWallDraw, startQuickRoomPreview, flipQuickRoomPreview, confirmQuickRoomPreview, cancelQuickRoomPreview, loadBgPlanFile, applyCadastralA4Scale, startBgCalibrate, startBgCropRoi, startBgRectify, applyBgPerspectiveRectify, startBgMove, stopBgTool, clearBgPlan, setBgParam, syncBgUi, get bgPlan() { return bgPlan; }, zoomBy(f){cam.scale=Utils.clamp(cam.scale*f,4,450);render();UI.positionMiniMenu()},get activeTool(){return tool},get scale() { return cam.scale; }, setTool(t) { if(ProjectStore.furnitureMode&&(isWallDrawingTool(t)||["rect-room","place-room"].includes(t)))ProjectStore.setFurnitureMode(false);tool=t; drawStart=null; arcEndPt=null; hoverSnap=null; chainPts=[]; if (t!=="bg-calibrate"&&t!=="bg-move"&&t!=="bg-roi") { const h=document.getElementById("bgCalibHud"); if(h) h.classList.remove("open"); } updateCursor2D(); syncWallHud(); render(); } };
 })();
 
 /* ============================================================================

@@ -1530,12 +1530,13 @@ class ArchitecturalWebGL2Engine {
       const r=canvas.getBoundingClientRect();
       const id=engine.pickAt(sx+r.left,sy+r.top);
       const hit=engine.pickMap[id];
-      if(!hit)return null;
+      if(!hit||ProjectStore.furnitureMode&&ProjectStore.isStructureSelection(hit))return null;
       return pickables.find(p=>p.type===hit.type&&p.id===hit.id&&p.endIdx===hit.endIdx)||hit;
     }
     const { pN, rd } = screenRay(sx, sy);
     let best = null;
     for (const pk of pickables) {
+      if(ProjectStore.furnitureMode&&ProjectStore.isStructureSelection(pk))continue;
       const t = Utils.rayOBB(pN,rd,pk.cx,pk.cy,pk.cz,pk.hx,pk.hy,pk.hz,pk.yaw);
       if (t !== null) { const sc = t - (3 - pk.priority) * 0.15; if (!best || sc < best.sc) best = { pk, sc }; }
     }
@@ -2347,6 +2348,12 @@ class ArchitecturalWebGL2Engine {
           lb(0, 0, 0.05, f.L, f.P*0.92, 0.10, dark);
           mark.material?.(7);
           const mods = ProjectStore.getKitchenModules(f);
+          const filler=(Number(f.kitchenFiller)||0)/2;
+          if(filler>.0001)for(const d of [-1,1]){
+            const mx=d*(f.L/2-filler/2);
+            lb(mx,0,f.H-.025,filler,f.P+.02,.05,[.85,.84,.82,1]);
+            lb(mx,0,.10+(f.H-.15)/2,filler,f.P*.94,f.H-.15,[.88,.89,.9,1]);
+          }
           const actK = typeof f.activeModIdx === "number" ? f.activeModIdx : -1;
           mods.forEach((mod, mi) => {
             const mx = mod.xCenter, mL = mod.width;
@@ -3288,6 +3295,7 @@ class ArchitecturalWebGL2Engine {
     onTap(pt) {
       if(SurveyToolbar.placing()){insertOnFace7(pt);return}
       if (draw3DMode) {
+        if(ProjectStore.furnitureMode)return Utils.toast("Esci dalla modalità Arredi per disegnare muri.");
         const st = ProjectStore.state;
         const hit = tapHit23(pt);
         let picked = null;

@@ -314,7 +314,7 @@ const OpeningSizes = (() => {
       const b=document.createElement('button');b.type='button';b.value=String(n/100);b.textContent=n;
       b.disabled=n/100>limit+.00001;
       b.setAttribute('aria-label',(key==='width'?'Larghezza ':'Altezza ')+n+' cm');
-      b.onclick=()=>{input.value=(n/100).toFixed(2);update();input.dispatchEvent(new Event('change',{bubbles:true}))};group.append(b);
+      b.onclick=()=>{input.value=(n/100).toFixed(2);update();input.dataset.nominalSelection="1";input.dispatchEvent(new Event('change',{bubbles:true}));delete input.dataset.nominalSelection};group.append(b);
     }
     input.addEventListener('input',update);update();return group;
   }

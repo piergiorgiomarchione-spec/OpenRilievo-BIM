@@ -15,26 +15,34 @@ const Desktop12=(()=>{
    c.font="italic 8px sans-serif";c.fillText("cs",-17,6);c.font="11px sans-serif";c.fillText("="+r.hcs.toFixed(2).replace(".",",")+" m",-8,4);
   }c.restore();
  }
- function hatch(c,w,a,b,d,scale){
-  const dry=w.buildUp==="dry",t=w.thickness*scale,l=Math.hypot(b.x-a.x,b.y-a.y);
-  if(t<3||l<1)return;
+ function hatch(c,w,a,b,d,scale,isR=true){
+  if(w.wallType!=="partition")return;
+  const p=Utils.wallConstruction(w),dry=p.dry,t=w.thickness*scale,l=Math.hypot(b.x-a.x,b.y-a.y);
+  if(t<3||l<1||p.explicitLayers)return;
   c.save();c.clip();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
   if((b.x-a.x)*(d.y-a.y)-(b.y-a.y)*(d.x-a.x)<0)c.scale(1,-1);
-  const skin=Math.min(t*.35,(dry?.0125:w.thickness>=.14?.015:.01)*scale);
-  c.fillStyle="#edeae4";c.fillRect(-t,0,l+2*t,t);c.fillStyle=dry?"#f9fafb":"#d99b7c";c.fillRect(-t,skin,l+2*t,t-2*skin);
-  c.strokeStyle=dry?"#455360":"#9d573c";c.lineWidth=.7;c.strokeRect(-t,skin,l+2*t,t-2*skin);
-  const step=Math.max(7,(dry?.6:.25)*scale);
-  for(let i=0;i<l;i+=step){
-   if(dry){c.beginPath();c.moveTo(i+4,skin);c.lineTo(i,skin);c.lineTo(i,t-skin);c.lineTo(i+4,t-skin);c.stroke();}
+  const skin=p.plaster*scale,h=t-2*skin;
+  if(h<=0){c.restore();return;}
+  c.fillStyle=isR?"#edeae4":"#f6f6f6";c.fillRect(-t,0,l+2*t,t);
+  c.fillStyle=dry?"#f9fafb":isR?"#d98a37":"#dadada";c.fillRect(-t,skin,l+2*t,h);
+  c.strokeStyle=dry?"#455360":isR?"#9d573c":"#777";c.lineWidth=.55;c.strokeRect(-t,skin,l+2*t,h);
+  // Nominal block length 25 cm: schematic alveoli stay in the actual 5/8/10/12 cm core.
+  // Manufacturer-specific hole layout is not implied by the schematic.
+  const step=(dry?.6:.25)*scale;
+  if(step>=3)for(let i=0;i<l;i+=step){
+   if(dry){c.beginPath();c.moveTo(i+skin*.5,skin);c.lineTo(i,skin);c.lineTo(i,t-skin);c.lineTo(i+skin*.5,t-skin);c.stroke();}
    else{
-    const h=t-2*skin,p=Math.max(.56,Math.min(1.65,h*.095)),rows=h>=8?2:1,cols=step<11?3:5;
-    c.lineWidth=.55;c.strokeRect(i,skin,step,h);
-    c.fillStyle="#fff6ec";c.strokeStyle="#b46648";
+    // Reference 25 × 12 cm section: four columns, two rows (8 holes).
+    // The thinner types retain the same nominal 25 cm pitch, with one row at 5 cm.
+    const rows=({5:1,8:2,10:2,12:2}[p.brick]??(p.core<=.055?1:2)),cols=4,web=Math.min(.010*scale,h/(rows*3+1));
+    c.strokeStyle=isR?"#9d573c":"#777";c.lineWidth=.55;c.strokeRect(i,skin,step,h);
+    c.fillStyle=isR?"#fffdf8":"#ffffff";c.strokeStyle=isR?"#b46648":"#888";
     for(let x=0;x<cols;x++)for(let y=0;y<rows;y++){
-      const X=i+x*step/cols+p*.65,Y=skin+y*h/rows+p*.78,W=step/cols-1.3*p,H=h/rows-1.56*p;
-      if(W<=0||H<=0)continue;
-      c.beginPath();if(c.roundRect)c.roundRect(X,Y,W,H,Math.min(W,H)*.18);else c.rect(X,Y,W,H);
-      c.fill();if(H>3)c.stroke()
+      const W=(step-(cols+1)*web)/cols,H=(h-(rows+1)*web)/rows;
+      if(W<.75||H<.75)continue;
+      const X=i+web+x*(W+web),Y=skin+web+y*(H+web);
+      c.beginPath();c.rect(X,Y,W,H);
+      c.fill();if(H>2.5)c.stroke()
     }
    }
   }c.restore();

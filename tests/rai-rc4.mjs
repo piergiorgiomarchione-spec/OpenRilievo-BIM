@@ -11,7 +11,7 @@ await p.goto(pathToFileURL('app.html').href);await p.click('#btnLaunchExpert'); 
 await p.evaluate(()=>{ProjectStore.resetEmptyImmediate({roomHeight:2.7,northDeg:0});VoiceCmd.run('Disegna una stanza 4 per 3');UI.insertCatalogVariant('infissi',1,1);ProjectStore.setSelected({type:'opening',id:ProjectStore.state.openings[0].id},true)});
 const state=()=>p.evaluate(()=>{Schedules.render();const d=Schedules.computeData();return [ProjectStore.state.openings[0].verifiedState,d.rooms[0].rai.status,Schedules.buildCSVString().includes('Preliminare'),document.querySelector('#schedKPI').textContent.includes('da verificare')]});
 assert.deepEqual(await state(),['default','pending',true,true]);
-await p.getByLabel('Stato misure',{exact:true}).selectOption('measured');
+await p.getByRole('button',{name:'✓ Quote controllate',exact:true}).click();
 assert.deepEqual(await state(),['measured','ok',false,false]);
 await p.evaluate(async()=>{ProjectStore.state.name='TestRAI';ProjectStore.state.isDemo=false;await ProjectStore.saveAsNewProject();await ProjectStore.saveNow(false)});
 await p.reload();await p.click('#btnLauncherArchive');await p.locator('#projectsList .layer-row',{hasText:'TestRAI'}).first().locator('button.btn-open-proj').click();await p.waitForTimeout(350);

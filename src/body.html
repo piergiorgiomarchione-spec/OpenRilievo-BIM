@@ -177,9 +177,9 @@
         </div>
         <div class="wp-sec-lbl">Spessore / Tipo</div>
         <div class="wp-pill-row" id="wpTypePills">
-          <button type="button" class="wp-pill active" data-wtype="external">30 cm</button>
-          <button type="button" class="wp-pill" data-wtype="partition">10 cm</button>
-          <button type="button" class="wp-pill" data-wtype="boundary">Confine</button>
+          <button type="button" class="wp-pill active" data-wtype="external">Esterna · 30 cm</button>
+          <button type="button" class="wp-pill" data-wtype="partition">Interna · 10 cm</button>
+          <button type="button" class="wp-pill" data-wtype="boundary">Di confine</button>
         </div>
         <div class="wp-sec-lbl">Filo Fisso (R)</div>
         <div class="wp-pill-row" id="wpRefPills">
@@ -370,7 +370,7 @@
       <button class="mm-btn sq90" id="mmStraight90" title="Raddrizza parete a 90°" style="display:none;">📐90°</button>
       <button class="mm-btn parstyle" id="mmParapetStyle" title="Scegli Stile Parapetto a figure (Muratura / Ringhiera / Vetro)" style="display:none;">⊞ Stile</button>
       <button class="mm-btn parstyle" id="mmWallRefLine" title="Cambia Filo Fisso (Filo Int / Asse / Filo Est) senza spostare il muro" style="display:none;">Filo</button>
-      <select class="mm-btn wtype" id="mmWallType" aria-label="Stratigrafia muro" title="Scegli stratigrafia" style="display:none"></select>
+      <select class="mm-btn wtype" id="mmWallType" aria-label="Tipo di parete" title="Scegli tipo di parete" style="display:none"></select>
       <button class="mm-btn" id="mmWallPhoto" title="Foto Parete raddrizzata (Prospetto 2D)" style="display:none;" aria-label="Foto Parete raddrizzata (Prospetto 2D)">📷</button>
       <button class="mm-btn" id="mmRot" title="Ruota +90° / Senso apertura" aria-label="Ruota +90° / Senso apertura">↻</button>
       <button class="mm-btn" id="mmMirror" title="Specchia" aria-label="Specchia">⇄</button>
@@ -452,6 +452,7 @@
     </div>
   </main>
 
+<button type="button" class="btn sm" id="furnLock28" title="Torna alla modifica del rilievo" aria-label="Modalità Arredi attiva. Sblocca muri e infissi" hidden>🔒 Arredi · muri e infissi bloccati &nbsp;·&nbsp; Sblocca</button>
 <div id="prBar" role="toolbar" aria-label="Strumenti di rilievo"><div id="prSlots"></div><button id="prToggle"></button></div>
 <div id="prMenu" role="menu" hidden></div>
 <div id="prHint" hidden role="tooltip"></div>

@@ -1,8 +1,8 @@
-# OpenRilievo BIM — v1.0.27 (DICEMBRE 2026)
+# OpenRilievo BIM — v1.0.29 (DICEMBRE 2026)
 
-[Novità, controlli e limiti della versione 1.0.27](docs/v1.0.27.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
+[Novità, controlli e limiti della versione 1.0.29](docs/v1.0.29.md). Prima di aprire un rilievo reale, conservarne una copia ZIP con gli allegati.
 
-> **Versione:** `v1.0.27` · **Data:** `DICEMBRE 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
+> **Versione:** `v1.0.29` · **Data:** `DICEMBRE 2026` · **Licenza codice:** `EUPL-1.2` · **Documentazione:** `CC BY-SA 4.0`
 > **Architettura:** Geometria e riconoscimento fotografico elaborati nel browser (`CSP connect-src 'none'`, senza invio delle foto a un servizio AI). *Nota trasparente: la digitazione dei comandi è 100% offline; Web Speech può usare il servizio del browser/dispositivo; il pacchetto opzionale Whisper elabora l’audio localmente.*
 
 **English:** https://openrilievo.it/app.html?lang=en enables metric English CAD commands and browser dictation (if supported). DOCFA export is disabled in this mode. Full translation of specialist dialogs and reports is not complete.
@@ -27,7 +27,7 @@ Sviluppo assistito da strumenti di IA e test pubblici. Disegno e calcoli non ric
 | **Sito OpenRilievo** | https://openrilievo.it/ |
 | **App Web HTTPS (Basic & Expert)** | https://openrilievo.it/app.html |
 | **Partenza guidata stanza 4×3 (isolata)** | https://openrilievo.it/app.html?guided=1 |
-| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.27.html`](./OpenRilievo_BIM_v1.0.27.html) |
+| **Copia HTML autonoma offline** | [`OpenRilievo_BIM_v1.0.29.html`](./OpenRilievo_BIM_v1.0.29.html) |
 | **Risultati e sperimentazioni (Evidenze)** | [`docs/evidenze.md`](./docs/evidenze.md) · [`evidenze.html`](https://openrilievo.it/evidenze.html) |
 | **Sperimenta nel tuo ente (Protocollo PA)** | [`sperimenta-ente.html`](https://openrilievo.it/sperimenta-ente.html) · [`docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md`](./docs/PROTOCOLLO_SPERIMENTAZIONE_PA.md) |
 | **Manuale operativo completo** | [`docs/manuale.html`](https://openrilievo.it/docs/manuale.html) |
@@ -88,8 +88,8 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 - **Licenza software:** [EUPL-1.2](./LICENSE) · **Documentazione:** CC BY-SA 4.0
 
 
-## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.27`)
-- **HTML autonomo (`OpenRilievo_BIM_v1.0.27.html`):** singolo file eseguibile offline senza server né service worker.
+## Modalità di distribuzione, Flusso Dati e Modalità PA (`v1.0.29`)
+- **HTML autonomo (`OpenRilievo_BIM_v1.0.29.html`):** singolo file eseguibile offline senza server né service worker.
 - **PWA installata (`https://openrilievo.it/`):** cache locale gestita da `sw.js` con guida minima offline esplicita (`guida-offline.html`) per pagine di documentazione mai aperte prima.
 - **Documentazione remota:** accessibile online e messa in cache solo dopo la prima visita.
 - **Modalità PA (Zero Esterni):** disattiva mappe online (OSM/Esri/Catasto AdE), voce cloud e link esterni di segnalazione; dettagli completi in [`docs/FLUSSO_DATI.md`](docs/FLUSSO_DATI.md).
@@ -100,7 +100,7 @@ IFC430 è superata nel Reference View. L’unico avviso dell’Esteso riguarda l
 
 Usare **Apri progetto** sullo ZIP integro. La password facoltativa protegge il contenuto con AES-GCM e richiede OpenRilievo per riaprirlo. Non è una password del gestore ZIP. Non protegge i dati locali del browser. Conservare la password separatamente. Limiti di importazione di 120 voci e 64 MiB per archivio, fino a 36 MiB prima della protezione. Restano i limiti specifici per modello e foto. Le vecchie copie JSON e ZIP sono ancora leggibili.
 
-## Distribuzione v1.0.27
+## Distribuzione v1.0.29
 
 - [Protocollo, esiti e limiti](docs/VERIFICA.md) e [libreria degli oggetti](catalogo.html).
 - La distribuzione completa comprende sorgenti, pagine, immagini e video. Per il solo rilievo si può aprire il file HTML autonomo. La pagina iniziale del sito è index.html.

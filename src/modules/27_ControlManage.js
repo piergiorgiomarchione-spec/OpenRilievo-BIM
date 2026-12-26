@@ -245,6 +245,11 @@ const ControlManage = (() => {
         });
       }
     }
+    for(const el of st.electrical||[]){
+      if(el.inVoid)items.push({cat:"coincident",severity:"warn",targetType:"electrical",targetId:el.id,
+        code:el.label||el.id,title:`Elementi coincidenti: ${el.label||"Impianto"} · ${el.voidOpeningCode||"apertura"}`,
+        detail:"Gli ingombri dell'impianto e dell'apertura si sovrappongono. Controlla posizione e quota."});
+    }
     return {
       version: "v__OR_VERSION__",
       projectName: st.name || "Rilievo",
@@ -254,7 +259,8 @@ const ControlManage = (() => {
         height: items.filter(i => i.cat === "height").length,
         opening: items.filter(i => i.cat === "opening").length,
         photo: items.filter(i => i.cat === "photo").length,
-        wall_thick: items.filter(i => i.cat === "wall_thick").length
+        wall_thick: items.filter(i => i.cat === "wall_thick").length,
+        coincident: items.filter(i => i.cat === "coincident").length
       },
       items
     };
@@ -266,7 +272,7 @@ const ControlManage = (() => {
     const box = document.getElementById("scCheckList");
     const sum = document.getElementById("scCheckSummary");
     if (!modal || !box || !sum) return;
-    sum.innerHTML = `<b>${rep.totalOpen} controlli aperti</b> · Altezze: ${rep.counts.height} · Infissi: ${rep.counts.opening} · Foto: ${rep.counts.photo} · Spessori: ${rep.counts.wall_thick}`;
+    sum.innerHTML = `<b>${rep.totalOpen} controlli aperti</b> · Altezze: ${rep.counts.height} · Infissi: ${rep.counts.opening} · Foto: ${rep.counts.photo} · Spessori: ${rep.counts.wall_thick} · Coincidenze: ${rep.counts.coincident}`;
     box.innerHTML = rep.items.length ? rep.items.map((it) => `
       <div class="layer-row" style="align-items:flex-start;flex-direction:column;gap:4px;">
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;">

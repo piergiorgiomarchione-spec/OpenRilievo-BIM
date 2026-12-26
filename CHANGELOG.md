@@ -1,3 +1,15 @@
+## v1.0.29 · DICEMBRE 2026
+
+- Semplificazione della selezione pareti e leggibilità delle etichette anche su smartphone.
+- Correzione del raccordo nei nodi di pareti con spessori diversi.
+- [Note, controlli e limiti](docs/v1.0.29.md).
+
+## v1.0.28 · DICEMBRE 2026
+
+- Rilievo e arredi: flusso di selezione più semplice, avvisi coincidenze, profili di muratura convenzionali e correzioni DEMO.
+- Comandi tecnici: interpretazione locale ampliata, conferma delle misure esplicite e rifiuto delle ambiguità.
+- [Note, controlli e limiti](docs/v1.0.28.md).
+
 ## v1.0.27 · DICEMBRE 2026
 
 - Foto Parete: rilevamento a risoluzione adattiva dei corpi scaldanti, verifica delle cornici, placche e quadri elettrici; proposte incerte da controllare.
